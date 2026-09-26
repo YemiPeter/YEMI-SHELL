@@ -22,7 +22,8 @@ Item {
     implicitWidth: 17 * s
     implicitHeight: 17 * s
 
-    readonly property int litCount: !on ? 0 : (level > 0.66 ? 3 : (level > 0.33 ? 2 : (level > 0 ? 1 : 0)))
+    readonly property real _lvl: level / 100.0
+    readonly property int litCount: !on ? 0 : (_lvl > 0.66 ? 3 : (_lvl > 0.33 ? 2 : (_lvl > 0 ? 1 : 0)))
     readonly property color offColor: on ? Qt.alpha(Theme.iconDim, 0.4) : Qt.alpha(Theme.iconDim, 0.18)
 
     readonly property real u: Math.min(width, height) / 24
@@ -47,25 +48,19 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            strokeColor: root.litCount >= 1 ? Theme.iconDim : root.offColor
-            fillColor: "transparent"
-            strokeWidth: (2 / root.u) * root.s
-            capStyle: ShapePath.RoundCap
-            PathSvg { path: "M9.17 13.17 A4 4 0 0 1 14.83 13.17" }
+            fillColor: root.litCount >= 1 ? Theme.iconDim : root.offColor
+            strokeColor: "transparent"
+            PathSvg { path: "M 8.18 12.18 A 5.40 5.40 0 0 1 15.82 12.18 A 1.40 1.40 0 0 1 13.84 14.16 A 2.60 2.60 0 0 0 10.16 14.16 A 1.40 1.40 0 0 1 8.18 12.18 Z" }
         }
         ShapePath {
-            strokeColor: root.litCount >= 2 ? Theme.iconDim : root.offColor
-            fillColor: "transparent"
-            strokeWidth: (2 / root.u) * root.s
-            capStyle: ShapePath.RoundCap
-            PathSvg { path: "M6.34 10.34 A8 8 0 0 1 17.66 10.34" }
+            fillColor: root.litCount >= 2 ? Theme.iconDim : root.offColor
+            strokeColor: "transparent"
+            PathSvg { path: "M 5.35 9.35 A 9.40 9.40 0 0 1 18.65 9.35 A 1.40 1.40 0 0 1 16.67 11.33 A 6.60 6.60 0 0 0 7.33 11.33 A 1.40 1.40 0 0 1 5.35 9.35 Z" }
         }
         ShapePath {
-            strokeColor: root.litCount >= 3 ? Theme.iconDim : root.offColor
-            fillColor: "transparent"
-            strokeWidth: (2 / root.u) * root.s
-            capStyle: ShapePath.RoundCap
-            PathSvg { path: "M3.5 7.5 A12 12 0 0 1 20.5 7.5" }
+            fillColor: root.litCount >= 3 ? Theme.iconDim : root.offColor
+            strokeColor: "transparent"
+            PathSvg { path: "M 2.52 6.52 A 13.40 13.40 0 0 1 21.48 6.52 A 1.40 1.40 0 0 1 19.50 8.50 A 10.60 10.60 0 0 0 4.50 8.50 A 1.40 1.40 0 0 1 2.52 6.52 Z" }
         }
         ShapePath {
             strokeColor: "transparent"
@@ -88,11 +83,9 @@ Item {
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            strokeColor: Theme.faint
-            fillColor: "transparent"
-            strokeWidth: (1.7 / root.u) * root.s
-            capStyle: ShapePath.RoundCap
-            PathSvg { path: "M4 3 L20 19" }
+            fillColor: Theme.faint
+            strokeColor: "transparent"
+            PathSvg { path: "M 3.15 3.85 L 19.15 19.85 A 1.20 1.20 0 0 1 20.85 18.15 L 4.85 2.15 A 1.20 1.20 0 0 1 3.15 3.85 Z" }
         }
     }
 }
