@@ -3,8 +3,13 @@
 -- ═════════════════════════════════════════════════════════════════════════════
 -- Converted from hyprlang:
 --   env = KEY,VALUE   ->   hl.env("KEY", "VALUE")
+--
+-- Values MUST stay quoted strings. An unquoted value is read as a Lua global
+-- (e.g. Adwaita -> nil) and a bare number is not a string; either one makes
+-- this module error out, and since env is the FIRST require() in
+-- hyprland.lua, that aborts the entire entrypoint (no binds/rules/autostart).
 
-hl.env("XCURSOR_THEME",       "Bibata-Modern-Ice")
+hl.env("XCURSOR_THEME",       "Adwaita")
 hl.env("XCURSOR_SIZE",        "12")
 hl.env("HYPRCURSOR_SIZE",     "12")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")

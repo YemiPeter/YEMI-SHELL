@@ -155,22 +155,14 @@ PillSurface {
             }
         }
 
-        // --- Full-card cava wave (iNiR BarMediaPlayerItem style): above the
-        // background wash, below art/text/controls; clipped by this card. ---
-        CavaProcess {
-            id: cavaProc
-            active: root.playing && Flags.mediaCavaWave
-            visible: false
-        }
-
-        CavaWavyLine {
+        // --- iNiR VisualizerPlayer preset: wave/bars band on the bottom 40% of
+        // the card plus its readability gradient, above the background wash and
+        // below art/text/controls; clipped by this card. ---
+        MediaVisualizer {
             anchors.fill: parent
-            visible: root.hasPlayer && Flags.mediaCavaWave
-            opacity: root.playing ? 0.5 : 0
-            color: "white"
-            lineWidth: 2.5
-            amplitudeScale: 0.4
-            Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+            enabled: root.hasPlayer && Flags.mediaCavaWave
+            live: root.playing
+            style: Flags.mediaCavaStyle
         }
 
         Item {

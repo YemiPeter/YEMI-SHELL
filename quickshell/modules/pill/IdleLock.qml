@@ -44,12 +44,17 @@ SettingsSurface {
      * is always present; a listener block is appended only for each non-zero
      * timeout, in the order lock, screen-off, suspend. Minutes are written out as
      * seconds.
+     *
+     * Screen power goes through the Lua dispatcher: in Hyprland 0.56+ a
+     * `hyprctl dispatch dpms off` string is parsed as Lua (`hl.dispatch(dpms off)`)
+     * and fails, so these lines must keep the hl.dsp.dpms({action}) shape.
+     * hypridle runs each command through /bin/sh, so the single quotes survive.
      */
     function buildConf() {
         var out = "general {\n"
             + "    lock_cmd = " + root.lockScript + "\n"
             + "    before_sleep_cmd = loginctl lock-session\n"
-            + "    after_sleep_cmd = hyprctl dispatch dpms on\n"
+            + "    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({action = \"on\"})'\n"
             + "}\n";
 
         if (Flags.idleLockMin > 0)
@@ -61,8 +66,8 @@ SettingsSurface {
         if (Flags.idleScreenOffMin > 0)
             out += "\nlistener {\n"
                 + "    timeout = " + (Flags.idleScreenOffMin * 60) + "\n"
-                + "    on-timeout = hyprctl dispatch dpms off\n"
-                + "    on-resume = hyprctl dispatch dpms on\n"
+                + "    on-timeout = hyprctl dispatch 'hl.dsp.dpms({action = \"off\"})'\n"
+                + "    on-resume = hyprctl dispatch 'hl.dsp.dpms({action = \"on\"})'\n"
                 + "}\n";
 
         if (Flags.idleSuspendMin > 0)

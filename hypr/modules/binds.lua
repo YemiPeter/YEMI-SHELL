@@ -29,10 +29,12 @@ hl.bind(mod .. " + space", hl.dsp.exec_cmd("qs ipc call pill launcher eDP-1"))
 -- Terminals
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + T",      hl.dsp.exec_cmd(terminalAlt))
--- Floating terminal: hyprlang's `[float; size 700 400]` exec rule maps to
--- window-rule-ish flags on the spawned window, expressed here as a shell run.
+-- Floating terminal: the `[float; size 700 400]` rule prefix belongs INSIDE the
+-- exec string — hl.dsp.exec_cmd() still parses it (verified: the window opens
+-- floating at exactly 700x400). A nested `hyprctl dispatch exec '...'` would
+-- fail, because 0.56 parses every hyprctl dispatch string as Lua.
 hl.bind(modS .. " + Return",
-        hl.dsp.exec_cmd("hyprctl dispatch exec '[float; size 700 400] " .. terminal .. "'"))
+        hl.dsp.exec_cmd("[float; size 700 400] " .. terminal))
 
 -- File manager (dolphin > thunar > nautilus)
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(fileManagerCmd))

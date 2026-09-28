@@ -426,28 +426,24 @@ PanelWindow {
                     z: -1
                 }
 
-                // --- Full-card cava wave (iNiR BarMediaPlayerItem style):
-                // above the blurred art (z: 0), below content (z: 2); the
-                // card's clip rounds the corners. ---
-                CavaProcess {
-                    id: musicCavaProc
-                    active: musicPanel.playerStatus === "Playing" && QsTheme.Flags.mediaCavaWave
-                    visible: false
-                }
-
-                CavaWavyLine {
+                // --- iNiR VisualizerPlayer preset: wave/bars band on the bottom
+                // 40% of the card plus its readability gradient, above the
+                // blurred art (z: 0) and below content (z: 2); the card's clip
+                // rounds the corners. ---
+                MediaVisualizer {
                     z: 1
                     anchors.fill: parent
-                    opacity: (musicPanel.playerStatus === "Playing" && QsTheme.Flags.mediaCavaWave) ? 0.7 : 0
-                    color: QsTheme.Theme.verm
-                    lineWidth: 2.5
-                    amplitudeScale: 0.4
-                    Behavior on opacity { NumberAnimation { duration: 250 } }
+                    enabled: musicPanel.hasTrack && QsTheme.Flags.mediaCavaWave
+                    live: musicPanel.playerStatus === "Playing"
+                    style: QsTheme.Flags.mediaCavaStyle
                 }
             }
 
             Rectangle {
                 id: dropdownCard
+                // The GIF popup overlays the card, so it must paint above the
+                // visualizer (z: 1) and the content row (z: 2).
+                z: 3
                 width: 380
                 height: 260
                 anchors.horizontalCenter: parent.horizontalCenter

@@ -99,6 +99,7 @@ Singleton {
     property alias wallpaperVideoEngine: adapter.wallpaperVideoEngine
     property alias wallpaperVideoAutoPause: adapter.wallpaperVideoAutoPause
     property alias mediaCavaWave: adapter.mediaCavaWave
+    property alias mediaCavaStyle: adapter.mediaCavaStyle
 
     FileView {
         id: file
@@ -227,8 +228,12 @@ Singleton {
             // Pass mpvpaper's auto-pause: mpv pauses (≈0% CPU) whenever the
             // wallpaper surface is hidden (fullscreen apps over it, screen off).
             property bool wallpaperVideoAutoPause: true
-            // Full-card cava wave on the media surfaces (pill card + music panel)
+            // Audio visualizer on the media surfaces (pill card + music panel).
+            // mediaCavaStyle picks the iNiR VisualizerPlayer preset's renderer:
+            // "wave" (filled waveform, the iNiR default) or "bars" (mirrored VU
+            // meter).
             property bool mediaCavaWave: true
+            property string mediaCavaStyle: "wave"
         }
     }
 }

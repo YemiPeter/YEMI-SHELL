@@ -26,7 +26,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/quickshell/scripts/start-shell.sh")
 
     -- Cursor theme applied through hyprctl (needs the compositor up).
-    hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 12")
+    hl.exec_cmd("hyprctl setcursor Adwaita 12")
 
     -- Polkit authentication agent for GUI sudo prompts.
     hl.exec_cmd("systemctl --user start hyprpolkitagent")

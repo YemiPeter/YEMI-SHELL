@@ -80,10 +80,25 @@ PanelWindow {
 
     Item {
         id: wallContainer
+
+        // Blur edge compensation. MultiEffect's blur kernel has no pixels to
+        // sample beyond the edge of its own item, so a screen-sized source
+        // renders its outer blurMax px unblurred. Oversizing this container by
+        // blurMax on every side gives the kernel real source data out there;
+        // the Niri layer surface clips the surplus back to the screen.
+        // Invariant: this must stay >= wallFx.blurMax (both are tied to this
+        // one constant below) or the unblurred rim returns.
+        // The children must NOT re-apply this margin: they fill this container
+        // and therefore already inherit the overscan. Adding it again would
+        // double the overscan and — because wallFx fills this container, not
+        // `wall` — make the effect's source larger than the effect itself,
+        // which would rescale the wallpaper.
+        readonly property int blurOverflow: 64
         anchors {
             fill: parent
-            margins: -64
+            margins: -wallContainer.blurOverflow
         }
+        clip: true
         // Driven by BackdropParallax when loaded (Niri); identity otherwise.
         // The ternary short-circuits, so parallaxLoader.item is never
         // dereferenced while it is null (loader inactive).
@@ -97,6 +112,13 @@ PanelWindow {
             visible: root.showImageLayer && !root.isGif
             source: root.effectiveWallpaper !== "" ? (root.effectiveWallpaper.startsWith("file://") ? root.effectiveWallpaper : "file://" + root.effectiveWallpaper) : ""
             fillMode: Image.PreserveAspectCrop
+            // Pin the decode to monitor resolution instead of the source's
+            // native size: the backdrop is always screen-sized and blurred, so
+            // decoding a 4K wallpaper at native size buys no visible detail and
+            // costs resampling + VRAM on every change. Unset (Qt.size(0, 0))
+            // means "decode at native size".
+            sourceSize: Qt.size(root.screen?.width ?? 1920,
+                                root.screen?.height ?? 1080)
         }
 
         AnimatedImage {
@@ -113,6 +135,12 @@ PanelWindow {
 
     MultiEffect {
         id: wallFx
+        // Both source branches below resolve to wallContainer's own bounds:
+        // `wall` fills wallContainer (anchors.fill: parent), and the gif path
+        // sources wallContainer directly. So filling wallContainer is correct
+        // for both branches — do NOT retarget this to `wall`, and do not shrink
+        // it to the screen, or the effect would be smaller than its source and
+        // Qt would rescale the wallpaper to fit.
         anchors.fill: wallContainer
         source: root.isGif ? wallContainer : wall
         // Effects apply to the QML-rendered backdrop, which is Niri-only; an
@@ -153,7 +181,7 @@ PanelWindow {
                      && wall.hasLoadedOnce
                      && (!root.isGif || QsSingletons.Flags.backdropEnableAnimatedBlur)
         blur: QsSingletons.Flags.backdropBlurRadius / 100.0
-        blurMax: 64
+        blurMax: wallContainer.blurOverflow
         saturation: QsSingletons.Flags.backdropSaturation / 100.0
         contrast: QsSingletons.Flags.backdropContrast / 100.0
     }

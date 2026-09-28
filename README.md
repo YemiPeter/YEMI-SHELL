@@ -23,10 +23,9 @@
 </p>
 
 <p align="center">
-  <video width="100%" controls autoplay loop muted playsinline>
-    <source src="https://github.com/YemiPeter/YEMI-SHELL/raw/refs/heads/main/screenshots/2026-09-16%2014-38-59.mp4" type="video/mp4">
-    <a href="https://github.com/YemiPeter/YEMI-SHELL/blob/main/screenshots/2026-09-16%2014-38-59.mp4">Watch the YEMI-Shell demo</a>
-  </video>
+  <a href="https://github.com/YemiPeter/YEMI-SHELL/blob/main/screenshots/2026-09-16%2014-38-59.mp4">
+    <img src="https://github.com/YemiPeter/YEMI-SHELL/raw/refs/heads/main/screenshots/yemi-demo.gif" alt="YEMI-Shell demo" width="100%" />
+  </a>
 </p>
 
 ---

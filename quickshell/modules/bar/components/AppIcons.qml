@@ -36,10 +36,10 @@ Item {
     // so the binding re-evaluates on every open/close/focus change.
     //
     // Row order mirrors the workspace dots to the left: an app whose (earliest)
-    // window sits on an earlier workspace comes earlier in the strip. Apps that
-    // share a workspace keep their opening order (toplevels arrive oldest-first,
-    // new windows append), so the row is stable — it only moves when a window
-    // actually changes workspace, or an app opens/closes.
+    // window sits on an earlier workspace comes earlier in the strip. Within one
+    // workspace apps keep the order they appear in the compositor's window list
+    // (stable while they stay open, new windows append), so the row only moves
+    // when a window changes workspace, or an app opens/closes.
     readonly property var appItems: {
         void compositor.toplevels;
         void compositor.activeToplevel;
@@ -112,6 +112,17 @@ Item {
         if (tl && tl.clazz) return tl.clazz;
         if (tl && tl.lastIpcObject && tl.lastIpcObject.class) return tl.lastIpcObject.class;
         return "";
+    }
+
+    // Workspace id for a raw toplevel: niri exposes workspace_id (and at times
+    // a `workspace` object), Hyprland a `workspace` object — and the raw ipc
+    // object carries workspace.id on both the event and the list shape.
+    function wsIdFor(tl): var {
+        if (tl && tl.workspace_id !== undefined && tl.workspace_id !== null) return tl.workspace_id;
+        if (tl && tl.workspace && tl.workspace.id !== undefined && tl.workspace.id !== null) return tl.workspace.id;
+        if (tl && tl.lastIpcObject && tl.lastIpcObject.workspace && tl.lastIpcObject.workspace.id !== undefined)
+            return tl.lastIpcObject.workspace.id;
+        return undefined;
     }
 
     function isFocusedTl(tl, active, isNiri): bool {

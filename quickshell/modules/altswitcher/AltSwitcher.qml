@@ -80,9 +80,10 @@ Scope {
     // focus moves to a window the walk did not target, or on explicit dismissal
     // (Esc, click-away, toggle-off). Navigation always walks a FROZEN copy of
     // the window list taken at run start. The live list reorders on every focus
-    // change (a focus event moves the focused window in the raw toplevel order,
-    // and the MRU sort reorders by design), so navigating live indices lands on
-    // shifted entries — the "switcher keeps going back to the same window" /
+    // change (noteFocus pulls the focused window to the front, and the derived
+    // tail folds in windows the events have not seen), so navigating live
+    // indices lands on shifted entries — the "switcher keeps going back to the
+    // same window" /
     // "windows just switch like a mix" symptoms. Re-snapshotting per tap has the
     // same flaw (fresh list = fresh index meaning); the frozen run is what keeps
     // the walk a stable cycle and the commit on the window you chose.
@@ -133,8 +134,12 @@ Scope {
     // Reread the general-blur state when the overlay opens; the async read lands
     // in the reactive binding (see the general-blur connection block above).
     onOpenChanged: {
-        if (root.open)
+        if (root.open) {
             decoFile.reload()
+            // The overlay is about to list windows: make the census as fresh as
+            // the moment demands (see the census block).
+            root.refreshLiveCensus()
+        }
         // Each open re-primes the pointer baseline: the first hover sample of a
         // run only records where the parked cursor is, it never selects.
         root.pointerPrimed = false
@@ -275,10 +280,10 @@ Scope {
     // window you are on, so the first tap of a run targets the window you came
     // from (the classic Alt+Tab target) instead of a fixed slot in a static
     // list. iNiR ships the same default ("Most recently used first"). The order
-    // comes from mruKeys (fed by compositor focus events); windows the events
-    // have not seen yet fall back to the raw toplevel order — Hyprland keeps
-    // the focused window last there, so later in raw ≈ more recently used —
-    // and finally to the old (workspace idx, app name) grouping.
+    // comes from mruKeys: noteFocus() pulls each focused window to the front,
+    // and the derived tail follows the compositor's own focus history for the
+    // windows this shell has not seen focused (that tail is what keeps the
+    // list a true "used last" order instead of a fixed creation/workspace one).
     //
     // Niri toplevels expose { id, app_id, title, workspace_id }; Hyprland
     // toplevels expose { address, title, workspace: { id }, lastIpcObject
@@ -287,29 +292,39 @@ Scope {
     // which compositor is running.
     readonly property var windows: (function () {
         const raw = compositor.toplevels || []
-        const mapped = raw
-            .map(function (w) { return root.normalizeWindow(w) })
-            .filter(function (w) { return w !== null })
-        // Fallback recency ranks (see the comment above): rank grows as the
-        // window sits earlier in the raw list, so the last raw entry wins.
-        const rawRank = {}
-        for (let i = 0; i < mapped.length; i++)
-            rawRank[mapped[i].key] = raw.length - i
+        // Raw position per key: the compositor's own list order (stable while
+        // the windows stay open), a creation-order tiebreak. mruKeys already
+        // covers every live window (event-tracked keys first, then the history
+        // tail), so this only ever decides duplicate keys — deliberately NOT a
+        // workspace grouping: a fixed grouping is what made the list read as
+        // "sorted by workspace" instead of by what was used last.
+        const pos = {}
+        const mapped = []
+        for (let i = 0; i < raw.length; i++) {
+            const w = root.normalizeWindow(raw[i])
+            if (!w)
+                continue
+            // Ghost guard: once a census has landed it decides which rows are
+            // real windows. Without this, dead toplevels stay in the list and
+            // steal taps (see the census block).
+            if (root.censusKnown && !root.liveKeys[w.key])
+                continue
+            pos[w.key] = i
+            mapped.push(w)
+        }
         mapped.sort(function (a, b) {
             const ia = root.mruKeys.indexOf(a.key)
             const ib = root.mruKeys.indexOf(b.key)
-            // Event-known windows keep their exact recency order; unknown ones
-            // queue behind them, ranked by the raw-order fallback.
-            const ka = ia >= 0 ? ia : 10000 + (rawRank[a.key] ?? 0)
-            const kb = ib >= 0 ? ib : 10000 + (rawRank[b.key] ?? 0)
+            // Recency-known windows keep their exact order; unknown ones queue
+            // behind all of them.
+            const ka = ia >= 0 ? ia : 10000
+            const kb = ib >= 0 ? ib : 10000
             if (ka !== kb)
                 return ka - kb
-            const wa = compositor.workspaces.find(function (w) { return w.id === a.wsId })
-            const wb = compositor.workspaces.find(function (w) { return w.id === b.wsId })
-            const ga = wa ? (wa.idx ?? wa.id ?? 0) : 0
-            const gb = wb ? (wb.idx ?? wb.id ?? 0) : 0
-            if (ga !== gb)
-                return ga - gb
+            const pa = pos[a.key] ?? 0
+            const pb = pos[b.key] ?? 0
+            if (pa !== pb)
+                return pa - pb
             return String(a.app).localeCompare(String(b.app))
         })
         return mapped
@@ -333,10 +348,187 @@ Scope {
         }
     }
 
+    // ── Live-window census (ghost guard, Hyprland) ─────────────────────────────
+    // WHY THIS EXISTS
+    //   quickshell's Hyprland toplevel list can hold DEAD windows indefinitely:
+    //   verified on this machine with two closed windows ("xsettingd", "vlc")
+    //   still listed long after hyprctl no longer knew them. They render as
+    //   ordinary rows — app label "Window", stale title, no workspace badge —
+    //   and every walk step that lands on one dispatches
+    //   `focuswindow address:0x…` for a window Hyprland no longer has. The
+    //   dispatch is rejected ("hl.focus: window not found") and the tap does
+    //   NOTHING: "Tab stopped moving me". A 2-ghost/5-window list eats 2 of
+    //   every 7 taps, so the symptom bites hardest when multi-tapping (this
+    //   shell's log showed the same dead address focused 11 times in 47s, one
+    //   per walk cycle, ending only when an 18s idle gap expired the walk).
+    //
+    //   The census asks Hyprland itself (`hyprctl -j clients`) and is therefore
+    //   authoritative. Rows missing from it are dropped from `windows`,
+    //   refused by focusWindow(), and pruned out of a live run by
+    //   reconcileRun(). The cadence is scoped to the switcher — one query per
+    //   fresh run, a 1.2s trickle while a run/overlay is alive — not a
+    //   shell-wide poll. Off Hyprland (niri already polls its own list) this
+    //   stays null and every guard fails OPEN: a missing census never hides or
+    //   refuses a window.
+    property var liveKeys: null              // null = unknown; else normalizedKey -> true
+    readonly property bool censusKnown: root.liveKeys !== null
+    // One-time boot notice: the log should say whether the ghost guard came up
+    // with data. A silent failure here would leave the guard off and this
+    // shell's original bug in place.
+    property bool censusAnnounced: false
+
+    // Normaliser shared with focusKey(): census and toplevel addresses must
+    // reduce to the same string ("0x" stripped, lowercase) or nothing matches.
+    function censusKey(addr) {
+        return String(addr ?? "").toLowerCase().replace(/^0x/, "")
+    }
+
+    Process {
+        id: censusProc
+        property string out: ""
+        running: false
+        command: ["hyprctl", "-j", "clients"]
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: function (data) { censusProc.out += data }
+        }
+        onExited: function (code) {
+            if (code !== 0) {
+                console.warn("[AltSwitcher] census query exited " + code + " — ghost guard stays OFF")
+                return
+            }
+            let rows
+            try {
+                rows = JSON.parse(censusProc.out)
+            } catch (e) {
+                console.warn("[AltSwitcher] census parse failed (" + e + ") — ghost guard stays OFF")
+                return
+            }
+            const live = {}
+            for (let i = 0; i < rows.length; i++) {
+                const k = root.censusKey(rows[i].address)
+                if (k)
+                    live[k] = true
+            }
+            root.liveKeys = live
+            if (!root.censusAnnounced) {
+                root.censusAnnounced = true
+                console.log("[AltSwitcher] census: " + rows.length + " live windows (ghost guard on)")
+            }
+            root.reconcileRun()
+        }
+    }
+
+    /** Ask Hyprland for its authoritative window set (no-op elsewhere). */
+    function refreshLiveCensus() {
+        if (!root.isHyprland || censusProc.running)
+            return
+        censusProc.out = ""
+        censusProc.running = true
+    }
+
+    Timer {
+        id: censusTimer
+        interval: 1200
+        repeat: true
+        running: root.isHyprland && (root.runActive || root.open)
+        onTriggered: root.refreshLiveCensus()
+    }
+
+    /**
+     * Drop members of a live walk that the census reports gone. The walk is
+     * frozen on purpose (see the run-snapshot block) — but "frozen" must not
+     * mean "dead": a window that closes mid-cycle would otherwise stay a target
+     * for the rest of walkHoldMs, and because every press restarts that hold, a
+     * user who keeps tapping keeps the dead target alive forever. The cursor is
+     * re-anchored to the same window when it survived (never re-read from the
+     * live MRU order, which is what the freeze exists to avoid), clamped
+     * otherwise.
+     */
+    function reconcileRun() {
+        if (!root.censusKnown || !root.runActive)
+            return
+        const kept = []
+        for (let i = 0; i < root.runItems.length; i++) {
+            if (root.liveKeys[root.runItems[i].key])
+                kept.push(root.runItems[i])
+        }
+        if (kept.length === root.runItems.length)
+            return
+        if (QsSingletons.Flags.debug) console.log("[AltSwitcher] census: pruning walk " + root.runItems.length + " -> " + kept.length)
+        const cursor = root.noVisualUi ? root.noUiIndex : root.currentIndex
+        const anchor = root.runItems[cursor] ? root.runItems[cursor].key : ""
+        root.runItems = kept
+        if (kept.length === 0) {
+            root.quickSwitchDone = false
+            root.noUiIndex = 0
+            root.endRun()
+            return
+        }
+        let idx = -1
+        for (let i = 0; i < kept.length; i++) {
+            if (kept[i].key === anchor) {
+                idx = i
+                break
+            }
+        }
+        if (idx < 0)
+            idx = Math.min(cursor, kept.length - 1)
+        if (root.noVisualUi)
+            root.noUiIndex = idx
+        else
+            root.currentIndex = idx
+    }
+
     // ── Focus recency (MRU) tracking ───────────────────────────────────────────
-    // Window keys in focus order, most recent first. noteFocus() is driven by
-    // the compositor's active-toplevel changes (see the Connections below).
-    property var mruKeys: []
+    // focusKeys: windows this shell has seen focused, most recent first.
+    // noteFocus() maintains it from the compositor's active-toplevel changes
+    // (see the Connections below).
+    property var focusKeys: []
+
+    // The recency list navigation sorts by: event-tracked keys first (anything
+    // the user focused since the shell started is newer than anything it did
+    // not see), then every remaining live window in the compositor's own
+    // history order. Hyprland's focusHistoryID (0 = most recently used) is the
+    // authority for that tail; windows without it (niri) keep the raw toplevel
+    // order.
+    //
+    // Derived — NOT stored — on purpose: on Hyprland the toplevel list reaches
+    // QML in two steps (the windows appear first, lastIpcObject carrying
+    // focusHistoryID lands ~100ms later), so a one-shot seed freezes the
+    // data-less order and the switcher then reads like a fixed
+    // creation/workspace order — exactly the "Alt orders them by workspace, not
+    // by used last" symptom. Re-deriving lets the tail simply re-sort as the
+    // history data arrives. It also cannot loop: nothing here writes a property
+    // the binding reads.
+    readonly property var mruKeys: {
+        const raw = compositor.toplevels || []
+        const live = {}
+        const rank = {}
+        for (let i = 0; i < raw.length; i++) {
+            const w = root.normalizeWindow(raw[i])
+            if (!w || !w.key)
+                continue
+            live[w.key] = true
+            const fh = raw[i].lastIpcObject ? raw[i].lastIpcObject.focusHistoryID : undefined
+            rank[w.key] = (fh === undefined || fh === null) ? 1000000 + i : Number(fh)
+        }
+        const out = []
+        const known = {}
+        for (let i = 0; i < root.focusKeys.length; i++) {
+            const k = root.focusKeys[i]
+            if (live[k] && !known[k]) {
+                known[k] = true
+                out.push(k)
+            }
+        }
+        const rest = []
+        for (const k in live)
+            if (!known[k])
+                rest.push(k)
+        rest.sort(function (a, b) { return rank[a] - rank[b] })
+        return out.concat(rest)
+    }
 
     function noteFocus(w) {
         if (!w)
@@ -369,16 +561,16 @@ Scope {
             }
         }
         if (QsSingletons.Flags.debug)
-            console.log("[AltSwitcher][mru] focus " + k + " (list: " + root.mruKeys.length + ")")
+            console.log("[AltSwitcher][mru] focus " + k + " (list: " + root.focusKeys.length + ")")
         // Remove-then-unshift so refocusing a window that already sits deeper in
         // the list still moves it to the front.
         const next = []
-        for (let i = 0; i < root.mruKeys.length; i++) {
-            if (root.mruKeys[i] !== k)
-                next.push(root.mruKeys[i])
+        for (let i = 0; i < root.focusKeys.length; i++) {
+            if (root.focusKeys[i] !== k)
+                next.push(root.focusKeys[i])
         }
         next.unshift(k)
-        root.mruKeys = next
+        root.focusKeys = next
     }
 
     // Key of the window the active walk currently points at (visual cursor or
@@ -391,18 +583,11 @@ Scope {
         return w ? w.key : ""
     }
 
-    // Drop keys of windows that no longer exist so the list does not grow for
-    // the whole session and stale entries cannot outrank live windows.
-    function pruneMru() {
-        if (root.mruKeys.length === 0)
-            return
-        const alive = {}
-        for (let i = 0; i < root.windows.length; i++)
-            alive[root.windows[i].key] = true
-        const next = root.mruKeys.filter(function (k) { return alive[k] })
-        if (next.length !== root.mruKeys.length)
-            root.mruKeys = next
-    }
+    // NOTE: the recency list itself is the `mruKeys` binding above — there is
+    // deliberately no pruning/seeding pass here. Building the order from
+    // compositor.toplevels inside a change handler of the list that reads it is
+    // what produced the "Binding loop detected for property windows" warnings
+    // and a list that stopped updating with them.
 
     // Shared key normaliser. Hyprland addresses reach QML with or without the
     // "0x" prefix depending on the path (toplevels have needed both forms in
@@ -438,7 +623,6 @@ Scope {
     onWindowsChanged: {
         if (root.currentIndex >= root.count)
             root.currentIndex = Math.max(0, root.count - 1)
-        root.pruneMru()
     }
 
     // ── Public API (driven by the altSwitcher IPC handler in shell.qml) ─────────
@@ -479,6 +663,11 @@ Scope {
     function startRun() {
         root.runItems = root.windows.slice()
         root.selfFocusKeys = []
+        // Recheck the census for every fresh run: the snapshot above is taken
+        // synchronously, so the query that lands right after this prunes any
+        // row that turned out dead (reconcileRun) and the walk starts from
+        // data the compositor agrees with. See the census block.
+        root.refreshLiveCensus()
         if (QsSingletons.Flags.debug) console.log("[AltSwitcher] startRun snapshot (" + root.runItems.length + " items): " + root.runItems.map(function (w) { return w.key }).join(","))
         return root.runItems.length
     }
@@ -682,10 +871,22 @@ Scope {
     function focusWindow(w) {
         if (!w)
             return
+        const k = root.focusKey(w)
+        // Ghost guard, before anything else is recorded: a target the census
+        // reports gone must not be dispatched (Hyprland answers "window not
+        // found" and the tap is a silent no-op) and must not be queued as a
+        // self-focus either — a stale queue entry would later mask a genuine
+        // external focus and keep a dead walk alive. Ending the run here makes
+        // the next press rebuild from the live list (see the census block).
+        if (root.isHyprland && root.censusKnown && k && !root.liveKeys[k]) {
+            if (QsSingletons.Flags.debug) console.log("[AltSwitcher] focusWindow: refusing dead target " + k + " -> endRun")
+            root.endRun()
+            root.refreshLiveCensus()
+            return
+        }
         // Record the key so the focus-event handler can recognise this step as
         // walker-initiated even if the event arrives after the cursor has
         // already moved on (fast tapping). See noteFocus().
-        const k = root.focusKey(w)
         if (k && root.selfFocusKeys.indexOf(k) < 0) {
             root.selfFocusKeys = root.selfFocusKeys.concat([k])
             if (QsSingletons.Flags.debug) console.log("[AltSwitcher] focusWindow: push " + k + " (queue size " + root.selfFocusKeys.length + ")")

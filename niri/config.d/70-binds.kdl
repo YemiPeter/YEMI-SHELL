@@ -35,7 +35,12 @@ binds {
 
     // Wallpaper
     Mod+W { spawn "qs" "ipc" "call" "wallpaper" "toggle" "eDP-1"; }                                      // Wallpaper toggle
-    Mod+Shift+W { spawn "skwd" "wall" "toggle"; }                                                        // Skwd wall toggle
+    // Skwd's own wallpaper picker. Launch the picker binary itself — `skwd-helm
+    // ui toggle` only drives an ALREADY RUNNING picker ("picker is not running —
+    // launch skwd-wall first"), so it silently no-oped from cold. Hyprland binds
+    // the same launcher on Super+W (hypr/modules/binds.lua).
+
+    Mod+Shift+W { spawn "skwd-wall-v2"; }                                                                  // Skwd wall picker
 
     // Lock screen
     Mod+X allow-when-locked=true { spawn "bash" "-c" "$HOME/.config/hypr/scripts/lock.sh"; }                    // Lock screen

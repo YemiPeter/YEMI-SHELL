@@ -495,12 +495,27 @@ function resetToDefault() {
             GroupLabel { text: "Media" }
 
             FieldRow {
-                label: "Cava wave"
-                caption: "Audio wave over the media cards"
+                label: "Cava visualizer"
+                caption: "Audio visualizer over the media cards"
                 LinkToggle {
                     s: root.s
                     on: Flags.mediaCavaWave
                     onToggled: Flags.mediaCavaWave = !Flags.mediaCavaWave
+                }
+            }
+
+            FieldRow {
+                label: "Visualizer style"
+                caption: "iNiR VisualizerPlayer preset"
+                visible: Flags.mediaCavaWave
+                SettingsSeg {
+                    s: root.s
+                    options: [
+                        { label: "Wave", value: "wave" },
+                        { label: "Bars", value: "bars" }
+                    ]
+                    value: Flags.mediaCavaStyle
+                    onPicked: (v) => Flags.mediaCavaStyle = v
                 }
             }
 
