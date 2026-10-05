@@ -44,16 +44,44 @@ fi
 # Let go of the session the way the session manager expects.
 #
 # `uwsm stop` is the documented path: it stops the graphical session units and
-# the compositor together, in order. Preferred whenever uwsm is present, which
-# covers both the Hyprland and Niri entries on this machine.
-if command -v uwsm >/dev/null 2>&1; then
+# the compositor together, in order. But it ONLY does that when uwsm actually
+# OWNS the running session.
+#
+#   "uwsm is installed" and "this session was started by uwsm" are different
+#   things, and conflating them is why logout appeared to do nothing.
+#
+# Verified on this machine: uwsm 0.27.0 is installed at /usr/bin/uwsm, so the
+# old `command -v uwsm` guard passed, but the session runs from the plain
+# `/usr/share/wayland-sessions/hyprland.desktop` entry (DESKTOP_SESSION=hyprland,
+# no "-uwsm" suffix). The compositor therefore lives in session-3.scope, NOT in
+# `wayland-wm@hyprland.desktop.service`, and no UWSM_* vars are exported:
+#
+#     $ systemctl --user is-active wayland-wm@hyprland.desktop.service
+#     inactive
+#     $ cat /proc/$(pgrep -x Hyprland)/cgroup
+#     0::/user.slice/user-1004.slice/session-3.scope
+#     $ uwsm stop -n
+#     Stopping compositor...
+#     Compositor is not running.
+#
+# `uwsm stop` exits 0 while doing nothing at all, so the script "succeeded" and
+# the session never went anywhere. Hence the ownership check below instead of a
+# bare `command -v uwsm`: presence of the binary must be paired with proof that
+# uwsm owns the compositor unit, otherwise we fall through to the native exit.
+if command -v uwsm >/dev/null 2>&1 \
+    && systemctl --user is-active --quiet "wayland-wm@${COMPOSITOR}.desktop.service"; then
     exec uwsm stop
 fi
 
-# --- Fallbacks: no uwsm on PATH ---------------------------------------------
-# Nothing below runs on a normal uwsm login. Kept so a session started outside
-# uwsm (a bare TTY launch, or a future non-uwsm entry) still logs out cleanly
+# --- Fallbacks: session not owned by uwsm -------------------------------------
+# This is the branch a NON-uwsm login always takes (a bare TTY launch, or a
+# desktop entry without the "-uwsm" suffix such as the plain hyprland.desktop
+# this session actually uses). Kept so such a session still logs out cleanly
 # rather than doing nothing.
+#
+# Note the Lua form is the primary here: Hyprland 0.56 parses `hyprctl dispatch`
+# arguments as Lua, so a bare `hyprctl dispatch exit` is read as Lua source and
+# fails. Only if that whole expression is rejected do we retry the legacy form.
 
 case "$COMPOSITOR" in
     niri)
