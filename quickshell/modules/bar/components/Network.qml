@@ -1,8 +1,11 @@
 import QtQuick 6.10
 import QtQuick.Layouts 6.10
 import Quickshell
+import Quickshell.Networking
 import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
+import "../../pill" as PillGlyphs
+
 
 // Clean Network indicator - No shadows, proper alignment
 Item {
@@ -13,10 +16,27 @@ Item {
     
     readonly property var network: QsServices.Network
     readonly property bool isHovered: mouseArea.containsMouse
-    readonly property bool isConnected: network?.active !== null
     readonly property bool isEnabled: network?.wifiEnabled ?? false
+    readonly property bool isConnected: network?.active !== null
     readonly property int signalStrength: isConnected ? network?.active?.strength : 0
     readonly property string networkName: isConnected ? (network?.active?.ssid ?? "Connected") : ""
+
+    // ── Wired / USB-tethered (cable) connection ──────────────────────────
+    // A phone sharing its connection over USB (or any cable link) shows up in
+    // NetworkManager as a wired device. Surface it in the same pill so a cable
+    // hotspot is visible instead of "No WiFi".
+    readonly property var netDevices: (typeof Networking !== "undefined" && Networking && Networking.devices) ? Networking.devices.values : []
+    readonly property var wiredDev: netDevices.find(d => d && d.type === DeviceType.Wired && d.connected) ?? null
+    readonly property bool isWired: wiredDev !== null
+    readonly property string wiredLabel: {
+        if (!isWired) return ""
+        const iface = String(wiredDev.name || "").toLowerCase()
+        const isUsb = iface.indexOf("usb") >= 0 || iface.indexOf("rndis") >= 0
+            || iface.indexOf("ncm") >= 0 || iface.indexOf("ecm") >= 0
+        if (isUsb) return "USB tether"
+        return "Wired"
+    }
+
     
     implicitWidth: networkRow.implicitWidth
     implicitHeight: 20
@@ -26,9 +46,22 @@ Item {
         anchors.centerIn: parent
         spacing: 5
         
+        // Connection icon (wired/USB takes precedence over WiFi)
+        PillGlyphs.GlyphIcon {
+            id: wiredIcon
+            visible: isWired
+            Layout.alignment: Qt.AlignVCenter
+            width: 14
+            height: 14
+            name: "ethernet"
+            color: isHovered ? QsSingletons.Theme.onGlow
+                : Qt.rgba(QsSingletons.Theme.cream.r, QsSingletons.Theme.cream.g, QsSingletons.Theme.cream.b, 0.8)
+        }
+
         // WiFi icon
         Text {
             id: wifiIcon
+            visible: !isWired
             Layout.alignment: Qt.AlignVCenter
             
             text: {
@@ -63,6 +96,7 @@ Item {
             Layout.maximumWidth: 70
             
             text: {
+                if (isWired) return wiredLabel
                 if (!isEnabled) return "Off"
                 if (!isConnected) return "No WiFi"
                 return networkName
@@ -70,10 +104,14 @@ Item {
             
             font.family: "JetBrainsMono Nerd Font"
             font.pixelSize: 10
-            font.weight: isConnected ? Font.Medium : Font.Normal
+            font.weight: (isWired || isConnected) ? Font.Medium : Font.Normal
             elide: Text.ElideRight
             
             color: {
+                if (isWired) {
+                    if (isHovered) return QsSingletons.Theme.cream
+                    return Qt.rgba(QsSingletons.Theme.cream.r, QsSingletons.Theme.cream.g, QsSingletons.Theme.cream.b, 0.75)
+                }
                 if (!isEnabled || !isConnected) return Qt.rgba(QsSingletons.Theme.cream.r, QsSingletons.Theme.cream.g, QsSingletons.Theme.cream.b, 0.4)
                 if (isHovered) return QsSingletons.Theme.cream
                 return Qt.rgba(QsSingletons.Theme.cream.r, QsSingletons.Theme.cream.g, QsSingletons.Theme.cream.b, 0.75)
