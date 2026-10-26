@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.compositor
+import "." as LocalSingletons
 import "../../../singletons" as QsSingletons
 
 /**
@@ -61,6 +62,9 @@ Singleton {
             return;
         }
         root.lastAppliedPath = path;
+        // Arm the notification allow-flag so this explicit change still toasts
+        // even inside the startup grace window.
+        LocalSingletons.Notifs.pendingWallpaperNotifications++;
         // "Hide main wallpaper": don't push the pick to skwd — the QuickShell
         // backdrop overlay is the sole renderer, matching iNiR's
         // backdrop.hideWallpaper semantics.

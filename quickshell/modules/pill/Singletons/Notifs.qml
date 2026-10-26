@@ -10,6 +10,17 @@ Singleton {
     property var seenIds: ({})
     property var arrivalMs: ({})
     property var popups: []
+    // Startup guard: skwd-walld emits a "Wallpaper Changed" toast on every apply,
+    // including the login-time initial paint. Suppress those during the startup
+    // window unless an explicit user change has armed the allow flag below.
+    property bool wallpaperStartupGrace: true
+    property int pendingWallpaperNotifications: 0
+    Timer {
+        interval: 180000
+        running: true
+        repeat: false
+        onTriggered: root.wallpaperStartupGrace = false
+    }
     property int tick: 0
     property var expandedApps: ({})
     property var history: []
@@ -269,6 +280,20 @@ Singleton {
         }
 
         onNotification: function(n) {
+            var summary = (n.summary || "");
+            var lower = summary.toLowerCase();
+            var isWallpaperChanged = (lower.indexOf("wallpaper") >= 0 && lower.indexOf("changed") >= 0);
+            // Suppress the spurious wallpaper-change toast that skwd-walld fires
+            // during the initial login/startup paint sequence. Explicit changes
+            // (Walls.apply) set allowNextWallpaperNotification so they still toast.
+            if (isWallpaperChanged) {
+                if (root.pendingWallpaperNotifications > 0) {
+                    root.pendingWallpaperNotifications--;
+                } else if (root.wallpaperStartupGrace) {
+                    n.tracked = false;
+                    return;
+                }
+            }
             var a = Object.assign({}, root.arrivalMs);
             a[n.id] = Date.now();
             root.arrivalMs = a;
@@ -284,7 +309,8 @@ Singleton {
             n.tracked = true;
             root.hookClosed(n);
             var critical = n.urgency === NotificationUrgency.Critical;
-            if (!QsSingletons.Flags.dnd || critical)
+            var isReloaded = (n.lastGeneration === true);
+            if (!isReloaded && (!QsSingletons.Flags.dnd || critical))
                 root.popups = root.popups.concat([n]).slice(-3);
         }
     }
