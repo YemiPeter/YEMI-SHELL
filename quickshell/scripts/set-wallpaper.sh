@@ -117,6 +117,25 @@ wait_helm() {
     return 1
 }
 
+# Renderer-liveness probe. skwd-walld never holds a Wayland connection itself
+# (rendering is delegated to a child: skwd-wall-still for static picks,
+# skwd-wall-vk for animated), so "the daemon answers helm" says nothing about
+# whether anything is on screen. A renderer counts as alive only if a process
+# with its name exists AND is not a zombie: start-shell.sh documented a
+# session where the dead renderer lingered unreaped, which a bare pgrep would
+# misread as healthy. skwd-wall-scan (the library scanner) is deliberately
+# not probed — it is not a renderer.
+renderer_alive() {
+    local pid
+    for pid in $(pgrep -x skwd-wall-still || true; pgrep -x skwd-wall-vk || true); do
+        case "$(ps -o stat= -p "$pid" 2>/dev/null)" in
+            Z*) continue ;;
+            ?*) return 0 ;;
+        esac
+    done
+    return 1
+}
+
 fail_loud() {
     echo "[set-wallpaper] ERROR: $1" >&2
     command -v notify-send >/dev/null 2>&1 && \
@@ -184,6 +203,34 @@ if ! wait_helm; then
 fi
 
 # ---------------------------------------------------------------------------
+# Renderer-liveness guard. skwd-helm applying the SAME pick the daemon already
+# has booked is a no-op — correct while the renderer child is alive, but the
+# daemon never verifies its child, and two real boot cases leave the
+# bookkeeping lying with a blank screen:
+#   * fresh boot: the daemon's session detector can fire before the
+#     compositor's Wayland socket listens (journal 2026-10-27: detector
+#     07:45:01.2 vs niri socket 07:45:01.7); the renderer it spawns dies, and
+#     every same-pick apply then no-ops (07:45:05: "no-op, already applied"
+#     while the screen was still blank).
+#   * re-login: the renderer died with the previous compositor (Io error:
+#     Broken pipe) and the surviving daemon never respawns it; nothing paints
+#     until the user's first explicit pick.
+# No helm verb forces a repaint of the current pick (pause/resume only freeze
+# animated playback), so the recovery is bouncing the daemon: a restart re-runs
+# session detection against the now-listening socket and respawns the
+# renderer. The apply below then converges on the right pick — a real paint if
+# the daemon's own restore landed on a different one, a healthy no-op if it
+# landed on the same one.
+# ---------------------------------------------------------------------------
+if ! renderer_alive; then
+    if ! systemctl --user restart skwd-walld.service; then
+        fail_loud "skwd renderer is dead and the skwd-walld.service restart failed"
+        exit 1
+    fi
+    wait_helm || { fail_loud "skwd-walld did not come back after restart"; exit 1; }
+fi
+
+# ---------------------------------------------------------------------------
 # Animated-wallpaper engine flags (mpvpaper). See is_animated() above.
 # NOTE: the old transitionEnable/transitionType/... flags.json keys were only
 # ever consumed by the retired awww paint path. skwd owns transitions now
@@ -232,6 +279,19 @@ if ! skwd-helm apply "$pic"; then
     fail_loud "skwd-helm apply failed: $pic"
     exit 1
 fi
+# Post-apply verification: if the daemon accepted the apply but no renderer
+# came up within a few seconds (the restart above did not help, GPU-side
+# failure), say so loudly instead of leaving a silently blank desktop. The
+# pick IS recorded at this point, so this is a warning, not a failure exit.
+_renderer_ok() {
+    local i
+    for i in $(seq 1 6); do
+        renderer_alive && return 0
+        sleep 0.5
+    done
+    return 1
+}
+_renderer_ok || fail_loud "skwd accepted the apply but no renderer process came up; the screen may be blank"
 if [ "$COMPOSITOR" = "hyprland" ] && [ "$CMD" != "restore" ]; then
     hyprctl reload >/dev/null 2>&1 || true
 fi

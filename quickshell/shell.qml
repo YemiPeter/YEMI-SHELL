@@ -621,6 +621,10 @@ ShellRoot {
 
     Component.onCompleted: {
         if (QsSingletons.Flags.debug) console.log("QuickShell loaded successfully!")
+        // Force-instantiate the Walls singleton at boot so its startup restore
+        // (Niri syncSkwd / Hyprland hyprStartupRestore) runs immediately instead
+        // of waiting for the wallpaper/background pill to be opened.
+        try { var _walls = Walls } catch (e) { console.log("[shell.qml] Walls instantiate ERROR:", e) }
         initStateDir.running = true
     }
 }
