@@ -68,8 +68,11 @@ if [ "$LEGACY" = "1" ]; then
     if [ "$PMODE" = "static" ]; then
         python3 "$SCRIPTS/wallcolors.py" --mode static --mood "$MOOD"
     else
-        WALL_PATH="$(resolve_wallpaper)"
+        WALL_PATH="${2:-}"
         maybe_use_backdrop_colors
+        if [ -z "$WALL_PATH" ]; then
+            WALL_PATH="$(resolve_wallpaper)"
+        fi
         python3 "$SCRIPTS/wallcolors.py" --mode dynamic --mood "$MOOD" "$WALL_PATH"
     fi
 
@@ -77,8 +80,11 @@ else
     # -------------------------------------------------------------------------
     # V2 PATH — dominance engine colors.json v2
     # -------------------------------------------------------------------------
-    WALL_PATH="$(resolve_wallpaper)"
+    WALL_PATH="${2:-}"
     maybe_use_backdrop_colors
+    if [ -z "$WALL_PATH" ]; then
+        WALL_PATH="$(resolve_wallpaper)"
+    fi
     mkdir -p "$CACHE"
 
     # Run the dominance engine once — it emits BOTH dark and light in one call,
