@@ -74,8 +74,6 @@ Singleton {
     property alias backdropBlurRadius: adapter.backdropBlurRadius
     property alias backdropSaturation: adapter.backdropSaturation
     property alias backdropContrast: adapter.backdropContrast
-    property alias backdropEnableAnimation: adapter.backdropEnableAnimation
-    property alias backdropEnableAnimatedBlur: adapter.backdropEnableAnimatedBlur
     property alias backdropUseMainWallpaper: adapter.backdropUseMainWallpaper
     property alias backdropWallpaperPath: adapter.backdropWallpaperPath
     property alias backdropThemeColors: adapter.backdropThemeColors
@@ -194,7 +192,6 @@ Singleton {
     property real backdropBlurRadius: 0
     property real backdropSaturation: 0
     property real backdropContrast: 0
-    property bool backdropEnableAnimation: false
     property bool backdropEnableAnimatedBlur: false
     property bool backdropUseMainWallpaper: true
     property string backdropWallpaperPath: ""

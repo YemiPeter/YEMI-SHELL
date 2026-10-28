@@ -39,21 +39,18 @@ PanelWindow {
 
     readonly property string effectiveWallpaper: (!QsSingletons.Flags.backdropUseMainWallpaper && QsSingletons.Flags.backdropWallpaperPath !== "") ? QsSingletons.Flags.backdropWallpaperPath : QsSingletons.WallpaperState.current
     readonly property string _wpPath: root.effectiveWallpaper || ""
-    readonly property bool isGif: root._wpPath.toLowerCase().endsWith(".gif")
     readonly property bool isVideo: {
         const lower = root._wpPath.toLowerCase();
         return lower.endsWith(".mp4") || lower.endsWith(".webm") || lower.endsWith(".mkv")
             || lower.endsWith(".avi") || lower.endsWith(".mov");
     }
-    readonly property bool isAnimated: root.isGif || root.isVideo
+    readonly property bool isAnimated: root.isVideo
 
-    // When the mpvpaper engine flag is on, animated picks (video AND gif) are
-    // owned by mpvpaper: mpv hardware-decodes in its own process on a
-    // layer-shell background surface, outside quickshell's render loop. The
-    // QML layers below hide entirely in that case — nothing here can render a
-    // video, and QML's AnimatedImage was the GIF lag source (CPU frame decode
-    // inside the shell process). With the engine off, GIFs fall back to the
-    // QML AnimatedImage path below; videos have no QML fallback.
+    // Animated picks (video) are owned by mpvpaper when the engine flag is on:
+    // mpv hardware-decodes in its own process on a layer-shell background
+    // surface, outside quickshell's render loop. Videos have no QML fallback,
+    // so the QML image layer hides entirely in that case. GIF playback in the
+    // backdrop has been removed — skwd-wall v2 owns animated wallpapers.
     readonly property bool mpvpaperOwns: QsSingletons.Flags.wallpaperVideoEngine && root.isAnimated
 
     // Whether the QML-rendered image is actually shown.
@@ -109,7 +106,7 @@ PanelWindow {
         WallpaperCrossfader {
             id: wall
             anchors.fill: parent
-            visible: root.showImageLayer && !root.isGif
+            visible: root.showImageLayer
             source: root.effectiveWallpaper !== "" ? (root.effectiveWallpaper.startsWith("file://") ? root.effectiveWallpaper : "file://" + root.effectiveWallpaper) : ""
             fillMode: Image.PreserveAspectCrop
             // Pin the decode to monitor resolution instead of the source's
@@ -121,16 +118,6 @@ PanelWindow {
                                 root.screen?.height ?? 1080)
         }
 
-        AnimatedImage {
-            id: gifWallpaper
-            anchors.fill: parent
-            visible: root.showImageLayer && root.isGif
-            playing: root.showImageLayer && root.isGif && QsSingletons.Flags.backdropEnableAnimation
-            source: root._wpPath !== "" ? (root._wpPath.startsWith("file://") ? root._wpPath : "file://" + root._wpPath) : ""
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: false
-        }
     }
 
     MultiEffect {
@@ -142,7 +129,7 @@ PanelWindow {
         // it to the screen, or the effect would be smaller than its source and
         // Qt would rescale the wallpaper to fit.
         anchors.fill: wallContainer
-        source: root.isGif ? wallContainer : wall
+        source: wall
         // Effects apply to the QML-rendered backdrop, which is Niri-only; an
         // explicit gate here stops blur/saturation/contrast bindings from
         // evaluating at all when the layer itself is off (Hyprland).
@@ -179,7 +166,6 @@ PanelWindow {
         // wallpaper change.
         blurEnabled: QsSingletons.Flags.backdropBlurRadius > 0
                      && wall.hasLoadedOnce
-                     && (!root.isGif || QsSingletons.Flags.backdropEnableAnimatedBlur)
         blur: QsSingletons.Flags.backdropBlurRadius / 100.0
         blurMax: wallContainer.blurOverflow
         saturation: QsSingletons.Flags.backdropSaturation / 100.0
