@@ -167,6 +167,7 @@ PillSurface {
             dlProc.running = true;
         } else if (Flags.wallpaperSelectionTarget === "backdrop") {
             Flags.backdropWallpaperPath = entry.path;
+            Flags.backdropUseMainWallpaper = false;
             Flags.wallpaperSelectionTarget = "";
             if (Flags.backdropThemeColors)
                 backdropColorProc.exec(["sh", "-c",
