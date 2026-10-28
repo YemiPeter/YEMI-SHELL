@@ -24,21 +24,6 @@ SettingsSurface {
     implicitHeight: Math.min(settingsHeader.implicitHeight + innerColumn.implicitHeight, maxSurfaceH)
     rows: []
 
-    /// Re-run the single-writer color pipeline (after-wall.sh) so a backdrop
-    /// color-source change takes effect. after-wall.sh itself reads
-    /// backdropThemeColors and swaps in the backdrop image when enabled.
-    function regenColors() {
-        colorRegen.exec(["sh", "-c",
-            'sh "$HOME/.config/quickshell/scripts/after-wall.sh" "' + Flags.systemMood + '"'])
-    }
-
-    Process {
-        id: colorRegen
-        onExited: (code) => {
-            if (Flags.debug) console.log("[Background] Color regen exited:", code)
-        }
-    }
-
     component Stepper: Row {
         id: step
 
@@ -302,63 +287,6 @@ SettingsSurface {
                         s: root.s
                         on: Flags.backdropEnable
                         onToggled: Flags.backdropEnable = !Flags.backdropEnable
-                    }
-                }
-
-                FieldRow {
-                    label: "Use separate wallpaper"
-                    caption: "Different image for the backdrop"
-                    visible: Flags.backdropEnable
-                    LinkToggle {
-                        s: root.s
-                        on: !Flags.backdropUseMainWallpaper
-                        onToggled: Flags.backdropUseMainWallpaper = !Flags.backdropUseMainWallpaper
-                    }
-                }
-
-                FieldRow {
-                    label: "Backdrop wallpaper"
-                    caption: "Pick the separate image"
-                    visible: Flags.backdropEnable && !Flags.backdropUseMainWallpaper
-                    height: (Flags.backdropEnable && !Flags.backdropUseMainWallpaper) ? 34 * root.s : 0
-                    Rectangle {
-                        width: 64 * root.s
-                        height: 24 * root.s
-                        radius: Motion.rSmall * root.s
-                        color: btArea.containsMouse ? Theme.frameBg : Theme.tileBg
-                        border.width: 1
-                        border.color: Theme.border
-                        Text {
-                            anchors.centerIn: parent
-                            text: "Change"
-                            color: Theme.cream
-                            font.family: Theme.font
-                            font.pixelSize: 11 * root.s
-                        }
-                        MouseArea {
-                            id: btArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                Flags.wallpaperSelectionTarget = "backdrop";
-                                pill.requestSurface("wallpaper");
-                            }
-                        }
-                    }
-                }
-
-                FieldRow {
-                    label: "Theme from backdrop"
-                    caption: "Derive shell colors from the backdrop image"
-                    visible: Flags.backdropEnable && !Flags.backdropUseMainWallpaper
-                    LinkToggle {
-                        s: root.s
-                        on: Flags.backdropThemeColors
-                        onToggled: {
-                            Flags.backdropThemeColors = !Flags.backdropThemeColors;
-                            root.regenColors();
-                        }
                     }
                 }
 

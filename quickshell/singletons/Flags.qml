@@ -74,13 +74,9 @@ Singleton {
     property alias backdropBlurRadius: adapter.backdropBlurRadius
     property alias backdropSaturation: adapter.backdropSaturation
     property alias backdropContrast: adapter.backdropContrast
-    property alias backdropUseMainWallpaper: adapter.backdropUseMainWallpaper
-    property alias backdropWallpaperPath: adapter.backdropWallpaperPath
-    property alias backdropThemeColors: adapter.backdropThemeColors
     property alias wallpaperUseMainWallpaper: adapter.wallpaperUseMainWallpaper
     property alias wallpaperHideWhenFullscreen: adapter.wallpaperHideWhenFullscreen
     property alias wallpaperMultiMonitorEnable: adapter.wallpaperMultiMonitorEnable
-    property alias wallpaperSelectionTarget: adapter.wallpaperSelectionTarget
     property alias wallpapersDirectory: adapter.wallpapersDirectory
     property alias parallaxEnable: adapter.parallaxEnable
     property alias parallaxZoom: adapter.parallaxZoom
@@ -192,13 +188,9 @@ Singleton {
     property real backdropSaturation: 0
     property real backdropContrast: 0
     property bool backdropEnableAnimatedBlur: false
-    property bool backdropUseMainWallpaper: true
-    property string backdropWallpaperPath: ""
-    property bool backdropThemeColors: false
     property bool wallpaperUseMainWallpaper: true
     property bool wallpaperHideWhenFullscreen: false
     property bool wallpaperMultiMonitorEnable: false
-    property string wallpaperSelectionTarget: ""
     property string wallpapersDirectory: ""
             property bool parallaxEnable: true
             property real parallaxZoom: 1.08

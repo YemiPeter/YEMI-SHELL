@@ -37,7 +37,7 @@ PanelWindow {
     readonly property real vr: QsSingletons.Flags.backdropVignetteRadius
     readonly property real vignetteInner: 1.0 - root.vr
 
-    readonly property string effectiveWallpaper: (!QsSingletons.Flags.backdropUseMainWallpaper && QsSingletons.Flags.backdropWallpaperPath !== "") ? QsSingletons.Flags.backdropWallpaperPath : QsSingletons.WallpaperState.current
+    readonly property string effectiveWallpaper: QsSingletons.WallpaperState.current
     readonly property string _wpPath: root.effectiveWallpaper || ""
     readonly property bool isVideo: {
         const lower = root._wpPath.toLowerCase();

@@ -89,8 +89,6 @@ PillSurface {
             var entry = root.items[root.focusIndex];
             if (!entry || entry.image !== undefined)
                 return;
-            if (Flags.wallpaperSelectionTarget === "backdrop")
-                return;
             if (entry.path === Walls.current)
                 return;
             root.activate();
@@ -165,13 +163,6 @@ PillSurface {
             dlProc.target = entry.image;
             dlProc.command = ["bash", root.searchScript, "download", entry.image];
             dlProc.running = true;
-        } else if (Flags.wallpaperSelectionTarget === "backdrop") {
-            Flags.backdropWallpaperPath = entry.path;
-            Flags.backdropUseMainWallpaper = false;
-            Flags.wallpaperSelectionTarget = "";
-            if (Flags.backdropThemeColors)
-                backdropColorProc.exec(["sh", "-c",
-                    'sh "$HOME/.config/quickshell/scripts/after-wall.sh" "' + Flags.systemMood + '"']);
         } else {
             Walls.apply(entry.path);
         }
@@ -291,15 +282,6 @@ PillSurface {
                 failed = target;
             }
             savedPath = "";
-        }
-    }
-
-    /// Regenerates the color scheme from the newly-picked backdrop image when
-    /// backdropThemeColors is enabled (after-wall.sh swaps the source itself).
-    Process {
-        id: backdropColorProc
-        onExited: (code) => {
-            if (Flags.debug) console.log("[Wallpaper] Backdrop color regen exited:", code)
         }
     }
 

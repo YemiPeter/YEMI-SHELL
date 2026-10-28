@@ -62,7 +62,7 @@ Rectangle {
     /// True when no wallpaper is configured (empty state-file → the reactive
     /// WallpaperState FileView resolves to ""). Note this tracks the SYSTEM
     /// wallpaper state, not Backdrop's Niri test overrides
-    /// (Flags.backdropWallpaperPath) — a deliberate simplification.
+    /// (single wallpaper source) — a deliberate simplification.
     readonly property bool wallpaperMissing: QsSingletons.WallpaperState.current === ""
 
     // Mood-gradient fallback colors (Feature 2 / D4). Built from existing Dyn
