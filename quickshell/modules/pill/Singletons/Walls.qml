@@ -39,6 +39,18 @@ Singleton {
     readonly property string setScript: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/set-wallpaper.sh"
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell-wallpaper"
 
+    // Whether the skwd-helm control client is available. When false, the
+    // "hide main wallpaper" lifecycle (pause/resume/sync) is a no-op and the
+    // toggle is hidden in the Background settings surface.
+    property bool skwdHelmAvailable: false
+
+    Process {
+        id: skwdHelmCheck
+        running: true
+        command: ["sh", "-c", "command -v skwd-helm >/dev/null 2>&1"]
+        onExited: (code) => { root.skwdHelmAvailable = (code === 0) }
+    }
+
     function refresh() {
         if (thumbProc.running || listProc.running || stateProc.running) {
             pending = true;
@@ -263,6 +275,10 @@ Singleton {
     function syncSkwd(hide, initial) {
         if (!Compositor.isNiri)
             return;
+        if (!root.skwdHelmAvailable) {
+            if (Flags.debug) console.log("[Walls] skwd-helm unavailable; skipping syncSkwd")
+            return;
+        }
         if (hide) {
             pauseProc.running = true;
         } else if (initial) {

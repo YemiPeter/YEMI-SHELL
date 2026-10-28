@@ -308,7 +308,7 @@ SettingsSurface {
                 FieldRow {
                     label: "Hide main wallpaper"
                     caption: "Show the real desktop wallpaper; drop QuickShell's copy and effects blur"
-                    visible: Flags.backdropEnable
+                    visible: Flags.backdropEnable && Walls.skwdHelmAvailable
                     LinkToggle {
                         s: root.s
                         on: Flags.backdropHideWallpaper
