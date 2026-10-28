@@ -125,16 +125,16 @@ Singleton {
 
     Connections {
         target: Quickshell
-        function onScreensChanged() { root.refresh() }
+        function onScreensChanged() { refreshDebounce.restart() }
     }
 
     Timer {
-        id: configChangeDebounce
-        interval: 80
+        id: refreshDebounce
+        interval: 120
         onTriggered: root.refresh()
     }
     Connections {
         target: Config
-        function onConfigChanged() { configChangeDebounce.restart() }
+        function onConfigChanged() { refreshDebounce.restart() }
     }
 }
