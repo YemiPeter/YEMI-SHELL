@@ -59,7 +59,6 @@ PanelWindow {
     // Hyprland: awww paints the real wallpaper; the QML backdrop is Niri-only
     // and does not render here, so the image layer is never shown.
     readonly property bool showImageLayer: Compositor.isNiri
-                                           && !QsSingletons.Flags.backdropHideWallpaper
                                            && !root.mpvpaperOwns
 
     // Niri-only backdrop layer. On Hyprland, awww owns the wallpaper and the

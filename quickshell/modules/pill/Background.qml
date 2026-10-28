@@ -306,17 +306,6 @@ SettingsSurface {
                 }
 
                 FieldRow {
-                    label: "Hide main wallpaper"
-                    caption: "Show the real desktop wallpaper; drop QuickShell's copy and effects blur"
-                    visible: Flags.backdropEnable && Walls.skwdHelmAvailable
-                    LinkToggle {
-                        s: root.s
-                        on: Flags.backdropHideWallpaper
-                        onToggled: Flags.backdropHideWallpaper = !Flags.backdropHideWallpaper
-                    }
-                }
-
-                FieldRow {
                     label: "Use separate wallpaper"
                     caption: "Different image for the backdrop"
                     visible: Flags.backdropEnable

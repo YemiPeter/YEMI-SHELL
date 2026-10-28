@@ -77,7 +77,6 @@ Singleton {
     property alias backdropUseMainWallpaper: adapter.backdropUseMainWallpaper
     property alias backdropWallpaperPath: adapter.backdropWallpaperPath
     property alias backdropThemeColors: adapter.backdropThemeColors
-    property alias backdropHideWallpaper: adapter.backdropHideWallpaper
     property alias wallpaperUseMainWallpaper: adapter.wallpaperUseMainWallpaper
     property alias wallpaperHideWhenFullscreen: adapter.wallpaperHideWhenFullscreen
     property alias wallpaperMultiMonitorEnable: adapter.wallpaperMultiMonitorEnable
@@ -196,7 +195,6 @@ Singleton {
     property bool backdropUseMainWallpaper: true
     property string backdropWallpaperPath: ""
     property bool backdropThemeColors: false
-    property bool backdropHideWallpaper: false
     property bool wallpaperUseMainWallpaper: true
     property bool wallpaperHideWhenFullscreen: false
     property bool wallpaperMultiMonitorEnable: false

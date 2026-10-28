@@ -7,10 +7,9 @@
 #                "set"   -> set the wallpaper given by [path]
 #                "restore" -> paint [path] (or last from state) WITHOUT touching the
 #                            state file or re-running after-wall.sh color pipeline.
-#                            Used by Niri "hide main wallpaper" → restore: syncSkwd
-#                            fires on every startup with backdropHideWallpaper=false
-#                            and passes the LIVE state-file pick — re-applies via
-#                            skwd without clobbering the real state file.
+#                            Used for startup restore: re-applies the LIVE
+#                            state-file pick via skwd without clobbering the
+#                            real state file.
 #                (any)   -> pick a random wallpaper from the bag
 #
 # What init/set/(random) always do:

@@ -39,18 +39,6 @@ Singleton {
     readonly property string setScript: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/set-wallpaper.sh"
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell-wallpaper"
 
-    // Whether the skwd-helm control client is available. When false, the
-    // "hide main wallpaper" lifecycle (pause/resume/sync) is a no-op and the
-    // toggle is hidden in the Background settings surface.
-    property bool skwdHelmAvailable: false
-
-    Process {
-        id: skwdHelmCheck
-        running: true
-        command: ["sh", "-c", "command -v skwd-helm >/dev/null 2>&1"]
-        onExited: (code) => { root.skwdHelmAvailable = (code === 0) }
-    }
-
     function refresh() {
         if (thumbProc.running || listProc.running || stateProc.running) {
             pending = true;
@@ -77,23 +65,6 @@ Singleton {
         // Arm the notification allow-flag so this explicit change still toasts
         // even inside the startup grace window.
         LocalSingletons.Notifs.pendingWallpaperNotifications++;
-        // "Hide main wallpaper": don't push the pick to skwd — the QuickShell
-        // backdrop overlay is the sole renderer, matching iNiR's
-        // backdrop.hideWallpaper semantics.
-        // Keep the in-memory current so Backdrop shows the pick, and still run
-        // the color pipeline.
-        // Niri-only: no Backdrop on Hyprland, so never skip the real paint (skwd) here.
-        if (QsSingletons.Flags.backdropHideWallpaper && Compositor.isNiri) {
-            root.current = path;
-            // Still record the pick in the state file: WallpaperState (which
-            // Backdrop actually renders) watches it, and it lets the skwd
-            // resume / next-login restore land on the last pick.
-            stateWriteProc.wallPath = path;
-            stateWriteProc.running = true;
-            afterWallProc.wallPath = path;
-            afterWallProc.running = true;
-            return;
-        }
         applyProc.command = ["bash", root.setScript, Compositor.runningCompositor, "set", path];
         applyProc.running = true;
     }
@@ -163,12 +134,7 @@ Singleton {
         command: ["sh", "-c", "cat \"$1\" 2>/dev/null || true", "_", root.stateFile]
         stdout: StdioCollector {
             onStreamFinished: {
-                // While "hide main wallpaper" is on the external daemon never
-                // wrote the state file, so keep showing the applied pick.
-                if (QsSingletons.Flags.backdropHideWallpaper)
-                    root.current = root.lastAppliedPath;
-                else
-                    root.current = this.text.trim();
+                root.current = this.text.trim();
                 if (root.pending) {
                     root.pending = false;
                     Qt.callLater(root.refresh);
@@ -235,13 +201,12 @@ Singleton {
 
     Component.onCompleted: {
         refresh();
-        syncSkwd(QsSingletons.Flags.backdropHideWallpaper, true);
     }
 
     // ── Hyprland startup self-heal ───────────────────────────────────────────
     // The login paint is done by autostart.lua's detached `set-wallpaper.sh
     // hyprland init`, which now waits out skwd-walld's slow session detection
-    // (~56s at boot) before applying. syncSkwd() below is a Niri-only path, so
+    // (~56s at boot) before applying. (hide-wallpaper sync removed)
     // on Hyprland nothing here previously noticed if that init had failed —
     // the session simply kept a bare desktop until the user re-picked.
     //
@@ -263,66 +228,6 @@ Singleton {
                   "  exec bash \"$2\" hyprland init; " +
                   "fi",
                   "_", root.stateFile, root.setScript]
-    }
-
-    // ── "Hide wallpaper" ↔ skwd lifecycle ────────────────────────────────────
-    // Niri: when the setting is ON, skwd's paint is frozen (skwd-helm pause)
-    // so the QML Backdrop becomes the only renderer; when turned OFF (or at
-    // startup with the setting OFF) it is resumed. Hyprland keeps skwd
-    // painting regardless — pausing it there would leave a frozen desktop
-    // under the shell. (skwd-helm pause/resume replaces the old awww
-    // kill/restore lifecycle; awww was retired.)
-    function syncSkwd(hide, initial) {
-        if (!Compositor.isNiri)
-            return;
-        if (!root.skwdHelmAvailable) {
-            if (Flags.debug) console.log("[Walls] skwd-helm unavailable; skipping syncSkwd")
-            return;
-        }
-        if (hide) {
-            pauseProc.running = true;
-        } else if (initial) {
-            // Startup with hide OFF: skwd repaints its own last wallpaper on
-            // launch, but the state file is the shell's source of truth and
-            // the two can diverge (e.g. picks made while the backdrop owned
-            // the screen). Re-apply the state-file pick via the dispatcher's
-            // "restore" — paint only, no state write, no color pipeline.
-            syncProc.running = true;
-        } else {
-            resumeProc.running = true;
-        }
-    }
-
-    Connections {
-        target: QsSingletons.Flags
-        function onBackdropHideWallpaperChanged() {
-            root.syncSkwd(QsSingletons.Flags.backdropHideWallpaper, false);
-        }
-    }
-
-    Process {
-        id: pauseProc
-        command: ["skwd-helm", "pause"]
-    }
-
-    Process {
-        id: resumeProc
-        command: ["skwd-helm", "resume"]
-    }
-
-    Process {
-        id: syncProc
-        // Startup sync (Niri, hide OFF): bring skwd onto the state file's
-        // pick via set-wallpaper.sh restore. Falls back to init when the
-        // state file is empty or names a missing file.
-        command: ["bash", "-c",
-                  "P=$(cat \"$1\" 2>/dev/null); " +
-                  "if [ -n \"$P\" ] && [ -f \"$P\" ]; then " +
-                  "  exec bash \"$2\" \"$3\" restore \"$P\"; " +
-                  "else " +
-                  "  exec bash \"$2\" \"$3\" init; " +
-                  "fi",
-                  "_", root.stateFile, root.setScript, Compositor.runningCompositor]
     }
 
     Process {
