@@ -367,9 +367,10 @@ ShellRoot {
 
     // Background renderer windows (one per screen) — single layer now.
     // Backdrop.qml is the sole background component (Wallpaper.qml was
-    // collapsed into it during the wallpaper rearchitect).
+    // collapsed into it during the wallpaper rearchitect). Niri-only: on
+    // Hyprland awww/skwd owns the wallpaper and no QML backdrop is needed.
     Variants {
-        model: Quickshell.screens
+        model: Compositor.isNiri ? Quickshell.screens : []
         Background.Backdrop {
             modelData: modelData
         }
