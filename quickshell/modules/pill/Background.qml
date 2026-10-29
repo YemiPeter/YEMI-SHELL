@@ -375,6 +375,8 @@ SettingsSurface {
 
 
 
+            }
+
             WheelScroller { flick: scroller }
         }
     }
