@@ -116,12 +116,6 @@ SettingsSurface {
         border.color: Theme.hairSoft
         clip: true
 
-        Glass {
-            anchors.fill: parent
-            radius: parent.radius
-            tintScale: 1.0
-        }
-
         readonly property real pad: 4 * root.s
 
         Column {
@@ -252,25 +246,13 @@ SettingsSurface {
             showBack: true
         }
 
-        Flickable {
-            id: scroller
+        Column {
+            id: innerColumn
             anchors.left: parent.left
             anchors.right: parent.right
-            height: Math.max(0, root.height - settingsHeader.height)
-            contentHeight: innerColumn.implicitHeight
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-
-            onContentYChanged: {
-                if (backdropGroup.y + backdropGroup.height < contentY && !backdropGroup.collapsed)
-                    backdropGroup.collapsed = true
-            }
-
-            Column {
-                id: innerColumn
-                width: parent.width
-                spacing: 10 * root.s
-                bottomPadding: 12 * root.s
+            width: parent.width
+            spacing: 10 * root.s
+            bottomPadding: 12 * root.s
 
             Group {
                 id: backdropGroup
@@ -373,11 +355,6 @@ SettingsSurface {
                 }
             }
 
-
-
-            }
-
-            WheelScroller { flick: scroller }
         }
     }
 }
