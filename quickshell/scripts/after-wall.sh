@@ -56,6 +56,11 @@ else
     # -------------------------------------------------------------------------
     # V2 PATH — dominance engine colors.json v2
     # -------------------------------------------------------------------------
+    # Static palette mode pins the palette; do not re-derive from the wallpaper.
+    if [ "$PMODE" = "static" ]; then
+        echo "[after-wall.sh] static palette mode — skipping color derivation"
+        exit 0
+    fi
     WALL_PATH="${2:-}"
     if [ -z "$WALL_PATH" ]; then
         WALL_PATH="$(resolve_wallpaper)"

@@ -301,6 +301,8 @@ fi
 # re-syncing skwd to the pick already on screen), so the palette stays
 # correct and we avoid re-triggering wallust / reload storms.
 # ---------------------------------------------------------------------------
-if [ "$CMD" != "restore" ]; then
+# Static palette mode pins the palette; never re-derive colors from the wallpaper.
+PALETTE_MODE="$(jq -r '.paletteMode // "dynamic"' "$FLAGS_FILE" 2>/dev/null || echo dynamic)"
+if [ "$CMD" != "restore" ] && [ "$PALETTE_MODE" = "dynamic" ]; then
     bash "$SCRIPTS_DIR/after-wall.sh" "dynamic" "$PAINT_PIC" >/dev/null 2>&1 || true
 fi
