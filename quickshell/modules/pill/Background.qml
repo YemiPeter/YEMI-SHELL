@@ -264,8 +264,6 @@ SettingsSurface {
             onContentYChanged: {
                 if (backdropGroup.y + backdropGroup.height < contentY && !backdropGroup.collapsed)
                     backdropGroup.collapsed = true
-                if (parallaxGroup.y + parallaxGroup.height < contentY && !parallaxGroup.collapsed)
-                    parallaxGroup.collapsed = true
             }
 
             Column {
@@ -375,61 +373,7 @@ SettingsSurface {
                 }
             }
 
-            Group {
-                id: parallaxGroup
-                title: "Parallax"
-                collapsed: false
-                visible: Compositor.isNiri
 
-                FieldRow {
-                    label: "Parallax"
-                    caption: "Slide the wallpaper between workspaces"
-                    
-                    LinkToggle {
-                        s: root.s
-                        on: Flags.parallaxEnable
-                        onToggled: Flags.parallaxEnable = !Flags.parallaxEnable
-                    }
-                }
-
-                FieldRow {
-                    label: "Zoom"
-                    caption: "How much the wallpaper scales to free edge pixels"
-                    visible: Flags.parallaxEnable
-                    height: Flags.parallaxEnable ? 34 * root.s : 0
-                    
-                    Stepper {
-                        value: Flags.parallaxZoom
-                        display: (Flags.parallaxZoom * 100).toFixed(0) + "%"
-                        onStepped: (dir) => {
-                            var next = Math.max(1.0, Math.min(1.2, Math.round((Flags.parallaxZoom + dir * 0.01) * 100) / 100));
-                            if (next === Flags.parallaxZoom)
-                                return;
-                            Flags.parallaxZoom = next;
-                        }
-                    }
-                }
-
-                FieldRow {
-                    label: "Strength"
-                    caption: "How far it glides per workspace"
-                    visible: Flags.parallaxEnable
-                    height: Flags.parallaxEnable ? 34 * root.s : 0
-                    
-                    Stepper {
-                        value: Flags.parallaxStrength
-                        display: (Flags.parallaxStrength * 100).toFixed(0) + "%"
-                        onStepped: (dir) => {
-                            var next = Math.max(0, Math.min(1, Math.round((Flags.parallaxStrength + dir * 0.05) * 100) / 100));
-                            if (next === Flags.parallaxStrength)
-                                return;
-                            Flags.parallaxStrength = next;
-                        }
-                    }
-                }
-            }
-
-            }
 
             WheelScroller { flick: scroller }
         }

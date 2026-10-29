@@ -26,12 +26,6 @@ PanelWindow {
 
     mask: Region { width: 0; height: 0 }
 
-    // Niri-only workspace parallax, loaded through a Loader so Hyprland never
-    // evaluates parallax math or holds a Behavior animator object. The loaded
-    // component owns shift/parallaxScale and the x-animation; see
-    // BackdropParallax.qml.
-    readonly property bool parallaxActive: parallaxLoader.active && parallaxLoader.item !== null
-
     readonly property real dim: (QsSingletons.Flags.backdropEnable && QsSingletons.Flags.backdropEffects) ? QsSingletons.Flags.backdropDim : 0
     readonly property real vignette: (QsSingletons.Flags.backdropEnable && QsSingletons.Flags.backdropEffects && QsSingletons.Flags.backdropVignetteEnable) ? QsSingletons.Flags.backdropVignette : 0
     readonly property real vr: QsSingletons.Flags.backdropVignetteRadius
@@ -65,15 +59,6 @@ PanelWindow {
     // QML overlay must not run (no parallax, no crossfader, no effects).
     visible: QsSingletons.Flags.backdropEnable && Compositor.isNiri
 
-    Loader {
-        id: parallaxLoader
-        anchors.fill: parent
-        active: Compositor.isNiri
-        sourceComponent: BackdropParallax {
-            monitorScreen: root.screen
-        }
-    }
-
     Item {
         id: wallContainer
 
@@ -95,12 +80,8 @@ PanelWindow {
             margins: -wallContainer.blurOverflow
         }
         clip: true
-        // Driven by BackdropParallax when loaded (Niri); identity otherwise.
-        // The ternary short-circuits, so parallaxLoader.item is never
-        // dereferenced while it is null (loader inactive).
-        x: root.parallaxActive ? parallaxLoader.item.containerX : 0
-        scale: root.parallaxActive ? parallaxLoader.item.parallaxScale : 1.0
-        transformOrigin: Item.Center
+        x: 0
+        scale: 1.0
 
         WallpaperCrossfader {
             id: wall

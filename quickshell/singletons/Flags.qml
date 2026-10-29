@@ -78,9 +78,6 @@ Singleton {
     property alias wallpaperHideWhenFullscreen: adapter.wallpaperHideWhenFullscreen
     property alias wallpaperMultiMonitorEnable: adapter.wallpaperMultiMonitorEnable
     property alias wallpapersDirectory: adapter.wallpapersDirectory
-    property alias parallaxEnable: adapter.parallaxEnable
-    property alias parallaxZoom: adapter.parallaxZoom
-    property alias parallaxStrength: adapter.parallaxStrength
     property alias wallpaperEnableAnimation: adapter.wallpaperEnableAnimation
     property alias wallpaperEnableBlur: adapter.wallpaperEnableBlur
     property alias wallpaperEnableAnimatedBlur: adapter.wallpaperEnableAnimatedBlur
@@ -192,10 +189,7 @@ Singleton {
     property bool wallpaperHideWhenFullscreen: false
     property bool wallpaperMultiMonitorEnable: false
     property string wallpapersDirectory: ""
-            property bool parallaxEnable: true
-            property real parallaxZoom: 1.08
-            property real parallaxStrength: 0.5
-            property bool wallpaperEnableAnimation: false
+                                    property bool wallpaperEnableAnimation: false
             property bool wallpaperEnableBlur: false
             property bool wallpaperEnableAnimatedBlur: false
             property int wallpaperBlurRadius: 32
