@@ -59,6 +59,7 @@ else
     # Static palette mode pins the palette; do not re-derive from the wallpaper.
     if [ "$PMODE" = "static" ]; then
         echo "[after-wall.sh] static palette mode — skipping color derivation"
+        qs ipc call wallpaper reload 2>/dev/null || true
         exit 0
     fi
     WALL_PATH="${2:-}"
@@ -124,6 +125,10 @@ python3 "$SCRIPTS/apply-terminal-colors.py" || true
 # Debug logging: report file state before IPC, call IPC without hiding errors,
 # and report exit code after so we can trace failures in the IPC roundtrip.
 echo "[after-wall.sh] About to call IPC reload"
+
+# Force the shell's Backdrop to re-read the state file (inotify can miss
+# rapid/atomic rewrites, leaving it stuck on the previous wallpaper).
+qs ipc call wallpaper reload 2>/dev/null || true
 
 # Signal quickshell to re-read (registered target, not the dead matugenReload)
 # NOTE: intentionally not redirecting stderr/stdout or swallowing errors so we

@@ -41,6 +41,10 @@ ShellRoot {
             if (target.length > 0)
                 QsSingletons.PillState.toggleSurface(target, "wallpaper");
         }
+
+        function reload(): void {
+            try { QsSingletons.WallpaperState.reload() } catch (e) { console.log("[shell.qml] wallpaper.reload ERROR:", e) }
+        }
     }
 
     // === Music IPC Handler ===

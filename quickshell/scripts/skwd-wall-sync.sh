@@ -47,6 +47,9 @@ skwd-helm watch 2>/dev/null | while IFS= read -r line; do
     # picks set-wallpaper.sh already coloured, and re-running the pipeline on
     # those would duplicate work and cause a visible palette flicker.
     [ "$changed" = "1" ] || continue
+    # Force the shell's Backdrop to re-read the state file (inotify can miss
+    # rapid/atomic rewrites, leaving it stuck on the previous wallpaper).
+    qs ipc call wallpaper reload 2>/dev/null || true
     [ "$palette_mode" = "dynamic" ] || continue
     "$AFTER_WALL" "${YEMI_MOOD:-$(jq -r '.systemMood // "dark"' "$FLAGS" 2>/dev/null || echo dark)}" "$path" || true
 done

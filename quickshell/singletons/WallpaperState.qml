@@ -16,6 +16,10 @@ Singleton {
 
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell-wallpaper"
 
+    function reload(): void {
+        file.reload()
+    }
+
     FileView {
         id: file
         path: root.stateFile
