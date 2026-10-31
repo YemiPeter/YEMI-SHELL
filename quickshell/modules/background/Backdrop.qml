@@ -39,7 +39,8 @@ PanelWindow {
         return lower.endsWith(".mp4") || lower.endsWith(".webm") || lower.endsWith(".mkv")
             || lower.endsWith(".avi") || lower.endsWith(".mov");
     }
-    readonly property bool isAnimated: root.isVideo
+    readonly property bool isGif: root._wpPath.toLowerCase().endsWith(".gif");
+    readonly property bool isAnimated: root.isVideo || root.isGif;
 
     // Animated picks (video) are owned by mpvpaper when the engine flag is on:
     // mpv hardware-decodes in its own process on a layer-shell background
@@ -56,7 +57,9 @@ PanelWindow {
     readonly property bool showImageLayer: Compositor.isNiri
                                            && !root.isAnimated
     readonly property bool showVideoLayer: Compositor.isNiri
-                                          && root.isAnimated
+                                          && root.isVideo
+    readonly property bool showGifLayer: Compositor.isNiri
+                                        && root.isGif
 
     // Niri-only backdrop layer. On Hyprland, awww owns the wallpaper and the
     // QML overlay must not run (no parallax, no crossfader, no effects).
@@ -114,6 +117,22 @@ PanelWindow {
          }
 
 
+         AnimatedImage {
+             id: gifWall
+             anchors.fill: parent
+             visible: root.showGifLayer
+             source: root.showGifLayer && root.effectiveWallpaper !== ""
+                     ? (root.effectiveWallpaper.startsWith("file://") ? root.effectiveWallpaper : "file://" + root.effectiveWallpaper)
+                     : ""
+             fillMode: Image.PreserveAspectCrop
+             playing: true
+             cache: false
+             asynchronous: true
+             sourceSize: Qt.size(root.screen?.width ?? 1920,
+                                 root.screen?.height ?? 1080)
+         }
+
+
 
     }
 
@@ -126,7 +145,7 @@ PanelWindow {
         // it to the screen, or the effect would be smaller than its source and
         // Qt would rescale the wallpaper to fit.
         anchors.fill: wallContainer
-        source: root.isAnimated ? videoWall : wall
+        source: root.isGif ? gifWall : (root.isVideo ? videoWall : wall)
         // Effects apply to the QML-rendered backdrop, which is Niri-only; an
         // explicit gate here stops blur/saturation/contrast bindings from
         // evaluating at all when the layer itself is off (Hyprland).
@@ -162,7 +181,9 @@ PanelWindow {
         // wallpaper decodes and would re-trigger the same race on every
         // wallpaper change.
         blurEnabled: QsSingletons.Flags.backdropBlurRadius > 0
-                     && (root.isAnimated ? videoWall.playbackState === MediaPlayer.PlayingState : wall.hasLoadedOnce)
+                     && (root.isGif ? gifWall.status === Image.Ready
+                                    : (root.isVideo ? videoWall.playbackState === MediaPlayer.PlayingState
+                                                    : wall.hasLoadedOnce))
         blur: QsSingletons.Flags.backdropBlurRadius / 100.0
         blurMax: wallContainer.blurOverflow
         saturation: QsSingletons.Flags.backdropSaturation / 100.0
