@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import QtMultimedia
 import Quickshell
 import Quickshell.Wayland
 import qs.compositor
@@ -53,7 +54,9 @@ PanelWindow {
     // Hyprland: awww paints the real wallpaper; the QML backdrop is Niri-only
     // and does not render here, so the image layer is never shown.
     readonly property bool showImageLayer: Compositor.isNiri
-                                           && !root.mpvpaperOwns
+                                           && !root.isAnimated
+    readonly property bool showVideoLayer: Compositor.isNiri
+                                          && root.isAnimated
 
     // Niri-only backdrop layer. On Hyprland, awww owns the wallpaper and the
     // QML overlay must not run (no parallax, no crossfader, no effects).
@@ -97,6 +100,20 @@ PanelWindow {
             sourceSize: Qt.size(root.screen?.width ?? 1920,
                                 root.screen?.height ?? 1080)
         }
+         Video {
+             id: videoWall
+             anchors.fill: parent
+             visible: root.showVideoLayer
+             source: root.showVideoLayer && root.effectiveWallpaper !== ""
+                     ? (root.effectiveWallpaper.startsWith("file://") ? root.effectiveWallpaper : "file://" + root.effectiveWallpaper)
+                     : ""
+             fillMode: VideoOutput.PreserveAspectCrop
+             loops: MediaPlayer.Infinite
+             autoPlay: true
+             muted: true
+         }
+
+
 
     }
 
@@ -109,7 +126,7 @@ PanelWindow {
         // it to the screen, or the effect would be smaller than its source and
         // Qt would rescale the wallpaper to fit.
         anchors.fill: wallContainer
-        source: wall
+        source: root.isAnimated ? videoWall : wall
         // Effects apply to the QML-rendered backdrop, which is Niri-only; an
         // explicit gate here stops blur/saturation/contrast bindings from
         // evaluating at all when the layer itself is off (Hyprland).
@@ -145,7 +162,7 @@ PanelWindow {
         // wallpaper decodes and would re-trigger the same race on every
         // wallpaper change.
         blurEnabled: QsSingletons.Flags.backdropBlurRadius > 0
-                     && wall.hasLoadedOnce
+                     && (root.isAnimated ? videoWall.playbackState === MediaPlayer.PlayingState : wall.hasLoadedOnce)
         blur: QsSingletons.Flags.backdropBlurRadius / 100.0
         blurMax: wallContainer.blurOverflow
         saturation: QsSingletons.Flags.backdropSaturation / 100.0
