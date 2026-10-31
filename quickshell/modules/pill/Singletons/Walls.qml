@@ -186,9 +186,10 @@ Singleton {
     // the same path, so the sync script sees no change and skips re-theming.
     Process {
         id: skwdSyncProc
-        // Hyprland-only for now: that is the compositor this return path was
-        // verified on. Niri keeps its existing backdrop lifecycle untouched.
-        running: Compositor.isHyprland
+        // Runs on both compositors: skwd's own picker ($mod+Shift+W) bypasses
+        // set-wallpaper.sh, so this watcher is the only thing that propagates
+        // such a pick into the state file and the color pipeline.
+        running: Compositor.isHyprland || Compositor.isNiri
         command: ["bash", (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/skwd-wall-sync.sh"]
         onExited: skwdSyncRestart.start()
     }
@@ -230,8 +231,31 @@ Singleton {
                   "_", root.stateFile, root.setScript]
     }
 
+    // ── Niri startup self-heal ───────────────────────────────────────────────
+    // On Niri, skwd owns the visible wallpaper and is the source of truth, but
+    // the shell's state file + color pipeline may lag behind (e.g. a pick made
+    // through skwd's own picker before the sync watcher was running, or a prior
+    // session). Once skwd's helm IPC answers, align the state file + colors to
+    // skwd's current pick so the Backdrop and the theme match what's on screen.
+    // Idempotent: if state already matches skwd's current pick, nothing runs.
+    Process {
+        id: niriStartupSync
+        running: Compositor.isNiri
+        command: ["bash", "-c",
+                  "S=\"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/skwd-wall-v2/wall.sock\"; " +
+                  "for i in $(seq 1 180); do [ -S \"$S\" ] && skwd-helm current >/dev/null 2>&1 && break; sleep 0.5; done; " +
+                  "P=$(skwd-helm current 2>/dev/null | cut -f2); " +
+                  "[ -n \"$P\" ] && [ -f \"$P\" ] || exit 0; " +
+                  "STATE=$(cat \"$1\" 2>/dev/null); " +
+                  "[ \"$STATE\" = \"$P\" ] && exit 0; " +
+                  "exec bash \"$2\" niri set \"$P\"; ",
+                  "_", root.stateFile, root.setScript]
+    }
+
+
     Process {
         id: stateWriteProc
+
         property string wallPath: ""
         command: ["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '%s\\n' \"$2\" > \"$1\"", "_", root.stateFile, wallPath]
     }

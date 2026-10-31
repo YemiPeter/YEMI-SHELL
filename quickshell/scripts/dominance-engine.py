@@ -34,6 +34,7 @@ import colorsys
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 
 # ---------------------------------------------------------------------------
@@ -524,6 +525,31 @@ def main():
         sys.exit(2)
 
     wallpaper = sys.argv[1]
+    display_wallpaper = wallpaper
+
+    # Animated wallpapers (video/gif) cannot be sampled directly by ImageMagick
+    # without hanging; resolve a still poster frame for color extraction instead.
+    # Prefer skwd's cached video-thumb (webp) when present, else extract one
+    # frame with ffmpeg into the temp dir. colors.json still records the original
+    # wallpaper path.
+    _ANIM_EXT = {".mp4", ".webm", ".mkv", ".avi", ".mov", ".gif"}
+    if os.path.splitext(wallpaper)[1].lower() in _ANIM_EXT:
+        base = os.path.splitext(os.path.basename(wallpaper))[0]
+        thumb = os.path.join(os.path.expanduser("~/.cache/skwd-wall-v2/video-thumbs"),
+                            base + ".webp")
+        if os.path.isfile(thumb):
+            wallpaper = thumb
+        else:
+            tmp = os.path.join("/tmp", "yemi-wall-frame.png")
+            try:
+                subprocess.run(["ffmpeg", "-y", "-i", display_wallpaper, "-frames:v", "1", tmp],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
+                               timeout=30)
+                if os.path.isfile(tmp):
+                    wallpaper = tmp
+            except Exception:
+                pass
+
     ref_keys = load_reference_keys()
     print(f"Schema keys matched against colors.json ({len(ref_keys)}): "
           + ", ".join(ref_keys), file=sys.stderr)
@@ -554,7 +580,7 @@ def main():
     output = {
         "version": 2,
         "generator": "dominance",
-        "wallpaper": wallpaper,
+        "wallpaper": display_wallpaper,
         "seed": rgb_to_hex(dominance[0]),
         "scheme_type": "scheme-content",
         "dark": dark_out,
