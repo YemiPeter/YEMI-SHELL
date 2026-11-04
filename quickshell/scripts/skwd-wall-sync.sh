@@ -43,6 +43,16 @@ skwd-helm watch 2>/dev/null | while IFS= read -r line; do
     [ "$(cat "$STATE" 2>/dev/null)" = "$path" ] || changed=1
     [ "$changed" = "1" ] && printf '%s\n' "$path" > "$STATE"
 
+    # On Niri, animated wallpapers are rendered by the shell's own Backdrop, so
+    # drop any skwd renderer that this pick may have spawned, letting the
+    # effected backdrop layer show through.
+    case "$XDG_CURRENT_DESKTOP" in
+        *[Nn]iri*) case "$path" in
+            *.mp4|*.webm|*.mkv|*.avi|*.mov|*.gif)
+                pkill -f 'skwd-wall-vk|skwd-wall-paper|skwd-paper-v2' 2>/dev/null || true ;;
+        esac ;;
+    esac
+
     # Re-theme on real changes only: skwd emits the same applied event for the
     # picks set-wallpaper.sh already coloured, and re-running the pipeline on
     # those would duplicate work and cause a visible palette flicker.

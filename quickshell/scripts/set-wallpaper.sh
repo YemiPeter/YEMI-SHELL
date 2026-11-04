@@ -269,28 +269,32 @@ fi
 # picks: if the user turns it OFF, animated files are refused with a loud
 # error instead of being painted (skwd would play them anyway otherwise).
 # ---------------------------------------------------------------------------
+SKIP_PAINT=0
+if [ "$COMPOSITOR" = "niri" ] && is_animated "$pic"; then
+    SKIP_PAINT=1
+fi
+
 PAINT_PIC="$pic"
 if [ "$CMD" != "restore" ] && [ "$V_ENGINE" != "true" ] && is_animated "$pic"; then
     fail_loud "animated wallpaper picked but wallpaperVideoEngine is off: $pic"
     exit 1
 fi
-if ! skwd-helm apply "$pic"; then
-    fail_loud "skwd-helm apply failed: $pic"
-    exit 1
+if [ "$SKIP_PAINT" != "1" ]; then
+    if ! skwd-helm apply "$pic"; then
+        fail_loud "skwd-helm apply failed: $pic"
+        exit 1
+    fi
+    # Post-apply verification...
+    _renderer_ok() {
+        local i
+        for i in $(seq 1 6); do
+            renderer_alive && return 0
+            sleep 0.5
+        done
+        return 1
+    }
+    _renderer_ok || fail_loud "skwd accepted the apply but no renderer process came up; the screen may be blank"
 fi
-# Post-apply verification: if the daemon accepted the apply but no renderer
-# came up within a few seconds (the restart above did not help, GPU-side
-# failure), say so loudly instead of leaving a silently blank desktop. The
-# pick IS recorded at this point, so this is a warning, not a failure exit.
-_renderer_ok() {
-    local i
-    for i in $(seq 1 6); do
-        renderer_alive && return 0
-        sleep 0.5
-    done
-    return 1
-}
-_renderer_ok || fail_loud "skwd accepted the apply but no renderer process came up; the screen may be blank"
 if [ "$COMPOSITOR" = "hyprland" ] && [ "$CMD" != "restore" ]; then
     hyprctl reload >/dev/null 2>&1 || true
 fi
