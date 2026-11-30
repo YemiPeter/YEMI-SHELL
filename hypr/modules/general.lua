@@ -25,6 +25,7 @@ hl.config({
         -- (which is still NOT set — Intel iGPU VRR renegotiation flickers).
         mouse_move_enables_dpms = true,
         key_press_enables_dpms  = true,
+        allow_session_lock_restore = true,
     },
 
     cursor = {

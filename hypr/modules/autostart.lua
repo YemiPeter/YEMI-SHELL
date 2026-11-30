@@ -33,7 +33,7 @@ hl.on("hyprland.start", function()
 
     -- Publish the Wayland/session identity into the systemd user manager. This
     -- is what lets user units (skwd-walld, portals, …) detect the session.
-    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE")
 
     -- Clipboard history. The redirect into cliphist is a shell pipeline, so it
     -- must run under bash -c rather than in hl.exec_cmd's argv form.
