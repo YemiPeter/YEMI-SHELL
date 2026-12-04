@@ -16,6 +16,7 @@
 !gtk-4.0/
 !fontconfig/
 !skwd-wall/
+!qylock/
 !systemd/
 !systemd/user/
 !systemd/user/cliphist-wipe.service
@@ -46,6 +47,7 @@ screenshots/*
 !gtk-4.0/**
 !fontconfig/**
 !skwd-wall/**
+!qylock/**
 !systemd/**
 
 # ── Re-ignore generated/runtime files inside whitelisted dirs ─────────────────

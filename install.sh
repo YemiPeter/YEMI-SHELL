@@ -12,7 +12,7 @@ warn() { printf "    ${DIM}[${RESET}${YELLOW}WARN${RESET}${DIM}]${RESET} %s\n" "
 err()  { printf "    ${DIM}[${RESET}${RED}ERR${RESET}${DIM}]${RESET} %s\n" "$*" >&2; }
 
 # ── progress bar ──────────────────────────────────────────────────────────────
-TOTAL_STEPS=11
+TOTAL_STEPS=12
 CURRENT_STEP=0
 
 draw_progress() {
@@ -391,6 +391,60 @@ copy_config() {
     ok "Config copied"
 }
 
+# ── qylock lockscreen ─────────────────────────────────────────────────────────
+install_qylock() {
+    step "Installing qylock lockscreen"
+
+    if ! command -v quickshell >/dev/null 2>&1; then
+        warn "quickshell is not installed; skipping lockscreen install"
+        return
+    fi
+
+    # Locate the main qylock checkout; clone upstream only when missing.
+    local qylock_dir="" candidate
+    for candidate in "$SCRIPT_DIR/qylock" "$HOME/YEMI-SHELL/qylock" "$HOME/qylock"; do
+        if [[ -d "$candidate/quickshell-lockscreen" ]]; then
+            qylock_dir="$candidate"
+            break
+        fi
+    done
+
+    if [[ -z "$qylock_dir" ]]; then
+        # Never clone over an unrelated path (e.g. ~/.config/qylock theme config)
+        if [[ -d "$SCRIPT_DIR/qylock" ]]; then
+            qylock_dir="$HOME/qylock"
+        else
+            qylock_dir="$SCRIPT_DIR/qylock"
+        fi
+        if [[ -e "$qylock_dir" ]]; then
+            warn "$qylock_dir exists but is not a qylock checkout; skipping lockscreen install"
+            return
+        fi
+        warn "Cloning qylock (shallow) from github.com/Darkkal44/qylock"
+        run git clone --depth 1 https://github.com/Darkkal44/qylock "$qylock_dir"
+    fi
+
+    # The installed lockscreen is a symlink into the qylock checkout, so
+    # lock.sh, themes and any local tweaks always stay in sync.
+    local lock_target="$HOME/.local/share/quickshell-lockscreen"
+    if [[ -d "$lock_target" && ! -L "$lock_target" ]]; then
+        warn "Replacing old copied lockscreen install with a repo-backed symlink"
+        run rm -rf "$lock_target"
+    fi
+    run ln -sfn "$qylock_dir/quickshell-lockscreen" "$lock_target"
+    run ln -sfn ../themes "$qylock_dir/quickshell-lockscreen/themes_link"
+    run chmod +x "$qylock_dir/quickshell-lockscreen/lock.sh"
+
+    # Seed the default theme only when no choice has been saved yet.
+    run mkdir -p "$HOME/.config/qylock"
+    if [[ ! -s "$HOME/.config/qylock/theme" ]]; then
+        run sh -c "printf '%s\n' 'pixel-rainyroom' > '$HOME/.config/qylock/theme'"
+    fi
+
+    ok "qylock lockscreen installed from $qylock_dir"
+    ok "Lock screen with: $lock_target/lock.sh"
+}
+
 # ── services and directories ──────────────────────────────────────────────────
 enable_services() {
     step "Enabling services"
@@ -442,6 +496,7 @@ finish() {
     echo "    3. Add the same command to your compositor's startup configuration"
     echo "       Hyprland: exec-once = ~/.config/quickshell/scripts/start-shell.sh"
     echo "       Niri:     spawn-at-startup \"bash\" \"-lc\" \"~/.config/quickshell/scripts/start-shell.sh\""
+    echo "    4. Lock screen: ~/.local/share/quickshell-lockscreen/lock.sh  (Hyprland binds it to Mod + X)"
     echo
 }
 
@@ -462,6 +517,7 @@ install_pip_packages
 install_npm_packages
 ensure_rice_home
 copy_config
+install_qylock
 enable_services
 prepare_runtime_dirs
 finish
