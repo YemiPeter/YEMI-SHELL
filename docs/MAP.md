@@ -1,0 +1,141 @@
+# YEMI-Shell — Work Map by Category
+
+Version plan
+- **v1.0.0-beta.1** — *this* codebase: feature-complete beta. Works on the author's machine; installer exists but is partial.
+- **v1.0.0** — the release: one command installs *everything* (including the third-party pieces, each cloned from its own git URL), a first-run Welcome Dashboard teaches the shell, nothing in the repo is dead or hand-copied.
+
+Status legend: ✅ done in beta · 🟡 works, needs hardening · 🔴 missing/broken for v1
+
+---
+
+## A. Core platform (everything else sits on this)
+
+| Part | Files | Beta | Work for v1 |
+|---|---|---|---|
+| Entry & IPC | `quickshell/shell.qml` | 🟡 | Remove dead `settings` IPC (missing `SettingsWindow.qml`); delete duplicated wallpaper list/thumb processes (now in `Walls.qml`); split IPC handlers into one `Ipc.qml` |
+| Compositor layer | `compositor/*` | ✅ | Extend Hyprland Lua-dispatch translation beyond 4 commands; event-driven Niri state instead of 500 ms polling |
+| State | `singletons/Flags.qml`, `PillState`, `Metrics`, `WallpaperState` | ✅ | Add `schemaVersion` to flags.json + migration; document every key |
+| Launcher/boot | `scripts/start-shell.sh`, `reload-shell.sh` | ✅ | Replace hardcoded `$HOME/.config/quickshell` in scripts with `RICE_HOME` everywhere |
+
+## B. Theme & color engine
+
+| Part | Files | Beta | Work for v1 |
+|---|---|---|---|
+| Palette contract | `singletons/Dyn.qml`, `Theme.qml`, `config/Appearance*.qml`, `moods/` | ✅ | Remove legacy iNiR-compat maps once unused |
+| Color generation | `scripts/dominance-*.py`, `after-wall.sh`, `wallcolors.py` (legacy) | ✅ | Drop legacy `wallcolors.py` path; add unit tests for the contrast rules |
+| Fan-out to apps | `apply-terminal-colors.py`, `fastfetch/apply-colors.py`, gtk `colors.css`, kitty/ghostty themes | 🟡 | One registry of "themed targets"; add zsh/fish prompt colors, SDDM theme colors |
+
+## C. Top Bar (`modules/bar/`)
+
+Workspaces, app-icon dock, network, bluetooth, brightness, volume, battery, status indicators, 4 popup windows.
+Beta ✅. v1: popup windows duplicate pill surfaces (Link/LinkBt/Mixer/Battery) — decide one canonical UI per function; add tray to the bar or confirm it only lives in the pill; multi-monitor QA.
+
+## D. Center Pill (`modules/pill/`) — the core UX
+
+Split further, since it is 56 files:
+
+| Sub-category | Surfaces | Beta | v1 work |
+|---|---|---|---|
+| D1 Morph engine | `Pill.qml`, `PillOverlay.qml`, `PillSurface.qml`, `Ame.qml`, `Motion`, `HeatHold` | ✅ | Break up the 1980-line `Pill.qml` (move per-surface loaders into a `SurfaceHost`) |
+| D2 Quick actions | launcher, clipboard, power, calendar+weather+events | ✅ | Launcher usage file path cleanup (`app_usage.json`) |
+| D3 Media & audio | media, mixer, master audio, cava visualizers, MusicPanel | ✅ | Merge MusicPanel + pill Media card or document the split |
+| D4 Connectivity | Link (wifi), LinkBt, Devices (ddcutil/nvibrant) | 🟡 | Error states when NetworkManager/BlueZ absent |
+| D5 System | sysmon, battery, recorder (gpu-screen-recorder), updates | 🟡 | Updates surface still reads `~/YEMI-SHELL` + `check-update.sh` — tie to git tags |
+| D6 Settings | settings index, appearance, panels, barpills, display, input, look, idlelock, fontpicker, background | ✅ | These edit Hyprland Lua / Niri KDL in place — add backup-before-write + "restore defaults" |
+| D7 Notifications | `Notifs`, `Toast`, `Osd` | ✅ | Notification history/DND center |
+| D8 Keybind editor | `Keybinds`, `lib/binds*.js`, `ConflictKiller` | 🟡 | Tests for the Lua/KDL parsers (`lib/*.js` are pure — easy to test) |
+
+## E. Wallpaper & backdrop
+
+`Walls`, `Wallpaper.qml`, `Backdrop.qml`, `WallpaperCrossfader`, `set-wallpaper.sh`, `skwd-wall-sync.sh`, skwd daemon (external).
+Beta 🟡: depends on external **skwd** stack. v1: install skwd from its own git URL (currently AUR `skwd-deck-bin`), health-check on first run, clear failure UI instead of notify-send.
+
+## F. Window switching
+
+`modules/altswitcher/AltSwitcher.qml` (1379 lines). Beta ✅. v1: split layouts (grid/list/compact) into components; document the Hyprland/Niri bind lines.
+
+## G. Lock, login & session
+
+| Part | Beta | v1 |
+|---|---|---|
+| Lockscreen (qylock theme `pixel-rainyroom`, `hypr/scripts/lock.sh`) | 🟡 | Pin qylock to a commit/tag |
+| **SDDM theme (custom third-party)** | 🔴 not in repo | Add manifest entry + install step + theme config (`/etc/sddm.conf.d/`), colors from engine |
+| Idle (`hypridle.conf`, IdleLock surface) | ✅ | — |
+| Logout/power (`scripts/logout.sh`) | ✅ | — |
+
+## H. Terminal & shell environment
+
+| Part | In repo today | v1 |
+|---|---|---|
+| fish | `fish/` incl. **vendored** tide, fisher, nvm.fish (≈100 files) | Replace vendored copies by `fisher install` from git URLs listed in manifest; keep only your own functions/config |
+| **zsh** | 🔴 nothing tracked | Add `zsh/` (.zshrc, plugins by git clone: e.g. powerlevel10k/zsh-autosuggestions/zsh-syntax-highlighting) |
+| **bash** | 🔴 nothing tracked | Add `bash/` rc snippet |
+| Custom ASCII script | 🔴 not located in repo | Add under `shell-env/ascii/` and call from rc files |
+| fastfetch | `config.jsonc`, `pick-image.fish`, image dir `~/Pictures/fastfetch` | Ship image pack (repo or release asset), add bash/zsh versions of `pick-image` |
+| kitty / ghostty | ✅ themed | — |
+| btop, cava (shaders/themes), gtk3/4, fontconfig | ✅ | — |
+
+## I. Installer & distribution
+
+Today: `install.sh` (Arch-only; pacman + yay + qylock clone; installs `skwd-deck-bin` from AUR; enables services; rsyncs config). README mentions a non-existent `./setup`.
+
+## J. Welcome dashboard (new, v1)
+
+Extend the existing `WelcomeDialog.qml` + `FirstRunExperience` service into a multi-page tour: keybind cheatsheet (reuse `Keybinds` parser), pill surfaces demo, wallpaper→theme demo, settings map, health check page (dependency doctor, §K), "re-run tour" IPC `qs ipc call welcome open`.
+
+## K. Doctor / health & updates (new, v1)
+
+`yemi doctor`: checks every manifest item (binary present, version, service running, config linked) and prints a fix command. Powers both the dashboard's health page and CI.
+
+---
+
+# Dependency manifest design (the "everything is a git URL" plan)
+
+One file `deps/manifest.toml` is the single source of truth; `install.sh` only reads it.
+
+```toml
+[[dep]]
+name   = "qylock"
+kind   = "git"                       # git | pacman | aur | fisher | zsh-plugin | asset
+url    = "https://github.com/Darkkal44/qylock"
+ref    = "<pin tag or commit>"       # v1 REQUIRES a pin for every git dep
+dest   = "~/.local/share/yemi-shell/vendor/qylock"
+build  = ""                          # optional build/install command
+link   = ["quickshell-lockscreen -> ~/.config/quickshell-lockscreen"]
+check  = "test -x ~/.local/share/yemi-shell/vendor/qylock/quickshell-lockscreen/lock.sh"
+```
+
+Installer behaviour: clone into `~/.local/share/yemi-shell/vendor/<name>` (never into the config dir), checkout pinned `ref`, run `build`, symlink, run `check`; idempotent; `--dry-run`; log to `~/.cache/yemi-shell/install.log`; distro detection with Arch as first-class and a clear "unsupported" message otherwise.
+
+### Entries to fill in
+
+| Item | Kind | URL / source | Status |
+|---|---|---|---|
+| quickshell | aur/git | https://git.outfoxxed.me/quickshell/quickshell (AUR `quickshell-git` today) | known |
+| Hyprland, Niri, PipeWire, NetworkManager, BlueZ, UPower, power-profiles-daemon, grim, slurp, wl-clipboard, imagemagick, jq, brightnessctl, hypridle, hyprsunset | pacman | official repos | in `install.sh` (hypridle missing from list) |
+| cava | pacman | https://github.com/karlstav/cava | in list |
+| cliphist | pacman | https://github.com/sentriz/cliphist | in list |
+| fastfetch | pacman | https://github.com/fastfetch-cli/fastfetch | **not in install.sh** |
+| gpu-screen-recorder | aur/git | https://git.dec05eba.com/gpu-screen-recorder | **not in install.sh** (README says wf-recorder) |
+| ddcutil, nvibrant | pacman / git | https://github.com/Tremeschin/nvibrant | **not in install.sh** |
+| mpvpaper (if kept) | aur | https://github.com/GhostNaN/mpvpaper | check whether still needed |
+| fish plugins: tide, fisher, nvm.fish | fisher | IlanCosman/tide, jorgebucaran/fisher, jorgebucaran/nvm.fish | currently vendored |
+| qylock | git | https://github.com/Darkkal44/qylock | in `install.sh`, unpinned |
+| **skwd** (walld, helm, wall-still, wall-vk) | git | **YOU: give me the repo URL** (AUR `skwd-deck-bin` today) | 🔴 |
+| **SDDM custom theme** | git | **YOU: URL + theme name** | 🔴 |
+| **Your ASCII script** | git or in-repo | **YOU: where is it?** | 🔴 |
+| **fastfetch image pack** | asset/git | **YOU: where do the images live?** | 🔴 |
+| Fonts: JetBrains Mono Nerd, Inter, Material Icons/Symbols, Zen Kaku Gothic New | pacman/aur | Zen Kaku Gothic New is used by `Theme.fontJp` but not installed by `install.sh` | gap |
+| zsh plugins | git | pick the set | 🔴 |
+
+---
+
+# Suggested order of work (so each category can be worked independently)
+
+1. **Cut the beta**: commit these two docs, tag `v1.0.0-beta.1` on `main`, create a `v1` working branch and one GitHub issue/milestone per category (A–K).
+2. **I** — manifest + installer rewrite (unblocks everything; every other category just adds manifest lines).
+3. **K** — doctor script (lets you verify each category as you finish it).
+4. **G/H/E** — the third-party pieces (SDDM, shell env, skwd) moved onto the manifest.
+5. **A–F** — cleanup/dead-code/hardening per category, in parallel.
+6. **J** — welcome dashboard last, since it documents the finished mechanics.
+7. Fresh-VM install test (Arch VM, both Hyprland and Niri) → tag `v1.0.0`.
