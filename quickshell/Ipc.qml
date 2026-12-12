@@ -1,0 +1,159 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.compositor
+import "services" as QsServices
+import "singletons" as QsSingletons
+import "modules/pill/Singletons"
+
+/**
+ * Every `qs ipc call <target> <fn>` entry point. Compositor binds (Hyprland
+ * modules/binds.lua, Niri config.d/70-binds.kdl) and scripts call these, so
+ * target and function names are a public API: rename only with the binds.
+ */
+Scope {
+    id: ipc
+
+    required property var shell
+    required property var altSwitcher
+
+    // Resolves an empty monitor argument to the focused monitor.
+    function monitorOr(mon) {
+        return mon || (Compositor.focusedMonitor?.name || "");
+    }
+
+    function toggleSurface(mon, surface) {
+        var target = monitorOr(mon);
+        if (target.length > 0)
+            QsSingletons.PillState.toggleSurface(target, surface);
+    }
+
+    IpcHandler {
+        target: "wallpaper"
+
+        function random(): void {
+            // Still images only, matching the old random picker.
+            var list = Walls.entries.filter(e => /\.(jpe?g|png|webp)$/i.test(e.path));
+            if (list.length > 0)
+                Walls.apply(list[Math.floor(Math.random() * list.length)].path);
+        }
+
+        function toggle(mon: string): void { ipc.toggleSurface(mon, "wallpaper"); }
+
+        function reload(): void {
+            try { QsSingletons.WallpaperState.reload() } catch (e) { console.log("[Ipc] wallpaper.reload ERROR:", e) }
+        }
+    }
+
+    IpcHandler {
+        target: "music"
+
+        function toggle(): void { ipc.shell.toggleMusic(); }
+    }
+
+    // after-wall.sh is the single writer; this forces Dyn's FileView to
+    // re-read colors.json and bump its revision.
+    IpcHandler {
+        target: "colors"
+
+        function reload(): void {
+            try { QsSingletons.Dyn.reload() } catch (e) { console.log("[Ipc] colors.reload ERROR:", e) }
+        }
+    }
+
+    // All callers null-check the Loader item: the switcher may be inactive.
+    IpcHandler {
+        target: "altSwitcher"
+
+        function toggle(): void { if (ipc.altSwitcher.item) ipc.altSwitcher.item.toggle(); }
+        // `open` on the item is shadowed by its `property bool open`.
+        function open(): void { if (ipc.altSwitcher.item) ipc.altSwitcher.item.openSwitcher(); }
+        function close(): void { if (ipc.altSwitcher.item) ipc.altSwitcher.item.close(); }
+        function next(): void { if (ipc.altSwitcher.item) ipc.altSwitcher.item.next(); }
+        function previous(): void { if (ipc.altSwitcher.item) ipc.altSwitcher.item.previous(); }
+        // Alt-release hook (Hyprland bindr ALT ALT_L), gated on
+        // altSwitcherAdvanceOnTap inside the switcher.
+        function releaseCommit(): void { if (ipc.altSwitcher.item) ipc.altSwitcher.item.commitAndClose(); }
+    }
+
+    // Legacy entry point (WelcomeDialog, older binds): opens the settings
+    // pill surface on the focused monitor.
+    IpcHandler {
+        target: "settings"
+
+        function toggle(): void { ipc.toggleSurface("", "settings"); }
+    }
+
+    // Usage: qs ipc call pill <surface> [monitor]
+    IpcHandler {
+        target: "pill"
+
+        function launcher(mon: string): void { ipc.toggleSurface(mon, "launcher"); }
+        function mixer(mon: string): void { ipc.toggleSurface(mon, "mixer"); }
+        function calendar(mon: string): void { ipc.toggleSurface(mon, "calendar"); }
+        function clipboard(mon: string): void { ipc.toggleSurface(mon, "clipboard"); }
+        function power(mon: string): void { ipc.toggleSurface(mon, "power"); }
+        function settings(mon: string): void { ipc.toggleSurface(mon, "settings"); }
+        function keybinds(mon: string): void { ipc.toggleSurface(mon, "keybinds"); }
+        function wallpaper(mon: string): void { ipc.toggleSurface(mon, "wallpaper"); }
+        function link(mon: string): void { ipc.toggleSurface(mon, "link"); }
+        function bluetooth(mon: string): void { ipc.toggleSurface(mon, "bluetooth"); }
+        function battery(mon: string): void { ipc.toggleSurface(mon, "battery"); }
+        function media(mon: string): void { ipc.toggleSurface(mon, "media"); }
+        function sysmon(mon: string): void { ipc.toggleSurface(mon, "sysmon"); }
+        function system(mon: string): void { ipc.toggleSurface(mon, "sysmon"); }
+        function panels(mon: string): void { ipc.toggleSurface(mon, "panels"); }
+        function alttab(mon: string): void { ipc.toggleSurface(mon, "alttab"); }
+        function masteraudio(mon: string): void { ipc.toggleSurface(mon, "masteraudio"); }
+        function recorder(mon: string): void { ipc.toggleSurface(mon, "recorder"); }
+        function screenrec(mon: string): void { ipc.toggleSurface(mon, "recorder"); }
+        function record(mon: string): void { ipc.toggleSurface(mon, "recorder"); }
+
+        /**
+         * Quick-record keybind (SUPER+D) cycles the whole flow with no surface:
+         * recording → stop, counting down → cancel, chooser up → dismiss,
+         * otherwise open the standalone source chooser on `mon`.
+         */
+        function quickRecord(mon: string): void {
+            if (ScreenRec.recording) {
+                ScreenRec.stop();
+            } else if (ScreenRec.counting) {
+                ScreenRec.cancel();
+            } else if (ScreenRec.quickChoosing) {
+                ScreenRec.quickChoosing = false;
+                ScreenRec.quickScreenChoosing = false;
+            } else {
+                ScreenRec.quickMon = ipc.monitorOr(mon);
+                ScreenRec.quickScreenChoosing = false;
+                ScreenRec.quickChoosing = true;
+            }
+        }
+
+        function peek(mon: string): void { QsSingletons.PillState.peek(mon); }
+        function hide(): void { QsSingletons.PillState.close(); }
+    }
+
+    IpcHandler {
+        target: "audio"
+
+        function volumeUp(): void { QsServices.Audio.increaseVolume(); }
+        function volumeDown(): void { QsServices.Audio.decreaseVolume(); }
+        function mute(): void { QsServices.Audio.toggleMute(); }
+        function micMute(): void { QsServices.Audio.toggleSourceMute(); }
+    }
+
+    IpcHandler {
+        target: "brightness"
+
+        function increment(): void { QsServices.Brightness.increaseBrightness(); }
+        function decrement(): void { QsServices.Brightness.decreaseBrightness(); }
+    }
+
+    IpcHandler {
+        target: "mpris"
+
+        function playPause(): void { var p = QsServices.Players.active; if (p) p.playPause(); }
+        function next(): void { var p = QsServices.Players.active; if (p) p.next(); }
+        function previous(): void { var p = QsServices.Players.active; if (p) p.previous(); }
+    }
+}
