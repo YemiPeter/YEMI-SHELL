@@ -1,0 +1,106 @@
+# flags.json reference
+
+User settings for the shell, stored at `$XDG_STATE_HOME/quickshell/flags.json`
+(default `~/.local/state/quickshell/flags.json`). Defined in
+`quickshell/singletons/Flags.qml`. The shell rewrites this file whenever a
+setting changes and reloads it when it changes on disk.
+
+## Schema versions
+
+`schemaVersion` records the layout of the file. Current: **1**.
+
+| Version | Change |
+|---|---|
+| 0 | Files written before versioning (no `schemaVersion` key). |
+| 1 | Adds `schemaVersion`. No other change. |
+
+On load, a file older than the current version is first copied to
+`flags.json.bak-v<old>`, then upgraded one step at a time by the functions in
+`Flags.migrations`, and stamped with the current version. A file newer than
+the shell understands is left untouched and a warning is logged.
+
+To change the layout: bump `currentSchema`, append one function to
+`migrations` (it gets the adapter and moves old values to new keys), and add a
+row to the table above. Adding a new key with a default does **not** need a
+migration.
+
+Keys are read directly from the file by shell scripts too (marked
+"scripts" below). Renaming one of those also needs the script updated.
+
+## Keys (67)
+
+| Key | Type | Default | Meaning | Used by |
+|---|---|---|---|---|
+| `schemaVersion` | int | `0` | Layout version of this file. Managed by the shell; never edit by hand. | shell (Flags.qml) |
+| `dnd` | bool | `false` | Do Not Disturb: silence notification popups. | modules/bar/components/StatusIndicators.qml<br>modules/pill/Mixer.qml<br>modules/pill/Pill.qml<br>modules/pill/Singletons/Notifs.qml |
+| `keepAwake` | bool | `false` | Keep-awake: inhibit idle lock / screen off / suspend. | modules/bar/components/StatusIndicators.qml<br>modules/pill/Mixer.qml |
+| `time12h` | bool | `false` | Clock uses 12-hour format. | modules/pill/Appearance.qml<br>modules/pill/Pill.qml |
+| `clockSeconds` | bool | `false` | Clock shows seconds. | modules/pill/Appearance.qml<br>modules/pill/Pill.qml |
+| `paletteMode` | string | `"dynamic"` | Color source: `dynamic` (from wallpaper) or a static mode. | config/Appearance.qml<br>modules/pill/Appearance.qml<br>scripts: after-wall.sh, set-wallpaper.sh, skwd-wall-sync.sh |
+| `themeStyle` | string | `"yemi"` | Visual style preset, e.g. `yemi`, `aurora`. | config/Appearance.qml<br>modules/pill/Appearance.qml |
+| `systemMood` | string | `"dark"` | `dark` or `light` palette variant. | config/Appearance.qml<br>modules/pill/Appearance.qml<br>modules/pill/Singletons/Walls.qml<br>singletons/Dyn.qml<br>scripts: skwd-wall-sync.sh |
+| `staticGrayscaleAccents` | bool | `false` | In static palette mode, use grayscale accents. | config/Appearance.qml |
+| `uiScale` | real | `1.0` | Global UI scale multiplier. | modules/altswitcher/AltSwitcher.qml<br>modules/bar/Bar.qml<br>modules/bar/components/AppIcons.qml<br>modules/pill/Appearance.qml<br>modules/pill/PillOverlay.qml |
+| `reduceMotion` | bool | `false` | Shorten or disable animations. | modules/common/widgets/CavaVisualizer.qml<br>modules/pill/Appearance.qml<br>modules/pill/Singletons/Motion.qml |
+| `manualHue` | int | `30` | Manual palette hue (0-360). Unused in code. | — |
+| `manualDark` | bool | `true` | Manual palette dark variant. Unused in code. | — |
+| `manualSat` | real | `0.5` | Manual palette saturation (0-1). Unused in code. | — |
+| `uiFont` | string | `""` | UI font family; empty = theme default. | modules/pill/Appearance.qml<br>modules/pill/FontPicker.qml<br>singletons/Theme.qml |
+| `pillOpacity` | real | `0.55` | Pill / glass surface fill opacity. | config/Appearance.qml<br>modules/common/Glass.qml<br>modules/pill/Look.qml<br>modules/pill/Pill.qml<br>singletons/Theme.qml |
+| `recordCountdown` | int | `5` | Seconds of countdown before recording starts. | modules/pill/Recorder.qml<br>modules/pill/Singletons/ScreenRec.qml |
+| `recordDir` | string | `""` | Recording output folder; empty = default. | modules/pill/Singletons/ScreenRec.qml |
+| `recordFps` | int | `60` | Recording frame rate. | modules/pill/Singletons/ScreenRec.qml |
+| `recordQuality` | string | `"high"` | Recording quality preset. | modules/pill/Singletons/ScreenRec.qml |
+| `recordCursor` | bool | `true` | Draw the cursor in recordings. | modules/pill/Singletons/ScreenRec.qml |
+| `recordMic` | bool | `true` | Record microphone audio. | modules/pill/Singletons/ScreenRec.qml |
+| `recordDesktop` | bool | `true` | Record desktop audio. | modules/pill/Singletons/ScreenRec.qml |
+| `idleLockMin` | int | `5` | Minutes idle before lock (0 = never). | modules/pill/IdleLock.qml |
+| `idleScreenOffMin` | int | `6` | Minutes idle before screen off (0 = never). | modules/pill/IdleLock.qml |
+| `idleSuspendMin` | int | `0` | Minutes idle before suspend (0 = never). | modules/pill/IdleLock.qml |
+| `weatherCity` | string | `""` | City for the weather card; empty = auto. | modules/pill/Calendar.qml<br>modules/pill/Singletons/Weather.qml |
+| `recordClearedBefore` | real | `0` | Epoch seconds; recordings older than this are hidden from the list. | modules/pill/Singletons/ScreenRec.qml |
+| `altSwitcherEnabled` | bool | `true` | Enable the Alt+Tab switcher. | modules/altswitcher/AltSwitcher.qml<br>modules/pill/AltTab.qml |
+| `altSwitcherAdvanceOnTap` | bool | `false` | Each Alt+Tab tap focuses the next window immediately. | modules/altswitcher/AltSwitcher.qml<br>modules/pill/AltTab.qml |
+| `altSwitcherLayout` | string | `"grid"` | `grid`, `list` or `compact`. | modules/altswitcher/AltSwitcher.qml<br>modules/pill/AltTab.qml |
+| `altSwitcherNoVisualUi` | bool | `false` | Cycle windows with no overlay drawn. | modules/altswitcher/AltSwitcher.qml<br>modules/pill/AltTab.qml |
+| `altSwitcherBackgroundOpacity` | real | `0.72` | Switcher card fill opacity (with blur on). | modules/altswitcher/AltSwitcher.qml<br>modules/pill/AltTab.qml |
+| `altSwitcherPanelAlignment` | string | `"center"` | Card placement in list layout: `left`, `center`, `right`. | modules/altswitcher/AltSwitcher.qml<br>modules/pill/AltTab.qml |
+| `altSwitcherMonochromeIcons` | bool | `false` | Tint app icons to the card foreground. | modules/altswitcher/AltSwitcher.qml<br>modules/pill/AltTab.qml |
+| `audioSafeguard` | bool | `true` | Volume safeguard master switch (cap + jump guard). | modules/pill/MasterAudio.qml<br>services/Audio.qml |
+| `audioSafeMax` | real | `1.0` | Max volume while the safeguard is on (1.0 = 100%). | modules/pill/MasterAudio.qml<br>services/Audio.qml<br>services/VolumeMonitor.qml |
+| `barLeftVisible` | bool | `true` | Show the left bar pill (workspaces). | modules/bar/Bar.qml<br>modules/pill/BarPills.qml |
+| `barRightVisible` | bool | `true` | Show the right bar pill (network / volume / battery). | modules/bar/Bar.qml<br>modules/pill/BarPills.qml |
+| `barAppIcons` | bool | `true` | Show app icons in the bar. | modules/bar/Bar.qml<br>modules/pill/BarPills.qml |
+| `barAppIconTint` | bool | `false` | Tint bar app icons. | modules/bar/components/AppIcons.qml<br>modules/pill/BarPills.qml |
+| `barShadow` | bool | `true` | Drop shadow under bar and pill (Niri only). | modules/bar/Bar.qml<br>modules/bar/components/AppIcons.qml<br>modules/pill/BarPills.qml<br>modules/pill/Pill.qml |
+| `backdropEffects` | bool | `true` | Enable backdrop effects (Niri QML backdrop). | modules/background/Backdrop.qml |
+| `backdropDim` | real | `0.20` | Backdrop dim amount (0-1). | modules/background/Backdrop.qml |
+| `backdropVignette` | real | `0.35` | Backdrop vignette strength (0-1). | modules/background/Backdrop.qml |
+| `backdropEnable` | bool | `true` | Enable the QML backdrop (Niri). | modules/background/Backdrop.qml<br>modules/pill/Background.qml |
+| `backdropVignetteEnable` | bool | `true` | Enable backdrop vignette. | modules/background/Backdrop.qml |
+| `backdropVignetteRadius` | real | `0.7` | Backdrop vignette radius. | modules/background/Backdrop.qml |
+| `backdropBlurRadius` | real | `0` | Backdrop blur radius. | modules/background/Backdrop.qml<br>modules/pill/Background.qml |
+| `backdropSaturation` | real | `0` | Backdrop saturation adjust. | modules/background/Backdrop.qml<br>modules/pill/Background.qml |
+| `backdropContrast` | real | `0` | Backdrop contrast adjust. | modules/background/Backdrop.qml<br>modules/pill/Background.qml |
+| `backdropEnableAnimatedBlur` | bool | `false` | Unused; not exposed by Flags. | — |
+| `wallpaperUseMainWallpaper` | bool | `true` | Unused in code. | — |
+| `wallpaperHideWhenFullscreen` | bool | `false` | Unused in code. | — |
+| `wallpaperMultiMonitorEnable` | bool | `false` | Unused in code. | — |
+| `wallpapersDirectory` | string | `""` | Wallpaper folder shown in the Background card. | modules/pill/Background.qml |
+| `wallpaperEnableAnimation` | bool | `false` | Unused in code. | — |
+| `wallpaperEnableBlur` | bool | `false` | Unused in code. | — |
+| `wallpaperEnableAnimatedBlur` | bool | `false` | Unused in code. | — |
+| `wallpaperBlurRadius` | int | `32` | Unused in code. | — |
+| `wallpaperAnimatedBlurStrength` | int | `70` | Unused in code. | — |
+| `wallpaperDim` | real | `0` | Unused in code. | — |
+| `wallpaperDynamicDim` | real | `0` | Unused in code. | — |
+| `wallpaperVideoEngine` | bool | `true` | Play video/GIF wallpapers through mpvpaper. | modules/background/Backdrop.qml<br>scripts: set-wallpaper.sh |
+| `wallpaperVideoAutoPause` | bool | `true` | mpvpaper auto-pause when hidden. Unused in code. | — |
+| `mediaCavaWave` | bool | `true` | Show the audio visualizer on media surfaces. | modules/common/widgets/MediaVisualizer.qml<br>modules/music/MusicPanel.qml<br>modules/pill/Look.qml<br>modules/pill/Media.qml |
+| `mediaCavaStyle` | string | `"wave"` | Visualizer style: `wave` or `bars`. | modules/common/widgets/MediaVisualizer.qml<br>modules/music/MusicPanel.qml<br>modules/pill/Look.qml<br>modules/pill/Media.qml |
+
+## Unused keys (15)
+
+These are stored but nothing reads them. Candidates for removal in a future
+schema version:
+`manualHue`, `manualDark`, `manualSat`, `backdropEnableAnimatedBlur`, `wallpaperUseMainWallpaper`, `wallpaperHideWhenFullscreen`, `wallpaperMultiMonitorEnable`, `wallpaperEnableAnimation`, `wallpaperEnableBlur`, `wallpaperEnableAnimatedBlur`, `wallpaperBlurRadius`, `wallpaperAnimatedBlurStrength`, `wallpaperDim`, `wallpaperDynamicDim`, `wallpaperVideoAutoPause`.

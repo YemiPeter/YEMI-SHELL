@@ -23,6 +23,21 @@ Singleton {
         return envDebug === "1" || envDebug === "true"
     }
 
+    /// Version of the flags.json layout this build writes. Bump it and append a
+    /// function to `migrations` whenever a key is renamed, removed or changes
+    /// meaning. Adding a brand-new key needs no migration: its default applies.
+    readonly property int currentSchema: 1
+
+    /// migrations[n] upgrades a file from schema n to n+1. Each receives the
+    /// adapter and may read old keys and set new ones. Never edit a shipped
+    /// migration; add a new one.
+    readonly property var migrations: [
+        // 0 -> 1: files written before versioning. Layout is unchanged, so
+        // there is nothing to rewrite; stamping the version is the migration.
+        function (a) {}
+    ]
+
+    property alias schemaVersion: adapter.schemaVersion
     property alias dnd: adapter.dnd
     property alias keepAwake: adapter.keepAwake
     property alias time12h: adapter.time12h
@@ -90,6 +105,41 @@ Singleton {
     property alias mediaCavaWave: adapter.mediaCavaWave
     property alias mediaCavaStyle: adapter.mediaCavaStyle
 
+    // Runs after every successful load. Old files are copied to
+    // flags.json.bak-v<N> first, then upgraded one version at a time.
+    function migrate() {
+        const from = adapter.schemaVersion;
+        if (from === root.currentSchema)
+            return;
+        if (from > root.currentSchema) {
+            // Written by a newer shell. Leave it alone rather than guess.
+            console.warn("[Flags] flags.json is schema " + from + ", this shell understands " + root.currentSchema + ". Keeping it as is.");
+            return;
+        }
+        root._migrateFrom = from;
+        backupProc.command = ["cp", "-n", file.path, file.path + ".bak-v" + from];
+        backupProc.running = true;
+    }
+
+    property int _migrateFrom: 0
+
+    Process {
+        id: backupProc
+        onExited: function (code) {
+            if (code !== 0)
+                console.warn("[Flags] could not back up flags.json (cp exit " + code + "); migrating anyway");
+            for (let v = root._migrateFrom; v < root.currentSchema; v++) {
+                try {
+                    root.migrations[v](adapter);
+                } catch (e) {
+                    console.warn("[Flags] migration " + v + " -> " + (v + 1) + " failed: " + e);
+                    return;
+                }
+            }
+            adapter.schemaVersion = root.currentSchema;
+        }
+    }
+
     FileView {
         id: file
         path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell/flags.json"
@@ -99,13 +149,19 @@ Singleton {
 
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
+        onLoaded: root.migrate()
         onLoadFailed: function(error) {
-            if (error === FileViewError.FileNotFound)
+            if (error === FileViewError.FileNotFound) {
+                // Fresh install: nothing to migrate, start at the current layout.
+                adapter.schemaVersion = root.currentSchema;
                 writeAdapter();
+            }
         }
 
         JsonAdapter {
             id: adapter
+            // 0 means "file has no schemaVersion", i.e. it predates versioning.
+            property int schemaVersion: 0
             property bool dnd: false
             property bool keepAwake: false
             property bool time12h: false
