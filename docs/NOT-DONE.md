@@ -29,5 +29,15 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] IPC handlers split out of `shell.qml` into `quickshell/Ipc.qml` (A1)
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
+## New finds (logged as we go)
+- [ ] `scripts/reload-shell.sh` does not exist, though `start-shell.sh` and docs refer to it (A4). Manual reload: `qs -p shell.qml kill` then `scripts/start-shell.sh`
+- [ ] Startup warning: `Mixer: ddcutil read failed, exit code: 124` (ddcutil timeout; ddcutil missing from installer packages)
+- [ ] Quickshell built against Qt 6.11.2 but system has Qt 6.12.1; `quickshell-git` needs a rebuild (crash risk). Installer/doctor should detect this
+- [ ] `wallpaper random` after A1 refactor not yet tested live
+- [ ] `~/.config/quickshell/scripts/reset-app-usage.sh` hardcodes `~/.config/quickshell/app_usage.json` (A4 RICE_HOME work)
+- [ ] `niri/config/70-binds.kdl.d12d` calls `$HOME/.config/quickshell/shell settings` (a path that doesn't exist)
+- [ ] `Walls.qml` uses `hypr/scripts/wallpaper-thumbs.sh`, so Niri (no hypr dir) may lack the thumb script
+- [ ] Wallpaper path `~/Pictures/Wallpapers` is hardcoded in several places
+
 ## Next up (yours to pick)
 - [ ] Design work and new features, starting with one category (bar, center pill, etc.)
