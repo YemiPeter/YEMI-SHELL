@@ -22,7 +22,7 @@ Status legend: ✅ done in beta · 🟡 works, needs hardening · 🔴 missing/b
 | Part | Files | Beta | Work for v1 |
 |---|---|---|---|
 | Palette contract | `singletons/Dyn.qml`, `Theme.qml`, `config/Appearance*.qml`, `moods/` | ✅ | Remove legacy iNiR-compat maps once unused |
-| Color generation | `scripts/dominance-*.py`, `after-wall.sh` | ✅ | ~~Drop legacy `wallcolors.py` path~~ (B2 done); add unit tests for the contrast rules |
+| Color generation | `scripts/dominance-*.py`, `after-wall.sh` | ✅ | ~~Drop legacy `wallcolors.py` path~~ (B2 done); ~~unit tests for the contrast rules~~ (B4 done: `quickshell/tests/`) |
 | Fan-out to apps | `scripts/theme-targets.py` (registry: kitty, ghostty, fastfetch, hypr borders) | 🟡 | ~~One registry~~ (B1 done); still to add: GTK `colors.css`, zsh/fish prompt colors, SDDM theme colors |
 
 ## C. Top Bar (`modules/bar/`)

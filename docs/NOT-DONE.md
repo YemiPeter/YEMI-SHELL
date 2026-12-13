@@ -30,6 +30,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] A1: IPC split into `Ipc.qml`, dead wallpaper code removed, `settings` IPC fixed
 - [x] A3: `schemaVersion` + backup/migration for flags.json, every key documented in `docs/FLAGS.md`
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
+- [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
 - [x] B2: legacy `wallcolors.py` pipeline removed (both copies, `YEMI_LEGACY_COLORS` branch in `after-wall.sh`, unused `SCHEME_TYPE`)
 
 ## Cleanup / dead code
@@ -82,6 +83,9 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] theme-targets.py always themes from the `dark` block (as the old fan-out did); a light mood only changes GTK/KDE scheme, not terminals/fastfetch
 - [ ] Generated outputs (`kitty/theme.conf`, `ghostty/themes/yemi-auto`, `fastfetch/config.jsonc`) are tracked in git and change on every wallpaper pick; they should be untracked and produced at install/first run
 - [ ] `colors.json` is written with `cat >` on purpose (keeps the inode for FileView) but that is not atomic; a reader could see a truncated file for an instant
+- [ ] **Dark/light check G fails on ~1 in 5 palettes** (68 of 311 test palettes): on bright saturated hues the dark-mode container stays bright, so `on_primary_container` / `on_error_container` are the same near-black in both moods. Tracked as an expected failure in the tests. Fix: pick container lightness by luminance, not HLS lightness
+- [ ] `after-wall.sh` ignores the engine's exit code (`|| true`), so a failed acceptance check (D/E/F/G) still applies the palette with no log line. Log the failed check names to a file at least
+- [ ] No test covers `dominance-extract.py` (needs ImageMagick + sample images) or `theme-targets.py` output formats; add small fixture-based tests
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset

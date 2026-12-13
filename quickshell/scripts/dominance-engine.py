@@ -216,10 +216,19 @@ def text_on(bg, target=TEXT_CONTRAST, variant=False):
         return mk(dark_l)
     if contrast_ratio(mk(light_l), bg) >= target:
         return mk(light_l)
-    # Safety net (should not trigger for our derived tokens): use stronger edge.
-    d = contrast_ratio(mk(0.03), bg)
-    w = contrast_ratio(mk(0.97), bg)
-    return mk(0.03) if d >= w else mk(0.97)
+    # Variant edges missed: try the strong soft edges before giving up.
+    if contrast_ratio(mk(0.03), bg) >= target:
+        return mk(0.03)
+    if contrast_ratio(mk(0.97), bg) >= target:
+        return mk(0.97)
+    # Mid-tone backgrounds (relative luminance ~0.17-0.19) fall just short of
+    # `target` with the soft edges; pure black or white always reaches >= 4.58
+    # there, so a 4.5 target is always satisfiable. (Hue is irrelevant at L 0/1.)
+    for l in (0.0, 1.0):
+        if contrast_ratio(mk(l), bg) >= target:
+            return mk(l)
+    # Unreachable target (> 4.58 on a mid-tone): best effort, strongest edge.
+    return max((mk(0.0), mk(1.0)), key=lambda c: contrast_ratio(c, bg))
 
 
 def readable_accent(acc, surface, mood):
