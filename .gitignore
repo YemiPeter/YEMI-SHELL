@@ -15,7 +15,7 @@
 !gtk-3.0/
 !gtk-4.0/
 !fontconfig/
-!skwd-wall/
+!skwd-wall-v2/
 !qylock/
 !systemd/
 !systemd/user/
@@ -46,7 +46,9 @@ screenshots/*
 !gtk-3.0/**
 !gtk-4.0/**
 !fontconfig/**
-!skwd-wall/**
+# Only the config: it sets theme.authority=external so after-wall.sh stays
+# the single colour writer. matugen templates and .bak stay untracked.
+!skwd-wall-v2/config.json
 !qylock/**
 !systemd/**
 

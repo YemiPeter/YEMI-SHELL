@@ -7,7 +7,11 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Decide if the uncommitted edits belong in the beta: `install.sh`, `fish/config.fish`, `ghostty/themes/yemi-auto`, `hypr/modules/env.lua`, `hypr/modules/rules.lua`, `kitty/kitty.conf`, `kitty/theme.conf`
 
 ## Inputs needed from you
-- [ ] skwd repo URL
+- [x] skwd repo URL: https://github.com/liixini/skwd-wall (installed as the AUR `skwd-*-bin` packages, beta.17)
+  - The binaries are stock (`pacman -Qkk` shows no changes). The YEMI changes live in config + shell glue, so the installer must lay those down after installing the packages:
+    - `~/.config/skwd-wall-v2/config.json`: `theme.authority: "external"`, `theme.policy: "off"` (skwd never themes; `after-wall.sh` is the only colour writer), slices picker preset, `randomRotate`
+    - `quickshell/scripts/skwd-wall-sync.sh` (skwd picker → state file + colours) and `set-wallpaper.sh` (shell → `skwd-helm`): already tracked
+    - `systemd/user/.../skwd-walld.service`: already tracked
 - [ ] SDDM theme git URL + name
 - [ ] Location of the custom ASCII script
 - [ ] Location of the fastfetch images
@@ -55,6 +59,10 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] `manualHue` / `manualDark` / `manualSat` have no UI or reader; the manual-palette feature looks unfinished
 - [ ] Flags values are defaults for a moment at boot (blockLoading does not block before first access); possible first-frame flash
 - [ ] A flags.json from a newer shell is left alone on load, but any setting change in the older shell rewrites it and drops unknown keys
+- [x] `~/.config/skwd-wall-v2/config.json` is now tracked (the stale `skwd-wall/` allowlist entry was replaced). Templates and `.bak` stay untracked
+- [ ] `~/.config/skwd-wall-v2/matugen/templates/*` look dead: theme policy is `off` and nothing in the config references them. Confirm, then drop or track
+- [ ] skwd is pinned to nothing: the AUR `-bin` packages float to whatever upstream ships. The manifest should pin a tested version (currently 1.0.0_beta.17)
+- [ ] `~/YEMI-SHELL/skwd-wall/` is an old v1 copy (config + reload scripts); likely obsolete
 
 ## Next up (yours to pick)
 - [ ] Design work and new features, starting with one category (bar, center pill, etc.)
