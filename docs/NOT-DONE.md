@@ -21,6 +21,8 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Track zsh and bash configs (none in repo), ASCII script, fastfetch image pack, SDDM theme config
 
 ## Done in v1 work
+- [x] A4: RICE_HOME everywhere, `reload-shell.sh`
+- [x] A2: table-driven Hyprland dispatch translation, Niri event stream (see Niri test below)
 - [x] A1: IPC split into `Ipc.qml`, dead wallpaper code removed, `settings` IPC fixed
 - [x] A3: `schemaVersion` + backup/migration for flags.json, every key documented in `docs/FLAGS.md`
 
@@ -34,6 +36,9 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- [ ] A2 Niri event-stream refresh is UNTESTED (no Niri session available). Test on Niri: workspace switch, window open/close, monitor hotplug, and kill/restart niri to check stream recovery
+- [ ] Hyprland.qml still refreshes workspaces on a 500 ms timer on top of events; remove after confirming events alone suffice
+- [ ] `AppIcons.qml` sends `focus-window --id` (niri syntax) via compositor.dispatch; on Hyprland this passes through untranslated
 - [x] `scripts/reload-shell.sh` created (A4); README/MIC_FIX/MAP now point to it
 - [ ] Startup warning: `Mixer: ddcutil read failed, exit code: 124` (ddcutil timeout; ddcutil missing from installer packages)
 - [ ] Quickshell built against Qt 6.11.2 but system has Qt 6.12.1; `quickshell-git` needs a rebuild (crash risk). Installer/doctor should detect this

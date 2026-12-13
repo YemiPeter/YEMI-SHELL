@@ -156,15 +156,34 @@ Item {
         return occupied;
     }
     
-    // Timer to periodically update state from Niri
+    // Event-driven refresh: `niri msg event-stream` prints one JSON event per
+    // line on every state change. We only use it as a "something changed"
+    // signal (debounced), then re-run the three snapshot queries. A slow
+    // timer remains as a safety net if the stream dies or an event is missed.
+    Process {
+        id: eventStream
+        command: ["niri", "msg", "--json", "event-stream"]
+        running: root.enabled
+
+        stdout: SplitParser {
+            onRead: function(line) { debounce.restart(); }
+        }
+
+        // Compositor restart or crash: retry shortly instead of going stale.
+        onExited: if (root.enabled) streamRestart.start()
+    }
+
+    Timer { id: streamRestart; interval: 2000; onTriggered: if (root.enabled) eventStream.running = true }
+    Timer { id: debounce; interval: 40; onTriggered: root.updateNiriState() }
+
     Timer {
-        interval: 500
-        running: enabled
+        interval: 5000
+        running: root.enabled
         repeat: true
         triggeredOnStart: true
-        onTriggered: updateNiriState()
+        onTriggered: root.updateNiriState()
     }
-    
+
     function updateNiriState(): void {
         if (!enabled) return;
         
@@ -375,6 +394,4 @@ Item {
         _niriState.monitors = root.linkWorkspaces(_niriState.monitors);
     }
     
-    // Connections to listen for Niri events if available
-    // Note: Niri may not have real-time event notifications, so polling approach is used
 }

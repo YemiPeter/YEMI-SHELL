@@ -31,27 +31,41 @@ Item {
         Hyprland.dispatch(request);
     }
 
+    /**
+     * Legacy `hyprctl dispatch` strings -> Lua dispatchers (Hyprland >= 0.55
+     * with Lua config). Each rule maps a verb to a function of its argument.
+     * Strings already in Lua form (`hl.`) and unknown verbs pass through
+     * unchanged, so callers can also hand over raw Lua.
+     */
+    readonly property var dispatchRules: ({
+        "workspace":       a => 'hl.dsp.focus({workspace = "' + a + '"})',
+        "focuswindow":     a => 'hl.dsp.focus({window = "' + a + '"})',
+        "movetoworkspace": a => {
+            const p = a.split(",");
+            return 'hl.dsp.window.move({workspace = "' + p[0].trim() + '", window = "' + (p[1] || "").trim() + '"})';
+        },
+        "movefocus":       a => 'hl.dsp.focus({direction = "' + ({l: "left", r: "right", u: "up", d: "down"}[a] || a) + '"})',
+        "killactive":      () => "hl.dsp.window.close()",
+        "togglefloating":  () => 'hl.dsp.window.float({action = "toggle"})',
+        "fullscreen":      () => "hl.dsp.window.fullscreen()",
+        "exec":            a => 'hl.dsp.exec_cmd("' + a.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '")',
+        "quit":            () => "hl.dsp.exit()",
+        "exit":            () => "hl.dsp.exit()"
+    })
+
     function translateDispatch(request: string): string {
-        if (request.startsWith("workspace ")) {
-            return 'hl.dsp.focus({workspace = "' + request.slice(9) + '"})';
-        }
+        request = request.trim();
+        if (request.startsWith("hl."))
+            return request;
 
-        if (request.startsWith("focuswindow ")) {
-            let addr = request.slice(12); // "address:0x..." or "0x..."
-            return 'hl.dsp.focus({window = "' + addr + '"})';
-        }
+        const sp = request.indexOf(" ");
+        const verb = sp < 0 ? request : request.slice(0, sp);
+        const arg = sp < 0 ? "" : request.slice(sp + 1).trim();
+        const rule = dispatchRules[verb];
+        if (rule)
+            return rule(arg);
 
-        if (request.startsWith("movetoworkspace ")) {
-            var parts = request.slice(16).split(",");
-            var ws = parts[0];
-            var win = parts.length > 1 ? parts[1] : "";
-            return 'hl.dsp.window.move({workspace = "' + ws + '", window = "' + win + '"})';
-        }
-
-        if (request === "quit") {
-            return "hl.dsp.exit()";
-        }
-
+        console.warn("[Hyprland] no Lua translation for dispatch:", request);
         return request;
     }
     
