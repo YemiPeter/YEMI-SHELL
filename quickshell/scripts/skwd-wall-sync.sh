@@ -11,8 +11,15 @@
 # the same daemon event, but the hook then writes the very path the
 # dispatcher already wrote — a no-op rewrite, never a fight.
 #
-# Runs as a long-lived Quickshell Process (started by Walls.qml); dies with
-# the shell.
+# Runs as a long-lived Quickshell Process (started by Walls.qml) and must die
+# with the shell. A plain `skwd-helm watch | while` pipeline did not: killing
+# or crashing the shell left the pipeline orphaned to init, and every restart
+# added another copy that re-ran the colour pipeline on each pick. Now:
+#   * setpriv --pdeathsig sends this script TERM when its parent dies, even
+#     on a crash or SIGKILL (re-exec below keeps the same PID and parent);
+#   * the loop runs in this process (no pipeline subshell), reading the
+#     watcher through a fd, so TERM interrupts `read` and the EXIT trap
+#     kills the skwd-helm child.
 #
 # On every applied event it (1) writes the state file and (2) drives the
 # single color writer after-wall.sh, because picking from skwd's own picker
@@ -20,17 +27,23 @@
 # the wallpaper right and the palette stale.
 set -uo pipefail
 
+if [ -z "${_SKWD_SYNC_PDEATH:-}" ] && command -v setpriv >/dev/null 2>&1; then
+    export _SKWD_SYNC_PDEATH=1
+    exec setpriv --pdeathsig TERM -- "$BASH" "$0" "$@"
+fi
+unset _SKWD_SYNC_PDEATH
+
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell-wallpaper"
 FLAGS="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/flags.json"
 AFTER_WALL="$(cd "$(dirname "$0")" && pwd)/after-wall.sh"
 mkdir -p "$(dirname "$STATE")"
 
-# Static palette mode means the palette is pinned, not derived from the
-# wallpaper; re-running the pipeline there would fight the user's pinned
-# choice, so only dynamic mode re-themes.
-palette_mode="$(jq -r '.paletteMode // "dynamic"' "$FLAGS" 2>/dev/null || echo dynamic)"
+exec {watch_fd}< <(skwd-helm watch 2>/dev/null)
+watch_pid=$!
+trap 'kill "$watch_pid" 2>/dev/null' EXIT
+trap 'exit 0' TERM INT HUP
 
-skwd-helm watch 2>/dev/null | while IFS= read -r line; do
+while IFS= read -r line <&"$watch_fd"; do
     # Cheap pre-filter before paying for jq on every event line.
     case "$line" in
         *'"skwd.wall.applied"'*) ;;
@@ -46,7 +59,7 @@ skwd-helm watch 2>/dev/null | while IFS= read -r line; do
     # On Niri, animated wallpapers are rendered by the shell's own Backdrop, so
     # drop any skwd renderer that this pick may have spawned, letting the
     # effected backdrop layer show through.
-    case "$XDG_CURRENT_DESKTOP" in
+    case "${XDG_CURRENT_DESKTOP:-}" in
         *[Nn]iri*) case "$path" in
             *.mp4|*.webm|*.mkv|*.avi|*.mov|*.gif)
                 pkill -f 'skwd-wall-vk|skwd-wall-paper|skwd-paper-v2' 2>/dev/null || true ;;
@@ -60,6 +73,10 @@ skwd-helm watch 2>/dev/null | while IFS= read -r line; do
     # Force the shell's Backdrop to re-read the state file (inotify can miss
     # rapid/atomic rewrites, leaving it stuck on the previous wallpaper).
     qs ipc call wallpaper reload 2>/dev/null || true
+    # Static palette mode pins the palette, so only dynamic mode re-themes.
+    # Read per event: this process lives as long as the shell, and the user
+    # can switch modes in Settings meanwhile.
+    palette_mode="$(jq -r '.paletteMode // "dynamic"' "$FLAGS" 2>/dev/null || echo dynamic)"
     [ "$palette_mode" = "dynamic" ] || continue
     "$AFTER_WALL" "${YEMI_MOOD:-$(jq -r '.systemMood // "dark"' "$FLAGS" 2>/dev/null || echo dark)}" "$path" || true
 done
