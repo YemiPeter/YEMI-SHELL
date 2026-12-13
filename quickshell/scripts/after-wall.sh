@@ -4,7 +4,7 @@
 #
 # Uses the dominance engine to write ~/.cache/yemi-shell/colors.json in the
 # v2 schema (version, generator, wallpaper, seed, scheme_type, dark.{24}, light.{24})
-# and fans out terminal.json + hypr-colors.lua from the dominance palette.
+# then fans it out to every app registered in theme-targets.py.
 # (The old wallcolors.py pipeline behind YEMI_LEGACY_COLORS=1 was removed in B2.)
 
 set -euo pipefail
@@ -59,42 +59,9 @@ fi
 printf '%s' "$ENGINE_JSON" > "$CACHE/colors.json.tmp"
 cat "$CACHE/colors.json.tmp" > "$CACHE/colors.json" && rm "$CACHE/colors.json.tmp"
 
-# -------------------------------------------------------------------------
-# terminal.json — fan-out source for apply-terminal-colors.py (single source
-# of truth for all terminal emulators). Derived from the dominance palette's
-# dark block. Basic mapping; readability polish is Phase 4.
-# -------------------------------------------------------------------------
-printf '%s' "$ENGINE_JSON" | jq -c \
-    '{term0:.dark.surface_container_lowest,
-      term1:.dark.error,
-      term2:.dark.tertiary,
-      term3:.dark.secondary,
-      term4:.dark.primary,
-      term5:.dark.tertiary_container,
-      term6:.dark.primary_container,
-      term7:.dark.on_surface,
-      term8:.dark.surface_container_highest,
-      term9:.dark.error_container,
-      term10:.dark.tertiary_container,
-      term11:.dark.secondary_container,
-      term12:.dark.primary_container,
-      term13:.dark.secondary_container,
-      term14:.dark.primary_container,
-      term15:.dark.on_surface_variant,
-      primary:.dark.primary}' > "$CACHE/terminal.json.tmp"
-cat "$CACHE/terminal.json.tmp" > "$CACHE/terminal.json" && rm "$CACHE/terminal.json.tmp"
-
-# -------------------------------------------------------------------------
-# hypr-colors.lua — active/inactive border colors for Hyprland.
-# -------------------------------------------------------------------------
-active="$(printf '%s' "$ENGINE_JSON" | jq -r '.dark.primary')"
-inactive="$(printf '%s' "$ENGINE_JSON" | jq -r '.dark.surface_container_high')"
-printf 'return {\n    active = "%s",\n    inactive = "%s",\n}\n' "$active" "$inactive" \
-    > "$CACHE/hypr-colors.lua.tmp"
-cat "$CACHE/hypr-colors.lua.tmp" > "$CACHE/hypr-colors.lua" && rm "$CACHE/hypr-colors.lua.tmp"
-
-# Fan terminal.json out to kitty / ghostty / etc.
-python3 "$SCRIPTS/apply-terminal-colors.py" || true
+# Fan the palette out to every themed app (kitty, ghostty, fastfetch,
+# Hyprland borders, ...). The registry lives in theme-targets.py.
+python3 "$SCRIPTS/theme-targets.py" || true
 
 # Debug logging: report file state before IPC, call IPC without hiding errors,
 # and report exit code after so we can trace failures in the IPC roundtrip.

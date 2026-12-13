@@ -131,8 +131,8 @@ pill Wallpaper / `qs ipc call wallpaper random` / Walls.apply
   → after-wall.sh <mood> <path>
        paletteMode=static → skip
        dominance-engine.py (+ dominance-extract.py via ImageMagick) → v2 colors.json (dark+light)
-       writes ~/.cache/yemi-shell/{colors.json, terminal.json, hypr-colors.lua}
-       apply-terminal-colors.py → kitty/ghostty/(fastfetch, GTK) themes
+       writes ~/.cache/yemi-shell/colors.json
+       theme-targets.py (the registry) → kitty, ghostty, fastfetch, hypr-colors.lua
        qs ipc call wallpaper reload ; qs ipc call colors reload   → Dyn re-reads → whole UI recolors
 ```
 Dominance engine rule: 8 dominant colors → fixed role map (1 surface, 2 primary, 3 secondary, 4 tertiary, 8 error), hue/sat held constant, only lightness shifted to hit WCAG 4.5 (text) / 3.0 (accent).

@@ -29,6 +29,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] A2: table-driven Hyprland dispatch translation, Niri event stream (see Niri test below)
 - [x] A1: IPC split into `Ipc.qml`, dead wallpaper code removed, `settings` IPC fixed
 - [x] A3: `schemaVersion` + backup/migration for flags.json, every key documented in `docs/FLAGS.md`
+- [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B2: legacy `wallcolors.py` pipeline removed (both copies, `YEMI_LEGACY_COLORS` branch in `after-wall.sh`, unused `SCHEME_TYPE`)
 
 ## Cleanup / dead code
@@ -72,11 +73,15 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] `~/YEMI-SHELL/skwd-wall/` is an old v1 copy (config + reload scripts); likely obsolete
 
 ### From the B mapping (2026-12-13)
-- [ ] fastfetch colours stale since July: `fastfetch/apply-colors.py` reads `~/.cache/yemi-shell/palette.json`, which only the old pipeline wrote, and nothing runs the script (B1)
-- [ ] GTK apps are not wallpaper-themed: `gtk-3.0/4.0/colors.css` is KDE's stock Breeze palette (from `plasma-apply-colorscheme`); only dark/light follows the mood (B1)
-- [ ] Dead outputs of the old pipeline in `~/.cache/yemi-shell/`: `palette.json`, `ghost.json`, `ghostty-colors`, `kitty-theme.conf`, `material_colors.scss` (all from July). Delete once B1 no longer needs `palette.json`
+- [x] fastfetch colours stale since July: fixed by B1 (now rendered from `colors.json`)
+- [ ] GTK apps are not wallpaper-themed: `gtk-3.0/4.0/colors.css` is KDE's stock Breeze palette (from `plasma-apply-colorscheme`); only dark/light follows the mood — not done in B1: it changes the look of every GTK app, so it needs your call; add as a registry target (B1 follow-up)
+- [ ] Dead files from the old pipeline in `~/.cache/yemi-shell/` (all from July, nothing reads them now): `palette.json`, `ghost.json`, `ghostty-colors`, `kitty-theme.conf`, `material_colors.scss`, plus `terminal.json` (no longer written)
 - [ ] `after-wall.sh` calls its writes "atomic", but `cat tmp > target` truncates then writes, so a reader can catch a half file (small risk at ~1.6 KB)
 - [ ] `after-wall.sh` exits non-zero if `qs ipc call colors reload` fails (`set -e` on the last line), e.g. when the shell is down
+- [ ] `hypr-colors.lua` is written but no Hyprland config reads it; borders are off (`border_size = 0`). Wire it up or drop the target
+- [ ] theme-targets.py always themes from the `dark` block (as the old fan-out did); a light mood only changes GTK/KDE scheme, not terminals/fastfetch
+- [ ] Generated outputs (`kitty/theme.conf`, `ghostty/themes/yemi-auto`, `fastfetch/config.jsonc`) are tracked in git and change on every wallpaper pick; they should be untracked and produced at install/first run
+- [ ] `colors.json` is written with `cat >` on purpose (keeps the inode for FileView) but that is not atomic; a reader could see a truncated file for an instant
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset
