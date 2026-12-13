@@ -75,7 +75,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 
 ### From the B mapping (2026-12-13)
 - [x] fastfetch colours stale since July: fixed by B1 (now rendered from `colors.json`)
-- [ ] GTK apps are not wallpaper-themed: `gtk-3.0/4.0/colors.css` is KDE's stock Breeze palette (from `plasma-apply-colorscheme`); only dark/light follows the mood — not done in B1: it changes the look of every GTK app, so it needs your call; add as a registry target (B1 follow-up)
+- [x] GTK apps wallpaper-themed: `gtk` target in theme-targets.py writes `gtk-3.0/` + `gtk-4.0/yemi-colors.css` and imports it from `gtk.css`; toggle "Theme GTK apps" in Settings > Appearance (`themeGtk`). libadwaita (Nautilus) verified by screenshot; GTK3 verified by resolved colour lookup, but its look is NOT yet confirmed by screenshot
 - [ ] Dead files from the old pipeline in `~/.cache/yemi-shell/` (all from July, nothing reads them now): `palette.json`, `ghost.json`, `ghostty-colors`, `kitty-theme.conf`, `material_colors.scss`, plus `terminal.json` (no longer written)
 - [ ] `after-wall.sh` calls its writes "atomic", but `cat tmp > target` truncates then writes, so a reader can catch a half file (small risk at ~1.6 KB)
 - [ ] `after-wall.sh` exits non-zero if `qs ipc call colors reload` fails (`set -e` on the last line), e.g. when the shell is down
@@ -86,6 +86,9 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] **Dark/light check G fails on ~1 in 5 palettes** (68 of 311 test palettes): on bright saturated hues the dark-mode container stays bright, so `on_primary_container` / `on_error_container` are the same near-black in both moods. Tracked as an expected failure in the tests. Fix: pick container lightness by luminance, not HLS lightness
 - [ ] `after-wall.sh` ignores the engine's exit code (`|| true`), so a failed acceptance check (D/E/F/G) still applies the palette with no log line. Log the failed check names to a file at least
 - [ ] No test covers `dominance-extract.py` (needs ImageMagick + sample images) or `theme-targets.py` output formats; add small fixture-based tests
+- [ ] GTK: running apps only pick the colours up at startup; no live reload. Folder/icon colours come from the icon theme (blue folders stay blue)
+- [ ] GTK: KDE's kde-gtk-config owns `gtk.css`/`colors.css`; if it rewrites `gtk.css` the `yemi-colors.css` import is dropped until the next wallpaper change re-adds it
+- [ ] GTK: the colour mapping (surface -> window, lowest -> views, primary -> selection/accent) is a first pass; tune after looking at more apps (Thunar, GTK3 dialogs, Firefox/Brave GTK chrome)
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset
