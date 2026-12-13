@@ -215,8 +215,6 @@ Set `QS_DEBUG=1` before launching Quickshell to enable debug logging from the co
 
 `after-wall.sh` runs `scripts/dominance-engine.py` and writes a versioned dark-and-light color contract to `~/.cache/yemi-shell/colors.json`. [`singletons/Dyn.qml`](quickshell/singletons/Dyn.qml) watches that file and exposes the active scheme to the UI. The same pipeline also produces terminal colors and Hyprland border colors.
 
-The legacy `wallcolors.py` pipeline remains available only when `YEMI_LEGACY_COLORS=1` is set.
-
 ## IPC
 
 The root [`shell.qml`](quickshell/shell.qml) registers Quickshell IPC targets for the pill, wallpaper, media, audio, brightness, MPRIS, colors, settings, and Alt+Tab switcher. Examples:

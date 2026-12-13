@@ -135,7 +135,7 @@ pill Wallpaper / `qs ipc call wallpaper random` / Walls.apply
        apply-terminal-colors.py → kitty/ghostty/(fastfetch, GTK) themes
        qs ipc call wallpaper reload ; qs ipc call colors reload   → Dyn re-reads → whole UI recolors
 ```
-Dominance engine rule: 8 dominant colors → fixed role map (1 surface, 2 primary, 3 secondary, 4 tertiary, 8 error), hue/sat held constant, only lightness shifted to hit WCAG 4.5 (text) / 3.0 (accent). Legacy `wallcolors.py` path behind `YEMI_LEGACY_COLORS=1`.
+Dominance engine rule: 8 dominant colors → fixed role map (1 surface, 2 primary, 3 secondary, 4 tertiary, 8 error), hue/sat held constant, only lightness shifted to hit WCAG 4.5 (text) / 3.0 (accent).
 
 Others: `start-shell.sh`, `skwd-wall-sync.sh`, `logout.sh`, `check-update.sh` (Updates surface), `apply-system-theme.sh`, `reset-app-usage.sh` + `quickshell-reset-app-usage.service`, `cava/{generate_config.sh, resolve_audio_source.py, extract_cover_colors.py}`.
 `config.d/50-startup.kdl` in `quickshell/` is intentionally dead (documented).
