@@ -7,7 +7,8 @@ import "." as LocalSingletons
 import "../../../singletons" as QsSingletons
 
 /**
- * Wallpaper bridge: keeps a warm in-memory snapshot of ~/Pictures/Wallpapers so
+ * Wallpaper bridge: keeps a warm in-memory snapshot of the wallpaper dir
+ * ($RICE_WALLPAPERS, default ~/Pictures/Wallpapers) so
  * the wallpaper strip opens instantly without shelling out on demand. A
  * refresh first runs the thumbnail script (generating missing 512px previews
  * and pruning ones whose source is gone), then re-lists the directory
@@ -30,9 +31,9 @@ Singleton {
     property string current: ""
     property bool pending: false
 
-    readonly property string wpDir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+    readonly property string wpDir: Quickshell.env("RICE_WALLPAPERS") || (Quickshell.env("HOME") + "/Pictures/Wallpapers")
     readonly property string thumbDir: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/quickshell-wp-thumbs/"
-    readonly property string thumbScript: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/scripts/wallpaper-thumbs.sh"
+    readonly property string thumbScript: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/wallpaper-thumbs.sh"
     // Single compositor-aware dispatcher (set-wallpaper.sh). Resolved against
     // RICE_HOME with a real fallback so Niri — which has no hypr/ dir — still
     // finds it. The compositor is passed in explicitly (never re-detected).

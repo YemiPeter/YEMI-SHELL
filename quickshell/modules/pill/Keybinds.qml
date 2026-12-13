@@ -52,8 +52,8 @@ PillSurface {
     // Hyprland binds live in a Lua module that hl.bind reads at reload time.
     // Niri binds live in the KDL config that niri watches; Phase 1 only reads
     // this file, Phase 2+ will also write to it.
-    readonly property string bindsPath: Quickshell.env("RICE_HOME") + "/hypr/modules/binds.lua"
-    readonly property string niriBindsPath: Quickshell.env("RICE_HOME") + "/niri/config.d/70-binds.kdl"
+    readonly property string bindsPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/binds.lua"
+    readonly property string niriBindsPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/niri/config.d/70-binds.kdl"
 
     // The FileView the read-path reloads from. Same shape regardless of
     // compositor; only the path and parser differ.

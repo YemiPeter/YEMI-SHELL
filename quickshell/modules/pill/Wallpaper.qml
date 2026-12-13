@@ -548,8 +548,8 @@ PillSurface {
         visible: root.itemCount === 0 && !searchProc.running
         text: {
             if (!root.searching)
-                return "No wallpapers in ~/Pictures/Wallpapers";
-            return root.query.length ? "no results" : "No wallpapers in ~/Pictures/Wallpapers";
+                return "No wallpapers in " + Walls.wpDir;
+            return root.query.length ? "no results" : "No wallpapers in " + Walls.wpDir;
         }
         color: Theme.faint
         font.family: Theme.font

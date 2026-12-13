@@ -5,4 +5,4 @@
 # (set-wallpaper.sh <compositor> <cmd> [path]).
 set -euo pipefail
 COMPOSITOR="${COMPOSITOR:-hyprland}"
-exec "$HOME/.config/quickshell/scripts/set-wallpaper.sh" "$COMPOSITOR" "$@"
+exec "${RICE_HOME:-$HOME/.config}/quickshell/scripts/set-wallpaper.sh" "$COMPOSITOR" "$@"

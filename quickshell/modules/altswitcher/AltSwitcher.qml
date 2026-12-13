@@ -119,7 +119,7 @@ Scope {
     // NOTE watchChanges defaults to false, so it must be set explicitly — and an
     // imperative reload()-then-text() read is NOT a substitute, because reload is
     // asynchronous and text() still holds the previous contents when read.
-    readonly property string decoPath: Quickshell.env("RICE_HOME") + "/hypr/modules/decoration.lua"
+    readonly property string decoPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/decoration.lua"
     FileView {
         id: decoFile
         path: root.decoPath

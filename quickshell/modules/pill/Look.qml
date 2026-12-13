@@ -23,8 +23,8 @@ SettingsSurface {
     implicitHeight: content.implicitHeight
     rows: []
 
-    readonly property string decoPath: Quickshell.env("RICE_HOME") + "/hypr/modules/decoration.lua"
-    readonly property string decoDefaultsPath: Quickshell.env("RICE_HOME") + "/hypr/modules/decoration.defaults.lua"
+    readonly property string decoPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/decoration.lua"
+    readonly property string decoDefaultsPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/decoration.defaults.lua"
 
     property int gapsIn: 6
     property int gapsOut: 12

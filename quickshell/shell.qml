@@ -84,7 +84,7 @@ ShellRoot {
     property string homePath: Quickshell.env("HOME")
     property string riceHome: Quickshell.env("RICE_HOME") || homePath + "/.config"
     property string configPath: riceHome + "/quickshell"
-    property string wallpaperPath: homePath + "/Pictures/Wallpapers"
+    property string wallpaperPath: Quickshell.env("RICE_WALLPAPERS") || (homePath + "/Pictures/Wallpapers")
     property string statePath: configPath + "/state"
 
     // === Music Panel State Properties ===

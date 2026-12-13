@@ -42,7 +42,7 @@ SettingsSurface {
      * watchChanges set explicitly (it defaults to false), so Look's write to
      * decoration.lua keeps the label honest without a restart.
      */
-    readonly property string decoPath: Quickshell.env("RICE_HOME") + "/hypr/modules/decoration.lua"
+    readonly property string decoPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/decoration.lua"
     FileView {
         id: decoFile
         path: root.decoPath

@@ -36,12 +36,12 @@ SettingsSurface {
     rows: []
 
     // ── Hyprland paths ──────────────────────────────────────────────────
-    readonly property string inputPath: Quickshell.env("RICE_HOME") + "/hypr/modules/input.lua"
-    readonly property string envPath: Quickshell.env("RICE_HOME") + "/hypr/modules/env.lua"
-    readonly property string autostartPath: Quickshell.env("RICE_HOME") + "/hypr/modules/autostart.lua"
+    readonly property string inputPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/input.lua"
+    readonly property string envPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/env.lua"
+    readonly property string autostartPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/modules/autostart.lua"
 
     // ── Niri paths ──────────────────────────────────────────────────────
-    readonly property string niriInputPath: Quickshell.env("RICE_HOME") + "/niri/config.d/10-input-and-cursor.kdl"
+    readonly property string niriInputPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/niri/config.d/10-input-and-cursor.kdl"
 
     property real sensitivity: 0
     property string accelProfile: "flat"

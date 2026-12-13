@@ -49,11 +49,17 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Quickshell built against Qt 6.11.2 but system has Qt 6.12.1; `quickshell-git` needs a rebuild (crash risk). Installer/doctor should detect this
 - [ ] `wallpaper random` after A1 refactor not yet tested live
 - [x] `reset-app-usage.sh` uses RICE_HOME (A4)
-- [ ] `niri/config/70-binds.kdl.d12d` calls `$HOME/.config/quickshell/shell settings` (a path that doesn't exist)
-- [ ] `Walls.qml` uses `hypr/scripts/wallpaper-thumbs.sh`, so Niri (no hypr dir) may lack the thumb script
-- [ ] Wallpaper path `~/Pictures/Wallpapers`: set-wallpaper.sh now honours `RICE_WALLPAPERS`, but Walls.qml and other scripts still hardcode it
-- [ ] Many QML files use `Quickshell.env("RICE_HOME") + ...` with no fallback (Input, Display, IdleLock, AltSwitcher, AltTab...); start-shell.sh now exports RICE_HOME, but a shell started any other way breaks
-- [ ] `niri/config/70-binds.kdl.d12d` is a stray tracked backup file; delete or fold into config.d/70-binds.kdl
+- [x] `niri/config/70-binds.kdl.d12d` (stray backup calling a nonexistent `quickshell/shell`) deleted (A4)
+- [x] `wallpaper-thumbs.sh`, `wallpaper-search.sh` and `magick-policy/` moved from `hypr/scripts/` to `quickshell/scripts/` (A4). This also fixes wallpaper search: `Wallpaper.qml` already pointed at `quickshell/scripts/wallpaper-search.sh`, which didn't exist
+- [x] Wallpaper dir honours `RICE_WALLPAPERS` everywhere (Walls.qml, shell.qml, Wallpaper.qml empty-state text, thumbs/search/set-wallpaper scripts); default stays `~/Pictures/Wallpapers` (A4)
+- [x] Every `RICE_HOME` read in QML now falls back to `$HOME/.config` (A4)
+
+- [x] Niri startup now launches through `start-shell.sh` like Hyprland (A4). UNTESTED on Niri
+- [x] Old `quickshell/reload-shell.sh` (pkilled every quickshell) is now a shim to `scripts/reload-shell.sh` (A4)
+- [ ] `Cliphist.qml` runs `hypr/scripts/cliphist-thumbs.sh`, which has never existed: clipboard image thumbnails are never generated
+- [ ] `quickshell/scripts/start-quickshell.sh` is unreferenced (runs bare `qs`, which loads the wrong config); likely dead
+- [ ] First thumbnail build of a big wallpaper library is slow (cold cache: ~460 of 1500 in 2 min); the strip shows blank tiles until it finishes
+- [ ] Hyprland binds/autostart and Niri binds still spell out `~/.config/...` for scripts; harmless while the rice lives in ~/.config
 
 - [ ] 15 flags.json keys are stored but never read (see docs/FLAGS.md "Unused keys"); remove in a future schema version
 - [ ] `manualHue` / `manualDark` / `manualSat` have no UI or reader; the manual-palette feature looks unfinished

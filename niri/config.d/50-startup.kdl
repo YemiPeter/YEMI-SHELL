@@ -29,7 +29,8 @@ spawn-at-startup "bash" "-c" "systemctl --user start hyprpolkitagent"
 
 // ── Shell by Yemi ───────────────────────────────────────────────────────────
 // Start this Quickshell config when Niri starts.
-spawn-at-startup "bash" "-c" "quickshell -p $HOME/.config/quickshell/shell.qml"
+// Same guarded launcher as Hyprland (waits for Wayland + skwd, exports RICE_HOME).
+spawn-at-startup "bash" "-c" "\"${RICE_HOME:-$HOME/.config}/quickshell/scripts/start-shell.sh\""
 
 // ── Wallpaper (YemiShell) ────────────────────────────────────────────────────
 // Intentionally NOT painted here. The shell is the sole wallpaper painter
