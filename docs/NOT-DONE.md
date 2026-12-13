@@ -70,5 +70,11 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] skwd is pinned to nothing: the AUR `-bin` packages float to whatever upstream ships. The manifest should pin a tested version (currently 1.0.0_beta.17)
 - [ ] `~/YEMI-SHELL/skwd-wall/` is an old v1 copy (config + reload scripts); likely obsolete
 
+### From the A review (2026-12-13)
+- [ ] **`skwd-wall-sync.sh` leaks on every shell restart/crash.** Killing the shell kills only the outer bash; the `skwd-helm watch | while read` pipeline is orphaned to init and keeps running. 8 copies were live at review time, so every wallpaper pick runs `after-wall.sh` up to 8 times. Fix: trap EXIT/TERM in the script and kill its process group (or have Walls.qml start it in its own group); then kill the orphans
+- [ ] Two notification servers inside one shell: the log says `org.freedesktop.Notifications` is "already registered" while the owner is this same quickshell process
+- [ ] A2 Niri refresh can drop an update: if an event lands while the 3 snapshot queries are still running, setting `running = true` is a no-op, so the state stays stale until the next event or the 5 s safety timer
+- [ ] A2 Hyprland `fullscreen <mode>` ignores its argument (`fullscreen 1`, maximise, becomes real fullscreen); `movetoworkspace <ws>` with no window sends `window = ""`
+
 ## Next up (yours to pick)
 - [ ] Design work and new features, starting with one category (bar, center pill, etc.)
