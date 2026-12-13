@@ -27,7 +27,7 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (67)
+## Keys (68)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
@@ -41,6 +41,7 @@ Keys are read directly from the file by shell scripts too (marked
 | `systemMood` | string | `"dark"` | `dark` or `light` palette variant. | config/Appearance.qml<br>modules/pill/Appearance.qml<br>modules/pill/Singletons/Walls.qml<br>singletons/Dyn.qml<br>scripts: skwd-wall-sync.sh |
 | `staticGrayscaleAccents` | bool | `false` | In static palette mode, use grayscale accents. | config/Appearance.qml |
 | `uiScale` | real | `1.0` | Global UI scale multiplier. | modules/altswitcher/AltSwitcher.qml<br>modules/bar/Bar.qml<br>modules/bar/components/AppIcons.qml<br>modules/pill/Appearance.qml<br>modules/pill/PillOverlay.qml |
+| `themeGtk` | bool | `true` | Theme GTK3/GTK4/libadwaita apps from the wallpaper palette (writes `gtk-*/yemi-colors.css`; off removes it). | modules/pill/Appearance.qml<br>scripts: theme-targets.py |
 | `reduceMotion` | bool | `false` | Shorten or disable animations. | modules/common/widgets/CavaVisualizer.qml<br>modules/pill/Appearance.qml<br>modules/pill/Singletons/Motion.qml |
 | `manualHue` | int | `30` | Manual palette hue (0-360). Unused in code. | — |
 | `manualDark` | bool | `true` | Manual palette dark variant. Unused in code. | — |

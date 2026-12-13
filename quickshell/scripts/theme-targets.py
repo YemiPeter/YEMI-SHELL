@@ -79,6 +79,8 @@ class Target:
     outputs: Callable[[], list]               # paths, without needing roles
     reload: Optional[Callable[[], str]] = None  # returns a short note
     available: Callable[[], bool] = lambda: True  # False -> skipped quietly
+    enabled: Callable[[], bool] = lambda: True    # user switch (flags.json)
+    cleanup: Optional[Callable[[], None]] = None  # undo outputs when disabled
     note: str = ""
 
 
@@ -158,6 +160,144 @@ def render_hypr(d: dict) -> dict:
     return {CACHE / "hypr-colors.lua": text}
 
 
+# ── GTK ──────────────────────────────────────────────────────────────────────
+# Written to a separate yemi-colors.css and imported from gtk.css. KDE's
+# kde-gtk-config owns colors.css/gtk.css and rewrites them when the colour
+# scheme changes, so we never edit colors.css, and we re-add our import line
+# on every run in case gtk.css was rewritten.
+GTK_DIRS = ("gtk-3.0", "gtk-4.0")
+GTK_FILE = "yemi-colors.css"
+GTK_IMPORT = f"@import '{GTK_FILE}';"
+FLAGS_JSON = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state") \
+    / "quickshell" / "flags.json"
+
+
+def flag(name: str, default: bool) -> bool:
+    try:
+        v = json.loads(FLAGS_JSON.read_text()).get(name, default)
+        return v if isinstance(v, bool) else default
+    except (OSError, ValueError):
+        return default
+
+
+def gtk_colors(d: dict) -> str:
+    # GTK3 + GTK4 apps using the Breeze theme read the *_breeze names that
+    # kde-gtk-config defines in colors.css; we override the same names.
+    breeze = {
+        "theme_bg_color": d["surface"], "theme_base_color": d["surface_container_lowest"],
+        "content_view_bg": d["surface_container_lowest"],
+        "theme_fg_color": d["on_surface"], "theme_text_color": d["on_surface"],
+        "theme_selected_bg_color": d["primary"], "theme_selected_fg_color": d["on_primary"],
+        "theme_hovering_selected_bg_color": d["primary"],
+        "theme_view_active_decoration_color": d["primary"],
+        "theme_view_hover_decoration_color": d["primary"],
+        "theme_unfocused_bg_color": d["surface"],
+        "theme_unfocused_base_color": d["surface_container_lowest"],
+        "theme_unfocused_fg_color": d["on_surface"], "theme_unfocused_text_color": d["on_surface"],
+        "theme_unfocused_selected_bg_color": d["surface_container_high"],
+        "theme_unfocused_selected_bg_color_alt": d["surface_container_high"],
+        "theme_unfocused_selected_fg_color": d["on_surface"],
+        "theme_unfocused_view_bg_color": d["surface_container_lowest"],
+        "theme_unfocused_view_text_color": d["on_surface_variant"],
+        "theme_button_background_normal": d["surface_container"],
+        "theme_button_background_backdrop": d["surface_container"],
+        "theme_button_background_insensitive": d["surface_container_low"],
+        "theme_button_background_backdrop_insensitive": d["surface_container_low"],
+        "theme_button_foreground_normal": d["on_surface"],
+        "theme_button_foreground_backdrop": d["on_surface"],
+        "theme_button_foreground_active": d["on_surface"],
+        "theme_button_foreground_active_backdrop": d["on_surface"],
+        "theme_button_foreground_insensitive": d["outline"],
+        "theme_button_foreground_backdrop_insensitive": d["outline"],
+        "theme_button_foreground_active_insensitive": d["outline"],
+        "theme_button_foreground_active_backdrop_insensitive": d["outline"],
+        "theme_button_decoration_focus": d["primary"],
+        "theme_button_decoration_focus_backdrop": d["primary"],
+        "theme_button_decoration_hover": d["primary"],
+        "theme_button_decoration_hover_backdrop": d["primary"],
+        "theme_header_background": d["surface_container"],
+        "theme_header_background_backdrop": d["surface"],
+        "theme_header_background_light": d["surface"],
+        "theme_titlebar_background": d["surface_container"],
+        "theme_titlebar_background_backdrop": d["surface"],
+        "theme_titlebar_background_light": d["surface"],
+        "theme_header_foreground": d["on_surface"], "theme_header_foreground_backdrop": d["on_surface"],
+        "theme_titlebar_foreground": d["on_surface"], "theme_titlebar_foreground_backdrop": d["on_surface"],
+        "theme_header_foreground_insensitive": d["on_surface_variant"],
+        "theme_header_foreground_insensitive_backdrop": d["on_surface_variant"],
+        "theme_titlebar_foreground_insensitive": d["on_surface_variant"],
+        "theme_titlebar_foreground_insensitive_backdrop": d["on_surface_variant"],
+        "borders": d["outline_variant"], "unfocused_borders": d["outline_variant"],
+        "insensitive_borders": d["surface_container_high"],
+        "unfocused_insensitive_borders": d["surface_container_high"],
+        "insensitive_bg_color": d["surface_container_low"],
+        "insensitive_base_color": d["surface_container_lowest"],
+        "insensitive_fg_color": d["outline"], "insensitive_base_fg_color": d["outline"],
+        "tooltip_background": d["surface_container_high"], "tooltip_border": d["outline_variant"],
+        "tooltip_text": d["on_surface"],
+        "link_color": d["primary"], "link_visited_color": d["tertiary"],
+        "error_color": d["error"], "error_color_backdrop": d["error"],
+    }
+    # libadwaita (GTK4 GNOME apps: Nautilus, ...) ignores the theme and reads
+    # its own named colours from the user stylesheet.
+    adw = {
+        "accent_bg_color": d["primary"], "accent_fg_color": d["on_primary"],
+        "accent_color": d["primary"],
+        "destructive_bg_color": d["error"], "destructive_fg_color": d["on_error"],
+        "destructive_color": d["error"],
+        "error_bg_color": d["error"], "error_fg_color": d["on_error"], "error_color": d["error"],
+        "window_bg_color": d["surface"], "window_fg_color": d["on_surface"],
+        "view_bg_color": d["surface_container_lowest"], "view_fg_color": d["on_surface"],
+        "headerbar_bg_color": d["surface_container"], "headerbar_fg_color": d["on_surface"],
+        "headerbar_border_color": d["outline_variant"],
+        "headerbar_backdrop_color": d["surface"],
+        "card_bg_color": d["surface_container"], "card_fg_color": d["on_surface"],
+        "dialog_bg_color": d["surface_container"], "dialog_fg_color": d["on_surface"],
+        "popover_bg_color": d["surface_container_high"], "popover_fg_color": d["on_surface"],
+        "sidebar_bg_color": d["surface_container_low"], "sidebar_fg_color": d["on_surface"],
+        "sidebar_backdrop_color": d["surface"], "sidebar_border_color": d["outline_variant"],
+        "secondary_sidebar_bg_color": d["surface_container_low"],
+        "secondary_sidebar_fg_color": d["on_surface"],
+        "secondary_sidebar_backdrop_color": d["surface"],
+        "secondary_sidebar_border_color": d["outline_variant"],
+    }
+    lines = ["/* Auto-generated by theme-targets.py (gtk). Do not edit.",
+             "   Source: ~/.cache/yemi-shell/colors.json. Imported from gtk.css. */",
+             "", "/* GTK3 / Breeze theme */"]
+    lines += [f"@define-color {k}_breeze {v};" for k, v in breeze.items()]
+    lines += ["", "/* libadwaita */"]
+    lines += [f"@define-color {k} {v};" for k, v in adw.items()]
+    return "\n".join(lines) + "\n"
+
+
+def with_import(existing: str) -> str:
+    if GTK_IMPORT in existing:
+        return existing
+    return existing.rstrip("\n") + ("\n" if existing.strip() else "") + GTK_IMPORT + "\n"
+
+
+def render_gtk(d: dict) -> dict:
+    css = gtk_colors(d)
+    out = {}
+    for g in GTK_DIRS:
+        gtk_css = CONF / g / "gtk.css"
+        existing = gtk_css.read_text() if gtk_css.is_file() else ""
+        out[CONF / g / GTK_FILE] = css
+        out[gtk_css] = with_import(existing)
+    return out
+
+
+def cleanup_gtk() -> None:
+    for g in GTK_DIRS:
+        (CONF / g / GTK_FILE).unlink(missing_ok=True)
+        gtk_css = CONF / g / "gtk.css"
+        if gtk_css.is_file():
+            text = gtk_css.read_text()
+            if GTK_IMPORT in text:
+                write_atomic(gtk_css, "".join(
+                    ln for ln in text.splitlines(keepends=True) if ln.strip() != GTK_IMPORT))
+
+
 TARGETS = [
     Target("kitty", "kitty terminal (kitty.conf must `include theme.conf`)",
            render_kitty, lambda: [CONF / "kitty" / "theme.conf"],
@@ -168,6 +308,10 @@ TARGETS = [
     Target("fastfetch", "fastfetch key/logo colours, from config.template.jsonc",
            render_fastfetch, lambda: [CONF / "fastfetch" / "config.jsonc"],
            available=lambda: (CONF / "fastfetch" / "config.template.jsonc").is_file()),
+    Target("gtk", "GTK3/GTK4/libadwaita apps (restart an app to pick it up)",
+           render_gtk, lambda: [CONF / g / GTK_FILE for g in GTK_DIRS],
+           enabled=lambda: flag("themeGtk", True), cleanup=cleanup_gtk,
+           note="running GTK apps only read it at startup"),
     Target("hyprland-borders", "Hyprland active/inactive border colours",
            render_hypr, lambda: [CACHE / "hypr-colors.lua"],
            note="no config reads this file yet; borders are currently off (border_size = 0)"),
@@ -192,6 +336,16 @@ def run(names: Optional[list], reload: bool = True) -> int:
         if not t.available():
             print(f"[theme-targets] {t.name}: skipped (not set up)")
             continue
+        if not t.enabled():
+            if t.cleanup:
+                try:
+                    t.cleanup()
+                except OSError as exc:
+                    failed += 1
+                    print(f"[theme-targets] {t.name}: cleanup FAILED: {exc}", file=sys.stderr)
+                    continue
+            print(f"[theme-targets] {t.name}: disabled in settings")
+            continue
         try:
             files = t.render(roles)
             for path, text in files.items():
@@ -213,7 +367,7 @@ def status(t: Target) -> dict:
         if entry["exists"]:
             entry["age_s"] = int(time.time() - p.stat().st_mtime)
         outs.append(entry)
-    return {"name": t.name, "desc": t.desc, "available": t.available(),
+    return {"name": t.name, "desc": t.desc, "available": t.available(), "enabled": t.enabled(),
             "reloads": t.reload is not None, "note": t.note, "outputs": outs}
 
 
@@ -224,7 +378,7 @@ def list_targets(as_json: bool) -> int:
         return 0
     for r in rows:
         o = r["outputs"][0]
-        state = "not set up" if not r["available"] else \
+        state = "not set up" if not r["available"] else "disabled" if not r["enabled"] else \
             (f"{o['age_s']}s old" if o["exists"] else "missing")
         print(f"{r['name']:<18} {state:<11} {r['desc']}")
         if r["note"]:
