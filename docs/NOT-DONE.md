@@ -36,6 +36,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- [ ] Quickshell crashed once during a live config hot-reload (A2 merge, auto-restarted OK; report in ~/.cache/quickshell/crashes/r9ikj60qt). Likely the Qt 6.11.2/6.12.1 mismatch; rebuild quickshell-git and retest
 - [ ] A2 Niri event-stream refresh is UNTESTED (no Niri session available). Test on Niri: workspace switch, window open/close, monitor hotplug, and kill/restart niri to check stream recovery
 - [ ] Hyprland.qml still refreshes workspaces on a 500 ms timer on top of events; remove after confirming events alone suffice
 - [ ] `AppIcons.qml` sends `focus-window --id` (niri syntax) via compositor.dispatch; on Hyprland this passes through untranslated
