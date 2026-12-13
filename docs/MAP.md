@@ -15,7 +15,7 @@ Status legend: ✅ done in beta · 🟡 works, needs hardening · 🔴 missing/b
 | Entry & IPC | `quickshell/shell.qml` | 🟡 | Remove dead `settings` IPC (missing `SettingsWindow.qml`); delete duplicated wallpaper list/thumb processes (now in `Walls.qml`); split IPC handlers into one `Ipc.qml` |
 | Compositor layer | `compositor/*` | ✅ | Extend Hyprland Lua-dispatch translation beyond 4 commands; event-driven Niri state instead of 500 ms polling |
 | State | `singletons/Flags.qml`, `PillState`, `Metrics`, `WallpaperState` | ✅ | Add `schemaVersion` to flags.json + migration; document every key |
-| Launcher/boot | `scripts/start-shell.sh`, `reload-shell.sh` | ✅ | Replace hardcoded `$HOME/.config/quickshell` in scripts with `RICE_HOME` everywhere |
+| Launcher/boot | `scripts/start-shell.sh`, `scripts/reload-shell.sh` | ✅ | Replace hardcoded `$HOME/.config/quickshell` in scripts with `RICE_HOME` everywhere |
 
 ## B. Theme & color engine
 

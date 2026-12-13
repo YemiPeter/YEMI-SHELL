@@ -37,11 +37,11 @@ shift || true
 CMD="${1:-set}"
 shift || true
 
-WPDIR="$HOME/Pictures/Wallpapers"
+WPDIR="${RICE_WALLPAPERS:-$HOME/Pictures/Wallpapers}"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell-wallpaper"
 BAG="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell-wallpaper-bag"
 FLAGS_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/flags.json"
-SCRIPTS_DIR="$HOME/.config/quickshell/scripts"
+SCRIPTS_DIR="${RICE_HOME:-$HOME/.config}/quickshell/scripts"
 
 # ---------------------------------------------------------------------------
 # Wallpaper bag (random/shuffle source). Ported from the old wallpaper.sh so

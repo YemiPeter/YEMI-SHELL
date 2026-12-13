@@ -64,7 +64,7 @@ bash "$HOME/.config/quickshell/scripts/start-shell.sh"
 This waits for the Wayland socket and the `skwd-walld` wallpaper backend before launching Quickshell, and exits cleanly if an instance is already running. To reload while developing, run:
 
 ```bash
-bash "$HOME/.config/quickshell/reload-shell.sh"
+bash "${RICE_HOME:-$HOME/.config}/quickshell/scripts/reload-shell.sh"
 ```
 
 ### Verify the stack is live

@@ -34,14 +34,16 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
-- [ ] `scripts/reload-shell.sh` does not exist, though `start-shell.sh` and docs refer to it (A4). Manual reload: `qs -p shell.qml kill` then `scripts/start-shell.sh`
+- [x] `scripts/reload-shell.sh` created (A4); README/MIC_FIX/MAP now point to it
 - [ ] Startup warning: `Mixer: ddcutil read failed, exit code: 124` (ddcutil timeout; ddcutil missing from installer packages)
 - [ ] Quickshell built against Qt 6.11.2 but system has Qt 6.12.1; `quickshell-git` needs a rebuild (crash risk). Installer/doctor should detect this
 - [ ] `wallpaper random` after A1 refactor not yet tested live
-- [ ] `~/.config/quickshell/scripts/reset-app-usage.sh` hardcodes `~/.config/quickshell/app_usage.json` (A4 RICE_HOME work)
+- [x] `reset-app-usage.sh` uses RICE_HOME (A4)
 - [ ] `niri/config/70-binds.kdl.d12d` calls `$HOME/.config/quickshell/shell settings` (a path that doesn't exist)
 - [ ] `Walls.qml` uses `hypr/scripts/wallpaper-thumbs.sh`, so Niri (no hypr dir) may lack the thumb script
-- [ ] Wallpaper path `~/Pictures/Wallpapers` is hardcoded in several places
+- [ ] Wallpaper path `~/Pictures/Wallpapers`: set-wallpaper.sh now honours `RICE_WALLPAPERS`, but Walls.qml and other scripts still hardcode it
+- [ ] Many QML files use `Quickshell.env("RICE_HOME") + ...` with no fallback (Input, Display, IdleLock, AltSwitcher, AltTab...); start-shell.sh now exports RICE_HOME, but a shell started any other way breaks
+- [ ] `niri/config/70-binds.kdl.d12d` is a stray tracked backup file; delete or fold into config.d/70-binds.kdl
 
 - [ ] 15 flags.json keys are stored but never read (see docs/FLAGS.md "Unused keys"); remove in a future schema version
 - [ ] `manualHue` / `manualDark` / `manualSat` have no UI or reader; the manual-palette feature looks unfinished

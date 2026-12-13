@@ -170,7 +170,7 @@ Singleton {
         property string wallPath: ""
         property string mood: QsSingletons.Flags.systemMood
         command: ["bash",
-                  Quickshell.env("RICE_HOME") + "/quickshell/scripts/after-wall.sh",
+                  (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/after-wall.sh",
                   mood,
                   wallPath]
         onExited: stateProc.running = true

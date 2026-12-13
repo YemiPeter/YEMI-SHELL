@@ -18,7 +18,9 @@
 
 set -u
 
-CONFIG_DIR="${RICE_HOME:-$HOME/.config}/quickshell"
+# Export so the shell and every QML/script reading RICE_HOME sees one value.
+export RICE_HOME="${RICE_HOME:-$HOME/.config}"
+CONFIG_DIR="$RICE_HOME/quickshell"
 CONFIG="$CONFIG_DIR/shell.qml"
 LOG="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/start-shell.log"
 

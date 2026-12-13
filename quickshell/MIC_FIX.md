@@ -72,7 +72,7 @@ active capture path — see caveats.)
 refreshes on `onSourceChanged`, so the new source appears live. Reload anyway:
 
 ```bash
-~/.config/quickshell/reload-shell.sh
+~/.config/quickshell/scripts/reload-shell.sh
 ```
 
 ## Verification

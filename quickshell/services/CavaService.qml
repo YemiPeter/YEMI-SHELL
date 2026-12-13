@@ -29,7 +29,7 @@ Singleton {
 
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell"
     readonly property string configPath: stateDir + "/cava_config.txt"
-    readonly property string scriptPath: Quickshell.env("HOME") + "/.config/quickshell/scripts/cava/generate_config.sh"
+    readonly property string scriptPath: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/cava/generate_config.sh"
 
     // Config from Flags (runtime), with fallbacks
     readonly property int cfgFramerate: 60

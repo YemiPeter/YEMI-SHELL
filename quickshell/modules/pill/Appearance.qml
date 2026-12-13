@@ -31,9 +31,9 @@ SettingsSurface {
     function applyMode(wallPath) {
         var mood = Flags.systemMood;
         colorProc.exec(["sh", "-c",
-            'sh "$HOME/.config/quickshell/scripts/after-wall.sh" "' + mood + '" "' + (wallPath || "") + '"']);
+            'sh "${RICE_HOME:-$HOME/.config}/quickshell/scripts/after-wall.sh" "' + mood + '" "' + (wallPath || "") + '"']);
         systemThemeProc.exec(["sh", "-c",
-            'sh "$HOME/.config/quickshell/scripts/apply-system-theme.sh" "' + mood + '"']);
+            'sh "${RICE_HOME:-$HOME/.config}/quickshell/scripts/apply-system-theme.sh" "' + mood + '"']);
     }
     
     /// Process that calls after-wall.sh (Phase 0: single writer pattern)
