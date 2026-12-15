@@ -31,6 +31,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] A3: `schemaVersion` + backup/migration for flags.json, every key documented in `docs/FLAGS.md`
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
+- [x] Qt/KDE theming: `kde` target in theme-targets.py applies a `YemiAuto` KDE colour scheme (Dolphin, Kate, KCalc, Konsole, ... update live); toggle "Theme Qt/KDE apps" in Settings > Appearance (`themeQt`). Verified on Dolphin by screenshot
 - [x] B3: legacy iNiR-compat code removed: `config/Appearance.qml` 196 -> 97 lines (unused font/rounding/spacing passthroughs, `fontSize`, `fontFamily`, `colors` map, 12 of 13 `aurora` entries, `yemiCreamBase`), 20 unused flat aliases in `Dyn.qml`; the 3 visualizers now read `Theme.onGlow` directly
 - [x] B2: legacy `wallcolors.py` pipeline removed (both copies, `YEMI_LEGACY_COLORS` branch in `after-wall.sh`, unused `SCHEME_TYPE`)
 
@@ -76,7 +77,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 
 ### From the B mapping (2026-12-13)
 - [x] fastfetch colours stale since July: fixed by B1 (now rendered from `colors.json`)
-- [x] GTK apps wallpaper-themed: `gtk` target in theme-targets.py writes `gtk-3.0/` + `gtk-4.0/yemi-colors.css` and imports it from `gtk.css`; toggle "Theme GTK apps" in Settings > Appearance (`themeGtk`). libadwaita (Nautilus) verified by screenshot; GTK3 verified by resolved colour lookup, but its look is NOT yet confirmed by screenshot
+- [x] GTK apps wallpaper-themed: `gtk` target in theme-targets.py writes `gtk-3.0/` + `gtk-4.0/yemi-colors.css` and imports it from `gtk.css`; toggle "Theme GTK apps" in Settings > Appearance (`themeGtk`). libadwaita (Nautilus) verified by screenshot; GTK3 verified by resolved colour lookup, and Thunar (GTK3) confirmed by pixel check against the palette; it reads as near-black because views use the darkest surface
 - [ ] Dead files from the old pipeline in `~/.cache/yemi-shell/` (all from July, nothing reads them now): `palette.json`, `ghost.json`, `ghostty-colors`, `kitty-theme.conf`, `material_colors.scss`, plus `terminal.json` (no longer written)
 - [ ] `after-wall.sh` calls its writes "atomic", but `cat tmp > target` truncates then writes, so a reader can catch a half file (small risk at ~1.6 KB)
 - [ ] `after-wall.sh` exits non-zero if `qs ipc call colors reload` fails (`set -e` on the last line), e.g. when the shell is down
@@ -92,6 +93,11 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] GTK: the colour mapping (surface -> window, lowest -> views, primary -> selection/accent) is a first pass; tune after looking at more apps (Thunar, GTK3 dialogs, Firefox/Brave GTK chrome)
 - [ ] `Config.appearance` (AppearanceConfig.qml, 113 lines) is now only read by Bar.qml and the two OSD files (`QsConfig.AppearanceConfig`); the OSD module is never instantiated, so check whether Bar needs any of it
 - [ ] `Theme.qml` header and comments still say "old public token names" / "iNiR": tidy when the Theme facade is simplified (about 65 files use `Theme.`)
+- [ ] GTK3/Thunar looks almost black: `theme_base_color` (file view) uses `surface_container_lowest`. Consider `surface` for views so the tint shows; needs your call on the look
+- [ ] GTK3 apps launched while a stale background instance runs (`thunar --daemon`) keep the old CSS until `thunar -q`; no live reload for GTK
+- [ ] Qt/KDE: in static palette mode `after-wall.sh` exits before the fan-out, so the KDE scheme only changes on a mood switch (via `apply-system-theme.sh`), not on wallpaper picks
+- [ ] Qt/KDE: non-KDE Qt apps that ignore `QT_QPA_PLATFORMTHEME=kde` (Qt5 without the platform theme, Kvantum users) are not covered; Kvantum is not touched
+- [ ] `~/.local/share/color-schemes/SkwdMatugen*.colors` are leftovers from the old skwd matugen flow and can be deleted
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset
