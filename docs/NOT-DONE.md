@@ -32,6 +32,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
 - [x] Qt/KDE theming: `kde` target in theme-targets.py applies a `YemiAuto` KDE colour scheme (Dolphin, Kate, KCalc, Konsole, ... update live); toggle "Theme Qt/KDE apps" in Settings > Appearance (`themeQt`). Verified on Dolphin by screenshot
+- [x] D8: tests for the keybind parsers (`node --test 'quickshell/tests/js/*.test.js'`, 40 tests, also run on the real Hyprland/Niri bind files). They found and fixed 5 real bugs, see below
 - [x] C1: removed 4 dead bar popup windows (Network/Bluetooth/Volume/Brightness, 1,717 lines, nothing referenced them); every bar icon already opens a pill surface, so the pill is the canonical UI
 - [x] B3: legacy iNiR-compat code removed: `config/Appearance.qml` 196 -> 97 lines (unused font/rounding/spacing passthroughs, `fontSize`, `fontFamily`, `colors` map, 12 of 13 `aurora` entries, `yemiCreamBase`), 20 unused flat aliases in `Dyn.qml`; the 3 visualizers now read `Theme.onGlow` directly
 - [x] B2: legacy `wallcolors.py` pipeline removed (both copies, `YEMI_LEGACY_COLORS` branch in `after-wall.sh`, unused `SCHEME_TYPE`)
@@ -105,6 +106,17 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Bar.qml still has a dead `systemTrayLoader` and reads `QsConfig.AppearanceConfig` (`appearance`); check whether anything uses it
 - [ ] Multi-monitor behaviour of the bar and pill has never been tested (single built-in panel here)
 - [ ] Tray: it only exists inside the pill's hover cluster; the bar has no tray (its `systemTrayLoader` is still empty). Every planned bar design (docs/FEATURES.md) needs one
+
+### From the D8 keybind tests (2026-12-15), all fixed
+- [x] **Hyprland: editing a bind deleted its options argument.** Rename, rebind or edit dropped `{ repeating = true }` (your 4 window-resize keys stopped repeating) and `{ mouse = true }` (mouse window drag/resize). Now carried over
+- [x] **Niri: "Add keybind" appended the bind after the closing `}` of `binds { }`**, a top-level node that makes niri reject the config. Now inserted inside the block, indented
+- [x] Niri: rebind / edit command / edit action deleted the line's trailing `// comment` (most binds in your file have one). Now kept
+- [x] Niri: rebuilt lines lost their indentation, and renamed name-comments too. Now kept
+- [x] Niri: clearing a name inserted an empty `// ` line. Now removes the comment, or does nothing if there is none
+- [ ] Niri: `editName` overwrites the nearest comment above a bind even when it is a `TODO` comment that `parse` skips when reading the name (so the name can end up in the wrong place)
+- [ ] Hyprland: editing a bind written with a loop variable (`mod .. " + " .. i`, 2 of 40 binds) would rewrite its combo wrongly; the UI should treat those as read-only
+- [ ] Hyprland: editing expands a modifier alias to its literal value (`alt .. " + Tab"` becomes `"ALT + Tab"`); same meaning, only cosmetic
+- [ ] The Keybinds screen writes straight into `hypr/modules/binds.lua` / `niri/config.d/70-binds.kdl` with no backup (D6)
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset

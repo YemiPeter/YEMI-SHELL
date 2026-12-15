@@ -45,7 +45,7 @@ Split further, since it is 56 files:
 | D5 System | sysmon, battery, recorder (gpu-screen-recorder), updates | 🟡 | Updates surface still reads `~/YEMI-SHELL` + `check-update.sh` — tie to git tags |
 | D6 Settings | settings index, appearance, panels, barpills, display, input, look, idlelock, fontpicker, background | ✅ | These edit Hyprland Lua / Niri KDL in place — add backup-before-write + "restore defaults" |
 | D7 Notifications | `Notifs`, `Toast`, `Osd` | ✅ | Notification history/DND center |
-| D8 Keybind editor | `Keybinds`, `lib/binds*.js`, `ConflictKiller` | 🟡 | Tests for the Lua/KDL parsers (`lib/*.js` are pure — easy to test) |
+| D8 Keybind editor | `Keybinds`, `lib/binds*.js`, `ConflictKiller` | ✅ | ~~Tests for the Lua/KDL parsers~~ (done, 40 tests, found 5 bugs) |
 
 ## E. Wallpaper & backdrop
 

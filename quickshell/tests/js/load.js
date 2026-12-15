@@ -1,0 +1,22 @@
+// Loads a QML-style JS library (plain top-level functions) into a fresh VM
+// context and returns it, so its functions can be called from node:test.
+const vm = require("node:vm");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const LIB = path.resolve(__dirname, "..", "..", "modules", "pill", "lib");
+const REPO = path.resolve(__dirname, "..", "..", "..");
+
+function load(name) {
+    const ctx = {};
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(LIB, name), "utf8"), ctx, { filename: name });
+    return ctx;
+}
+
+// Real config files from the repo, used as fixtures.
+function repoFile(rel) {
+    return fs.readFileSync(path.join(REPO, rel), "utf8");
+}
+
+module.exports = { load, repoFile };

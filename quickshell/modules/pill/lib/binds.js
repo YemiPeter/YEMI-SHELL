@@ -345,7 +345,7 @@ function escapeLua(s) {
  * An optional `name` becomes a trailing `-- name` comment, which is the form
  * the parser and the old UI already understand.
  */
-function buildLine(dispatch, combo, name) {
+function buildLine(dispatch, combo, name, extra) {
     var mk = comboToModsKey(combo);
     var comboExpr;
     // Modifier-only prefixes map back onto the file's alias where possible.
@@ -357,7 +357,9 @@ function buildLine(dispatch, combo, name) {
     } else {
         comboExpr = '"' + mk.key + '"';
     }
-    var line = "hl.bind(" + comboExpr + ", " + dispatch + ")";
+    // `extra` is anything after the dispatch ({ repeating = true }, { mouse = true }):
+    // an edit must carry it over, or resize keys stop repeating and mouse binds break.
+    var line = "hl.bind(" + comboExpr + ", " + dispatch + (extra && extra.length ? ", " + extra : "") + ")";
     if (name && name.length)
         line += "  -- " + name;
     return line;
@@ -403,6 +405,18 @@ function existingDispatch(line) {
     return args[1] || "";
 }
 
+/**
+ * Everything after the dispatch argument of an existing hl.bind line (the
+ * options table), as source text. "" when there is none.
+ */
+function existingExtra(line) {
+    var open = line.indexOf("(", line.indexOf("hl.bind"));
+    var close = findCloseParen(line, open);
+    if (open === -1 || close === -1)
+        return "";
+    return splitArgs(line.slice(open + 1, close)).slice(2).join(", ");
+}
+
 function rebind(luaText, lineIndex, newCombo) {
     var lines = luaText.split("\n");
     if (lineIndex < 0 || lineIndex >= lines.length)
@@ -415,7 +429,7 @@ function rebind(luaText, lineIndex, newCombo) {
     var dispatch = existingDispatch(lines[lineIndex]);
     if (!dispatch)
         return { text: luaText, ok: false, error: "no dispatch" };
-    lines[lineIndex] = buildLine(dispatch, newCombo, entry.name);
+    lines[lineIndex] = buildLine(dispatch, newCombo, entry.name, existingExtra(lines[lineIndex]));
     return { text: lines.join("\n"), ok: true, error: "" };
 }
 
@@ -455,7 +469,7 @@ function editCmd(luaText, lineIndex, cmd) {
     var entry = parseLine(lines[lineIndex], lineIndex, ctx);
     if (!entry)
         return { text: luaText, ok: false, error: "not a bind line" };
-    lines[lineIndex] = buildLine(execDispatch(cmd), entry.combo, entry.name);
+    lines[lineIndex] = buildLine(execDispatch(cmd), entry.combo, entry.name, existingExtra(lines[lineIndex]));
     return { text: lines.join("\n"), ok: true, error: "" };
 }
 
@@ -472,7 +486,7 @@ function editName(luaText, lineIndex, name) {
     var dispatch = existingDispatch(lines[lineIndex]);
     if (!dispatch)
         return { text: luaText, ok: false, error: "no dispatch" };
-    lines[lineIndex] = buildLine(dispatch, entry.combo, name);
+    lines[lineIndex] = buildLine(dispatch, entry.combo, name, existingExtra(lines[lineIndex]));
     return { text: lines.join("\n"), ok: true, error: "" };
 }
 
@@ -507,6 +521,6 @@ function editAction(luaText, lineIndex, action) {
         var parts = trimmed.split(/\s+/);
         dispatch = "hl.dsp.window." + parts[0] + "()";
     }
-    lines[lineIndex] = buildLine(dispatch, entry.combo, entry.name);
+    lines[lineIndex] = buildLine(dispatch, entry.combo, entry.name, existingExtra(lines[lineIndex]));
     return { text: lines.join("\n"), ok: true, error: "" };
 }

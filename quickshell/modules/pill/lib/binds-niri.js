@@ -90,11 +90,17 @@ function parseBindLine(raw) {
         }
     }
 
+    // Whatever follows the closing `; }` (usually an inline `// note`). Edits
+    // must put it back, or rebinding a key deletes the user's comment.
+    var trailing = raw.slice(m[0].length).replace(/\s+$/, "");
+
     return {
         combo: combo,
         flags: flags,
         action: action,
-        args: args
+        args: args,
+        trailing: trailing,
+        indent: raw.match(/^\s*/)[0]
     };
 }
 
@@ -262,8 +268,8 @@ function findNameCommentRange(lines, bindLineIndex) {
 /**
  * Rebuilds a Niri KDL bind line from its parts.
  */
-function buildBindLine(combo, flags, action, args) {
-    var line = combo;
+function buildBindLine(combo, flags, action, args, trailing, indent) {
+    var line = (indent || "") + combo;
     if (flags && flags.length) {
         line += " " + flags.join(" ");
     }
@@ -272,6 +278,8 @@ function buildBindLine(combo, flags, action, args) {
         line += " " + args;
     }
     line += "; }";
+    if (trailing && trailing.length)
+        line += trailing;
     return line;
 }
 
@@ -318,7 +326,7 @@ function rebind(text, lineIndex, newCombo) {
     var parsed = parseBindLine(lines[lineIndex]);
     if (!parsed)
         return { text: text, ok: false, error: "not a bind line" };
-    lines[lineIndex] = buildBindLine(newCombo, parsed.flags, parsed.action, parsed.args);
+    lines[lineIndex] = buildBindLine(newCombo, parsed.flags, parsed.action, parsed.args, parsed.trailing, parsed.indent);
     return { text: lines.join("\n"), ok: true, error: "" };
 }
 
@@ -331,13 +339,32 @@ function add(text, combo, cmd, name) {
         return { text: text, ok: false, error: "empty combo" };
     if (!cmd || !cmd.length)
         return { text: text, ok: false, error: "empty command" };
-    var sep = text.length === 0 || text.charAt(text.length - 1) === "\n" ? "" : "\n";
-    var result = text + sep;
-    if (name && name.length) {
-        result += "// " + name + "\n";
+
+    var lines = text.split("\n");
+    // The new bind must go INSIDE the `binds { ... }` block, i.e. before its
+    // closing brace. Appended after it, the node is top level and niri rejects
+    // the whole config.
+    var close = -1;
+    for (var i = lines.length - 1; i >= 0; i--) {
+        if (lines[i].trim() === "}") { close = i; break; }
     }
-    result += buildBindLine(combo, [], "spawn", cmd) + "\n";
-    return { text: result, ok: true, error: "" };
+    var indent = close === -1 ? "" : "    ";
+    for (var j = (close === -1 ? lines.length : close) - 1; j >= 0; j--) {
+        var p = parseBindLine(lines[j]);
+        if (p) { indent = p.indent; break; }
+    }
+    var added = [];
+    if (name && name.length)
+        added.push(indent + "// " + name);
+    added.push(buildBindLine(combo, [], "spawn", cmd, "", indent));
+
+    if (close === -1) {
+        // No block in this file: append, as before.
+        var sep = text.length === 0 || text.charAt(text.length - 1) === "\n" ? "" : "\n";
+        return { text: text + sep + added.join("\n") + "\n", ok: true, error: "" };
+    }
+    lines.splice.apply(lines, [close, 0].concat(added));
+    return { text: lines.join("\n"), ok: true, error: "" };
 }
 
 /**
@@ -381,7 +408,7 @@ function editCmd(text, lineIndex, cmd) {
     var parsed = parseBindLine(lines[lineIndex]);
     if (!parsed)
         return { text: text, ok: false, error: "not a bind line" };
-    lines[lineIndex] = buildBindLine(parsed.combo, parsed.flags, parsed.action, cmd);
+    lines[lineIndex] = buildBindLine(parsed.combo, parsed.flags, parsed.action, cmd, parsed.trailing, parsed.indent);
     return { text: lines.join("\n"), ok: true, error: "" };
 }
 
@@ -397,12 +424,18 @@ function editName(text, lineIndex, name) {
         return { text: text, ok: false, error: "not a bind line" };
 
     var range = findNameCommentRange(lines, lineIndex);
-    if (range) {
+    name = String(name == null ? "" : name).trim();
+    if (!name.length) {
+        // Clearing the name removes the comment line, or does nothing when
+        // there is none. It must not insert an empty "// " line.
+        if (range)
+            lines.splice(range.bottom, 1);
+    } else if (range) {
         // Replace the bottom (closest to bind) comment line with the new name
-        lines[range.bottom] = "// " + name;
+        lines[range.bottom] = lines[range.bottom].match(/^\s*/)[0] + "// " + name;
     } else {
-        // Insert a new comment line above the bind
-        lines.splice(lineIndex, 0, "// " + name);
+        // Insert a new comment line above the bind, indented like it
+        lines.splice(lineIndex, 0, parsed.indent + "// " + name);
     }
     return { text: lines.join("\n"), ok: true, error: "" };
 }
@@ -423,6 +456,6 @@ function editAction(text, lineIndex, action) {
     var newAction = parts[0];
     var newArgs = parts.slice(1).join(" ");
 
-    lines[lineIndex] = buildBindLine(parsed.combo, parsed.flags, newAction, newArgs);
+    lines[lineIndex] = buildBindLine(parsed.combo, parsed.flags, newAction, newArgs, parsed.trailing, parsed.indent);
     return { text: lines.join("\n"), ok: true, error: "" };
 }
