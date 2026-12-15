@@ -31,6 +31,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] A3: `schemaVersion` + backup/migration for flags.json, every key documented in `docs/FLAGS.md`
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
+- [x] B3: legacy iNiR-compat code removed: `config/Appearance.qml` 196 -> 97 lines (unused font/rounding/spacing passthroughs, `fontSize`, `fontFamily`, `colors` map, 12 of 13 `aurora` entries, `yemiCreamBase`), 20 unused flat aliases in `Dyn.qml`; the 3 visualizers now read `Theme.onGlow` directly
 - [x] B2: legacy `wallcolors.py` pipeline removed (both copies, `YEMI_LEGACY_COLORS` branch in `after-wall.sh`, unused `SCHEME_TYPE`)
 
 ## Cleanup / dead code
@@ -89,6 +90,8 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] GTK: running apps only pick the colours up at startup; no live reload. Folder/icon colours come from the icon theme (blue folders stay blue)
 - [ ] GTK: KDE's kde-gtk-config owns `gtk.css`/`colors.css`; if it rewrites `gtk.css` the `yemi-colors.css` import is dropped until the next wallpaper change re-adds it
 - [ ] GTK: the colour mapping (surface -> window, lowest -> views, primary -> selection/accent) is a first pass; tune after looking at more apps (Thunar, GTK3 dialogs, Firefox/Brave GTK chrome)
+- [ ] `Config.appearance` (AppearanceConfig.qml, 113 lines) is now only read by Bar.qml and the two OSD files (`QsConfig.AppearanceConfig`); the OSD module is never instantiated, so check whether Bar needs any of it
+- [ ] `Theme.qml` header and comments still say "old public token names" / "iNiR": tidy when the Theme facade is simplified (about 65 files use `Theme.`)
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset

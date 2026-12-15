@@ -1,5 +1,6 @@
 import qs.services
 import "../../../config" as QsConfig
+import "../../../singletons" as QsSingletons
 import QtQuick
 import QtQuick.Effects
 
@@ -29,7 +30,7 @@ Canvas {
     property real maxVisualizerValue: 1000
     property int smoothing: 2
     property bool live: true
-    property color color: QsConfig.Appearance.colors.colPrimary
+    property color color: QsSingletons.Theme.onGlow
     property real fillOpacity: 0.3
 
     onPointsChanged: () => { root.requestPaint() }

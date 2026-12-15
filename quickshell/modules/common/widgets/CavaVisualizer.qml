@@ -1,4 +1,3 @@
-import "../../../config" as QsConfig
 import "../../../singletons" as QsSingletons
 import QtQuick
 import QtQuick.Layouts
@@ -15,10 +14,9 @@ import QtQuick.Layouts
  * Deviations from the iNiR source, all deliberate:
  *  - `points` is `var` (iNiR: `list<real>`), matching the other visualizer
  *    widgets so CavaProcess.points binds without a list conversion.
- *  - colors resolve through this shell's iNiR colour-compat layer
- *    (config/Appearance.qml `colors.*`).
+ *  - colors come from the Theme singleton (wallpaper-derived accent).
  *  - the bar Behaviours follow Flags.reduceMotion, this shell's equivalent of
- *    Appearance.animationsEnabled.
+ *    Flags.reduceMotion.
  *  - `smoothing` is kept for API parity with iNiR (the preset passes 2); iNiR's
  *    implementation averages per bar and never reads it.
  */
@@ -28,9 +26,9 @@ Item {
     property real maxVisualizerValue: 1000
     property int smoothing: 2
     property bool live: true
-    property color colorLow: QsConfig.Appearance.colors.colSecondaryContainer
-    property color colorMed: QsConfig.Appearance.colors.colPrimary
-    property color colorHigh: QsConfig.Appearance.colors.colPrimary
+    property color colorLow: Qt.darker(QsSingletons.Theme.verm, 1.3)
+    property color colorMed: QsSingletons.Theme.onGlow
+    property color colorHigh: QsSingletons.Theme.onGlow
     property int barCount: 50
     property real barSpacing: 2
     property real barMinHeight: 2

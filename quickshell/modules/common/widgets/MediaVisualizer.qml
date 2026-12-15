@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import "."
-import "../../../config" as QsConfig
+import "../../../singletons" as QsSingletons
 
 /**
  * iNiR's VisualizerPlayer visualizer stack, packaged so the pill's now-playing
@@ -15,7 +15,7 @@ import "../../../config" as QsConfig
  * iNiR/modules/mediaControls/presets/VisualizerPlayer.qml 1:1, with one
  * substitution: iNiR tints from the album art's dominant color, which this
  * shell does not extract, so the wallpaper-derived accent
- * (Appearance.colors.colPrimary) stands in at iNiR's exact intensities
+ * (Theme.onGlow) stands in at iNiR's exact intensities
  * (low 0.7 / med 0.9 / high 1.0, wave 0.8).
  *
  * The CavaProcess here is the only cava subscriber either surface owns, so both
@@ -34,7 +34,7 @@ Item {
 
     readonly property string actualStyle: root.style === "bars" ? "bars" : "wave"
     /// Stand-in for iNiR's playerBase.artDominantColor.
-    readonly property color accent: QsConfig.Appearance.colors.colPrimary
+    readonly property color accent: QsSingletons.Theme.onGlow
 
     visible: root.enabled
 

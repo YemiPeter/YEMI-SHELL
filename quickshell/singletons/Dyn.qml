@@ -20,10 +20,9 @@ import Quickshell.Io
  * Dyn.darkScheme / Dyn.lightScheme and exposes the currently active one
  * (Dyn.active), which follows Flags.systemMood ("dark" or "light").
  *
- * The old flat aliases (Dyn.surface, Dyn.primary, Dyn.cream, ...) are kept as
- * colour-typed properties that resolve against the ACTIVE scheme, so existing
- * consumers keep working while the Appearance/Theme facade is migrated in
- * later sections.
+ * A few flat aliases (Dyn.surface, Dyn.primary, ...) resolve against the
+ * ACTIVE scheme for the Appearance/Theme facade. Anything else reads
+ * Dyn.active["token_name"] directly.
  *
  * Falls back to a warm, hand-picked palette when the file is missing, corrupt,
  * or does not carry "version": 2 so the shell never crashes and always yields
@@ -61,49 +60,19 @@ Singleton {
     readonly property bool schemeValid: _schemeValid
     property bool _schemeValid: false
 
-    // ------------------------------------------------------------------
-    // Kept flat aliases — resolve against the ACTIVE scheme so existing
-    // consumers (Theme, Appearance, pill/bar/osd components) keep working.
-    // Touching `revision` forces these to re-evaluate on reload/mood change.
-    // ------------------------------------------------------------------
-
-    // --- Original 17 tokens -------------------------------------------
+    // Flat aliases still in use; they resolve against the ACTIVE scheme and
+    // re-evaluate on reload/mood change.
     readonly property color surface: active && active.surface !== undefined ? active.surface : "#15130b"
     readonly property color surfaceContainer: active && active.surface_container !== undefined ? active.surface_container : "#232016"
     readonly property color surfaceContainerLow: active && active.surface_container_low !== undefined ? active.surface_container_low : "#1e1b12"
     readonly property color surfaceContainerHigh: active && active.surface_container_high !== undefined ? active.surface_container_high : "#2d2a1f"
-    readonly property color surfaceContainerHighest: active && active.surface_container_highest !== undefined ? active.surface_container_highest : "#383529"
     readonly property color primary: active && active.primary !== undefined ? active.primary : "#dac76f"
     readonly property color primaryContainer: active && active.primary_container !== undefined ? active.primary_container : "#633f00"
-    readonly property color onPrimaryContainer: active && active.on_primary_container !== undefined ? active.on_primary_container : "#ffddb3"
     readonly property color outline: active && active.outline !== undefined ? active.outline : "#9c8f80"
     readonly property color outlineVariant: active && active.outline_variant !== undefined ? active.outline_variant : "#4f4539"
 
-    // Derived Yemi text/accent ramp — mapped to M3 tone families for contrast
-    // safety. Refined by the Appearance adapter (Section 8); these safe
-    // fallbacks keep text readable in either mood.
-    readonly property color cream: active && active.on_surface !== undefined ? active.on_surface : "#e6d6cb"
-    readonly property color bright: active && active.on_surface !== undefined ? active.on_surface : "#fff6f0"
-    readonly property color subtle: active && active.on_surface_variant !== undefined ? active.on_surface_variant : "#b9a99e"
-    readonly property color dim: active && active.outline !== undefined ? active.outline : "#8a7d74"
-    readonly property color faint: active && active.outline_variant !== undefined ? active.outline_variant : "#6f635b"
-    readonly property color iconDim: active && active.on_surface_variant !== undefined ? active.on_surface_variant : "#cdbfb4"
-    readonly property color tickRest: active && active.outline !== undefined ? active.outline : "#cbb6a3"
-
-    // --- New M3 flat aliases ------------------------------------------
-    readonly property color surfaceContainerLowest: active && active.surface_container_lowest !== undefined ? active.surface_container_lowest : "#100d06"
     readonly property color onSurface: active && active.on_surface !== undefined ? active.on_surface : "#e6e2de"
     readonly property color onSurfaceVariant: active && active.on_surface_variant !== undefined ? active.on_surface_variant : "#cbc6ba"
-    readonly property color secondary: active && active.secondary !== undefined ? active.secondary : "#e3c29c"
-    readonly property color secondaryContainer: active && active.secondary_container !== undefined ? active.secondary_container : "#453321"
-    readonly property color tertiary: active && active.tertiary !== undefined ? active.tertiary : "#e2c1a5"
-    readonly property color tertiaryContainer: active && active.tertiary_container !== undefined ? active.tertiary_container : "#3d2c1f"
-    readonly property color inverseSurface: active && active.inverse_surface !== undefined ? active.inverse_surface : "#f0e3d8"
-    readonly property color inverseOnSurface: active && active.inverse_on_surface !== undefined ? active.inverse_on_surface : "#332a20"
-    readonly property color error: active && active.error !== undefined ? active.error : "#ffb4ab"
-    readonly property color errorContainer: active && active.error_container !== undefined ? active.error_container : "#93000a"
-    readonly property color onError: active && active.on_error !== undefined ? active.on_error : "#690005"
-    readonly property color onErrorContainer: active && active.on_error_container !== undefined ? active.on_error_container : "#ffdad6"
 
     // ------------------------------------------------------------------
     // Internal state
