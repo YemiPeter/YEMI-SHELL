@@ -49,6 +49,7 @@ Singleton {
     property alias uiScale: adapter.uiScale
     property alias reduceMotion: adapter.reduceMotion
     property alias themeGtk: adapter.themeGtk
+    property alias themeQt: adapter.themeQt
     property alias manualHue: adapter.manualHue
     property alias manualDark: adapter.manualDark
     property alias manualSat: adapter.manualSat
@@ -174,6 +175,7 @@ Singleton {
             property real uiScale: 1.0
             property bool reduceMotion: false
             property bool themeGtk: true
+            property bool themeQt: true
             property int manualHue: 30
             property bool manualDark: true
             property real manualSat: 0.5

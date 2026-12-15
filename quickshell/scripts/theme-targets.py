@@ -301,6 +301,77 @@ def cleanup_gtk() -> None:
                     ln for ln in text.splitlines(keepends=True) if ln.strip() != GTK_IMPORT))
 
 
+# ── Qt / KDE ─────────────────────────────────────────────────────────────────
+# Qt apps (Dolphin, Kate, KCalc, Konsole, ...) run with QT_QPA_PLATFORMTHEME=kde
+# and read the active KDE colour scheme, not GTK CSS. We render a scheme file
+# from scripts/theme-templates/kde.colors and apply it with
+# plasma-apply-colorscheme, which also notifies running apps. KDE ignores a
+# re-apply of the same scheme name, so two names alternate (YemiAuto/YemiAutoAlt).
+KDE_NAMES = ("YemiAuto", "YemiAutoAlt")
+KDE_TEMPLATE = Path(__file__).resolve().parent / "theme-templates" / "kde.colors"
+KDE_PLACEHOLDER = re.compile(r"\{\{colors\.([a-z_]+)\.(default|dark|light)\.(red|green|blue)\}\}")
+# Roles the template uses that colors.json does not carry.
+KDE_ROLE_ALIASES = {"surface_variant": "surface_container_highest"}
+DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+KDE_DIR = DATA_HOME / "color-schemes"
+
+
+def current_mood() -> str:
+    try:
+        m = json.loads(FLAGS_JSON.read_text()).get("systemMood", "dark")
+        return m if m in ("dark", "light") else "dark"
+    except (OSError, ValueError):
+        return "dark"
+
+
+def kde_scheme(name: str) -> str:
+    data = json.loads(COLORS_JSON.read_text())
+    mood = current_mood()
+    blocks = {"default": data[mood], "dark": data["dark"], "light": data["light"]}
+    chan = {"red": 0, "green": 1, "blue": 2}
+
+    def sub(m: "re.Match") -> str:
+        role = KDE_ROLE_ALIASES.get(m.group(1), m.group(1))
+        if role == "inverse_primary":      # M3: the primary of the opposite scheme
+            blk = blocks["light" if m.group(2) == "dark" or (m.group(2) == "default" and mood == "dark") else "dark"]
+            role = "primary"
+        else:
+            blk = blocks[m.group(2)]
+        h = blk[role]
+        return str(int(h[1 + 2 * chan[m.group(3)]: 3 + 2 * chan[m.group(3)]], 16))
+
+    text = KDE_PLACEHOLDER.sub(sub, KDE_TEMPLATE.read_text())
+    text = re.sub(r"(?m)^ColorScheme=.*$", "ColorScheme=" + KDE_NAMES[0], text)
+    return re.sub(r"(?m)^Name=.*$", "Name=" + name, text)
+
+
+def render_kde(d: dict) -> dict:
+    return {KDE_DIR / f"{n}.colors": kde_scheme(n) for n in KDE_NAMES}
+
+
+def kde_current() -> str:
+    r = subprocess.run(["kreadconfig6", "--group", "General", "--key", "ColorScheme"],
+                       capture_output=True, text=True, timeout=5)
+    return r.stdout.strip()
+
+
+def apply_kde() -> str:
+    cur = kde_current()
+    name = KDE_NAMES[1] if cur == KDE_NAMES[0] else KDE_NAMES[0]
+    subprocess.run(["plasma-apply-colorscheme", name], capture_output=True, timeout=15)
+    return f"plasma-apply-colorscheme {name}"
+
+
+def cleanup_kde() -> None:
+    """Back to stock Breeze (what apply-system-theme.sh sets), then drop our files."""
+    if kde_current() in KDE_NAMES and shutil.which("plasma-apply-colorscheme"):
+        subprocess.run(["plasma-apply-colorscheme",
+                        "BreezeLight" if current_mood() == "light" else "BreezeDark"],
+                       capture_output=True, timeout=15)
+    for n in KDE_NAMES:
+        (KDE_DIR / f"{n}.colors").unlink(missing_ok=True)
+
+
 TARGETS = [
     Target("kitty", "kitty terminal (kitty.conf must `include theme.conf`)",
            render_kitty, lambda: [CONF / "kitty" / "theme.conf"],
@@ -315,6 +386,12 @@ TARGETS = [
            render_gtk, lambda: [CONF / g / GTK_FILE for g in GTK_DIRS],
            enabled=lambda: flag("themeGtk", True), cleanup=cleanup_gtk,
            note="running GTK apps only read it at startup"),
+    Target("kde", "Qt/KDE apps: Dolphin, Kate, KCalc, ... (live, via plasma-apply-colorscheme)",
+           render_kde, lambda: [KDE_DIR / f"{n}.colors" for n in KDE_NAMES],
+           reload=apply_kde, enabled=lambda: flag("themeQt", True), cleanup=cleanup_kde,
+           available=lambda: shutil.which("plasma-apply-colorscheme") is not None
+                             and shutil.which("kreadconfig6") is not None,
+           note="follows the dark/light mood; needs plasma-apply-colorscheme"),
     Target("hyprland-borders", "Hyprland active/inactive border colours",
            render_hypr, lambda: [CACHE / "hypr-colors.lua"],
            note="no config reads this file yet; borders are currently off (border_size = 0)"),

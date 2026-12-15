@@ -61,6 +61,11 @@ SettingsSurface {
         command: ["python3", (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/theme-targets.py", "--only", "gtk", "--no-reload"]
     }
 
+    Process {
+        id: targetsQtProc
+        command: ["python3", (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/theme-targets.py", "--only", "kde"]
+    }
+
     rows: [
         { item: timeRow, kind: "seg", vals: [false, true], get: function () { return Flags.time12h; }, set: function (v) { Flags.time12h = v; } },
         { item: secRow, kind: "toggle", get: function () { return Flags.clockSeconds; }, set: function (v) { Flags.clockSeconds = v; } },
@@ -73,6 +78,7 @@ SettingsSurface {
         { item: scaleRow, kind: "seg", vals: [0.9, 1.0, 1.1, 1.25], get: function () { return Flags.uiScale; }, set: function (v) { Flags.uiScale = v; } },
         { item: motionRow, kind: "toggle", get: function () { return Flags.reduceMotion; }, set: function (v) { Flags.reduceMotion = v; } },
         { item: gtkRow, kind: "toggle", get: function () { return Flags.themeGtk; }, set: function (v) { Flags.themeGtk = v; targetsProc.running = true; } },
+        { item: qtRow, kind: "toggle", get: function () { return Flags.themeQt; }, set: function (v) { Flags.themeQt = v; targetsQtProc.running = true; } },
         { item: pillsRow, kind: "nav", surface: "barpills" },
         { item: fontRow, kind: "nav", surface: "fontpicker" }
     ]
@@ -202,6 +208,20 @@ SettingsSurface {
                 s: root.s
                 on: Flags.themeGtk
                 onToggled: { Flags.themeGtk = !Flags.themeGtk; targetsProc.running = true; }
+            }
+        }
+
+        SettingsRow {
+            id: qtRow
+            surface: root
+            name: "Theme Qt/KDE apps"
+            icon: "palette"
+            sub: "Dolphin, Kate, KCalc, ... live"
+
+            LinkToggle {
+                s: root.s
+                on: Flags.themeQt
+                onToggled: { Flags.themeQt = !Flags.themeQt; targetsQtProc.running = true; }
             }
         }
 
