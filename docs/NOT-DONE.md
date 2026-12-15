@@ -93,7 +93,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] GTK: the colour mapping (surface -> window, lowest -> views, primary -> selection/accent) is a first pass; tune after looking at more apps (Thunar, GTK3 dialogs, Firefox/Brave GTK chrome)
 - [ ] `Config.appearance` (AppearanceConfig.qml, 113 lines) is now only read by Bar.qml and the two OSD files (`QsConfig.AppearanceConfig`); the OSD module is never instantiated, so check whether Bar needs any of it
 - [ ] `Theme.qml` header and comments still say "old public token names" / "iNiR": tidy when the Theme facade is simplified (about 65 files use `Theme.`)
-- [ ] GTK3/Thunar looks almost black: `theme_base_color` (file view) uses `surface_container_lowest`. Consider `surface` for views so the tint shows; needs your call on the look
+- [x] GTK3/Thunar looked almost black: views now use `surface` (text contrast >= 4.75:1 on all 300+ test palettes) and window chrome one step lighter (`surface_container_low`); sidebars use `surface_container`. Checked with an offscreen GTK3 render, not on the real Thunar
 - [ ] GTK3 apps launched while a stale background instance runs (`thunar --daemon`) keep the old CSS until `thunar -q`; no live reload for GTK
 - [ ] Qt/KDE: in static palette mode `after-wall.sh` exits before the fan-out, so the KDE scheme only changes on a mood switch (via `apply-system-theme.sh`), not on wallpaper picks
 - [ ] Qt/KDE: non-KDE Qt apps that ignore `QT_QPA_PLATFORMTHEME=kde` (Qt5 without the platform theme, Kvantum users) are not covered; Kvantum is not touched
