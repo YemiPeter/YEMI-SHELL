@@ -32,6 +32,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
 - [x] Qt/KDE theming: `kde` target in theme-targets.py applies a `YemiAuto` KDE colour scheme (Dolphin, Kate, KCalc, Konsole, ... update live); toggle "Theme Qt/KDE apps" in Settings > Appearance (`themeQt`). Verified on Dolphin by screenshot
+- [x] C1: removed 4 dead bar popup windows (Network/Bluetooth/Volume/Brightness, 1,717 lines, nothing referenced them); every bar icon already opens a pill surface, so the pill is the canonical UI
 - [x] B3: legacy iNiR-compat code removed: `config/Appearance.qml` 196 -> 97 lines (unused font/rounding/spacing passthroughs, `fontSize`, `fontFamily`, `colors` map, 12 of 13 `aurora` entries, `yemiCreamBase`), 20 unused flat aliases in `Dyn.qml`; the 3 visualizers now read `Theme.onGlow` directly
 - [x] B2: legacy `wallcolors.py` pipeline removed (both copies, `YEMI_LEGACY_COLORS` branch in `after-wall.sh`, unused `SCHEME_TYPE`)
 
@@ -98,6 +99,11 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Qt/KDE: in static palette mode `after-wall.sh` exits before the fan-out, so the KDE scheme only changes on a mood switch (via `apply-system-theme.sh`), not on wallpaper picks
 - [ ] Qt/KDE: non-KDE Qt apps that ignore `QT_QPA_PLATFORMTHEME=kde` (Qt5 without the platform theme, Kvantum users) are not covered; Kvantum is not touched
 - [ ] `~/.local/share/color-schemes/SkwdMatugen*.colors` are leftovers from the old skwd matugen flow and can be deleted
+
+### From the C survey (2026-12-15)
+- [ ] **No system tray anywhere.** `Quickshell.Services.SystemTray` is commented out in `modules/pill/Tray.qml` (import, `visible`, `model`) and the bar's `systemTrayLoader` has no source. Nothing owns `org.kde.StatusNotifierWatcher` on the session bus, so tray icons (nm-applet, chat apps, Steam, ...) are invisible. Needs your decision: enable the tray in the pill (Tray.qml is written, only the data source is off) or drop it and delete the dead code
+- [ ] Bar.qml still has a dead `systemTrayLoader` and reads `QsConfig.AppearanceConfig` (`appearance`); check whether anything uses it
+- [ ] Multi-monitor behaviour of the bar and pill has never been tested (single built-in panel here)
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset

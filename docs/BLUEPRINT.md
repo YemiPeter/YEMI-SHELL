@@ -104,7 +104,7 @@ Surface catalogue (IPC `qs ipc call pill <name> [monitor]`):
 Pill singletons (`modules/pill/Singletons/`): `Notifs` (notification server + popup queue), `Cliphist`, `Walls` (wallpaper list/thumbs + startup restore, force-instantiated at boot), `Devices` (nvibrant + ddcutil), `Battery` (UPower), `ScreenRec` (gpu-screen-recorder), `Sysmon` (CPU/GPU/mem/net/disk, polls only while open), `Weather` (Open-Meteo), `Events` (calendar JSON), `Workspacerules`, `Motion`; plus re-exports of Theme/Flags/Dyn.
 
 ### 5.2 Bar (`modules/bar/`)
-`BarWrapper` → per-screen `PanelWindow`; `Bar.qml` is a floating 3-zone strip (left: workspaces + app icons; centre spacer for the pill; right: Network+Bluetooth pill, Brightness+Volume pill, Battery, status/tray). Components in `bar/components/*` each pair a glyph with a popup window (`NetworkPopupWindow`, `BluetoothPopupWindow`, `VolumePopupWindow`, `BrightnessPopupWindow`). Side pills toggleable via `Flags.barLeftVisible/RightVisible`.
+`BarWrapper` → per-screen `PanelWindow`; `Bar.qml` is a floating 3-zone strip (left: workspaces + app icons; centre spacer for the pill; right: Network+Bluetooth pill, Brightness+Volume pill, Battery, status/tray). Components in `bar/components/*` are glyphs only; clicking one opens the matching pill surface via `PillState.toggleSurface` (network → link/wifi, bluetooth, brightness → mixer, volume → masteraudio, battery). The old per-icon popup windows were removed in C1. Side pills toggleable via `Flags.barLeftVisible/RightVisible`.
 
 ### 5.3 Others
 - **Backdrop** (`modules/background/Backdrop.qml`): Niri-only Layer.Background window; image (via `WallpaperCrossfader`) with dim/vignette/blur. Animated picks are owned by skwd; QML hides itself for them.
