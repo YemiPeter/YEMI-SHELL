@@ -111,5 +111,6 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] A2 Niri refresh can drop an update: if an event lands while the 3 snapshot queries are still running, setting `running = true` is a no-op, so the state stays stale until the next event or the 5 s safety timer
 - [ ] A2 Hyprland `fullscreen <mode>` ignores its argument (`fullscreen 1`, maximise, becomes real fullscreen); `movetoworkspace <ws>` with no window sends `window = ""`
 
-## Next up (yours to pick)
-- [ ] Design work and new features, starting with one category (bar, center pill, etc.)
+## Next up
+- [ ] Finish the original plan (rest of C, then D to K in `docs/MAP.md`)
+- [ ] Then your redesigns and new features: see `docs/FEATURES.md` (4 bar designs, launcher from your repos, widgets, music panel as a widget, more pill features)

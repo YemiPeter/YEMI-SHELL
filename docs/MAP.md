@@ -8,6 +8,8 @@ Status legend: ✅ done in beta · 🟡 works, needs hardening · 🔴 missing/b
 
 ---
 
+> Planned redesigns and new features (after this plan): see `docs/FEATURES.md`.
+
 ## A. Core platform (everything else sits on this)
 
 | Part | Files | Beta | Work for v1 |
