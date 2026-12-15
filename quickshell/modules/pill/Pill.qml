@@ -74,6 +74,7 @@ Item {
     readonly property bool inputOpen: surface === "input"
     readonly property bool lookOpen: surface === "look"
     readonly property bool idlelockOpen: surface === "idlelock"
+    readonly property bool backupsOpen: surface === "backups"
     readonly property bool fontpickerOpen: surface === "fontpicker"
     readonly property bool barPillsOpen: surface === "barpills"
     readonly property bool altTabOpen: surface === "alttab"
@@ -192,6 +193,7 @@ Item {
     readonly property real inputW: 392 * s
     readonly property real lookW: 392 * s
     readonly property real idlelockW: 392 * s
+    readonly property real backupsW: 392 * s
     readonly property real fontpickerW: 360 * s
     readonly property real barPillsW: 392 * s
     readonly property real altTabW: 392 * s
@@ -238,6 +240,7 @@ Item {
             ? { size: () => Qt.size(lookW, (lookLoader.item?.implicitHeight ?? 0) + 29 * s), ame: lookLoader.item ?? null }
             : undefined,
         idlelock:   { size: () => Qt.size(idlelockW, (idlelockLoader.item?.implicitHeight ?? 0) + 29 * s), ame: idlelockLoader.item ?? null },
+        backups:    { size: () => Qt.size(backupsW, (backupsLoader.item?.implicitHeight ?? 0) + 29 * s), ame: backupsLoader.item ?? null },
         fontpicker: { size: () => Qt.size(fontpickerW, (fontpickerLoader.item?.implicitHeight ?? 0) + 29 * s), ame: fontpickerLoader.item ?? null },
         barpills:  { size: () => Qt.size(barPillsW, (barPillsLoader.item?.implicitHeight ?? 0) + 29 * s), ame: barPillsLoader.item ?? null },
         alttab:    { size: () => Qt.size(altTabW, (altTabLoader.item?.implicitHeight ?? 0) + 29 * s), ame: altTabLoader.item ?? null },
@@ -425,7 +428,7 @@ Item {
             pill.requestSurface("panels");
             return;
         }
-        if (pill.appearanceOpen || pill.updatesOpen || pill.displayOpen || pill.inputOpen || pill.lookOpen || pill.idlelockOpen || pill.panelsOpen) {
+        if (pill.appearanceOpen || pill.updatesOpen || pill.displayOpen || pill.inputOpen || pill.lookOpen || pill.idlelockOpen || pill.backupsOpen || pill.panelsOpen) {
             pill.requestSurface("settings");
             return;
         }
@@ -1607,6 +1610,21 @@ Item {
             id: idlelock
             s: pill.s
             open: pill.idlelockOpen
+            morphCloseness: pill.morphCloseness
+            onRequestClose: pill.requestClose()
+            onRequestSurface: (name) => pill.requestSurface(name)
+        }
+    }
+
+    Loader {
+        id: backupsLoader
+        active: pill.backupsOpen || pill.closingGraceSurface === "backups"
+        anchors.fill: parent
+
+        sourceComponent: Backups {
+            id: backups
+            s: pill.s
+            open: pill.backupsOpen
             morphCloseness: pill.morphCloseness
             onRequestClose: pill.requestClose()
             onRequestSurface: (name) => pill.requestSurface(name)

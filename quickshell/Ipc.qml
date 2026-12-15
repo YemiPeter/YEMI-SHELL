@@ -95,6 +95,7 @@ Scope {
         function power(mon: string): void { ipc.toggleSurface(mon, "power"); }
         function settings(mon: string): void { ipc.toggleSurface(mon, "settings"); }
         function keybinds(mon: string): void { ipc.toggleSurface(mon, "keybinds"); }
+        function backups(mon: string): void { ipc.toggleSurface(mon, "backups"); }
         function wallpaper(mon: string): void { ipc.toggleSurface(mon, "wallpaper"); }
         function link(mon: string): void { ipc.toggleSurface(mon, "link"); }
         function bluetooth(mon: string): void { ipc.toggleSurface(mon, "bluetooth"); }

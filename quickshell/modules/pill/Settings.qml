@@ -27,6 +27,7 @@ SettingsSurface {
             { item: backgroundRow, kind: "nav", surface: "background" },
             { item: keybindsRow, kind: "nav", surface: "keybinds" },
             { item: idleRow, kind: "nav", surface: "idlelock" },
+            { item: backupsRow, kind: "nav", surface: "backups" },
             { item: updatesRow, kind: "nav", surface: "updates" }
         ];
         if (!Compositor.isHyprland)
@@ -206,6 +207,23 @@ SettingsSurface {
                 height: 16 * root.s
                 name: "chevron-right"
                 color: root.focusRowItem === idleRow ? Theme.cream : Theme.iconDim
+                stroke: 2.2
+            }
+        }
+
+        SettingsRow {
+            id: backupsRow
+            surface: root
+            captionOnFocus: true
+            icon: "inbox"
+            name: "Backups"
+            sub: "Undo a settings change, restore originals"
+
+            GlyphIcon {
+                width: 16 * root.s
+                height: 16 * root.s
+                name: "chevron-right"
+                color: root.focusRowItem === backupsRow ? Theme.cream : Theme.iconDim
                 stroke: 2.2
             }
         }
