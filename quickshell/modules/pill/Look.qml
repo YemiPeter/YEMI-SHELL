@@ -18,6 +18,9 @@ import "Singletons"
  */
 SettingsSurface {
     id: root
+    // Back up the file this screen edits before anything can change it.
+    Component.onCompleted: ConfigBackup.backup([root.decoPath])
+
 
     backSurface: "settings"
     implicitHeight: content.implicitHeight

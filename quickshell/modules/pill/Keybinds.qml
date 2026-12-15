@@ -39,6 +39,9 @@ import "Singletons"
  */
 PillSurface {
     id: root
+    // Back up the file this screen edits before anything can change it.
+    Component.onCompleted: ConfigBackup.backup([Compositor.isNiri ? root.niriBindsPath : root.bindsPath])
+
 
     mTop: 15
     mLeft: 19

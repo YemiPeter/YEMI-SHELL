@@ -30,6 +30,9 @@ import "Singletons"
  */
 SettingsSurface {
     id: root
+    // Back up the files this screen edits before anything can change them.
+    Component.onCompleted: ConfigBackup.backup(Compositor.isNiri ? [root.niriInputPath] : [root.inputPath, root.envPath, root.autostartPath])
+
 
     backSurface: "settings"
     implicitHeight: content.implicitHeight

@@ -23,6 +23,9 @@ import "Singletons"
  */
 SettingsSurface {
     id: root
+    // Back up the file this screen edits before anything can change it.
+    Component.onCompleted: if (Compositor.isHyprland) ConfigBackup.backup([root.monitorsPath])
+
 
     backSurface: "settings"
     implicitHeight: content.implicitHeight
