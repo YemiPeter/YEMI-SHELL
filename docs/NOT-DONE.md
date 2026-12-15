@@ -32,6 +32,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
 - [x] Qt/KDE theming: `kde` target in theme-targets.py applies a `YemiAuto` KDE colour scheme (Dolphin, Kate, KCalc, Konsole, ... update live); toggle "Theme Qt/KDE apps" in Settings > Appearance (`themeQt`). Verified on Dolphin by screenshot
+- [x] D6: Settings screens back up the config files they edit (Keybinds, Input, Display, Look, Idle/Lock; 9 files) when they open, before any change; Settings > Backups has UNDO (itself undoable) and ORIGINAL per file. Backups in `~/.local/state/quickshell/config-backups/`, first copy kept forever + newest 20. `scripts/config-backup.sh`, 17 tests. Not yet clicked live: UNDO/ORIGINAL (the script and the singleton are tested; the screen was opened and rendered)
 - [x] D8: tests for the keybind parsers (`node --test 'quickshell/tests/js/*.test.js'`, 40 tests, also run on the real Hyprland/Niri bind files). They found and fixed 5 real bugs, see below
 - [x] C1: removed 4 dead bar popup windows (Network/Bluetooth/Volume/Brightness, 1,717 lines, nothing referenced them); every bar icon already opens a pill surface, so the pill is the canonical UI
 - [x] B3: legacy iNiR-compat code removed: `config/Appearance.qml` 196 -> 97 lines (unused font/rounding/spacing passthroughs, `fontSize`, `fontFamily`, `colors` map, 12 of 13 `aurora` entries, `yemiCreamBase`), 20 unused flat aliases in `Dyn.qml`; the 3 visualizers now read `Theme.onGlow` directly
@@ -117,6 +118,13 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Hyprland: editing a bind written with a loop variable (`mod .. " + " .. i`, 2 of 40 binds) would rewrite its combo wrongly; the UI should treat those as read-only
 - [ ] Hyprland: editing expands a modifier alias to its literal value (`alt .. " + Tab"` becomes `"ALT + Tab"`); same meaning, only cosmetic
 - [ ] The Keybinds screen writes straight into `hypr/modules/binds.lua` / `niri/config.d/70-binds.kdl` with no backup (D6)
+
+### From D6 (2026-12-16)
+- [ ] **Quickshell died during the hot reload after a merge** (merge 3d4034f, about 23:58), with no crash report; only `skwd-helm` core dumps at 23:56 and 23:58 remain. Restarted with `start-shell.sh`. Same family as the two earlier reload crashes; the Qt 6.11.2 vs 6.12.1 mismatch is still the prime suspect. Rebuild `quickshell-git` and retest. (Merging while the shell runs is the trigger; a restart after merging is safer)
+- [ ] Backups are taken when a screen opens, so hand edits made in an editor are only captured the next time that screen opens
+- [ ] The Look screen has its own restore-defaults (`decoration.defaults.lua`); Backups > ORIGINAL restores the file as it was before the shell first edited it, which can differ
+- [ ] Niri: Backups does not reload Niri after a restore (it live-reloads its config on file change; unverified)
+- [ ] No size or syntax check before a config is written; a bad write can still break the compositor until you undo
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset
