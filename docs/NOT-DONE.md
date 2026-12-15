@@ -101,9 +101,10 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] `~/.local/share/color-schemes/SkwdMatugen*.colors` are leftovers from the old skwd matugen flow and can be deleted
 
 ### From the C survey (2026-12-15)
-- [ ] **No system tray anywhere.** `Quickshell.Services.SystemTray` is commented out in `modules/pill/Tray.qml` (import, `visible`, `model`) and the bar's `systemTrayLoader` has no source. Nothing owns `org.kde.StatusNotifierWatcher` on the session bus, so tray icons (nm-applet, chat apps, Steam, ...) are invisible. Needs your decision: enable the tray in the pill (Tray.qml is written, only the data source is off) or drop it and delete the dead code
+- [x] System tray enabled: the three commented lines in `modules/pill/Tray.qml` are back on. Quickshell now owns `org.kde.StatusNotifierWatcher` and a test app (kdeconnect-indicator) registered with it. NOT verified visually: where the icons appear in the pill, and right-click menus. Check by hovering the pill with a tray app running
 - [ ] Bar.qml still has a dead `systemTrayLoader` and reads `QsConfig.AppearanceConfig` (`appearance`); check whether anything uses it
 - [ ] Multi-monitor behaviour of the bar and pill has never been tested (single built-in panel here)
+- [ ] Tray: it only exists inside the pill's hover cluster; the bar has no tray (its `systemTrayLoader` is still empty). Every planned bar design (docs/FEATURES.md) needs one
 
 ### From the A review (2026-12-13)
 - [x] `skwd-wall-sync.sh` leaked on every shell restart/crash (8 orphan copies, each re-running `after-wall.sh` per pick). Fixed: `setpriv --pdeathsig TERM` + loop in the main process + EXIT trap that kills `skwd-helm watch`; orphans killed. Also reads `paletteMode` per event (was read once at start) and no longer dies under `set -u` when `XDG_CURRENT_DESKTOP` is unset

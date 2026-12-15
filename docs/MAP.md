@@ -30,7 +30,7 @@ Status legend: ✅ done in beta · 🟡 works, needs hardening · 🔴 missing/b
 ## C. Top Bar (`modules/bar/`)
 
 Workspaces, app-icon dock, network, bluetooth, brightness, volume, battery, status indicators.
-Beta ✅. ~~popup windows duplicate pill surfaces~~ (C1: pill is canonical, 4 dead popup windows removed); add tray to the bar or confirm it only lives in the pill; multi-monitor QA.
+Beta ✅. ~~popup windows duplicate pill surfaces~~ (C1: pill is canonical, 4 dead popup windows removed); ~~tray~~ (enabled in the pill; bar tray still to do with the new bar designs); multi-monitor QA.
 
 ## D. Center Pill (`modules/pill/`) — the core UX
 
