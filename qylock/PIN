@@ -1,0 +1,4 @@
+# Pinned qylock revision for the YEMI-Shell lock screen.
+# Source: https://github.com/Darkkal44/qylock (no tags exist upstream; pin by full SHA)
+QYLOCK_URL="https://github.com/Darkkal44/qylock"
+QYLOCK_COMMIT="db61a972b4b23728d9944a906e70029ca8a5899d"

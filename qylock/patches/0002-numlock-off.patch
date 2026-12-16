@@ -1,0 +1,484 @@
+diff --git a/themes/Genshin/Main.qml b/themes/Genshin/Main.qml
+index b9a0e99..8b424d9 100644
+--- a/themes/Genshin/Main.qml
++++ b/themes/Genshin/Main.qml
+@@ -50,7 +50,7 @@ Rectangle {
+     property bool loginFormVisible: false
+ 
+     Component.onCompleted: {
+-        keyboard.numLock = true
++        keyboard.numLock = false
+         activeUser = (userHelper.currentItem && userHelper.currentItem.uName) ? userHelper.currentItem.uName : (typeof userModel !== "undefined" ? userModel.lastUser : "USER")
+         activeUserLogin = (userHelper.currentItem && userHelper.currentItem.uLogin) ? userHelper.currentItem.uLogin : (typeof userModel !== "undefined" ? userModel.lastUser : "USER")
+     }
+diff --git a/themes/R1999_1/Main.qml b/themes/R1999_1/Main.qml
+index f731841..6ab03f0 100644
+--- a/themes/R1999_1/Main.qml
++++ b/themes/R1999_1/Main.qml
+@@ -312,5 +312,5 @@ Rectangle {
+     }
+ 
+     Timer { interval: 300; running: true; onTriggered: passInput.forceActiveFocus() }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ }
+diff --git a/themes/R1999_2/Main.qml b/themes/R1999_2/Main.qml
+index d0f12c6..371d85c 100644
+--- a/themes/R1999_2/Main.qml
++++ b/themes/R1999_2/Main.qml
+@@ -318,5 +318,5 @@ Item {
+     Keys.onReturnPressed: (event) => { if (!root.interactionMode) { startInteraction(); event.accepted = true } }
+     Keys.onEnterPressed: (event) => { if (!root.interactionMode) { startInteraction(); event.accepted = true } }
+     Keys.onPressed: (event) => { if (!root.interactionMode) { if (event.text.length > 0 && event.text[0].match(/[a-z0-9]/i)) { startInteraction(); event.accepted = true } } }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ }
+diff --git a/themes/clockwork/orbital/Main.qml b/themes/clockwork/orbital/Main.qml
+index f47a4b4..3cd7790 100644
+--- a/themes/clockwork/orbital/Main.qml
++++ b/themes/clockwork/orbital/Main.qml
+@@ -110,7 +110,7 @@ Rectangle {
+     // Input Focus
+     Timer { interval: 300; running: true; onTriggered: passInput.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeIn.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeIn.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeIn; target: root; property: "uiOpacity"; to: 1; duration: 350; easing.type: Easing.OutCubic }
+ 
+     // Main Layout
+diff --git a/themes/clockwork/tape/Main.qml b/themes/clockwork/tape/Main.qml
+index be308fd..6e76844 100644
+--- a/themes/clockwork/tape/Main.qml
++++ b/themes/clockwork/tape/Main.qml
+@@ -50,7 +50,7 @@ Rectangle {
+         onTriggered: { var d = new Date(); root.curH = d.getHours(); root.curM = d.getMinutes(); root.curS = d.getSeconds(); root.curMS = d.getMilliseconds() }
+     }
+ 
+-    Component.onCompleted: { fadeIn.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeIn.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeIn; target: root; property: "uiOpacity"; to: 1; duration: 400; easing.type: Easing.OutCubic }
+ 
+     // Font Loading
+diff --git a/themes/dog-samurai/Main.qml b/themes/dog-samurai/Main.qml
+index 7e7e1e8..a822e4d 100644
+--- a/themes/dog-samurai/Main.qml
++++ b/themes/dog-samurai/Main.qml
+@@ -79,7 +79,7 @@ Item {
+     }
+ 
+     Component.onCompleted: {
+-        keyboard.numLock = true
++        keyboard.numLock = false
+         if (userHelper.currentItem && userHelper.currentItem.uName) {
+             root.displayUserName = userHelper.currentItem.uName.toUpperCase()
+         } else if (typeof userModel !== "undefined" && userModel.lastUser) {
+diff --git a/themes/enfield/Main.qml b/themes/enfield/Main.qml
+index 37b45d0..e679ff8 100644
+--- a/themes/enfield/Main.qml
++++ b/themes/enfield/Main.qml
+@@ -67,7 +67,7 @@ Rectangle {
+     // Boot
+     Component.onCompleted: {
+         fadeAnim.start()
+-        keyboard.numLock = true
++        keyboard.numLock = false
+         if (userHelper.currentItem && userHelper.currentItem.uName) {
+             root.displayUserName = userHelper.currentItem.uName
+         } else if (typeof userModel !== "undefined" && userModel.lastUser) {
+diff --git a/themes/field/Main.qml b/themes/field/Main.qml
+index f84f2be..a9d6e35 100644
+--- a/themes/field/Main.qml
++++ b/themes/field/Main.qml
+@@ -32,7 +32,7 @@ Rectangle {
+     ListView { id: userHelper;    model: typeof userModel    !== "undefined" ? userModel    : null; currentIndex: root.userIndex;    opacity: 0; width: 1; height: 1; delegate: Item { property string uName: model.realName || model.name || ""; property string uLogin: model.name || "" } }
+ 
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1400; easing.type: Easing.OutCubic }
+ 
+     // Background
+diff --git a/themes/forest/Main.qml b/themes/forest/Main.qml
+index 73455d6..5727d18 100644
+--- a/themes/forest/Main.qml
++++ b/themes/forest/Main.qml
+@@ -370,5 +370,5 @@ Item {
+     
+     // Boot
+     NumberAnimation { id: fadeIn; target: root; property: "uiOpacity"; to: 1; duration: 2500; easing.type: Easing.OutCubic }
+-    Component.onCompleted: { fadeIn.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeIn.start(); keyboard.numLock = false }
+ }
+diff --git a/themes/girl-coffee/Main.qml b/themes/girl-coffee/Main.qml
+index 1729df5..c356d0a 100644
+--- a/themes/girl-coffee/Main.qml
++++ b/themes/girl-coffee/Main.qml
+@@ -40,7 +40,7 @@ Rectangle {
+     width: Screen.width
+     height: Screen.height
+     color: "#6eb3ac"
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+ 
+     FolderListModel {
+         id: fontFolder
+diff --git a/themes/girl-pillow/Main.qml b/themes/girl-pillow/Main.qml
+index b68d0d4..9889d76 100644
+--- a/themes/girl-pillow/Main.qml
++++ b/themes/girl-pillow/Main.qml
+@@ -40,7 +40,7 @@ Rectangle {
+ 
+     // Logic
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1500; easing.type: Easing.OutCubic }
+ 
+     // Background
+diff --git a/themes/last-of-us/Main.qml b/themes/last-of-us/Main.qml
+index dbfe8db..6c5ecfd 100644
+--- a/themes/last-of-us/Main.qml
++++ b/themes/last-of-us/Main.qml
+@@ -60,7 +60,7 @@ Item {
+         running: true
+         onTriggered: passInput.forceActiveFocus() 
+     }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ 
+     // Environment
+     Rectangle { anchors.fill: parent; color: "#0a0a09"; z: -2000 }
+diff --git a/themes/man-bicycle/Main.qml b/themes/man-bicycle/Main.qml
+index fac3089..5312d10 100644
+--- a/themes/man-bicycle/Main.qml
++++ b/themes/man-bicycle/Main.qml
+@@ -31,7 +31,7 @@ Rectangle {
+     ListView { id: userHelper;    model: typeof userModel    !== "undefined" ? userModel    : null; currentIndex: root.userIndex;    opacity: 0; width: 1; height: 1; delegate: Item { property string uName: model.realName || model.name || ""; property string uLogin: model.name || "" } }
+ 
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1200; easing.type: Easing.OutCubic }
+ 
+     // Background
+diff --git a/themes/material-you/Main.qml b/themes/material-you/Main.qml
+index 9218718..f95a949 100644
+--- a/themes/material-you/Main.qml
++++ b/themes/material-you/Main.qml
+@@ -85,7 +85,7 @@ Rectangle {
+ 
+     Component.onCompleted: {
+         fadeAnim.start();
+-        if (typeof keyboard !== "undefined") keyboard.numLock = true;
++        if (typeof keyboard !== "undefined") keyboard.numLock = false;
+     }
+ 
+     SequentialAnimation {
+diff --git a/themes/minecraft/Main.qml b/themes/minecraft/Main.qml
+index 051d42c..0677665 100644
+--- a/themes/minecraft/Main.qml
++++ b/themes/minecraft/Main.qml
+@@ -294,7 +294,7 @@ Rectangle {
+ 
+     // Boot
+     NumberAnimation { id: fadeIn; target: root; property: "uiOpacity"; to: 1; duration: 1000; easing.type: Easing.OutCubic }
+-    Component.onCompleted: { fadeIn.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeIn.start(); keyboard.numLock = false }
+ 
+     function doLogin() { 
+         var lName = (userHelper.currentItem && userHelper.currentItem.uLogin !== "") ? userHelper.currentItem.uLogin : (typeof userModel !== "undefined" ? userModel.lastUser : "")
+diff --git a/themes/nier-automata/Main.qml b/themes/nier-automata/Main.qml
+index 4f032ef..d45a3a7 100644
+--- a/themes/nier-automata/Main.qml
++++ b/themes/nier-automata/Main.qml
+@@ -61,7 +61,7 @@ Rectangle {
+ 
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: pwInput.forceActiveFocus() }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ 
+     Timer {
+         interval: 1000; running: true; repeat: true
+diff --git a/themes/ninja_gaiden/Main.qml b/themes/ninja_gaiden/Main.qml
+index d44d880..a9bd9d2 100644
+--- a/themes/ninja_gaiden/Main.qml
++++ b/themes/ninja_gaiden/Main.qml
+@@ -595,7 +595,7 @@ Rectangle {
+     }
+ 
+     Component.onCompleted: {
+-        keyboard.numLock = true
++        keyboard.numLock = false
+         if (typeof userModel !== "undefined" && userModel.lastIndex >= 0) root.currentUserIndex = userModel.lastIndex
+         pwInput.forceActiveFocus()
+     }
+diff --git a/themes/nothing/Main.qml b/themes/nothing/Main.qml
+index 1599418..63951fe 100644
+--- a/themes/nothing/Main.qml
++++ b/themes/nothing/Main.qml
+@@ -82,7 +82,7 @@ Rectangle {
+ 
+     Component.onCompleted: {
+         fadeAnim.start();
+-        if (typeof keyboard !== "undefined") keyboard.numLock = true;
++        if (typeof keyboard !== "undefined") keyboard.numLock = false;
+     }
+ 
+     SequentialAnimation {
+diff --git a/themes/osu/Main.qml b/themes/osu/Main.qml
+index 865aae2..60ecd81 100644
+--- a/themes/osu/Main.qml
++++ b/themes/osu/Main.qml
+@@ -221,7 +221,7 @@ Rectangle {
+     property real uiOpacity: 0
+     Component.onCompleted: {
+         fadeIn.start()
+-        keyboard.numLock = true
++        keyboard.numLock = false
+     }
+     NumberAnimation {
+         id: fadeIn; target: root; property: "uiOpacity"
+diff --git a/themes/osumania/Main.qml b/themes/osumania/Main.qml
+index 759496b..1dbf815 100644
+--- a/themes/osumania/Main.qml
++++ b/themes/osumania/Main.qml
+@@ -134,7 +134,7 @@ Rectangle {
+ 
+     // Fade in
+     property real uiOpacity: 0
+-    Component.onCompleted: { fadeIn.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeIn.start(); keyboard.numLock = false }
+     NumberAnimation { id:fadeIn; target:root; property:"uiOpacity"; from:0; to:1; duration:400; easing.type:Easing.OutCubic }
+ 
+     // Background
+diff --git a/themes/pixel-coffee/Main.qml b/themes/pixel-coffee/Main.qml
+index 4c17cdd..78f9208 100644
+--- a/themes/pixel-coffee/Main.qml
++++ b/themes/pixel-coffee/Main.qml
+@@ -29,7 +29,7 @@ Rectangle {
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 800; easing.type: Easing.OutCubic }
+ 
+     Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+diff --git a/themes/pixel-cyberpunk/Main.qml b/themes/pixel-cyberpunk/Main.qml
+index 5896811..deda1d2 100644
+--- a/themes/pixel-cyberpunk/Main.qml
++++ b/themes/pixel-cyberpunk/Main.qml
+@@ -69,7 +69,7 @@ Rectangle {
+ 
+     Component.onCompleted: {
+         fadeAnim.start();
+-        keyboard.numLock = true;
++        keyboard.numLock = false;
+     }
+ 
+     NumberAnimation {
+diff --git a/themes/pixel-dusk-city/Main.qml b/themes/pixel-dusk-city/Main.qml
+index b836285..5431187 100644
+--- a/themes/pixel-dusk-city/Main.qml
++++ b/themes/pixel-dusk-city/Main.qml
+@@ -49,7 +49,7 @@ Rectangle {
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: passwordField.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1800; easing.type: Easing.OutCubic }
+ 
+     // Background
+diff --git a/themes/pixel-emerald/Main.qml b/themes/pixel-emerald/Main.qml
+index 5d96b8d..41eec78 100644
+--- a/themes/pixel-emerald/Main.qml
++++ b/themes/pixel-emerald/Main.qml
+@@ -37,7 +37,7 @@ Rectangle {
+ 
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+ 
+-    Component.onCompleted: { entryAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { entryAnim.start(); keyboard.numLock = false }
+     ParallelAnimation {
+         id: entryAnim
+         NumberAnimation { target: root; property: "ui"; from: 0; to: 1; duration: 1200; easing.type: Easing.OutCubic }
+diff --git a/themes/pixel-hollowknight/Main.qml b/themes/pixel-hollowknight/Main.qml
+index 021bbe6..59a2651 100644
+--- a/themes/pixel-hollowknight/Main.qml
++++ b/themes/pixel-hollowknight/Main.qml
+@@ -33,7 +33,7 @@ Rectangle {
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 3000; easing.type: Easing.InOutQuad }
+ 
+     Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+diff --git a/themes/pixel-munchlax/Main.qml b/themes/pixel-munchlax/Main.qml
+index 7c229c6..b514551 100644
+--- a/themes/pixel-munchlax/Main.qml
++++ b/themes/pixel-munchlax/Main.qml
+@@ -33,7 +33,7 @@ Rectangle {
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 600; easing.type: Easing.OutSine }
+ 
+     Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+diff --git a/themes/pixel-night-city/Main.qml b/themes/pixel-night-city/Main.qml
+index 922f568..5258ed8 100644
+--- a/themes/pixel-night-city/Main.qml
++++ b/themes/pixel-night-city/Main.qml
+@@ -32,7 +32,7 @@ Rectangle {
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1500; easing.type: Easing.OutSine }
+ 
+     Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+diff --git a/themes/pixel-rainyroom/Main.qml b/themes/pixel-rainyroom/Main.qml
+index 7144f7d..4f47c77 100644
+--- a/themes/pixel-rainyroom/Main.qml
++++ b/themes/pixel-rainyroom/Main.qml
+@@ -31,7 +31,7 @@ Rectangle {
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 2000; easing.type: Easing.OutSine }
+ 
+     Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+diff --git a/themes/pixel-sakura/Main.qml b/themes/pixel-sakura/Main.qml
+index ad2fb4d..fe5b034 100644
+--- a/themes/pixel-sakura/Main.qml
++++ b/themes/pixel-sakura/Main.qml
+@@ -31,7 +31,7 @@ Rectangle {
+ 
+     Component.onCompleted: {
+         entryAnim.start();
+-        keyboard.numLock = true;
++        keyboard.numLock = false;
+     }
+ 
+     // Cursor Fix
+diff --git a/themes/pixel-skyscrapers/Main.qml b/themes/pixel-skyscrapers/Main.qml
+index e02ae90..9ed0127 100644
+--- a/themes/pixel-skyscrapers/Main.qml
++++ b/themes/pixel-skyscrapers/Main.qml
+@@ -32,7 +32,7 @@ Rectangle {
+     // Auto-focus fix for Quickshell (Loader does not propagate focus: true)
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+ 
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 2000; easing.type: Easing.OutSine }
+ 
+     Loader { anchors.fill: parent; source: "BackgroundVideo.qml" }
+diff --git a/themes/pixel-waterfall/Main.qml b/themes/pixel-waterfall/Main.qml
+index 148f08d..0679c51 100644
+--- a/themes/pixel-waterfall/Main.qml
++++ b/themes/pixel-waterfall/Main.qml
+@@ -70,7 +70,7 @@ Rectangle {
+ 
+     Component.onCompleted: {
+         fadeAnim.start();
+-        keyboard.numLock = true;
++        keyboard.numLock = false;
+     }
+ 
+     NumberAnimation {
+diff --git a/themes/star-rail/Main.qml b/themes/star-rail/Main.qml
+index 367891c..6d06555 100644
+--- a/themes/star-rail/Main.qml
++++ b/themes/star-rail/Main.qml
+@@ -331,5 +331,5 @@ Rectangle {
+     }
+ 
+     Timer { interval: 300; running: true; onTriggered: passIn.forceActiveFocus() }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ }
+diff --git a/themes/sword/Main.qml b/themes/sword/Main.qml
+index 49b96d5..faa3682 100644
+--- a/themes/sword/Main.qml
++++ b/themes/sword/Main.qml
+@@ -50,7 +50,7 @@ Rectangle {
+     }
+ 
+     // Animation
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+ 
+     Timer { interval: 300; running: true; onTriggered: passwordField.forceActiveFocus() }
+ 
+diff --git a/themes/terraria/Main.qml b/themes/terraria/Main.qml
+index e497d94..7dfcc2e 100644
+--- a/themes/terraria/Main.qml
++++ b/themes/terraria/Main.qml
+@@ -92,7 +92,7 @@ Rectangle {
+ 
+     // Auto focus
+     Timer { interval: 300; running: true; onTriggered: passwordInput.forceActiveFocus() }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ 
+     // Scene
+     Item {
+diff --git a/themes/windows_7/Main.qml b/themes/windows_7/Main.qml
+index 3b923c2..5b758f4 100644
+--- a/themes/windows_7/Main.qml
++++ b/themes/windows_7/Main.qml
+@@ -51,7 +51,7 @@ Rectangle {
+     }
+ 
+     // Animation
+-    Component.onCompleted: { bootAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { bootAnim.start(); keyboard.numLock = false }
+ 
+     Timer { interval: 300; running: true; onTriggered: inputFocus.forceActiveFocus() }
+ 
+diff --git a/themes/winter/Main.qml b/themes/winter/Main.qml
+index 093cefd..8c366ce 100644
+--- a/themes/winter/Main.qml
++++ b/themes/winter/Main.qml
+@@ -54,7 +54,7 @@ Item {
+     }
+ 
+     Timer { interval: 300; running: true; onTriggered: passInput.forceActiveFocus() }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ 
+     // Background
+     Rectangle { anchors.fill: parent; color: "#05080c"; z: -1000 }
+diff --git a/themes/women-umbrella/Main.qml b/themes/women-umbrella/Main.qml
+index aeee7c6..600bcc0 100644
+--- a/themes/women-umbrella/Main.qml
++++ b/themes/women-umbrella/Main.qml
+@@ -40,7 +40,7 @@ Rectangle {
+ 
+     // Logic
+     Timer { interval: 300; running: true; onTriggered: pwd.forceActiveFocus() }
+-    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = true }
++    Component.onCompleted: { fadeAnim.start(); keyboard.numLock = false }
+     NumberAnimation { id: fadeAnim; target: root; property: "ui"; from: 0; to: 1; duration: 1500; easing.type: Easing.OutCubic }
+ 
+     // Background
+diff --git a/themes/wuwa/Main.qml b/themes/wuwa/Main.qml
+index ebccbee..c81b855 100644
+--- a/themes/wuwa/Main.qml
++++ b/themes/wuwa/Main.qml
+@@ -292,5 +292,5 @@ Rectangle {
+     }
+ 
+     Timer { interval: 300; running: true; onTriggered: passIn.forceActiveFocus() }
+-    Component.onCompleted: keyboard.numLock = true
++    Component.onCompleted: keyboard.numLock = false
+ }

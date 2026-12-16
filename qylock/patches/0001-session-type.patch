@@ -1,0 +1,39 @@
+diff --git a/quickshell-lockscreen/lock.sh b/quickshell-lockscreen/lock.sh
+index e3eba6d..8a36f02 100755
+--- a/quickshell-lockscreen/lock.sh
++++ b/quickshell-lockscreen/lock.sh
+@@ -8,7 +8,20 @@ export QML2_IMPORT_PATH="$DIR/imports:$QML2_IMPORT_PATH"
+ export QML_XHR_ALLOW_FILE_READ=1
+ 
+ # Get session type
+-export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-$(loginctl show-session $(loginctl | grep $(whoami) | awk '{print $1}') -p Type --value 2>/dev/null || echo wayland)}"
++if [ -n "$WAYLAND_DISPLAY" ] || [ "$XDG_SESSION_TYPE" = "wayland" ]; then
++    export XDG_SESSION_TYPE="wayland"
++elif [ -n "$DISPLAY" ] || [ "$XDG_SESSION_TYPE" = "x11" ]; then
++    export XDG_SESSION_TYPE="x11"
++else
++    detected_type="$(loginctl show-session auto -p Type --value 2>/dev/null)"
++    if [ -z "$detected_type" ]; then
++        active_session="$(loginctl list-sessions --no-legend 2>/dev/null | awk -v u="$(whoami)" '$3 == u && $4 ~ /^seat/ {print $1; exit}')"
++        if [ -n "$active_session" ]; then
++            detected_type="$(loginctl show-session "$active_session" -p Type --value 2>/dev/null)"
++        fi
++    fi
++    export XDG_SESSION_TYPE="${detected_type:-wayland}"
++fi
+ 
+ # User theme preference
+ # Get user theme
+diff --git a/quickshell-lockscreen/lock_shell.qml b/quickshell-lockscreen/lock_shell.qml
+index b5cfda5..cc140c3 100644
+--- a/quickshell-lockscreen/lock_shell.qml
++++ b/quickshell-lockscreen/lock_shell.qml
+@@ -15,7 +15,7 @@ ShellRoot {
+     readonly property var config: sddmShim.config
+     readonly property var userModel: sddmShim.userModel
+     readonly property var sessionModel: sddmShim.sessionModel
+-    readonly property bool isWayland: Quickshell.env("XDG_SESSION_TYPE") === "wayland"
++    readonly property bool isWayland: Quickshell.env("WAYLAND_DISPLAY") !== "" || Quickshell.env("XDG_SESSION_TYPE") === "wayland"
+     property bool authenticated: false
+     property bool sessionLocked: true
+     property bool isTesting: Quickshell.env("QS_TESTING") === "1"

@@ -400,49 +400,13 @@ install_qylock() {
         return
     fi
 
-    # Locate the main qylock checkout; clone upstream only when missing.
-    local qylock_dir="" candidate
-    for candidate in "$SCRIPT_DIR/qylock" "$HOME/YEMI-SHELL/qylock" "$HOME/qylock"; do
-        if [[ -d "$candidate/quickshell-lockscreen" ]]; then
-            qylock_dir="$candidate"
-            break
-        fi
-    done
-
-    if [[ -z "$qylock_dir" ]]; then
-        # Never clone over an unrelated path (e.g. ~/.config/qylock theme config)
-        if [[ -d "$SCRIPT_DIR/qylock" ]]; then
-            qylock_dir="$HOME/qylock"
-        else
-            qylock_dir="$SCRIPT_DIR/qylock"
-        fi
-        if [[ -e "$qylock_dir" ]]; then
-            warn "$qylock_dir exists but is not a qylock checkout; skipping lockscreen install"
-            return
-        fi
-        warn "Cloning qylock (shallow) from github.com/Darkkal44/qylock"
-        run git clone --depth 1 https://github.com/Darkkal44/qylock "$qylock_dir"
+    # qylock/setup.sh does the work: fetch the pinned commit (qylock/PIN), apply our patches
+    # (qylock/patches/), link it into place and seed the default theme. Safe to run again.
+    if run bash "$SCRIPT_DIR/qylock/setup.sh"; then
+        ok "qylock lockscreen ready (lock with: ~/.local/share/quickshell-lockscreen/lock.sh)"
+    else
+        warn "qylock setup did not finish; see the message above, then run: bash $SCRIPT_DIR/qylock/setup.sh"
     fi
-
-    # The installed lockscreen is a symlink into the qylock checkout, so
-    # lock.sh, themes and any local tweaks always stay in sync.
-    local lock_target="$HOME/.local/share/quickshell-lockscreen"
-    if [[ -d "$lock_target" && ! -L "$lock_target" ]]; then
-        warn "Replacing old copied lockscreen install with a repo-backed symlink"
-        run rm -rf "$lock_target"
-    fi
-    run ln -sfn "$qylock_dir/quickshell-lockscreen" "$lock_target"
-    run ln -sfn ../themes "$qylock_dir/quickshell-lockscreen/themes_link"
-    run chmod +x "$qylock_dir/quickshell-lockscreen/lock.sh"
-
-    # Seed the default theme only when no choice has been saved yet.
-    run mkdir -p "$HOME/.config/qylock"
-    if [[ ! -s "$HOME/.config/qylock/theme" ]]; then
-        run sh -c "printf '%s\n' 'pixel-rainyroom' > '$HOME/.config/qylock/theme'"
-    fi
-
-    ok "qylock lockscreen installed from $qylock_dir"
-    ok "Lock screen with: $lock_target/lock.sh"
 }
 
 # ── services and directories ──────────────────────────────────────────────────
