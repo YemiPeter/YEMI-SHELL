@@ -9,6 +9,7 @@ import "../../services" as QsServices
 import "../../singletons" as QsSingletons
 import "../../compositor" as QsCompositor
 import "../pill/lib/setDeco.js" as SetDeco
+import "altwindows.js" as AltWin
 
 /**
  * AltSwitcher — the Alt+Tab window overview.
@@ -262,13 +263,9 @@ Scope {
             if (total === 0)
                 return
             root.quickSwitchDone = true
-            root.noUiIndex = direction > 0
-                ? (total > 1 ? 1 : 0)
-                : (total > 1 ? total - 1 : 0)
+            root.noUiIndex = AltWin.noUiStart(total, direction)
         } else {
-            root.noUiIndex = direction > 0
-                ? (root.noUiIndex + 1) % root.runItems.length
-                : (root.noUiIndex - 1 + root.runItems.length) % root.runItems.length
+            root.noUiIndex = AltWin.stepIndex(root.noUiIndex, root.runItems.length, direction > 0 ? 1 : -1)
         }
         root.focusWindow(root.runItems[root.noUiIndex])
         runHoldTimer.restart()
@@ -290,62 +287,10 @@ Scope {
     // { class, initialClass, ... } }. normalizeWindow() maps both shapes onto
     // one plain-JS row so sorting, the delegate and focusWindow never care
     // which compositor is running.
-    readonly property var windows: (function () {
-        const raw = compositor.toplevels || []
-        // Raw position per key: the compositor's own list order (stable while
-        // the windows stay open), a creation-order tiebreak. mruKeys already
-        // covers every live window (event-tracked keys first, then the history
-        // tail), so this only ever decides duplicate keys — deliberately NOT a
-        // workspace grouping: a fixed grouping is what made the list read as
-        // "sorted by workspace" instead of by what was used last.
-        const pos = {}
-        const mapped = []
-        for (let i = 0; i < raw.length; i++) {
-            const w = root.normalizeWindow(raw[i])
-            if (!w)
-                continue
-            // Ghost guard: once a census has landed it decides which rows are
-            // real windows. Without this, dead toplevels stay in the list and
-            // steal taps (see the census block).
-            if (root.censusKnown && !root.liveKeys[w.key])
-                continue
-            pos[w.key] = i
-            mapped.push(w)
-        }
-        mapped.sort(function (a, b) {
-            const ia = root.mruKeys.indexOf(a.key)
-            const ib = root.mruKeys.indexOf(b.key)
-            // Recency-known windows keep their exact order; unknown ones queue
-            // behind all of them.
-            const ka = ia >= 0 ? ia : 10000
-            const kb = ib >= 0 ? ib : 10000
-            if (ka !== kb)
-                return ka - kb
-            const pa = pos[a.key] ?? 0
-            const pb = pos[b.key] ?? 0
-            if (pa !== pb)
-                return pa - pb
-            return String(a.app).localeCompare(String(b.app))
-        })
-        return mapped
-    })()
+    readonly property var windows: AltWin.buildWindows(compositor.toplevels || [], root.mruKeys, root.liveKeys)
 
     function normalizeWindow(w) {
-        if (!w)
-            return null
-        const ipc = w.lastIpcObject || {}
-        return {
-            // Stable identity for recency tracking: Hyprland addresses ("0x…"),
-            // niri numeric ids — normalised (see focusKey) so both sources
-            // always produce the same string for the same window.
-            key: root.focusKey(w),
-            // niri uses a numeric id; Hyprland uses the address string ("0x…").
-            id: w.id ?? w.address ?? "",
-            address: w.address ?? null,
-            app: w.app_id ?? ipc.class ?? ipc.initialClass ?? w.appid ?? "",
-            title: w.title ?? ipc.title ?? "",
-            wsId: w.workspace_id ?? w.workspace?.id ?? ipc.workspace?.id ?? null
-        }
+        return AltWin.normalizeWindow(w)
     }
 
     // ── Live-window census (ghost guard, Hyprland) ─────────────────────────────
@@ -380,7 +325,7 @@ Scope {
     // Normaliser shared with focusKey(): census and toplevel addresses must
     // reduce to the same string ("0x" stripped, lowercase) or nothing matches.
     function censusKey(addr) {
-        return String(addr ?? "").toLowerCase().replace(/^0x/, "")
+        return AltWin.censusKey(addr)
     }
 
     Process {
@@ -448,36 +393,22 @@ Scope {
     function reconcileRun() {
         if (!root.censusKnown || !root.runActive)
             return
-        const kept = []
-        for (let i = 0; i < root.runItems.length; i++) {
-            if (root.liveKeys[root.runItems[i].key])
-                kept.push(root.runItems[i])
-        }
-        if (kept.length === root.runItems.length)
-            return
-        if (QsSingletons.Flags.debug) console.log("[AltSwitcher] census: pruning walk " + root.runItems.length + " -> " + kept.length)
         const cursor = root.noVisualUi ? root.noUiIndex : root.currentIndex
-        const anchor = root.runItems[cursor] ? root.runItems[cursor].key : ""
-        root.runItems = kept
-        if (kept.length === 0) {
+        const r = AltWin.pruneRun(root.runItems, root.liveKeys, cursor)
+        if (!r.changed)
+            return
+        if (QsSingletons.Flags.debug) console.log("[AltSwitcher] census: pruning walk " + root.runItems.length + " -> " + r.items.length)
+        root.runItems = r.items
+        if (r.items.length === 0) {
             root.quickSwitchDone = false
             root.noUiIndex = 0
             root.endRun()
             return
         }
-        let idx = -1
-        for (let i = 0; i < kept.length; i++) {
-            if (kept[i].key === anchor) {
-                idx = i
-                break
-            }
-        }
-        if (idx < 0)
-            idx = Math.min(cursor, kept.length - 1)
         if (root.noVisualUi)
-            root.noUiIndex = idx
+            root.noUiIndex = r.index
         else
-            root.currentIndex = idx
+            root.currentIndex = r.index
     }
 
     // ── Focus recency (MRU) tracking ───────────────────────────────────────────
@@ -501,34 +432,7 @@ Scope {
     // by used last" symptom. Re-deriving lets the tail simply re-sort as the
     // history data arrives. It also cannot loop: nothing here writes a property
     // the binding reads.
-    readonly property var mruKeys: {
-        const raw = compositor.toplevels || []
-        const live = {}
-        const rank = {}
-        for (let i = 0; i < raw.length; i++) {
-            const w = root.normalizeWindow(raw[i])
-            if (!w || !w.key)
-                continue
-            live[w.key] = true
-            const fh = raw[i].lastIpcObject ? raw[i].lastIpcObject.focusHistoryID : undefined
-            rank[w.key] = (fh === undefined || fh === null) ? 1000000 + i : Number(fh)
-        }
-        const out = []
-        const known = {}
-        for (let i = 0; i < root.focusKeys.length; i++) {
-            const k = root.focusKeys[i]
-            if (live[k] && !known[k]) {
-                known[k] = true
-                out.push(k)
-            }
-        }
-        const rest = []
-        for (const k in live)
-            if (!known[k])
-                rest.push(k)
-        rest.sort(function (a, b) { return rank[a] - rank[b] })
-        return out.concat(rest)
-    }
+    readonly property var mruKeys: AltWin.mruOrder(compositor.toplevels || [], root.focusKeys)
 
     function noteFocus(w) {
         if (!w)
@@ -543,12 +447,18 @@ Scope {
         // the current cursor or the self-focus queue (their events can arrive
         // late during fast tapping).
         if (root.runActive) {
-            if (k === root.walkTargetKey()) {
+            const kind = AltWin.classifyFocus(k, {
+                runActive: true,
+                targetKey: root.walkTargetKey(),
+                selfFocusKeys: root.selfFocusKeys,
+                runKeys: root.runItems.map(function (x) { return x.key })
+            })
+            if (kind === "target") {
                 if (QsSingletons.Flags.debug) console.log("[AltSwitcher] event matches walk target " + k)
-            } else if (root.selfFocusKeys.indexOf(k) >= 0) {
+            } else if (kind === "self") {
                 root.selfFocusKeys = root.selfFocusKeys.filter(function (x) { return x !== k })
                 if (QsSingletons.Flags.debug) console.log("[AltSwitcher] event consumed self-focus " + k + " (left " + root.selfFocusKeys.length + ")")
-            } else if (root.runItems.some(function (w) { return w.key === k })) {
+            } else if (kind === "member") {
                 // Late-arriving focus event from an earlier walk step (e.g.
                 // Hyprland fires an intermediate "old window loses focus" event
                 // before the new one gains it). The window IS part of our frozen
@@ -562,15 +472,9 @@ Scope {
         }
         if (QsSingletons.Flags.debug)
             console.log("[AltSwitcher][mru] focus " + k + " (list: " + root.focusKeys.length + ")")
-        // Remove-then-unshift so refocusing a window that already sits deeper in
-        // the list still moves it to the front.
-        const next = []
-        for (let i = 0; i < root.focusKeys.length; i++) {
-            if (root.focusKeys[i] !== k)
-                next.push(root.focusKeys[i])
-        }
-        next.unshift(k)
-        root.focusKeys = next
+        // Refocusing a window that already sits deeper in the list still moves
+        // it to the front.
+        root.focusKeys = AltWin.promoteFocus(root.focusKeys, k)
     }
 
     // Key of the window the active walk currently points at (visual cursor or
@@ -595,7 +499,7 @@ Scope {
     // recency entry recorded from one source would never match a window row
     // built from another.
     function focusKey(w) {
-        return String(w.address ?? w.id ?? "").toLowerCase().replace(/^0x/, "")
+        return AltWin.focusKey(w)
     }
 
     Connections {
@@ -721,7 +625,7 @@ Scope {
         // highlight rests on the current window until the next press.
         if (fresh && !root.advanceOnTap)
             return
-        root.currentIndex = (root.currentIndex + 1) % root.count
+        root.currentIndex = AltWin.stepIndex(root.currentIndex, root.count, 1)
         if (root.advanceOnTap) {
             // Advance-on-tap: every tap commits immediately — focus moves with
             // the highlight — and the walk keeps its cursor for walkHoldMs, so
@@ -763,7 +667,7 @@ Scope {
         // Same walk as next(), one step backward. On a fresh walk the cursor is
         // index 0, so the wrap lands on the last entry — in MRU order the least
         // recently used window (iNiR's backward first tap).
-        root.currentIndex = (root.currentIndex - 1 + root.count) % root.count
+        root.currentIndex = AltWin.stepIndex(root.currentIndex, root.count, -1)
         if (root.advanceOnTap) {
             if (QsSingletons.Flags.debug) {
                 if (QsSingletons.Flags.debug) console.log("[AltSwitcher] step <- idx " + root.currentIndex + " " + root.items[root.currentIndex].key)
@@ -823,14 +727,21 @@ Scope {
         return Quickshell.iconPath(appId, "application-x-executable")
     }
     function appLabel(appId) {
-        if (!appId)
-            return "Window"
-        let s = String(appId).replace(/[._-]+/g, " ")
-        const parts = s.split(/\s+/)
-        for (let i = 0; i < parts.length; i++)
-            if (parts[i])
-                parts[i] = parts[i].charAt(0).toUpperCase() + parts[i].slice(1)
-        return parts.join(" ")
+        // A desktop entry's own name wins ("Ghostty", "Telegram Desktop");
+        // otherwise altwindows.js shortens reverse-DNS ids and title-cases.
+        let entryName = ""
+        if (appId) {
+            const cls = String(appId).toLowerCase()
+            const apps = DesktopEntries.applications.values
+            for (let i = 0; i < apps.length; i++) {
+                const e = apps[i]
+                if (e && e.id && e.id.toLowerCase() === cls && e.name) {
+                    entryName = e.name
+                    break
+                }
+            }
+        }
+        return AltWin.appLabel(appId, entryName)
     }
 
     function wsLabel(wsId) {

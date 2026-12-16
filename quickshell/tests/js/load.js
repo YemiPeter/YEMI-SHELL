@@ -5,12 +5,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const LIB = path.resolve(__dirname, "..", "..", "modules", "pill", "lib");
+const ALT = path.resolve(__dirname, "..", "..", "modules", "altswitcher");
 const REPO = path.resolve(__dirname, "..", "..", "..");
 
-function load(name) {
+function load(name, dir) {
     const ctx = {};
     vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(path.join(LIB, name), "utf8"), ctx, { filename: name });
+    vm.runInContext(fs.readFileSync(path.join(dir || LIB, name), "utf8"), ctx, { filename: name });
     return ctx;
 }
 
@@ -19,4 +20,4 @@ function repoFile(rel) {
     return fs.readFileSync(path.join(REPO, rel), "utf8");
 }
 
-module.exports = { load, repoFile };
+module.exports = { load, repoFile, ALT };

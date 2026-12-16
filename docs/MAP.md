@@ -54,7 +54,7 @@ Beta 🟡: depends on external **skwd** stack. v1: install skwd from its own git
 
 ## F. Window switching
 
-`modules/altswitcher/AltSwitcher.qml` (1379 lines). Beta ✅. v1: split layouts (grid/list/compact) into components; document the Hyprland/Niri bind lines.
+`modules/altswitcher/` (was one 1,379-line file). Beta ✅. ~~Split layouts (grid/list/compact) into components~~ (F done: AltGrid/AltList/AltStrip, 1,380 -> 989 lines, pure logic in `altwindows.js` with 16 tests); ~~document the Hyprland/Niri bind lines~~ (F done: `docs/ALT-SWITCHER.md`).
 
 ## G. Lock, login & session
 
