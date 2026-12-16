@@ -1,0 +1,54 @@
+#!/bin/sh
+# yemi-fetch: run fastfetch with a random picture as the logo. One script for bash, zsh and fish, so the
+# three shells cannot drift apart (they used to carry three copies of this logic).
+#
+#   yemi-fetch              run it
+#   yemi-fetch --dry-run    print the fastfetch command instead of running it (used by the tests)
+#
+# Picks, in this order:
+#   1. a random image from $YEMI_FETCH_IMAGES (default ~/Pictures/fastfetch): jpg jpeg png gif webp
+#   2. the output of an ASCII-art script, if $YEMI_ASCII_SCRIPT (default ~/.config/yemi-shell/ascii.sh)
+#      is executable
+#   3. plain fastfetch (its own distro logo)
+# A picture needs a terminal that can draw images (kitty, ghostty, wezterm...). On any other terminal step 1
+# is skipped, so you never get a screenful of escape codes.
+set -u
+
+DRY=0
+[ "${1:-}" = "--dry-run" ] && DRY=1
+
+DIR="${YEMI_FETCH_IMAGES:-$HOME/Pictures/fastfetch}"
+SCRIPT="${YEMI_ASCII_SCRIPT:-$HOME/.config/yemi-shell/ascii.sh}"
+
+run() {
+    if [ "$DRY" = 1 ]; then echo "fastfetch $*"; exit 0; else exec fastfetch "$@"; fi
+}
+
+can_draw_images() {
+    [ -n "${KITTY_WINDOW_ID:-}" ] || [ -n "${GHOSTTY_RESOURCES_DIR:-}" ] || [ -n "${WEZTERM_PANE:-}" ] \
+        || [ "${TERM:-}" = "xterm-kitty" ] || [ "${TERM:-}" = "xterm-ghostty" ] \
+        || [ "${TERM_PROGRAM:-}" = "ghostty" ] || [ "${TERM_PROGRAM:-}" = "WezTerm" ]
+}
+
+command -v fastfetch >/dev/null 2>&1 || [ "$DRY" = 1 ] || { echo "yemi-fetch: fastfetch is not installed" >&2; exit 1; }
+
+if can_draw_images && [ -d "$DIR" ]; then
+    # shuf may be missing on minimal systems; fall back to the first match.
+    pick="$(find "$DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.gif' -o -iname '*.webp' \) ! -name '.*' 2>/dev/null \
+        | { shuf -n 1 2>/dev/null || head -n 1; })"
+    if [ -n "$pick" ] && [ -f "$pick" ]; then
+        run --logo "$pick"
+    fi
+fi
+
+if [ -x "$SCRIPT" ]; then
+    tmp="$(mktemp "${TMPDIR:-/tmp}/yemi-ascii.XXXXXX")" || run
+    "$SCRIPT" > "$tmp" 2>/dev/null
+    if [ -s "$tmp" ]; then
+        [ "$DRY" = 1 ] && { echo "fastfetch --file-raw $tmp"; rm -f "$tmp"; exit 0; }
+        fastfetch --file-raw "$tmp"; rc=$?; rm -f "$tmp"; exit "$rc"
+    fi
+    rm -f "$tmp"
+fi
+
+run

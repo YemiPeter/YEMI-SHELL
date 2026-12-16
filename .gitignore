@@ -9,6 +9,7 @@
 !kitty/
 !ghostty/
 !fish/
+!shell-env/
 !btop/
 !fastfetch/
 !cava/
@@ -41,6 +42,7 @@ screenshots/*
 !kitty/**
 !ghostty/**
 !fish/**
+!shell-env/**
 !btop/**
 !fastfetch/**
 !cava/**
@@ -81,6 +83,22 @@ ghostty/themes/ii-auto.bak
 gtk-3.0/bookmarks
 
 fish/fish_variables*
+
+# Plugin files that fisher installs from fish/fish_plugins (fisher, nvm.fish, tide). Not tracked: run
+# shell-env/setup-fish.sh to get them. Your own functions in fish/functions stay trackable.
+fish/functions/fisher.fish
+fish/functions/nvm.fish
+fish/functions/_nvm_*.fish
+fish/functions/tide.fish
+fish/functions/tide/
+fish/functions/_tide_*.fish
+fish/functions/fish_prompt.fish
+fish/functions/fish_mode_prompt.fish
+fish/completions/fisher.fish
+fish/completions/nvm.fish
+fish/completions/tide.fish
+fish/conf.d/_tide_init.fish
+fish/conf.d/nvm.fish
 
 skwd-wall/.bootstrapped
 skwd-wall/config.json.bak*
