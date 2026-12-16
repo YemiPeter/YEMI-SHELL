@@ -128,6 +128,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] For installs from a separate clone, an update only fast-forwards that clone; applying it needs the rewritten `install.sh` (category I), the screen says so
 - [ ] The old "reload" step called `qs ipc call reload`, which has never existed, so nothing restarted after an update; fixed
 - [ ] `reset-app-usage.service` (reset launcher ranking on logout) is installed by `install.sh` but not on your machine, and was resetting a dead file; it now targets the real one, so a fresh install would start resetting the ranking at logout. Decide whether that service should exist at all
+- [ ] `install.sh` still creates the dead `quickshell/app_usage.json` (left in place: it has uncommitted edits in `~/.config`); remove it in the installer rewrite
 - [ ] Two state directories: `~/.local/state/quickshell/` (flags, backups) and `~/.local/state/yemi-shell/` (launcher usage, events, wallpaper); pick one and migrate
 - [ ] D4: `nmcli` itself is never checked for (only whether NetworkManager runs); `Devices` (ddcutil, nvibrant) has no absent-tool states yet; Bluetooth "No adapter" may flash for a moment right after the shell starts
 
