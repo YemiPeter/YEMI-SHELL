@@ -40,6 +40,44 @@ Singleton {
     readonly property string setScript: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/set-wallpaper.sh"
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell-wallpaper"
 
+    /**
+     * Outcome of the last wallpaper change, written by set-wallpaper.sh to
+     * ~/.local/state/quickshell/wallpaper-status.json: { level: ok|warn|fail,
+     * code, message, hint }. A missing file means nothing has gone wrong.
+     * The Wallpaper screen shows it as a banner; `problem` is true for warn/fail.
+     */
+    readonly property string statusFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell/wallpaper-status.json"
+    property var status: ({ level: "ok", code: "", message: "", hint: "" })
+    readonly property bool problem: status.level !== "ok" && (status.message || "").length > 0
+
+    function _readStatus() {
+        var raw = statusView.text();
+        try {
+            var s = raw && raw.length ? JSON.parse(raw) : null;
+            root.status = (s && typeof s === "object" && s.level) ? s : { level: "ok", code: "", message: "", hint: "" };
+        } catch (e) {
+            root.status = { level: "ok", code: "", message: "", hint: "" };
+        }
+    }
+
+    FileView {
+        id: statusView
+        path: root.statusFile
+        watchChanges: true
+        printErrors: false
+        onLoaded: root._readStatus()
+        onLoadFailed: root.status = { level: "ok", code: "", message: "", hint: "" }
+        onFileChanged: reload()
+    }
+
+    /// Try the current pick again (after the user fixed what the banner said).
+    function retry() {
+        if (current.length > 0)
+            apply(current);
+        else
+            refresh();
+    }
+
     function refresh() {
         if (thumbProc.running || listProc.running || stateProc.running) {
             pending = true;

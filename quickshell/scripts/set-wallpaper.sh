@@ -24,8 +24,9 @@
 #   * skwd-helm (skwd-wall v2) is the ONLY paint engine. There is no awww
 #     fallback anymore — awww was retired (it double-painted a stale layer
 #     behind skwd and desynced from the state file). If the helm apply fails
-#     the failure is surfaced (notify-send + exit 1) instead of silently
-#     leaving the previous wallpaper up.
+#     the failure is surfaced (exit 1 and a status file the Wallpaper screen
+#     shows, see report() below) instead of silently leaving the previous
+#     wallpaper up.
 #   * Transitions are skwd's own (configured per-wallpaper in its picker's
 #     sceneProperties / v2 settings). The old flags.json transition* keys fed
 #     the awww path only and are now dead.
@@ -107,11 +108,11 @@ wait_helm() {
     # enough to be correct, and a cold-but-healthy boot still starts painting
     # the moment the socket lands rather than waiting out the full budget.
     local i sock="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/skwd-wall-v2/wall.sock"
-    for i in $(seq 1 180); do
+    for i in $(seq 1 "${WALL_HELM_WAIT_TRIES:-180}"); do
         if [ -S "$sock" ] && skwd-helm current >/dev/null 2>&1; then
             return 0
         fi
-        sleep 0.5
+        sleep "${WALL_HELM_WAIT_STEP:-0.5}"
     done
     return 1
 }
@@ -135,10 +136,22 @@ renderer_alive() {
     return 1
 }
 
-fail_loud() {
-    echo "[set-wallpaper] ERROR: $1" >&2
-    command -v notify-send >/dev/null 2>&1 && \
-        notify-send -u critical -a set-wallpaper "Wallpaper error" "$1" >/dev/null 2>&1 || true
+# The last outcome, for the Wallpaper screen (and the doctor): one JSON object
+# {level: ok|warn|fail, code, message, hint, time}. A success clears an old
+# failure. Written atomically; needs jq (silently skipped without it).
+STATUS="${XDG_STATE_HOME:-$HOME/.local/state}/quickshell/wallpaper-status.json"
+report() {   # level code message hint
+    command -v jq >/dev/null 2>&1 || return 0
+    mkdir -p "$(dirname "$STATUS")" 2>/dev/null || return 0
+    jq -n -c --arg level "$1" --arg code "${2:-}" --arg message "${3:-}" --arg hint "${4:-}" \
+        --argjson time "$(date +%s)" '{level:$level, code:$code, message:$message, hint:$hint, time:$time}' \
+        > "$STATUS.tmp" 2>/dev/null && mv -f "$STATUS.tmp" "$STATUS" || true
+}
+
+die() {   # code message hint
+    echo "[set-wallpaper] ERROR: $2" >&2
+    report fail "$1" "$2" "${3:-}"
+    exit 1
 }
 
 # ---------------------------------------------------------------------------
@@ -155,6 +168,12 @@ is_animated() {
     esac
 }
 
+# Without skwd nothing can paint. Say so at once instead of waiting 90 s for a
+# socket that will never appear.
+command -v skwd-helm >/dev/null 2>&1 \
+    || die skwd-missing "skwd is not installed, so no wallpaper can be painted" \
+           "install skwd: paru -S skwd-deck-bin skwd-wall-v2-bin skwd-paper-bin"
+
 # ---------------------------------------------------------------------------
 # Resolve the target picture
 # ---------------------------------------------------------------------------
@@ -168,7 +187,7 @@ case "$CMD" in
         ;;
     set)
         pic="${1:-}"
-        [ -f "$pic" ] || { echo "[set-wallpaper] no such wallpaper: $pic" >&2; exit 1; }
+        [ -f "$pic" ] || die no-such-file "no such wallpaper: $pic" "pick another wallpaper"
         ;;
     restore)
         # "restore" = re-apply via skwd without touching state file or color
@@ -188,7 +207,11 @@ case "$CMD" in
         ;;
 esac
 
-[ -n "$pic" ] || exit 0
+# Nothing to paint is not an error, but say why (first run, empty folder).
+if [ -z "$pic" ]; then
+    report warn no-wallpapers "No wallpapers found in $WPDIR" "put images or videos in $WPDIR"
+    exit 0
+fi
 
 # ---------------------------------------------------------------------------
 # skwd readiness (boot race): skwd-walld runs via systemd --wait-for-session,
@@ -196,9 +219,15 @@ esac
 # briefly; init failing to reach skwd is a loud, visible error, not a silent
 # stale desktop.
 # ---------------------------------------------------------------------------
+case "$(systemctl --user is-active skwd-walld.service 2>/dev/null || true)" in
+    inactive|failed)
+        systemctl --user start skwd-walld.service >/dev/null 2>&1 \
+            || die service-failed "the skwd-walld service is not running and could not be started" \
+                   "systemctl --user status skwd-walld.service"
+        ;;
+esac
 if ! wait_helm; then
-    fail_loud "skwd-walld unreachable (skwd-helm current timed out); wallpaper not painted"
-    exit 1
+    die helm-unreachable "skwd is not answering, wallpaper not painted" "systemctl --user restart skwd-walld.service"
 fi
 
 # ---------------------------------------------------------------------------
@@ -222,11 +251,9 @@ fi
 # landed on the same one.
 # ---------------------------------------------------------------------------
 if ! renderer_alive; then
-    if ! systemctl --user restart skwd-walld.service; then
-        fail_loud "skwd renderer is dead and the skwd-walld.service restart failed"
-        exit 1
-    fi
-    wait_helm || { fail_loud "skwd-walld did not come back after restart"; exit 1; }
+    systemctl --user restart skwd-walld.service \
+        || die service-failed "the skwd renderer is dead and restarting skwd-walld failed" "systemctl --user status skwd-walld.service"
+    wait_helm || die helm-unreachable "skwd did not come back after a restart" "systemctl --user status skwd-walld.service"
 fi
 
 # ---------------------------------------------------------------------------
@@ -236,7 +263,8 @@ fi
 # (per-wallpaper via its own settings), so those keys are dead and are not
 # read here anymore.
 # ---------------------------------------------------------------------------
-V_ENGINE="$(jq -r '.wallpaperVideoEngine // true' "$FLAGS_FILE" 2>/dev/null || echo true)"
+# (jq's `//` treats false as missing, so `.flag // true` could never read false.)
+V_ENGINE="$(jq -r 'if .wallpaperVideoEngine == false then "false" else "true" end' "$FLAGS_FILE" 2>/dev/null || echo true)"
 
 # ---------------------------------------------------------------------------
 # Record the choice (QML Backdrop reads this on every compositor)
@@ -245,6 +273,8 @@ V_ENGINE="$(jq -r '.wallpaperVideoEngine // true' "$FLAGS_FILE" 2>/dev/null || e
 # be rewritten (it already names the on-screen pick; restore's job is purely
 # to sync skwd to it, never to touch the state file).
 # ---------------------------------------------------------------------------
+PREV_STATE=""
+[ -r "$STATE" ] && PREV_STATE="$(cat "$STATE" 2>/dev/null || true)"
 if [ "$CMD" != "restore" ]; then
     mkdir -p "$(dirname "$STATE")"
     printf '%s\n' "$pic" > "$STATE"
@@ -276,14 +306,17 @@ fi
 
 PAINT_PIC="$pic"
 if [ "$CMD" != "restore" ] && [ "$V_ENGINE" != "true" ] && is_animated "$pic"; then
-    fail_loud "animated wallpaper picked but wallpaperVideoEngine is off: $pic"
-    exit 1
+    die video-off "Animated wallpapers are switched off (wallpaperVideoEngine), so this was not painted: $pic" \
+        "turn wallpaperVideoEngine back on in flags.json"
 fi
 if [ "$SKIP_PAINT" != "1" ]; then
-    if ! skwd-helm apply "$pic"; then
-        fail_loud "skwd-helm apply failed: $pic"
-        exit 1
-    fi
+    skwd-helm apply "$pic" || {
+        # Do not leave the state file naming a wallpaper that was never painted.
+        if [ "$CMD" != "restore" ]; then
+            if [ -n "$PREV_STATE" ]; then printf '%s\n' "$PREV_STATE" > "$STATE"; else rm -f "$STATE"; fi
+        fi
+        die apply-failed "skwd could not apply this wallpaper: $pic" "try another file, or check: journalctl --user -u skwd-walld"
+    }
     # Post-apply verification...
     _renderer_ok() {
         local i
@@ -293,11 +326,11 @@ if [ "$SKIP_PAINT" != "1" ]; then
         done
         return 1
     }
-    _renderer_ok || fail_loud "skwd accepted the apply but no renderer process came up; the screen may be blank"
+    _renderer_ok || { WARNED=1; report warn renderer-dead "skwd accepted the wallpaper but no renderer process came up; the screen may be blank" "systemctl --user restart skwd-walld.service"; }
 fi
-if [ "$COMPOSITOR" = "hyprland" ] && [ "$CMD" != "restore" ]; then
-    hyprctl reload >/dev/null 2>&1 || true
-fi
+# (A `hyprctl reload` used to follow the paint, left over from the retired awww
+# engine. Nothing in the Hyprland config reads anything the paint changes, and
+# it reloaded the whole config on every wallpaper change, so it is gone.)
 
 # ---------------------------------------------------------------------------
 # Single color writer (init/set/random only). Restore never runs the color
@@ -306,6 +339,7 @@ fi
 # correct and we avoid re-triggering wallust / reload storms.
 # ---------------------------------------------------------------------------
 # Static palette mode pins the palette; never re-derive colors from the wallpaper.
+[ "${WARNED:-0}" = 1 ] || report ok "" "" ""
 PALETTE_MODE="$(jq -r '.paletteMode // "dynamic"' "$FLAGS_FILE" 2>/dev/null || echo dynamic)"
 if [ "$CMD" != "restore" ] && [ "$PALETTE_MODE" = "dynamic" ]; then
     bash "$SCRIPTS_DIR/after-wall.sh" "dynamic" "$PAINT_PIC" >/dev/null 2>&1 || true

@@ -543,6 +543,80 @@ PillSurface {
         }
     }
 
+    /// Problem banner: shows what set-wallpaper.sh last reported (skwd missing,
+    /// not answering, apply failed, empty folder ...) with the fix, and a Retry.
+    Rectangle {
+        id: problemBanner
+        visible: Walls.problem && !root.searching
+        z: 25
+        anchors.top: parent.top
+        anchors.topMargin: 8 * root.s
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(parent.width - 40 * root.s, 520 * root.s)
+        height: bannerCol.implicitHeight + 16 * root.s
+        radius: 10 * root.s
+        color: Qt.alpha(Walls.status.level === "fail" ? Theme.vermDeep : Theme.cardTop, 0.92)
+        border.width: 1
+        border.color: Qt.alpha(Walls.status.level === "fail" ? Theme.vermLit : Theme.border, 0.7)
+
+        Column {
+            id: bannerCol
+            anchors.left: parent.left
+            anchors.right: retryBtn.left
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: 12 * root.s
+            anchors.rightMargin: 8 * root.s
+            spacing: 2 * root.s
+
+            Text {
+                width: parent.width
+                text: Walls.status.message || ""
+                color: Theme.cream
+                font.family: Theme.font
+                font.pixelSize: 10.5 * root.s
+                font.weight: Font.DemiBold
+                wrapMode: Text.WordWrap
+            }
+            Text {
+                width: parent.width
+                visible: (Walls.status.hint || "").length > 0
+                text: Walls.status.hint || ""
+                color: Theme.subtle
+                font.family: Theme.font
+                font.pixelSize: 9.5 * root.s
+                wrapMode: Text.WrapAnywhere
+            }
+        }
+
+        Rectangle {
+            id: retryBtn
+            anchors.right: parent.right
+            anchors.rightMargin: 10 * root.s
+            anchors.verticalCenter: parent.verticalCenter
+            width: retryLabel.implicitWidth + 18 * root.s
+            height: 24 * root.s
+            radius: 8 * root.s
+            color: retryArea.containsMouse ? Qt.alpha(Theme.cream, 0.18) : Qt.alpha(Theme.cream, 0.10)
+            Text {
+                id: retryLabel
+                anchors.centerIn: parent
+                text: "RETRY"
+                color: Theme.cream
+                font.family: Theme.font
+                font.pixelSize: 9 * root.s
+                font.weight: Font.Bold
+                font.letterSpacing: 0.8 * root.s
+            }
+            MouseArea {
+                id: retryArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: Walls.retry()
+            }
+        }
+    }
+
     Text {
         anchors.centerIn: parent
         visible: root.itemCount === 0 && !searchProc.running
