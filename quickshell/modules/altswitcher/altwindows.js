@@ -184,6 +184,9 @@ function pruneRun(runItems, liveKeys, cursor) {
     return { items: kept, index: idx, changed: true };
 }
 
+// First part of a two-part reverse-DNS id (org.quickshell), as opposed to a
+// plain id with an extension (firefox.desktop).
+var DOMAIN_PREFIXES = ["org", "com", "io", "net", "dev", "app", "me", "co"];
 // A trailing segment that names the kind of thing, not the app (org.telegram.desktop).
 var GENERIC_TAILS = ["desktop", "app", "client", "gui", "application"];
 
@@ -219,5 +222,8 @@ function appLabel(appId, entryName) {
             tail = segs[segs.length - 2];
         return titleCase(tail);
     }
+    // org.quickshell, io.github ...: a domain-ish first part and one name.
+    if (segs.length === 2 && DOMAIN_PREFIXES.indexOf(segs[0].toLowerCase()) >= 0)
+        return titleCase(segs[1]);
     return titleCase(id);
 }

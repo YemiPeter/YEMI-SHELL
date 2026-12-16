@@ -135,7 +135,9 @@ test("appLabel: plain ids are title-cased as before, empty ids say Window", () =
     assert.equal(A.appLabel("kitty"), "Kitty");
     assert.equal(A.appLabel("Code"), "Code");
     assert.equal(A.appLabel("xdg_desktop-portal"), "Xdg Desktop Portal");
-    assert.equal(A.appLabel("firefox.desktop"), "Firefox Desktop");      // only two segments: not reverse-DNS
+    assert.equal(A.appLabel("firefox.desktop"), "Firefox Desktop");      // two segments, no domain first: kept
+    assert.equal(A.appLabel("org.quickshell"), "Quickshell");            // two-part reverse-DNS
+    assert.equal(A.appLabel("io.github"), "Github");
     assert.equal(A.appLabel(""), "Window");
     assert.equal(A.appLabel(null), "Window");
 });
