@@ -1,6 +1,6 @@
 [Unit]
 Description=Reset QuickShell launcher app usage on session shutdown
-Documentation=file:%h/.config/quickshell/app_usage.json
+Documentation=file:%h/.local/state/yemi-shell/launcher-usage.json
 
 [Service]
 Type=oneshot

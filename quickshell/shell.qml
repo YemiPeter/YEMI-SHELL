@@ -97,8 +97,7 @@ ShellRoot {
     Process {
         id: initStateDir
         command: ["bash", "-c",
-            "mkdir -p '" + root.configPath + "/state' '" + root.wallpaperPath + "' && " +
-            "touch '" + root.configPath + "/app_usage.json'"
+            "mkdir -p '" + root.configPath + "/state' '" + root.wallpaperPath + "'"
         ]
         onExited: {
             if (!loadSavedGifIndexProc.running) loadSavedGifIndexProc.running = true

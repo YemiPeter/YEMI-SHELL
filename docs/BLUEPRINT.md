@@ -150,7 +150,7 @@ Others: `start-shell.sh`, `skwd-wall-sync.sh`, `logout.sh`, `check-update.sh` (U
 | `~/.local/state/yemi-shell/{events.json, nvibrant-value}` | `Events`, `Devices` |
 | `~/.cache/yemi-shell/{colors,terminal}.json, hypr-colors.lua` | color pipeline / `Dyn` |
 | `~/.cache/wallpaper-thumbs/`, `~/.cache/quickshell/screenTime` | thumbnails, ScreenTime |
-| `quickshell/state/{gif-index,music-pos}`, `app_usage.json` | MusicPanel, launcher usage (git-ignored) |
+| `quickshell/state/{gif-index,music-pos}`, `~/.local/state/yemi-shell/launcher-usage.json` | MusicPanel state, launcher usage (not in git) |
 | `hypr/modules/*.lua`, `hypridle.conf`, `niri/config.d/*.kdl` | **edited at runtime** by Keybinds / Look / Input / IdleLock / Display surfaces |
 
 ## 9. IPC surface (`qs ipc call <target> <fn>`)
