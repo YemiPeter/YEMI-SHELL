@@ -428,6 +428,17 @@ class Installer(unittest.TestCase):
         self.assertIn("nothing to copy", r.stdout)
         self.assertFalse((cfg / "yemi-shell-backup").exists())
 
+    def test_units_that_are_already_in_place_are_not_copied_onto_themselves(self):
+        cfg = self.e.home / ".config"
+        shutil.copytree(self.e.repo, cfg)
+        (cfg / "systemd" / "user").mkdir(parents=True, exist_ok=True)
+        shutil.copy(cfg / "systemd" / "user" / "wall.service", cfg / "systemd" / "user" / "wall.service.bak")
+        r = subprocess.run(["bash", str(cfg / "install.sh"), "--yes", "--no-packages", "--no-steps", "--compositor", "niri"],
+                           env=self.e.env(), capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("same file", r.stdout + r.stderr)
+        self.assertIn("systemctl --user enable wall.service", self.e.calls.read_text())
+
     # ── RICE_HOME, services, steps ───────────────────────────────────────────
     def test_rice_home_is_set_and_a_stray_hyprlang_line_is_removed_from_lua(self):
         env_lua = self.e.cfg("hypr/modules/env.lua")

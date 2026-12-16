@@ -341,7 +341,8 @@ enable_services() {
     mapfile -t rows < <(mf services --group "$GROUPS_WANTED")
     for row in "${rows[@]}"; do
         IFS='|' read -r unit scope mode group file why <<<"$row"
-        if [[ -n "$file" && -f "$SCRIPT_DIR/$file" ]]; then
+        # (when the clone is ~/.config the unit may already be where it should be: install would refuse to copy a file onto itself)
+        if [[ -n "$file" && -f "$SCRIPT_DIR/$file" ]] && ! [[ "$SCRIPT_DIR/$file" -ef "$unitdir/$unit" ]]; then
             run mkdir -p "$unitdir"; run install -m 644 "$SCRIPT_DIR/$file" "$unitdir/$unit"; reload=true
         fi
     done
