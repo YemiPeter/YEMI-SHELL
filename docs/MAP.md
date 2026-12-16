@@ -60,8 +60,8 @@ Beta 🟡: depends on external **skwd** stack. v1: install skwd from its own git
 
 | Part | Beta | v1 |
 |---|---|---|
-| Lockscreen (qylock theme `pixel-rainyroom`, `hypr/scripts/lock.sh`) | 🟡 | Pin qylock to a commit/tag |
-| **SDDM theme (custom third-party)** | 🔴 not in repo | Add manifest entry + install step + theme config (`/etc/sddm.conf.d/`), colors from engine |
+| Lockscreen (qylock theme `pixel-rainyroom`, `hypr/scripts/lock.sh`) | ✅ | Pinned to a commit with tracked patches (`qylock/PIN`, `qylock/setup.sh`), `lock.sh` fails loudly, `scripts/lock-health.sh` checks it. See `docs/LOCK-AND-LOGIN.md` |
+| **SDDM theme (custom third-party)** | 🟡 diagnosed, not in repo | The theme is qylock's own (`pixel-night-city`), written by qylock's `sddm.sh`; three config files clash and `lock-health.sh` reports it. Still needs: your decision on the official theme, installer step, colours from engine (needs root, so left for you) |
 | Idle (`hypridle.conf`, IdleLock surface) | ✅ | — |
 | Logout/power (`scripts/logout.sh`) | ✅ | — |
 

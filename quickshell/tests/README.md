@@ -18,6 +18,11 @@ node --test 'quickshell/tests/js/*.test.js'
 - `test_update_scripts.py`: `scripts/check-update.sh` and `apply-update.sh` (tag-based updates).
 - `test_wallpaper_health.py` and `test_set_wallpaper.py` (with the shared `wallpaper_env.py`): the wallpaper
   health check and setter, against stub skwd/systemctl in a throwaway HOME.
+- `test_lock_health.py`: `quickshell/scripts/lock-health.sh` (lock/login health check) and the
+  `hypr/scripts/lock.sh` wrapper (fails loudly when the lock screen is missing).
+- `test_qylock_setup.py`: `qylock/setup.sh` (pin, patches, links; idempotent; refuses stray local changes),
+  plus checks on the shipped pin, patches (applied to the pinned upstream files) and `install.sh`.
+  Both use `qylock_env.py`, a fake upstream git repo and throwaway HOME; no network.
 - `qml/players-pick.sh`: the active-player rule in `services/Players.qml`, run in a real
   Quickshell instance with fake players: `bash quickshell/tests/qml/players-pick.sh`.
 
