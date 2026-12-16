@@ -69,4 +69,4 @@ one. Keep your own keys in a private file that is not in the repo, for example `
   someone else's repo (harilvfs/fastfetch) and were not copied.
 - **Picture pack:** `~/Pictures/fastfetch` is 127 images, 79 MB, so it does not belong in git. Plan: a release asset
   the installer downloads. Needs your OK on hosting, and a check that you may redistribute the pictures.
-- **Maybe-leftovers from the iNiR rice** in `fish/conf.d`: `inir-env.fish` sets `INIR_VENV` (also referenced by `niri/config.d/40-environment.kdl`, so check before removing), `inir-path.fish` adds `~/.local/bin`; `config.fish.old` (untracked).
+- **Maybe-leftovers from the iNiR rice** in `fish/conf.d`: `inir-env.fish` sets `INIR_VENV` (also referenced by `niri/config.d/40-environment.kdl`, so check before removing), `inir-path.fish` adds `~/.local/bin`.
