@@ -17,8 +17,8 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
 
 - **Done, merged and pushed (main = `d11ad53`):** A Core, B Theme, C Top bar, D Centre pill, E Wallpaper,
   F Window switching (Alt+Tab).
-- **Next, in this order:** G Lock/login/session, H Terminal & shell env, I Installer, J Welcome dashboard,
-  K Doctor. Then the redesign in `docs/FEATURES.md` (four selectable bar designs, launcher from the owner's
+- **Also done (local, not pushed unless the owner said so):** G Lock/login/session, H Terminal & shell env, I Installer.
+- **On hold for the owner's design:** J Welcome dashboard, K Doctor (do not start them). Then the redesign in `docs/FEATURES.md` (four selectable bar designs, launcher from the owner's
   own repos, desktop widgets, music panel as a widget, more pill features). Do not start the redesign
   before K is done.
 - G in short (details in `docs/MAP.md`): pin the qylock lockscreen theme to a commit/tag; add the custom

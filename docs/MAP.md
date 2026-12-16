@@ -85,9 +85,13 @@ Still open: a full run on a fresh machine (tests use stubs), SDDM, the picture p
 
 ## J. Welcome dashboard (new, v1)
 
+> **On hold (owner's call, 2026-12-16):** J is personalized, so it waits until the owner describes the design. Do not start it before then.
+
 Extend the existing `WelcomeDialog.qml` + `FirstRunExperience` service into a multi-page tour: keybind cheatsheet (reuse `Keybinds` parser), pill surfaces demo, wallpaper→theme demo, settings map, health check page (dependency doctor, §K), "re-run tour" IPC `qs ipc call welcome open`.
 
 ## K. Doctor / health & updates (new, v1)
+
+> **On hold (owner's call, 2026-12-16):** K is personalized too and waits for the owner's design. What exists to build on: `deps/manifest.toml` (every dependency with a `check`), `quickshell/scripts/wallpaper-health.sh` and `lock-health.sh` (read-only checkers with `--json`), and the update scripts.
 
 `yemi doctor`: checks every manifest item (binary present, version, service running, config linked) and prints a fix command. Powers both the dashboard's health page and CI.
 

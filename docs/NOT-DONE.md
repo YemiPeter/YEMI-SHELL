@@ -209,6 +209,8 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] I: the installer prints the compositor autostart line but does not add it (kept from before). Decide if it should offer to
 - [ ] I: `docs/BLUEPRINT.md` and the README feature list still describe things as they were before the installer rewrite; skim them in category J/K
 
+- [ ] **J (welcome dashboard) and K (doctor) are on hold until the owner describes the design** (2026-12-16). Original plan A to I is otherwise complete; the redesign in `docs/FEATURES.md` also waits for the owner's inputs
+
 ## Next up
-- [ ] Finish the original plan: A to F are done; G to K remain (`docs/MAP.md`). Hand-over notes for the next agent are in `AGENTS.md`
+- [ ] Finish the original plan: A to I are done; J and K are on hold for the owner's design. Hand-over notes for the next agent are in `AGENTS.md`
 - [ ] Then your redesigns and new features: see `docs/FEATURES.md` (4 bar designs, launcher from your repos, widgets, music panel as a widget, more pill features)
