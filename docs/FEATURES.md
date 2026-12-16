@@ -98,3 +98,23 @@ appear.
 - [ ] Paths to the repos with the launcher you like
 - [ ] The widget designs
 - [ ] Any pill features you already know you want
+
+## 7. Dynamic-island bar style (decided 2026-12-16)
+
+A second bar style next to the pill, switchable in Settings (`barStyle`: `pill` | `island`). The pill (design 1) stays
+exactly as it is.
+
+- **Base:** latto, a Quickshell dynamic island (original: github.com/Fadilix/latto, no licence file). The owner forked it as
+  `github.com/YemiPeter/latto-repurpose-` (a public fork, same commit `9defc1e`). It is **vendored, not copied**: the
+  installer clones the fork at a pinned commit into `~/.local/share/yemi-shell/vendor/latto` (a `[[git]]` entry in
+  `deps/manifest.toml`), exactly like qylock and skwd. This repo holds only our glue (loader, theme bridge, settings).
+  Still worth asking the author to add an MIT licence so the code could live in this repo.
+- **What latto brings:** island window with floating or attached-notch presentation, 7 tabs (media with lyrics,
+  notifications, stats, timers, clipboard, calendar, overview), popups, privacy indicators, agent (Claude/Codex) hooks.
+- **Glue to write:** load the island only when `barStyle = island`; map its colours to the wallpaper theme (`Dyn`);
+  only one notification server can run, so each style owns it exclusively and switching hands it over; its own
+  `~/.config/latto/config.json`; later swap its services (media, network, audio) for ours.
+- **Phase 2 (after it runs):** features from PixelPerch (github.com/Rover1218/PixelPerch, MIT, Windows/Rust, so only
+  design values and pictures carry over): file shelf, screen time, idle modes (clock / thin line / hidden for OLED),
+  hide under fullscreen, equaliser bars, quick controls tab.
+- **Open choice:** floating island (8 px below the top edge) or attached notch (flush, curved shoulders, like PixelPerch).
