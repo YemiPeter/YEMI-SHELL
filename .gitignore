@@ -3,6 +3,7 @@
 
 # ── Whitelist personal config dirs ───────────────────────────────────────────
 !docs/
+!deps/
 !quickshell/
 !niri/
 !hypr/
@@ -43,6 +44,7 @@ screenshots/*
 !ghostty/**
 !fish/**
 !shell-env/**
+!deps/**
 !btop/**
 !fastfetch/**
 !cava/**

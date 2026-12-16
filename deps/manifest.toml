@@ -1,0 +1,519 @@
+# YEMI-Shell dependency manifest: the single list of everything the shell needs.
+#
+# install.sh reads it (through deps/manifest.py), and the doctor (category K) checks against it.
+# To add a dependency, add an entry here; do not edit install.sh.
+#
+#   [[package]]  a system package. The installer asks pacman whether it is in the repos and uses the AUR
+#                helper otherwise, so the same entry works on Arch, CachyOS, EndeavourOS...
+#       name     package name
+#       alt      other packages that also satisfy it (e.g. a -git build); optional
+#       tier     core         the shell does not work without it
+#                recommended  a feature is missing without it (installed by default)
+#                optional     nice to have (installed with --with-optional)
+#       group    "" (always), "hyprland" or "niri" (only when that compositor is chosen)
+#       why      one line for humans, shown by the installer and the doctor
+#       check    optional shell test for the doctor; default: the package is installed
+#   [[module]]   a config folder deployed into ~/.config (only needed when the repo is not already ~/.config)
+#   [[service]]  a systemd unit to enable
+#   [[step]]     a repo script the installer runs after everything else (it gets --dry-run in a dry run);
+#                `confirm` is a question asked first (skipped with --yes)
+#   [[git]]      a third-party project cloned at a PINNED ref into ~/.local/share/yemi-shell/vendor/<name>
+#                (none today; qylock has its own pin in qylock/PIN because it carries patches)
+schema = 1
+
+# ── core: the shell itself ───────────────────────────────────────────────────
+[[package]]
+name = "quickshell"
+alt = ["quickshell-git"]
+tier = "core"
+why = "the shell (0.3 or newer; the repo package is rebuilt by the distro whenever Qt changes)"
+check = "command -v quickshell"
+
+[[package]]
+name = "qt6-declarative"
+tier = "core"
+why = "QtQuick, the toolkit the shell is written in"
+
+[[package]]
+name = "qt6-5compat"
+tier = "core"
+why = "Qt5Compat effects (blur, masks)"
+
+[[package]]
+name = "git"
+tier = "core"
+why = "updates and third-party downloads"
+
+[[package]]
+name = "rsync"
+tier = "core"
+why = "the installer copies the config with it"
+
+[[package]]
+name = "jq"
+tier = "core"
+why = "reads and writes the settings and colour files"
+check = "command -v jq"
+
+[[package]]
+name = "python"
+tier = "core"
+why = "colour engine, theme targets, this manifest"
+check = "command -v python3"
+
+[[package]]
+name = "imagemagick"
+tier = "core"
+why = "wallpaper thumbnails and colour extraction"
+check = "command -v magick"
+
+[[package]]
+name = "libnotify"
+tier = "core"
+why = "desktop notifications (notify-send)"
+check = "command -v notify-send"
+
+[[package]]
+name = "xdg-utils"
+tier = "core"
+why = "opening links and files"
+
+[[package]]
+name = "pipewire"
+tier = "core"
+why = "audio"
+
+[[package]]
+name = "pipewire-pulse"
+tier = "core"
+why = "PulseAudio compatibility for volume and mic controls"
+
+[[package]]
+name = "wireplumber"
+tier = "core"
+why = "audio session manager (wpctl)"
+check = "command -v wpctl"
+
+[[package]]
+name = "networkmanager"
+tier = "core"
+why = "Wi-Fi and network (nmcli)"
+check = "command -v nmcli"
+
+[[package]]
+name = "bluez"
+tier = "core"
+why = "Bluetooth"
+
+[[package]]
+name = "bluez-utils"
+tier = "core"
+why = "Bluetooth control (bluetoothctl)"
+check = "command -v bluetoothctl"
+
+[[package]]
+name = "upower"
+tier = "core"
+why = "battery"
+
+[[package]]
+name = "power-profiles-daemon"
+tier = "core"
+why = "performance / balanced / power-saver switch"
+check = "command -v powerprofilesctl"
+
+[[package]]
+name = "brightnessctl"
+tier = "core"
+why = "screen brightness"
+
+[[package]]
+name = "grim"
+tier = "core"
+why = "screenshots"
+
+[[package]]
+name = "slurp"
+tier = "core"
+why = "region picker for screenshots and recording"
+
+[[package]]
+name = "wl-clipboard"
+tier = "core"
+why = "clipboard (wl-copy, wl-paste)"
+check = "command -v wl-copy"
+
+[[package]]
+name = "cliphist"
+tier = "core"
+why = "clipboard history"
+
+[[package]]
+name = "cava"
+tier = "core"
+why = "audio visualizer bars"
+
+[[package]]
+name = "hypridle"
+tier = "core"
+why = "idle timeouts: auto-lock, screen off, suspend"
+
+[[package]]
+name = "skwd-deck-bin"
+tier = "core"
+why = "wallpaper stack (AUR, binary): control deck"
+check = "command -v skwd-helm"
+
+[[package]]
+name = "skwd-wall-v2-bin"
+tier = "core"
+why = "wallpaper stack: the daemon (skwd-walld) and picker"
+check = "command -v skwd-walld"
+
+[[package]]
+name = "skwd-paper-bin"
+tier = "core"
+why = "wallpaper stack: renderers for pictures, GIFs and video"
+
+[[package]]
+name = "ttf-jetbrains-mono-nerd"
+tier = "core"
+why = "monospace font with icons"
+
+[[package]]
+name = "inter-font"
+tier = "core"
+why = "interface font"
+
+[[package]]
+name = "ttf-material-icons"
+tier = "core"
+why = "icon font"
+
+[[package]]
+name = "ttf-material-design-icons-extended"
+tier = "core"
+why = "more icons"
+
+[[package]]
+name = "ttf-zen-kakugothic-new"
+tier = "core"
+why = "Japanese text in the interface (Theme.fontJp)"
+check = "fc-list | grep -qi 'Zen Kaku Gothic New'"
+
+# ── compositors (installed according to --compositor) ────────────────────────
+[[package]]
+name = "hyprland"
+group = "hyprland"
+tier = "core"
+why = "compositor"
+
+[[package]]
+name = "hyprsunset"
+group = "hyprland"
+tier = "recommended"
+why = "night light"
+
+[[package]]
+name = "niri"
+group = "niri"
+tier = "core"
+why = "compositor"
+
+# ── recommended: a feature is missing without them ───────────────────────────
+[[package]]
+name = "qt6-multimedia"
+tier = "recommended"
+why = "video in lock-screen themes"
+
+[[package]]
+name = "qt6-svg"
+tier = "recommended"
+why = "SVG icons in lock-screen themes"
+
+[[package]]
+name = "wlogout"
+tier = "recommended"
+why = "logout / power menu"
+
+[[package]]
+name = "playerctl"
+tier = "recommended"
+why = "music panel (play, pause, seek)"
+
+[[package]]
+name = "ddcutil"
+tier = "recommended"
+why = "brightness of external monitors"
+
+[[package]]
+name = "gpu-screen-recorder"
+tier = "recommended"
+why = "screen recording"
+
+[[package]]
+name = "wf-recorder"
+tier = "recommended"
+why = "screen recording (screenshot tool)"
+
+[[package]]
+name = "ffmpeg"
+tier = "recommended"
+why = "colours and thumbnails from video wallpapers"
+
+[[package]]
+name = "pacman-contrib"
+tier = "recommended"
+why = "update count (checkupdates)"
+check = "command -v checkupdates"
+
+[[package]]
+name = "curl"
+tier = "recommended"
+why = "weather"
+
+[[package]]
+name = "fastfetch"
+tier = "recommended"
+why = "the picture greeting in new terminals"
+
+[[package]]
+name = "kitty"
+tier = "recommended"
+why = "terminal, themed from the wallpaper"
+
+[[package]]
+name = "ghostty"
+tier = "recommended"
+why = "terminal, themed from the wallpaper"
+
+[[package]]
+name = "fish"
+tier = "recommended"
+why = "shell with the tide prompt (shell-env/setup-fish.sh)"
+
+# ── optional ─────────────────────────────────────────────────────────────────
+[[package]]
+name = "zsh"
+tier = "optional"
+why = "zsh support (shell-env/zsh.zsh)"
+
+[[package]]
+name = "zsh-autosuggestions"
+tier = "optional"
+why = "zsh suggestions"
+
+[[package]]
+name = "zsh-syntax-highlighting"
+tier = "optional"
+why = "zsh highlighting"
+
+[[package]]
+name = "zsh-theme-powerlevel10k"
+tier = "optional"
+why = "zsh prompt"
+
+[[package]]
+name = "btop"
+tier = "optional"
+why = "system monitor, themed from the wallpaper"
+
+[[package]]
+name = "zenity"
+tier = "optional"
+why = "folder picker for the recorder (kdialog works too)"
+
+[[package]]
+name = "skwd-lens-bin"
+tier = "optional"
+why = "semantic wallpaper search"
+
+# ── config folders deployed into ~/.config ───────────────────────────────────
+# src is relative to the repo, dest to $HOME. An existing folder is merged, never emptied: files the repo does not
+# have are left alone, and every file that is replaced is first saved in ~/.config/yemi-shell-backup/.
+# `exclude` paths are never copied. `keep` paths are not overwritten when they already exist (your choices).
+[[module]]
+name = "quickshell"
+src = "quickshell"
+dest = ".config/quickshell"
+exclude = ["tests", "state", ".claude", ".git"]
+why = "the shell"
+
+[[module]]
+name = "hypr"
+src = "hypr"
+dest = ".config/hypr"
+group = "hyprland"
+why = "Hyprland config (Lua), keybinds, idle"
+
+[[module]]
+name = "niri"
+src = "niri"
+dest = ".config/niri"
+group = "niri"
+why = "Niri config"
+
+[[module]]
+name = "kitty"
+src = "kitty"
+dest = ".config/kitty"
+why = "kitty terminal"
+
+[[module]]
+name = "ghostty"
+src = "ghostty"
+dest = ".config/ghostty"
+why = "ghostty terminal"
+
+[[module]]
+name = "fish"
+src = "fish"
+dest = ".config/fish"
+why = "fish config; plugins come from fisher (shell-env/setup-fish.sh)"
+
+[[module]]
+name = "fastfetch"
+src = "fastfetch"
+dest = ".config/fastfetch"
+why = "fastfetch layout"
+
+[[module]]
+name = "btop"
+src = "btop"
+dest = ".config/btop"
+why = "btop"
+
+[[module]]
+name = "cava"
+src = "cava"
+dest = ".config/cava"
+why = "cava"
+
+[[module]]
+name = "gtk-3.0"
+src = "gtk-3.0"
+dest = ".config/gtk-3.0"
+why = "GTK3 colours"
+
+[[module]]
+name = "gtk-4.0"
+src = "gtk-4.0"
+dest = ".config/gtk-4.0"
+why = "GTK4 colours"
+
+[[module]]
+name = "fontconfig"
+src = "fontconfig"
+dest = ".config/fontconfig"
+why = "font fallbacks"
+
+[[module]]
+name = "skwd-wall-v2"
+src = "skwd-wall-v2"
+dest = ".config/skwd-wall-v2"
+why = "wallpaper engine settings (the shell keeps colours; skwd must not)"
+
+[[module]]
+name = "qylock"
+src = "qylock"
+dest = ".config/qylock"
+keep = ["theme"]
+why = "lock-screen pin, patches and setup script"
+
+[[module]]
+name = "shell-env"
+src = "shell-env"
+dest = ".config/shell-env"
+why = "bash/zsh/fish additions"
+
+[[module]]
+name = "deps"
+src = "deps"
+dest = ".config/deps"
+why = "this manifest, for the doctor"
+
+# ── services ─────────────────────────────────────────────────────────────────
+# scope: system (sudo) or user. mode: now (enable --now) or enable (starts next login/session).
+[[service]]
+unit = "NetworkManager.service"
+scope = "system"
+mode = "now"
+why = "network"
+
+[[service]]
+unit = "bluetooth.service"
+scope = "system"
+mode = "now"
+why = "Bluetooth"
+
+[[service]]
+unit = "power-profiles-daemon.service"
+scope = "system"
+mode = "now"
+why = "power profiles"
+
+[[service]]
+unit = "pipewire.socket"
+scope = "user"
+mode = "now"
+why = "audio"
+
+[[service]]
+unit = "pipewire-pulse.socket"
+scope = "user"
+mode = "now"
+why = "audio (PulseAudio API)"
+
+[[service]]
+unit = "wireplumber.service"
+scope = "user"
+mode = "now"
+why = "audio sessions"
+
+[[service]]
+unit = "skwd-walld.service"
+scope = "user"
+mode = "enable"
+why = "wallpaper daemon; it waits for a Wayland session, so it starts at the next login"
+
+[[service]]
+unit = "hypridle.service"
+scope = "user"
+mode = "enable"
+group = "hyprland"
+why = "idle lock"
+
+[[service]]
+unit = "quickshell-reset-app-usage.service"
+scope = "user"
+mode = "enable"
+file = "quickshell/quickshell-reset-app-usage.service"
+why = "clears the launcher's app history at logout"
+
+[[service]]
+unit = "cliphist-wipe.service"
+scope = "user"
+mode = "enable"
+file = "systemd/user/cliphist-wipe.service"
+why = "wipes clipboard history at logout"
+
+# ── steps: repo scripts run after the files are in place ─────────────────────
+# cmd is relative to ~/.config (the deployed copy). network = needs the internet.
+[[step]]
+name = "qylock"
+cmd = "qylock/setup.sh"
+network = true
+why = "lock screen: pinned qylock plus our patches"
+
+[[step]]
+name = "shell-env"
+cmd = "shell-env/setup.sh"
+confirm = "Add one marked block to ~/.bashrc and ~/.zshrc (picture greeting in new terminals; nothing else is changed)?"
+why = "adds one marked block to ~/.bashrc and ~/.zshrc"
+
+[[step]]
+name = "fish-plugins"
+cmd = "shell-env/setup-fish.sh"
+network = true
+requires = "fish"
+why = "fisher, nvm.fish and tide, plus the prompt look"

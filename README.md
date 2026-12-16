@@ -117,77 +117,55 @@ If the wallpaper backend is active, `skwd-helm current` should print the current
 
 ## Requirements
 
-The shell is designed for a Wayland session running either Hyprland or Niri. Install Quickshell with the services used by this configuration enabled, then add the tools for the features you want.
+A Wayland session running **Hyprland** or **Niri**, on an **Arch-based** distribution (Arch, CachyOS, EndeavourOS, ...).
+The installer needs `pacman`. Everything the shell uses, and why, is listed in one file,
+[`deps/manifest.toml`](deps/manifest.toml); `./install.sh --print-deps` prints it as a table (it works on any distro, so
+you can install by hand elsewhere).
 
-| Area | Required tools or services |
-|:--|:--|
-| Shell | `quickshell`, `qs`, and a compositor such as `hyprland` or `niri` |
-| Wallpaper backend | `skwd-walld`, `skwd-helm`, and `skwd-wall` |
-| Audio | PipeWire and WirePlumber (`wpctl`) |
-| Network and Bluetooth | NetworkManager (`nmcli`) and BlueZ (`bluetoothctl`) |
-| Power and brightness | UPower and `brightnessctl` |
-| Theme and media pipeline | `jq`, Python 3, ImageMagick (`magick`), and the wallpapers directory in `~/Pictures/Wallpapers` |
-| Screenshots and recording | `grim`, `slurp`, `wl-clipboard`, and `wf-recorder` |
-| Optional extras | `cliphist`, `cava`, `hyprsunset`, `notify-send`, and a Nerd Font / Material Symbols font |
+| Tier | Meaning | Examples |
+|:--|:--|:--|
+| core | the shell does not work without it | `quickshell`, PipeWire, NetworkManager, BlueZ, `jq`, ImageMagick, the wallpaper stack `skwd-*`, fonts |
+| recommended | a feature is missing without it (installed by default) | `playerctl` (music), `ddcutil` (external monitors), `gpu-screen-recorder`, `fastfetch`, `kitty`, `ghostty`, `fish` |
+| optional | nice to have (`--with-optional`) | zsh and its plugins, `btop`, `zenity` |
 
-`scripts/set-wallpaper.sh` looks for wallpapers in `~/Pictures/Wallpapers` by default. The current selection is stored in `~/.local/state/quickshell-wallpaper`; generated palettes are written to `~/.cache/yemi-shell/`.
+`scripts/set-wallpaper.sh` looks for wallpapers in `~/Pictures/Wallpapers`. The current selection is stored in
+`~/.local/state/quickshell-wallpaper`; generated palettes are written to `~/.cache/yemi-shell/`.
 
 ## Installation
 
-The project now includes a simple front-door installer flow that mirrors the style of a polished shell project:
-
-```bash
-git clone https://github.com/YemiPeter/YEMI-SHELL.git
-cd YEMI-SHELL
-./setup install
-```
-
-The installer handles dependencies, system configuration, and theming setup. After installation, start the shell with:
-
-```bash
-./setup run
-```
-
-You can also inspect the exact actions before running them:
-
-```bash
-./setup install --dry-run
-```
-
-For a minimal setup without enabling system services:
-
-```bash
-./setup install --no-services
-```
-
-### Direct script access
-
-```bash
-./install.sh --dry-run
-./install.sh
-./install.sh --no-services
-```
-
-The installer does not edit compositor startup files; add `~/.config/quickshell/scripts/start-shell.sh` to either Hyprland or Niri after installation.
-
----
-
-## Requirements
-
-The shell is designed for a Wayland session running either Hyprland or Niri. Install Quickshell with the services used by this configuration enabled, then add the tools for the features you want.
-
 ```bash
 git clone https://github.com/YemiPeter/YEMI-SHELL.git
 cd YEMI-SHELL
 
-# Inspect every package, file, and service action first.
-./install.sh --dry-run
-
-# Install dependencies and enable services.
-./install.sh
+./install.sh --dry-run     # show everything it would do; changes nothing, needs no sudo
+./install.sh               # install (asks before it installs packages or replaces a config)
 ```
 
-Use `./install.sh --no-services` to install and copy the configuration without enabling system or user services. The installer does not edit compositor startup files; add `~/.config/quickshell/scripts/start-shell.sh` to either Hyprland or Niri after installation.
+What it does, in order: checks the system, installs missing packages (repository packages with `pacman`, AUR packages
+with `paru` or `yay`, which it builds from source), copies the config folders into `~/.config`, enables the services,
+and runs the finishing scripts (lock screen, shell wiring, fish plugins). It is safe to run again; it only does what is
+left. **Your files are not deleted**: when a config folder already exists it is merged, and every file that gets
+replaced is first saved in `~/.config/yemi-shell-backup/<date>/`. Symlinked folders (your own dotfiles setup) are left
+alone. Everything it prints is also written to `~/.cache/yemi-shell/install.log`.
+
+Useful options (`./install.sh --help` has them all):
+
+| Option | Effect |
+|:--|:--|
+| `--yes` | do not ask; AUR packages are built without a review prompt |
+| `--compositor hyprland\|niri\|both` | which compositor's packages and config to install (default: what is installed, else both) |
+| `--with-optional` / `--minimal` | also the optional packages / only the core ones |
+| `--no-packages`, `--no-config`, `--no-services`, `--no-steps` | skip that part |
+| `--only A,B` / `--skip A,B` | deploy only / everything except these config folders |
+
+The installer does not edit your compositor config. Add one line yourself so the shell starts at login:
+
+```
+Hyprland:  exec-once = ~/.config/quickshell/scripts/start-shell.sh
+Niri:      spawn-at-startup "bash" "-lc" "~/.config/quickshell/scripts/start-shell.sh"
+```
+
+Details, troubleshooting and how to add a dependency: [`docs/INSTALL.md`](docs/INSTALL.md).
 
 ## Configuration
 
@@ -254,6 +232,20 @@ shell.qml
 `compositor/Compositor.qml` chooses a backend from `XDG_CURRENT_DESKTOP` or `DESKTOP_SESSION`. The Niri backend polls `niri msg --json` every 500 ms for outputs, workspaces, and windows; Hyprland uses its native Quickshell integration.
 
 ## Project Layout
+
+The repository is a whole `~/.config`: the shell plus the configs that go with it.
+
+| Folder | Purpose |
+|:--|:--|
+| `quickshell/` | the shell (details below) |
+| `hypr/`, `niri/` | compositor configs |
+| `kitty/`, `ghostty/`, `fish/`, `btop/`, `cava/`, `fastfetch/`, `gtk-3.0/`, `gtk-4.0/`, `fontconfig/` | app configs, themed from the wallpaper |
+| `shell-env/` | bash / zsh / fish additions and the picture greeting ([`docs/SHELL-ENV.md`](docs/SHELL-ENV.md)) |
+| `qylock/` | lock-screen pin, patches and setup ([`docs/LOCK-AND-LOGIN.md`](docs/LOCK-AND-LOGIN.md)) |
+| `deps/` | the dependency manifest the installer and doctor read |
+| `docs/` | notes, plans and reference |
+
+Inside `quickshell/`:
 
 | Path | Purpose |
 |:--|:--|
