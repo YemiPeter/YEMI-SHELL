@@ -775,7 +775,8 @@ Scope {
     }
 
     // ── Keyboard grid navigation (arrows + Enter/Esc) ──────────────────────────
-    readonly property int _cols: Math.max(1, Math.floor((flow.width + root.tileGap * root.s) / (root.tileWidth * root.s + root.tileGap * root.s)))
+    // Tiles per row in the grid layout (published by AltGrid.qml).
+    property int gridCols: 1
 
     function moveLeft() {
         if (root.count === 0) return
@@ -787,11 +788,11 @@ Scope {
     }
     function moveUp() {
         if (root.count === 0) return
-        root.currentIndex = Math.max(0, root.currentIndex - root._cols)
+        root.currentIndex = Math.max(0, root.currentIndex - root.gridCols)
     }
     function moveDown() {
         if (root.count === 0) return
-        root.currentIndex = Math.min(root.count - 1, root.currentIndex + root._cols)
+        root.currentIndex = Math.min(root.count - 1, root.currentIndex + root.gridCols)
     }
 
     function selectAndFocus(index) {
@@ -1050,317 +1051,14 @@ Scope {
                         }
                     }
 
-                    // Window grid (preset: grid)
-                    Flickable {
-                        id: scroll
-                        visible: root.layoutGrid
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        contentWidth: flow.width
-                        contentHeight: flow.height
-                        clip: true
+                    // Window grid (preset: grid) See AltGrid.qml.
+                    AltGrid { switcher: root; visible: root.layoutGrid; Layout.fillWidth: true; Layout.fillHeight: true }
 
-                        Flow {
-                            id: flow
-                            width: scroll.width
-                            spacing: root.tileGap * root.s
+                    // Window list (preset: list) — one row per window, icon + See AltList.qml.
+                    AltList { switcher: root; visible: root.layoutList; Layout.fillWidth: true; Layout.fillHeight: true }
 
-                            Repeater {
-                                model: root.items
-                                delegate: Rectangle {
-                                    id: tile
-                                    required property var modelData
-                                    required property int index
-                                    width: root.tileWidth * root.s
-                                    height: root.tileHeight * root.s
-                                    radius: 12 * root.s
-                                    color: index === root.currentIndex
-                                        ? Qt.alpha(root.cPrimary, 0.18)
-                                        : Qt.alpha(root.cText, 0.05)
-                                    border.width: 1
-                                    border.color: index === root.currentIndex
-                                        ? root.cPrimary
-                                        : root.cBorder
-
-                                    RowLayout {
-                                        anchors.fill: parent
-                                        anchors.margins: 12 * root.s
-                                        spacing: 10 * root.s
-
-                                        // Accent rail for the selected tile
-                                        Rectangle {
-                                            Layout.preferredWidth: 3 * root.s
-                                            Layout.fillHeight: true
-                                            radius: 2 * root.s
-                                            color: index === root.currentIndex ? root.cPrimary : "transparent"
-                                        }
-
-                                        ColumnLayout {
-                                            Layout.fillWidth: true
-                                            Layout.fillHeight: true
-                                            spacing: 4 * root.s
-
-                                            Text {
-                                                Layout.fillWidth: true
-                                                text: root.appLabel(modelData.app)
-                                                color: root.cText
-                                                font.family: QsSingletons.Theme.font
-                                                font.pixelSize: 13 * root.s
-                                                font.weight: Font.Bold
-                                                elide: Text.ElideRight
-                                            }
-                                            Text {
-                                                Layout.fillWidth: true
-                                                text: modelData.title || root.wsLabel(modelData.wsId)
-                                                color: root.cSubText
-                                                font.family: QsSingletons.Theme.font
-                                                font.pixelSize: 11 * root.s
-                                                elide: Text.ElideRight
-                                                maximumLineCount: 2
-                                                wrapMode: Text.Wrap
-                                            }
-                                            Item { Layout.fillHeight: true }
-                                            Text {
-                                                text: root.wsLabel(modelData.wsId)
-                                                color: root.cPrimary
-                                                font.family: QsSingletons.Theme.font
-                                                font.pixelSize: 10 * root.s
-                                                font.weight: Font.Bold
-                                            }
-                                        }
-                                    }
-
-                                    // Hover-select — but only after real pointer
-                                    // movement. The first hover sample of a run
-                                    // only primes the shared baseline (a layer
-                                    // surface mapped under a parked cursor gets
-                                    // a synthesised enter; it must not steal the
-                                    // keyboard selection), and only a sample at
-                                    // a new position sets the index. Same pattern
-                                    // as Clipboard.qml's row hover.
-                                    HoverHandler {
-                                        onPointChanged: {
-                                            if (!hovered)
-                                                return
-                                            var sp = point.scenePosition
-                                            if (!root.pointerPrimed) {
-                                                root.lastPointer = Qt.point(sp.x, sp.y)
-                                                root.pointerPrimed = true
-                                                return
-                                            }
-                                            if (sp.x !== root.lastPointer.x || sp.y !== root.lastPointer.y) {
-                                                root.lastPointer = Qt.point(sp.x, sp.y)
-                                                root.currentIndex = index
-                                            }
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: root.selectAndFocus(index)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Window list (preset: list) — one row per window, icon +
-                    // name + title, card hugs the content height.
-                    Flickable {
-                        id: listScroll
-                        visible: root.layoutList
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        contentWidth: listCol.width
-                        contentHeight: listCol.height
-                        clip: true
-
-                        Column {
-                            id: listCol
-                            width: listScroll.width
-                            spacing: 6 * root.s
-
-                            Repeater {
-                                model: root.items
-                                delegate: Rectangle {
-                                    id: listRow
-                                    required property var modelData
-                                    required property int index
-                                    width: listCol.width
-                                    height: root.listRowH
-                                    radius: 10 * root.s
-                                    color: index === root.currentIndex
-                                        ? Qt.alpha(root.cPrimary, 0.18)
-                                        : (rowHover.hovered ? Qt.alpha(root.cText, 0.07) : "transparent")
-                                    border.width: 1
-                                    border.color: index === root.currentIndex ? root.cPrimary : "transparent"
-
-                                    RowLayout {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 12 * root.s
-                                        anchors.rightMargin: 12 * root.s
-                                        spacing: 12 * root.s
-
-                                        Image {
-                                            Layout.preferredWidth: 22 * root.s
-                                            Layout.preferredHeight: 22 * root.s
-                                            sourceSize.width: Math.round(44 * root.s)
-                                            sourceSize.height: Math.round(44 * root.s)
-                                            fillMode: Image.PreserveAspectFit
-                                            asynchronous: true
-                                            smooth: true
-                                            source: root.iconForApp(listRow.modelData.app)
-                                            // Monochrome mode: colorise the icon
-                                            // to the card foreground (see the
-                                            // monoIcons block above).
-                                            layer.enabled: root.monoIcons
-                                            layer.effect: MultiEffect {
-                                                colorization: root.monoIcons ? 1.0 : 0.0
-                                                colorizationColor: root.iconTintColor
-                                            }
-                                        }
-
-                                        ColumnLayout {
-                                            Layout.fillWidth: true
-                                            spacing: 1 * root.s
-
-                                            Text {
-                                                Layout.fillWidth: true
-                                                text: root.appLabel(listRow.modelData.app)
-                                                color: root.cText
-                                                font.family: QsSingletons.Theme.font
-                                                font.pixelSize: 13 * root.s
-                                                font.weight: Font.Bold
-                                                elide: Text.ElideRight
-                                            }
-                                            Text {
-                                                Layout.fillWidth: true
-                                                text: listRow.modelData.title || root.wsLabel(listRow.modelData.wsId)
-                                                color: root.cSubText
-                                                font.family: QsSingletons.Theme.font
-                                                font.pixelSize: 11 * root.s
-                                                elide: Text.ElideRight
-                                            }
-                                        }
-
-                                        Text {
-                                            Layout.alignment: Qt.AlignVCenter
-                                            text: root.wsLabel(listRow.modelData.wsId)
-                                            color: root.cPrimary
-                                            font.family: QsSingletons.Theme.font
-                                            font.pixelSize: 10 * root.s
-                                            font.weight: Font.Bold
-                                        }
-                                    }
-
-                                    // Hover-select gated on real pointer movement
-                                    // (see the grid tile's handler above): a
-                                    // parked cursor can never yank the selection
-                                    // off the keyboard walk.
-                                    HoverHandler {
-                                        id: rowHover
-                                        onPointChanged: {
-                                            if (!hovered)
-                                                return
-                                            var sp = point.scenePosition
-                                            if (!root.pointerPrimed) {
-                                                root.lastPointer = Qt.point(sp.x, sp.y)
-                                                root.pointerPrimed = true
-                                                return
-                                            }
-                                            if (sp.x !== root.lastPointer.x || sp.y !== root.lastPointer.y) {
-                                                root.lastPointer = Qt.point(sp.x, sp.y)
-                                                root.currentIndex = listRow.index
-                                            }
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: root.selectAndFocus(listRow.index)
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Icon-only strip (preset: compact) — a horizontal run of app
-                    // icons, centred; the card hugs the strip width.
-                    Flickable {
-                        id: stripScroll
-                        visible: root.layoutCompact
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        contentWidth: Math.max(stripRow.width, width)
-                        contentHeight: height
-                        clip: true
-
-                        Row {
-                            id: stripRow
-                            x: Math.max(0, (stripScroll.width - width) / 2)
-                            y: Math.max(0, (stripScroll.height - height) / 2)
-                            spacing: 10 * root.s
-
-                            Repeater {
-                                model: root.items
-                                delegate: Rectangle {
-                                    id: chip
-                                    required property var modelData
-                                    required property int index
-                                    width: 48 * root.s
-                                    height: 48 * root.s
-                                    radius: 12 * root.s
-                                    color: index === root.currentIndex
-                                        ? Qt.alpha(root.cPrimary, 0.20)
-                                        : Qt.alpha(root.cText, 0.06)
-                                    border.width: 1
-                                    border.color: index === root.currentIndex ? root.cPrimary : root.cBorder
-
-                                    Image {
-                                        anchors.centerIn: parent
-                                        width: 26 * root.s
-                                        height: 26 * root.s
-                                        sourceSize.width: Math.round(52 * root.s)
-                                        sourceSize.height: Math.round(52 * root.s)
-                                        fillMode: Image.PreserveAspectFit
-                                        asynchronous: true
-                                        smooth: true
-                                        source: root.iconForApp(chip.modelData.app)
-                                        // Monochrome mode: see the monoIcons block.
-                                        layer.enabled: root.monoIcons
-                                        layer.effect: MultiEffect {
-                                            colorization: root.monoIcons ? 1.0 : 0.0
-                                            colorizationColor: root.iconTintColor
-                                        }
-                                    }
-
-                                    // Hover-select gated on real pointer movement
-                                    // (see the grid tile's handler above).
-                                    HoverHandler {
-                                        onPointChanged: {
-                                            if (!hovered)
-                                                return
-                                            var sp = point.scenePosition
-                                            if (!root.pointerPrimed) {
-                                                root.lastPointer = Qt.point(sp.x, sp.y)
-                                                root.pointerPrimed = true
-                                                return
-                                            }
-                                            if (sp.x !== root.lastPointer.x || sp.y !== root.lastPointer.y) {
-                                                root.lastPointer = Qt.point(sp.x, sp.y)
-                                                root.currentIndex = chip.index
-                                            }
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        onClicked: root.selectAndFocus(chip.index)
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    // Icon-only strip (preset: compact) — a horizontal run of app See AltStrip.qml.
+                    AltStrip { switcher: root; visible: root.layoutCompact; Layout.fillWidth: true; Layout.fillHeight: true }
 
                     // Empty state
                     Text {
