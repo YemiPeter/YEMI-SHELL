@@ -83,6 +83,7 @@ All of them do nothing when `altSwitcherEnabled` is off.
 | `AltGrid.qml`, `AltList.qml`, `AltStrip.qml` | The three layouts |
 | `AltHoverSelect.qml` | Shared "select on real pointer movement" handler |
 | `altwindows.js` | Pure logic: window rows, recency order, walk steps, labels |
+| `qmldir` | Lists the types above. **Required:** `AltSwitcher.qml` is loaded through a `Loader`, and without this file Quickshell cannot see its sibling files ("AltGrid is not a type") and Alt+Tab silently stops working |
 
 Tests: `node --test 'quickshell/tests/js/*.test.js'` covers `altwindows.js`.
 

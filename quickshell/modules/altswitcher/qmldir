@@ -1,0 +1,6 @@
+module modules.altswitcher
+AltSwitcher 1.0 AltSwitcher.qml
+AltGrid 1.0 AltGrid.qml
+AltList 1.0 AltList.qml
+AltStrip 1.0 AltStrip.qml
+AltHoverSelect 1.0 AltHoverSelect.qml

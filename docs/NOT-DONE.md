@@ -127,6 +127,9 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] The Keybinds screen writes straight into `hypr/modules/binds.lua` / `niri/config.d/70-binds.kdl` with no backup (D6)
 
 ### From F (2026-12-16)
+- [x] **F broke Alt+Tab until a full restart, and hot reload hid it.** `AltSwitcher.qml` is loaded through a `Loader`; its new sibling files (`AltGrid` ...) were "not a type" without a `qmldir` in the folder. A hot reload (what every merge triggers) kept the old code running, so checks right after a merge looked fine. Fixed with `modules/altswitcher/qmldir`
+- [ ] **Hot reload can mask load failures: after any merge that adds or moves QML files, restart with `scripts/reload-shell.sh` and check the log for `is not a type` / `ReferenceError` before trusting live checks.** Earlier steps (B3, C1, D1, D6, E) were merged under hot reload; a clean restart after the fix showed no other load errors
+- [ ] Folders loaded through a `Loader` (`modules/altswitcher`, `modules/music`) need a `qmldir` for any file that uses its siblings; `modules/pill` works without one only because it is imported as a directory
 - [ ] `hypr/hyprland.conf` still carries hyprlang `layerrule` lines for `quickshell:altSwitcher` that duplicate the Lua ones in `hypr/modules/rules.lua`; if only the Lua config is read, the `.conf` block is dead
 - [ ] The Niri side (binds, `BackgroundEffect` blur, `focus-window --id` focusing) was not tested here (no Niri session)
 - [ ] The switcher's own state machine (`next`/`previous`/`cycleNoUi`/`noteFocus` timing with `walkHoldMs`) is still QML-only and untested; only its pure pieces moved to `altwindows.js`. A scripted test would need a fake compositor
