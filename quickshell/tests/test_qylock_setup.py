@@ -124,7 +124,7 @@ class QylockSetup(unittest.TestCase):
 
 
 class RepoFiles(unittest.TestCase):
-    """The tracked pin, patches and installer, as shipped."""
+    """The tracked pin and patches, as shipped. (That the installer runs qylock/setup.sh is covered by the manifest tests.)"""
 
     PIN = REPO / "qylock" / "PIN"
 
@@ -157,18 +157,6 @@ class RepoFiles(unittest.TestCase):
             for p in patches:
                 r = subprocess.run(["git", "-C", d, "apply", "--check", str(p)], capture_output=True, text=True)
                 self.assertEqual(r.returncode, 0, f"{p.name}: {r.stderr}")
-
-    def test_install_sh_defines_install_qylock_before_calling_it(self):
-        lines = (REPO / "install.sh").read_text().splitlines()
-        defined = next(i for i, l in enumerate(lines) if l.startswith("install_qylock()"))
-        called = next(i for i, l in enumerate(lines) if l.strip() == "install_qylock")
-        self.assertLess(defined, called)
-
-    def test_install_sh_calls_a_setup_script_that_exists(self):
-        text = (REPO / "install.sh").read_text()
-        m = re.search(r'"\$SCRIPT_DIR/([^"]*setup\.sh)"', text)
-        self.assertIsNotNone(m, "install.sh no longer calls qylock/setup.sh")
-        self.assertTrue((REPO / m.group(1)).is_file(), m.group(1))
 
     def test_scripts_have_valid_syntax(self):
         for f in (REPO / "qylock" / "setup.sh", REPO / "quickshell" / "scripts" / "lock-health.sh",

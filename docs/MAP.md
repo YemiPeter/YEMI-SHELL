@@ -79,7 +79,9 @@ Beta 🟡: depends on external **skwd** stack. v1: install skwd from its own git
 
 ## I. Installer & distribution
 
-Today: `install.sh` (Arch-only; pacman + yay + qylock clone; installs `skwd-deck-bin` from AUR; enables services; rsyncs config). README mentions a non-existent `./setup`.
+**Done (v1 plan, see `docs/INSTALL.md`):** `deps/manifest.toml` is the single dependency list (57 packages in three tiers, 16 config folders, 10 services, 3 finishing steps, pinned git projects); `deps/manifest.py` validates and queries it; `install.sh` is rewritten to read it: Arch-first with a clear message elsewhere, `--dry-run`, idempotent, merges config folders with backups instead of replacing them, repo-or-AUR resolved at run time, log in `~/.cache/yemi-shell/install.log`. It now deploys the whole rice (hypr, niri, kitty, fish, ...), not just `quickshell/`.
+
+Still open: a full run on a fresh machine (tests use stubs), SDDM, the picture pack, autostart lines (the installer prints them but does not edit the compositor config).
 
 ## J. Welcome dashboard (new, v1)
 

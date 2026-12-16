@@ -27,6 +27,14 @@ node --test 'quickshell/tests/js/*.test.js'
   marked block in `~/.bashrc` / `~/.zshrc`: idempotent, removable, keeps your text and file mode), the bash/zsh/fish
   snippets, the pinned fish plugins and the list of tracked fish files, `setup-fish.sh` (stub fish), and a **secret
   scan** of every file git would add. Throwaway HOME, stub programs, no network.
+- `test_installer.py`: category I: `install.sh` against a fixture repo, a throwaway HOME and stub
+  `pacman`/`sudo`/`paru`/`systemctl` (a real one can never run; the tests build their own PATH): dry run changes
+  nothing, only missing packages are installed (repo vs AUR, `alt`, tiers, compositor groups), config folders are
+  merged with backups and `keep`/symlink/state rules, `RICE_HOME` and the Lua `env.lua` fix, services, steps
+  (`confirm`, `requires`, `--dry-run`), pinned git projects, idempotent second runs.
+- `test_manifest.py`: `deps/manifest.toml` (every module source, service file and step script exists, no duplicates,
+  the old installer's gaps are covered, README promises only real commands) and `deps/manifest.py` (validation
+  rules including "git projects must be pinned", group/tier filters, output format).
 - `qml/players-pick.sh`: the active-player rule in `services/Players.qml`, run in a real
   Quickshell instance with fake players: `bash quickshell/tests/qml/players-pick.sh`.
 

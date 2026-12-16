@@ -17,8 +17,8 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Location of the fastfetch images
 
 ## v1.0.0 build items (see docs/MAP.md)
-- [ ] `deps/manifest.toml` (url, pinned ref, dest, build, link, check per dependency)
-- [ ] Rewrite `install.sh` from the manifest (still Arch-only, missing packages, qylock unpinned, README mentions nonexistent `./setup`)
+- [x] `deps/manifest.toml` (url, pinned ref, dest, build, link, check per dependency) **Done (I):** `deps/manifest.toml` + `deps/manifest.py`
+- [x] Rewrite `install.sh` from the manifest (still Arch-only, missing packages, qylock unpinned, README mentions nonexistent `./setup`) **Done (I):** the missing packages are in the manifest (hypridle, fastfetch, gpu-screen-recorder, ddcutil, playerctl, Zen Kaku font); `nvibrant` is not packaged anywhere (optional, install by hand)
   - Missing packages: hypridle, fastfetch, gpu-screen-recorder, ddcutil, nvibrant, Zen Kaku Gothic New
 - [ ] Doctor / health-check script (category K)
 - [ ] Welcome dashboard teaching the shell mechanics (category J)
@@ -198,6 +198,16 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] H: fish plugins no longer vendored (99 tracked files -> 7); pinned in `fish/fish_plugins`, tide look kept in `fish/tide-settings.fish`
 - [ ] H inputs needed from you: (1) where the custom ASCII script lives (the only ASCII files found are from someone else's repo, `~/Rice Repo Im Not In Use Of/fastfetch/ascii`, not copied); (2) OK to publish the picture pack (127 images, 79 MB) as a release asset, and whether you may redistribute those pictures; (3) the iNiR leftovers `fish/conf.d/inir-env.fish` / `inir-path.fish` and `config.fish.old`: keep or delete?
 - [ ] H: `shell-env/setup-fish.sh` and the zsh/bash wiring are tested against stubs only; the first real run on a fresh machine (network, fisher bootstrap) has not been done. `fish/config.fish` (your uncommitted edits) still hard-codes `/home/yemi/.opencode/bin` and calls `fnm env` twice
+
+- [x] I: the committed installer appended a hyprlang line (`env = RICE_HOME,...`) to `hypr/modules/env.lua`, which is Lua: it made Hyprland reject its whole config. The new installer never writes it and removes it if an older run left one (the owner's uncommitted edit to `install.sh` had the same fix, with broken formatting; superseded)
+- [x] I: the old installer copied only `quickshell/` into `~/.config`, so a fresh install had no hypr/niri/kitty/fish/etc. config; it now deploys every module in the manifest (merge + backup)
+- [x] I: `hypr/hypridle.conf` had `/home/yemi/` hard-coded in `lock_cmd`, so the lock never ran for any other user; the installer now writes the real home. (The Settings > Idle & lock screen rewrites this file with absolute paths too, which is fine)
+- [x] I: removed `app_usage.json` creation (dead), the `./setup` references in the README (it does not exist) and the duplicated README Requirements section; `wf-recorder` kept (screenshot tool still calls it) next to `gpu-screen-recorder`; `mpvpaper` is no longer used by the shell and is not installed
+- [ ] I: **never run for real on a fresh Arch machine.** All installer tests use stub `pacman`/`paru`/`systemctl` and a throwaway home. Try it in a VM or container before v1.0.0 (the AUR builds, `skwd-*` package names and the repo `quickshell` version in plain Arch are the unknowns)
+- [ ] I: `quickshell` is now a repo package with `quickshell-git` accepted as an alternative (the repo build is rebuilt by the distro when Qt changes, which avoids the crash we hit with the stale `-git` build). Check that the version in plain Arch `extra` is >= 0.3 (CachyOS has 0.3.2)
+- [ ] I: with `--yes`, AUR packages are built without a review prompt (same as the old installer). Consider a `--review-aur` default
+- [ ] I: the installer prints the compositor autostart line but does not add it (kept from before). Decide if it should offer to
+- [ ] I: `docs/BLUEPRINT.md` and the README feature list still describe things as they were before the installer rewrite; skim them in category J/K
 
 ## Next up
 - [ ] Finish the original plan: A to F are done; G to K remain (`docs/MAP.md`). Hand-over notes for the next agent are in `AGENTS.md`
