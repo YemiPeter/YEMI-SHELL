@@ -3,7 +3,7 @@
 Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 
 ## Release / git
-- [ ] Push `main` and tag `v1.0.0-beta.1` to origin (needs your OK)
+- [x] Pushed `main` (up to `ebebd57`) and tag `v1.0.0-beta.1` to origin on 2026-12-16
 - [ ] Decide if the uncommitted edits belong in the beta: `install.sh`, `fish/config.fish`, `ghostty/themes/yemi-auto`, `hypr/modules/env.lua`, `hypr/modules/rules.lua`, `kitty/kitty.conf`, `kitty/theme.conf`
 
 ## Inputs needed from you
@@ -123,7 +123,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] The Keybinds screen writes straight into `hypr/modules/binds.lua` / `niri/config.d/70-binds.kdl` with no backup (D6)
 
 ### From D2/D4/D5 (2026-12-16)
-- [ ] **Release tags are not on origin yet** (`v1.0.0-beta.1` is local only; the `~/YEMI-SHELL` clone has a separate `v1.0.0`). Until you push a tag, Updates says "No releases published yet" for everyone
+- [x] Release tag `v1.0.0-beta.1` is now on origin, so Updates reports "up to date" against GitHub. Future releases: tag and push (`git tag vX.Y.Z && git push origin vX.Y.Z`); the `~/YEMI-SHELL` clone also has its own separate `v1.0.0` tag
 - [ ] The Updates screen used `~/YEMI-SHELL` (a separate clone, different history from `~/.config`); it now uses `~/.config` when that is a git checkout, so the version it shows is the one you run. `~/YEMI-SHELL` is probably obsolete
 - [ ] For installs from a separate clone, an update only fast-forwards that clone; applying it needs the rewritten `install.sh` (category I), the screen says so
 - [ ] The old "reload" step called `qs ipc call reload`, which has never existed, so nothing restarted after an update; fixed
