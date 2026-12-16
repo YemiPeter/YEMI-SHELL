@@ -6,17 +6,15 @@ import Quickshell.Io
 import "Singletons"
 
 /**
- * UPDATES sub-surface: reads the installed commit from ~/YEMI-SHELL, checks
- * origin/main for newer work via check-update.sh, and fast-forwards in place
- * all without a terminal. The check script runs every 30 minutes in the
- * background so the pill badge stays current. Reached from the settings index
+ * UPDATES sub-surface. Updates follow release tags (v*), not the tip of main.
+ * scripts/check-update.sh shows the installed version (git describe) and
+ * compares it with the newest release tag on origin; the check runs every 30
+ * minutes while the screen is open. "Update to <tag>" runs
+ * scripts/apply-update.sh, which fast-forwards to that tag and refuses rather
+ * than overwrite local commits or edits. When the repo is the live config the
+ * shell then restarts through scripts/reload-shell.sh; when it is a separate
+ * clone, the screen says to run its install.sh. Reached from the settings index
  * and morphs back to it on an empty click or the back chevron.
- *
- * The check compares local HEAD against origin/HEAD by SHA via check-update.sh;
- * an inequality means an update is available and reveals the update button.
- * Updating runs a plain `pull --ff-only` that fails safely on a dirty tree or
- * conflict; nothing here ever discards or resets, since this is a live machine.
- * After a successful pull, the shell is restarted via `qs ipc call reload`.
  */
 SettingsSurface {
     id: root
@@ -25,8 +23,13 @@ SettingsSurface {
     implicitHeight: content.implicitHeight
     rows: []
 
-    readonly property string repoDir: Quickshell.env("HOME") + "/YEMI-SHELL"
-    readonly property string checkScript: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/check-update.sh"
+    readonly property string scriptsDir: (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts"
+    readonly property string checkScript: scriptsDir + "/check-update.sh"
+    readonly property string applyScript: scriptsDir + "/apply-update.sh"
+    readonly property string reloadScript: scriptsDir + "/reload-shell.sh"
+
+    /// Newest release tag on origin (set by a check), shown on the button.
+    property string latestTag: ""
 
     property string version: ""
     property string status: ""
@@ -87,10 +90,10 @@ SettingsSurface {
         }
     }
 
-    // ---- read installed commit from YEMI-SHELL ----
+    // ---- read the installed version (git describe) ----
     Process {
         id: verProc
-        command: ["sh", "-c", "git -C \"" + root.repoDir + "\" log -1 --format='%h %cs'"]
+        command: ["bash", root.checkScript, "version"]
         stdout: StdioCollector {
             onStreamFinished: root.version = this.text.trim()
         }
@@ -99,7 +102,7 @@ SettingsSurface {
     // ---- check for updates via check-update.sh ----
     Process {
         id: checkProc
-        command: ["sh", root.checkScript]
+        command: ["bash", root.checkScript, "check"]
         property string out: ""
         stdout: StdioCollector {
             onStreamFinished: checkProc.out = this.text.trim()
@@ -108,22 +111,31 @@ SettingsSurface {
             root.checking = false;
             var line = checkProc.out;
             checkProc.out = "";
+            if (exitCode === 2) {
+                root.behind = false;
+                root.status = "check failed: not installed from a git checkout";
+                return;
+            }
             if (exitCode !== 0 || line.length === 0) {
                 root.behind = false;
                 root.status = "check failed (offline?)";
                 return;
             }
-            if (line === "up-to-date") {
+            // "<kind> <release tag>"
+            var sp = line.indexOf(" ");
+            var kind = sp < 0 ? line : line.substring(0, sp);
+            root.latestTag = sp < 0 ? "" : line.substring(sp + 1).trim();
+            if (kind === "up-to-date" || kind === "no-tags") {
                 root.behind = false;
                 root.checked = true;
-                root.status = "";
+                root.status = kind === "no-tags" ? "No releases published yet." : "";
                 return;
             }
-            if (line === "update-available") {
+            if (kind === "update-available") {
                 root.behindCount = 1;
                 root.behind = true;
                 root.checked = true;
-                root.status = "";
+                root.status = "Latest release: " + root.latestTag;
                 return;
             }
             root.behind = false;
@@ -131,28 +143,47 @@ SettingsSurface {
         }
     }
 
-    // ---- pull updates from YEMI-SHELL and restart shell ----
+    // ---- move to the newest release tag (apply-update.sh), then reload ----
     Process {
         id: pullProc
-        command: ["sh", "-c",
-            "git -C \"" + root.repoDir + "\" pull --ff-only && (qs ipc call reload 2>/dev/null || quickshell reload 2>/dev/null || true)"]
+        command: ["bash", root.applyScript]
+        property string out: ""
         property string err: ""
-        stdout: StdioCollector {}
+        stdout: StdioCollector {
+            onStreamFinished: pullProc.out = this.text.trim()
+        }
         stderr: StdioCollector {
             onStreamFinished: pullProc.err = this.text.trim()
         }
         onExited: function (exitCode) {
             root.updating = false;
+            var o = pullProc.out.split(" ");
             var e = pullProc.err;
+            pullProc.out = "";
             pullProc.err = "";
-            if (exitCode === 0) {
-                root.behind = false;
-                root.status = "updated · restarting…";
-                verProc.running = true;
-            } else {
+            if (exitCode !== 0) {
                 root.status = e.length > 0 ? e.split("\n")[0] : "update failed";
+                return;
+            }
+            root.behind = false;
+            verProc.running = true;
+            if (o[0] === "updated") {
+                root.status = "updated to " + o[1] + " · restarting…";
+                reloadProc.running = true;
+            } else if (o[0] === "updated-not-installed") {
+                // The repo is a separate clone of the shell: it has the new
+                // release, but the running config is a copy of it.
+                root.status = "updated " + o[1] + " in " + o[2] + ". Run its install.sh to apply.";
+            } else {
+                root.status = "already up to date";
             }
         }
+    }
+
+    // Detached, because reload-shell.sh stops this very shell.
+    Process {
+        id: reloadProc
+        command: ["setsid", "-f", "bash", "-c", "sleep 1.5; exec bash \"$1\"", "_", root.reloadScript]
     }
 
     function startCheck() {
@@ -298,7 +329,7 @@ SettingsSurface {
 
                 Text {
                     anchors.centerIn: parent
-                    text: root.updating ? "Updating…" : "Update now"
+                    text: root.updating ? "Updating…" : (root.latestTag.length > 0 ? "Update to " + root.latestTag : "Update now")
                     color: Theme.bright
                     font.family: Theme.font
                     font.pixelSize: 12 * root.s

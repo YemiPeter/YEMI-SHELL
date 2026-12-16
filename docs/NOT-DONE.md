@@ -32,6 +32,9 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
 - [x] Qt/KDE theming: `kde` target in theme-targets.py applies a `YemiAuto` KDE colour scheme (Dolphin, Kate, KCalc, Konsole, ... update live); toggle "Theme Qt/KDE apps" in Settings > Appearance (`themeQt`). Verified on Dolphin by screenshot
+- [x] D2: launcher usage lives only in `~/.local/state/yemi-shell/launcher-usage.json`; the stale `quickshell/app_usage.json` (created empty by `shell.qml` and `install.sh`) is gone, and `reset-app-usage.sh` now resets the real file
+- [x] D4: Link, Wi-Fi and Bluetooth screens say so when NetworkManager is not running, there is no Wi-Fi adapter, or there is no Bluetooth adapter (toggles that cannot work are hidden). Verified in a test window with the system D-Bus unreachable
+- [x] D5: Updates follow release tags: `check-update.sh` (version / check) and `apply-update.sh` (fast-forward to the newest `v*` tag, refuses on diverged history), 16 tests; reload now goes through `reload-shell.sh`
 - [x] D6: Settings screens back up the config files they edit (Keybinds, Input, Display, Look, Idle/Lock; 9 files) when they open, before any change; Settings > Backups has UNDO (itself undoable) and ORIGINAL per file. Backups in `~/.local/state/quickshell/config-backups/`, first copy kept forever + newest 20. `scripts/config-backup.sh`, 17 tests. Not yet clicked live: UNDO/ORIGINAL (the script and the singleton are tested; the screen was opened and rendered)
 - [x] D8: tests for the keybind parsers (`node --test 'quickshell/tests/js/*.test.js'`, 40 tests, also run on the real Hyprland/Niri bind files). They found and fixed 5 real bugs, see below
 - [x] C1: removed 4 dead bar popup windows (Network/Bluetooth/Volume/Brightness, 1,717 lines, nothing referenced them); every bar icon already opens a pill surface, so the pill is the canonical UI
@@ -118,6 +121,15 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Hyprland: editing a bind written with a loop variable (`mod .. " + " .. i`, 2 of 40 binds) would rewrite its combo wrongly; the UI should treat those as read-only
 - [ ] Hyprland: editing expands a modifier alias to its literal value (`alt .. " + Tab"` becomes `"ALT + Tab"`); same meaning, only cosmetic
 - [ ] The Keybinds screen writes straight into `hypr/modules/binds.lua` / `niri/config.d/70-binds.kdl` with no backup (D6)
+
+### From D2/D4/D5 (2026-12-16)
+- [ ] **Release tags are not on origin yet** (`v1.0.0-beta.1` is local only; the `~/YEMI-SHELL` clone has a separate `v1.0.0`). Until you push a tag, Updates says "No releases published yet" for everyone
+- [ ] The Updates screen used `~/YEMI-SHELL` (a separate clone, different history from `~/.config`); it now uses `~/.config` when that is a git checkout, so the version it shows is the one you run. `~/YEMI-SHELL` is probably obsolete
+- [ ] For installs from a separate clone, an update only fast-forwards that clone; applying it needs the rewritten `install.sh` (category I), the screen says so
+- [ ] The old "reload" step called `qs ipc call reload`, which has never existed, so nothing restarted after an update; fixed
+- [ ] `reset-app-usage.service` (reset launcher ranking on logout) is installed by `install.sh` but not on your machine, and was resetting a dead file; it now targets the real one, so a fresh install would start resetting the ranking at logout. Decide whether that service should exist at all
+- [ ] Two state directories: `~/.local/state/quickshell/` (flags, backups) and `~/.local/state/yemi-shell/` (launcher usage, events, wallpaper); pick one and migrate
+- [ ] D4: `nmcli` itself is never checked for (only whether NetworkManager runs); `Devices` (ddcutil, nvibrant) has no absent-tool states yet; Bluetooth "No adapter" may flash for a moment right after the shell starts
 
 ### From D6 (2026-12-16)
 - [ ] **Quickshell died during the hot reload after a merge** (merge 3d4034f, about 23:58), with no crash report; only `skwd-helm` core dumps at 23:56 and 23:58 remain. Restarted with `start-shell.sh`. Same family as the two earlier reload crashes; the Qt 6.11.2 vs 6.12.1 mismatch is still the prime suspect. Rebuild `quickshell-git` and retest. (Merging while the shell runs is the trigger; a restart after merging is safer)

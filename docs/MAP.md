@@ -39,10 +39,10 @@ Split further, since it is 56 files:
 | Sub-category | Surfaces | Beta | v1 work |
 |---|---|---|---|
 | D1 Morph engine | `Pill.qml`, `PillOverlay.qml`, `PillSurface.qml`, `Ame.qml`, `Motion`, `HeatHold` | ✅ | Break up the 1980-line `Pill.qml` (move per-surface loaders into a `SurfaceHost`) |
-| D2 Quick actions | launcher, clipboard, power, calendar+weather+events | ✅ | Launcher usage file path cleanup (`app_usage.json`) |
+| D2 Quick actions | launcher, clipboard, power, calendar+weather+events | ✅ | ~~Launcher usage file path cleanup~~ (D2 done: stale `app_usage.json` removed, reset script fixed) |
 | D3 Media & audio | media, mixer, master audio, cava visualizers, MusicPanel | ✅ | Merge MusicPanel + pill Media card or document the split |
-| D4 Connectivity | Link (wifi), LinkBt, Devices (ddcutil/nvibrant) | 🟡 | Error states when NetworkManager/BlueZ absent |
-| D5 System | sysmon, battery, recorder (gpu-screen-recorder), updates | 🟡 | Updates surface still reads `~/YEMI-SHELL` + `check-update.sh` — tie to git tags |
+| D4 Connectivity | Link (wifi), LinkBt, Devices (ddcutil/nvibrant) | ✅ | ~~Error states when NetworkManager/BlueZ absent~~ (done; `Devices` ddcutil states still to check) |
+| D5 System | sysmon, battery, recorder (gpu-screen-recorder), updates | ✅ | ~~Updates tied to git tags~~ (done: tag-based check/apply scripts) |
 | D6 Settings | settings index, appearance, panels, barpills, display, input, look, idlelock, fontpicker, background, **backups** | ✅ | ~~backup-before-write + restore~~ (done: Settings > Backups) |
 | D7 Notifications | `Notifs`, `Toast`, `Osd` | ✅ | Notification history/DND center |
 | D8 Keybind editor | `Keybinds`, `lib/binds*.js`, `ConflictKiller` | ✅ | ~~Tests for the Lua/KDL parsers~~ (done, 40 tests, found 5 bugs) |
