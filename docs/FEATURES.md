@@ -68,6 +68,19 @@ Today the music panel (`modules/music/MusicPanel.qml`, the one with the
 animated GIF, toggled with `qs ipc call music toggle`) is a bar-style panel.
 You want it to be a **widget** instead.
 
+What exists today (D3 survey, 2026-12-16), so the conversion starts from facts:
+
+| | Music panel (`modules/music/MusicPanel.qml`, 934 lines) | Pill Media card (`modules/pill/Media.qml`, 546 lines) |
+|---|---|---|
+| What it is | Its own top-level window that slides down from the top edge (400 px wide, 188 px tall, 460 px with the GIF picker) | A surface of the pill, morphing out of it |
+| Opened by | `qs ipc call music toggle` (Mod+M on Niri), `shell.qml` keeps `musicVisible` | `qs ipc call pill media`, clicking the media icon |
+| Playback data | Runs `playerctl --player=playerctld ...` (status, title, artist, position, length, play-pause, seek) | The Quickshell MPRIS API directly |
+| Look | Animated GIF "dancer" with a GIF picker (`assets/gifs`, `current.gif`), progress bar, wave/bar visualizer band | Album art, title and artist, a brush-stroke progress line, optional visualizer |
+| Saved state | `state/gif-index` and `state/music-pos` (window position) | none |
+| Needs | `playerctl` installed (the installer does not list it) | nothing extra |
+
+**Decision (D3): they stay separate, not merged.** They are different products (a floating window with a dancing GIF versus a pill card), and merging would undo this widget plan. When you turn the panel into a widget, build it on `services/Players.qml` (`Players.active`) like the rest of the shell, so it no longer needs `playerctl`, and keep the GIF picker and its saved state.
+
 ## 5. More pill features
 
 You will add features to the pill yourself over time. They are not listed yet.

@@ -38,9 +38,9 @@ Split further, since it is 56 files:
 
 | Sub-category | Surfaces | Beta | v1 work |
 |---|---|---|---|
-| D1 Morph engine | `Pill.qml`, `PillOverlay.qml`, `PillSurface.qml`, `Ame.qml`, `Motion`, `HeatHold` | ✅ | Break up the 1980-line `Pill.qml` (move per-surface loaders into a `SurfaceHost`) |
+| D1 Morph engine | `Pill.qml`, `PillOverlay.qml`, `PillSurface.qml`, `Ame.qml`, `Motion`, `HeatHold` | ✅ | ~~Break up the 1980-line `Pill.qml`~~ (D1 done: 1,311 lines; the hover cluster, quick chooser and countdown are their own files). The 17 per-surface loaders stay: they are uniform and a shared loader would change when each screen receives `s`/`open` |
 | D2 Quick actions | launcher, clipboard, power, calendar+weather+events | ✅ | ~~Launcher usage file path cleanup~~ (D2 done: stale `app_usage.json` removed, reset script fixed) |
-| D3 Media & audio | media, mixer, master audio, cava visualizers, MusicPanel | ✅ | Merge MusicPanel + pill Media card or document the split |
+| D3 Media & audio | media, mixer, master audio, cava visualizers, MusicPanel | ✅ | ~~Merge MusicPanel + pill Media card or document the split~~ (D3 done: kept separate, documented in `docs/FEATURES.md`; one shared active-player rule in `services/Players.qml`) |
 | D4 Connectivity | Link (wifi), LinkBt, Devices (ddcutil/nvibrant) | ✅ | ~~Error states when NetworkManager/BlueZ absent~~ (done; `Devices` ddcutil states still to check) |
 | D5 System | sysmon, battery, recorder (gpu-screen-recorder), updates | ✅ | ~~Updates tied to git tags~~ (done: tag-based check/apply scripts) |
 | D6 Settings | settings index, appearance, panels, barpills, display, input, look, idlelock, fontpicker, background, **backups** | ✅ | ~~backup-before-write + restore~~ (done: Settings > Backups) |

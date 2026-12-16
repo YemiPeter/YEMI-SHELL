@@ -32,6 +32,8 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
 - [x] Qt/KDE theming: `kde` target in theme-targets.py applies a `YemiAuto` KDE colour scheme (Dolphin, Kate, KCalc, Konsole, ... update live); toggle "Theme Qt/KDE apps" in Settings > Appearance (`themeQt`). Verified on Dolphin by screenshot
+- [x] D1: `Pill.qml` 1,999 -> 1,311 lines: `PillHover.qml` (expanded cluster), `PillQuickChooser.qml`, `PillQuickCount.qml` split out in place. Verified: loads with no errors, and the live pinned pill matches a before-merge capture (icons and outline identical; only clock/battery/temperature values differ)
+- [x] D3: MusicPanel and the pill Media card stay separate (documented in `docs/FEATURES.md` section 4); one canonical active-player rule now lives in `services/Players.qml` (skips `skwd-music` and the `playerctld` proxy, prefers playing > paused with a track > controllable), so the media keys and visualizer follow the player the Media card shows. `bash quickshell/tests/qml/players-pick.sh` (10 cases)
 - [x] D2: launcher usage lives only in `~/.local/state/yemi-shell/launcher-usage.json`; the stale `quickshell/app_usage.json` (created empty by `shell.qml` and `install.sh`) is gone, and `reset-app-usage.sh` now resets the real file
 - [x] D4: Link, Wi-Fi and Bluetooth screens say so when NetworkManager is not running, there is no Wi-Fi adapter, or there is no Bluetooth adapter (toggles that cannot work are hidden). Verified in a test window with the system D-Bus unreachable
 - [x] D5: Updates follow release tags: `check-update.sh` (version / check) and `apply-update.sh` (fast-forward to the newest `v*` tag, refuses on diverged history), 16 tests; reload now goes through `reload-shell.sh`
@@ -121,6 +123,15 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Hyprland: editing a bind written with a loop variable (`mod .. " + " .. i`, 2 of 40 binds) would rewrite its combo wrongly; the UI should treat those as read-only
 - [ ] Hyprland: editing expands a modifier alias to its literal value (`alt .. " + Tab"` becomes `"ALT + Tab"`); same meaning, only cosmetic
 - [ ] The Keybinds screen writes straight into `hypr/modules/binds.lua` / `niri/config.d/70-binds.kdl` with no backup (D6)
+
+### From D1/D3 (2026-12-16)
+- [ ] `Media.qml`, `Osd.qml` and `Pill.mediaPlaying` each still carry their own copy of the player-picking rule; switch them to `Players.pick` / `Players.active` (`Osd` also keeps a "sticky" player the shared rule lacks)
+- [ ] **`playerctl` is missing from `install.sh` and the README** though MusicPanel shells out to it (`playerctld` starts on demand, which is why it works for you)
+- [ ] `skwd-music` (an endpoint of the old skwd v1 music daemon) is still special-cased in four places; remove once confirmed gone for good
+- [ ] The pill reads the geometry of the hover cluster's items to place its glow anchor (`PillHover` exposes `ws`, `hoverRow` and 8 status icons as aliases); keep in mind for the pill redesign, the two are coupled
+- [ ] No automated render test for the pill: in a standalone test window it draws an empty card (it needs the real shell around it), so UI refactors are checked by before/after screenshots of the live shell (`pill peek` pins the pill, repeatable)
+- [ ] A persistent system notification ("Reboot recommended") keeps the pill in toast mode indefinitely and hides the hover cluster until dismissed or pinned
+- [ ] The 17 per-surface loaders in `Pill.qml` are still 17 near-identical 14-line blocks; a shared loader was rejected because it changes when each screen receives `s`/`open`. Revisit with the redesign
 
 ### From D2/D4/D5 (2026-12-16)
 - [x] Release tag `v1.0.0-beta.1` is now on origin, so Updates reports "up to date" against GitHub. Future releases: tag and push (`git tag vX.Y.Z && git push origin vX.Y.Z`); the `~/YEMI-SHELL` clone also has its own separate `v1.0.0` tag
