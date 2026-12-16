@@ -50,7 +50,7 @@ Split further, since it is 56 files:
 ## E. Wallpaper & backdrop
 
 `Walls`, `Wallpaper.qml`, `Backdrop.qml`, `WallpaperCrossfader`, `set-wallpaper.sh`, `skwd-wall-sync.sh`, skwd daemon (external).
-Beta 🟡: depends on external **skwd** stack. v1: install skwd from its own git URL (currently AUR `skwd-deck-bin`), health-check on first run, clear failure UI instead of notify-send.
+Beta 🟡: depends on external **skwd** stack. v1: install skwd from its own git URL (currently AUR `skwd-deck-bin`) [installer, category I]; ~~health-check on first run~~ (E done: `scripts/wallpaper-health.sh`); ~~clear failure UI instead of notify-send~~ (E done: status file + banner on the Wallpaper screen).
 
 ## F. Window switching
 

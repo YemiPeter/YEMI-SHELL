@@ -32,6 +32,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] B1: `scripts/theme-targets.py` is the one registry of themed apps (kitty, ghostty, fastfetch, hypr borders); `--list [--json]` for doctor/welcome. Replaces `apply-terminal-colors.py`, `fastfetch/apply-colors.py` and the `terminal.json` file
 - [x] B4: unit tests for the contrast/hue rules (`python3 -m unittest discover -s quickshell/tests -v`, 26 tests, ~1 s, no ImageMagick). Found and fixed a real bug: `text_on` returned text below 4.5:1 (down to 4.34) on mid-tone containers
 - [x] Qt/KDE theming: `kde` target in theme-targets.py applies a `YemiAuto` KDE colour scheme (Dolphin, Kate, KCalc, Konsole, ... update live); toggle "Theme Qt/KDE apps" in Settings > Appearance (`themeQt`). Verified on Dolphin by screenshot
+- [x] E: wallpaper stack hardened. `scripts/wallpaper-health.sh` (read-only check of skwd, service, socket, renderer, folder, saved pick, jq/ImageMagick/ffmpeg; `--json`); `set-wallpaper.sh` fails at once without skwd (was a 90 s wait), starts a stopped service, reports an empty folder, restores the state file when a paint fails, writes `~/.local/state/quickshell/wallpaper-status.json` instead of notify-send; the Wallpaper screen shows it as a banner with the fix and a Retry. 34 tests. Also fixed `jq '.wallpaperVideoEngine // true'` (the kill-switch could never be off), removed a leftover `hyprctl reload` that reloaded the whole Hyprland config on every wallpaper change, and stopped Walls.qml restarting the sync watcher every 2 s on a machine without skwd
 - [x] D1: `Pill.qml` 1,999 -> 1,311 lines: `PillHover.qml` (expanded cluster), `PillQuickChooser.qml`, `PillQuickCount.qml` split out in place. Verified: loads with no errors, and the live pinned pill matches a before-merge capture (icons and outline identical; only clock/battery/temperature values differ)
 - [x] D3: MusicPanel and the pill Media card stay separate (documented in `docs/FEATURES.md` section 4); one canonical active-player rule now lives in `services/Players.qml` (skips `skwd-music` and the `playerctld` proxy, prefers playing > paused with a track > controllable), so the media keys and visualizer follow the player the Media card shows. `bash quickshell/tests/qml/players-pick.sh` (10 cases)
 - [x] D2: launcher usage lives only in `~/.local/state/yemi-shell/launcher-usage.json`; the stale `quickshell/app_usage.json` (created empty by `shell.qml` and `install.sh`) is gone, and `reset-app-usage.sh` now resets the real file
@@ -123,6 +124,16 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Hyprland: editing a bind written with a loop variable (`mod .. " + " .. i`, 2 of 40 binds) would rewrite its combo wrongly; the UI should treat those as read-only
 - [ ] Hyprland: editing expands a modifier alias to its literal value (`alt .. " + Tab"` becomes `"ALT + Tab"`); same meaning, only cosmetic
 - [ ] The Keybinds screen writes straight into `hypr/modules/binds.lua` / `niri/config.d/70-binds.kdl` with no backup (D6)
+
+### From E (2026-12-16)
+- [ ] Installing skwd from its own git URL / the AUR packages is still the installer's job (category I); the banner only tells the user the command
+- [ ] `wallpaper-health.sh` is not shown in the UI yet; the banner shows only the last setter outcome. The doctor (K) and a "Check setup" button should run it
+- [ ] `Backdrop.qml` (Niri wallpaper layer, 238 lines) and `Background.qml` (dim/vignette settings) were not reviewed in E
+- [ ] Niri animated-wallpaper path (`SKIP_PAINT`, Backdrop plays the video itself) is untested here (no Niri session)
+- [ ] `wallpaper random` (IPC) was never tested live since the A1 refactor; it repaints your desktop, so it needs your OK to run
+- [ ] `Walls.apply` increments `Notifs.pendingWallpaperNotifications` before painting; if the paint fails the counter stays armed (not checked what that does)
+- [ ] The shell logs `playerctld ... NoActivePlayer` warnings at every start: MusicPanel runs `playerctl`, which starts `playerctld`, which Quickshell then reads as an MPRIS player
+- [ ] First thumbnail build for a big library is slow and the wallpaper strip shows blank tiles meanwhile (see the earlier find)
 
 ### From D1/D3 (2026-12-16)
 - [ ] `Media.qml`, `Osd.qml` and `Pill.mediaPlaying` each still carry their own copy of the player-picking rule; switch them to `Players.pick` / `Players.active` (`Osd` also keeps a "sticky" player the shared rule lacks)

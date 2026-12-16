@@ -223,12 +223,22 @@ Singleton {
     // writes the state file and re-runs the single color writer. Idempotent
     // with the dispatcher: picks that DID go through set-wallpaper.sh produce
     // the same path, so the sync script sees no change and skips re-theming.
+    // Is skwd installed at all? Without it the sync watcher below would exit
+    // at once and be restarted every 2 s forever.
+    property bool skwdPresent: false
+    Process {
+        id: skwdCheck
+        command: ["sh", "-c", "command -v skwd-helm >/dev/null 2>&1"]
+        running: true
+        onExited: (code) => root.skwdPresent = (code === 0)
+    }
+
     Process {
         id: skwdSyncProc
         // Runs on both compositors: skwd's own picker ($mod+Shift+W) bypasses
         // set-wallpaper.sh, so this watcher is the only thing that propagates
         // such a pick into the state file and the color pipeline.
-        running: Compositor.isHyprland || Compositor.isNiri
+        running: root.skwdPresent && (Compositor.isHyprland || Compositor.isNiri)
         command: ["bash", (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/quickshell/scripts/skwd-wall-sync.sh"]
         onExited: skwdSyncRestart.start()
     }
@@ -259,6 +269,7 @@ Singleton {
         id: hyprStartupRestore
         running: Compositor.isHyprland
         command: ["bash", "-c",
+                  "command -v skwd-helm >/dev/null 2>&1 || exec bash \"$2\" hyprland init; " +
                   "S=\"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/skwd-wall-v2/wall.sock\"; " +
                   "for i in $(seq 1 180); do [ -S \"$S\" ] && break; sleep 0.5; done; " +
                   "P=$(cat \"$1\" 2>/dev/null); " +
@@ -281,6 +292,7 @@ Singleton {
         id: niriStartupSync
         running: Compositor.isNiri
         command: ["bash", "-c",
+                  "command -v skwd-helm >/dev/null 2>&1 || exec bash \"$2\" niri init; " +
                   "S=\"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/skwd-wall-v2/wall.sock\"; " +
                   "for i in $(seq 1 180); do [ -S \"$S\" ] && skwd-helm current >/dev/null 2>&1 && break; sleep 0.5; done; " +
                   "P=$(skwd-helm current 2>/dev/null | cut -f2); " +
