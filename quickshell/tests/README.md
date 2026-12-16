@@ -23,6 +23,10 @@ node --test 'quickshell/tests/js/*.test.js'
 - `test_qylock_setup.py`: `qylock/setup.sh` (pin, patches, links; idempotent; refuses stray local changes),
   plus checks on the shipped pin, patches (applied to the pinned upstream files) and `install.sh`.
   Both use `qylock_env.py`, a fake upstream git repo and throwaway HOME; no network.
+- `test_shell_env.py`: category H: `shell-env/yemi-fetch` (picture/ASCII/plain choice), `shell-env/setup.sh` (the
+  marked block in `~/.bashrc` / `~/.zshrc`: idempotent, removable, keeps your text and file mode), the bash/zsh/fish
+  snippets, the pinned fish plugins and the list of tracked fish files, `setup-fish.sh` (stub fish), and a **secret
+  scan** of every file git would add. Throwaway HOME, stub programs, no network.
 - `qml/players-pick.sh`: the active-player rule in `services/Players.qml`, run in a real
   Quickshell instance with fake players: `bash quickshell/tests/qml/players-pick.sh`.
 

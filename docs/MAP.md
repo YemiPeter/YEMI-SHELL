@@ -69,11 +69,11 @@ Beta 🟡: depends on external **skwd** stack. v1: install skwd from its own git
 
 | Part | In repo today | v1 |
 |---|---|---|
-| fish | `fish/` incl. **vendored** tide, fisher, nvm.fish (≈100 files) | Replace vendored copies by `fisher install` from git URLs listed in manifest; keep only your own functions/config |
-| **zsh** | 🔴 nothing tracked | Add `zsh/` (.zshrc, plugins by git clone: e.g. powerlevel10k/zsh-autosuggestions/zsh-syntax-highlighting) |
-| **bash** | 🔴 nothing tracked | Add `bash/` rc snippet |
-| Custom ASCII script | 🔴 not located in repo | Add under `shell-env/ascii/` and call from rc files |
-| fastfetch | `config.jsonc`, `pick-image.fish`, image dir `~/Pictures/fastfetch` | Ship image pack (repo or release asset), add bash/zsh versions of `pick-image` |
+| fish | ✅ plugins (fisher, nvm.fish, tide) now come from `fish/fish_plugins` with pinned versions, not copies; tide look kept in `fish/tide-settings.fish` | `shell-env/setup-fish.sh` installs them. See `docs/SHELL-ENV.md` |
+| **zsh** | ✅ `shell-env/zsh.zsh` + `shell-env/p10k.zsh`, wired in by `shell-env/setup.sh` (one marked block, your rc untouched) | Plugins come from distro packages, not git clones |
+| **bash** | ✅ `shell-env/bash.sh`, same wiring | — |
+| Custom ASCII script | 🔴 not found on this machine | Hook ready (`~/.config/yemi-shell/ascii.sh`); needs its location from you |
+| fastfetch | ✅ one picker for all shells: `shell-env/yemi-fetch` (replaces `pick-image.fish`); image dir `~/Pictures/fastfetch` | Picture pack (127 images, 79 MB) as a release asset: needs your OK on hosting and redistribution rights |
 | kitty / ghostty | ✅ themed | — |
 | btop, cava (shaders/themes), gtk3/4, fontconfig | ✅ | — |
 
