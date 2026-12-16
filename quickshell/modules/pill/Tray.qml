@@ -8,13 +8,15 @@ import Quickshell.Wayland
 import Quickshell.Services.SystemTray
 import "Singletons"
 import qs.compositor
+import "lib/trayfilter.js" as TrayFilter
 
 /**
  * System tray. Draws StatusNotifier items as warm-tinted icons. Left-click
  * activates (preferring the resolved desktop entry), middle-click does the
  * secondary action, right-click opens the item's native menu in a floating
  * washi card, wheel scrolls the item. The menu gets its own overlay window so
- * it can grab keyboard focus for dismissal.
+ * it can grab keyboard focus for dismissal. Items the shell already shows
+ * (nm-applet, blueman) are hidden: see lib/trayfilter.js.
  */
 Item {
     id: tray
@@ -22,7 +24,7 @@ Item {
     property real s: 1
     property var barWindow
 
-    visible: SystemTray.items.values.length > 0
+    visible: TrayFilter.visibleCount(SystemTray.items.values) > 0
     implicitWidth: visible ? row.implicitWidth : 0
     implicitHeight: 24 * tray.s
 
@@ -53,6 +55,8 @@ Item {
 
                 required property var modelData
 
+                // RowLayout skips invisible children, so hidden items leave no gap.
+                visible: !TrayFilter.isHidden(slot.modelData)
                 Layout.preferredWidth: 24 * tray.s
                 Layout.preferredHeight: 24 * tray.s
 
