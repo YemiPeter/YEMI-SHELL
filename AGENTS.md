@@ -62,8 +62,9 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
   `call pill hide`, `call altSwitcher open|close`.
 - Visual checks: `grim` screenshots before and after a change. The owner is often at the machine: do not
   steal focus or move their cursor.
-- Quickshell was rebuilt on 2026-12-16 (0.3.2.r11 against Qt 6.12.1). The earlier crashes came from a Qt
-  mismatch; if the shell dies again, check `~/.cache/quickshell/crashes/*/report.txt`. Quickshell refuses to
+- Quickshell was rebuilt on 2026-12-16 (0.3.2.r11 against Qt 6.12.1). Some earlier crashes came from a Qt
+  mismatch, but hot reloads after a merge still crash it (see `docs/NOT-DONE.md`): stop the shell before
+  merging, or restart right after. If the shell dies again, check `~/.cache/quickshell/crashes/*/report.txt`. Quickshell refuses to
   relaunch a process that crashes within 10 s of starting, and nothing supervises it (open item).
 - Settings live in `~/.local/state/quickshell/flags.json`. **The shell drops unknown keys when it rewrites
   that file**, so new settings must be declared in `quickshell/singletons/Flags.qml` and `docs/FLAGS.md`.
