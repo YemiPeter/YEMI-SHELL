@@ -25,6 +25,13 @@ Item {
     readonly property var devices: (typeof Networking !== "undefined" && Networking && Networking.devices) ? Networking.devices.values : []
     readonly property var wifiDev: devices.find(function(d) { return d && d.type === DeviceType.Wifi }) || null
     readonly property bool wifiOn: (typeof Networking !== "undefined" && Networking) ? Networking.wifiEnabled : false
+    /// False when NetworkManager is not running: the toggle and every nmcli
+    /// action below would silently do nothing, so say so instead.
+    readonly property bool nmAvailable: typeof Networking !== "undefined" && Networking
+        && Networking.backend === NetworkBackendType.NetworkManager
+    readonly property string unavailableText: !nmAvailable
+        ? "NetworkManager is not running. Start it to manage Wi-Fi."
+        : (wifiDev === null ? "No Wi-Fi adapter found." : "")
     readonly property var nets: (wifiDev && wifiDev.networks) ? wifiDev.networks.values : []
     readonly property var netsSorted: nets.slice().sort(function(a, b) {
         return ((b ? b.signalStrength : 0) || 0) - ((a ? a.signalStrength : 0) || 0)
@@ -574,6 +581,7 @@ Item {
             LinkToggle {
                 s: root.s
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.unavailableText.length === 0
                 on: root.wifiOn
                 onToggled: {
                     if (typeof Networking !== "undefined" && Networking)
@@ -599,11 +607,24 @@ Item {
         anchors.topMargin: 8 * root.s
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.wifiOn ? Math.min(Math.max(netCol.implicitHeight, 26 * root.s), 280 * root.s) : 0
+        height: root.unavailableText.length > 0 ? 34 * root.s
+            : root.wifiOn ? Math.min(Math.max(netCol.implicitHeight, 26 * root.s), 280 * root.s) : 0
 
         Text {
             anchors.centerIn: parent
-            visible: root.wifiOn && root.nets.length === 0
+            width: parent.width - 24 * root.s
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            visible: root.unavailableText.length > 0
+            text: root.unavailableText
+            color: Theme.faint
+            font.family: Theme.font
+            font.pixelSize: 10.5 * root.s
+        }
+
+        Text {
+            anchors.centerIn: parent
+            visible: root.unavailableText.length === 0 && root.wifiOn && root.nets.length === 0
             text: "Searching networks…"
             color: Theme.faint
             font.family: Theme.font

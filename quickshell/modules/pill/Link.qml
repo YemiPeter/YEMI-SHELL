@@ -85,7 +85,12 @@ PillSurface {
     readonly property var wifiNets: (wifiDev && wifiDev.networks) ? wifiDev.networks.values : []
     readonly property var wifiActive: wifiNets.find(function(n) { return n && n.connected }) || null
 
-    readonly property string netzSubText: wired
+    /// False when NetworkManager is not running (nothing below would work).
+    readonly property bool nmAvailable: typeof Networking !== "undefined" && Networking
+        && Networking.backend === NetworkBackendType.NetworkManager
+
+    readonly property string netzSubText: !nmAvailable ? "NetworkManager not running"
+        : wired
         ? ("Ethernet"
             + (ethSpeedText.length ? " · " + ethSpeedText : "")
             + (ethIp.length ? " · " + ethIp : ""))
@@ -98,7 +103,9 @@ PillSurface {
     readonly property var btPrimary: btConnected.length > 0 ? btConnected[0] : null
     readonly property int btBattery: batteryLevel(btPrimary)
 
-    readonly property string btSubText: !btOn ? "Off"
+    readonly property bool btAvailable: btAdapter !== null && btAdapter !== undefined
+    readonly property string btSubText: !btAvailable ? "No adapter"
+        : !btOn ? "Off"
         : (btPrimary
             ? ((btPrimary.deviceName || btPrimary.name || "Unknown")
                 + (btConnected.length > 1 ? " +" + (btConnected.length - 1) : ""))
@@ -498,7 +505,7 @@ PillSurface {
 
                     LinkToggle {
                         s: root.s
-                        visible: !root.wired
+                        visible: !root.wired && root.nmAvailable
                         anchors.verticalCenter: parent.verticalCenter
                         on: root.wifiOn
                         onToggled: {
@@ -593,6 +600,7 @@ PillSurface {
 
                     LinkToggle {
                         s: root.s
+                        visible: root.btAvailable
                         anchors.verticalCenter: parent.verticalCenter
                         on: root.btOn
                         onToggled: if (root.btAdapter) root.btAdapter.enabled = !root.btAdapter.enabled

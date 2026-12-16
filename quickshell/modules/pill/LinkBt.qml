@@ -21,6 +21,9 @@ Item {
     signal back()
 
     readonly property var adapter: (typeof Bluetooth !== "undefined" && Bluetooth) ? Bluetooth.defaultAdapter : null
+    /// No adapter means no BlueZ (or no radio): show that instead of an empty
+    /// "No devices found" list next to toggles that do nothing.
+    readonly property bool btAvailable: adapter !== null && adapter !== undefined
     readonly property var devices: (typeof Bluetooth !== "undefined" && Bluetooth && Bluetooth.devices) ? Bluetooth.devices.values : []
 
     /**
@@ -211,6 +214,7 @@ Item {
             LinkToggle {
                 s: root.s
                 anchors.verticalCenter: parent.verticalCenter
+                visible: root.btAvailable
                 on: root.adapter ? root.adapter.enabled === true : false
                 onToggled: if (root.adapter) root.adapter.enabled = !root.adapter.enabled
             }
@@ -233,12 +237,16 @@ Item {
         anchors.topMargin: 8 * root.s
         anchors.left: parent.left
         anchors.right: parent.right
-        height: root.devices.length > 0 ? Math.min(devCol.implicitHeight, 200 * root.s) : 24 * root.s
+        height: root.devices.length > 0 ? Math.min(devCol.implicitHeight, 200 * root.s) : (root.btAvailable ? 24 : 34) * root.s
 
         Text {
             visible: root.devices.length === 0
+            width: parent.width - 24 * root.s
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
             anchors.centerIn: parent
-            text: root.discovering ? "Scanning…" : "No devices found"
+            text: !root.btAvailable ? "No Bluetooth adapter found. Is the bluetooth service running?"
+                : (root.discovering ? "Scanning…" : "No devices found")
             color: Theme.faint
             font.family: Theme.font
             font.pixelSize: 10.5 * root.s
