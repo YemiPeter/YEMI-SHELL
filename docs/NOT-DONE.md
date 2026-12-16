@@ -181,6 +181,10 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] A2 Niri refresh can drop an update: if an event lands while the 3 snapshot queries are still running, setting `running = true` is a no-op, so the state stays stale until the next event or the 5 s safety timer
 - [ ] A2 Hyprland `fullscreen <mode>` ignores its argument (`fullscreen 1`, maximise, becomes real fullscreen); `movetoworkspace <ws>` with no window sends `window = ""`
 
+- [ ] **G: the lock screen is not reproducible.** `install.sh` clones qylock unpinned (`--depth 1`), but the running copy `~/YEMI-SHELL/qylock` sits at `db61a97` with **uncommitted local patches**: `lock.sh` session-type detection, `lock_shell.qml` `isWayland`, and `numLock = false` in 39 theme files. A fresh install would get an unpatched lock screen. Plan: pin the commit and track the patches in `qylock/patches/` (agent brief: `docs/agent-prompts/G-lock-login-session.md`)
+- [ ] **G: `hypr/scripts/lock.sh` fails silently** if `~/.local/share/quickshell-lockscreen/lock.sh` is missing: hypridle's `lock_cmd` then locks nothing and nobody is told
+- [ ] **G: three SDDM config files fight over the theme** in `/etc/sddm.conf.d/`: `inir-theme.conf` (ii-pixel), `kde_settings.conf` (silent), `theme.conf` (pixel-night-city, written by qylock's `sddm.sh`). Last in name order wins, so the active theme is an accident of file naming. The SDDM theme dirs in `/usr/share/sddm/themes/` are owned by no package
+
 ## Next up
 - [ ] Finish the original plan: A to F are done; G to K remain (`docs/MAP.md`). Hand-over notes for the next agent are in `AGENTS.md`
 - [ ] Then your redesigns and new features: see `docs/FEATURES.md` (4 bar designs, launcher from your repos, widgets, music panel as a widget, more pill features)
