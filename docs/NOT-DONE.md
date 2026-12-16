@@ -182,5 +182,5 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] A2 Hyprland `fullscreen <mode>` ignores its argument (`fullscreen 1`, maximise, becomes real fullscreen); `movetoworkspace <ws>` with no window sends `window = ""`
 
 ## Next up
-- [ ] Finish the original plan (rest of C, then D to K in `docs/MAP.md`)
+- [ ] Finish the original plan: A to F are done; G to K remain (`docs/MAP.md`). Hand-over notes for the next agent are in `AGENTS.md`
 - [ ] Then your redesigns and new features: see `docs/FEATURES.md` (4 bar designs, launcher from your repos, widgets, music panel as a widget, more pill features)

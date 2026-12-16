@@ -1,0 +1,107 @@
+# YEMI-Shell: instructions for the next agent
+
+Read this first. It is the hand-over from the Claude Code sessions that built categories A to F.
+
+## What this is
+
+A Quickshell (QML) desktop shell and dotfiles "rice" for Hyprland and Niri on Arch. The repo root is
+`~/.config`; the shell is `quickshell/` (entry `quickshell/shell.qml`). Goal: **v1.0.0**, where one
+command installs everything and the shell is easy to use. Owner: Yemi Peter. Repo: `YemiPeter/YEMI-SHELL`
+(`origin`). `upstream` is `YEMI-DEV`: never push there.
+
+Read in this order: `docs/MAP.md` (the plan by category A to K), `docs/NOT-DONE.md` (everything still open
+and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `docs/FLAGS.md` (all 69 settings),
+`docs/ALT-SWITCHER.md` and `quickshell/tests/README.md`.
+
+## Where we are
+
+- **Done, merged and pushed (main = `d11ad53`):** A Core, B Theme, C Top bar, D Centre pill, E Wallpaper,
+  F Window switching (Alt+Tab).
+- **Next, in this order:** G Lock/login/session, H Terminal & shell env, I Installer, J Welcome dashboard,
+  K Doctor. Then the redesign in `docs/FEATURES.md` (four selectable bar designs, launcher from the owner's
+  own repos, desktop widgets, music panel as a widget, more pill features). Do not start the redesign
+  before K is done.
+- G in short (details in `docs/MAP.md`): pin the qylock lockscreen theme to a commit/tag; add the custom
+  SDDM theme (manifest entry, install step, `/etc/sddm.conf.d/` config, colours from the theme engine).
+  The SDDM theme git URL and name are **not known yet: ask the owner**. Same for the custom ASCII script
+  and the fastfetch image locations (listed in `docs/NOT-DONE.md` under "Inputs needed").
+
+## How the owner wants to work (standing rules)
+
+1. **One category at a time, in order, with a short report after each** and a question before starting the
+   next. Plain, simple language: the owner reads summaries, not diffs.
+2. **Every new find goes into `docs/NOT-DONE.md`** ("New finds" section) as you go, with the evidence.
+3. Commit small, one topic per commit, message style `type(area): summary (CAT)`, e.g.
+   `fix(altswitcher): ... (F)`.
+4. **Ask before anything outward-facing or system-changing:** `git push`, tags, `pacman`/`paru`/`sudo`,
+   enabling services, rebuilding packages, anything that repaints the owner's live desktop or moves their
+   windows or cursor. The owner approved one push so far; a new push needs a new OK. You cannot type the
+   sudo password: give the owner the exact command and wait.
+5. Say plainly when something is unverified or went wrong. Report regressions you cause, then fix them.
+
+## Working copy and git
+
+- The main checkout `~/.config` is the owner's **live** config and has about 14 **uncommitted local edits**
+  (`install.sh`, `kitty`, `fish`, `gtk-*`, `hypr/modules/*`, `btop`, `fastfetch`, `ghostty`...). They are the
+  owner's: never commit, revert or stash them, and do not run `git add -A` there. Decide with the owner
+  whether they belong in the repo (open item in `docs/NOT-DONE.md`).
+- Do work on a branch or worktree and fast-forward `main` with `git merge --ff-only` (it works because
+  the dirty files do not overlap). The previous sessions used a worktree branch
+  `claude/shell-project-blueprint-11f86e`.
+
+## Running and verifying the shell
+
+- Start/restart: `bash ~/.config/quickshell/scripts/reload-shell.sh` (stops it and relaunches via
+  `start-shell.sh`). Log: `qs -p ~/.config/quickshell/shell.qml log`.
+- **Hot reload hides load errors**: if a changed file fails to compile, Quickshell keeps running the old
+  one. After any change that adds or renames QML files, do a **full restart** and grep the log for
+  `is not a type|ReferenceError|TypeError|Cannot`. (This bit us in F: files loaded through a `Loader` need a
+  `qmldir` listing their sibling types; see `quickshell/modules/altswitcher/qmldir`.)
+- IPC: `qs ipc -p ~/.config/quickshell/shell.qml call <target> <fn>`. Targets are in `quickshell/Ipc.qml`
+  (`pill`, `altSwitcher`, `music`...). Handy: `call pill peek eDP-1` pins the pill open,
+  `call pill hide`, `call altSwitcher open|close`.
+- Visual checks: `grim` screenshots before and after a change. The owner is often at the machine: do not
+  steal focus or move their cursor.
+- Quickshell was rebuilt on 2026-12-16 (0.3.2.r11 against Qt 6.12.1). The earlier crashes came from a Qt
+  mismatch; if the shell dies again, check `~/.cache/quickshell/crashes/*/report.txt`. Quickshell refuses to
+  relaunch a process that crashes within 10 s of starting, and nothing supervises it (open item).
+- Settings live in `~/.local/state/quickshell/flags.json`. **The shell drops unknown keys when it rewrites
+  that file**, so new settings must be declared in `quickshell/singletons/Flags.qml` and `docs/FLAGS.md`.
+
+## Tests (run before every commit)
+
+```bash
+python3 -m unittest discover -s quickshell/tests -v     # 1 expected failure: dark-vs-light check (category G backlog)
+node --test 'quickshell/tests/js/*.test.js'              # 56 tests
+bash quickshell/tests/qml/players-pick.sh                # runs a real Quickshell with fake players
+```
+
+Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it
+can be tested with Node. New logic should follow that pattern, and new tests should be mutation-checked
+(break the code, confirm the test fails).
+
+## Key architecture (so you do not have to rediscover it)
+
+- Theme pipeline: wallpaper set → `scripts/after-wall.sh` → `scripts/dominance-engine.py` →
+  `~/.cache/yemi-shell/colors.json` → `scripts/theme-targets.py` (a registry of targets: kitty, ghostty,
+  fastfetch, hyprland borders, GTK, KDE; `--list`, `--only`). The shell reads colours through
+  `quickshell/singletons/Dyn.qml`. Add new themed apps as a registry target, not a one-off script.
+- Wallpapers use the external **skwd** stack (stock AUR `skwd-*-bin`; this repo only holds config + glue:
+  `scripts/set-wallpaper.sh`, `skwd-wall-sync.sh`, `skwd-wall-v2/config.json`, the systemd unit).
+  `scripts/wallpaper-health.sh` checks it; the shell degrades cleanly when skwd is missing.
+- The pill (`quickshell/modules/pill/`) is the main UI; `Pill.qml` plus `PillHover`, `PillQuickChooser`,
+  `PillQuickCount`; settings screens are the other files there. Active media player rule is in
+  `services/Players.qml` (`pick()`).
+- Alt+Tab: the compositor binds keys and calls `qs ipc call altSwitcher ...` (see `docs/ALT-SWITCHER.md`).
+- Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
+  whole config if a key combination is bound twice.
+- Installer today (`install.sh`) is Arch-only and partial; the v1 plan is a `deps/manifest.toml` plus a
+  rewritten installer and a doctor script (categories I and K).
+
+## Known open items (full list in `docs/NOT-DONE.md`)
+
+Nothing supervises Quickshell (systemd user service with `Restart=on-failure` is the fix); tray not enabled in
+the bar; multi-monitor and Niri paths untested; `install.sh` creates a dead `app_usage.json` and lacks
+`playerctl`, `hypridle`, `fastfetch`, `gpu-screen-recorder`, `ddcutil`; Media/Osd/Pill still carry their own
+copies of the player-pick rule; the AltSwitcher state machine has no tests; zsh/bash/ASCII/fastfetch-image
+and SDDM theming are not in the repo yet.
