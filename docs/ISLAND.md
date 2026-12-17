@@ -38,8 +38,9 @@ What that changes from today:
   like macOS. Windows never get resized by the island opening (option B, a strip as tall as the open island
   (~290 px), was turned down: it wastes the screen).
 
-- **Status:** built 2026-12-17 (`IslandWindow.exclusiveZone`, `lib/style.js` `islandReserve`, tested); needs a
-  live look.
+- **Status: done 2026-12-17** (`IslandWindow.exclusiveZone`, `lib/style.js` `islandReserve`, tested). Live on
+  Hyprland, eDP-1: 44 px reserved at the top, windows start at y=52 (strip + the normal 8 px gap), browser tabs
+  fully visible under the island.
 
 ## 2. The island has its own settings
 
