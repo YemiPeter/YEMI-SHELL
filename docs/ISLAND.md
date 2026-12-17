@@ -164,6 +164,8 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   one); the mouse wheel moves the selection in both windows (only arrow keys worked); and instead of a zoom, the
   **island itself morphs**: its rounded box stretches from the island to the full screen, revealing the launcher or
   picker, and shrinks back into the island on close.
+  Seen live 2026-12-17: the picker opened centred on the wallpaper in use, and the box visibly grows from the
+  island to the full screen.
 
 ## 6. A dock
 
