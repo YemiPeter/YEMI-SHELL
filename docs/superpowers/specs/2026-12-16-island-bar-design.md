@@ -5,10 +5,11 @@ Date: 2026-12-16. Status: awaiting owner approval. Built on branch `claude/islan
 ## Intent and why
 
 YEMI-Shell gets a second bar style, the **island bar**, selectable in Settings next to the existing
-**pill** style. The look is the owner's reference in `~/.config/quickshell/dynamic-bar` (the full bar) and
-`~/.config/quickshell/dynamic-island` (the island it hosts), both from the latto project: a flush, full-width top bar
-with a dynamic island in the centre that grows on hover into tabs (media, notifications, stats, timers, clipboard,
-calendar, overview).
+**pill** style. The look is the owner's reference in `~/.config/quickshell/dynamic-island` (and `dynamic-bar`, which hosts it), both
+from the latto project: **a single pill at the top centre that moves and morphs**, and grows on hover into tabs (media,
+notifications, stats, timers, clipboard, calendar, overview). **There are no left and right wings.** The pill style's
+wings and all its bar settings belong to the pill style only and never affect the island. The owner will add more
+features to the island over time to make it more mature and closer to the macOS dynamic island.
 
 The owner wants to **use the design but not the code's plumbing**: wherever YEMI-Shell already has a bar piece or a
 service, the island bar uses ours; only what we lack is taken from latto. The island code is **copied into this repo**
@@ -17,12 +18,15 @@ and owned here (decision B), not vendored from the fork.
 ## Goals
 
 1. `barStyle` setting (`pill` | `island`), switchable live from Settings. `pill` stays exactly as today and stays the default.
-2. Island style shows: left wing, centre island, right wing, flush to the top edge, 32 logical px reserved space,
-   one per monitor, hides in fullscreen (the bar and island hide together; notifications may still show).
-3. Left and right wings are built from our existing bar pieces (`modules/bar/components`: Workspaces, AppIcons,
-   StatusIndicators, Network, Bluetooth, Volume, Brightness, Battery) wherever we have one.
-4. Pieces we lack are ported from latto: system tray (our pill `Tray.qml` is reused if it fits), notification bell with
-   history and Do Not Disturb, keep-awake button, and the island's expanded tabs.
+2. Island style shows one pill per monitor at the top centre, floating just below the top edge (latto's standalone
+   look: small gap, fully rounded, shadow, press animation). It reserves no desktop space. It hides in fullscreen;
+   notifications may still show.
+3. The island is **independent of the pill style's bar**: no left or right wings, and none of the pill bar's settings
+   (`barLeftVisible`, `barRightVisible`, `barAppIcons` and so on) affect it.
+4. What the wings used to carry lives inside the island instead: the compact view (clock, media, activities) and the
+   expanded tabs. Our existing pieces and services (Workspaces, Network, Bluetooth, Volume, Brightness, Battery, tray) are
+   reused as content inside the tabs and the quick-controls area where we have one; latto's are ported only where we lack
+   one (notification history and Do Not Disturb, keep-awake, the tabs themselves).
 5. All colours come from the wallpaper theme (`Dyn`), so the island recolours with the wallpaper like the pill does.
 6. One owner of notifications at any time (see Constraints).
 
@@ -33,7 +37,8 @@ and owned here (decision B), not vendored from the fork.
 - No PixelPerch features (file shelf, idle modes and so on): later phase.
 - First milestone excludes the **agents chip** and the Claude Code and Codex hooks (they edit the owner's `~/.claude`
   settings and need a Go binary). They are listed as a later step. (My call.)
-- Floating-island presentation is not built. Only the attached notch, which is what `dynamic-bar` is.
+- The attached-notch bar (`dynamic-bar`, flush full-width) is not built. The owner wants the single moving pill.
+- No wings, and no sharing of pill-bar settings with the island.
 
 ## Anti-goals (would be a failure even if it technically works)
 
@@ -50,7 +55,8 @@ and owned here (decision B), not vendored from the fork.
   from it. Latto's own `Notifications` service is **not** ported.
 - Hot reload hides load errors: any new QML file needs a full restart and a log grep (`AGENTS.md`).
 - New pure logic goes in plain `.js` with Node tests; QML gets a load test.
-- Reserved space follows the bar: 32 logical px times the screen's UI scale, matching how our bar scales (`uiScale`).
+- The floating island reserves no space (windows may sit under it), as in latto's standalone mode. Size scales with
+  `screen.height / 1080 * uiScale` like the rest of the shell.
 - Pushing, installing packages and restarting the live shell need the owner's OK.
 
 ## Approaches considered
@@ -97,19 +103,20 @@ and owned here (decision B), not vendored from the fork.
 
 - `pill`: today's `BarWrapper` plus `PillOverlay` (unchanged).
 - `island`: `modules/island` windows (one per screen) plus `PillOverlay` in **surfaces-only mode**: it keeps running
-  (toasts, fullscreen detection, reserved strip, settings, launcher, mixer, power, wallpaper, OSD) but draws no resting
-  pill. The island opens those surfaces through the existing IPC and a button on the island, so Settings, and with it the
+  (toasts, fullscreen detection, settings, launcher, mixer, power, wallpaper, OSD) but draws no resting
+  pill and reserves no strip. The island opens those surfaces through the existing IPC and a button on the island, so Settings, and with it the
   switch back to `pill`, always stays reachable. `BarWrapper` is not loaded. (Owner's decision 2026-12-17.)
 
 Switching is live: the flag change unloads one style and loads the other. Notifications keep working across the switch
 because the server (`Notifs`) is a singleton owned by neither style.
 
-### Bar content
+### Island content
 
-`IslandBar.qml` reuses the pieces named in Goal 3 inside the attached-notch layout: left wing (workspaces, app icons,
-keep-awake), right wing (tray, bell, network, Bluetooth, volume, brightness, battery, clock handled by the island).
-Wings hide optional labels on small screens first, as latto does. Popups that latto's bar opens (Wi-Fi, Bluetooth,
-volume) are ported only if our pieces have no equivalent popup; otherwise ours are used.
+Compact view: clock, plus media, privacy dots, timers and other live states as latto does. Expanded view: the tabs, with
+quick controls (network, Bluetooth, volume, brightness, battery, tray, keep-awake, Do Not Disturb) built from our existing
+pieces and services where we have them. A button on the island opens the pill's surfaces (settings, launcher and so on).
+Which of our pieces fit inside a tab without their own pill state is checked first thing in the plan (a short spike); a
+piece that does not fit gets a small adapter, not a rewrite.
 
 ### Settings
 
@@ -118,9 +125,10 @@ plan, an island-specific toggle block (for example which tabs show). Settings ge
 
 ### Milestones (for the plan)
 
-1. **Shell of the island:** window, notch shoulders, compact view with clock, hover expansion, fullscreen hide,
+1. **Shell of the island:** window, floating pill and its morph animation, compact view with clock, hover expansion, fullscreen hide,
    `IslandTheme` on `Dyn`, flag and loader. Pill unaffected.
-2. **Bar wings:** our pieces plus tray and bell; reserved space correct.
+2. **Quick controls and tray:** our pieces and services inside the expanded island, plus notification bell and
+   Do Not Disturb.
 3. **Tabs:** media, notifications, calendar, timers, stats, clipboard, overview, bound to our services.
 4. **Settings and docs:** selector, `FLAGS.md`, `MAP.md` entry, `NOT-DONE.md` finds, source note.
 5. **Later (not this project):** agents chip and hooks, PixelPerch features.
@@ -133,7 +141,7 @@ plan, an island-specific toggle block (for example which tabs show). Settings ge
   and commit (`9defc1e`) because it costs nothing and is honest. Asking the author for an MIT licence stays optional.
 - The reference folders in `~/.config/quickshell/` are untracked in the live checkout. They stay as a reference outside
   the repo and are not committed.
-- Whether our existing bar pieces can be placed inside the notch layout without their own pill state is checked first
+- Whether our existing bar pieces can be placed inside the island's tabs without their own pill state is checked first
   thing in the plan (a short spike); if one cannot, it gets a small adapter, not a rewrite.
 
 ## Calls made after the builder check (mine, marked so they can be overruled)
@@ -142,11 +150,13 @@ plan, an island-specific toggle block (for example which tabs show). Settings ge
   `Calendar` for calendar data. Only Weather is ported. `Hud` is not ported in milestone 1 (our `modules/osd` keeps
   showing volume and brightness). `Downloads`, `CapsLock`, `UdevMonitor` and `Activities` are ported only when a tab or
   compact-view state in the plan needs them.
-- **Scale and size:** the island bar uses the same scale as `Bar.qml` (`screen.height / 1080 * uiScale`) so both styles
-  reserve the same strip on one screen. The wings have no clock; the clock lives in the island.
-- **Existing pieces:** each piece gets a small adapter if it cannot sit in the notch layout. `Bar.qml` is not
+- **Scale and size:** the island scales with `screen.height / 1080 * uiScale`, like `Bar.qml`. No wings, so no clock
+  anywhere but the island.
+- **Existing pieces:** each piece gets a small adapter if it cannot sit inside the island. `Bar.qml` is not
   refactored, so the pill stays untouched.
-- **Tray:** a working tray in island mode is in scope; the pill and its bar are unchanged.
+- **Floating, no reserved space:** read from "single centre pill that moves" (my reading, overrule if you meant
+  attached notch or want a reserved strip).
+- **Tray:** a working tray inside the island is in scope; the pill and its bar are unchanged.
 - **Settings:** only `barStyle` is planned. Per-tab toggles are a later step.
 - **Push:** local commits only until the owner says push (standing rule in `AGENTS.md`); `NOTICE` is written in
   milestone 4 and does not block anything.
