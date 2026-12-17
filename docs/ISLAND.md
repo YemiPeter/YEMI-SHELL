@@ -176,6 +176,8 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   layer animation for this window is a plain fade (`hypr/modules/shell-layers.lua`, namespace
   `quickshell:launcher`). The wallpaper strip is pibble's **parallax carousel** (pictures pan inside their frames as
   the strip moves, the 3D "spatial" feel).
+  Applied 2026-12-17 (Hyprland reloaded, no config errors): launcher fades and settles in with no slide; parallax
+  strip opens on the wallpaper in use. Timing to be judged by the owner.
 
 ## 6. A dock
 
