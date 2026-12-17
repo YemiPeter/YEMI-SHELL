@@ -6,6 +6,7 @@ Icon 1.0 Icon.qml
 IslandBar 1.0 IslandBar.qml
 IslandButton 1.0 IslandButton.qml
 IslandTab 1.0 IslandTab.qml
+LineIcon 1.0 LineIcon.qml
 Label 1.0 Label.qml
 NotificationCard 1.0 NotificationCard.qml
 NotificationIcon 1.0 NotificationIcon.qml

@@ -251,6 +251,14 @@ The owner will add the rest of the list here.
   160 ms tick; after 0.9 s the clock rolls back (`lib/workspace.js`). Shown in the idle look; while the media
   look is on screen nothing changes. Tested in `island-workspace.test.js` and `island-load.sh`.
 
+### 9.2 Tab row like the references (2026-12-18)
+
+- **Asked:** the expanded island's tab icons (media, notifications, ... settings) exactly like the reference
+  shots (`~/Pictures/notch-references/screenshots/17-19`, OpenPixel and PixelPerch).
+- **Now:** thin outline icons (Lucide shapes, ISC, credited in `modules/island/NOTICE`) in a centred row, the
+  active one bright with a small dot under it, the others dim; no capsule or sliding highlight behind them.
+  The separate gear button is gone: Settings is the last icon of the row, as in the references.
+
 ## Things to decide that follow from the rule
 
 - **Keybinds that open pill screens:** now item 4.

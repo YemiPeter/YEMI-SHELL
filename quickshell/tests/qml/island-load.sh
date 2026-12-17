@@ -67,8 +67,8 @@ ShellRoot {
         interval: 2500; running: true
         onTriggered: {
             // The gear opens the island's own Settings tab; the pill is never touched.
-            var btn = find(ev, "islandSettingsButton");
-            if (btn) btn.clicked();
+            var btn = find(ev, "islandTab_settings");
+            if (btn) btn.activated();
             var gearOk = !!btn && ev.activeTab === "settings" && FakeS.PillState.lastSurface === "";
             // Island Settings: Bar style and Glass write the shell's flags.
             var toPill = find(st, "islandBarStylePill"), glass = find(st, "islandGlassToggle");
@@ -93,6 +93,22 @@ ShellRoot {
             console.log("RESULT CONTRAST " + (c1 >= 7 && c3 >= 3 ? "ok" : "low") + " text=" + c1.toFixed(1) + " tertiary=" + c3.toFixed(1));
             // Glass: the island's fill is see-through so Hyprland's layer blur shows.
             console.log("RESULT GLASS " + (Settings.glass === true && Theme.island.a > 0.4 && Theme.island.a < 0.8 ? "ok" : "off") + " alpha=" + Theme.island.a.toFixed(2));
+            tabsCheck.start();
+        }
+    }
+    // Tab row: every tab is a drawn line icon, the old capsule and separate gear
+    // are gone, and only the active tab (settings, clicked above) has its dot.
+    LineIcon { id: probe }
+    Timer {
+        id: tabsCheck; interval: 600
+        onTriggered: {
+            var names = ev.enabledTabs, ok = names.length === 8 && !!find(ev, "islandTabRow") && !find(ev, "islandSettingsButton");
+            for (var i = 0; i < names.length; i++) {
+                var t = find(ev, "islandTab_" + names[i]), dot = t ? find(t, "islandTabDot") : null;
+                var want = names[i] === "settings" ? 1 : 0;
+                if (!t || !dot || dot.opacity !== want || !(probe.paths[ev.tabs[names[i]].icon] || "")) { ok = false; console.log("tab bad " + names[i]); }
+            }
+            console.log("RESULT TABS " + (ok ? "ok" : "bad"));
             console.log("RESULT LOADED"); Qt.quit();
         }
     }
@@ -115,6 +131,12 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT WORKSPACE ok' \
    || grep -q 'Activities.show("workspace"' "$qs_root/modules/island/IslandWindow.qml"; then
     printf '%s\n' "$log" | grep 'RESULT WORKSPACE'
     echo "workspace switch must roll the name in place of the clock, not widen the island as an alert"
+    echo "DONE bad=1"
+    exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT TABS ok'; then
+    printf '%s\n' "$log" | grep -E 'RESULT TABS|tab bad'
+    echo "tab row must be line icons with a dot under the active tab only"
     echo "DONE bad=1"
     exit 1
 fi
