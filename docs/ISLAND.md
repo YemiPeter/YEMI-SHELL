@@ -22,6 +22,8 @@ What that changes from today:
 
 - **Asked:** the island overlaps the top of the windows under it, like an overlay. Apps cannot use their own
   header (title bar, tabs) under it. Make the island its own bar section that windows do not go under.
+- **Seen by the owner (2026-12-17):** the island sits on top of the window layer, over the apps, so there is no
+  space for a bar section at all. Confirmed: this item stays.
 - **How I read it:** the island reserves a strip at the top of the screen, the same way the pill bar does today,
   so tiled windows start below it. The strip is as tall as the small island plus its gap (about 44 px at UI scale
   1).
@@ -41,14 +43,32 @@ What that changes from today:
   Idle/Lock, Backups, Updates...), **shown in the island's own design**, without opening the pill. Is that right,
   and which of those sections do you want in the island?
 
-## 3. More items
+## 3. Strict mode: island on means pill off
 
-The owner will add the rest of the list here.
+- **Asked:** even in island mode, the keybinds still open and toggle the pill. The two designs are different, so
+  when the island is switched on, the pill design must be turned off completely. Nothing of the pill works.
+- **How I read it:** `barStyle = "island"` loads only the island. No pill bar, no pill windows, no pill screens,
+  no pill toasts or popups. Switching back to Pill loads the pill and unloads the island the same way. This
+  replaces today's "surfaces-only" pill in island mode.
+
+## 4. All keybinds work for the island
+
+- **Asked:** every keybind works for the dynamic island when it is on.
+- **How I read it:** the same keys you press today (launcher, clipboard, calendar, settings, media, power,
+  wallpaper, mixer, recorder, notifications...) open the island's own version of that thing when the island is on,
+  and the pill's when the pill is on. The compositor binds stay the same; the shell decides which design answers.
+- **Open question:** some pill screens have no island version yet (for example launcher, power menu, wallpaper
+  picker, mixer, recorder, keybinds editor). For each one: build an island version, or leave that key doing
+  nothing in island mode until it is built? I will list them all with what exists today before anything is
+  built.
+
+## 5. More items
+
+The owner will add the rest of the list here. (The last message ended mid-sentence after "It's just"; waiting for
+the rest.)
 
 ## Things to decide that follow from the rule
 
-- **Keybinds that open pill screens** (launcher, clipboard, calendar, power, wallpaper, mixer, recorder...): in
-  island mode they would open nothing once the pill windows stop running. Each needs either an island version or
-  to be off in island mode. List to be agreed.
+- **Keybinds that open pill screens:** now item 4.
 - **Notifications** already go through the shell's notification service and show only on the island; that stays.
 - **Volume and brightness popups** already come from the island; that stays.
