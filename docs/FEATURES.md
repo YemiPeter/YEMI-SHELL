@@ -86,6 +86,9 @@ What exists today (D3 survey, 2026-12-16), so the conversion starts from facts:
 You will add features to the pill yourself over time. They are not listed yet.
 This file is where they go.
 
+- **Settings card remake (2026-12-17):** the owner is redoing the pill's settings card. Pill only; the island gets
+  its own settings (`docs/ISLAND.md` item 2).
+
 ## 6. Still to come
 
 You said more designs will come up when you are ready. Add them here as they

@@ -7,6 +7,11 @@ it is complete and agreed.
 How to read it: each item says what the owner asked, how I read it, and any open question. Open questions are
 answered by the owner before that item is built.
 
+## Order of work
+
+1. **First major step: item 1, the island's own bar strip** (it sits over the apps today with no reserved space).
+2. Then the rest of the list, one item at a time.
+
 ## Rule for the whole island: the pill is the pill
 
 The island must not use anything from the pill: no pill screens, no pill settings, no pill launcher. The pill stays
@@ -62,10 +67,21 @@ What that changes from today:
   nothing in island mode until it is built? I will list them all with what exists today before anything is
   built.
 
-## 5. More items
+## 5. Launcher and wallpaper picker from the owner's reference repo
 
-The owner will add the rest of the list here. (The last message ended mid-sentence after "It's just"; waiting for
-the rest.)
+- **Asked:** the pill has things that make the desktop complete that the island does not: a launcher, a wallpaper
+  section and a settings card. The island's launcher will be **different** from the pill's. The owner has another
+  repo to use as the reference, and takes **exactly two things** from it: the **launcher** and the **wallpaper
+  section**.
+- **Needed from the owner:** the repo link (or local path). The owner will paste it.
+- **When it arrives:** read the launcher and wallpaper parts only, check their licence, and write down here how
+  they would fit the island (what they need, which of our services they would use) before building.
+- **Settings card:** the island's settings are item 2. (The pill's own settings card is being remade by the owner
+  separately; that is pill work, see `docs/FEATURES.md` section 5.)
+
+## 6. More items
+
+The owner will add the rest of the list here.
 
 ## Things to decide that follow from the rule
 
