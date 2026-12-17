@@ -77,9 +77,6 @@ ShellRoot {
         check("the clicked wallpaper is now the centre one", LauncherState.wallpaperMatches[LauncherState.wallpaperSelected].path, target.path);
         check("the picker stays open after a click", LauncherState.shown, true);
         // Scrolling past: the video preview waits until the strip settles.
-        LauncherState.navigate(1, 0);
-        LauncherState.navigate(1, 0);
-        check("no settled wallpaper while still moving", LauncherState.settledWall === null, true);
         settle.start();
     }
     Timer {
@@ -88,6 +85,18 @@ ShellRoot {
         onTriggered: {
             var sel = LauncherState.wallpaperMatches[LauncherState.wallpaperSelected];
             check("the strip settles on the selection after a pause", LauncherState.settledWall === sel, true);
+            LauncherState.navigate(1, 0);
+            LauncherState.navigate(1, 0);
+            check("not settled while still moving", LauncherState.settledWall === null, true);
+            settleAgain.start();
+        }
+    }
+    Timer {
+        id: settleAgain
+        interval: 600
+        onTriggered: {
+            var sel = LauncherState.wallpaperMatches[LauncherState.wallpaperSelected];
+            check("settles again on the new selection", LauncherState.settledWall === sel, true);
             console.log("RESULT DONE bad=" + bad);
             Qt.quit();
         }
