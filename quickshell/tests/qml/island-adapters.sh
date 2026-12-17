@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Tests the island's adapter services (modules/island/services) against fake
+# YEMI-Shell services: each latto-named member must carry our data, and must
+# be a safe empty value (false, "", 0, []) when there is no player, battery or
+# device. A real Quickshell runs the checks; no window is shown.
+#   bash quickshell/tests/qml/island-adapters.sh     exit 0 = all pass
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+qs_root="$here/../.."
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/modules"
+cp -r "$qs_root/modules/island" "$tmp/modules/island"
+cp -r "$here/fakes/." "$tmp/"
+
+cat > "$tmp/shell.qml" <<'QML'
+import QtQuick
+import Quickshell
+import "modules/island/services"
+import "services" as Fake
+import "modules/pill/Singletons" as FakePill
+ShellRoot {
+    property var results: []
+    function check(name, got, want) {
+        var ok = got === want;
+        console.log("RESULT " + (ok ? "PASS " : "FAIL ") + name + (ok ? "" : " -> " + JSON.stringify(got) + " (expected " + JSON.stringify(want) + ")"));
+        if (!ok) bad++;
+    }
+    property int bad: 0
+    Component.onCompleted: {
+        // (a) a playing player, a battery, a microphone in use
+        Fake.Players.active = { identity: "Spotify", isPlaying: true, trackTitle: "Song", trackArtist: "Band",
+            trackAlbum: "LP", trackArtUrl: "file:///a.png", lengthSupported: true, length: 200, position: 50,
+            shuffle: false, shuffleSupported: true, canTogglePlaying: true, canGoNext: true, canGoPrevious: true,
+            canSeek: true, positionChanged: function() {} };
+        Fake.Audio.volume = 0.4;
+        Fake.Brightness.brightness = 0.7;
+        FakePill.Battery.present = true; FakePill.Battery.pct = 81; FakePill.Battery.charging = true;
+        FakePill.Battery.stateLabel = "Charging";
+        Fake.Privacy.micActive = true; Fake.Privacy.screenSharing = true;
+        Fake.IdleInhibitor.inhibited = true;
+        Fake.Hyprsunset.enabled = true;
+        check("Media.playing", Media.playing, true);
+        check("Media.title", Media.title, "Song");
+        check("Media.artist", Media.artist, "Band");
+        check("Media.source", Media.source, "Spotify");
+        check("Media.length", Media.length, 200);
+        check("Audio.volume", Audio.volume, 0.4);
+        Audio.setVolume(0.6);
+        check("Audio.setVolume reaches ours", Fake.Audio.lastSet, 0.6);
+        check("Brightness.available", Brightness.available, true);
+        check("Brightness.level", Brightness.level, 0.7);
+        Brightness.set(0.3);
+        check("Brightness.set reaches ours", Fake.Brightness.lastSet, 0.3);
+        check("Battery.available", Battery.available, true);
+        check("Battery.percent", Battery.percent, 81);
+        check("Battery.charging", Battery.charging, true);
+        check("Privacy.microphone", Privacy.microphone, true);
+        check("Privacy.recording", Privacy.recording, true);
+        check("Privacy.camera (no source yet)", Privacy.camera, false);
+        check("Caffeine.active", Caffeine.active, true);
+        Caffeine.toggle();
+        check("Caffeine.toggle reaches ours", Fake.IdleInhibitor.inhibited, false);
+        check("NightLight.active", NightLight.active, true);
+        // (b) nothing there
+        Fake.Players.active = null;
+        FakePill.Battery.present = false; FakePill.Battery.pct = 0;
+        check("no player: Media.playing", Media.playing, false);
+        check("no player: Media.title", Media.title, "");
+        check("no player: Media.art", Media.art, "");
+        check("no player: Media.length", Media.length, 0);
+        Media.toggle(); Media.next(); Media.seek(0.5);
+        check("no battery: Battery.available", Battery.available, false);
+        check("no battery: Battery.percent", Battery.percent, 0);
+        console.log("RESULT DONE bad=" + bad);
+        Qt.quit();
+    }
+}
+QML
+log="$(cd "$tmp" && timeout 20 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
+errs="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|is not defined|Type .* unavailable|Unable to assign' || true)"
+out="$(printf '%s\n' "$log" | grep -E "RESULT" | sed 's/^.*RESULT //')"
+printf '%s\n' "$out"
+[ -n "$errs" ] && { printf 'QML errors:\n%s\n' "$errs" | head -20; exit 1; }
+printf '%s\n' "$out" | grep -q '^DONE bad=0$'

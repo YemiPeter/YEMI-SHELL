@@ -17,7 +17,11 @@ import QtQuick
 import Quickshell
 import "modules/island/components"
 import "modules/island/components/tabs"
+import "modules/island/services"
 ShellRoot {
+    // Background services the island starts (IslandRoot.background).
+    readonly property var background: [Hud, Lyrics, Clipboard, Caffeine, Privacy, Downloads, Timers, Bluetooth,
+        Network, Calendar, Notifications, Claude, NightLight]
     property var views: Item {
         width: 600; height: 300
         CompactView { width: 340; height: 36; mode: "idle" }

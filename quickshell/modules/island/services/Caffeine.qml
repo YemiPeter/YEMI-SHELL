@@ -1,20 +1,15 @@
 pragma Singleton
 
 import QtQuick
-import Quickshell.Io
+import "../../../services" as QsServices
 
-// Keep-awake mode: holds a systemd idle inhibitor while active.
+// Adapter: keep-awake through the shell's idle inhibitor (one inhibitor for
+// the pill and the island).
 QtObject {
-    id: root
-
-    property bool active: false
+    readonly property bool active: !!QsServices.IdleInhibitor.inhibited
 
     function toggle() {
-        active = !active;
-    }
-
-    property Process inhibitor: Process {
-        running: root.active
-        command: ["systemd-inhibit", "--what=idle", "--who=latto", "--why=Caffeine mode", "sleep", "infinity"]
+        if (active) QsServices.IdleInhibitor.disableInhibitor();
+        else QsServices.IdleInhibitor.enableInhibitor();
     }
 }

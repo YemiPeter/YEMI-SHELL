@@ -1,0 +1,6 @@
+singleton Players 1.0 Players.qml
+singleton Audio 1.0 Audio.qml
+singleton Brightness 1.0 Brightness.qml
+singleton Privacy 1.0 Privacy.qml
+singleton IdleInhibitor 1.0 IdleInhibitor.qml
+singleton Hyprsunset 1.0 Hyprsunset.qml

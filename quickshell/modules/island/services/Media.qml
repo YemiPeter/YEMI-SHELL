@@ -1,22 +1,14 @@
 pragma Singleton
 
 import QtQuick
-import Quickshell.Services.Mpris
+import "../../../services" as QsServices
 
-// The most relevant MPRIS player (a playing one first, otherwise any) and its controls.
+// Adapter: the shell's active player (services/Players.qml, the one
+// player-pick rule for the whole shell) under latto's Media API.
 QtObject {
     id: root
 
-    readonly property var player: {
-        let fallback = null;
-        for (const candidate of Mpris.players.values) {
-            if (candidate.isPlaying)
-                return candidate;
-            if (!fallback)
-                fallback = candidate;
-        }
-        return fallback;
-    }
+    readonly property var player: QsServices.Players.active
 
     readonly property bool playing: player ? player.isPlaying : false
     readonly property string title: player ? (player.trackTitle || "Unknown title") : ""
