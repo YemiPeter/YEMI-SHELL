@@ -25,6 +25,7 @@
 --     modules/autostart.lua   login-time process spawning
 --     modules/binds.lua       keybinds + mouse binds
 --     modules/rules.lua       window rules + layer rules
+--     modules/shell-layers.lua layer rules for YEMI-Shell surfaces (island launcher)
 --
 -- NOTE the old *.lua files in modules/ were hyprlang text behind a .lua
 -- extension — the extension had been changed but the contents never converted,
@@ -37,6 +38,7 @@ require("modules.input")
 require("modules.monitors")
 require("modules.autostart")
 require("modules.rules")
+require("modules.shell-layers")
 require("modules.binds")
 
 -- Loaded LAST so the Look surface's live values win over general.lua's defaults

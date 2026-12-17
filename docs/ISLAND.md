@@ -170,6 +170,13 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   preview (pibble's player). To keep memory down, a video opens only when you land on it and every player closes
   with the picker (pibble kept all of them open, ~150 MiB each).
 
+- **Animation and 3D strip (2026-12-17, owner):** the morph felt slow and Hyprland's own bounce+slide layer
+  animation wobbled the top of the window. Now: **macOS Launchpad style** (about a quarter second: backdrop darkens
+  and blurs in while the content fades in and settles from 6% bigger; closing reverses it quicker), and Hyprland's
+  layer animation for this window is a plain fade (`hypr/modules/shell-layers.lua`, namespace
+  `quickshell:launcher`). The wallpaper strip is pibble's **parallax carousel** (pictures pan inside their frames as
+  the strip moves, the 3D "spatial" feel).
+
 ## 6. A dock
 
 - **Asked:** add a dock, so the island style looks more like macOS overall, but with added features.

@@ -81,9 +81,8 @@ test("wheelSteps: one move per 120 of wheel, the rest carried over; wheel up mov
     assert.deepEqual(plain(M.wheelSteps(0, -360)), { steps: 3, acc: 0 });
 });
 
-test("morphRect: the island's rounded box at 0, the full screen at 1, halfway in between", () => {
-    const island = { x: 855, y: 8, w: 210, h: 36, r: 18 };
-    assert.deepEqual(plain(M.morphRect(0, 1920, 1080, island)), { x: 855, y: 8, w: 210, h: 36, r: 18 });
-    assert.deepEqual(plain(M.morphRect(1, 1920, 1080, island)), { x: 0, y: 0, w: 1920, h: 1080, r: 0 });
-    assert.deepEqual(plain(M.morphRect(0.5, 1920, 1080, island)), { x: 427.5, y: 4, w: 1065, h: 558, r: 9 });
+test("launchpadPose: open = normal size, fully shown; closed = 6% bigger, invisible (macOS Launchpad)", () => {
+    assert.deepEqual(plain(M.launchpadPose(1)), { scale: 1, opacity: 1 });
+    assert.deepEqual(plain(M.launchpadPose(0)), { scale: 1.06, opacity: 0 });
+    assert.deepEqual(plain(M.launchpadPose(0.5)), { scale: 1.03, opacity: 0.5 });
 });

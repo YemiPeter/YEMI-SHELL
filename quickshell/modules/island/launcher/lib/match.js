@@ -161,9 +161,9 @@ function wheelSteps(acc, delta) {
     return { steps: steps, acc: total };
 }
 
-// The island morphing into the full-screen window: t = 0 is the island's
-// rounded box ({ x, y, w, h, r }), t = 1 the whole screen.
-function morphRect(t, screenW, screenH, island) {
-    function mix(a, b) { return a + (b - a) * t; }
-    return { x: mix(island.x, 0), y: mix(island.y, 0), w: mix(island.w, screenW), h: mix(island.h, screenH), r: mix(island.r, 0) };
+// macOS Launchpad style open/close: t = 0 closed, 1 open. The content settles
+// from 6% bigger to its size while it fades in; closing runs it backwards.
+function launchpadPose(t) {
+    function r(v) { return Math.round(v * 1e6) / 1e6; }
+    return { scale: r(1.06 - 0.06 * t), opacity: r(t) };
 }
