@@ -268,6 +268,12 @@ The owner will add the rest of the list here.
   play/pause, next; a full-width volume row with mute and the player's name. The wave travels while playing
   and settles flat when paused; click or drag it to seek (`lib/wave.js`, `components/WaveBar.qml`).
   Card 7's own header (pin, settings, collapse) is left out: the tab row is the header.
+- **Round 2 (owner, same day):** card 7's header is back: grid icon and "Now Playing" on the left; pin,
+  settings and collapse stay hidden and slide out from the right while the pointer is over the card (pin keeps
+  the island open until it is closed). The open island shrinks to a card on the media page, 440 x 248
+  (`lib/mode.js expandedSize`; other pages keep 600 x 276), springing between sizes on a tab switch. The wave
+  now follows card 6: longer, softer waves ending in a round dot.
+- **Lyrics:** options written up for the owner to pick; not built.
 
 ## Things to decide that follow from the rule
 

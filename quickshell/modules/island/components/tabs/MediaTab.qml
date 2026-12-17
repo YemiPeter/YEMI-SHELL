@@ -3,7 +3,7 @@ import "../../services"
 import "../../theme"
 import ".."
 
-// Now playing, built on reference card 7 (Vorssaint "Now Playing") with the
+// Now playing, built on reference card 7 (with its "Now Playing" header) (Vorssaint "Now Playing") with the
 // wavy progress line of cards 5 and 6 (~/Pictures/notch-references/media-cards.jpg):
 // big artwork on the left; title, artist and live bars; the wave with elapsed
 // and remaining time; shuffle and transport; a volume row along the bottom.
@@ -33,25 +33,124 @@ Item {
         }
     }
 
+    // Pin keeps the island open when the pointer leaves; it lets go when the
+    // island is closed or this page goes away.
+    property bool pinned: false
+    onPinnedChanged: pinned ? IslandState.holdOpen() : IslandState.release()
+    Component.onDestruction: if (pinned) IslandState.release()
+    Connections {
+        target: IslandState
+        function onCloseRequested() { root.pinned = false; }
+    }
+
+    HoverHandler { id: cardHover }
+
     Item {
         anchors.fill: parent
         visible: root.hasPlayer
+
+        // Header (card 7): a small icon and "Now Playing" on the left. Pin,
+        // settings and collapse stay hidden and slide out from the right while
+        // the pointer is over the card.
+        Item {
+            id: header
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: 22
+
+            Row {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 7
+                LineIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "grid"
+                    size: 12
+                    weight: 2
+                    color: Theme.textTertiary
+                }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "Now Playing"
+                    font.pixelSize: Theme.fontSmall + 1
+                    font.weight: Font.DemiBold
+                }
+            }
+
+            Row {
+                id: headerButtons
+                objectName: "mediaHeaderButtons"
+                readonly property bool out: cardHover.hovered || root.pinned
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Repeater {
+                    model: [
+                        { icon: "pin", name: "mediaPin" },
+                        { icon: "settings", name: "mediaSettings" },
+                        { icon: "chevronUp", name: "mediaCollapse" }
+                    ]
+                    Item {
+                        id: hb
+                        required property var modelData
+                        required property int index
+                        objectName: modelData.name
+                        width: 24
+                        height: 22
+                        // Slide in from the right, one after another.
+                        opacity: headerButtons.out ? 1 : 0
+                        transform: Translate {
+                            x: headerButtons.out ? 0 : 18 + (2 - hb.index) * 6
+                            Behavior on x { NumberAnimation { duration: 220 + hb.index * 40; easing.type: Easing.OutCubic } }
+                        }
+                        Behavior on opacity { NumberAnimation { duration: 180 + hb.index * 40 } }
+                        enabled: headerButtons.out
+
+                        signal clicked()
+                        onClicked: {
+                            if (index === 0) root.pinned = !root.pinned;
+                            else if (index === 1) IslandState.openRequested("settings");
+                            else IslandState.closeRequested();
+                        }
+
+                        LineIcon {
+                            anchors.centerIn: parent
+                            name: hb.modelData.icon
+                            size: 13
+                            weight: 2
+                            color: hb.index === 0 && root.pinned ? Theme.accent
+                                : hbMouse.containsMouse ? Theme.text : Theme.textSecondary
+                        }
+                        MouseArea {
+                            id: hbMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: hb.clicked()
+                        }
+                    }
+                }
+            }
+        }
 
         RoundedImage {
             id: art
             objectName: "mediaArt"
             anchors.left: parent.left
-            anchors.top: parent.top
-            width: 124
-            height: 124
-            radius: 18
+            anchors.top: header.bottom
+            anchors.topMargin: 8
+            width: 100
+            height: 100
+            radius: 16
             source: Media.art
         }
 
         Item {
             id: info
             anchors.left: art.right
-            anchors.leftMargin: 18
+            anchors.leftMargin: 16
             anchors.right: parent.right
             anchors.top: art.top
             height: art.height
@@ -64,7 +163,6 @@ Item {
                 anchors.right: bars.left
                 anchors.rightMargin: 10
                 anchors.top: parent.top
-                anchors.topMargin: 2
                 text: Media.title
                 font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
@@ -95,7 +193,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: artist.bottom
-                anchors.topMargin: 12
+                anchors.topMargin: 8
                 height: 18
 
                 Label {
@@ -134,8 +232,8 @@ Item {
             Row {
                 anchors.horizontalCenter: progressRow.horizontalCenter
                 anchors.top: progressRow.bottom
-                anchors.topMargin: 6
-                spacing: 8
+                anchors.topMargin: 2
+                spacing: 4
 
                 IslandButton {
                     anchors.verticalCenter: parent.verticalCenter
@@ -156,7 +254,7 @@ Item {
                     objectName: "mediaPlayPause"
                     anchors.verticalCenter: parent.verticalCenter
                     icon: Media.playing ? "pause" : "play"
-                    iconSize: 28
+                    iconSize: 24
                     onClicked: Media.toggle()
                 }
                 IslandButton {
@@ -174,7 +272,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: art.bottom
-            anchors.topMargin: 14
+            anchors.topMargin: 10
             height: 22
 
             IslandButton {

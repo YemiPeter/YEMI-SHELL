@@ -56,6 +56,13 @@ PanelWindow {
         && !!(hyprMonitor && hyprMonitor.activeWorkspace && hyprMonitor.activeWorkspace.hasFullscreen)
 
     readonly property bool expanded: open
+    // Open size follows the page: the media page is a smaller card
+    // (lib/mode.js expandedSize). A tab switch while open springs between sizes.
+    readonly property var openSize: Mode.expandedSize(expandedView.activeTab, Theme.u)
+    property real openWidth: openSize.width
+    property real openHeight: openSize.height
+    Behavior on openWidth { enabled: window.expanded; NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.settleCurve } }
+    Behavior on openHeight { enabled: window.expanded; NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.settleCurve } }
     readonly property string mode: Mode.islandMode({
         expanded: expanded,
         fullscreen: fullscreen,
@@ -219,8 +226,8 @@ PanelWindow {
                 name: "expanded"
                 PropertyChanges {
                     target: pill
-                    width: Theme.expandedWidth
-                    height: Theme.expandedHeight
+                    width: window.openWidth
+                    height: window.openHeight
                     radius: Theme.expandedRadius
                 }
                 PropertyChanges { target: compact; opacity: 0; scale: 1.08; blur: Theme.hiddenBlur }
@@ -463,8 +470,8 @@ PanelWindow {
             anchors.top: parent.top
             anchors.topMargin: Theme.padding
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Theme.expandedWidth - 2 * Theme.padding
-            height: Theme.expandedHeight - 2 * Theme.padding
+            width: window.openWidth - 2 * Theme.padding
+            height: window.openHeight - 2 * Theme.padding
             transformOrigin: Item.Top
             opacity: 0
             scale: 0.92

@@ -29,3 +29,10 @@ test("idle and media", () => {
     assert.equal(m({ mediaAlwaysShown: true }), "idle");
     assert.equal(m({ playing: true, mediaAlwaysShown: true }), "media");
 });
+
+test("expandedSize: the media page is card-sized (card 7's shape), every other page keeps the full size", () => {
+    assert.deepEqual(JSON.parse(JSON.stringify(M.expandedSize("media", 1))), { width: 440, height: 248 });
+    assert.deepEqual(JSON.parse(JSON.stringify(M.expandedSize("stats", 1))), { width: 600, height: 276 });
+    assert.deepEqual(JSON.parse(JSON.stringify(M.expandedSize("", 1))), { width: 600, height: 276 });
+    assert.deepEqual(JSON.parse(JSON.stringify(M.expandedSize("media", 1.5))), { width: 660, height: 372 });
+});

@@ -3,9 +3,10 @@ import QtQuick.Shapes
 import "../theme"
 import "../lib/wave.js" as Wave
 
-// Wavy progress line (reference cards 5 and 6): the played part is a sine
-// wave in the accent colour that travels while `playing` and flattens when
-// paused; the rest is a thin flat line; a round knob marks the position.
+// Wavy progress line in the style of reference card 6 (phone island): the
+// played part is a long, soft sine wave in the accent colour that travels
+// while `playing` and flattens when paused; it ends in a round dot; the rest
+// is a thin flat line.
 // Click or drag to seek (`seekRequested(fraction)`).
 Item {
     id: root
@@ -13,8 +14,8 @@ Item {
     property real value: 0              // 0..1
     property bool playing: false
     property color color: Theme.accent
-    property real amplitude: 2.6
-    property real wavelength: 15
+    property real amplitude: 3.2
+    property real wavelength: 26
     signal seekRequested(real fraction)
 
     implicitHeight: 18
@@ -38,10 +39,10 @@ Item {
         x: root.knobX
         width: Math.max(0, root.width - root.knobX)
         anchors.verticalCenter: parent.verticalCenter
-        height: 3
-        radius: 1.5
+        height: 2
+        radius: 1
         color: Theme.text
-        opacity: 0.18
+        opacity: 0.2
     }
 
     Shape {
@@ -59,16 +60,17 @@ Item {
         }
     }
 
-    // Position knob: a short upright bar, like the references.
+    // Position: a round dot where the wave ends (card 6), a little bigger
+    // under the pointer.
     Rectangle {
         objectName: "waveKnob"
         x: root.knobX - width / 2
         anchors.verticalCenter: parent.verticalCenter
-        width: drag.containsMouse || drag.pressed ? 5 : 4
-        height: drag.containsMouse || drag.pressed ? 16 : 13
+        width: drag.containsMouse || drag.pressed ? 13 : 10
+        height: width
         radius: width / 2
-        color: Theme.text
-        Behavior on height { NumberAnimation { duration: 120 } }
+        color: root.color
+        Behavior on width { NumberAnimation { duration: 120 } }
     }
 
     MouseArea {

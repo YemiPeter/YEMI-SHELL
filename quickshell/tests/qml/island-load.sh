@@ -71,7 +71,17 @@ ShellRoot {
         id: mediaPaused; property bool playOk: false; property bool seekOk: false; interval: 700
         onTriggered: {
             var w = find(mt, "mediaWave");
-            var ok = playOk && seekOk && w.liveAmplitude === 0;
+            // Header: buttons hidden until hover; pin holds the island open, collapse closes it.
+            var btns = find(mt, "mediaHeaderButtons"), pin = find(mt, "mediaPin"), col = find(mt, "mediaCollapse");
+            var hiddenOk = !!btns && !btns.out && pin.opacity === 0;
+            var holdsBefore = IslandState.holds;
+            mt.pinned = true;
+            var pinOk = IslandState.holds === holdsBefore + 1 && btns.out;
+            var closed = false; var c = IslandState.closeRequested.connect(function() { closed = true; });
+            col.clicked();
+            var colOk = closed && !mt.pinned && IslandState.holds === holdsBefore;
+            if (!hiddenOk || !pinOk || !colOk) console.log("header bad hidden=" + hiddenOk + " pin=" + pinOk + " collapse=" + colOk);
+            var ok = playOk && seekOk && w.liveAmplitude === 0 && hiddenOk && pinOk && colOk;
             console.log("RESULT MEDIA " + (ok ? "ok" : "bad play=" + playOk + " seek=" + seekOk + " flat=" + (w && w.liveAmplitude)));
         }
     }
@@ -167,7 +177,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT WORKSPACE ok' \
     exit 1
 fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT MEDIA ok'; then
-    printf '%s\n' "$log" | grep 'RESULT MEDIA'
+    printf '%s\n' "$log" | grep -E 'RESULT MEDIA|header bad'
     echo "media page: wave must travel while playing, flatten when paused, and seek the player"
     echo "DONE bad=1"
     exit 1

@@ -17,3 +17,11 @@ function islandMode(s) {
     if (s.activityKind) return modeForKind(s.activityKind);
     return s.mediaAlwaysShown === true && s.playing ? "media" : "idle";
 }
+
+// Size of the open island for a tab, in px at UI scale u. The media page is a
+// card (reference card 7's layout at the Mac island card's width, see
+// docs/ISLAND.md 9.3); the other pages keep latto's full size.
+function expandedSize(tab, u) {
+    var s = tab === "media" ? [440, 248] : [600, 276];
+    return { width: Math.round(s[0] * u), height: Math.round(s[1] * u) };
+}
