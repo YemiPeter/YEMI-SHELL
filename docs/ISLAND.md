@@ -149,7 +149,7 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   separately; that is pill work, see `docs/FEATURES.md` section 5.)
 
 - **Status: built 2026-12-17** (`modules/island/launcher/`, plan `docs/superpowers/plans/2026-12-17-island-launcher.md`),
-  tested offscreen, not yet seen live. Super+Space opens the app launcher, Super+W the wallpaper picker, each full
+  seen live 2026-12-17 (app grid and wallpaper grid on screen, closed cleanly). Super+Space opens the app launcher, Super+W the wallpaper picker, each full
   screen with a search field; arrows move, Enter launches or applies, Escape or a click outside closes; the same key
   again closes, the other key switches. Wallpapers come from the shell's list and are applied through
   `set-wallpaper.sh`. pibble's grid style only for now (the carousel style and video previews come with live
