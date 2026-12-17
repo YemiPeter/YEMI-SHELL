@@ -259,6 +259,16 @@ The owner will add the rest of the list here.
   active one bright with a small dot under it, the others dim; no capsule or sliding highlight behind them.
   The separate gear button is gone: Settings is the last icon of the row, as in the references.
 
+### 9.3 Media card, built from picks (2026-12-18)
+
+- **Sheet:** `~/Pictures/notch-references/media-cards.jpg`, the nine media cards from the references, numbered.
+- **Owner's picks:** card **7** (Vorssaint "Now Playing") is the base; the progress line is the **wave** of
+  cards 5 and 6 (PixelPerch, phone island). Lyrics left out for now; they come later.
+- **Now:** big art left; title, artist and live bars; elapsed, wave, remaining; shuffle, previous,
+  play/pause, next; a full-width volume row with mute and the player's name. The wave travels while playing
+  and settles flat when paused; click or drag it to seek (`lib/wave.js`, `components/WaveBar.qml`).
+  Card 7's own header (pin, settings, collapse) is left out: the tab row is the header.
+
 ## Things to decide that follow from the rule
 
 - **Keybinds that open pill screens:** now item 4.

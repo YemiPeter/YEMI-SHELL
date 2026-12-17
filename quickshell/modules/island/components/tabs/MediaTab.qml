@@ -3,13 +3,15 @@ import "../../services"
 import "../../theme"
 import ".."
 
-// Now playing: artwork, title and live lyrics, a seek bar and transport controls.
+// Now playing, built on reference card 7 (Vorssaint "Now Playing") with the
+// wavy progress line of cards 5 and 6 (~/Pictures/notch-references/media-cards.jpg):
+// big artwork on the left; title, artist and live bars; the wave with elapsed
+// and remaining time; shuffle and transport; a volume row along the bottom.
+// No lyrics here yet (they come later).
 Item {
     id: root
 
     readonly property bool hasPlayer: Media.player !== null
-    readonly property string nextLyric: Lyrics.currentIndex + 1 < Lyrics.lines.length
-        ? Lyrics.lines[Lyrics.currentIndex + 1].text : ""
 
     // Empty state
     Column {
@@ -37,158 +39,113 @@ Item {
 
         RoundedImage {
             id: art
-            width: 96
-            height: 96
-            radius: 16
+            objectName: "mediaArt"
+            anchors.left: parent.left
+            anchors.top: parent.top
+            width: 124
+            height: 124
+            radius: 18
             source: Media.art
         }
 
-        Column {
+        Item {
+            id: info
             anchors.left: art.right
-            anchors.leftMargin: 16
+            anchors.leftMargin: 18
             anchors.right: parent.right
             anchors.top: art.top
-            anchors.topMargin: 4
-            spacing: 3
+            height: art.height
 
+            // Title and artist, live bars at the right (the red bars in card 7).
             Label {
-                width: parent.width
+                id: title
+                objectName: "mediaTitle"
+                anchors.left: parent.left
+                anchors.right: bars.left
+                anchors.rightMargin: 10
+                anchors.top: parent.top
+                anchors.topMargin: 2
                 text: Media.title
                 font.pixelSize: Theme.fontTitle
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
             }
             Label {
-                width: parent.width
+                id: artist
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: title.bottom
+                anchors.topMargin: 2
                 text: Media.artist || Media.source
                 color: Theme.textSecondary
                 font.pixelSize: Theme.fontSmall + 1
                 elide: Text.ElideRight
             }
-            Item {
-                width: 1
-                height: 8
-            }
-            Label {
-                id: lyric
-                width: parent.width
-                visible: Settings.showLyrics && text !== ""
-                text: Lyrics.currentText
-                color: Theme.accent
-                font.pixelSize: Theme.fontBody
-                font.weight: Font.Medium
-                wrapMode: Text.Wrap
-                maximumLineCount: 2
-                elide: Text.ElideRight
-
-                // Each new line blurs and fades in.
-                property real blur: 0
-                layer.enabled: blur > 0.01
-                layer.effect: BlurEffect { amount: lyric.blur }
-
-                onTextChanged: lyricIn.restart()
-                ParallelAnimation {
-                    id: lyricIn
-                    NumberAnimation {
-                        target: lyric
-                        property: "opacity"
-                        from: 0.2
-                        to: 1
-                        duration: 320
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.smoothCurve
-                    }
-                    NumberAnimation {
-                        target: lyric
-                        property: "blur"
-                        from: Theme.swapBlur
-                        to: 0
-                        duration: Theme.swapDuration
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: Theme.smoothCurve
-                    }
-                }
-            }
-            Label {
-                width: parent.width
-                visible: lyric.visible && text !== ""
-                text: root.nextLyric
-                color: Theme.textTertiary
-                font.pixelSize: Theme.fontSmall
-                elide: Text.ElideRight
-            }
-        }
-
-        Item {
-            id: progressRow
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: art.bottom
-            anchors.topMargin: 14
-            height: 16
-
-            Label {
-                id: elapsed
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                width: 44
-                text: Timers.formatTime(Media.position * 1000, false)
-                color: Theme.textSecondary
-                font.pixelSize: Theme.fontCaption + 1
-            }
-            Label {
-                id: remaining
+            Visualizer {
+                id: bars
                 anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                width: 44
-                horizontalAlignment: Text.AlignRight
-                text: Media.length > 0 ? "-" + Timers.formatTime((Media.length - Media.position) * 1000, false) : ""
-                color: Theme.textSecondary
-                font.pixelSize: Theme.fontCaption + 1
+                anchors.verticalCenter: title.verticalCenter
+                active: Media.playing
+                bars: 3
             }
-            IslandBar {
-                anchors.left: elapsed.right
-                anchors.right: remaining.left
-                anchors.verticalCenter: parent.verticalCenter
-                implicitHeight: seekArea.containsMouse ? 8 : 5
-                value: Media.progress
-            }
-            MouseArea {
-                id: seekArea
-                anchors.left: elapsed.right
-                anchors.right: remaining.left
-                anchors.top: parent.top
-                anchors.bottom: parent.bottom
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => Media.seek(mouse.x / width)
-                onPositionChanged: mouse => {
-                    if (pressed)
-                        Media.seek(mouse.x / width);
+
+            // Elapsed - wave - remaining.
+            Item {
+                id: progressRow
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: artist.bottom
+                anchors.topMargin: 12
+                height: 18
+
+                Label {
+                    id: elapsed
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Timers.formatTime(Media.position * 1000, false)
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontCaption + 1
+                    font.features: { "tnum": 1 }
+                }
+                Label {
+                    id: remaining
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Media.length > 0 ? "-" + Timers.formatTime((Media.length - Media.position) * 1000, false) : ""
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontCaption + 1
+                    font.features: { "tnum": 1 }
+                }
+                WaveBar {
+                    objectName: "mediaWave"
+                    anchors.left: elapsed.right
+                    anchors.leftMargin: 10
+                    anchors.right: remaining.left
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    height: 18
+                    value: Media.progress
+                    playing: Media.playing
+                    onSeekRequested: fraction => Media.seek(fraction)
                 }
             }
-        }
 
-        Item {
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: progressRow.bottom
-            anchors.bottom: parent.bottom
-
-            IslandButton {
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                visible: Media.shuffleSupported
-                icon: "shuffle"
-                iconSize: 16
-                color: Media.shuffle ? Theme.accent : Theme.textSecondary
-                onClicked: Media.toggleShuffle()
-            }
-
+            // Shuffle and transport, centred under the wave.
             Row {
-                anchors.centerIn: parent
-                spacing: 14
+                anchors.horizontalCenter: progressRow.horizontalCenter
+                anchors.top: progressRow.bottom
+                anchors.topMargin: 6
+                spacing: 8
 
+                IslandButton {
+                    anchors.verticalCenter: parent.verticalCenter
+                    opacity: Media.shuffleSupported ? 1 : 0.35
+                    enabled: Media.shuffleSupported
+                    icon: "shuffle"
+                    iconSize: 16
+                    color: Media.shuffle ? Theme.accent : Theme.textSecondary
+                    onClicked: Media.toggleShuffle()
+                }
                 IslandButton {
                     anchors.verticalCenter: parent.verticalCenter
                     icon: "previous"
@@ -196,10 +153,10 @@ Item {
                     onClicked: Media.previous()
                 }
                 IslandButton {
+                    objectName: "mediaPlayPause"
                     anchors.verticalCenter: parent.verticalCenter
-                    primary: true
                     icon: Media.playing ? "pause" : "play"
-                    iconSize: 22
+                    iconSize: 28
                     onClicked: Media.toggle()
                 }
                 IslandButton {
@@ -209,12 +166,54 @@ Item {
                     onClicked: Media.next()
                 }
             }
+        }
 
+        // Volume row along the bottom (card 7): mute, slider, the player's name.
+        Item {
+            id: volumeRow
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: art.bottom
+            anchors.topMargin: 14
+            height: 22
+
+            IslandButton {
+                id: muteButton
+                anchors.left: parent.left
+                anchors.leftMargin: -6
+                anchors.verticalCenter: parent.verticalCenter
+                icon: Audio.muted || Audio.volume === 0 ? "volumeOff" : "volume"
+                iconSize: 15
+                color: Theme.textSecondary
+                onClicked: Audio.toggleMute()
+            }
+            IslandBar {
+                id: volumeBar
+                objectName: "mediaVolume"
+                anchors.left: muteButton.right
+                anchors.leftMargin: 4
+                anchors.right: sourceLabel.left
+                anchors.rightMargin: 16
+                anchors.verticalCenter: parent.verticalCenter
+                implicitHeight: volumeArea.containsMouse || volumeArea.pressed ? 7 : 5
+                value: Audio.muted ? 0 : Audio.volume
+                fillColor: Theme.text
+            }
+            MouseArea {
+                id: volumeArea
+                anchors.fill: volumeBar
+                anchors.topMargin: -8
+                anchors.bottomMargin: -8
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onPressed: mouse => Audio.setVolume(mouse.x / width)
+                onPositionChanged: mouse => { if (pressed) Audio.setVolume(mouse.x / width); }
+            }
             Label {
+                id: sourceLabel
                 anchors.right: parent.right
                 anchors.verticalCenter: parent.verticalCenter
-                width: 110
-                horizontalAlignment: Text.AlignRight
+                width: Math.min(implicitWidth, 120)
                 text: Media.source
                 color: Theme.textTertiary
                 font.pixelSize: Theme.fontCaption + 1

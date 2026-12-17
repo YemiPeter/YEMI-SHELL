@@ -20,6 +20,7 @@ import "modules/island/components/tabs"
 import "modules/island/services"
 import "modules/island/theme"
 import "singletons" as FakeS
+import "services" as FakeSvc
 ShellRoot {
     // Background services the island starts (IslandRoot.background).
     readonly property var background: [Hud, Lyrics, Clipboard, Caffeine, Privacy, Downloads, Timers, Bluetooth,
@@ -29,7 +30,7 @@ ShellRoot {
         CompactView { id: cvIdle; width: 210; height: 36; mode: "idle" }
         CompactView { width: 340; height: 36; mode: "media" }
         ExpandedView { id: ev; width: 564; height: 240; screenName: "DP-1" }
-        CalendarTab {} SettingsTab { id: st } ClipboardTab {} MediaTab {} NotificationsTab {} OverviewTab {} StatsTab {} TimersTab {}
+        CalendarTab {} SettingsTab { id: st } ClipboardTab {} MediaTab { id: mt; width: 564; height: 200 } NotificationsTab {} OverviewTab {} StatsTab {} TimersTab {}
     }
     function lum(c) {
         function ch(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
@@ -43,6 +44,36 @@ ShellRoot {
         var kids = item.children || [];
         for (var i = 0; i < kids.length; i++) { var f = find(kids[i], name); if (f) return f; }
         return null;
+    }
+    // Media page (card 7 + wave): the wave travels while playing, lies flat when
+    // paused, and a seek on it moves the player.
+    QtObject {
+        id: song
+        property bool isPlaying: true
+        property string trackTitle: "T"; property string trackArtist: "A"; property string trackAlbum: ""
+        property string trackArtUrl: ""; property string identity: "P"
+        property bool lengthSupported: true; property real length: 200; property real position: 50
+        property bool shuffle: false; property bool shuffleSupported: true
+        property bool canTogglePlaying: true; property bool canSeek: true
+    }
+    Timer { interval: 300; running: true; onTriggered: FakeSvc.Players.active = song }
+    Timer {
+        interval: 1200; running: true
+        onTriggered: {
+            var w = find(mt, "mediaWave");
+            mediaPaused.playOk = !!w && w.liveAmplitude > 1 && Math.abs(w.value - 0.25) < 0.01;
+            if (w) w.seekRequested(0.5);
+            mediaPaused.seekOk = song.position === 100;
+            song.isPlaying = false; mediaPaused.start();
+        }
+    }
+    Timer {
+        id: mediaPaused; property bool playOk: false; property bool seekOk: false; interval: 700
+        onTriggered: {
+            var w = find(mt, "mediaWave");
+            var ok = playOk && seekOk && w.liveAmplitude === 0;
+            console.log("RESULT MEDIA " + (ok ? "ok" : "bad play=" + playOk + " seek=" + seekOk + " flat=" + (w && w.liveAmplitude)));
+        }
     }
     // Workspace switch: the label rolls in place of the clock, then the clock rolls back.
     Timer { interval: 500; running: true; onTriggered: cvIdle.workspaceLabel = "3" }
@@ -109,6 +140,7 @@ ShellRoot {
                 if (!t || !dot || dot.opacity !== want || !(probe.paths[ev.tabs[names[i]].icon] || "")) { ok = false; console.log("tab bad " + names[i]); }
             }
             console.log("RESULT TABS " + (ok ? "ok" : "bad"));
+            FakeSvc.Players.active = null;
             console.log("RESULT LOADED"); Qt.quit();
         }
     }
@@ -131,6 +163,12 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT WORKSPACE ok' \
    || grep -q 'Activities.show("workspace"' "$qs_root/modules/island/IslandWindow.qml"; then
     printf '%s\n' "$log" | grep 'RESULT WORKSPACE'
     echo "workspace switch must roll the name in place of the clock, not widen the island as an alert"
+    echo "DONE bad=1"
+    exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT MEDIA ok'; then
+    printf '%s\n' "$log" | grep 'RESULT MEDIA'
+    echo "media page: wave must travel while playing, flatten when paused, and seek the player"
     echo "DONE bad=1"
     exit 1
 fi
