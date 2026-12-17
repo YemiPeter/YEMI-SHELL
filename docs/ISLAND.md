@@ -56,6 +56,17 @@ What that changes from today:
   Idle/Lock, Backups, Updates...), **shown in the island's own design**, without opening the pill. Is that right,
   and which of those sections do you want in the island?
 
+- **Changed by the owner (2026-12-17): settings move out into their own window, for both styles.**
+  - Neither the island nor the pill shows settings inside itself any more. Instead, each style gets its **own
+    dedicated settings window**, opened from the settings button/tab or a keybind (the same Settings key in both
+    styles, each opening its own window).
+  - **Island settings window:** designed on the **macOS philosophy** (System Settings), plus features the owner
+    picks from designs seen on Reddit. The owner will give a **reference** and the list of settings; the design is
+    then customised to the owner's choices.
+  - **Pill settings window:** also its own window (the owner's settings card remake, `docs/FEATURES.md` section 5).
+  - **Not started.** Waiting for the owner's reference and settings list. The current island Settings tab (Bar style,
+    Glass) stays until the window replaces it; the open question above is replaced by this.
+
 ## 3. Strict mode: island on means pill off
 
 - **Asked:** even in island mode, the keybinds still open and toggle the pill. The two designs are different, so

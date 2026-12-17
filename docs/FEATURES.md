@@ -88,6 +88,9 @@ This file is where they go.
 
 - **Settings card remake (2026-12-17):** the owner is redoing the pill's settings card. Pill only; the island gets
   its own settings (`docs/ISLAND.md` item 2).
+- **Settings in its own window (2026-12-17):** the pill's settings leave the pill and open in a dedicated settings
+  window (settings button or keybind), like the island's (`docs/ISLAND.md` item 2). Waiting for the owner's
+  reference.
 
 ## 6. Still to come
 
