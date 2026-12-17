@@ -140,3 +140,9 @@ function wrapStep(sel, count, dir) {
         return 0;
     return ((sel + dir) % count + count) % count;
 }
+
+// Where the launcher and wallpaper picker grow out of and shrink back into:
+// the centre of the small island at the top centre of the screen.
+function growOrigin(screenWidth, topMargin, compactHeight) {
+    return { x: screenWidth / 2, y: topMargin + compactHeight / 2 };
+}

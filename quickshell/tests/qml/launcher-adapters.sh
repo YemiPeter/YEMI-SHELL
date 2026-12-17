@@ -39,6 +39,13 @@ ShellRoot {
         LauncherState.activate();
         check("pick goes through Walls.apply", FakePill.Walls.applied, "/w/sea.jpg");
         check("a pick closes the picker", LauncherState.shown, false);
+        // carousel style: typing jumps to the best match, the strip keeps every wallpaper
+        LauncherState.open("walls");
+        LauncherState.query = "sea";
+        LauncherState.jumpCarousel();
+        check("carousel keeps the whole strip while searching", LauncherState.wallpaperMatches.length, 2);
+        check("typing jumps the carousel to the match", LauncherState.wallpaperMatches[LauncherState.wallpaperSelected].path, "/w/sea.jpg");
+        LauncherState.close();
         LauncherState.toggle("apps");
         check("toggle opens apps", LauncherState.shown && LauncherState.pane === "apps", true);
         LauncherState.toggle("walls");

@@ -155,6 +155,10 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   `set-wallpaper.sh`. pibble's grid style only for now (the carousel style and video previews come with live
   wallpapers); no gestures yet.
 
+- **Owner's changes after trying it (2026-12-17):** the wallpaper picker uses pibble's **carousel** (the sliding
+  strip; pibble's flat "carousel", not the "parallax carousel" or grid), and both full-screen windows **grow out of
+  the island** at the top centre on open and shrink back into it on close.
+
 ## 6. A dock
 
 - **Asked:** add a dock, so the island style looks more like macOS overall, but with added features.

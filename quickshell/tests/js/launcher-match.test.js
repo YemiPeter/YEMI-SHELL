@@ -64,3 +64,8 @@ test("wrapStep wraps the carousel both ways", () => {
     assert.equal(M.wrapStep(1, 3, 4), 2);
     assert.equal(M.wrapStep(0, 0, 1), 0);
 });
+
+test("growOrigin: the launcher grows out of the island's centre (top centre of the screen)", () => {
+    assert.deepEqual(plain(M.growOrigin(1920, 8, 36)), { x: 960, y: 26 });
+    assert.deepEqual(plain(M.growOrigin(2560, 12, 54)), { x: 1280, y: 39 });
+});

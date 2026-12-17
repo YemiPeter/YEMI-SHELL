@@ -108,7 +108,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] The reference copies `~/.config/quickshell/dynamic-island` and `dynamic-bar` were moved to the trash (2026-12-17, owner's call; the owner keeps their own copy). The island in `modules/island/` is the only copy in the repo now; `modules/island/NOTICE` names the original
 
 ### From the island launcher (2026-12-17)
-- [ ] Island launcher: pibble's carousel wallpaper style is copied but not offered (Settings is grid only); video previews are a do-nothing placeholder (`WallpaperVideoPool.qml`) until live wallpapers are done
+- [ ] Island launcher: the wallpaper picker uses pibble's flat carousel (owner's choice); the parallax carousel and grid are there but not offered in a setting yet; video previews are a do-nothing placeholder (`WallpaperVideoPool.qml`) until live wallpapers are done
 - [ ] Island launcher: no touch/swipe gestures and no power/reboot pull (pibble had both); keyboard and mouse only
 - [ ] Island launcher settings (grid size, style, dim) are constants in `modules/island/launcher/services/Settings.qml`, not in the island Settings tab yet
 

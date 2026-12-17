@@ -13,7 +13,8 @@ Singleton {
     readonly property int wallsCols: 3
     readonly property int wallsRows: 3
     readonly property int wallsVisible: 7
-    readonly property string wallpaperStyle: "grid"
+    // pibble ids: "carousel-flat" (shown as "carousel"), "carousel" (parallax), "grid".
+    readonly property string wallpaperStyle: "carousel-flat"
     readonly property string animStyle: "bloom"
     readonly property string launchAnimation: "grow-top-left"
     readonly property bool hiddenMenuAnimations: true

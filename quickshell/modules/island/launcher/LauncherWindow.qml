@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import "services"
+import "lib/match.js" as Match
+import "../theme" as IslandTheme
 
 // The island style's full-screen launcher (Super+Space) and wallpaper
 // picker (Super+W), in the spirit of macOS Launchpad. One window, one page
@@ -77,13 +79,28 @@ PanelWindow {
         }
     }
 
+    // Grows out of the island (top centre) on open and shrinks back into it
+    // on close (owner's choice, docs/ISLAND.md item 5).
+    readonly property var origin: Match.growOrigin(width, IslandTheme.Theme.topMargin, IslandTheme.Theme.compactHeight)
+
     Item {
         id: content
         anchors.fill: parent
+        property real grow: root.wanted ? 1 : 0.02
         opacity: root.wanted ? 1 : 0
-        scale: root.wanted ? 1 : 1.06
-        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+        transform: Scale {
+            origin.x: root.origin.x
+            origin.y: root.origin.y
+            xScale: content.grow
+            yScale: content.grow
+        }
+        Behavior on grow {
+            NumberAnimation {
+                duration: root.wanted ? 420 : 300
+                easing.type: root.wanted ? Easing.OutQuint : Easing.InCubic
+            }
+        }
+        Behavior on opacity { NumberAnimation { duration: root.wanted ? 160 : 280; easing.type: Easing.OutCubic } }
 
         // Search field (typing goes here from the moment the window opens).
         Rectangle {
