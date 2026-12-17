@@ -1,0 +1,149 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import "../lib/match.js" as Match
+
+// State for the island launcher window: which page is shown (apps or
+// walls), the search, the selection and the wallpaper carousel. Cut down
+// from pibble launcher/LauncherState.qml (GPL-3.0) to what the copied pages
+// read; no clock, clipboard, settings, power/reboot or gestures.
+Singleton {
+    id: root
+
+    property bool shown: false
+    // "apps" (Super+Space) or "walls" (Super+W).
+    property string pane: "apps"
+    property string query: ""
+
+    signal launchRequested(var entry)
+    signal wallpaperRequested(var wall)
+
+    function open(p) {
+        root.pane = p === "walls" ? "walls" : "apps";
+        root.query = "";
+        root.selected = 0;
+        root.wallpaperSelected = 0;
+        root.carouselStep = 0;
+        if (root.pane === "walls")
+            Wallpapers.rescan();
+        root.shown = true;
+    }
+    function close() { root.shown = false; }
+    // A launcher key: opens its page; the same page open closes; the other
+    // page open switches to this one.
+    function toggle(p) {
+        if (root.shown && root.pane === p)
+            root.close();
+        else
+            root.open(p);
+    }
+
+    // ---------- apps ----------
+    readonly property bool drawerOpen: root.pane === "apps"
+    readonly property var matches: Match.sortApps(Apps.all, Apps.counts, root.query)
+    property int selected: 0
+    onMatchesChanged: selected = 0
+    readonly property int appPageSize: Settings.appsCols * Settings.appsRows
+    readonly property int appPage: appPageSize > 0 ? Math.floor(selected / appPageSize) : 0
+    readonly property bool warmingApps: false
+
+    // ---------- wallpapers ----------
+    function wallpaperName(wall) { return Match.wallName(wall); }
+    readonly property var wallpaperMatches: Match.filterWalls(Wallpapers.list, root.query, Settings.wallpaperStyle)
+    property int wallpaperSelected: 0
+    onWallpaperMatchesChanged: { wallpaperSelected = 0; carouselStep = 0; }
+    readonly property int wallpaperPageSize: Settings.wallsCols * Settings.wallsRows
+    readonly property int wallpaperPage: wallpaperPageSize > 0 ? Math.floor(wallpaperSelected / wallpaperPageSize) : 0
+    readonly property int wallpaperWarmTick: 0
+    readonly property bool warmingWallpapers: false
+
+    // carousel style: unbounded step drives the slide, wallpaperSelected
+    // stays the bounded index (see pibble moveCarousel)
+    readonly property int carouselSlotSpacing: 262
+    property int carouselStep: 0
+    property real carouselAnim: carouselStep
+    property bool carouselDragging: false
+    property bool carouselEmpty: false
+    Behavior on carouselAnim {
+        enabled: !root.carouselDragging
+        NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
+    }
+    function moveCarousel(dir) {
+        const count = wallpaperMatches.length;
+        if (!count)
+            return;
+        carouselStep += dir;
+        wallpaperSelected = Match.wrapStep(wallpaperSelected, count, dir);
+    }
+    function jumpCarousel() {
+        const q = root.query.toLowerCase().trim();
+        if (!q) { carouselEmpty = false; return; }
+        let best = -1, bestScore = -Infinity;
+        for (let i = 0; i < Wallpapers.list.length; i++) {
+            const s = Match.fuzzyScore(Match.wallName(Wallpapers.list[i]).toLowerCase(), q);
+            if (s !== null && s > bestScore) { bestScore = s; best = i; }
+        }
+        if (best < 0) { carouselEmpty = true; return; }
+        carouselEmpty = false;
+        const count = Wallpapers.list.length;
+        if (count > 0 && best !== wallpaperSelected) {
+            let delta = ((best - wallpaperSelected) % count + count) % count;
+            if (delta > count / 2)
+                delta -= count;
+            carouselStep += delta;
+            wallpaperSelected = best;
+        }
+    }
+    function carouselDragTo(dx) {
+        carouselDragging = true;
+        carouselAnim = carouselStep - dx / root.carouselSlotSpacing;
+    }
+    function carouselDragEnd(dx, vx) {
+        const carried = Math.abs(dx) + Math.abs(vx) * 0.28;
+        if (carried >= 24)
+            moveCarousel((dx < 0 ? 1 : -1) * Math.max(1, Math.round(carried / root.carouselSlotSpacing)));
+        carouselDragging = false;
+        carouselAnim = Qt.binding(() => root.carouselStep);
+    }
+
+    // ---------- no power/reboot pull, no gestures in the island launcher ----------
+    readonly property real powerPull: 0
+    readonly property real rebootPull: 0
+    readonly property bool promptOpen: false
+    function gestureRelease(dx, dy) {}
+
+    // ---------- keyboard ----------
+    function navigate(dx, dy) {
+        if (pane === "apps") {
+            selected = dy !== 0
+                ? Match.vMove(selected, matches.length, Settings.appsCols, Settings.appsRows, dy)
+                : Match.hMove(selected, matches.length, dx);
+        } else if (Settings.wallpaperStyle !== "grid") {
+            moveCarousel(dy !== 0 ? dy : dx);
+        } else {
+            wallpaperSelected = dy !== 0
+                ? Match.vMove(wallpaperSelected, wallpaperMatches.length, Settings.wallsCols, Settings.wallsRows, dy)
+                : Match.hMove(wallpaperSelected, wallpaperMatches.length, dx);
+        }
+    }
+    // Enter: launch the selected app, or apply the selected wallpaper.
+    function activate() {
+        if (pane === "walls") {
+            const w = wallpaperMatches[wallpaperSelected];
+            if (w)
+                root.wallpaperRequested(w);
+        } else if (matches.length) {
+            root.launchRequested(matches[selected]);
+        }
+    }
+
+    // A wallpaper pick (Enter or a click on a tile) goes through the shell's
+    // one setter, then the picker closes.
+    onWallpaperRequested: wall => {
+        if (!wall)
+            return;
+        Wallpapers.apply(wall.path);
+        root.close();
+    }
+}

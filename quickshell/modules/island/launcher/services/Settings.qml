@@ -1,0 +1,25 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+
+// The launcher's settings: pibble's keys with pibble's defaults (config/
+// Settings.qml, config/Defaults.qml), as constants. Gestures are off for
+// now (keyboard and mouse); the island's own settings tab can take these
+// over later.
+Singleton {
+    readonly property int appsCols: 6
+    readonly property int appsRows: 4
+    readonly property int wallsCols: 3
+    readonly property int wallsRows: 3
+    readonly property int wallsVisible: 7
+    readonly property string wallpaperStyle: "grid"
+    readonly property string animStyle: "bloom"
+    readonly property string launchAnimation: "grow-top-left"
+    readonly property bool hiddenMenuAnimations: true
+    readonly property bool preload: true
+    readonly property bool singleClickActivate: true
+    readonly property real dimOpacity: 0.4
+    readonly property real fontScale: 1
+    function gesturesEnabled() { return false; }
+}
