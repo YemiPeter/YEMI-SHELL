@@ -189,7 +189,7 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 - **Later:** the C++ liquid glass. Not started; it needs its own plan (a Quickshell plugin or a Hyprland plugin).
 - **Niri:** no layer blur rule there yet, so the island is only see-through on Niri.
 
-## 7. More items
+## 8. More items
 
 The owner will add the rest of the list here.
 
