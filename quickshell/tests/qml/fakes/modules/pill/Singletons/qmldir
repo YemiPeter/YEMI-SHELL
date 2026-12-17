@@ -1,1 +1,2 @@
 singleton Battery 1.0 Battery.qml
+singleton Notifs 1.0 Notifs.qml

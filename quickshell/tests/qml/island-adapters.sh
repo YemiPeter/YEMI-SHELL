@@ -18,6 +18,7 @@ import Quickshell
 import "modules/island/services"
 import "services" as Fake
 import "modules/pill/Singletons" as FakePill
+import "singletons" as FakeS
 ShellRoot {
     property var results: []
     function check(name, got, want) {
@@ -71,6 +72,23 @@ ShellRoot {
         Media.toggle(); Media.next(); Media.seek(0.5);
         check("no battery: Battery.available", Battery.available, false);
         check("no battery: Battery.percent", Battery.percent, 0);
+        // notifications: one server (Notifs), one Do Not Disturb (Flags.dnd)
+        FakeS.Flags.dnd = false;
+        check("DND follows Flags.dnd (off)", Notifications.doNotDisturb, false);
+        FakeS.Flags.dnd = true;
+        check("DND follows Flags.dnd (on)", Notifications.doNotDisturb, true);
+        Notifications.setDoNotDisturb(false);
+        check("island DND toggle writes Flags.dnd", FakeS.Flags.dnd, false);
+        var note = { id: 7, summary: "Hi", body: "", urgency: 1, expireTimeout: -1, actions: [], appName: "app" };
+        FakePill.Notifs.tracked = [note];
+        check("history from the shell server", Notifications.history.length, 1);
+        check("count from the shell server", Notifications.count, 1);
+        FakePill.Notifs.popups = [note];
+        var shown = Activities.find("notification");
+        check("a popup becomes an island banner", !!shown && shown.data.notification === note, true);
+        check("the bannered popup leaves Notifs.popups", FakePill.Notifs.popups.length, 0);
+        Notifications.clearAll();
+        check("clearAll reaches the shell server", FakePill.Notifs.cleared, 1);
         console.log("RESULT DONE bad=" + bad);
         Qt.quit();
     }
