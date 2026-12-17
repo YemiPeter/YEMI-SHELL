@@ -89,6 +89,50 @@ ShellRoot {
         check("the bannered popup leaves Notifs.popups", FakePill.Notifs.popups.length, 0);
         Notifications.clearAll();
         check("clearAll reaches the shell server", FakePill.Notifs.cleared, 1);
+        // network: no Wi-Fi device, then one network
+        check("no wifi: networks", Network.networks.length, 0);
+        check("no wifi: wifiEnabled", Network.wifiEnabled, false);
+        check("no wifi: offline", Network.connections.length, 0);
+        var ap = { ssid: "Home", strength: 70, active: true, security: "2", isSecure: true };
+        Fake.Network.saved = ["Home"]; Fake.Network.wifiEnabled = true;
+        Fake.Network.networks = [ap]; Fake.Network.active = ap; Fake.Network.ssid = "Home";
+        check("network row ssid", Network.networks[0].ssid, "Home");
+        check("network row signal", Network.networks[0].signal, 70);
+        check("network row known", Network.networks[0].known, true);
+        check("network row secure", Network.networks[0].secure, true);
+        check("connected name", Network.connections.length > 0 ? Network.connections[0].name : "", "Home");
+        Network.connect({ ssid: "Cafe" }, "pw");
+        check("connect reaches ours", Fake.Network.lastConnect, "Cafe");
+        check("connecting shows the ssid", Network.connecting, "Cafe");
+        Fake.Network.connectionFailed("Wrong password");
+        check("failure: failedSsid", Network.failedSsid, "Cafe");
+        check("failure: error", Network.error, "Wrong password");
+        check("failure: not connecting", Network.connecting, "");
+        // stats in latto's units (percent, GiB, bytes/s)
+        Fake.SystemUsage.cpuPerc = 0.25; Fake.SystemUsage.memUsed = 4 * 1073741824; Fake.SystemUsage.memTotal = 16 * 1073741824;
+        Fake.SystemUsage.downloadSpeed = 1000;
+        check("stats cpu percent", SystemStats.cpu, 25);
+        check("stats memory percent", SystemStats.memory, 25);
+        check("stats memory GiB", SystemStats.memoryUsedGiB, 4);
+        check("stats down rate", SystemStats.downRate, 1000);
+        check("stats started our sampler", Fake.SystemUsage.active, true);
+        // clipboard and calendar from the pill singletons
+        FakePill.Cliphist.entries = [{ id: "12", preview: "hello" }, { id: "13", preview: "x" }];
+        check("clipboard items", Clipboard.items.length, 2);
+        check("clipboard text", Clipboard.items[0].text, "hello");
+        Clipboard.copy("13");
+        check("clipboard copy reaches ours", FakePill.Cliphist.copied ? FakePill.Cliphist.copied.id : "", "13");
+        Clipboard.clear();
+        check("clipboard clear reaches ours", FakePill.Cliphist.wiped, 1);
+        FakePill.Events.events = [{ date: Qt.formatDate(new Date(), "yyyy-MM-dd"), time: "09:00", text: "Standup" },
+                                  { date: "1999-01-01", time: "", text: "Old" }];
+        check("calendar: today only", Calendar.events.length, 1);
+        check("calendar title", Calendar.events[0].title, "Standup");
+        // settings constants and the agents stub
+        check("Settings.hideInFullscreen", Settings.hideInFullscreen, true);
+        check("Settings.calendarEnabled", Settings.calendarEnabled, true);
+        check("Claude stub count", Claude.count, 0);
+        check("Claude stub current", Claude.current, null);
         console.log("RESULT DONE bad=" + bad);
         Qt.quit();
     }

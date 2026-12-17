@@ -1,2 +1,4 @@
 singleton Battery 1.0 Battery.qml
 singleton Notifs 1.0 Notifs.qml
+singleton Cliphist 1.0 Cliphist.qml
+singleton Events 1.0 Events.qml

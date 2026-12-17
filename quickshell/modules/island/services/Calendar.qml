@@ -1,38 +1,26 @@
 pragma Singleton
 
 import QtQuick
-import Quickshell.Io
+import "../../pill/Singletons" as PillS
 
-// Upcoming events from khal (https://github.com/pimutils/khal), enabled with
-// calendarEnabled. The month grid itself is drawn by CalendarTab.
+// Adapter: today's entries from the shell's calendar (pill
+// Singletons/Events.qml) under latto's Calendar API: [{ time, title }], at
+// most six.
 QtObject {
     id: root
 
-    // [{ time, title }]
-    property var events: []
-
-    function parse(text) {
-        return text.split("\n")
-            .filter(line => line.indexOf("|") > 0)
-            .slice(0, 6)
-            .map(line => {
-                const bar = line.indexOf("|");
-                return { time: line.slice(0, bar), title: line.slice(bar + 1) };
-            });
+    property string today: Qt.formatDate(new Date(), "yyyy-MM-dd")
+    readonly property var events: {
+        PillS.Events.events;    // re-evaluate when the calendar changes
+        return (PillS.Events.forDate(today) || []).slice(0, 6)
+            .map(e => ({ time: e.time || "", title: e.text || "" }));
     }
 
-    property Process probe: Process {
-        command: ["khal", "list", "today", "3d", "--format", "{start-time}|{title}", "--day-format", ""]
-        stdout: StdioCollector {
-            onStreamFinished: root.events = root.parse(this.text)
-        }
-    }
-
-    property Timer timer: Timer {
-        interval: 300000
-        running: Settings.calendarEnabled
+    // Roll over at midnight.
+    property Timer dayTimer: Timer {
+        interval: 60000
         repeat: true
-        triggeredOnStart: true
-        onTriggered: root.probe.running = true
+        running: true
+        onTriggered: root.today = Qt.formatDate(new Date(), "yyyy-MM-dd")
     }
 }

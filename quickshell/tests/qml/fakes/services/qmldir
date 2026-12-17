@@ -4,3 +4,5 @@ singleton Brightness 1.0 Brightness.qml
 singleton Privacy 1.0 Privacy.qml
 singleton IdleInhibitor 1.0 IdleInhibitor.qml
 singleton Hyprsunset 1.0 Hyprsunset.qml
+singleton Network 1.0 Network.qml
+singleton SystemUsage 1.0 SystemUsage.qml
