@@ -24,6 +24,9 @@ Singleton {
     // Dynamic backlight device discovery
     property string backlightDevice: ""
     readonly property string backlightPath: backlightDevice.length > 0 ? "/sys/class/backlight/" + backlightDevice + "/brightness" : ""
+    // True once a backlight device was found (readMaxBrightness/readBrightness
+    // need it; it was referenced but never declared).
+    readonly property bool backlightAvailable: backlightDevice.length > 0
     readonly property string maxBrightnessPath: backlightDevice.length > 0 ? "/sys/class/backlight/" + backlightDevice + "/max_brightness" : ""
 
     property int currentValue: 0

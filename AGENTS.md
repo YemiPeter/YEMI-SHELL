@@ -78,6 +78,7 @@ bash quickshell/tests/qml/players-pick.sh                # runs a real Quickshel
 bash quickshell/tests/qml/island-load.sh                 # island views load against fakes
 bash quickshell/tests/qml/island-adapters.sh             # island adapters against fakes of our services
 bash quickshell/tests/qml/island-stats.sh                # island stats against the real SystemUsage
+bash quickshell/tests/qml/brightness-read.sh             # real Brightness service reads the backlight
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

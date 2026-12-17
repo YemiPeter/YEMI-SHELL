@@ -92,7 +92,6 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [x] **Live check (2026-12-17, Hyprland, eDP-1):** branch shell started clean; pill style looked the same as before; switched pill → island → pill → island live with no crash; the island expands on hover with our data (stats tab), one notification = one island banner and no pill toast; back in pill a notification is a normal pill toast; `qs ipc call settings toggle` opens Settings in island mode and the island hides while it is open. Fixed during the check: island text was near-invisible (Dyn.onSurface reads black at runtime, and the engine's `outline` is too dark for text)
 - [ ] Live check still to do: fullscreen hide (no window had focus during the check, and focus was not taken from the owner's windows), the island's gear button and DND toggle by mouse
 - [ ] `Dyn.onSurface` reads `#000000` at runtime even though its binding has a fallback (QML quirk with `on*` property names). Nothing but the island used it; the island now reads `Dyn.active.on_surface`. Rename the Dyn properties (e.g. `textOnSurface`) before anyone else uses them
-- [ ] In island mode `services/Brightness.qml:45` logs `ReferenceError: backlightAvailable is not defined` repeatedly (pre-existing bug, now hit often), so brightness readings may not refresh
 - [ ] Camera-in-use indicator: the island's Privacy adapter has no camera source (the shell's `services/Privacy.qml` only knows mic and screen sharing), so the green camera dot never shows
 - [ ] Wi-Fi in the island: no captive-portal "needs sign-in" detection and no 802.1X (enterprise) login; the overview's network line shows only the active Wi-Fi, never a wired connection
 - [ ] Fullscreen hide is Hyprland-only (latto reads `Hyprland.monitorFor(...).activeWorkspace.hasFullscreen`); on Niri the island stays over fullscreen windows. Niri is otherwise untested for the island too
@@ -104,7 +103,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Island geometry scales with `Flags.uiScale` only, not with screen height like the pill; font sizes do not scale at all
 - [ ] Island lyrics (latto `Lyrics.qml`, on by default) send each playing track's title and artist to lrclib.net. Decide whether to keep it on
 - [ ] Island Brightness only knows the laptop backlight; DDC (external monitor) brightness is not offered there
-- [ ] Pre-existing: `services/Brightness.qml` lines 41 and 45 use `backlightAvailable`, which is not defined (ReferenceError when those paths run)
+- [x] Pre-existing: `services/Brightness.qml` used an undeclared `backlightAvailable`, so it never read the backlight and stayed at its 0.5 start value (pill and island). Fixed 2026-12-17, test `tests/qml/brightness-read.sh`
 - [ ] Review minors left for later (2026-12-17): island volume can read above 100% (shell allows 200%); the lone "Bar style" row draws a hairline under it in island mode; clipboard image entries show their raw preview text; the island's notification history is only the live list, not the pill's saved history; one `closed` handler per banner is never disconnected
 - [ ] The reference copies `~/.config/quickshell/dynamic-island` and `dynamic-bar` are still untracked in the live checkout; delete or keep them outside the repo once the island is merged
 
