@@ -32,10 +32,11 @@ What that changes from today:
 - **How I read it:** the island reserves a strip at the top of the screen, the same way the pill bar does today,
   so tiled windows start below it. The strip is as tall as the small island plus its gap (about 44 px at UI scale
   1).
-- **Open question:** when the island opens (hover, a notification banner), it is taller than the strip. Should it
-  open **over** the windows below for that moment (like macOS), or should the strip be tall enough that it never
-  covers anything (a much taller empty strip)? My pick: open over the windows, strip only as tall as the small
-  island.
+- **Decided by the owner (2026-12-17): option A.** The strip fits the **small** island only (about 44 px at UI
+  scale 1); windows start below it, so their title bars and tabs are free. When the island opens (hover, a
+  notification), the big panel grows **over** the top of the app for that moment and shrinks back when you leave,
+  like macOS. Windows never get resized by the island opening (option B, a strip as tall as the open island
+  (~290 px), was turned down: it wastes the screen).
 
 ## 2. The island has its own settings
 
