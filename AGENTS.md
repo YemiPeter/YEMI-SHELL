@@ -94,6 +94,11 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
   `PillQuickCount`; settings screens are the other files there. Active media player rule is in
   `services/Players.qml` (`pick()`).
 - Alt+Tab: the compositor binds keys and calls `qs ipc call altSwitcher ...` (see `docs/ALT-SWITCHER.md`).
+- Island bar style (`modules/island/`, `Flags.barStyle = "island"`): latto's island, floating only. Its components
+  call services by latto's names; every service the shell already has is an **adapter of the same name** in
+  `modules/island/services/` that reads ours (Players, Notifs, Audio, Network...). Add island features against those
+  adapters, never by adding a second service. Pure logic in `modules/island/lib/*.js`. In island mode `PillOverlay`
+  runs surfaces-only (no resting pill, no toasts) so Settings still opens.
 - Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
   whole config if a key combination is bound twice.
 - Installer today (`install.sh`) is Arch-only and partial; the v1 plan is a `deps/manifest.toml` plus a

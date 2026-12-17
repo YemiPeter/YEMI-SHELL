@@ -95,6 +95,15 @@ Extend the existing `WelcomeDialog.qml` + `FirstRunExperience` service into a mu
 
 `yemi doctor`: checks every manifest item (binary present, version, service running, config linked) and prints a fix command. Powers both the dashboard's health page and CI.
 
+## Redesign 1. Island bar style (started 2026-12-17)
+
+A second bar style, `barStyle = "island"`: one floating dynamic island per monitor, ported from latto into
+`quickshell/modules/island/` and wired to the shell's own services through adapter singletons. The pill style is
+unchanged and stays the default. Switch: Settings → Appearance → Bar → Bar style. Design:
+`docs/superpowers/specs/2026-12-16-island-bar-design.md`, plan: `docs/superpowers/plans/2026-12-17-island-bar.md`.
+Branch `claude/island-bar` (not merged, not pushed). Status: built and tested offscreen; **not yet run on the live
+desktop** (plan Task 8 waits for the owner's OK).
+
 ---
 
 # Dependency manifest design (the "everything is a git URL" plan)

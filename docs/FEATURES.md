@@ -101,6 +101,9 @@ appear.
 
 ## 7. Dynamic-island bar style (decided 2026-12-16)
 
+**Built on branch `claude/island-bar` (2026-12-17), not merged yet.** It is the single floating island (no wings,
+no notch); see `docs/MAP.md` "Redesign 1".
+
 A second bar style next to the pill, switchable in Settings (`barStyle`: `pill` | `island`). The pill (design 1) stays
 exactly as it is.
 

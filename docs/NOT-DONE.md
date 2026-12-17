@@ -88,6 +88,19 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] skwd is pinned to nothing: the AUR `-bin` packages float to whatever upstream ships. The manifest should pin a tested version (currently 1.0.0_beta.17)
 - [ ] `~/YEMI-SHELL/skwd-wall/` is an old v1 copy (config + reload scripts); likely obsolete
 
+### From the island bar (2026-12-17, branch `claude/island-bar`)
+- [ ] **Not run live yet.** Everything is tested offscreen (`tests/qml/island-load.sh`, `island-adapters.sh`, Node libs); the island window itself, surfaces-only pill, style switching and fullscreen hide need the plan's Task 8 on the real desktop
+- [ ] Camera-in-use indicator: the island's Privacy adapter has no camera source (the shell's `services/Privacy.qml` only knows mic and screen sharing), so the green camera dot never shows
+- [ ] Wi-Fi in the island: no captive-portal "needs sign-in" detection and no 802.1X (enterprise) login; the overview's network line shows only the active Wi-Fi, never a wired connection
+- [ ] Fullscreen hide is Hyprland-only (latto reads `Hyprland.monitorFor(...).activeWorkspace.hasFullscreen`); on Niri the island stays over fullscreen windows. Niri is otherwise untested for the island too
+- [ ] The pill's own volume/brightness OSD is hidden in island mode (no resting pill); the island shows those through latto's Hud instead. `modules/osd/` exists but `shell.qml` never loads it
+- [ ] Two pomodoros now exist (the pill's `TimerService` and the island's latto `Timers`); they are independent and can both run
+- [ ] Two process samplers can run together (pill sysmon's `SystemUsage.topProcesses` and the island's latto `Processes`, which ranks per app by CPU and memory)
+- [ ] Island settings are constants with latto's defaults (`modules/island/services/Settings.qml`); none are in `Flags.qml` or Settings yet (tabs, media always shown, hover to expand...)
+- [ ] Agents chip and Claude/Codex hooks (latto `integrations/`) are left out; `services/Claude.qml` is an empty stub
+- [ ] Island geometry scales with `Flags.uiScale` only, not with screen height like the pill
+- [ ] The reference copies `~/.config/quickshell/dynamic-island` and `dynamic-bar` are still untracked in the live checkout; delete or keep them outside the repo once the island is merged
+
 ### From the B mapping (2026-12-13)
 - [x] fastfetch colours stale since July: fixed by B1 (now rendered from `colors.json`)
 - [x] GTK apps wallpaper-themed: `gtk` target in theme-targets.py writes `gtk-3.0/` + `gtk-4.0/yemi-colors.css` and imports it from `gtk.css`; toggle "Theme GTK apps" in Settings > Appearance (`themeGtk`). libadwaita (Nautilus) verified by screenshot; GTK3 verified by resolved colour lookup, and Thunar (GTK3) confirmed by pixel check against the palette; it reads as near-black because views use the darkest surface
