@@ -7,7 +7,7 @@ out of it.
 
 Not started. This file has two halves:
 1. **What the references show**, named piece by piece (written by Claude from the owner's screenshots and
-   the NotchBar video, 2026-12-17).
+   the NotchBar video, 2026-12-17; second batch 2026-12-18).
 2. **The owner's list**: what the owner actually wants, in their words. Empty until they fill it in.
 
 Nothing here is a decision yet. We take the look and ideas, never the code (the references are other
@@ -22,9 +22,13 @@ people's apps).
 
 ## 1. What the references show
 
-References: **NotchBar** (video, macOS, open source), **OpenPixel**
-(Reddit, 4 shots), **Vorssaint** (Reddit, "compact" setting), **PixelPerch** (Reddit, 2 shots, Windows,
-island plus glass dock).
+**Main reference: NotchBar** (the purple video, macOS, open source). The others add ideas on top:
+**OpenPixel** (Reddit, 4 shots), **Vorssaint** (Reddit, "compact" setting plus 6 shots of its settings),
+**PixelPerch** (Reddit, 2 shots, Windows, island plus glass dock), **Mac island video** (second video,
+pale background with a Finder window), **Live activities** (Reddit, "Dynamic island for non-notch Macs"),
+**Phone island** (an Android island app, "Media controls from any screen").
+
+Not a reference: the Hyprland video with the drawn girl resting her chin on her hand (another rice).
 
 ### 1.1 The shape
 
@@ -34,6 +38,8 @@ island plus glass dock).
 | S2 | Resting notch with two tiny items | NotchBar | Closed notch shows a small music bars icon on the left and an app icon on the right, nothing else. |
 | S3 | Grows into a panel | all | Hover or click and the notch widens and drops down into a big rounded panel, then shrinks back. |
 | S4 | Dark glass panel | PixelPerch | Panel is dark and see-through with blur; PixelPerch tints it with the wallpaper colour. |
+| S5 | Thin resting pill | Mac island video, Phone island | Closed: a slim black pill with album art on the left and live audio bars on the right. |
+| S6 | Shape follows the job | Mac island video | The same pill turns into a player, a calendar, or a one-line notice, each its own size. |
 
 ### 1.2 Tab strip (top row of the open panel)
 
@@ -55,6 +61,7 @@ island plus glass dock).
 | H4 | Month calendar | NotchBar | Full month grid, today circled. |
 | H5 | Up next | NotchBar | Next events list with times ("Design review", "Gym", "Sprint planning") and a green Join button. |
 | H6 | Timer chips | NotchBar | Timer with quick buttons 5m / 15m / 25m. |
+| H7 | Calendar card | Mac island video | Day name in red, big date number, "No events today / Your day is clear", month grid with today in a red circle. |
 
 ### 1.4 Music player
 
@@ -69,6 +76,10 @@ island plus glass dock).
 | M7 | Empty state | OpenPixel | "Nothing playing / Play music or video" with greyed controls. |
 | M8 | Pin, settings, collapse | Vorssaint | Small pin, gear and up-arrow at the top right of the player card. |
 | M9 | Compact setting | Vorssaint | A smaller version of the player card ("compact" option). |
+| M10 | Scrolling title | Mac island video | Long song and artist names slide sideways (marquee) instead of being cut off. |
+| M11 | Output button | Mac island video | Screen/speaker button on the right of the controls; hovering it shows a volume slider under the controls. |
+| M12 | Accent from the art | Mac island video, Phone island | Progress bar, audio bars and title take a colour from the album art (blue, orange). |
+| M13 | Wavy progress, round buttons | Phone island | Wavy played line with a dot, flower-shaped round buttons for back / pause / next, shuffle and a "liked" tick. |
 
 ### 1.5 Quick pop-ups (the notch reacting to events)
 
@@ -77,6 +88,9 @@ island plus glass dock).
 | P1 | Earbuds battery | NotchBar | "AirPods Pro", case low warning, Left 82% / Right 79% / Case 15% with bars, volume 62%. (Ours: Bluetooth headphones.) |
 | P2 | Meeting reminder | NotchBar | "Design review, starts in 5 min" with Snooze and a green Join. |
 | P3 | Device rings | Vorssaint | Corner widget of round battery rings for laptop, earbuds, case. |
+| P4 | Do Not Disturb notice | Mac island video | Pill briefly shows a moon icon and "On" when Do Not Disturb turns on. |
+| P5 | Live activities when closed | Live activities | The closed notch keeps one live thing on its two ends: music (art + bars), timer (icon + 0:49), pomodoro (tomato + 24:56), next meeting (calendar + "in 4m"). |
+| P6 | Indicators list | Vorssaint | Which events pop up in the island: volume, brightness, keyboard light, microphone, battery, accessory alerts, clipboard, captures, new track. Accessories warn once at 20%. |
 
 ### 1.6 Claude / AI
 
@@ -101,6 +115,26 @@ island plus glass dock).
 | F1 | Very light | NotchBar | "0.1% CPU at rest". A goal for us too. |
 | F2 | Hover to open, leave to close | all | No click needed to peek. |
 | F3 | Smooth size morph | all | Size and shape animate between states rather than jump. |
+| F4 | Dims with its window | Mac island video | When the window behind loses focus the island stays; the scene shows it is above every window. |
+
+### 1.9 Settings (Vorssaint), for our settings window
+
+| # | Piece | Seen in | What it is |
+|---|-------|---------|-----------|
+| C1 | On/off switch | Vorssaint | One switch at the top: island on, or keep the separate panels. |
+| C2 | Four tabs | Vorssaint | Layout, Content, Activity, Behavior. |
+| C3 | Layout editor | Vorssaint | Live preview of the island with "+" spots around it: click + to add a button, drag buttons around, click one to edit. |
+| C4 | Size | Vorssaint | Compact, Spacious, Custom; a "translucent background" switch. |
+| C5 | Screens without a notch | Vorssaint | Choose Capsule (floating pill) or Notch (attached), with width, height and distance-from-top sliders, and "show outline". |
+| C6 | Sections list | Vorssaint | Tick and drag to reorder what the island holds: Controls, Volume mixer, Now playing, Clipboard, Recent captures, Files, System, Tools, Calendar, Notifications, Timer, Camera mirror, Downloads, Scratchpad, AI agents, Watch. Live preview beside it. |
+| C7 | Controls and shortcuts | Vorssaint | Tiles to add to the Controls page: now playing, volume, brightness, volume mixer, keep awake, timer, calendar, mute mic, screenshot, screen recording, speed test, open app panel, command bar, scratchpad. |
+| C8 | Closed look | Vorssaint | What the closed island shows: Nothing, Battery, or Music. "Show over the menus" when space is short. |
+| C9 | Lock screen | Vorssaint | Show music and live activities on the lock screen; lock and unlock sounds. |
+| C10 | Opening | Vorssaint | Click to open, Preview on hover, Expand on hover, Hidden until hover; activation time (0.15 s) and closing time (0.10 s) sliders. |
+| C11 | Gestures | Vorssaint | Scroll down to open, scroll up to close, swipe left/right over music to change track; haptic feedback. |
+| C12 | Reopen on | Vorssaint | "Last page" choice; open the page of whatever the closed island is showing. |
+| C13 | Which screen | Vorssaint | Automatic, Built-in, Main, Follow pointer, All displays; hide in full screen. |
+| C14 | Where things open | Vorssaint | For each tool (app panel, tools, clipboard, files, captures, scratchpad): open inside the island or in a separate window. |
 
 ---
 
