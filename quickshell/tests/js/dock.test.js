@@ -43,3 +43,25 @@ test("dockShown: always-show is always up; auto-hide shows on the bottom edge or
     assert.equal(D.dockShown("autohide", true, false), true);
     assert.equal(D.dockShown("autohide", false, true), true);
 });
+
+test("togglePinned: right-click pins an app at the end, or unpins it; the list is a new array", () => {
+    const list = ["firefox"];
+    const pinned = D.togglePinned(list, "kitty");
+    assert.deepEqual(plain(pinned), ["firefox", "kitty"]);
+    assert.deepEqual(plain(list), ["firefox"]);
+    assert.deepEqual(plain(D.togglePinned(pinned, "firefox")), ["kitty"]);
+    assert.deepEqual(plain(D.togglePinned(null, "kitty")), ["kitty"]);
+    assert.deepEqual(plain(D.togglePinned(["a"], "")), ["a"]);
+});
+
+test("windowOf: app id and focus from a Hyprland or Niri window", () => {
+    // Hyprland (Quickshell.Hyprland toplevel): lastIpcObject.class, activated / address
+    assert.deepEqual(plain(D.windowOf({ lastIpcObject: { class: "kitty" }, activated: true }, {}, false)), { appId: "kitty", focused: true });
+    assert.deepEqual(plain(D.windowOf({ wayland: { appId: "firefox" }, address: "a1" }, { address: "a1" }, false)), { appId: "firefox", focused: true });
+    assert.deepEqual(plain(D.windowOf({ wayland: { appId: "firefox" }, address: "a1" }, { address: "b2" }, false)), { appId: "firefox", focused: false });
+    // Niri: app_id, id / is_focused
+    assert.deepEqual(plain(D.windowOf({ app_id: "foot", id: 7 }, { id: 7 }, true)), { appId: "foot", focused: true });
+    assert.deepEqual(plain(D.windowOf({ app_id: "foot", id: 7, is_focused: false }, { id: 8 }, true)), { appId: "foot", focused: false });
+    assert.equal(D.windowOf(null, null, false), null);
+    assert.equal(D.windowOf({}, null, false), null);
+});

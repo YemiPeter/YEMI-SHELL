@@ -12,7 +12,7 @@ Row {
 
     spacing: 10
 
-    readonly property real cardWidth: (width - spacing) / 2
+    readonly property real cardWidth: (width - 2 * spacing) / 3
     readonly property bool islandStyle: QsSingletons.Flags.barStyle === "island"
 
     Card {
@@ -53,6 +53,32 @@ Row {
             label: "Glass"
             checked: Settings.glass
             onClicked: QsSingletons.Flags.islandGlass = !Settings.glass
+        }
+    }
+
+    Card {
+        width: root.cardWidth
+        height: root.height
+        title: "Dock"
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 8
+
+            QuickToggle {
+                objectName: "islandDockAutoHide"
+                icon: "chevronRight"
+                label: "Auto-hide"
+                checked: QsSingletons.Flags.islandDockMode !== "always"
+                onClicked: QsSingletons.Flags.islandDockMode = checked ? "always" : "autohide"
+            }
+            QuickToggle {
+                objectName: "islandDockMagnify"
+                icon: "focus"
+                label: "Magnify"
+                checked: QsSingletons.Flags.islandDockMagnify
+                onClicked: QsSingletons.Flags.islandDockMagnify = !QsSingletons.Flags.islandDockMagnify
+            }
         }
     }
 }

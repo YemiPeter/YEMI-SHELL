@@ -55,3 +55,41 @@ function dockShown(mode, atEdge, inUse) {
         return true;
     return !!(atEdge || inUse);
 }
+
+// Right-click on a dock icon: pin it (added at the end) or unpin it. Returns
+// a new array, so a property holding it notifies.
+function togglePinned(list, appId) {
+    var out = (list || []).slice();
+    if (!appId)
+        return out;
+    var i = out.indexOf(appId);
+    if (i >= 0)
+        out.splice(i, 1);
+    else
+        out.push(appId);
+    return out;
+}
+
+// { appId, focused } for one compositor window, or null. Handles Hyprland's
+// and Niri's window shapes (the same fields the bar's app icons read).
+function windowOf(tl, active, isNiri) {
+    if (!tl)
+        return null;
+    var appId = (typeof tl.appId === "string" && tl.appId) ? tl.appId
+        : (tl.wayland && typeof tl.wayland.appId === "string" && tl.wayland.appId) ? tl.wayland.appId
+        : (typeof tl.app_id === "string" && tl.app_id) ? tl.app_id
+        : tl.clazz ? tl.clazz
+        : (tl.lastIpcObject && tl.lastIpcObject.class) ? tl.lastIpcObject.class
+        : "";
+    if (!appId)
+        return null;
+    var focused = false;
+    if (isNiri) {
+        focused = !!(active && active.id != null && tl.id != null && String(active.id) === String(tl.id))
+            || tl.is_focused === true || tl.is_active === true;
+    } else {
+        focused = tl.activated === true
+            || !!(active && active.address && tl.address && String(active.address) === String(tl.address));
+    }
+    return { appId: appId, focused: focused };
+}

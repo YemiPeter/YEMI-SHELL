@@ -21,3 +21,18 @@ hl.layer_rule({
     match     = { namespace = "quickshell:launcher" },
     animation = "fade",
 })
+
+-- Island dock (namespace quickshell:dock, quickshell/modules/island/dock/):
+-- frosted like the island, and it slides itself in and out in QML when it
+-- auto-hides, so Hyprland only fades it instead of its bounce+slide.
+hl.layer_rule({
+    name         = "island-dock-blur",
+    match        = { namespace = "quickshell:dock" },
+    blur         = true,
+    ignore_alpha = 0,
+})
+hl.layer_rule({
+    name      = "island-dock-anim",
+    match     = { namespace = "quickshell:dock" },
+    animation = "fade",
+})

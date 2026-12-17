@@ -58,6 +58,15 @@ ShellRoot {
             FakeS.Flags.islandGlass = true;
             if (glass) glass.clicked();
             var glassOk = !!glass && FakeS.Flags.islandGlass === false && Settings.glass === false;
+            // Dock: Auto-hide on/off and the hover wave on/off.
+            var autoHide = find(st, "islandDockAutoHide"), magnify = find(st, "islandDockMagnify");
+            FakeS.Flags.islandDockMode = "autohide"; FakeS.Flags.islandDockMagnify = true;
+            if (autoHide) autoHide.clicked();
+            if (magnify) magnify.clicked();
+            var dockOk = !!autoHide && !!magnify && FakeS.Flags.islandDockMode === "always" && FakeS.Flags.islandDockMagnify === false;
+            if (autoHide) autoHide.clicked();
+            dockOk = dockOk && FakeS.Flags.islandDockMode === "autohide";
+            glassOk = glassOk && dockOk;
             FakeS.Flags.islandGlass = true; FakeS.Flags.barStyle = "island";
             console.log("RESULT SETTINGS " + (gearOk && styleOk && glassOk ? "ok" : "missing gear=" + gearOk + " style=" + styleOk + " glass=" + glassOk));
             // Text must stay readable on the island in a real dark palette.

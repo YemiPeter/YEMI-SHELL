@@ -212,6 +212,8 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   (`autohide`|`always`), `islandDockMagnify`, `islandDockPinned` in `flags.json`; toggles in the island Settings
   tab until the island settings window replaces it. Code in `quickshell/modules/island/dock/`, logic in
   `dock/lib/dock.js` (tested); open windows from the shared `Compositor` service.
+- **Status: built 2026-12-17** (`modules/island/dock/`), tested offscreen (logic and the shelf's wave); the dock
+  window itself is checked live. Hyprland rules for `quickshell:dock` in `hypr/modules/shell-layers.lua`.
 - **Later:** the owner's other added dock features.
 
 ## 7. Glass look

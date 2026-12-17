@@ -84,6 +84,9 @@ Singleton {
     property alias barShadow: adapter.barShadow
     property alias barStyle: adapter.barStyle
     property alias islandGlass: adapter.islandGlass
+    property alias islandDockMode: adapter.islandDockMode
+    property alias islandDockMagnify: adapter.islandDockMagnify
+    property alias islandDockPinned: adapter.islandDockPinned
     property alias backdropEffects: adapter.backdropEffects
     property alias backdropDim: adapter.backdropDim
     property alias backdropVignette: adapter.backdropVignette
@@ -249,6 +252,12 @@ Singleton {
             property string barStyle: "pill"
             // Island style: see-through fill frosted by Hyprland's layer blur.
             property bool islandGlass: true
+            // Island style dock (docs/ISLAND.md item 6): "autohide" (default)
+            // or "always" (windows keep clear of it); the hover wave; the
+            // pinned apps' ids in dock order.
+            property string islandDockMode: "autohide"
+            property bool islandDockMagnify: true
+            property var islandDockPinned: []
     property bool backdropEffects: true
     property real backdropDim: 0.20
     property real backdropVignette: 0.35
