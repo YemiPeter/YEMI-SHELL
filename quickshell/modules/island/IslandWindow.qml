@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import "services"
 import "components"
 import "theme"
+import "lib/mode.js" as Mode
 
 // One island per monitor, anchored top-centre. The window spans the full width
 // so the pill can grow, while the input mask limits the pointer to the pill.
@@ -50,29 +51,18 @@ PanelWindow {
         && !!(hyprMonitor && hyprMonitor.activeWorkspace && hyprMonitor.activeWorkspace.hasFullscreen)
 
     readonly property bool expanded: open
-    readonly property string mode: {
-        if (expanded)
-            return "expanded";
-        // In fullscreen only notifications come through.
-        if (fullscreen)
-            return Activities.find("notification") ? "notification" : "hidden";
-        if (Activities.current)
-            return modeFor(Activities.current.kind);
-        return Settings.mediaAlwaysShown === true && Media.playing ? "media" : "idle";
-    }
+    readonly property string mode: Mode.islandMode({
+        expanded: expanded,
+        fullscreen: fullscreen,
+        notificationQueued: !!Activities.find("notification"),
+        activityKind: Activities.current ? Activities.current.kind : null,
+        mediaAlwaysShown: Settings.mediaAlwaysShown,
+        playing: Media.playing
+    })
 
     // The notification banner takes the pointer: hovering it pauses it
     // instead of opening the island, so it can be clicked.
     readonly property bool bannerMode: mode === "notification"
-
-    function modeFor(kind) {
-        if (kind === "notification") return "notification";
-        if (kind === "nowPlaying") return "media";
-        if (kind === "claude") return "claude";
-        return "alert";
-    }
-
-
 
     Timer {
         id: openTimer
