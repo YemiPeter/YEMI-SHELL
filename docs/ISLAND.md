@@ -148,6 +148,13 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 - **Settings card:** the island's settings are item 2. (The pill's own settings card is being remade by the owner
   separately; that is pill work, see `docs/FEATURES.md` section 5.)
 
+- **Status: built 2026-12-17** (`modules/island/launcher/`, plan `docs/superpowers/plans/2026-12-17-island-launcher.md`),
+  tested offscreen, not yet seen live. Super+Space opens the app launcher, Super+W the wallpaper picker, each full
+  screen with a search field; arrows move, Enter launches or applies, Escape or a click outside closes; the same key
+  again closes, the other key switches. Wallpapers come from the shell's list and are applied through
+  `set-wallpaper.sh`. pibble's grid style only for now (the carousel style and video previews come with live
+  wallpapers); no gestures yet.
+
 ## 6. A dock
 
 - **Asked:** add a dock, so the island style looks more like macOS overall, but with added features.

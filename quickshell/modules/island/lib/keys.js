@@ -16,3 +16,15 @@ var TABS = {
 function islandTabFor(surface) {
     return Object.prototype.hasOwnProperty.call(TABS, surface) ? TABS[surface] : "";
 }
+
+// The launcher and the wallpaper picker are full-screen windows of their own
+// (modules/island/launcher), each on its own key: this gives the page a pill
+// screen request opens there, or "".
+var PANES = {
+    launcher: "apps",
+    wallpaper: "walls"
+};
+
+function launcherPaneFor(surface) {
+    return Object.prototype.hasOwnProperty.call(PANES, surface) ? PANES[surface] : "";
+}

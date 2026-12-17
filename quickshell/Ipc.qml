@@ -6,6 +6,7 @@ import "services" as QsServices
 import "singletons" as QsSingletons
 import "modules/pill/Singletons"
 import "modules/island/services" as Island
+import "modules/island/launcher/services" as IslandLauncher
 import "modules/island/lib/style.js" as Style
 import "modules/island/lib/keys.js" as Keys
 
@@ -35,6 +36,11 @@ Scope {
 
     function toggleSurface(mon, surface) {
         if (islandStyle) {
+            var pane = Keys.launcherPaneFor(surface);
+            if (pane !== "") {
+                IslandLauncher.LauncherState.toggle(pane, monitorOr(mon));
+                return;
+            }
             var tab = Keys.islandTabFor(surface);
             if (tab !== "")
                 Island.IslandState.toggleRequested(tab);

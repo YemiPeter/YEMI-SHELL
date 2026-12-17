@@ -1,6 +1,8 @@
 import QtQuick
 import Quickshell
 import "services"
+import "launcher"
+import "launcher/services" as Launcher
 
 // The island bar style: one floating island per monitor. Loaded by shell.qml
 // only while Flags.barStyle is "island" (see lib/style.js).
@@ -13,7 +15,13 @@ Item {
         Network, Calendar, Notifications, Claude, NightLight]
 
     Component.onCompleted: IslandState.live = true
-    Component.onDestruction: IslandState.live = false
+    Component.onDestruction: {
+        IslandState.live = false;
+        Launcher.LauncherState.close();
+    }
+
+    // Super+Space launcher and Super+W wallpaper picker (full screen).
+    LauncherRoot {}
 
     Variants {
         model: Quickshell.screens

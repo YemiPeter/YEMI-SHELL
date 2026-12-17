@@ -15,8 +15,15 @@ test("pill screens with an island version open that tab", () => {
     assert.equal(K.islandTabFor("battery"), "overview");
 });
 
-test("pill screens without an island version open nothing in island style", () => {
-    for (const s of ["launcher", "wallpaper", "power", "mixer", "recorder", "keybinds", "backups", "updates",
+test("pill screens without an island tab open no tab (launcher and wallpaper have their own window)", () => {
+    for (const s of ["power", "mixer", "recorder", "keybinds", "backups", "updates",
                      "panels", "alttab", "masteraudio", "appearance", "", undefined, null])
         assert.equal(K.islandTabFor(s), "");
+});
+
+test("launcherPaneFor: the launcher and wallpaper keys open their own full-screen page", () => {
+    assert.equal(K.launcherPaneFor("launcher"), "apps");
+    assert.equal(K.launcherPaneFor("wallpaper"), "walls");
+    for (const s of ["clipboard", "settings", "power", "", undefined])
+        assert.equal(K.launcherPaneFor(s), "");
 });
