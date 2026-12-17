@@ -198,10 +198,12 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 ## 6. A dock
 
 - **Asked:** add a dock, so the island style looks more like macOS overall, but with added features.
-- **How I read it:** a dock at the bottom of the screen with app icons (pinned and running apps), like the macOS
-  dock, belonging to the island style only (the pill style has no dock).
-- **Open questions:** which added features you want, whether it hides automatically or always shows (and reserves
-  space like item 1), and whether there is a reference design or repo for it.
+- **Decided by the owner (2026-12-17):** the **macOS dock philosophy**, including its hover animation: as the
+  cursor moves along the dock, the icons swell in a wave around it (macOS "magnification"). A **toggle** turns that
+  effect on and off.
+- **Belongs to the island style only** (the pill style has no dock).
+- **Open:** whether it always shows (and keeps windows clear, like the island's strip) or hides until the pointer
+  reaches the bottom edge; the other added features the owner will name.
 
 ## 7. Glass look
 
@@ -214,7 +216,15 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 - **Later:** the C++ liquid glass. Not started; it needs its own plan (a Quickshell plugin or a Hyprland plugin).
 - **Niri:** no layer blur rule there yet, so the island is only see-through on Niri.
 
-## 8. More items
+## 8. Widgets platform (both styles)
+
+- **Asked (2026-12-17):** a widget platform for **both** bar styles: widgets on the desktop.
+- **Design:** the same widgets in both styles. They may be styled per style (the island's after macOS), but the
+  owner said they can simply be the same for both sides.
+- **Not started.** Comes after the dock; the owner will say which widgets. (Earlier notes in `docs/FEATURES.md`
+  section 3, "Widgets", and the music panel becoming a widget, section 4.)
+
+## 9. More items
 
 The owner will add the rest of the list here.
 

@@ -56,6 +56,8 @@ it into this shell and tweak it.
 
 ## 3. Widgets
 
+- **2026-12-17:** a widget platform for both bar styles, the same widgets in each (see `docs/ISLAND.md` item 8).
+
 You have widget designs and want widgets on the shell.
 
 - **I need from you:** the designs (pictures or source).
