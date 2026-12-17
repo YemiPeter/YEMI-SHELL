@@ -5,6 +5,7 @@ import Quickshell
 Singleton {
     property var entries: []
     property string applied: ""
+    property string current: ""
     function apply(p) { applied = p; }
     function refresh() {}
 }

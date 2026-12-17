@@ -13,6 +13,9 @@ Singleton {
         .filter(e => e && e.path && !/\.(mp4|webm|mkv|mov)$/i.test(e.path))
         .map(e => ({ path: e.path, thumb: e.thumb || e.path, blur: "", gif: /\.gif$/i.test(e.path), video: false }))
 
+    // Path of the wallpaper on screen now (set-wallpaper.sh's state file).
+    readonly property string current: PillS.Walls.current || ""
+
     function rescan() { PillS.Walls.refresh(); }
     function apply(path) { if (path) PillS.Walls.apply(path); }
 }

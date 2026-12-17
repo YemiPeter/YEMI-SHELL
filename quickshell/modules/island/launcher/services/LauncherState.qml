@@ -33,10 +33,11 @@ Singleton {
         root.pane = p === "walls" ? "walls" : "apps";
         root.query = "";
         root.selected = 0;
-        root.wallpaperSelected = 0;
-        root.carouselStep = 0;
         if (root.pane === "walls")
             Wallpapers.rescan();
+        // The picker opens on the wallpaper in use, not on the first one.
+        root.wallpaperSelected = Match.indexOfPath(root.wallpaperMatches, Wallpapers.current);
+        root.carouselStep = root.wallpaperSelected;
         root.shown = true;
     }
     function close() { root.shown = false; }

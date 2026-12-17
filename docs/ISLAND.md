@@ -160,6 +160,10 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   the island** at the top centre on open and shrink back into it on close.
   Seen live 2026-12-17: the carousel shows the wallpapers as a sliding strip; the grow from the island is quick
   (most of it in the first ~100 ms), to be tuned by the owner's eye.
+- **Owner's fixes after more use (2026-12-17):** the picker opens on the wallpaper in use (it started at the first
+  one); the mouse wheel moves the selection in both windows (only arrow keys worked); and instead of a zoom, the
+  **island itself morphs**: its rounded box stretches from the island to the full screen, revealing the launcher or
+  picker, and shrinks back into the island on close.
 
 ## 6. A dock
 

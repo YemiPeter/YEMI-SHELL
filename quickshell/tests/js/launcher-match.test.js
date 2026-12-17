@@ -65,7 +65,25 @@ test("wrapStep wraps the carousel both ways", () => {
     assert.equal(M.wrapStep(0, 0, 1), 0);
 });
 
-test("growOrigin: the launcher grows out of the island's centre (top centre of the screen)", () => {
-    assert.deepEqual(plain(M.growOrigin(1920, 8, 36)), { x: 960, y: 26 });
-    assert.deepEqual(plain(M.growOrigin(2560, 12, 54)), { x: 1280, y: 39 });
+test("indexOfPath: where the wallpaper in use sits in the list, 0 when it is not there", () => {
+    const walls = [{ path: "/w/a.png" }, { path: "/w/b.png" }];
+    assert.equal(M.indexOfPath(walls, "/w/b.png"), 1);
+    assert.equal(M.indexOfPath(walls, "/w/zzz.png"), 0);
+    assert.equal(M.indexOfPath(walls, ""), 0);
+    assert.equal(M.indexOfPath(null, "/w/a.png"), 0);
+});
+
+test("wheelSteps: one move per 120 of wheel, the rest carried over; wheel up moves back", () => {
+    assert.deepEqual(plain(M.wheelSteps(0, -120)), { steps: 1, acc: 0 });
+    assert.deepEqual(plain(M.wheelSteps(0, 120)), { steps: -1, acc: 0 });
+    assert.deepEqual(plain(M.wheelSteps(0, -60)), { steps: 0, acc: -60 });
+    assert.deepEqual(plain(M.wheelSteps(-60, -60)), { steps: 1, acc: 0 });
+    assert.deepEqual(plain(M.wheelSteps(0, -360)), { steps: 3, acc: 0 });
+});
+
+test("morphRect: the island's rounded box at 0, the full screen at 1, halfway in between", () => {
+    const island = { x: 855, y: 8, w: 210, h: 36, r: 18 };
+    assert.deepEqual(plain(M.morphRect(0, 1920, 1080, island)), { x: 855, y: 8, w: 210, h: 36, r: 18 });
+    assert.deepEqual(plain(M.morphRect(1, 1920, 1080, island)), { x: 0, y: 0, w: 1920, h: 1080, r: 0 });
+    assert.deepEqual(plain(M.morphRect(0.5, 1920, 1080, island)), { x: 427.5, y: 4, w: 1065, h: 558, r: 9 });
 });

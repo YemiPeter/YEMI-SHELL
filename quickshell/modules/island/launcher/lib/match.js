@@ -141,8 +141,29 @@ function wrapStep(sel, count, dir) {
     return ((sel + dir) % count + count) % count;
 }
 
-// Where the launcher and wallpaper picker grow out of and shrink back into:
-// the centre of the small island at the top centre of the screen.
-function growOrigin(screenWidth, topMargin, compactHeight) {
-    return { x: screenWidth / 2, y: topMargin + compactHeight / 2 };
+// Index of the wallpaper with this path (the one in use), 0 when absent.
+function indexOfPath(walls, path) {
+    if (!walls || !path)
+        return 0;
+    for (var i = 0; i < walls.length; i++)
+        if (walls[i] && walls[i].path === path)
+            return i;
+    return 0;
+}
+
+// Mouse wheel: one selection move per 120 units (one notch), the rest kept
+// for the next event. Wheel down (negative angle) moves forward.
+function wheelSteps(acc, delta) {
+    var total = acc + delta;
+    var steps = 0;
+    while (total <= -120) { steps++; total += 120; }
+    while (total >= 120) { steps--; total -= 120; }
+    return { steps: steps, acc: total };
+}
+
+// The island morphing into the full-screen window: t = 0 is the island's
+// rounded box ({ x, y, w, h, r }), t = 1 the whole screen.
+function morphRect(t, screenW, screenH, island) {
+    function mix(a, b) { return a + (b - a) * t; }
+    return { x: mix(island.x, 0), y: mix(island.y, 0), w: mix(island.w, screenW), h: mix(island.h, screenH), r: mix(island.r, 0) };
 }

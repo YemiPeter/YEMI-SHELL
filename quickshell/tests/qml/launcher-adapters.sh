@@ -33,6 +33,11 @@ ShellRoot {
         check("wallpaper path", Wallpapers.list[0].path, "/w/forest.png");
         check("wallpaper thumb", Wallpapers.list[0].thumb, "/t/forest.png");
         check("no video flag", Wallpapers.list[1].video, false);
+        FakePill.Walls.current = "/w/sea.jpg";
+        LauncherState.open("walls");
+        check("opens on the wallpaper in use", LauncherState.wallpaperMatches[LauncherState.wallpaperSelected].path, "/w/sea.jpg");
+        LauncherState.close();
+        FakePill.Walls.current = "";
         LauncherState.open("walls");
         check("open on walls", LauncherState.shown && LauncherState.pane === "walls", true);
         LauncherState.navigate(1, 0);
