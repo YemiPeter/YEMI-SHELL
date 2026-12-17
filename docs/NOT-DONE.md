@@ -105,7 +105,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Island Brightness only knows the laptop backlight; DDC (external monitor) brightness is not offered there
 - [x] Pre-existing: `services/Brightness.qml` used an undeclared `backlightAvailable`, so it never read the backlight and stayed at its 0.5 start value (pill and island). Fixed 2026-12-17, test `tests/qml/brightness-read.sh`
 - [ ] Review minors left for later (2026-12-17): island volume can read above 100% (shell allows 200%); the lone "Bar style" row draws a hairline under it in island mode; clipboard image entries show their raw preview text; the island's notification history is only the live list, not the pill's saved history; one `closed` handler per banner is never disconnected
-- [ ] The reference copies `~/.config/quickshell/dynamic-island` and `dynamic-bar` are still untracked in the live checkout; delete or keep them outside the repo once the island is merged
+- [x] The reference copies `~/.config/quickshell/dynamic-island` and `dynamic-bar` were moved to the trash (2026-12-17, owner's call; the owner keeps their own copy). The island in `modules/island/` is the only copy in the repo now; `modules/island/NOTICE` names the original
 
 ### From the B mapping (2026-12-13)
 - [x] fastfetch colours stale since July: fixed by B1 (now rendered from `colors.json`)
