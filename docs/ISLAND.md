@@ -104,16 +104,25 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 | Opened by `pibble toggle` | the island's launcher and wallpaper keybinds (item 4) |
 | Live (video) wallpapers need qtmultimedia and ffmpeg | keep only if you use video wallpapers; otherwise drop `WallpaperVideoPool.qml` |
 
-- **Open questions:**
-  1. Should the launcher look like pibble's (its own full-screen window, the island stays as it is), or **grow
-     out of the island** (the island expands into the app drawer and wallpaper picker)?
-  2. Are the app drawer and the wallpaper picker two pages of one launcher (pibble's way, Tab between them), or two
-     separate things with their own keys?
-  3. Do you use video (live) wallpapers?
+- **Decided by the owner (2026-12-17):**
+  1. **Look:** a full-screen window like pibble's, in the spirit of macOS (Launchpad), with our own added features.
+     The island stays as it is while the launcher is open.
+  2. **Two separate things:** the **launcher** (app drawer) and the **wallpaper picker** are separate screens, each
+     opened by **its own keybind**. Not two pages of one window.
+  3. **Live (video) wallpapers:** later, a minor item. The first version shows still images only, so
+     `WallpaperVideoPool.qml`, qtmultimedia and ffmpeg are left out for now.
 - **Settings card:** the island's settings are item 2. (The pill's own settings card is being remade by the owner
   separately; that is pill work, see `docs/FEATURES.md` section 5.)
 
-## 6. More items
+## 6. A dock
+
+- **Asked:** add a dock, so the island style looks more like macOS overall, but with added features.
+- **How I read it:** a dock at the bottom of the screen with app icons (pinned and running apps), like the macOS
+  dock, belonging to the island style only (the pill style has no dock).
+- **Open questions:** which added features you want, whether it hides automatically or always shows (and reserves
+  space like item 1), and whether there is a reference design or repo for it.
+
+## 7. More items
 
 The owner will add the rest of the list here.
 
