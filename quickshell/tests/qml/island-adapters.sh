@@ -20,6 +20,7 @@ import "services" as Fake
 import "modules/pill/Singletons" as FakePill
 import "singletons" as FakeS
 ShellRoot {
+    id: shellRoot
     property var results: []
     function check(name, got, want) {
         var ok = got === want;
@@ -34,12 +35,12 @@ ShellRoot {
             shuffle: false, shuffleSupported: true, canTogglePlaying: true, canGoNext: true, canGoPrevious: true,
             canSeek: true, positionChanged: function() {} };
         Fake.Audio.volume = 0.4;
-        Fake.Brightness.brightness = 0.7;
+        Fake.Brightness.brightness = 0.7; Fake.Brightness.backlightDevice = "intel_backlight";
         FakePill.Battery.present = true; FakePill.Battery.pct = 81; FakePill.Battery.charging = true;
         FakePill.Battery.stateLabel = "Charging";
         Fake.Privacy.micActive = true; Fake.Privacy.screenSharing = true;
-        Fake.IdleInhibitor.inhibited = true;
-        Fake.Hyprsunset.enabled = true;
+        Fake.IdleInhibitor.inhibited = false;
+        Fake.Hyprsunset.enabled = false;
         check("Media.playing", Media.playing, true);
         check("Media.title", Media.title, "Song");
         check("Media.artist", Media.artist, "Band");
@@ -58,10 +59,21 @@ ShellRoot {
         check("Privacy.microphone", Privacy.microphone, true);
         check("Privacy.recording", Privacy.recording, true);
         check("Privacy.camera (no source yet)", Privacy.camera, false);
-        check("Caffeine.active", Caffeine.active, true);
+        check("Caffeine off", Caffeine.active, false);
         Caffeine.toggle();
-        check("Caffeine.toggle reaches ours", Fake.IdleInhibitor.inhibited, false);
+        check("Caffeine.toggle turns keep-awake on", Caffeine.active, true);
+        check("one inhibitor running", Fake.IdleInhibitor.processes, 1);
+        Caffeine.toggle();
+        check("Caffeine.toggle turns keep-awake off", Caffeine.active, false);
+        check("no inhibitor left", Fake.IdleInhibitor.processes, 0);
+        // night light started outside the island: running, but requested is false
+        Fake.Hyprsunset.enabled = true;
         check("NightLight.active", NightLight.active, true);
+        NightLight.toggle();
+        check("NightLight.toggle stops a night light started elsewhere", Fake.Hyprsunset.lastAction, "kill");
+        check("NightLight off", NightLight.active, false);
+        NightLight.toggle();
+        check("NightLight.toggle starts it", Fake.Hyprsunset.lastAction, "start");
         // (b) nothing there
         Fake.Players.active = null;
         FakePill.Battery.present = false; FakePill.Battery.pct = 0;
@@ -70,6 +82,9 @@ ShellRoot {
         check("no player: Media.art", Media.art, "");
         check("no player: Media.length", Media.length, 0);
         Media.toggle(); Media.next(); Media.seek(0.5);
+        Fake.Brightness.backlightDevice = "";
+        check("no backlight: Brightness.available", Brightness.available, false);
+        check("no backlight: Brightness.level", Brightness.level, 0);
         check("no battery: Battery.available", Battery.available, false);
         check("no battery: Battery.percent", Battery.percent, 0);
         // notifications: one server (Notifs), one Do Not Disturb (Flags.dnd)
@@ -87,6 +102,21 @@ ShellRoot {
         var shown = Activities.find("notification");
         check("a popup becomes an island banner", !!shown && shown.data.notification === note, true);
         check("the bannered popup leaves Notifs.popups", FakePill.Notifs.popups.length, 0);
+        FakeS.Flags.barStyle = "pill";
+        var pillNote = { id: 8, summary: "For the pill", body: "", urgency: 1, expireTimeout: -1, actions: [], appName: "app" };
+        FakePill.Notifs.popups = [pillNote];
+        check("pill style: popup stays for the pill toast", FakePill.Notifs.popups.length, 1);
+        check("pill style: no island banner", !!Activities.find("notification") && Activities.find("notification").data.notification === pillNote, false);
+        FakePill.Notifs.popups = [];
+        FakeS.Flags.barStyle = "island";
+        // an id that comes back after its notification closed banners again
+        var reused = Qt.createQmlObject('import QtQuick; QtObject { property int id: 9; property string summary: "again"; property string body: ""; property int urgency: 1; property int expireTimeout: -1; property var actions: []; property string appName: "x"; signal closed(int reason) }', shellRoot);
+        FakePill.Notifs.popups = [reused];
+        Activities.dismiss("notification");
+        reused.closed(1);
+        FakePill.Notifs.popups = [reused];
+        var again = Activities.find("notification");
+        check("a reused id banners again after close", !!again && again.data.notification === reused, true);
         Notifications.clearAll();
         check("clearAll reaches the shell server", FakePill.Notifs.cleared, 1);
         // network: no Wi-Fi device, then one network
@@ -133,6 +163,17 @@ ShellRoot {
         check("Settings.calendarEnabled", Settings.calendarEnabled, true);
         check("Claude stub count", Claude.count, 0);
         check("Claude stub current", Claude.current, null);
+        // leaving island style stops the island's own clocks and pollers
+        FakeS.Flags.dnd = false;
+        IslandState.live = true;
+        Timers.startPomodoro();
+        check("pomodoro runs while the island is live", Timers.pomodoro, true);
+        check("focus phase turns DND on", FakeS.Flags.dnd, true);
+        check("downloads poll while live", Downloads.timer.running, true);
+        IslandState.live = false;
+        check("leaving the island stops the pomodoro", Timers.pomodoro, false);
+        check("leaving the island gives DND back", FakeS.Flags.dnd, false);
+        check("leaving the island stops the downloads poll", Downloads.timer.running, false);
         console.log("RESULT DONE bad=" + bad);
         Qt.quit();
     }

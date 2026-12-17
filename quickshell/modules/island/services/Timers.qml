@@ -102,6 +102,19 @@ QtObject {
             advance();
     }
 
+    // Leaving the island style: nothing keeps counting (or holding Do Not
+    // Disturb) where it cannot be seen.
+    property Connections lifecycle: Connections {
+        target: IslandState
+        function onLiveChanged() {
+            if (!IslandState.live) {
+                root.stopPomodoro();
+                root.resetTimer();
+                root.resetStopwatch();
+            }
+        }
+    }
+
     function stopPomodoro() {
         phase = "";
         focusDone = 0;

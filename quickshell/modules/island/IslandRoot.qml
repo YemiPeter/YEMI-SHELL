@@ -12,6 +12,9 @@ Item {
     readonly property var background: [Hud, Lyrics, Clipboard, Caffeine, Privacy, Downloads, Timers, Bluetooth,
         Network, Calendar, Notifications, Claude, NightLight]
 
+    Component.onCompleted: IslandState.live = true
+    Component.onDestruction: IslandState.live = false
+
     Variants {
         model: Quickshell.screens
         delegate: IslandWindow {}

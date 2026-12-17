@@ -9,6 +9,14 @@ Singleton {
     property bool enabled: false
     property bool requested: false
 
+    // Start or stop hyprsunset now, whatever `requested` was (it may have
+    // been started outside the shell, so `requested` can disagree with it).
+    function setEnabled(on) {
+        if (on) startProc.running = true
+        else killProc.running = true
+        requested = on
+    }
+
     onRequestedChanged: {
         if (requested) {
             startProc.running = true

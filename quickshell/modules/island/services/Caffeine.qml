@@ -8,8 +8,6 @@ import "../../../services" as QsServices
 QtObject {
     readonly property bool active: !!QsServices.IdleInhibitor.inhibited
 
-    function toggle() {
-        if (active) QsServices.IdleInhibitor.disableInhibitor();
-        else QsServices.IdleInhibitor.enableInhibitor();
-    }
+    // `inhibited` is the service's input: it starts or stops the inhibitor.
+    function toggle() { QsServices.IdleInhibitor.inhibited = !active; }
 }

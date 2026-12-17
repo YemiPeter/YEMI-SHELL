@@ -7,6 +7,7 @@ import "services"
 import "components"
 import "theme"
 import "lib/mode.js" as Mode
+import "../../singletons" as QsSingletons
 
 // One island per monitor, anchored top-centre. The window spans the full width
 // so the pill can grow, while the input mask limits the pointer to the pill.
@@ -51,7 +52,13 @@ PanelWindow {
         && !!(hyprMonitor && hyprMonitor.activeWorkspace && hyprMonitor.activeWorkspace.hasFullscreen)
 
     readonly property bool expanded: open
+    // A pill surface (Settings, launcher...) open on this monitor: the
+    // island hides so it never sits over it or takes its clicks.
+    readonly property bool pillSurfaceOpen: QsSingletons.PillState.openSurface !== ""
+        && QsSingletons.PillState.openMon === (modelData ? modelData.name : "")
+
     readonly property string mode: Mode.islandMode({
+        surfaceOpen: pillSurfaceOpen,
         expanded: expanded,
         fullscreen: fullscreen,
         notificationQueued: !!Activities.find("notification"),

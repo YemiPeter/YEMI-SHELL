@@ -9,3 +9,14 @@ test("normalizeBarStyle accepts the two styles and falls back to pill", () => {
     assert.equal(S.normalizeBarStyle("pill"), "pill");
     for (const v of [undefined, null, "", "Island", "notch", 1]) assert.equal(S.normalizeBarStyle(v), "pill");
 });
+
+test("pillShown: in island style the pill draws only for a surface or quick record", () => {
+    assert.equal(S.pillShown(false, false, "rest"), true);
+    assert.equal(S.pillShown(false, false, "toast"), true);
+    assert.equal(S.pillShown(true, false, "rest"), false);
+    assert.equal(S.pillShown(true, false, "toast"), false);
+    assert.equal(S.pillShown(true, false, "osd"), false);
+    assert.equal(S.pillShown(true, true, "settings"), true);
+    assert.equal(S.pillShown(true, false, "quickChoose"), true);
+    assert.equal(S.pillShown(true, false, "quickCount"), true);
+});

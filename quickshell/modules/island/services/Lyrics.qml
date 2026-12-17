@@ -23,7 +23,7 @@ QtObject {
 
     function fetch() {
         lines = [];
-        if (!Settings.showLyrics || !Media.title || !Media.artist)
+        if (!IslandState.live || !Settings.showLyrics || !Media.title || !Media.artist)
             return;
 
         const params = [

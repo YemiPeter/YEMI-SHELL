@@ -9,7 +9,7 @@ QtObject {
 
     function toggle() { setActive(!active); }
     function setActive(on) {
-        QsServices.Hyprsunset.requested = on;
+        QsServices.Hyprsunset.setEnabled(on);
         Activities.show("nightLight", 70, { label: on ? "Night light on" : "Night light off", value: -1, off: !on }, 1800);
     }
 }

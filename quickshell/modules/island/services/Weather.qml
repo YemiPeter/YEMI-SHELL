@@ -43,7 +43,7 @@ QtObject {
 
     property Timer timer: Timer {
         interval: 900000
-        running: root.enabled
+        running: IslandState.live && root.enabled
         repeat: true
         triggeredOnStart: true
         onTriggered: {

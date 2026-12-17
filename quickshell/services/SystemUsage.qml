@@ -161,6 +161,9 @@ Singleton {
                     // Track CPU usage history (last 30 readings)
                     cpuUsageHistory.push(cpuPerc)
                     if (cpuUsageHistory.length > 30) cpuUsageHistory.shift()
+                    // In-place push/shift does not notify bindings; signal it
+                    // (like networkHistory) so sparklines update.
+                    cpuUsageHistoryChanged()
                 }
             }
         }
@@ -182,6 +185,9 @@ Singleton {
                     // Track memory usage history (last 30 readings)
                     memoryUsageHistory.push(memPerc)
                     if (memoryUsageHistory.length > 30) memoryUsageHistory.shift()
+                    // In-place push/shift does not notify bindings; signal it
+                    // (like networkHistory) so sparklines update.
+                    memoryUsageHistoryChanged()
                 }
             }
         }

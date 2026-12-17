@@ -40,7 +40,7 @@ QtObject {
     property Timer timer: Timer {
         interval: 120
         repeat: true
-        running: Settings.capsLockIndicator && root.leds.count > 0
+        running: IslandState.live && Settings.capsLockIndicator && root.leds.count > 0
         onTriggered: {
             for (let i = 0; i < root.leds.count; i++)
                 root.leds.objectAt(i).reload();

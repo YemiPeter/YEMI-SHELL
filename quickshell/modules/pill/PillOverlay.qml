@@ -82,7 +82,7 @@ Item {
 
         // Mask: click-through when fullscreen, full capture when modal,
         // pill-only when resting.
-        mask: monFullscreen ? hiddenRegion : (surfaceOpen ? fullRegion : (root.surfacesOnly ? hiddenRegion : pillRegion))
+        mask: monFullscreen ? hiddenRegion : (surfaceOpen ? fullRegion : (pillShown ? pillRegion : hiddenRegion))
 
         Region { id: hiddenRegion }
 
@@ -115,6 +115,8 @@ Item {
         readonly property real topGap: (barHeight - restH) / 2 - overlayTopOffset
         readonly property string surface: QsSingletons.PillState.openMon === root.modelData.name ? QsSingletons.PillState.openSurface : ""
         readonly property bool surfaceOpen: surface.length > 0
+        // Island style: the pill is drawn only for a surface or quick record.
+        readonly property bool pillShown: Style.pillShown(root.surfacesOnly, surfaceOpen, pill.mode)
 
         // ── Fullscreen state ─────────────────────────────────────────────────
         property bool monFullscreen: false
@@ -305,8 +307,8 @@ Item {
         Item {
             id: pillMover
             anchors.fill: parent
-            // Surfaces-only: the pill is drawn only while a surface is open.
-            opacity: root.surfacesOnly && !overlay.surfaceOpen ? 0 : 1
+            // Surfaces-only: see overlay.pillShown.
+            opacity: overlay.pillShown ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
             transform: Translate {

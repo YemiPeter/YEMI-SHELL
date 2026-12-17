@@ -14,6 +14,11 @@ import Quickshell.Io
 QtObject {
     id: root
 
+    // True while the island bar style is loaded (set by IslandRoot). The
+    // singletons outlive the island windows, so their own clocks and pollers
+    // stop when this goes false.
+    property bool live: false
+
     property int holds: 0
     readonly property bool heldOpen: holds > 0
 
@@ -31,6 +36,7 @@ QtObject {
 
     property IpcHandler ipc: IpcHandler {
         target: "island"
+        enabled: root.live
 
         function open(tab: string): void { root.openRequested(tab); }
         function close(): void { root.closeRequested(); }

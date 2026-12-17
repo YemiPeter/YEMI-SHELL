@@ -98,7 +98,11 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] Two process samplers can run together (pill sysmon's `SystemUsage.topProcesses` and the island's latto `Processes`, which ranks per app by CPU and memory)
 - [ ] Island settings are constants with latto's defaults (`modules/island/services/Settings.qml`); none are in `Flags.qml` or Settings yet (tabs, media always shown, hover to expand...)
 - [ ] Agents chip and Claude/Codex hooks (latto `integrations/`) are left out; `services/Claude.qml` is an empty stub
-- [ ] Island geometry scales with `Flags.uiScale` only, not with screen height like the pill
+- [ ] Island geometry scales with `Flags.uiScale` only, not with screen height like the pill; font sizes do not scale at all
+- [ ] Island lyrics (latto `Lyrics.qml`, on by default) send each playing track's title and artist to lrclib.net. Decide whether to keep it on
+- [ ] Island Brightness only knows the laptop backlight; DDC (external monitor) brightness is not offered there
+- [ ] Pre-existing: `services/Brightness.qml` lines 41 and 45 use `backlightAvailable`, which is not defined (ReferenceError when those paths run)
+- [ ] Review minors left for later (2026-12-17): island volume can read above 100% (shell allows 200%); the lone "Bar style" row draws a hairline under it in island mode; clipboard image entries show their raw preview text; the island's notification history is only the live list, not the pill's saved history; one `closed` handler per banner is never disconnected
 - [ ] The reference copies `~/.config/quickshell/dynamic-island` and `dynamic-bar` are still untracked in the live checkout; delete or keep them outside the repo once the island is merged
 
 ### From the B mapping (2026-12-13)

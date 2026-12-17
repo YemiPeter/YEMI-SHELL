@@ -18,7 +18,7 @@ QtObject {
 
     property Timer timer: Timer {
         interval: 3000
-        running: true
+        running: IslandState.live
         repeat: true
         triggeredOnStart: true
         onTriggered: root.probe.running = true

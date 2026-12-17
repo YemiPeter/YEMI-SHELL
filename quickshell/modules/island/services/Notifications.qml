@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import "../../pill/Singletons" as PillS
 import "../../../singletons" as QsSingletons
 import "../lib/notify.js" as Notify
+import "../lib/style.js" as Style
 
 // Adapter: latto's Notifications API on the shell's one notification server
 // (modules/pill/Singletons/Notifs.qml). The server decides what pops up (Do
@@ -121,7 +122,13 @@ QtObject {
     // Ids already bannered.
     property var seen: ({})
 
+    // Only while the island is the bar style: the singleton outlives the
+    // island windows, and in pill style the pill shows these as toasts.
+    readonly property bool islandStyle: Style.normalizeBarStyle(QsSingletons.Flags.barStyle) === "island"
+
     function bannerNewPopups() {
+        if (!islandStyle)
+            return;
         const fresh = Notify.newPopups(PillS.Notifs.popups, seen);
         if (fresh.length === 0)
             return;
@@ -141,13 +148,23 @@ QtObject {
     }
 
     function forget(notification) {
+        // Ids can be reused once a notification closes: let it banner again.
+        if (seen[notification.id]) {
+            const marks = Object.assign({}, seen);
+            delete marks[notification.id];
+            seen = marks;
+        }
         const shown = Activities.current;
         if (shown && shown.kind === "notification" && shown.data.notification === notification)
             Activities.dismiss("notification");
     }
 
+    // Leaving island style: drop any banner still queued.
+    onIslandStyleChanged: if (!islandStyle) Activities.dismiss("notification")
+
     property Connections popupWatch: Connections {
         target: PillS.Notifs
+        enabled: root.islandStyle
         function onPopupsChanged() { root.bannerNewPopups(); }
     }
 }

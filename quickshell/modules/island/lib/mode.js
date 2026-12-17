@@ -1,8 +1,9 @@
 // What the island shows right now (IslandWindow.mode), as a pure function so
 // it can be tested with Node. Precedence is latto's:
-//   expanded > fullscreen (hidden, unless a notification is queued)
+//   a pill surface open on this monitor (hidden, so the island never covers
+//   Settings or the launcher) > expanded > fullscreen (hidden, unless a notification is queued)
 //   > the current activity > media (when always shown and playing) > idle.
-// s = { expanded, fullscreen, notificationQueued, activityKind, mediaAlwaysShown, playing }
+// s = { surfaceOpen, expanded, fullscreen, notificationQueued, activityKind, mediaAlwaysShown, playing }
 // `fullscreen` is already gated by Settings.hideInFullscreen.
 function modeForKind(kind) {
     if (kind === "notification") return "notification";
@@ -12,6 +13,7 @@ function modeForKind(kind) {
 }
 
 function islandMode(s) {
+    if (s.surfaceOpen) return "hidden";
     if (s.expanded) return "expanded";
     if (s.fullscreen) return s.notificationQueued ? "notification" : "hidden";
     if (s.activityKind) return modeForKind(s.activityKind);
