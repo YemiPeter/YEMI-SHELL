@@ -20,3 +20,9 @@ test("pillShown: in island style the pill draws only for a surface or quick reco
     assert.equal(S.pillShown(true, false, "quickChoose"), true);
     assert.equal(S.pillShown(true, false, "quickCount"), true);
 });
+
+test("islandReserve: the strip fits the small island (gap + pill); nothing in fullscreen", () => {
+    assert.equal(S.islandReserve(8, 36, false), 44);
+    assert.equal(S.islandReserve(12, 54, false), 66);
+    assert.equal(S.islandReserve(8, 36, true), 0);
+});

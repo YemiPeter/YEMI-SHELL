@@ -7,6 +7,7 @@ import "services"
 import "components"
 import "theme"
 import "lib/mode.js" as Mode
+import "lib/style.js" as Style
 import "../../singletons" as QsSingletons
 
 // One island per monitor, anchored top-centre. The window spans the full width
@@ -18,8 +19,8 @@ PanelWindow {
     screen: modelData
 
     // YEMI-Shell runs latto's floating presentation only (the attached-notch
-    // bar host was removed): small gap under the top edge, fully rounded,
-    // no reserved desktop space.
+    // bar host was removed): small gap under the top edge, fully rounded.
+    // It reserves a strip as tall as the small island (see exclusiveZone).
 
     anchors {
         top: true
@@ -28,7 +29,8 @@ PanelWindow {
     }
     // Room for the expanded pill plus its shadow.
     implicitHeight: Theme.topMargin + Theme.expandedHeight + 48
-    exclusiveZone: 0
+    // Its own bar strip: windows start below the small island (lib/style.js).
+    exclusiveZone: Style.islandReserve(Theme.topMargin, Theme.compactHeight, fullscreen)
     // The keyboard only while a field is being typed into (a Wi-Fi password);
     // Hyprland won't hand an "on demand" overlay the keyboard, so it is taken
     // exclusively for that moment and given straight back.

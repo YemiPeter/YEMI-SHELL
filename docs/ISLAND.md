@@ -38,6 +38,9 @@ What that changes from today:
   like macOS. Windows never get resized by the island opening (option B, a strip as tall as the open island
   (~290 px), was turned down: it wastes the screen).
 
+- **Status:** built 2026-12-17 (`IslandWindow.exclusiveZone`, `lib/style.js` `islandReserve`, tested); needs a
+  live look.
+
 ## 2. The island has its own settings
 
 - **Asked:** the island should have its own settings, not the pill's.
