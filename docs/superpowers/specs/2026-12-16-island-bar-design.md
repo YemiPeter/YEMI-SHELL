@@ -103,9 +103,10 @@ and owned here (decision B), not vendored from the fork.
 
 - `pill`: today's `BarWrapper` plus `PillOverlay` (unchanged).
 - `island`: `modules/island` windows (one per screen) plus `PillOverlay` in **surfaces-only mode**: it keeps running
-  (toasts, fullscreen detection, settings, launcher, mixer, power, wallpaper, OSD) but draws no resting
+  (fullscreen detection, settings, launcher, mixer, power, wallpaper, OSD) but draws no resting
   pill and reserves no strip. The island opens those surfaces through the existing IPC and a button on the island, so Settings, and with it the
-  switch back to `pill`, always stays reachable. `BarWrapper` is not loaded. (Owner's decision 2026-12-17.)
+  switch back to `pill`, always stays reachable. `BarWrapper` is not loaded. (Owner's decision 2026-12-17.) Notification banners in island mode come from the island, not pill toasts,
+  so nothing shows twice (my call, from the plan).
 
 Switching is live: the flag change unloads one style and loads the other. Notifications keep working across the switch
 because the server (`Notifs`) is a singleton owned by neither style.
