@@ -18,6 +18,10 @@ Item {
     function resetEntrance(): void {
         drawer.opacity = 0.004;
     }
+    Connections {
+        target: LauncherState
+        function onAboutToOpen() { root.resetEntrance(); }
+    }
 
     Item {
         id: drawer

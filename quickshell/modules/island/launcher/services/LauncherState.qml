@@ -19,10 +19,17 @@ Singleton {
     property string screenName: ""
 
     signal launchRequested(var entry)
+    // Before every open: the pages put their entrance back to the start, so
+    // the pane change below replays it (pibble resets before the change).
+    signal aboutToOpen()
     signal wallpaperRequested(var wall)
 
     function open(p, mon) {
         root.screenName = mon || "";
+        root.aboutToOpen();
+        // Always a real pane change, even when reopening the same page: the
+        // pages start their entrance animation on it.
+        root.pane = "";
         root.pane = p === "walls" ? "walls" : "apps";
         root.query = "";
         root.selected = 0;

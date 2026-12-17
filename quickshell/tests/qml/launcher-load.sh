@@ -32,7 +32,39 @@ ShellRoot {
     }
     Timer {
         interval: 2500; running: true
-        onTriggered: { console.log("RESULT LOADED apps=" + Apps.all.length + " walls=" + Wallpapers.list.length); Qt.quit(); }
+        onTriggered: {
+            // Open the apps page twice in a row (on no real monitor, so no
+            // window shows). Each open must replay the grid's entrance:
+            // faint right after opening, fully visible a moment later.
+            LauncherState.open("apps", "test-no-such-monitor");
+            reopen.start();
+        }
+    }
+    Timer {
+        id: reopen
+        interval: 1500
+        onTriggered: {
+            LauncherState.close();
+            LauncherState.open("apps", "test-no-such-monitor");
+            early.start();
+        }
+    }
+    property real earlyOpacity: -1
+    Timer {
+        id: early
+        interval: 30
+        onTriggered: { earlyOpacity = ap.children[0].opacity; seen.start(); }
+    }
+    Timer {
+        id: seen
+        interval: 1500
+        onTriggered: {
+            var shown = ap.children[0].opacity;
+            var ok = earlyOpacity < 0.6 && shown > 0.9;
+            console.log("RESULT APPS " + (ok ? "visible" : "invisible") + " early=" + earlyOpacity.toFixed(3) + " later=" + shown.toFixed(3));
+            console.log("RESULT LOADED apps=" + Apps.all.length + " walls=" + Wallpapers.list.length);
+            Qt.quit();
+        }
     }
 }
 QML
@@ -42,5 +74,8 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT LOADED'; then
     printf '%s\n' "$log" | tail -15; echo "DONE bad=1 (did not finish loading)"; exit 1
 fi
 printf '%s\n' "$log" | grep 'RESULT LOADED' | sed 's/^.*RESULT //'
+if ! printf '%s\n' "$log" | grep -q 'RESULT APPS visible'; then
+    printf '%s\n' "$log" | grep 'RESULT APPS'; echo "the app grid must fade in again on every open"; echo "DONE bad=1"; exit 1
+fi
 if [ -n "$bad" ]; then printf '%s\n' "$bad" | head -20; echo "DONE bad=1"; exit 1; fi
 echo "DONE bad=0"

@@ -33,8 +33,6 @@ PanelWindow {
         if (wanted) {
             input.text = "";
             input.forceActiveFocus();
-            appsPage.resetEntrance();
-            wallpapersPage.resetEntrance();
         }
     }
 

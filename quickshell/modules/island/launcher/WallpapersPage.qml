@@ -24,6 +24,10 @@ Item {
         grid.resetEntrance();
         carouselView.resetEntrance();
     }
+    Connections {
+        target: LauncherState
+        function onAboutToOpen() { root.resetEntrance(); }
+    }
 
     WallpaperGrid {
         id: grid
