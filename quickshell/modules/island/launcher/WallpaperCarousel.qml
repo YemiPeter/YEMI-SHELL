@@ -419,12 +419,8 @@ Item {
                 // pages list's swipe-to-delete row uses.
                 TapHandler {
                     enabled: cell.wall !== null && !LauncherState.promptOpen
-                    onTapped: {
-                        if (cell.isCenter)
-                            LauncherState.wallpaperRequested(cell.wall);
-                        else
-                            LauncherState.moveCarousel(Math.round(cell.rank));
-                    }
+                    // one click: slide to the centre and apply
+                    onTapped: LauncherState.pickWall(cell.wall, cell.isCenter ? 0 : Math.round(cell.rank))
                 }
                 // swiping the image itself scrolls the
                 // carousel - same LauncherState.carouselDragTo()/
@@ -517,8 +513,12 @@ Item {
     // the outgoing one, flashing the old thumbnail over the tile
     // being navigated to.
     property int videoAbsStep: LauncherState.carouselStep
-    onCenterWallChanged: if (centerWall && centerWall.video) {
-        videoSource = centerWall.path;
+    // Only once the strip has settled on a video (LauncherState.settledWall),
+    // not for every video scrolled past: opening a player blocks drawing.
+    readonly property var settledVideo: LauncherState.settledWall && LauncherState.settledWall === root.centerWall
+        && LauncherState.settledWall.video ? LauncherState.settledWall : null
+    onSettledVideoChanged: if (settledVideo) {
+        videoSource = settledVideo.path;
         videoAbsStep = LauncherState.carouselStep;
     }
     // Same ± totalSlots wrap the cells' own rebalance() applies to

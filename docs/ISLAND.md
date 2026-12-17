@@ -179,6 +179,11 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   Applied 2026-12-17 (Hyprland reloaded, no config errors): launcher fades and settles in with no slide; parallax
   strip opens on the wallpaper in use. Timing to be judged by the owner.
 
+- **Wallpaper strip, more polish (2026-12-17, owner):** one click on any wallpaper slides it to the centre and
+  applies it (the picker stays open; Enter applies and closes, Escape closes). Scrolling no longer stutters past
+  video wallpapers: a video only loads once the strip has rested on it for a quarter second. Each slide step is
+  0.3 s (was 0.42 s).
+
 ## 6. A dock
 
 - **Asked:** add a dock, so the island style looks more like macOS overall, but with added features.

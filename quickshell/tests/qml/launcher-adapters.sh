@@ -66,8 +66,31 @@ ShellRoot {
         LauncherState.launchRequested.connect(function (e) { launched = e ? e.name : "null"; });
         LauncherState.activate();
         check("Enter with no match launches nothing", launched, "none");
-        console.log("RESULT DONE bad=" + bad);
-        Qt.quit();
+        // One click on any wallpaper: it slides to the centre and is applied,
+        // and the picker stays open.
+        FakePill.Walls.applied = "";
+        FakePill.Walls.current = "/w/forest.png";
+        LauncherState.open("walls");
+        var target = LauncherState.wallpaperMatches[2];
+        LauncherState.pickWall(target, 2);
+        check("one click applies the clicked wallpaper", FakePill.Walls.applied, target.path);
+        check("the clicked wallpaper is now the centre one", LauncherState.wallpaperMatches[LauncherState.wallpaperSelected].path, target.path);
+        check("the picker stays open after a click", LauncherState.shown, true);
+        // Scrolling past: the video preview waits until the strip settles.
+        LauncherState.navigate(1, 0);
+        LauncherState.navigate(1, 0);
+        check("no settled wallpaper while still moving", LauncherState.settledWall === null, true);
+        settle.start();
+    }
+    Timer {
+        id: settle
+        interval: 600
+        onTriggered: {
+            var sel = LauncherState.wallpaperMatches[LauncherState.wallpaperSelected];
+            check("the strip settles on the selection after a pause", LauncherState.settledWall === sel, true);
+            console.log("RESULT DONE bad=" + bad);
+            Qt.quit();
+        }
     }
 }
 QML

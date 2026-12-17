@@ -78,7 +78,7 @@ Singleton {
     property bool carouselEmpty: false
     Behavior on carouselAnim {
         enabled: !root.carouselDragging
-        NumberAnimation { duration: 420; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
     }
     function moveCarousel(dir) {
         const count = wallpaperMatches.length;
@@ -87,6 +87,29 @@ Singleton {
         carouselStep += dir;
         wallpaperSelected = Match.wrapStep(wallpaperSelected, count, dir);
     }
+    // One click on a wallpaper (owner, 2026-12-17): slide it to the centre
+    // (`steps` = how far it sits from the centre) and apply it at once. The
+    // picker stays open so the move is seen and more can be tried; Enter and
+    // Escape still close it.
+    function pickWall(wall, steps) {
+        if (!wall)
+            return;
+        if (steps)
+            moveCarousel(steps);
+        Wallpapers.apply(wall.path);
+    }
+
+    // The wallpaper the strip has come to rest on: follows the selection only
+    // after it has stayed put for a moment, so scrolling past video
+    // wallpapers does not open a video player for each one (that open blocks
+    // drawing and made the strip stutter).
+    property var settledWall: null
+    onWallpaperSelectedChanged: { settledWall = null; settleTimer.restart(); }
+    property Timer settleTimer: Timer {
+        interval: 250
+        onTriggered: root.settledWall = root.wallpaperMatches[root.wallpaperSelected] ?? null
+    }
+
     function jumpCarousel() {
         const q = root.query.toLowerCase().trim();
         if (!q) { carouselEmpty = false; return; }
