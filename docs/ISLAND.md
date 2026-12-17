@@ -68,6 +68,9 @@ What that changes from today:
   `PillOverlay`, no bar); the pill's "surfaces-only" mode is removed again, so the pill's code is back to exactly
   what it was. The music panel (`Super+M`) and Alt+Tab are not part of the pill and keep working.
 
+- **Status: done 2026-12-17**, seen live: in island style only the island, the music panel and the wallpaper run
+  (no pill layer); no pill flash at start-up either (test `tests/qml/bar-style-startup.sh`).
+
 ## 4. All keybinds work for the island
 
 - **Asked:** every keybind works for the dynamic island when it is on.
@@ -94,6 +97,9 @@ What that changes from today:
   | quick record (`pill quickRecord`) | pill chooser | stops or cancels a recording already running; opens nothing |
 
   The island opens on the tab; pressing the same key again closes it.
+
+- **Status: done 2026-12-17**, seen live: the clipboard key opens the island on its Clipboard tab, a second press
+  closes it; the launcher key does nothing until item 5.
 
 ## 5. Launcher and wallpaper picker from the owner's reference repo
 
