@@ -29,7 +29,7 @@ ShellRoot {
         CompactView { width: 340; height: 36; mode: "idle" }
         CompactView { width: 340; height: 36; mode: "media" }
         ExpandedView { id: ev; width: 564; height: 240; screenName: "DP-1" }
-        CalendarTab {} ClipboardTab {} MediaTab {} NotificationsTab {} OverviewTab {} StatsTab {} TimersTab {}
+        CalendarTab {} SettingsTab { id: st } ClipboardTab {} MediaTab {} NotificationsTab {} OverviewTab {} StatsTab {} TimersTab {}
     }
     function lum(c) {
         function ch(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
@@ -47,11 +47,19 @@ ShellRoot {
     Timer {
         interval: 2500; running: true
         onTriggered: {
-            // The island's settings button opens the pill's Settings surface on
-            // this monitor, so the way back to the pill style always exists.
+            // The gear opens the island's own Settings tab; the pill is never touched.
             var btn = find(ev, "islandSettingsButton");
             if (btn) btn.clicked();
-            console.log("RESULT SETTINGS " + (btn && FakeS.PillState.lastSurface === "settings" && FakeS.PillState.lastMon === "DP-1" ? "ok" : "missing"));
+            var gearOk = !!btn && ev.activeTab === "settings" && FakeS.PillState.lastSurface === "";
+            // Island Settings: Bar style and Glass write the shell's flags.
+            var toPill = find(st, "islandBarStylePill"), glass = find(st, "islandGlassToggle");
+            if (toPill) toPill.clicked();
+            var styleOk = !!toPill && FakeS.Flags.barStyle === "pill";
+            FakeS.Flags.islandGlass = true;
+            if (glass) glass.clicked();
+            var glassOk = !!glass && FakeS.Flags.islandGlass === false && Settings.glass === false;
+            FakeS.Flags.islandGlass = true; FakeS.Flags.barStyle = "island";
+            console.log("RESULT SETTINGS " + (gearOk && styleOk && glassOk ? "ok" : "missing gear=" + gearOk + " style=" + styleOk + " glass=" + glassOk));
             // Text must stay readable on the island in a real dark palette.
             var c1 = contrast(Theme.text, Theme.island), c3 = contrast(Theme.textTertiary, Theme.island);
             console.log("RESULT CONTRAST " + (c1 >= 7 && c3 >= 3 ? "ok" : "low") + " text=" + c1.toFixed(1) + " tertiary=" + c3.toFixed(1));
@@ -70,7 +78,8 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT LOADED'; then
     exit 1
 fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT SETTINGS ok'; then
-    echo "settings button missing or not wired to PillState.toggleSurface(<monitor>, \"settings\")"
+    printf '%s\n' "$log" | grep 'RESULT SETTINGS'
+    echo "island settings: gear must open the island Settings tab; Bar style and Glass must write Flags"
     echo "DONE bad=1"
     exit 1
 fi

@@ -5,7 +5,6 @@ import Quickshell.Wayland
 import "../../singletons" as QsSingletons
 import "../../config" as QsConfig
 import qs.compositor
-import "../island/lib/style.js" as Style
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // PillOverlay — two-window architecture
@@ -26,16 +25,10 @@ Item {
     required property var modelData
     property var barWindow: null
 
-    // Island bar style: the pill windows keep running so settings, the
-    // launcher and the other surfaces still open, but there is no resting
-    // pill, no reserved strip and no toasts (the island owns banners).
-    readonly property bool surfacesOnly: Style.normalizeBarStyle(QsSingletons.Flags.barStyle) === "island"
-
     // ── Reserve window (WlrLayer.Top, exclusive zone) ────────────────────────
     PanelWindow {
         id: reserve
         screen: root.modelData
-        visible: !root.surfacesOnly
 
         // Claim the top strip so tiled windows sit below the pill's resting
         // position and the Bar doesn't compete for input routing there.
@@ -82,7 +75,7 @@ Item {
 
         // Mask: click-through when fullscreen, full capture when modal,
         // pill-only when resting.
-        mask: monFullscreen ? hiddenRegion : (surfaceOpen ? fullRegion : (pillShown ? pillRegion : hiddenRegion))
+        mask: monFullscreen ? hiddenRegion : (surfaceOpen ? fullRegion : pillRegion)
 
         Region { id: hiddenRegion }
 
@@ -115,8 +108,6 @@ Item {
         readonly property real topGap: (barHeight - restH) / 2 - overlayTopOffset
         readonly property string surface: QsSingletons.PillState.openMon === root.modelData.name ? QsSingletons.PillState.openSurface : ""
         readonly property bool surfaceOpen: surface.length > 0
-        // Island style: the pill is drawn only for a surface or quick record.
-        readonly property bool pillShown: Style.pillShown(root.surfacesOnly, surfaceOpen, pill.mode)
 
         // ── Fullscreen state ─────────────────────────────────────────────────
         property bool monFullscreen: false
@@ -307,9 +298,6 @@ Item {
         Item {
             id: pillMover
             anchors.fill: parent
-            // Surfaces-only: see overlay.pillShown.
-            opacity: overlay.pillShown ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
 
             transform: Translate {
                 y: overlay.monFullscreen ? -(pill.height + overlay.topGap) : 0
@@ -329,7 +317,6 @@ Item {
                 s: overlay.s
                 screenName: root.modelData.name
                 surface: overlay.surface
-                toastsEnabled: !root.surfacesOnly
                 forcePinned: QsSingletons.PillState.peekMon === root.modelData.name
                 // Fullscreen opacity is state-driven (see states/transitions below):
                 // hidden while fullscreen, visible otherwise. Each direction gets its

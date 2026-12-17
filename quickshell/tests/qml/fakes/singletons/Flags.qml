@@ -6,4 +6,5 @@ Singleton {
     property real uiScale: 1
     property bool dnd: false
     property string barStyle: "island"
+    property bool islandGlass: true
 }

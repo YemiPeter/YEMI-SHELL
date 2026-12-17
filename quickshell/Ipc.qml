@@ -5,6 +5,9 @@ import qs.compositor
 import "services" as QsServices
 import "singletons" as QsSingletons
 import "modules/pill/Singletons"
+import "modules/island/services" as Island
+import "modules/island/lib/style.js" as Style
+import "modules/island/lib/keys.js" as Keys
 
 /**
  * Every `qs ipc call <target> <fn>` entry point. Compositor binds (Hyprland
@@ -26,7 +29,17 @@ Scope {
         return mon || (Compositor.focusedMonitor?.name || "");
     }
 
+    // Island bar style: the pill is off, so pill screens are answered by the
+    // island (docs/ISLAND.md items 3 and 4).
+    readonly property bool islandStyle: Style.normalizeBarStyle(QsSingletons.Flags.barStyle) === "island"
+
     function toggleSurface(mon, surface) {
+        if (islandStyle) {
+            var tab = Keys.islandTabFor(surface);
+            if (tab !== "")
+                Island.IslandState.toggleRequested(tab);
+            return;
+        }
         var target = monitorOr(mon);
         if (target.length > 0)
             QsSingletons.PillState.toggleSurface(target, surface);
@@ -121,6 +134,9 @@ Scope {
          * otherwise open the standalone source chooser on `mon`.
          */
         function quickRecord(mon: string): void {
+            // Island style: no pill chooser; only stop or cancel a recording.
+            if (ipc.islandStyle && !ScreenRec.recording && !ScreenRec.counting)
+                return;
             if (ScreenRec.recording) {
                 ScreenRec.stop();
             } else if (ScreenRec.counting) {
@@ -135,8 +151,11 @@ Scope {
             }
         }
 
-        function peek(mon: string): void { QsSingletons.PillState.peek(mon); }
-        function hide(): void { QsSingletons.PillState.close(); }
+        function peek(mon: string): void { if (!ipc.islandStyle) QsSingletons.PillState.peek(mon); }
+        function hide(): void {
+            if (ipc.islandStyle) Island.IslandState.closeRequested();
+            else QsSingletons.PillState.close();
+        }
     }
 
     IpcHandler {

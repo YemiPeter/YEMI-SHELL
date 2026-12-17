@@ -25,6 +25,9 @@ QtObject {
     // tab is a tab name (media, notifications, stats, ...) or "" for the current one.
     signal openRequested(string tab)
     signal closeRequested()
+    // A key for an island tab: opens the island on it, or closes the island if
+    // it is already open on that tab (Ipc.qml routes keys here in island style).
+    signal toggleRequested(string tab)
 
     function holdOpen() {
         holds++;

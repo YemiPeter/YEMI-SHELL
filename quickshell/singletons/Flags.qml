@@ -83,6 +83,7 @@ Singleton {
     property alias barAppIconTint: adapter.barAppIconTint
     property alias barShadow: adapter.barShadow
     property alias barStyle: adapter.barStyle
+    property alias islandGlass: adapter.islandGlass
     property alias backdropEffects: adapter.backdropEffects
     property alias backdropDim: adapter.backdropDim
     property alias backdropVignette: adapter.backdropVignette
@@ -240,6 +241,8 @@ Singleton {
             // (floating dynamic island, modules/island). Read through
             // modules/island/lib/style.js normalizeBarStyle().
             property string barStyle: "pill"
+            // Island style: see-through fill frosted by Hyprland's layer blur.
+            property bool islandGlass: true
     property bool backdropEffects: true
     property real backdropDim: 0.20
     property real backdropVignette: 0.35

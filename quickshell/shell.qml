@@ -35,10 +35,9 @@ ShellRoot {
         altSwitcher: altSwitcherLoader
     }
 
-    // Bar style (Flags.barStyle): "pill" loads the bar; "island" loads the
-    // floating island instead. The pill overlay windows below stay loaded in
-    // both styles (in island mode they only host the surfaces: settings,
-    // launcher...; see PillOverlay.surfacesOnly).
+    // Bar style (Flags.barStyle): "pill" loads the bar and the pill; "island"
+    // loads only the island (strict mode: nothing of the pill runs). Pill
+    // screen keys are routed to the island in Ipc.qml.
     readonly property string barStyle: Style.normalizeBarStyle(QsSingletons.Flags.barStyle)
 
     Loader {
@@ -56,9 +55,10 @@ ShellRoot {
     }
 
 
-    // Pill overlay windows (one per screen)
+    // Pill overlay windows (one per screen). Pill style only: in the island
+    // style the pill is fully off (docs/ISLAND.md item 3, strict mode).
     Variants {
-        model: Quickshell.screens
+        model: root.barStyle === "pill" ? Quickshell.screens : []
         Pill.PillOverlay {
             modelData: modelData
             barWindow: root.barWindow

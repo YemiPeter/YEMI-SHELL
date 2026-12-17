@@ -5,3 +5,4 @@ NotificationsTab 1.0 NotificationsTab.qml
 OverviewTab 1.0 OverviewTab.qml
 StatsTab 1.0 StatsTab.qml
 TimersTab 1.0 TimersTab.qml
+SettingsTab 1.0 SettingsTab.qml

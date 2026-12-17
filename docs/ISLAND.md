@@ -48,6 +48,9 @@ What that changes from today:
 - **How I read it:** a Settings screen inside the island (for example a tab or the gear button opening an
   island settings page), with the island's own options. It must include **Bar style** (Pill / Island), so the
   island can switch back to the pill without the pill's Settings.
+- **Building now (first part):** an island **Settings** tab (gear button and `settings toggle`) with **Bar style**
+  (Pill / Island) and **Glass** (on / off, saved as `islandGlass` in `flags.json`). The pill's settings sections come
+  later, once the question below is answered.
 - **Open question:** you said to "use our already existing sections of our own settings from the pills" inside
   the island. I read that as: **the same settings options the pill has today** (Appearance, Look, Keybinds,
   Idle/Lock, Backups, Updates...), **shown in the island's own design**, without opening the pill. Is that right,
@@ -61,6 +64,10 @@ What that changes from today:
   no pill toasts or popups. Switching back to Pill loads the pill and unloads the island the same way. This
   replaces today's "surfaces-only" pill in island mode.
 
+- **Building now (2026-12-17), my calls:** in island style `shell.qml` loads no pill windows at all (no
+  `PillOverlay`, no bar); the pill's "surfaces-only" mode is removed again, so the pill's code is back to exactly
+  what it was. The music panel (`Super+M`) and Alt+Tab are not part of the pill and keep working.
+
 ## 4. All keybinds work for the island
 
 - **Asked:** every keybind works for the dynamic island when it is on.
@@ -71,6 +78,22 @@ What that changes from today:
   picker, mixer, recorder, keybinds editor). For each one: build an island version, or leave that key doing
   nothing in island mode until it is built? I will list them all with what exists today before anything is
   built.
+
+- **Building now, my calls** (every pill screen request goes through one place, `Ipc.qml` `toggleSurface`):
+
+  | Key or command | Pill style | Island style |
+  |---|---|---|
+  | `Super+C`, `pill clipboard` | pill clipboard | island **Clipboard** tab |
+  | `pill calendar` | pill calendar | island **Calendar** tab |
+  | `pill media` | pill media | island **Media** tab |
+  | `pill sysmon` / `system` | pill system monitor | island **Stats** tab |
+  | `settings toggle`, `pill settings` | pill Settings | island **Settings** tab (item 2) |
+  | `pill link`, `bluetooth`, `battery` | pill screens | island **Overview** tab (Wi-Fi, Bluetooth, battery) |
+  | `Super+Space` launcher, `Super+W` wallpaper | pill screens | **nothing yet** (item 5 builds them) |
+  | power, mixer, recorder, keybinds, backups, updates, panels... | pill screens | **nothing yet** |
+  | quick record (`pill quickRecord`) | pill chooser | stops or cancels a recording already running; opens nothing |
+
+  The island opens on the tab; pressing the same key again closes it.
 
 ## 5. Launcher and wallpaper picker from the owner's reference repo
 

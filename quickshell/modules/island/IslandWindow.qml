@@ -97,6 +97,15 @@ PanelWindow {
             closeTimer.stop();
             window.open = true;
         }
+        function onToggleRequested(tab) {
+            if (window.open && expandedView.activeTab === tab) {
+                openTimer.stop();
+                closeTimer.stop();
+                window.open = false;
+            } else {
+                onOpenRequested(tab);
+            }
+        }
         function onCloseRequested() {
             openTimer.stop();
             closeTimer.stop();

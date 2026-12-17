@@ -101,8 +101,9 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 - Island bar style (`modules/island/`, `Flags.barStyle = "island"`): latto's island, floating only. Its components
   call services by latto's names; every service the shell already has is an **adapter of the same name** in
   `modules/island/services/` that reads ours (Players, Notifs, Audio, Network...). Add island features against those
-  adapters, never by adding a second service. Pure logic in `modules/island/lib/*.js`. In island mode `PillOverlay`
-  runs surfaces-only (no resting pill, no toasts) so Settings still opens.
+  adapters, never by adding a second service. Pure logic in `modules/island/lib/*.js`. **Strict mode:** in island
+  style no pill window runs at all; pill-screen keys and `qs ipc call pill ...` are routed to island tabs in
+  `Ipc.qml` (`lib/keys.js`). The owner's island to-do list is `docs/ISLAND.md`.
 - Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
   whole config if a key combination is bound twice.
 - Installer today (`install.sh`) is Arch-only and partial; the v1 plan is a `deps/manifest.toml` plus a

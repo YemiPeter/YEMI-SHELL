@@ -1,7 +1,6 @@
 import QtQuick
 import "../services"
 import "../theme"
-import "../../../singletons" as QsSingletons
 
 // Expanded island: a segmented tab bar with a sliding highlight, over one
 // page per enabled tab. Pages blur, fade and rise in when they change.
@@ -22,7 +21,8 @@ Item {
         timers: { icon: "timer", label: "Timers", file: "TimersTab.qml" },
         clipboard: { icon: "clipboard", label: "Clipboard", file: "ClipboardTab.qml" },
         calendar: { icon: "calendar", label: "Calendar", file: "CalendarTab.qml" },
-        overview: { icon: "grid", label: "Overview", file: "OverviewTab.qml" }
+        overview: { icon: "grid", label: "Overview", file: "OverviewTab.qml" },
+        settings: { icon: "settings", label: "Settings", file: "SettingsTab.qml" }
     })
 
     readonly property var enabledTabs: Settings.tabs.filter(name => tabs[name] !== undefined)
@@ -39,9 +39,8 @@ Item {
         requestedTab = name;
     }
 
-    // Opens the shell's Settings (a pill surface) on this monitor, so the
-    // Bar style switch, and with it the way back to the pill, is always one
-    // click away.
+    // Opens the island's own Settings tab (Bar style lives there, so the way
+    // back to the pill is always one click away). Never opens the pill.
     IslandButton {
         objectName: "islandSettingsButton"
         anchors.right: parent.right
@@ -49,10 +48,7 @@ Item {
         icon: "settings"
         iconSize: 16
         color: Theme.textSecondary
-        onClicked: {
-            QsSingletons.PillState.toggleSurface(root.screenName, "settings");
-            IslandState.closeRequested();
-        }
+        onClicked: root.selectTab("settings")
     }
 
     Item {

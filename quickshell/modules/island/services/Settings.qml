@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import "../../../singletons" as QsSingletons
 
 // The island's settings: latto's keys with latto's defaults, as constants.
 // YEMI-Shell has one settings store (singletons/Flags.qml); a key moves there
@@ -11,7 +12,7 @@ QtObject {
     // Glass: the island's fill is see-through and Hyprland's layer blur (the
     // `quickshell` namespace rule in hypr/modules/rules.lua) frosts what is
     // behind it. A real liquid-glass effect (C++) comes later.
-    readonly property bool glass: true
+    readonly property bool glass: QsSingletons.Flags.islandGlass !== false
     readonly property real glassOpacity: 0.55
     readonly property string accentColor: "#0a84ff"
     readonly property bool hoverToExpand: true
@@ -28,7 +29,7 @@ QtObject {
     readonly property int pomodoroRounds: 4
     readonly property bool pomodoroDnd: true
     readonly property int nightLightTemperature: 4500
-    readonly property var tabs: ["media", "notifications", "stats", "timers", "clipboard", "calendar", "overview"]
+    readonly property var tabs: ["media", "notifications", "stats", "timers", "clipboard", "calendar", "overview", "settings"]
     readonly property bool notificationsEnabled: true
     readonly property int notificationDuration: 5000
     readonly property bool dndAllowCritical: true
