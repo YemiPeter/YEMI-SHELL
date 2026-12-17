@@ -15,11 +15,14 @@ Singleton {
     // "apps" (Super+Space) or "walls" (Super+W).
     property string pane: "apps"
     property string query: ""
+    // The monitor it opens on ("" = every monitor's window may show it).
+    property string screenName: ""
 
     signal launchRequested(var entry)
     signal wallpaperRequested(var wall)
 
-    function open(p) {
+    function open(p, mon) {
+        root.screenName = mon || "";
         root.pane = p === "walls" ? "walls" : "apps";
         root.query = "";
         root.selected = 0;
@@ -32,11 +35,11 @@ Singleton {
     function close() { root.shown = false; }
     // A launcher key: opens its page; the same page open closes; the other
     // page open switches to this one.
-    function toggle(p) {
+    function toggle(p, mon) {
         if (root.shown && root.pane === p)
             root.close();
         else
-            root.open(p);
+            root.open(p, mon);
     }
 
     // ---------- apps ----------

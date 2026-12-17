@@ -1,0 +1,11 @@
+Parts of this directory come from pibble, a Quickshell launcher by
+kianblakley (GitHub), licensed under the GNU General Public License v3.0 (the same
+licence as YEMI-Shell):
+
+  source: https://github.com/kianblakley/pibble
+  commit: 378f540
+
+Copied and modified for YEMI-Shell: AppsPage.qml, WallpapersPage.qml,
+WallpaperGrid.qml, WallpaperCarousel.qml, services/Anim.qml, services/Icons.qml,
+and code in services/Apps.qml, services/LauncherState.qml, lib/match.js and
+LauncherWindow.qml (launch). Everything else here was written for YEMI-Shell.

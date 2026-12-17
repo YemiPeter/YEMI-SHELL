@@ -1,0 +1,7 @@
+LauncherRoot 1.0 LauncherRoot.qml
+LauncherWindow 1.0 LauncherWindow.qml
+AppsPage 1.0 AppsPage.qml
+WallpapersPage 1.0 WallpapersPage.qml
+WallpaperGrid 1.0 WallpaperGrid.qml
+WallpaperCarousel 1.0 WallpaperCarousel.qml
+WallpaperVideoPool 1.0 WallpaperVideoPool.qml
