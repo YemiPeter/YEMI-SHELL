@@ -18,7 +18,9 @@ Singleton {
     readonly property string animStyle: "bloom"
     readonly property string launchAnimation: "grow-top-left"
     readonly property bool hiddenMenuAnimations: true
-    readonly property bool preload: true
+    // Off: video previews open on sight instead of all 28+ being kept open
+    // in the background (see WallpaperVideoPool.qml).
+    readonly property bool preload: false
     readonly property bool singleClickActivate: true
     readonly property real dimOpacity: 0.4
     readonly property real fontScale: 1

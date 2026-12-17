@@ -29,10 +29,11 @@ ShellRoot {
             { path: "/w/forest.png", name: "forest", mtime: 2, thumb: "/t/forest.png" },
             { path: "/w/clip.mp4", name: "clip", mtime: 1, thumb: "" },
             { path: "/w/sea.jpg", name: "sea", mtime: 0, thumb: "/t/sea.jpg" }];
-        check("video files left out", Wallpapers.list.length, 2);
+        check("video wallpapers are in the list", Wallpapers.list.length, 3);
+        check("a video is marked as video", Wallpapers.list[1].video, true);
+        check("an image is not", Wallpapers.list[0].video, false);
         check("wallpaper path", Wallpapers.list[0].path, "/w/forest.png");
         check("wallpaper thumb", Wallpapers.list[0].thumb, "/t/forest.png");
-        check("no video flag", Wallpapers.list[1].video, false);
         FakePill.Walls.current = "/w/sea.jpg";
         LauncherState.open("walls");
         check("opens on the wallpaper in use", LauncherState.wallpaperMatches[LauncherState.wallpaperSelected].path, "/w/sea.jpg");
@@ -41,6 +42,7 @@ ShellRoot {
         LauncherState.open("walls");
         check("open on walls", LauncherState.shown && LauncherState.pane === "walls", true);
         LauncherState.navigate(1, 0);
+        LauncherState.navigate(1, 0);
         LauncherState.activate();
         check("pick goes through Walls.apply", FakePill.Walls.applied, "/w/sea.jpg");
         check("a pick closes the picker", LauncherState.shown, false);
@@ -48,7 +50,7 @@ ShellRoot {
         LauncherState.open("walls");
         LauncherState.query = "sea";
         LauncherState.jumpCarousel();
-        check("carousel keeps the whole strip while searching", LauncherState.wallpaperMatches.length, 2);
+        check("carousel keeps the whole strip while searching", LauncherState.wallpaperMatches.length, 3);
         check("typing jumps the carousel to the match", LauncherState.wallpaperMatches[LauncherState.wallpaperSelected].path, "/w/sea.jpg");
         LauncherState.close();
         LauncherState.toggle("apps");

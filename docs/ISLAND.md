@@ -166,6 +166,9 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   picker, and shrinks back into the island on close.
   Seen live 2026-12-17: the picker opened centred on the wallpaper in use, and the box visibly grows from the
   island to the full screen.
+- **Video wallpapers (2026-12-17):** the picker now lists your video wallpapers and plays the selected one as a
+  preview (pibble's player). To keep memory down, a video opens only when you land on it and every player closes
+  with the picker (pibble kept all of them open, ~150 MiB each).
 
 ## 6. A dock
 

@@ -21,6 +21,7 @@ ShellRoot {
     property var pages: Item {
         width: 1920; height: 1000
         AppsPage { id: ap }
+        WallpaperVideoPool { id: pool }
         WallpapersPage { id: wp }
     }
     Component.onCompleted: {
@@ -59,6 +60,12 @@ ShellRoot {
         id: seen
         interval: 1500
         onTriggered: {
+            // Video previews: a player opens for a video when it is looked at,
+            // and every player is freed when the picker closes (memory).
+            pool.open("/w/clip.mp4");
+            var opened = pool.openCount;
+            LauncherState.close();
+            console.log("RESULT POOL " + (opened === 1 && pool.openCount === 0 ? "ok" : "bad opened=" + opened + " after-close=" + pool.openCount));
             var shown = ap.children[0].opacity;
             var ok = earlyOpacity < 0.6 && shown > 0.9;
             console.log("RESULT APPS " + (ok ? "visible" : "invisible") + " early=" + earlyOpacity.toFixed(3) + " later=" + shown.toFixed(3));
@@ -76,6 +83,9 @@ fi
 printf '%s\n' "$log" | grep 'RESULT LOADED' | sed 's/^.*RESULT //'
 if ! printf '%s\n' "$log" | grep -q 'RESULT APPS visible'; then
     printf '%s\n' "$log" | grep 'RESULT APPS'; echo "the app grid must fade in again on every open"; echo "DONE bad=1"; exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT POOL ok'; then
+    printf '%s\n' "$log" | grep 'RESULT POOL'; echo "video players must open on demand and be freed when the picker closes"; echo "DONE bad=1"; exit 1
 fi
 if [ -n "$bad" ]; then printf '%s\n' "$bad" | head -20; echo "DONE bad=1"; exit 1; fi
 echo "DONE bad=0"
