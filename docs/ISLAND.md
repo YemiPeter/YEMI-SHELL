@@ -134,6 +134,7 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 - **Built now:** the island's fill is see-through (`Settings.glass`, 55% opacity) and the island uses the
   `quickshell` layer name, so the existing Hyprland blur rule in `hypr/modules/rules.lua` frosts what is behind it,
   the same way it does for the pill. The drop shadow is off with glass (Hyprland would blur it into a halo).
+- **Seen live 2026-12-17 (Hyprland):** the wallpaper shows frosted through the island; text stays readable.
 - **Later:** the C++ liquid glass. Not started; it needs its own plan (a Quickshell plugin or a Hyprland plugin).
 - **Niri:** no layer blur rule there yet, so the island is only see-through on Niri.
 
