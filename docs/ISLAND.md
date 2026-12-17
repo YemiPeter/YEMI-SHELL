@@ -158,6 +158,8 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 - **Owner's changes after trying it (2026-12-17):** the wallpaper picker uses pibble's **carousel** (the sliding
   strip; pibble's flat "carousel", not the "parallax carousel" or grid), and both full-screen windows **grow out of
   the island** at the top centre on open and shrink back into it on close.
+  Seen live 2026-12-17: the carousel shows the wallpapers as a sliding strip; the grow from the island is quick
+  (most of it in the first ~100 ms), to be tuned by the owner's eye.
 
 ## 6. A dock
 
