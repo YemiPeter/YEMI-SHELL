@@ -93,3 +93,20 @@ function windowOf(tl, active, isNiri) {
     }
     return { appId: appId, focused: focused };
 }
+
+// Icon names to try for an app, best first: its desktop entry's Icon=, the
+// app id, the app id in lower case, and the part after the last dot
+// ("com.microsoft.VSCode" -> "VSCode"), each once.
+function iconNames(appId, entryIcon) {
+    var out = [];
+    function add(n) { if (n && out.indexOf(n) < 0) out.push(n); }
+    add(entryIcon);
+    if (appId) {
+        add(appId);
+        add(appId.toLowerCase());
+        var tail = appId.split(".").pop();
+        add(tail);
+        add(tail.toLowerCase());
+    }
+    return out;
+}

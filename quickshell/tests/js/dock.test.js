@@ -65,3 +65,10 @@ test("windowOf: app id and focus from a Hyprland or Niri window", () => {
     assert.equal(D.windowOf(null, null, false), null);
     assert.equal(D.windowOf({}, null, false), null);
 });
+
+test("iconNames: the desktop entry's icon first, then the app id and its common short forms", () => {
+    assert.deepEqual(plain(D.iconNames("com.microsoft.VSCode", "vscode")), ["vscode", "com.microsoft.VSCode", "com.microsoft.vscode", "VSCode", "vscode"].filter((v, i, a) => a.indexOf(v) === i));
+    assert.deepEqual(plain(D.iconNames("kitty", "")), ["kitty"]);
+    assert.deepEqual(plain(D.iconNames("Brave-browser", null)), ["Brave-browser", "brave-browser"]);
+    assert.deepEqual(plain(D.iconNames("", "")), []);
+});

@@ -43,19 +43,35 @@ PanelWindow {
         }
         return out;
     }
-    readonly property var items: Dock.dockItems(QsSingletons.Flags.islandDockPinned || [], windowsByApp.list)
-        .map(it => Object.assign({ icon: root.iconFor(it.appId) }, it))
+    readonly property var items: {
+        // The installed-apps list loads after start-up: look icons up again then.
+        void DesktopEntries.applications.values.length;
+        return Dock.dockItems(QsSingletons.Flags.islandDockPinned || [], windowsByApp.list)
+            .map(it => Object.assign({ icon: root.iconFor(it.appId) }, it));
+    }
 
     property var iconCache: ({})
     function entryFor(appId) {
         return DesktopEntries.heuristicLookup(appId);
     }
+    // Icon theme first (entry icon, app id and short forms), then an absolute
+    // Icon= path, then /usr/share/pixmaps (VS Code keeps its icon there).
+    // Only found icons are cached: an early miss is tried again later.
     function iconFor(appId) {
-        if (appId in iconCache)
+        if (iconCache[appId])
             return iconCache[appId];
         const e = entryFor(appId);
-        const icon = Quickshell.iconPath(e && e.icon ? e.icon : appId, true) || Quickshell.iconPath(appId, true) || "";
-        iconCache[appId] = icon;
+        const entryIcon = e && e.icon ? e.icon : "";
+        let icon = "";
+        if (entryIcon.startsWith("/"))
+            icon = "file://" + entryIcon;
+        const names = Dock.iconNames(appId, entryIcon);
+        for (let i = 0; !icon && i < names.length; i++)
+            icon = Quickshell.iconPath(names[i], true) || "";
+        if (!icon && names.length)
+            icon = "file:///usr/share/pixmaps/" + names[0] + ".png";
+        if (icon && e)
+            iconCache[appId] = icon;
         return icon;
     }
 
