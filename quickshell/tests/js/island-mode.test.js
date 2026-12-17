@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { load, ISLAND } = require("./load");
 const M = load("mode.js", ISLAND);
 
-const base = { surfaceOpen: false, expanded: false, fullscreen: false, notificationQueued: false, activityKind: null, mediaAlwaysShown: false, playing: false };
+const base = { expanded: false, fullscreen: false, notificationQueued: false, activityKind: null, mediaAlwaysShown: false, playing: false };
 const m = o => M.islandMode({ ...base, ...o });
 
 test("expanded wins, even in fullscreen", () => {
@@ -28,10 +28,4 @@ test("idle and media", () => {
     assert.equal(m({ playing: true }), "idle");
     assert.equal(m({ mediaAlwaysShown: true }), "idle");
     assert.equal(m({ playing: true, mediaAlwaysShown: true }), "media");
-});
-
-test("a pill surface open on this monitor (Settings, launcher...) hides the island", () => {
-    assert.equal(m({ surfaceOpen: true }), "hidden");
-    assert.equal(m({ surfaceOpen: true, expanded: true }), "hidden");
-    assert.equal(m({ surfaceOpen: true, activityKind: "notification", notificationQueued: true }), "hidden");
 });
