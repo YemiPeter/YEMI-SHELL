@@ -26,7 +26,7 @@ ShellRoot {
         Network, Calendar, Notifications, Claude, NightLight]
     property var views: Item {
         width: 600; height: 300
-        CompactView { width: 340; height: 36; mode: "idle" }
+        CompactView { id: cvIdle; width: 210; height: 36; mode: "idle" }
         CompactView { width: 340; height: 36; mode: "media" }
         ExpandedView { id: ev; width: 564; height: 240; screenName: "DP-1" }
         CalendarTab {} SettingsTab { id: st } ClipboardTab {} MediaTab {} NotificationsTab {} OverviewTab {} StatsTab {} TimersTab {}
@@ -43,6 +43,25 @@ ShellRoot {
         var kids = item.children || [];
         for (var i = 0; i < kids.length; i++) { var f = find(kids[i], name); if (f) return f; }
         return null;
+    }
+    // Workspace switch: the label rolls in place of the clock, then the clock rolls back.
+    Timer { interval: 500; running: true; onTriggered: cvIdle.workspaceLabel = "3" }
+    Timer {
+        interval: 1500; running: true
+        onTriggered: {
+            var tick = find(cvIdle, "islandWorkspaceTick"), lbl = find(cvIdle, "islandWorkspaceLabel"), clk = find(cvIdle, "islandClock");
+            var inOk = !!tick && !!clk && lbl.text === "3" && tick.opacity === 1 && clk.opacity === 0;
+            cvIdle.workspaceLabel = "";
+            wsBack.inOk = inOk; wsBack.start();
+        }
+    }
+    Timer {
+        id: wsBack; property bool inOk: false; interval: 600
+        onTriggered: {
+            var tick = find(cvIdle, "islandWorkspaceTick"), clk = find(cvIdle, "islandClock");
+            var ok = inOk && tick.opacity === 0 && clk.opacity === 1 && cvIdle.width === 210;
+            console.log("RESULT WORKSPACE " + (ok ? "ok" : "bad in=" + inOk));
+        }
     }
     Timer {
         interval: 2500; running: true
@@ -89,6 +108,13 @@ fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT SETTINGS ok'; then
     printf '%s\n' "$log" | grep 'RESULT SETTINGS'
     echo "island settings: gear must open the island Settings tab; Bar style and Glass must write Flags"
+    echo "DONE bad=1"
+    exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT WORKSPACE ok' \
+   || grep -q 'Activities.show("workspace"' "$qs_root/modules/island/IslandWindow.qml"; then
+    printf '%s\n' "$log" | grep 'RESULT WORKSPACE'
+    echo "workspace switch must roll the name in place of the clock, not widen the island as an alert"
     echo "DONE bad=1"
     exit 1
 fi

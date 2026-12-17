@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import "../services"
 import "../theme"
+import "../lib/workspace.js" as Ws
 
 // Content of the collapsed island. `mode` picks one layout, and layouts
 // cross-fade with a small scale so the change reads as a morph:
@@ -12,6 +13,9 @@ Item {
     id: root
 
     property string mode: "idle"
+    // Set for about a second after a workspace switch (IslandWindow): the clock
+    // rolls up and this rolls in, in place. "" shows the clock.
+    property string workspaceLabel: ""
     readonly property var alert: Activities.current
 
     // Animated by IslandWindow when the row hands over to the expanded view
@@ -29,8 +33,7 @@ Item {
         bluetooth: { icon: "bluetooth", color: Theme.blue },
         capsLock: { icon: "capsLock", color: Theme.text },
         timerDone: { icon: "timer", color: Theme.orange },
-        dnd: { icon: "moon", color: Theme.indigo },
-        workspace: { icon: "grid", color: Theme.text }
+        dnd: { icon: "moon", color: Theme.indigo }
     })
     // Microphone and camera alerts change look with on/off (data.off).
     readonly property var alertStyle: {
@@ -259,13 +262,62 @@ Item {
             }
         }
 
-        Label {
+        // Clock, or the workspace for a moment after a switch: the two roll
+        // past each other like a counter. No size change, no spring.
+        Item {
+            id: clockSlot
+            readonly property bool showWorkspace: root.workspaceLabel !== ""
+            readonly property real roll: Theme.compactHeight * 0.55
             anchors.right: parent.right
             anchors.rightMargin: 15
             anchors.verticalCenter: parent.verticalCenter
-            text: Qt.formatDateTime(clock.date, "HH:mm")
-            font.pixelSize: Theme.fontBody
-            font.weight: Font.DemiBold
+            width: Math.max(clockLabel.implicitWidth, workspaceRow.implicitWidth)
+            height: parent.height
+            clip: true
+
+            Label {
+                id: clockLabel
+                objectName: "islandClock"
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: clockSlot.showWorkspace ? -clockSlot.roll : 0
+                opacity: clockSlot.showWorkspace ? 0 : 1
+                text: Qt.formatDateTime(clock.date, "HH:mm")
+                font.pixelSize: Theme.fontBody
+                font.weight: Font.DemiBold
+                Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: Ws.rollMs; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Ws.rollMs; easing.type: Easing.OutCubic } }
+            }
+            Row {
+                id: workspaceRow
+                objectName: "islandWorkspaceTick"
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.verticalCenterOffset: clockSlot.showWorkspace ? 0 : clockSlot.roll
+                opacity: clockSlot.showWorkspace ? 1 : 0
+                spacing: 6
+                // Keeps the last name while it rolls back out.
+                property string shown: ""
+                Connections {
+                    target: root
+                    function onWorkspaceLabelChanged() { if (root.workspaceLabel !== "") workspaceRow.shown = root.workspaceLabel; }
+                }
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "grid"
+                    size: 13
+                    color: Theme.textSecondary
+                }
+                Label {
+                    objectName: "islandWorkspaceLabel"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: workspaceRow.shown
+                    font.pixelSize: Theme.fontBody
+                    font.weight: Font.DemiBold
+                }
+                Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: Ws.rollMs; easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Ws.rollMs; easing.type: Easing.OutCubic } }
+            }
         }
     }
 

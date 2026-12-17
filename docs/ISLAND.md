@@ -242,6 +242,15 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 
 The owner will add the rest of the list here.
 
+### 9.1 Workspace switch: no more long morph (2026-12-18)
+
+- **Asked:** switching workspace made the island morph long and wide with wasted space; "something simple".
+- **Was:** the switch was an alert, so the island sprang from 210 to 340 px wide (spring, 480 ms each way)
+  and held for 1.5 s, holding only a grid icon and a number.
+- **Now:** the island keeps its size. The clock rolls up and the grid icon and workspace number roll in, a
+  160 ms tick; after 0.9 s the clock rolls back (`lib/workspace.js`). Shown in the idle look; while the media
+  look is on screen nothing changes. Tested in `island-workspace.test.js` and `island-load.sh`.
+
 ## Things to decide that follow from the rule
 
 - **Keybinds that open pill screens:** now item 4.

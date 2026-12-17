@@ -7,6 +7,7 @@ import "services"
 import "components"
 import "theme"
 import "lib/mode.js" as Mode
+import "lib/workspace.js" as Ws
 import "lib/style.js" as Style
 
 // One island per monitor, anchored top-centre. The window spans the full width
@@ -119,9 +120,16 @@ PanelWindow {
         function onActiveWorkspaceChanged() {
             const ws = hyprMonitor ? hyprMonitor.activeWorkspace : null;
             if (!ws) return;
-            const label = ws.name && ws.name !== String(ws.id) ? ws.name : String(ws.id);
-            Activities.show("workspace", 30, { label: label, value: -1 }, Settings.hudDuration);
+            // A small tick inside the pill, not an alert: the island keeps its
+            // size (an alert widened it with a spring for 1.5 s).
+            compact.workspaceLabel = Ws.workspaceLabel(ws);
+            workspaceTimer.restart();
         }
+    }
+    Timer {
+        id: workspaceTimer
+        interval: Ws.holdMs
+        onTriggered: compact.workspaceLabel = ""
     }
 
     RectangularShadow {
