@@ -18,6 +18,7 @@ import Quickshell
 import "modules/island/components"
 import "modules/island/components/tabs"
 import "modules/island/services"
+import "singletons" as FakeS
 ShellRoot {
     // Background services the island starts (IslandRoot.background).
     readonly property var background: [Hud, Lyrics, Clipboard, Caffeine, Privacy, Downloads, Timers, Bluetooth,
@@ -26,12 +27,26 @@ ShellRoot {
         width: 600; height: 300
         CompactView { width: 340; height: 36; mode: "idle" }
         CompactView { width: 340; height: 36; mode: "media" }
-        ExpandedView { width: 564; height: 240 }
+        ExpandedView { id: ev; width: 564; height: 240; screenName: "DP-1" }
         CalendarTab {} ClipboardTab {} MediaTab {} NotificationsTab {} OverviewTab {} StatsTab {} TimersTab {}
+    }
+    function find(item, name) {
+        if (!item) return null;
+        if (item.objectName === name) return item;
+        var kids = item.children || [];
+        for (var i = 0; i < kids.length; i++) { var f = find(kids[i], name); if (f) return f; }
+        return null;
     }
     Timer {
         interval: 2500; running: true
-        onTriggered: { console.log("RESULT LOADED"); Qt.quit(); }
+        onTriggered: {
+            // The island's settings button opens the pill's Settings surface on
+            // this monitor, so the way back to the pill style always exists.
+            var btn = find(ev, "islandSettingsButton");
+            if (btn) btn.clicked();
+            console.log("RESULT SETTINGS " + (btn && FakeS.PillState.lastSurface === "settings" && FakeS.PillState.lastMon === "DP-1" ? "ok" : "missing"));
+            console.log("RESULT LOADED"); Qt.quit();
+        }
     }
 }
 QML
@@ -40,6 +55,11 @@ bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|Ca
 if ! printf '%s\n' "$log" | grep -q 'RESULT LOADED'; then
     printf '%s\n' "$log" | tail -20
     echo "DONE bad=1 (did not finish loading)"
+    exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT SETTINGS ok'; then
+    echo "settings button missing or not wired to PillState.toggleSurface(<monitor>, \"settings\")"
+    echo "DONE bad=1"
     exit 1
 fi
 if [ -n "$bad" ]; then

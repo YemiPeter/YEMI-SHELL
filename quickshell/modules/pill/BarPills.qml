@@ -17,15 +17,20 @@ SettingsSurface {
 
     backSurface: "appearance"
     implicitHeight: content.implicitHeight
+    // Pill-bar rows apply only to the pill style; the island has no wings.
+    readonly property bool pillStyle: Flags.barStyle !== "island"
     rows: [
-        { item: leftRow, kind: "toggle", get: function () { return Flags.barLeftVisible; }, set: function (v) { Flags.barLeftVisible = v; } },
-        { item: rightRow, kind: "toggle", get: function () { return Flags.barRightVisible; }, set: function (v) { Flags.barRightVisible = v; } },
-        { item: sidesRow, kind: "toggle", get: function () { return Flags.barLeftVisible || Flags.barRightVisible; }, set: function (v) { Flags.barLeftVisible = v; Flags.barRightVisible = v; } },
-        { item: appsRow, kind: "toggle", get: function () { return Flags.barAppIcons; }, set: function (v) { Flags.barAppIcons = v; } },
-        { item: tintRow, kind: "toggle", get: function () { return Flags.barAppIconTint; }, set: function (v) { Flags.barAppIconTint = v; } },
-        // Floating shadow is a Niri-only feature (Compositor.qmlShadows):
-        // keep it out of keyboard nav on Hyprland where the row is hidden.
-        ...(Compositor.isNiri ? [{ item: shadowRow, kind: "toggle", get: function () { return Flags.barShadow; }, set: function (v) { Flags.barShadow = v; } }] : [])
+        { item: styleRow, kind: "seg", vals: ["pill", "island"], get: function () { return Flags.barStyle === "island" ? "island" : "pill"; }, set: function (v) { Flags.barStyle = v; } },
+        ...(root.pillStyle ? [
+            { item: leftRow, kind: "toggle", get: function () { return Flags.barLeftVisible; }, set: function (v) { Flags.barLeftVisible = v; } },
+            { item: rightRow, kind: "toggle", get: function () { return Flags.barRightVisible; }, set: function (v) { Flags.barRightVisible = v; } },
+            { item: sidesRow, kind: "toggle", get: function () { return Flags.barLeftVisible || Flags.barRightVisible; }, set: function (v) { Flags.barLeftVisible = v; Flags.barRightVisible = v; } },
+            { item: appsRow, kind: "toggle", get: function () { return Flags.barAppIcons; }, set: function (v) { Flags.barAppIcons = v; } },
+            { item: tintRow, kind: "toggle", get: function () { return Flags.barAppIconTint; }, set: function (v) { Flags.barAppIconTint = v; } },
+            // Floating shadow is a Niri-only feature (Compositor.qmlShadows):
+            // keep it out of keyboard nav on Hyprland where the row is hidden.
+            ...(Compositor.isNiri ? [{ item: shadowRow, kind: "toggle", get: function () { return Flags.barShadow; }, set: function (v) { Flags.barShadow = v; } }] : [])
+        ] : [])
     ]
 
     // White-filled copies of the fluent icons (the pack ships them baked
@@ -49,7 +54,24 @@ SettingsSurface {
         Item { width: 1; height: 12 * root.s }
 
         SettingsRow {
+            id: styleRow
+            surface: root
+            sourceIcon: root.icRoot + "desktop.svg"
+            sourceIconColor: "#FFFFFF"
+            name: "Bar style"
+            sub: root.pillStyle ? "Pill bar with side pills" : "Floating dynamic island"
+
+            SettingsSeg {
+                s: root.s
+                options: [{ label: "Pill", value: "pill" }, { label: "Island", value: "island" }]
+                value: Flags.barStyle === "island" ? "island" : "pill"
+                onPicked: (v) => Flags.barStyle = v
+            }
+        }
+
+        SettingsRow {
             id: leftRow
+            visible: root.pillStyle
             surface: root
             sourceIcon: root.icRoot + "panel-left-expand.svg"
             sourceIconColor: "#FFFFFF"
@@ -65,6 +87,7 @@ SettingsSurface {
 
         SettingsRow {
             id: rightRow
+            visible: root.pillStyle
             surface: root
             sourceIcon: root.icRoot + "settings-cog-multiple.svg"
             sourceIconColor: "#FFFFFF"
@@ -82,6 +105,7 @@ SettingsSurface {
         // side is visible; toggling flips both together.
         SettingsRow {
             id: sidesRow
+            visible: root.pillStyle
             surface: root
             sourceIcon: root.icRoot + "desktop.svg"
             sourceIconColor: "#FFFFFF"
@@ -101,6 +125,7 @@ SettingsSurface {
 
         SettingsRow {
             id: appsRow
+            visible: root.pillStyle
             surface: root
             sourceIcon: root.icRoot + "apps.svg"
             sourceIconColor: "#FFFFFF"
@@ -116,6 +141,7 @@ SettingsSurface {
 
          SettingsRow {
             id: tintRow
+            visible: root.pillStyle
             surface: root
             // Last row on Hyprland where the Niri-only shadow row is hidden.
             last: !Compositor.isNiri
@@ -137,7 +163,7 @@ SettingsSurface {
             last: true
             // Niri-only: QML shadows read as a frosted halo under Hyprland's
             // layer blur (see Compositor.qmlShadows), so hide the toggle there.
-            visible: Compositor.isNiri
+            visible: Compositor.isNiri && root.pillStyle
             sourceIcon: root.icRoot + "dark-theme.svg"
             sourceIconColor: "#FFFFFF"
             name: "Floating shadow"

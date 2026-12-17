@@ -1,3 +1,4 @@
 module singletons
 singleton Flags 1.0 Flags.qml
 singleton Dyn 1.0 Dyn.qml
+singleton PillState 1.0 PillState.qml

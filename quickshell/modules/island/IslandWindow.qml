@@ -436,6 +436,7 @@ PanelWindow {
         // squeezed by it.
         ExpandedView {
             id: expandedView
+            screenName: window.modelData ? window.modelData.name : ""
             anchors.top: parent.top
             anchors.topMargin: Theme.padding
             anchors.horizontalCenter: parent.horizontalCenter

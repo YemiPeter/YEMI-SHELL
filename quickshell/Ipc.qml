@@ -10,6 +10,10 @@ import "modules/pill/Singletons"
  * Every `qs ipc call <target> <fn>` entry point. Compositor binds (Hyprland
  * modules/binds.lua, Niri config.d/70-binds.kdl) and scripts call these, so
  * target and function names are a public API: rename only with the binds.
+ *
+ * One more target lives with its module: `island` (open <tab>, close) in
+ * modules/island/services/IslandState.qml, registered only while the island
+ * bar style is loaded.
  */
 Scope {
     id: ipc

@@ -12,6 +12,7 @@ import "singletons" as QsSingletons
 import "modules/pill" as Pill
 import "modules/pill/Singletons"
 import "modules/background" as Background
+import "modules/island/lib/style.js" as Style
 
 ShellRoot {
     id: root
@@ -34,10 +35,24 @@ ShellRoot {
         altSwitcher: altSwitcherLoader
     }
 
+    // Bar style (Flags.barStyle): "pill" loads the bar; "island" loads the
+    // floating island instead. The pill overlay windows below stay loaded in
+    // both styles (in island mode they only host the surfaces: settings,
+    // launcher...; see PillOverlay.surfacesOnly).
+    readonly property string barStyle: Style.normalizeBarStyle(QsSingletons.Flags.barStyle)
+
     Loader {
         id: barLoader
+        active: root.barStyle === "pill"
         source: "modules/bar/BarWrapper.qml"
         onLoaded: root.barWindow = item
+        onActiveChanged: if (!active) root.barWindow = null
+    }
+
+    Loader {
+        id: islandLoader
+        active: root.barStyle === "island"
+        source: "modules/island/IslandRoot.qml"
     }
 
 
