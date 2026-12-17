@@ -73,9 +73,43 @@ What that changes from today:
   section and a settings card. The island's launcher will be **different** from the pill's. The owner has another
   repo to use as the reference, and takes **exactly two things** from it: the **launcher** and the **wallpaper
   section**.
-- **Needed from the owner:** the repo link (or local path). The owner will paste it.
-- **When it arrives:** read the launcher and wallpaper parts only, check their licence, and write down here how
-  they would fit the island (what they need, which of our services they would use) before building.
+- **Reference:** pibble, `~/Rice Repo Im Not In Use Of/pibble/` (github.com/kianblakley/pibble, commit `378f540`).
+  Same approach as latto: copy only what we need into this repo, change it to use our services, leave the rest.
+- **Licence:** GPL-3.0, the same licence as YEMI-Shell, so copying is allowed. We keep pibble's copyright notice
+  and a `NOTICE` file naming the source and commit, like `modules/island/NOTICE`.
+- **What pibble's launcher is:** one full-screen window with pages you swipe or Tab between: clock, **apps**,
+  **wallpapers**, clipboard, plus a power/reboot pull, an in-launcher settings pane and custom pages. Two files hold
+  most of it: `launcher/LauncherWindow.qml` (1,481 lines) and `launcher/LauncherState.qml` (1,002 lines).
+
+**What we take (and roughly how big):**
+
+| Part | pibble files | Size |
+|---|---|---|
+| App drawer | `launcher/AppsPage.qml`, `services/Apps.qml` (app list, launch counts), `services/Icons.qml` | ~460 lines |
+| Wallpaper section | `launcher/WallpapersPage.qml`, `WallpaperCarousel.qml`, `WallpaperGrid.qml`, `WallpaperVideoPool.qml`, `services/Wallpapers.qml` | ~1,730 lines |
+| The window and state that hold them | the apps and wallpaper parts of `LauncherWindow.qml` and `LauncherState.qml` (search, keyboard and gesture moves, open/close animation) | to be cut down from ~2,480 lines |
+| Motion | `services/Anim.qml` | 83 lines |
+
+**What we leave:** the clock page, clipboard page, power/reboot overlay, the launcher's own settings pane, custom
+pages, notification and volume flyouts, weather, battery, matugen theming, `pibble` CLI, its settings store.
+
+**How it fits our shell:**
+
+| pibble does | Ours instead |
+|---|---|
+| Sets the wallpaper with its own command (`awww img ...`) | our one wallpaper setter, `scripts/set-wallpaper.sh set <path>` (skwd), so the theme pipeline runs as today |
+| Colours from matugen | the wallpaper theme (`Dyn`), like the island |
+| Wallpaper folder `~/Pictures/wallpapers` | ours: `$RICE_WALLPAPERS` or `~/Pictures/Wallpapers` |
+| Its own settings file | island settings (item 2) |
+| Opened by `pibble toggle` | the island's launcher and wallpaper keybinds (item 4) |
+| Live (video) wallpapers need qtmultimedia and ffmpeg | keep only if you use video wallpapers; otherwise drop `WallpaperVideoPool.qml` |
+
+- **Open questions:**
+  1. Should the launcher look like pibble's (its own full-screen window, the island stays as it is), or **grow
+     out of the island** (the island expands into the app drawer and wallpaper picker)?
+  2. Are the app drawer and the wallpaper picker two pages of one launcher (pibble's way, Tab between them), or two
+     separate things with their own keys?
+  3. Do you use video (live) wallpapers?
 - **Settings card:** the island's settings are item 2. (The pill's own settings card is being remade by the owner
   separately; that is pill work, see `docs/FEATURES.md` section 5.)
 
