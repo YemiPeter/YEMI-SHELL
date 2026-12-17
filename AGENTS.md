@@ -79,6 +79,7 @@ bash quickshell/tests/qml/island-load.sh                 # island views load aga
 bash quickshell/tests/qml/island-adapters.sh             # island adapters against fakes of our services
 bash quickshell/tests/qml/island-stats.sh                # island stats against the real SystemUsage
 bash quickshell/tests/qml/brightness-read.sh             # real Brightness service reads the backlight
+bash quickshell/tests/qml/bar-style-startup.sh          # no pill flash at start-up in island style
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

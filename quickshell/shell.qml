@@ -38,7 +38,9 @@ ShellRoot {
     // Bar style (Flags.barStyle): "pill" loads the bar and the pill; "island"
     // loads only the island (strict mode: nothing of the pill runs). Pill
     // screen keys are routed to the island in Ipc.qml.
-    readonly property string barStyle: Style.normalizeBarStyle(QsSingletons.Flags.barStyle)
+    // "" until flags.json is read, so neither style is built from the default
+    // value and then torn down (a pill flash at start-up in island style).
+    readonly property string barStyle: QsSingletons.Flags.loaded ? Style.normalizeBarStyle(QsSingletons.Flags.barStyle) : ""
 
     Loader {
         id: barLoader

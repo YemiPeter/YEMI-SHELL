@@ -144,6 +144,11 @@ Singleton {
         }
     }
 
+    // True once flags.json has been read (or found missing). Until then every
+    // setting reads its default, so start-up choices that must match the
+    // saved value (the bar style) wait for this.
+    property bool loaded: false
+
     FileView {
         id: file
         path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell/flags.json"
@@ -153,8 +158,9 @@ Singleton {
 
         onFileChanged: reload()
         onAdapterUpdated: writeAdapter()
-        onLoaded: root.migrate()
+        onLoaded: { root.migrate(); root.loaded = true; }
         onLoadFailed: function(error) {
+            root.loaded = true;
             if (error === FileViewError.FileNotFound) {
                 // Fresh install: nothing to migrate, start at the current layout.
                 adapter.schemaVersion = root.currentSchema;
