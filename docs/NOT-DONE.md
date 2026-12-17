@@ -89,7 +89,10 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] `~/YEMI-SHELL/skwd-wall/` is an old v1 copy (config + reload scripts); likely obsolete
 
 ### From the island bar (2026-12-17, branch `claude/island-bar`)
-- [ ] **Not run live yet.** Everything is tested offscreen (`tests/qml/island-load.sh`, `island-adapters.sh`, Node libs); the island window itself, surfaces-only pill, style switching and fullscreen hide need the plan's Task 8 on the real desktop
+- [x] **Live check (2026-12-17, Hyprland, eDP-1):** branch shell started clean; pill style looked the same as before; switched pill → island → pill → island live with no crash; the island expands on hover with our data (stats tab), one notification = one island banner and no pill toast; back in pill a notification is a normal pill toast; `qs ipc call settings toggle` opens Settings in island mode and the island hides while it is open. Fixed during the check: island text was near-invisible (Dyn.onSurface reads black at runtime, and the engine's `outline` is too dark for text)
+- [ ] Live check still to do: fullscreen hide (no window had focus during the check, and focus was not taken from the owner's windows), the island's gear button and DND toggle by mouse
+- [ ] `Dyn.onSurface` reads `#000000` at runtime even though its binding has a fallback (QML quirk with `on*` property names). Nothing but the island used it; the island now reads `Dyn.active.on_surface`. Rename the Dyn properties (e.g. `textOnSurface`) before anyone else uses them
+- [ ] In island mode `services/Brightness.qml:45` logs `ReferenceError: backlightAvailable is not defined` repeatedly (pre-existing bug, now hit often), so brightness readings may not refresh
 - [ ] Camera-in-use indicator: the island's Privacy adapter has no camera source (the shell's `services/Privacy.qml` only knows mic and screen sharing), so the green camera dot never shows
 - [ ] Wi-Fi in the island: no captive-portal "needs sign-in" detection and no 802.1X (enterprise) login; the overview's network line shows only the active Wi-Fi, never a wired connection
 - [ ] Fullscreen hide is Hyprland-only (latto reads `Hyprland.monitorFor(...).activeWorkspace.hasFullscreen`); on Niri the island stays over fullscreen windows. Niri is otherwise untested for the island too

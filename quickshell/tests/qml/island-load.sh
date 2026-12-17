@@ -18,6 +18,7 @@ import Quickshell
 import "modules/island/components"
 import "modules/island/components/tabs"
 import "modules/island/services"
+import "modules/island/theme"
 import "singletons" as FakeS
 ShellRoot {
     // Background services the island starts (IslandRoot.background).
@@ -30,6 +31,12 @@ ShellRoot {
         ExpandedView { id: ev; width: 564; height: 240; screenName: "DP-1" }
         CalendarTab {} ClipboardTab {} MediaTab {} NotificationsTab {} OverviewTab {} StatsTab {} TimersTab {}
     }
+    function lum(c) {
+        function ch(v) { return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+        // Alpha blended over black, which is what the island's surface is close to.
+        return 0.2126 * ch(c.r * c.a) + 0.7152 * ch(c.g * c.a) + 0.0722 * ch(c.b * c.a);
+    }
+    function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
     function find(item, name) {
         if (!item) return null;
         if (item.objectName === name) return item;
@@ -45,6 +52,9 @@ ShellRoot {
             var btn = find(ev, "islandSettingsButton");
             if (btn) btn.clicked();
             console.log("RESULT SETTINGS " + (btn && FakeS.PillState.lastSurface === "settings" && FakeS.PillState.lastMon === "DP-1" ? "ok" : "missing"));
+            // Text must stay readable on the island in a real dark palette.
+            var c1 = contrast(Theme.text, Theme.island), c3 = contrast(Theme.textTertiary, Theme.island);
+            console.log("RESULT CONTRAST " + (c1 >= 7 && c3 >= 3 ? "ok" : "low") + " text=" + c1.toFixed(1) + " tertiary=" + c3.toFixed(1));
             console.log("RESULT LOADED"); Qt.quit();
         }
     }
@@ -59,6 +69,12 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT LOADED'; then
 fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT SETTINGS ok'; then
     echo "settings button missing or not wired to PillState.toggleSurface(<monitor>, \"settings\")"
+    echo "DONE bad=1"
+    exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT CONTRAST ok'; then
+    printf '%s\n' "$log" | grep 'RESULT CONTRAST'
+    echo "island text is unreadable on the island surface"
     echo "DONE bad=1"
     exit 1
 fi

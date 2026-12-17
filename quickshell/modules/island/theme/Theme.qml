@@ -21,10 +21,17 @@ QtObject {
     readonly property color island: QsSingletons.Dyn.surface
     readonly property color surface: QsSingletons.Dyn.surfaceContainerLow
     readonly property color surfaceRaised: QsSingletons.Dyn.surfaceContainerHigh
-    readonly property color border: Qt.rgba(QsSingletons.Dyn.outlineVariant.r, QsSingletons.Dyn.outlineVariant.g, QsSingletons.Dyn.outlineVariant.b, 0.4)
-    readonly property color text: QsSingletons.Dyn.onSurface
-    readonly property color textSecondary: QsSingletons.Dyn.onSurfaceVariant
-    readonly property color textTertiary: QsSingletons.Dyn.outline
+    readonly property color border: Qt.rgba(onSurfaceTone.r, onSurfaceTone.g, onSurfaceTone.b, 0.08)
+    // Text reads the scheme's on_surface tones directly: Dyn.onSurface reads
+    // black at runtime (a QML quirk with on* property names), and the engine's
+    // `outline` is too dark for text. latto's grey ramp (primary, secondary,
+    // tertiary text) becomes on_surface at full, 72% and 45% strength.
+    readonly property var scheme: QsSingletons.Dyn.active || ({})
+    readonly property color onSurfaceTone: scheme.on_surface !== undefined ? scheme.on_surface : "#e6e2de"
+    readonly property color onSurfaceVariantTone: scheme.on_surface_variant !== undefined ? scheme.on_surface_variant : "#cbc6ba"
+    readonly property color text: onSurfaceTone
+    readonly property color textSecondary: Qt.rgba(onSurfaceVariantTone.r, onSurfaceVariantTone.g, onSurfaceVariantTone.b, 0.72)
+    readonly property color textTertiary: Qt.rgba(onSurfaceVariantTone.r, onSurfaceVariantTone.g, onSurfaceVariantTone.b, 0.45)
     readonly property color accent: QsSingletons.Dyn.primary
     readonly property color red: "#ff453a"
     readonly property color orange: "#ff9f0a"
