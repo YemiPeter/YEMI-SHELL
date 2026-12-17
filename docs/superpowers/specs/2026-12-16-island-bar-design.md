@@ -1,6 +1,6 @@
 # Island bar: a second bar style built from latto's design
 
-Date: 2026-12-16. Status: draft for owner approval. Size: project.
+Date: 2026-12-16. Status: awaiting owner approval. Built on branch `claude/island-bar` so it can be discarded. Size: project.
 
 ## Intent and why
 
@@ -96,7 +96,10 @@ and owned here (decision B), not vendored from the fork.
 `shell.qml` loads exactly one style, driven by `Flags.barStyle`:
 
 - `pill`: today's `BarWrapper` plus `PillOverlay` (unchanged).
-- `island`: `modules/island` windows (one per screen). `BarWrapper` and `PillOverlay` are not loaded.
+- `island`: `modules/island` windows (one per screen) plus `PillOverlay` in **surfaces-only mode**: it keeps running
+  (toasts, fullscreen detection, reserved strip, settings, launcher, mixer, power, wallpaper, OSD) but draws no resting
+  pill. The island opens those surfaces through the existing IPC and a button on the island, so Settings, and with it the
+  switch back to `pill`, always stays reachable. `BarWrapper` is not loaded. (Owner's decision 2026-12-17.)
 
 Switching is live: the flag change unloads one style and loads the other. Notifications keep working across the switch
 because the server (`Notifs`) is a singleton owned by neither style.
