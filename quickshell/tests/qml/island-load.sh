@@ -55,6 +55,8 @@ ShellRoot {
             // Text must stay readable on the island in a real dark palette.
             var c1 = contrast(Theme.text, Theme.island), c3 = contrast(Theme.textTertiary, Theme.island);
             console.log("RESULT CONTRAST " + (c1 >= 7 && c3 >= 3 ? "ok" : "low") + " text=" + c1.toFixed(1) + " tertiary=" + c3.toFixed(1));
+            // Glass: the island's fill is see-through so Hyprland's layer blur shows.
+            console.log("RESULT GLASS " + (Settings.glass === true && Theme.island.a > 0.4 && Theme.island.a < 0.8 ? "ok" : "off") + " alpha=" + Theme.island.a.toFixed(2));
             console.log("RESULT LOADED"); Qt.quit();
         }
     }
@@ -75,6 +77,12 @@ fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT CONTRAST ok'; then
     printf '%s\n' "$log" | grep 'RESULT CONTRAST'
     echo "island text is unreadable on the island surface"
+    echo "DONE bad=1"
+    exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT GLASS ok'; then
+    printf '%s\n' "$log" | grep 'RESULT GLASS'
+    echo "island glass fill missing (Settings.glass, translucent Theme.island)"
     echo "DONE bad=1"
     exit 1
 fi

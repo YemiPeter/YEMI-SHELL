@@ -127,6 +127,16 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
 - **Open questions:** which added features you want, whether it hides automatically or always shows (and reserves
   space like item 1), and whether there is a reference design or repo for it.
 
+## 7. Glass look
+
+- **Asked (2026-12-17):** give the island a glass look. Keep it simple for now: Hyprland's normal layer blur.
+  Later, a real **liquid glass** effect written in C++ (refraction, light edges, like macOS).
+- **Built now:** the island's fill is see-through (`Settings.glass`, 55% opacity) and the island uses the
+  `quickshell` layer name, so the existing Hyprland blur rule in `hypr/modules/rules.lua` frosts what is behind it,
+  the same way it does for the pill. The drop shadow is off with glass (Hyprland would blur it into a halo).
+- **Later:** the C++ liquid glass. Not started; it needs its own plan (a Quickshell plugin or a Hyprland plugin).
+- **Niri:** no layer blur rule there yet, so the island is only see-through on Niri.
+
 ## 7. More items
 
 The owner will add the rest of the list here.

@@ -14,7 +14,7 @@ Item {
     property int fontSize: Theme.fontBody
     property bool primary: false
     property bool subtle: false        // faint fill even when not hovered
-    property color color: primary ? Theme.island : Theme.text
+    property color color: primary ? Theme.islandSolid : Theme.text
 
     implicitHeight: Math.max(iconSize, label.implicitHeight) + 14
     implicitWidth: text === "" ? implicitHeight : content.implicitWidth + 26

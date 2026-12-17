@@ -36,7 +36,9 @@ PanelWindow {
     // exclusively for that moment and given straight back.
     WlrLayershell.keyboardFocus: IslandState.heldOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
-    WlrLayershell.namespace: "latto-island"
+    // "quickshell": the shell's layer-blur rule (hypr/modules/rules.lua) then
+    // blurs behind the island's see-through glass fill, as it does for the pill.
+    WlrLayershell.namespace: "quickshell"
     WlrLayershell.layer: WlrLayer.Overlay
     // While hidden the island takes no input, so clicks reach the fullscreen app.
     mask: Region {
@@ -126,6 +128,8 @@ PanelWindow {
         blur: window.expanded ? 36 : 14
         offset.y: window.expanded ? 12 : 3
         color: Qt.rgba(0, 0, 0, window.expanded ? 0.55 : 0.35)
+        // Off with glass: Hyprland would blur the shadow into a frosted halo.
+        visible: !Settings.glass
         opacity: pill.opacity
         scale: pill.scale
         transformOrigin: Item.Top

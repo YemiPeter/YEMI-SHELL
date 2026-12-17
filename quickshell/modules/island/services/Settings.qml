@@ -8,6 +8,11 @@ import QtQuick
 // off (not in this milestone), calendar on (the shell's own calendar).
 QtObject {
     readonly property string fontFamily: ""
+    // Glass: the island's fill is see-through and Hyprland's layer blur (the
+    // `quickshell` namespace rule in hypr/modules/rules.lua) frosts what is
+    // behind it. A real liquid-glass effect (C++) comes later.
+    readonly property bool glass: true
+    readonly property real glassOpacity: 0.55
     readonly property string accentColor: "#0a84ff"
     readonly property bool hoverToExpand: true
     readonly property bool hideInFullscreen: true

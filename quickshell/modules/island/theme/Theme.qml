@@ -18,7 +18,11 @@ QtObject {
 
     // Palette: from the wallpaper theme (YEMI-Shell Dyn), so the island
     // recolours with the wallpaper like the pill. Status colours stay fixed.
-    readonly property color island: QsSingletons.Dyn.surface
+    // The island's fill. `islandSolid` is the same colour without glass, for
+    // places that use it as a text or icon colour on a bright background.
+    readonly property color islandSolid: QsSingletons.Dyn.surface
+    readonly property color island: Settings.glass
+        ? Qt.rgba(islandSolid.r, islandSolid.g, islandSolid.b, Settings.glassOpacity) : islandSolid
     readonly property color surface: QsSingletons.Dyn.surfaceContainerLow
     readonly property color surfaceRaised: QsSingletons.Dyn.surfaceContainerHigh
     readonly property color border: Qt.rgba(onSurfaceTone.r, onSurfaceTone.g, onSurfaceTone.b, 0.08)

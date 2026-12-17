@@ -46,7 +46,7 @@ Item {
             anchors.centerIn: parent
             name: root.icon
             size: 17
-            color: root.lit ? Theme.island : Theme.text
+            color: root.lit ? Theme.islandSolid : Theme.text
             Behavior on color { ColorAnimation { duration: Theme.fadeDuration } }
         }
     }
