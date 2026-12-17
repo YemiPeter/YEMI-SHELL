@@ -149,7 +149,10 @@ Item {
     readonly property bool surfaceOpen: surface.length > 0
     property bool hoverLatch: false
     readonly property bool expanded: surfaceOpen || held || hoverLatch
-    readonly property bool toastActive: Notifs.popups.length > 0
+    // False while the island style owns notification banners (PillOverlay
+    // surfaces-only mode), so a notification never shows twice.
+    property bool toastsEnabled: true
+    readonly property bool toastActive: toastsEnabled && Notifs.popups.length > 0
     readonly property bool osdActive: osd.flashing
 
     /**

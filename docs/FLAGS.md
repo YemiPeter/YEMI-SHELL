@@ -75,6 +75,7 @@ Keys are read directly from the file by shell scripts too (marked
 | `barAppIcons` | bool | `true` | Show app icons in the bar. | modules/bar/Bar.qml<br>modules/pill/BarPills.qml |
 | `barAppIconTint` | bool | `false` | Tint bar app icons. | modules/bar/components/AppIcons.qml<br>modules/pill/BarPills.qml |
 | `barShadow` | bool | `true` | Drop shadow under bar and pill (Niri only). | modules/bar/Bar.qml<br>modules/bar/components/AppIcons.qml<br>modules/pill/BarPills.qml<br>modules/pill/Pill.qml |
+| `barStyle` | string | `"pill"` | Bar style: `pill` (default) or `island` (floating dynamic island). | shell.qml<br>modules/pill/PillOverlay.qml<br>modules/pill/BarPills.qml |
 | `backdropEffects` | bool | `true` | Enable backdrop effects (Niri QML backdrop). | modules/background/Backdrop.qml |
 | `backdropDim` | real | `0.20` | Backdrop dim amount (0-1). | modules/background/Backdrop.qml |
 | `backdropVignette` | real | `0.35` | Backdrop vignette strength (0-1). | modules/background/Backdrop.qml |
