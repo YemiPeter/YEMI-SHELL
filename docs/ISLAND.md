@@ -202,8 +202,17 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   cursor moves along the dock, the icons swell in a wave around it (macOS "magnification"). A **toggle** turns that
   effect on and off.
 - **Belongs to the island style only** (the pill style has no dock).
-- **Open:** whether it always shows (and keeps windows clear, like the island's strip) or hides until the pointer
-  reaches the bottom edge; the other added features the owner will name.
+- **Decided (2026-12-17): both modes, with a toggle.** *Auto-hide* (the owner's default: a clean desktop) slides
+  the dock up when the pointer touches the bottom edge and away when it leaves; *Always show* keeps it up and
+  windows keep clear of it (reserved space, like the island's strip).
+- **Design (agreed 2026-12-17):** bottom centre, a frosted glass shelf in the wallpaper colours. Pinned apps first,
+  then open apps that are not pinned after a thin divider, a dot under each open app. Click focuses an open app
+  (again cycles its windows) or starts a pinned one; right-click pins or unpins. The wave: the icon under the cursor
+  grows most and its neighbours less, smoothly; off with the toggle. Settings `islandDockMode`
+  (`autohide`|`always`), `islandDockMagnify`, `islandDockPinned` in `flags.json`; toggles in the island Settings
+  tab until the island settings window replaces it. Code in `quickshell/modules/island/dock/`, logic in
+  `dock/lib/dock.js` (tested); open windows from the shared `Compositor` service.
+- **Later:** the owner's other added dock features.
 
 ## 7. Glass look
 
