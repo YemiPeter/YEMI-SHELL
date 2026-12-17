@@ -1,0 +1,11 @@
+The island in this directory started as a copy of latto, a dynamic island for
+Quickshell by Fadilix:
+
+  original: https://github.com/Fadilix/latto
+  fork:     https://github.com/YemiPeter/latto-repurpose-
+  commit:   9defc1e
+
+It has been modified for YEMI-Shell: floating presentation only, colours from
+the wallpaper theme, and YEMI-Shell's own services behind latto's service
+names (see services/). The original repository had no licence file when this
+copy was taken.

@@ -1,0 +1,9 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+// Test fake of singletons/Flags.qml: only the keys the island reads.
+Singleton {
+    property real uiScale: 1
+    property bool dnd: false
+    property string barStyle: "island"
+}
