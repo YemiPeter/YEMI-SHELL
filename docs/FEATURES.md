@@ -105,10 +105,9 @@ A second bar style next to the pill, switchable in Settings (`barStyle`: `pill` 
 exactly as it is.
 
 - **Base:** latto, a Quickshell dynamic island (original: github.com/Fadilix/latto, no licence file). The owner forked it as
-  `github.com/YemiPeter/latto-repurpose-` (a public fork, same commit `9defc1e`). It is **vendored, not copied**: the
-  installer clones the fork at a pinned commit into `~/.local/share/yemi-shell/vendor/latto` (a `[[git]]` entry in
-  `deps/manifest.toml`), exactly like qylock and skwd. This repo holds only our glue (loader, theme bridge, settings).
-  Still worth asking the author to add an MIT licence so the code could live in this repo.
+  `github.com/YemiPeter/latto-repurpose-` (a public fork, same commit `9defc1e`). It is **copied into this repo and
+  modified** (decision 2026-12-16, owner's responsibility), not vendored. Full design:
+  `docs/superpowers/specs/2026-12-16-island-bar-design.md`.
 - **What latto brings:** island window with floating or attached-notch presentation, 7 tabs (media with lyrics,
   notifications, stats, timers, clipboard, calendar, overview), popups, privacy indicators, agent (Claude/Codex) hooks.
 - **Glue to write:** load the island only when `barStyle = island`; map its colours to the wallpaper theme (`Dyn`);
