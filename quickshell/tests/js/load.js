@@ -7,6 +7,7 @@ const path = require("node:path");
 const LIB = path.resolve(__dirname, "..", "..", "modules", "pill", "lib");
 const ALT = path.resolve(__dirname, "..", "..", "modules", "altswitcher");
 const ISLAND = path.resolve(__dirname, "..", "..", "modules", "island", "lib");
+const LAUNCHER = path.resolve(__dirname, "..", "..", "modules", "island", "launcher", "lib");
 const REPO = path.resolve(__dirname, "..", "..", "..");
 
 function load(name, dir) {
@@ -21,4 +22,4 @@ function repoFile(rel) {
     return fs.readFileSync(path.join(REPO, rel), "utf8");
 }
 
-module.exports = { load, repoFile, ALT, ISLAND };
+module.exports = { load, repoFile, ALT, ISLAND, LAUNCHER };
