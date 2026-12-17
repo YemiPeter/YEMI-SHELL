@@ -214,6 +214,9 @@ pages, notification and volume flyouts, weather, battery, matugen theming, `pibb
   `dock/lib/dock.js` (tested); open windows from the shared `Compositor` service.
 - **Status: built 2026-12-17** (`modules/island/dock/`), tested offscreen (logic and the shelf's wave); the dock
   window itself is checked live. Hyprland rules for `quickshell:dock` in `hypr/modules/shell-layers.lua`.
+  Seen live 2026-12-17 (always-show checked briefly, then back to auto-hide): frosted shelf at the bottom centre
+  with kitty, Brave, VS Code and Claude and their dots; windows keep clear in always-show. Fixed live: icons that
+  were looked up before the app list loaded stayed blank.
 - **Later:** the owner's other added dock features.
 
 ## 7. Glass look
