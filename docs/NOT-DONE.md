@@ -232,6 +232,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] I: with `--yes`, AUR packages are built without a review prompt (same as the old installer). Consider a `--review-aur` default
 - [ ] I: the installer prints the compositor autostart line but does not add it (kept from before). Decide if it should offer to
 - [ ] I: the README feature list may still describe things as they were before the installer rewrite; skim it in category J/K
+- [ ] Island (2026-12-18): applying the media card, the shell crashed twice within a second, right after start-up (crash reports `6684ofr7qt`, `6684qfr7qt`: empty stack, crash in libc). The log shows "Could not register notification server ... one is already registered", so two shells seem to have started at once. A single restart then ran cleanly and opening the media page and switching tabs did not crash. Likely the start-up race, not the new code; nothing supervises the shell, so it stayed down until restarted (same open item as above)
 
 - [ ] **J (welcome dashboard) and K (doctor) are on hold until the owner describes the design** (2026-12-16). Original plan A to I is otherwise complete; the redesign in `docs/FEATURES.md` also waits for the owner's inputs
 
