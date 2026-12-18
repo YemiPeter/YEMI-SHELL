@@ -273,7 +273,10 @@ The owner will add the rest of the list here.
   the island open until it is closed). The open island shrinks to a card on the media page, 440 x 248
   (`lib/mode.js expandedSize`; other pages keep 600 x 276), springing between sizes on a tab switch. The wave
   now follows card 6: longer, softer waves ending in a round dot.
-- **Lyrics:** options written up for the owner to pick; not built.
+- **Lyrics (round 3):** card 7's volume spot is the lyric spot. At rest the bottom row shows the line being sung
+  (a note in intros and instrumental parts); while the pointer is over the card, or when the song has no synced
+  lyrics, it shows a Mac-style volume bar: quiet speaker (click mutes), slider, loud speaker (`lib/media.js`).
+  Lyrics come from lrclib.net (track details are sent there; see `docs/NOT-DONE.md`).
 
 ## Things to decide that follow from the rule
 

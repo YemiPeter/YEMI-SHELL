@@ -81,7 +81,15 @@ ShellRoot {
             col.clicked();
             var colOk = closed && !mt.pinned && IslandState.holds === holdsBefore;
             if (!hiddenOk || !pinOk || !colOk) console.log("header bad hidden=" + hiddenOk + " pin=" + pinOk + " collapse=" + colOk);
-            var ok = playOk && seekOk && w.liveAmplitude === 0 && hiddenOk && pinOk && colOk;
+            // Bottom row: the lyric line at rest when there are lyrics, else the volume bar.
+            var row = find(mt, "mediaBottomRow"), lyr = find(mt, "mediaLyric");
+            var volFirst = !!row && row.showing === "volume";
+            Lyrics.lines = [{ time: 0, text: "hello there" }];
+            var lyricOk = volFirst && row.showing === "lyric" && lyr.text === "hello there";
+            Lyrics.lines = [];
+            lyricOk = lyricOk && row.showing === "volume";
+            if (!lyricOk) console.log("lyric row bad volFirst=" + volFirst + " showing=" + (row && row.showing));
+            var ok = playOk && seekOk && w.liveAmplitude === 0 && hiddenOk && pinOk && colOk && lyricOk;
             console.log("RESULT MEDIA " + (ok ? "ok" : "bad play=" + playOk + " seek=" + seekOk + " flat=" + (w && w.liveAmplitude)));
         }
     }
@@ -177,7 +185,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT WORKSPACE ok' \
     exit 1
 fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT MEDIA ok'; then
-    printf '%s\n' "$log" | grep -E 'RESULT MEDIA|header bad'
+    printf '%s\n' "$log" | grep -E 'RESULT MEDIA|header bad|lyric row bad'
     echo "media page: wave must travel while playing, flatten when paused, and seek the player"
     echo "DONE bad=1"
     exit 1

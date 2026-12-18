@@ -2,12 +2,13 @@ import QtQuick
 import "../../services"
 import "../../theme"
 import ".."
+import "../../lib/media.js" as MediaLogic
 
 // Now playing, built on reference card 7 (with its "Now Playing" header) (Vorssaint "Now Playing") with the
 // wavy progress line of cards 5 and 6 (~/Pictures/notch-references/media-cards.jpg):
 // big artwork on the left; title, artist and live bars; the wave with elapsed
 // and remaining time; shuffle and transport; a volume row along the bottom.
-// No lyrics here yet (they come later).
+// The bottom row shows the lyric line at rest and the volume bar on hover.
 Item {
     id: root
 
@@ -266,56 +267,117 @@ Item {
             }
         }
 
-        // Volume row along the bottom (card 7): mute, slider, the player's name.
+        // Bottom row (card 7's volume spot): the lyric line at rest when the
+        // song has synced lyrics; the Mac-style volume bar (quiet speaker,
+        // slider, loud speaker) while the pointer is over the card, or when
+        // there are no lyrics (lib/media.js bottomRow).
         Item {
-            id: volumeRow
+            id: bottomRow
+            objectName: "mediaBottomRow"
+            readonly property string showing: MediaLogic.bottomRow(cardHover.hovered,
+                Settings.showLyrics && Lyrics.lines.length > 0)
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: art.bottom
             anchors.topMargin: 10
             height: 22
+            clip: true
 
-            IslandButton {
-                id: muteButton
-                anchors.left: parent.left
-                anchors.leftMargin: -6
-                anchors.verticalCenter: parent.verticalCenter
-                icon: Audio.muted || Audio.volume === 0 ? "volumeOff" : "volume"
-                iconSize: 15
-                color: Theme.textSecondary
-                onClicked: Audio.toggleMute()
-            }
-            IslandBar {
-                id: volumeBar
-                objectName: "mediaVolume"
-                anchors.left: muteButton.right
-                anchors.leftMargin: 4
-                anchors.right: sourceLabel.left
-                anchors.rightMargin: 16
-                anchors.verticalCenter: parent.verticalCenter
-                implicitHeight: volumeArea.containsMouse || volumeArea.pressed ? 7 : 5
-                value: Audio.muted ? 0 : Audio.volume
-                fillColor: Theme.text
-            }
-            MouseArea {
-                id: volumeArea
-                anchors.fill: volumeBar
-                anchors.topMargin: -8
-                anchors.bottomMargin: -8
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onPressed: mouse => Audio.setVolume(mouse.x / width)
-                onPositionChanged: mouse => { if (pressed) Audio.setVolume(mouse.x / width); }
-            }
             Label {
-                id: sourceLabel
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(implicitWidth, 120)
-                text: Media.source
-                color: Theme.textTertiary
-                font.pixelSize: Theme.fontCaption + 1
+                id: lyricLine
+                objectName: "mediaLyric"
+                anchors.fill: parent
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+                text: MediaLogic.lyricText(Lyrics.lines, Lyrics.currentIndex)
+                font.pixelSize: Theme.fontSmall + 1
+                font.weight: Font.DemiBold
                 elide: Text.ElideRight
+                opacity: bottomRow.showing === "lyric" ? 1 : 0
+                visible: opacity > 0
+                transform: Translate {
+                    y: bottomRow.showing === "lyric" ? 0 : -8
+                    Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                }
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+
+                // Each new line blurs and fades in.
+                property real blur: 0
+                layer.enabled: blur > 0.01
+                layer.effect: BlurEffect { amount: lyricLine.blur }
+                onTextChanged: lyricIn.restart()
+                ParallelAnimation {
+                    id: lyricIn
+                    NumberAnimation { target: lyricLine; property: "blur"; from: Theme.swapBlur; to: 0; duration: 300; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: lyricLine; property: "scale"; from: 0.96; to: 1; duration: 300; easing.type: Easing.OutCubic }
+                }
+            }
+
+            Item {
+                id: volumeRow
+                objectName: "mediaVolumeRow"
+                anchors.fill: parent
+                opacity: bottomRow.showing === "volume" ? 1 : 0
+                visible: opacity > 0
+                transform: Translate {
+                    y: bottomRow.showing === "volume" ? 0 : 8
+                    Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                }
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+
+                // Quiet speaker; click mutes.
+                Item {
+                    id: quiet
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 22
+                    height: 22
+                    LineIcon {
+                        anchors.centerIn: parent
+                        name: Audio.muted ? "volumeMute" : "volumeLow"
+                        size: 14
+                        color: muteMouse.containsMouse ? Theme.text : Theme.textSecondary
+                    }
+                    MouseArea {
+                        id: muteMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Audio.toggleMute()
+                    }
+                }
+                IslandBar {
+                    id: volumeBar
+                    objectName: "mediaVolume"
+                    anchors.left: quiet.right
+                    anchors.leftMargin: 6
+                    anchors.right: loud.left
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitHeight: volumeArea.containsMouse || volumeArea.pressed ? 7 : 5
+                    value: Audio.muted ? 0 : Audio.volume
+                    fillColor: Theme.text
+                }
+                MouseArea {
+                    id: volumeArea
+                    anchors.fill: volumeBar
+                    anchors.topMargin: -8
+                    anchors.bottomMargin: -8
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onPressed: mouse => Audio.setVolume(mouse.x / width)
+                    onPositionChanged: mouse => { if (pressed) Audio.setVolume(mouse.x / width); }
+                }
+                // Loud speaker.
+                LineIcon {
+                    id: loud
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "volumeHigh"
+                    size: 14
+                    color: Theme.textSecondary
+                }
             }
         }
     }
