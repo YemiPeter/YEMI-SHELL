@@ -372,8 +372,9 @@ Item {
                 // Loud speaker.
                 LineIcon {
                     id: loud
+                    // About 4 px of clear space to the lyrics icon (owner's ask).
                     anchors.right: lyricsButton.left
-                    anchors.rightMargin: 10
+                    anchors.rightMargin: 2
                     anchors.verticalCenter: parent.verticalCenter
                     name: "volumeHigh"
                     size: 14
@@ -386,7 +387,7 @@ Item {
                     objectName: "mediaLyricsButton"
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 24
+                    width: 18
                     height: 22
                     signal clicked()
                     onClicked: QsSingletons.Flags.islandLyrics = !Settings.showLyrics

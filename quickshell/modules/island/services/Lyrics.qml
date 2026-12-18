@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell.Io
+import "../lib/lyrics.js" as LyricsLib
 
 // Synced lyrics for the current track from lrclib.net. The track title, artist,
 // album and duration are sent to that service; disable with showLyrics=false.
@@ -34,7 +35,12 @@ QtObject {
         ];
         // A new track replaces any request still in flight.
         request.running = false;
+        search.running = false;
         request.command = ["curl", "-sf", "--max-time", "8", "https://lrclib.net/api/get?" + params.join("&")];
+        // lrclib's exact lookup wants the length within ~2 s; Spotify's often
+        // differs, so a miss falls back to a search (lib/lyrics.js).
+        search.command = ["curl", "-sf", "--max-time", "8", "https://lrclib.net/api/search?"
+            + params.slice(0, 2).join("&")];
         request.running = true;
     }
 
@@ -51,13 +57,31 @@ QtObject {
     property Process request: Process {
         stdout: StdioCollector {
             onStreamFinished: {
+                let synced = "";
                 try {
-                    const data = JSON.parse(this.text);
-                    root.lines = data.syncedLyrics ? root.parse(data.syncedLyrics) : [];
+                    synced = JSON.parse(this.text).syncedLyrics || "";
                 } catch (error) {
-                    // 404 or offline: no lyrics for this track.
-                    root.lines = [];
+                    // 404 (no exact match) or offline.
                 }
+                if (synced)
+                    root.lines = root.parse(synced);
+                else
+                    search.running = true;
+            }
+        }
+    }
+
+    property Process search: Process {
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let results = [];
+                try {
+                    results = JSON.parse(this.text);
+                } catch (error) {
+                    // offline: no lyrics for this track.
+                }
+                const synced = LyricsLib.pickSynced(results, Media.length);
+                root.lines = synced ? root.parse(synced) : [];
             }
         }
     }

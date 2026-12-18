@@ -13,7 +13,12 @@ cp -r "$qs_root/modules/island" "$tmp/modules/island"
 mkdir -p "$tmp/bin"
 cat > "$tmp/bin/curl" <<'SH'
 #!/bin/sh
-printf '%s' '{"syncedLyrics":"[00:00.00] fake line one\n[00:30.00] fake line two"}'
+# Like lrclib for a song whose Spotify length differs: the exact lookup
+# misses (curl -f exits 22), the search finds it.
+case "$*" in
+  *api/get*) exit 22 ;;
+  *api/search*) printf '%s' '[{"duration":195,"syncedLyrics":"[00:00.00] wrong version"},{"duration":201,"syncedLyrics":"[00:00.00] fake line one\n[00:30.00] fake line two"}]' ;;
+esac
 SH
 chmod +x "$tmp/bin/curl"
 export PATH="$tmp/bin:$PATH"
