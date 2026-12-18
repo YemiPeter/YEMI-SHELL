@@ -37,7 +37,9 @@ QtObject {
     readonly property int lowBatteryPercent: 15
     readonly property int hudDuration: 1500
     readonly property int statsInterval: 2000
-    readonly property bool showLyrics: true
+    // Lyrics button on the media card (Flags.islandLyrics); off also stops
+    // fetching, so no track details go to lrclib.net.
+    readonly property bool showLyrics: QsSingletons.Flags.islandLyrics !== false
     readonly property bool clipboardEnabled: true
     readonly property bool calendarEnabled: true
     readonly property real weatherLatitude: 0

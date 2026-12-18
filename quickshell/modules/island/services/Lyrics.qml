@@ -70,6 +70,12 @@ QtObject {
     // The song already playing when the island starts (shell start, or a
     // switch to island style) changed title before fetch() was allowed: fetch
     // it now.
+    // The media card's lyrics button: on fetches for the current song, off
+    // clears (fetch() returns early with no lines).
+    property Connections switchWatch: Connections {
+        target: Settings
+        function onShowLyricsChanged() { root.fetch(); }
+    }
     property Connections liveWatch: Connections {
         target: IslandState
         function onLiveChanged() { if (IslandState.live) root.fetch(); }

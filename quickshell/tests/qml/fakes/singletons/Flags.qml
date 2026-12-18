@@ -10,4 +10,5 @@ Singleton {
     property string islandDockMode: "autohide"
     property bool islandDockMagnify: true
     property var islandDockPinned: []
+    property bool islandLyrics: true
 }

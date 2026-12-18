@@ -78,6 +78,7 @@ Keys are read directly from the file by shell scripts too (marked
 | `islandDockMode` | string | `"autohide"` | Island dock: `autohide` (shows at the bottom edge) or `always` (windows keep clear). | modules/island/dock/DockWindow.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `islandDockMagnify` | bool | `true` | Island dock: icons swell in a wave under the cursor (macOS magnification). | modules/island/dock/DockShelf.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `islandDockPinned` | list | `[]` | Island dock: pinned app ids, in dock order (right-click an icon to pin or unpin). | modules/island/dock/DockWindow.qml |
+| `islandLyrics` | bool | `true` | Island media card: synced lyrics in the bottom row (fetched from lrclib.net, which receives the track details). Off stops the fetching. | modules/island/services/Settings.qml<br>modules/island/components/tabs/MediaTab.qml |
 | `islandGlass` | bool | `true` | Island style: glass look (see-through fill, Hyprland blur). | modules/island/services/Settings.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `barStyle` | string | `"pill"` | Bar style: `pill` (default) or `island` (floating dynamic island). | shell.qml<br>modules/pill/PillOverlay.qml<br>modules/pill/BarPills.qml |
 | `backdropEffects` | bool | `true` | Enable backdrop effects (Niri QML backdrop). | modules/background/Backdrop.qml |

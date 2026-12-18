@@ -96,7 +96,15 @@ ShellRoot {
             var lyricOk = volFirst && row.showing === "lyric" && lyr.text === "hello there";
             Lyrics.lines = [];
             lyricOk = lyricOk && row.showing === "volume";
-            if (!lyricOk) console.log("lyric row bad volFirst=" + volFirst + " showing=" + (row && row.showing));
+            // Lyrics button: off saves the flag, clears the lines and shows the volume bar.
+            var lb = find(mt, "mediaLyricsButton");
+            Lyrics.lines = [{ time: 0, text: "x" }];
+            if (lb) lb.clicked();
+            var btnOk = !!lb && FakeS.Flags.islandLyrics === false && Settings.showLyrics === false
+                && Lyrics.lines.length === 0 && row.showing === "volume";
+            FakeS.Flags.islandLyrics = true;
+            lyricOk = lyricOk && btnOk;
+            if (!lyricOk) console.log("lyric row bad btn=" + btnOk + "  volFirst=" + volFirst + " showing=" + (row && row.showing));
             var ok = playOk && seekOk && w.liveAmplitude === 0 && hiddenOk && pinOk && colOk && lyricOk;
             console.log("RESULT MEDIA " + (ok ? "ok" : "bad play=" + playOk + " seek=" + seekOk + " flat=" + (w && w.liveAmplitude)));
             Lyrics.lines = []; IslandState.live = true; lyricsFetchCheck.start();

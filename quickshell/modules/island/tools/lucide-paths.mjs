@@ -12,7 +12,7 @@ if (!dir) { console.error("usage: lucide-paths.mjs <lucide icons dir>"); process
 const ICONS = {
     music: "music", bell: "bell", stats: "chart-no-axes-column", timer: "timer", clipboard: "clipboard",
     calendar: "calendar", grid: "layout-grid", settings: "settings", pin: "pin", chevronUp: "chevron-up",
-    pinOff: "pin-off", volumeLow: "volume", volumeHigh: "volume-2", volumeMute: "volume-x"
+    pinOff: "pin-off", volumeLow: "volume", volumeHigh: "volume-2", volumeMute: "volume-x", lyrics: "message-square-quote"
 };
 
 const r = n => +(+n).toFixed(3);

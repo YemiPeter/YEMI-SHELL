@@ -3,6 +3,7 @@ import "../../services"
 import "../../theme"
 import ".."
 import "../../lib/media.js" as MediaLogic
+import "../../../../singletons" as QsSingletons
 
 // Now playing, built on reference card 7 (with its "Now Playing" header) (Vorssaint "Now Playing") with the
 // wavy progress line of cards 5 and 6 (~/Pictures/notch-references/media-cards.jpg):
@@ -371,12 +372,38 @@ Item {
                 // Loud speaker.
                 LineIcon {
                     id: loud
-                    anchors.right: parent.right
-                    anchors.rightMargin: 4
+                    anchors.right: lyricsButton.left
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     name: "volumeHigh"
                     size: 14
                     color: Theme.textSecondary
+                }
+                // Lyrics on/off (card 7's speech bubble, right of the volume).
+                // Saved in Flags.islandLyrics; off also stops the fetching.
+                Item {
+                    id: lyricsButton
+                    objectName: "mediaLyricsButton"
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 24
+                    height: 22
+                    signal clicked()
+                    onClicked: QsSingletons.Flags.islandLyrics = !Settings.showLyrics
+                    LineIcon {
+                        anchors.centerIn: parent
+                        name: "lyrics"
+                        size: 14
+                        color: Settings.showLyrics ? Theme.accent
+                            : lyricsMouse.containsMouse ? Theme.text : Theme.textSecondary
+                    }
+                    MouseArea {
+                        id: lyricsMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: lyricsButton.clicked()
+                    }
                 }
             }
         }

@@ -277,6 +277,9 @@ The owner will add the rest of the list here.
   (a note in intros and instrumental parts); while the pointer is over the card, or when the song has no synced
   lyrics, it shows a Mac-style volume bar: quiet speaker (click mutes), slider, loud speaker (`lib/media.js`).
   Lyrics come from lrclib.net (track details are sent there; see `docs/NOT-DONE.md`).
+- **Round 4:** card 7's speech-bubble button right of the volume bar turns lyrics on/off (`Flags.islandLyrics`,
+  saved; off stops the fetching). The queue button is left out by the owner's choice: Spotify reports no track
+  list over MPRIS and Quickshell has no queue API, so there is no real queue to show.
 
 ## Things to decide that follow from the rule
 
