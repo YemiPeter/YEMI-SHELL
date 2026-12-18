@@ -280,6 +280,10 @@ The owner will add the rest of the list here.
 - **Round 4:** card 7's speech-bubble button right of the volume bar turns lyrics on/off (`Flags.islandLyrics`,
   saved; off stops the fetching). The queue button is left out by the owner's choice: Spotify reports no track
   list over MPRIS and Quickshell has no queue API, so there is no real queue to show.
+- **Round 5:** the lyrics button now switches the card to a **lyric card** and back: album cover left, the song's
+  lyrics right, the line being sung bright and held in the middle, the rest dim, scrolling with the song; the
+  header reads "Lyrics" and the bottom row keeps the volume bar. Lyrics on/off moved to the Settings tab (Look
+  card, "Lyrics").
 
 ## Things to decide that follow from the rule
 

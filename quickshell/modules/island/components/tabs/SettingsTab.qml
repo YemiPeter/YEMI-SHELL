@@ -46,13 +46,25 @@ Row {
         height: root.height
         title: "Look"
 
-        QuickToggle {
+        Row {
             anchors.centerIn: parent
-            objectName: "islandGlassToggle"
-            icon: "moon"
-            label: "Glass"
-            checked: Settings.glass
-            onClicked: QsSingletons.Flags.islandGlass = !Settings.glass
+            spacing: 10
+
+            QuickToggle {
+                objectName: "islandGlassToggle"
+                icon: "moon"
+                label: "Glass"
+                checked: Settings.glass
+                onClicked: QsSingletons.Flags.islandGlass = !Settings.glass
+            }
+            // Lyrics on the media card; off also stops fetching from lrclib.net.
+            QuickToggle {
+                objectName: "islandLyricsToggle"
+                icon: "music"
+                label: "Lyrics"
+                checked: Settings.showLyrics
+                onClicked: QsSingletons.Flags.islandLyrics = !Settings.showLyrics
+            }
         }
     }
 

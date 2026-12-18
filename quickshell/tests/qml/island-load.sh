@@ -101,12 +101,19 @@ ShellRoot {
             var lyricOk = volFirst && row.showing === "lyric" && lyr.text === "hello there";
             Lyrics.lines = [];
             lyricOk = lyricOk && row.showing === "volume";
-            // Lyrics button: off saves the flag, clears the lines and shows the volume bar.
-            var lb = find(mt, "mediaLyricsButton");
-            Lyrics.lines = [{ time: 0, text: "x" }];
+            // Lyrics button: switches to the lyric card (lyrics list beside the
+            // cover, the sung line current) and back; the setting is untouched.
+            var lb = find(mt, "mediaLyricsButton"), list = find(mt, "mediaLyricList");
+            Lyrics.lines = [{ time: 0, text: "one" }, { time: 1, text: "two" }];
             if (lb) lb.clicked();
-            var btnOk = !!lb && FakeS.Flags.islandLyrics === false && Settings.showLyrics === false
-                && Lyrics.lines.length === 0 && row.showing === "volume";
+            var btnOk = !!lb && mt.lyricView === true && FakeS.Flags.islandLyrics === true
+                && !!list && list.count === 2 && list.currentIndex === Lyrics.currentIndex && row.showing === "volume";
+            if (lb) lb.clicked();
+            btnOk = btnOk && mt.lyricView === false;
+            // The Settings tab's Lyrics switch turns lyrics off: flag saved, lines cleared.
+            var lt = find(st, "islandLyricsToggle");
+            if (lt) lt.clicked();
+            btnOk = btnOk && !!lt && FakeS.Flags.islandLyrics === false && Settings.showLyrics === false && Lyrics.lines.length === 0;
             FakeS.Flags.islandLyrics = true;
             lyricOk = lyricOk && btnOk;
             if (!lyricOk) console.log("lyric row bad btn=" + btnOk + "  volFirst=" + volFirst + " showing=" + (row && row.showing));
