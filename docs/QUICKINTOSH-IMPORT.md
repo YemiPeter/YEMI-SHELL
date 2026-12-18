@@ -159,3 +159,24 @@ phase below is approved, built, tested and applied one at a time.
   - upstream ShellConfig calls `seedWallpaper()`, which doesn't exist in the shell (an add-on probably
     provides it);
   - the glass backdrop needs widget and desktop-file services, which belong to phase 5.
+
+### Phase 2: shared services (in progress)
+
+- **Found:** the real Quickintosh shell isn't `upstream/quickintosh` alone.
+  - Its Nix build (`modules/rice.nix`, quickintoshRoot) applies 5 patches and about 110 steps, ~60 of them
+    Python patch scripts from `modules/quickintosh`.
+  - It copies in its Dynamic Island from **rosa** (<https://github.com/fedyaqq34356/rosa>, GPL-3.0, pinned
+    `1944500`) and parts of **Noctalia** (pinned `a08ff36`).
+  - Their screens use service features (e.g. `MprisState.selectPlayer`, `applicationArtFor`) that only exist
+    after those patches.
+  - Rosa's island also uses a small Rust background program, `islandd`.
+- **Tools written to rebuild it without Nix** (`qi/tools/`):
+  - `qi-assemble.py` reads that build section and runs it as bash with local paths, into a folder outside
+    the repo.
+  - Nix-only inputs become placeholders under `<out>/.missing/`.
+  - `qi-subst.py` stands in for Nix's `substituteInPlace`; `qi-shellqml.py` does the `shell.qml` step.
+- **Inputs fetched** to `~/Rice Repo Im Not In Use Of/quickintosh-inputs/` (rosa, noctalia-legacy).
+- **Waiting:** running the assembly needs the owner's OK, because it executes the Quickintosh authors'
+  build scripts. Read-only review: none of them writes outside the output folder or reaches the network at
+  build time; the network and home-folder code in `modules/quickintosh` is runtime code, which the build
+  only copies.
