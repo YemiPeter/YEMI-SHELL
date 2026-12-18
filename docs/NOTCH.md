@@ -30,6 +30,17 @@ pale background with a Finder window), **Live activities** (Reddit, "Dynamic isl
 
 Not a reference: the Hyprland video with the drawn girl resting her chin on her hand (another rice).
 
+**Quickintosh** (added 2026-12-18, owner): <https://github.com/Quickintosh/quickintosh>, cloned at
+`~/Rice Repo Im Not In Use Of/quickintosh` (shallow). A full macOS-style Quickshell desktop: Dynamic Island,
+Liquid Glass, dock, Spotlight, lock screen, widgets, a System Settings app. **GPL-3.0-or-later** (like pibble), built
+on Lickintosh (kelian-4); its island base is "rosa" (GPL-3.0); music widget from MacShell (MIT). QML, so code can
+be copied and modified with credit, as with latto and pibble. Its own screenshots, numbered, are in
+`~/Pictures/notch-references/quickintosh/` (sheet: `index-quickintosh.jpg`). Where things are in the repo:
+island `modules/quickintosh/island-*`, `RosaIntegration.qml`, `RosaPage.qml`; dock `modules/quickintosh/dock`;
+settings app `modules/quickintosh/settings` and `upstream/quickintosh/ui/settings`; shell `upstream/quickintosh`.
+Note: its Spotify queue ("Playing Next") works only with the Spotify Flatpak plus a bundled Spicetify extension;
+it is the one known way to get a real queue.
+
 ### 1.1 The shape
 
 | # | Piece | Seen in | What it is |
