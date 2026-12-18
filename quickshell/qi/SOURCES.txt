@@ -1,0 +1,2 @@
+e73d11fadafc9edaed10577166612decb48d21de services/ShellMotion.qml services/GameMode.qml services/Theme.qml services/ShellConfig.qml components/glass assets/shaders
+e73d11fadafc9edaed10577166612decb48d21de services/IconResolver.qml

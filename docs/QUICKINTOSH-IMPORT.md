@@ -3,8 +3,8 @@
 Asked by the owner on 2026-12-18: take **all of Quickintosh** into YEMI-Shell's island style, and merge it
 with the services we already have.
 
-Status: **plan only.** Nothing has been imported yet. Each phase below is approved, built, tested and applied
-one at a time.
+Status: **phase 1 (foundation) done, 2026-12-18.** No screen uses it yet (see "Progress" at the end). Each
+phase below is approved, built, tested and applied one at a time.
 
 ## The owner's rules for this work
 
@@ -129,3 +129,33 @@ one at a time.
   toggles.
 - **Lock screen:** keep qylock.
 - **Fonts:** an open lookalike of SF (e.g. Inter) that the installer can install for everyone.
+
+## Progress
+
+### Phase 1: foundation (done 2026-12-18)
+
+- **Where it lives:** `quickshell/qi/`, a folder of its own: `qi/services`, `qi/components`, `qi/assets`.
+  - Their imports are rewritten from `qs.services` to `qs.qi.services`, and the same for components and ui.
+  - This avoids clashing with our names (both have a `Theme`). One singleton each is still shared by both styles.
+  - Copying is done with `qi/tools/qi-import.py`. It never overwrites a file we changed, and it records the
+    upstream revision in `qi/SOURCES.txt`. Credit is in `qi/NOTICE`.
+- **Brought in:** ShellMotion, GameMode, Theme, ShellConfig, IconResolver, the glass components
+  (`qi/components/glass`) and all their shaders.
+- **Changed for YEMI-Shell:**
+  - **Theme** never touches Hyprland or system settings (`applyToCompositor` is off). Its accent comes from
+    our wallpaper colours (Dyn).
+  - **Settings file:** `~/.local/state/quickshell/island-config.json`. It keeps their nested layout; each
+    phase bridges the settings it uses to our Flags, instead of turning all ~90 into Flags up front.
+    The wallpaper already comes from our WallpaperState.
+  - **Process sampler removed:** their sampler ran a script we don't ship, every 3 seconds. Our process
+    service takes over in phase 2.
+  - **Desktop behind the glass** waits for phase 5.
+- **Tests:**
+  - `tests/qml/qi-foundation.sh` loads everything against fakes with a throwaway state folder. It checks the
+    accent, the wallpaper bridge, where the settings file goes, and the motion timings.
+  - `tests/test_qi_safety.py` checks by reading the files, never by running them, that Theme can't reach
+    Hyprland and that the sampler is gone.
+- **Found:**
+  - upstream ShellConfig calls `seedWallpaper()`, which doesn't exist in the shell (an add-on probably
+    provides it);
+  - the glass backdrop needs widget and desktop-file services, which belong to phase 5.
