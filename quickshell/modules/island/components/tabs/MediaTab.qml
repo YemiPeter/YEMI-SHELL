@@ -398,8 +398,7 @@ Item {
                 // Quiet speaker; click mutes.
                 Item {
                     id: quiet
-                    anchors.right: volumeBar.left
-                    anchors.rightMargin: 6
+                    anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     width: 22
                     height: 22
@@ -420,12 +419,13 @@ Item {
                 IslandBar {
                     id: volumeBar
                     objectName: "mediaVolume"
-                    // Short bar (owner: "more mature"); the volume group sits
-                    // against the lyrics button at the far right.
+                    // From the quiet speaker on the left to the loud speaker,
+                    // which keeps 5-6 px of clear space to the lyrics button.
+                    anchors.left: quiet.right
+                    anchors.leftMargin: 6
                     anchors.right: loud.left
                     anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 150
                     implicitHeight: volumeArea.containsMouse || volumeArea.pressed ? 7 : 5
                     value: Audio.muted ? 0 : Audio.volume
                     fillColor: Theme.text
@@ -443,8 +443,9 @@ Item {
                 // Loud speaker.
                 LineIcon {
                     id: loud
+                    // 4 px here plus about 1 px of padding in each icon = 6 px clear.
                     anchors.right: lyricsButton.left
-                    anchors.rightMargin: 2
+                    anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     name: "volumeHigh"
                     size: 14
@@ -456,8 +457,7 @@ Item {
                 Item {
                     id: lyricsButton
                     objectName: "mediaLyricsButton"
-                    // At the far right; 3-4 px of clear space to the loud speaker
-                    // (owner's ask; the icons have about 1 px of their own padding).
+                    // At the far right.
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
