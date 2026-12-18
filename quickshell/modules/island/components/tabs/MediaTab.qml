@@ -242,6 +242,7 @@ Item {
 
             // Shuffle and transport, centred under the wave.
             Row {
+                id: transportRow
                 anchors.horizontalCenter: progressRow.horizontalCenter
                 anchors.top: progressRow.bottom
                 anchors.topMargin: 2
@@ -263,6 +264,7 @@ Item {
                     onClicked: Media.previous()
                 }
                 IslandButton {
+                    id: playPauseButton
                     objectName: "mediaPlayPause"
                     anchors.verticalCenter: parent.verticalCenter
                     icon: Media.playing ? "pause" : "play"
@@ -387,6 +389,13 @@ Item {
                 id: volumeRow
                 objectName: "mediaVolumeRow"
                 anchors.fill: parent
+                // Where the play/pause button ends, in this row's coordinates:
+                // the volume stops there (owner's ask), not at the lyrics button.
+                readonly property real playEnd: {
+                    // dependencies, so this follows the layout
+                    info.x; info.width; transportRow.x; transportRow.width; playPauseButton.x; playPauseButton.width; width;
+                    return playPauseButton.mapToItem(volumeRow, playPauseButton.width, 0).x;
+                }
                 opacity: bottomRow.showing === "volume" ? 1 : 0
                 visible: opacity > 0
                 transform: Translate {
@@ -420,7 +429,7 @@ Item {
                     id: volumeBar
                     objectName: "mediaVolume"
                     // From the quiet speaker on the left to the loud speaker,
-                    // which keeps 5-6 px of clear space to the lyrics button.
+                    // which ends in line with the play/pause button.
                     anchors.left: quiet.right
                     anchors.leftMargin: 6
                     anchors.right: loud.left
@@ -443,9 +452,8 @@ Item {
                 // Loud speaker.
                 LineIcon {
                     id: loud
-                    // 4 px here plus about 1 px of padding in each icon = 6 px clear.
-                    anchors.right: lyricsButton.left
-                    anchors.rightMargin: 4
+                    objectName: "mediaLoud"
+                    x: volumeRow.playEnd - width
                     anchors.verticalCenter: parent.verticalCenter
                     name: "volumeHigh"
                     size: 14

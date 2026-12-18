@@ -94,6 +94,11 @@ ShellRoot {
             col.clicked();
             var colOk = closed && !mt.pinned && IslandState.holds === holdsBefore;
             if (!hiddenOk || !pinOk || !colOk) console.log("header bad hidden=" + hiddenOk + " pin=" + pinOk + " collapse=" + colOk);
+            // Volume ends in line with play/pause; the lyrics button is at the far right.
+            var loudI = find(mt, "mediaLoud"), pp = find(mt, "mediaPlayPause"), lbI = find(mt, "mediaLyricsButton"), vrow = find(mt, "mediaVolumeRow");
+            var ppEnd = pp.mapToItem(vrow, pp.width, 0).x, loudEnd = loudI.mapToItem(vrow, loudI.width, 0).x;
+            var layoutOk = Math.abs(loudEnd - ppEnd) < 1 && Math.abs(lbI.x + lbI.width - vrow.width) < 1 && lbI.x - loudEnd > 40;
+            if (!layoutOk) console.log("volume layout bad loudEnd=" + loudEnd + " ppEnd=" + ppEnd + " lyricsX=" + lbI.x + " rowW=" + vrow.width);
             // Bottom row: the lyric line at rest when there are lyrics, else the volume bar.
             var row = find(mt, "mediaBottomRow"), lyr = find(mt, "mediaLyric");
             var volFirst = !!row && row.showing === "volume";
@@ -117,7 +122,7 @@ ShellRoot {
             FakeS.Flags.islandLyrics = true;
             lyricOk = lyricOk && btnOk;
             if (!lyricOk) console.log("lyric row bad btn=" + btnOk + "  volFirst=" + volFirst + " showing=" + (row && row.showing));
-            var ok = playOk && seekOk && w.liveAmplitude === 0 && hiddenOk && pinOk && colOk && lyricOk;
+            var ok = playOk && seekOk && w.liveAmplitude === 0 && hiddenOk && pinOk && colOk && lyricOk && layoutOk;
             console.log("RESULT MEDIA " + (ok ? "ok" : "bad play=" + playOk + " seek=" + seekOk + " flat=" + (w && w.liveAmplitude)));
             Lyrics.lines = []; IslandState.live = true; lyricsFetchCheck.start();
         }
@@ -227,7 +232,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT LYRICSFETCH ok'; then
     exit 1
 fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT MEDIA ok'; then
-    printf '%s\n' "$log" | grep -E 'RESULT MEDIA|header bad|lyric row bad'
+    printf '%s\n' "$log" | grep -E 'RESULT MEDIA|header bad|lyric row bad|volume layout bad'
     echo "media page: wave must travel while playing, flatten when paused, and seek the player"
     echo "DONE bad=1"
     exit 1
