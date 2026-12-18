@@ -27,7 +27,7 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (69)
+## Keys (75)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
