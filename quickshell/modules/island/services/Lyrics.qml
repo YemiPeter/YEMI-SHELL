@@ -67,4 +67,11 @@ QtObject {
         function onTitleChanged() { root.fetch(); }
         function onArtistChanged() { root.fetch(); }
     }
+    // The song already playing when the island starts (shell start, or a
+    // switch to island style) changed title before fetch() was allowed: fetch
+    // it now.
+    property Connections liveWatch: Connections {
+        target: IslandState
+        function onLiveChanged() { if (IslandState.live) root.fetch(); }
+    }
 }

@@ -9,6 +9,14 @@ qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/modules" "$tmp/singletons" "$tmp/services"
 cp -r "$qs_root/modules/island" "$tmp/modules/island"
+# Lyrics come from lrclib.net through curl: a fake curl answers offline.
+mkdir -p "$tmp/bin"
+cat > "$tmp/bin/curl" <<'SH'
+#!/bin/sh
+printf '%s' '{"syncedLyrics":"[00:00.00] fake line one\n[00:30.00] fake line two"}'
+SH
+chmod +x "$tmp/bin/curl"
+export PATH="$tmp/bin:$PATH"
 # Fakes for the shell's own services and singletons the adapters read.
 cp -r "$here/fakes/." "$tmp/" 2>/dev/null || true
 
@@ -91,7 +99,15 @@ ShellRoot {
             if (!lyricOk) console.log("lyric row bad volFirst=" + volFirst + " showing=" + (row && row.showing));
             var ok = playOk && seekOk && w.liveAmplitude === 0 && hiddenOk && pinOk && colOk && lyricOk;
             console.log("RESULT MEDIA " + (ok ? "ok" : "bad play=" + playOk + " seek=" + seekOk + " flat=" + (w && w.liveAmplitude)));
+            Lyrics.lines = []; IslandState.live = true; lyricsFetchCheck.start();
         }
+    }
+    // Lyrics for the song already playing when the island turns live (shell
+    // start): the fetch must happen then, not only on the next track change.
+    // Started by the media check when it is done, so the two do not overlap.
+    Timer {
+        id: lyricsFetchCheck; interval: 500
+        onTriggered: console.log("RESULT LYRICSFETCH " + (Lyrics.lines.length === 2 && Lyrics.lines[0].text === "fake line one" ? "ok" : "bad lines=" + Lyrics.lines.length))
     }
     // Workspace switch: the label rolls in place of the clock, then the clock rolls back.
     Timer { interval: 500; running: true; onTriggered: cvIdle.workspaceLabel = "3" }
@@ -181,6 +197,12 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT WORKSPACE ok' \
    || grep -q 'Activities.show("workspace"' "$qs_root/modules/island/IslandWindow.qml"; then
     printf '%s\n' "$log" | grep 'RESULT WORKSPACE'
     echo "workspace switch must roll the name in place of the clock, not widen the island as an alert"
+    echo "DONE bad=1"
+    exit 1
+fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT LYRICSFETCH ok'; then
+    printf '%s\n' "$log" | grep 'RESULT LYRICSFETCH'
+    echo "lyrics: the song playing when the island starts must get its lyrics"
     echo "DONE bad=1"
     exit 1
 fi
