@@ -80,12 +80,12 @@ one at a time.
 | Island (`ui/topbar/notch`: NotchPill, activities, dashboard) | Replaces our island. Our **media card** goes inside its dashboard. |
 | Activities (timer, alarm, stopwatch, battery, Bluetooth, capture, game mode, notification) | New island live activities |
 | Dashboard (calendar, focus, notes, tasks, performance, profile photo) | New island pages |
-| Top bar: menu bar, Apple-style menu, status area, control centre, notification centre, Spotlight | **Owner to decide** (our island style has no top bar today) |
+| Top bar: menu bar, Apple-style menu, status area, control centre, notification centre, Spotlight | **Take it** (owner, 2026-12-18) |
 | Settings app (`settings.qml`, 15 pages) | Fits the owner's plan for a **dedicated macOS-style settings window**; backed by Flags |
 | Widgets (desktop widgets and editor) | Fits island list item 8 (a widget platform for both styles) |
-| Dock | **Owner to decide** (we built one; theirs is bigger) |
+| Dock | **Take theirs** (owner), with our auto-hide and wave toggles |
 | OSD (volume and brightness pop-ups) | Island handles them today; compare |
-| Lock screen | We have qylock (category G); **owner to decide** |
+| Lock screen | **Keep qylock** (owner) |
 | Window switcher | Ours (Alt+Tab, category F) |
 | Installer | Ours (category I) |
 | Launcher, wallpaper picker | **Ours, kept** |
@@ -117,12 +117,15 @@ one at a time.
    restyled lightly.
 4. **Settings app:** their Settings window, its pages backed by our Flags (the owner's settings-window item).
 5. **Widgets:** desktop widgets and the editor (island list item 8).
-6. **Top bar, control centre, notification centre, Spotlight:** if the owner says yes.
-7. **Dock, OSD and lock screen:** per the owner's decisions.
+6. **Top bar, control centre, notification centre, Spotlight** (owner: yes).
+7. **Dock** (theirs, with our toggles) and **OSD**. Lock screen stays qylock.
 
-## Decisions needed before phase 1
+## Owner's decisions (2026-12-18)
 
-- Does the island style get Quickintosh's **top menu bar**, or stay a floating island with no bar?
-- **Dock:** ours, or theirs?
-- **Lock screen:** keep qylock, or take theirs?
-- **Fonts:** an open font, or Apple's SF installed by the owner on their own machine?
+- **Top bar:** take Quickintosh's menu bar. The island style gets their top bar with the island in its middle,
+  plus control centre, notification centre and Spotlight. (This replaces the "floating, no bar" island from
+  `docs/ISLAND.md` item 1.)
+- **Dock:** take theirs. It replaces the dock we built, keeping the owner's auto-hide/always-show and wave
+  toggles.
+- **Lock screen:** keep qylock.
+- **Fonts:** an open lookalike of SF (e.g. Inter) that the installer can install for everyone.
