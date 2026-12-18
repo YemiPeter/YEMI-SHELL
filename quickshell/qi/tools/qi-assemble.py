@@ -32,7 +32,8 @@ def main(repo, inputs, out):
         if re.fullmatch(r'pkgs\.python3|[a-zA-Z]+Python', e): return '/usr'
         simple = {'quickintosh-src': '$SRC', 'rosa-src': '$INPUTS/rosa', 'noctaliaLegacyBase': '$INPUTS/noctalia-legacy-pkg',
                   'pkgs.librsvg': '/usr', 'pkgs.ffmpeg': '/usr', 'pkgs.util-linux': '/usr', 'pkgs.tzdata': '/usr',
-                  'pkgs.xkeyboard_config': '/usr', 'pkgs.fuse3': '/usr', 'pkgs.rclone': '/usr'}
+                  'pkgs.xkeyboard_config': '/usr', 'pkgs.fuse3': '/usr', 'pkgs.rclone': '/usr',
+                  'pkgs.qt6.qtshadertools': '/usr/lib/qt6'}
         if e in simple: return simple[e]
         if e.startswith('./'): return '$MOD/' + e[2:]
         if e.startswith('../'): return '$REPO/' + e[3:]
@@ -48,6 +49,8 @@ def main(repo, inputs, out):
         'chmod -R u+w "$work"; cd "$work"',
     ] + ['patch -p1 -s < "$MOD/%s" || echo "FAILED patch %s" >&2' % (q[2:], q) for q in patches] + [
         'substituteInPlace() { python3 "$QI_TOOLS/qi-subst.py" "$@"; }',
+        # Nix rewrites script interpreters to store paths; not needed outside Nix.
+        'patchShebangs() { :; }',
         # a failing step is logged and the rest still runs
         "trap 'echo \"FAILED line $LINENO: $BASH_COMMAND\" >&2' ERR",
     ]) + '\n' + body

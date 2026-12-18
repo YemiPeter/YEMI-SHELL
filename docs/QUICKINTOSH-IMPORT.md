@@ -176,7 +176,22 @@ phase below is approved, built, tested and applied one at a time.
   - Nix-only inputs become placeholders under `<out>/.missing/`.
   - `qi-subst.py` stands in for Nix's `substituteInPlace`; `qi-shellqml.py` does the `shell.qml` step.
 - **Inputs fetched** to `~/Rice Repo Im Not In Use Of/quickintosh-inputs/` (rosa, noctalia-legacy).
-- **Waiting:** running the assembly needs the owner's OK, because it executes the Quickintosh authors'
-  build scripts. Read-only review: none of them writes outside the output folder or reaches the network at
-  build time; the network and home-folder code in `modules/quickintosh` is runtime code, which the build
-  only copies.
+- **Assembled (owner's OK, 2026-12-18)** into `~/.cache/yemi-qi/assembled` (473 MB):
+  - It runs through space-free links in `~/.cache/yemi-qi`, because their build steps assume paths without
+    spaces.
+  - 3 of ~110 steps fail, none that matters: GTK window-button styling, a test-mode replacement, and a
+    shader check that scans our temporary copy.
+  - Nix-only placeholders: rosa's `islandd` (Rust), the Spotify queue tool (spicetify), cloud drives,
+    `quickintosh-query`, the icon bank, the MacTahoe GTK theme, workspace capture, the wallpaper engine,
+    and file actions.
+  - The finished shell has **103 services** (the base had 41).
+- `qi/tools/qi-yemi.py` holds YEMI-Shell's changes to imported files as a script. Rerun it after any
+  re-import; running it twice changes nothing.
+- **Re-import from the finished shell started, then held back.** The finished glass needs:
+  - **`Quickintosh.Render`**, a native C++ QML plugin (frame pacing, window geometry, video frames).
+    Nix compiles it from `modules/quickintosh/rendering/native`.
+  - their wallpaper services (`WallpaperSettings`, `GlassWallpaper`, `WallpaperFiles`), which overlap ours;
+  - `RenderingState`, `SettingsPreferences` and `NativeGlassState`.
+
+  The `qi/` files stay at the tested phase 1 version until the owner decides how to handle the native plugin.
+

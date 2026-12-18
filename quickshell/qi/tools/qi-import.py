@@ -22,8 +22,12 @@ def main(argv):
     if len(args) < 2:
         print(__doc__); return 2
     repo, paths = args[0], args[1:]
+    # A Quickintosh checkout (its upstream/quickintosh) or an assembled tree from
+    # qi-assemble.py (the finished shell; preferred: it has all the build patches).
     up = os.path.join(repo, 'upstream', 'quickintosh')
-    rev = subprocess.run(['git', '-C', repo, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip()
+    if not os.path.isdir(up):
+        up = repo
+    rev = subprocess.run(['git', '-C', os.path.join(repo, '.src') if os.path.isdir(os.path.join(repo, '.src')) else repo, 'rev-parse', 'HEAD'], capture_output=True, text=True).stdout.strip() or os.environ.get('QI_REV', 'assembled')
     for rel in paths:
         src_root = os.path.join(up, rel)
         files = [src_root] if os.path.isfile(src_root) else [os.path.join(d, f) for d, _, fs in os.walk(src_root) for f in fs]
@@ -38,7 +42,7 @@ def main(argv):
                 for pat, rep in RULES:
                     text = re.sub(pat, rep, text)
                 if src.endswith(('.qml', '.js')):
-                    head = '// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/%s @ %s; see qi/NOTICE.\n' % (r, rev[:12])
+                    head = '// From Quickintosh (GPL-3.0-or-later), %s @ %s; see qi/NOTICE.\n' % (r, rev[:12] if re.fullmatch(r'[0-9a-f]{40}', rev) else rev)
                     if text.startswith('pragma'):
                         # pragmas must stay first: put the header after them
                         lines = text.split('\n'); i = 0

@@ -46,7 +46,7 @@ QML
 log="$(cd "$tmp" && XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 20 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|Cannot |is not defined|Type .* unavailable|failed to load|Unable to assign|Failed to|shader' | grep -v 'Cannot open' || true)"
 if ! printf '%s\n' "$log" | grep -q 'RESULT QI ok'; then
-    printf '%s\n' "$log" | grep -E 'RESULT QI|ERROR' | head -20
+    printf "%s\n" "$log" | grep -E "RESULT QI|ERROR" | head -40
     printf '%s\n' "$bad" | head -10
     echo "DONE bad=1"; exit 1
 fi
