@@ -1,0 +1,128 @@
+# Bringing Quickintosh into YEMI-Shell (plan, not started)
+
+Asked by the owner on 2026-12-18: take **all of Quickintosh** into YEMI-Shell's island style, and merge it
+with the services we already have.
+
+Status: **plan only.** Nothing has been imported yet. Each phase below is approved, built, tested and applied
+one at a time.
+
+## The owner's rules for this work
+
+1. **Keep what we built:**
+   - the **media card** (it gets small touches only, to match Quickintosh's look);
+   - the **launcher** (Super+Space);
+   - the **wallpaper picker** (Super+W).
+2. **One set of services for both styles.** The pill and the island read the same services. Where Quickintosh
+   has a service we already have, it uses **ours**: we copy over only the parts ours lacks. Where Quickintosh has
+   something we don't have, it comes in as a new **shared** service in `quickshell/services/`, not an island-only
+   copy.
+3. **Quickintosh's look and animations** (its motion, glass and island behaviour) become the island style's.
+4. **The pill stays the pill.** None of this changes the pill style.
+
+## The source
+
+<https://github.com/Quickintosh/quickintosh>, cloned at `~/Rice Repo Im Not In Use Of/quickintosh`.
+
+- **Licence:** GPL-3.0-or-later. YEMI-Shell is also GPL-3.0, so we may copy it; we keep its notices and add a
+  NOTICE, as for latto and pibble.
+- **Where the code is:**
+  - The shell itself is `upstream/quickintosh/` (Lickintosh, by kelian-4).
+  - Quickintosh's add-ons are in `modules/quickintosh/`. Many of them are Python scripts that patch the shell
+    while Nix builds it.
+- **Size:**
+
+  | Part | Lines |
+  | --- | --- |
+  | services | ~5,800 |
+  | top bar, island and control centre | ~18,500 |
+  | Settings app | ~7,100 |
+  | widgets | ~4,500 |
+  | lock screen | ~3,200 |
+  | components | ~2,900 |
+  | dock | ~1,700 |
+  | desktop | ~800 |
+  | OSD | ~1,000 |
+  | add-ons | 325 more files |
+
+- **The glass is portable.** It is QML shaders (`components/glass`, `assets/shaders/*.qsb`), so it does not
+  need their patched Hyprland.
+
+## Services: theirs against ours
+
+"**Ours**" means: keep our service; island code reads it through an adapter; copy over only the missing parts.
+"**New**" means: bring it in as a shared service.
+
+| Quickintosh | YEMI-Shell today | Plan |
+| --- | --- | --- |
+| MprisState | services/Players (one player-pick rule) | Ours |
+| BluetoothState | services/Bluetooth | Ours |
+| NetworkManager | services/Network | Ours |
+| NightShift | services/Hyprsunset | Ours |
+| KeepAwake | services/IdleInhibitor | Ours |
+| PowerState, BatteryHealthState, BatteryHistoryState | PowerProfiles, UPower | Ours, plus battery health and history (new) |
+| ResourcesState | services/SystemUsage | Ours |
+| LyricsState | island Lyrics (lrclib, with the search fallback) | Ours |
+| WeatherState, CalendarState | island Weather, island Calendar | Ours; compare features |
+| TimerState, StopwatchState, AlarmState, PomodoroState | TimerService, island Timers | Ours for timer and pomodoro; stopwatch and alarm new |
+| MediaCaptureState | Privacy, ScreenRec | Ours |
+| LauncherState | island launcher (pibble) | **Ours, kept** |
+| Theme | Dyn (wallpaper colours) | Their look, our colours |
+| ShellConfig (their settings file) | Flags (`flags.json`) | Ours: every setting of theirs becomes a declared Flag |
+| ShellMotion, NotchState, WidgetState, WidgetRegistry, ControlCatalog | none | New (motion, island state, widgets) |
+| NotesState, TasksState, QuoteState, RecentFiles, DesktopFiles | none | New |
+| GameMode, MonitorState, WorkspaceWatcher, GeneralState, IconResolver, I18n, TranslationState | partly (ScreenTime, Compositor) | Decide one by one |
+| SettingsLauncher, InstallerLauncher, InstallerState | our installer (category I) | Ours for the installer; their Settings app (see below) |
+
+## Screens: what comes over
+
+| Quickintosh | Plan |
+| --- | --- |
+| Island (`ui/topbar/notch`: NotchPill, activities, dashboard) | Replaces our island. Our **media card** goes inside its dashboard. |
+| Activities (timer, alarm, stopwatch, battery, Bluetooth, capture, game mode, notification) | New island live activities |
+| Dashboard (calendar, focus, notes, tasks, performance, profile photo) | New island pages |
+| Top bar: menu bar, Apple-style menu, status area, control centre, notification centre, Spotlight | **Owner to decide** (our island style has no top bar today) |
+| Settings app (`settings.qml`, 15 pages) | Fits the owner's plan for a **dedicated macOS-style settings window**; backed by Flags |
+| Widgets (desktop widgets and editor) | Fits island list item 8 (a widget platform for both styles) |
+| Dock | **Owner to decide** (we built one; theirs is bigger) |
+| OSD (volume and brightness pop-ups) | Island handles them today; compare |
+| Lock screen | We have qylock (category G); **owner to decide** |
+| Window switcher | Ours (Alt+Tab, category F) |
+| Installer | Ours (category I) |
+| Launcher, wallpaper picker | **Ours, kept** |
+
+## What cannot come over as it is
+
+- **Apple's San Francisco fonts** (104 MB in `assets/fonts`) belong to Apple and cannot be published in our repo.
+  The installer can use an open font instead, or the owner can install SF themselves.
+- **Apple artwork:** the MacTahoe desktop icons (222 MB), the cursor (24 MB) and the App Store icon. These are
+  installed as theme packages where they are open (MacTahoe icon and GTK themes come from vinceliuice); none are
+  copied into the repo.
+- **Nix-only parts:** the patched Hyprland ("hyprglass"), Darling (macOS apps) and the Nix installer.
+  Our installer stays.
+- **Changes inside other apps:**
+  - the Discord companion, which writes into Discord;
+  - the Spotify queue, which needs the Spotify Flatpak and a Spicetify add-on;
+  - the App Store, which is a separate app (Bazaar);
+  - Finder, which is a customised Nautilus.
+
+  Each one would be a separate, opt-in step.
+- **Translations:** their texts are French-keyed (`I18n`, fr/en/es). We keep English.
+
+## Phases (each one approved, built, tested and applied separately)
+
+1. **Foundation:** their motion (ShellMotion), glass components and shaders, and their Theme reading our Dyn
+   colours. Their settings become Flags (only the ones each phase needs).
+2. **Shared services:** the new ones from the table, adapters for the ones we have, with tests.
+3. **The island:** their notch pill, live activities and dashboard replace ours. Our media card goes inside,
+   restyled lightly.
+4. **Settings app:** their Settings window, its pages backed by our Flags (the owner's settings-window item).
+5. **Widgets:** desktop widgets and the editor (island list item 8).
+6. **Top bar, control centre, notification centre, Spotlight:** if the owner says yes.
+7. **Dock, OSD and lock screen:** per the owner's decisions.
+
+## Decisions needed before phase 1
+
+- Does the island style get Quickintosh's **top menu bar**, or stay a floating island with no bar?
+- **Dock:** ours, or theirs?
+- **Lock screen:** keep qylock, or take theirs?
+- **Fonts:** an open font, or Apple's SF installed by the owner on their own machine?
