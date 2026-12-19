@@ -269,3 +269,13 @@ phase below is approved, built, tested and applied one at a time.
   the pill's Events.
 - **Phase 2 status:** every overlapping service is bridged or reviewed. The new services each phase needs
   come with that phase.
+
+## Owner's note: compare the launchers (2026-12-19)
+
+- **Theirs:** a glass "Applications" window with category chips (All, Social media, Internet, Development,
+  Graphics, Audio, Video, Games, System) over an icon grid. It is part of their Spotlight
+  (`ui/topbar/statusarea/spotlight`: `SpotlightCategoryGrid.qml`, `SpotlightSearch.qml`, `ApplicationSearch.js`).
+- **Screenshots:** `~/Pictures/notch-references/quickintosh/31-applications.webp` (app grid) and
+  `27-spotlight.webp` (Spotlight).
+- **Today:** their "open applications" opens ours (pibble's Launchpad).
+- **Later:** check theirs out, then add a Settings toggle to switch between the two launchers.
