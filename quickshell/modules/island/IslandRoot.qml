@@ -4,7 +4,7 @@ import "services"
 import "launcher"
 import "dock"
 import "launcher/services" as Launcher
-import qs.qi.yemi as Qi
+import "../../qi/yemi" as Qi
 
 // The island bar style. Loaded by shell.qml only while Flags.barStyle is
 // "island" (see lib/style.js). Since phase 3 of docs/QUICKINTOSH-IMPORT.md the
