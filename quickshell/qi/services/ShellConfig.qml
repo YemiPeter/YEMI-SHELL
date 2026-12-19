@@ -442,7 +442,8 @@ Singleton {
     }
 
     readonly property string powerProfile: options.battery.powerProfile
-    readonly property bool profileBusy: _getProfileProc.running || _setProfileProc.running || pendingProfile !== ""
+    // YEMI-Shell: start-up order (read before the Processes exist)
+    readonly property bool profileBusy: (typeof _getProfileProc !== "undefined" && !!_getProfileProc && _getProfileProc.running) || (typeof _setProfileProc !== "undefined" && !!_setProfileProc && _setProfileProc.running) || pendingProfile !== ""
     property string pendingProfile: ""
     property string pendingRule: ""
     property string profileError: ""

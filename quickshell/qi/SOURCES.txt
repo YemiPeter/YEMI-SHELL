@@ -53,3 +53,11 @@ assembled-from-e73d11fadafc services/AppRegistry.qml services/AppearanceState.qm
 assembled-from-e73d11fadafc services/WallpaperFiles.qml
 assembled-from-e73d11fadafc layered-icons/IconAliases.js
 assembled-from-e73d11fadafc services/ShellConfig.qml
+assembled-from-e73d11fadafc services/I18n.qml
+assembled-from-e73d11fadafc assets/i18n
+assembled-from-e73d11fadafc services/MprisState.qml
+assembled-from-e73d11fadafc services/MprisState.qml
+assembled-from-e73d11fadafc assets/control-gallery/music.png
+assembled-from-e73d11fadafc services/MprisState.qml
+assembled-from-e73d11fadafc services/BluetoothState.qml services/PowerState.qml
+assembled-from-e73d11fadafc services/ShellConfig.qml

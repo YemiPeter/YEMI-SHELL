@@ -75,6 +75,11 @@ def shellconfig(s):
         assert n == 1, 'pinnedApps anchor not found'
         s, n = re.subn(r'(onLoaded: \{[^\n]*\n(?:[^\n]*\n)*?\s*root\.ready = true\n)', r'\1            root.seedWallpaper() // YEMI-Shell\n', s, count=1)
         assert n == 1, 'onLoaded ready not found'
+    if 'YEMI-Shell: start-up order' not in s:
+        s, n = re.subn(r'readonly property bool profileBusy: _getProfileProc\.running \|\| _setProfileProc\.running',
+            '// YEMI-Shell: start-up order (read before the Processes exist)\n'
+            '    readonly property bool profileBusy: (typeof _getProfileProc !== "undefined" && !!_getProfileProc && _getProfileProc.running) || (typeof _setProfileProc !== "undefined" && !!_setProfileProc && _setProfileProc.running)', s, count=1)
+        assert n == 1, 'profileBusy not found'
     return s
 
 def backdrop(s):
@@ -89,7 +94,33 @@ def backdrop(s):
     assert n == 1, 'DesktopSnapshot block not found'
     return s
 
+SERVICES = 'import "../../services" as QsServices'
+
+def mpris(s):
+    # The active player follows YEMI-Shell's one player-pick rule (services/Players.qml),
+    # which the media keys and the pill use too; a player the user picks still wins.
+    s = add_import(s, SERVICES)
+    if 'QsServices.Players' not in s:
+        s, n = re.subn(r'readonly property var players: Mpris\.players\.values',
+            '// YEMI-Shell: the shell\'s player list, without skwd\'s and playerctld\'s endpoints\n'
+            '    readonly property var players: Mpris.players.values.filter(p => p && !QsServices.Players.ignored(p))', s, count=1)
+        assert n == 1, 'players not found'
+        s, n = re.subn(r'(if\(root\.preferredPlayer && root\.players\.includes\(root\.preferredPlayer\)\)return root\.preferredPlayer;)\s*'
+                       r'for \(var i = 0; i < root\.players\.length; i\+\+\) \{\s*if \(root\.players\[i\]\.isPlaying\) return root\.players\[i\]\s*\}\s*'
+                       r'return root\.players\.length > 0 \? root\.players\[0\] : null',
+            r'\1\n        return QsServices.Players.active // YEMI-Shell: player-pick rule of services/Players.qml', s, count=1)
+        assert n == 1, 'activePlayer rule not found'
+    if 'YEMI-Shell: no YouTube lookup' not in s:
+        # Upstream finds YouTube artwork for browser players by reading the
+        # browser's history databases, then downloads the thumbnail. That is
+        # private data: off here (opt-in later); the app icon is shown instead.
+        s, n = re.subn(r'readonly property string youtubeKey: root\.browserPlayer',
+            'readonly property string youtubeKey: "" /* YEMI-Shell: no YouTube lookup (reads browser history); opt-in later */ && root.browserPlayer', s, count=1)
+        assert n == 1, 'youtubeKey not found'
+    return s
+
 patch('services/Theme.qml', theme)
+patch('services/MprisState.qml', mpris)
 patch('services/ShellConfig.qml', shellconfig)
 patch('components/glass/LiquidGlassBackdrop.qml', backdrop)
 if fails:

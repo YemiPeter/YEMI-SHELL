@@ -1,5 +1,5 @@
 pragma Singleton
-// From Quickintosh (GPL-3.0-or-later), services/I18n.qml @ assembled; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), services/I18n.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -28,7 +28,7 @@ Singleton {
  function accept(code,text){try{const parsed=JSON.parse(text);if(!parsed || Array.isArray(parsed) || typeof parsed!=='object')throw new Error('Invalid catalog');const next=Object.assign({},tables);next[code]=parsed;tables=next}catch(error){console.warn('Invalid '+code+' UI catalog')}}
  // Preload the small static catalogs so switching language never paints a key
  // or transient fallback language. No network, translation service or polling.
- FileView{path:Quickshell.shellPath('assets/i18n/en.json');blockLoading:true;onLoaded:root.accept('en',text())}
- FileView{path:Quickshell.shellPath('assets/i18n/pt_BR.json');blockLoading:true;onLoaded:root.accept('pt_BR',text())}
- FileView{path:Quickshell.shellPath('assets/i18n/es.json');blockLoading:true;onLoaded:root.accept('es',text())}
+ FileView{path:Quickshell.shellPath('qi/assets/i18n/en.json');blockLoading:true;onLoaded:root.accept('en',text())}
+ FileView{path:Quickshell.shellPath('qi/assets/i18n/pt_BR.json');blockLoading:true;onLoaded:root.accept('pt_BR',text())}
+ FileView{path:Quickshell.shellPath('qi/assets/i18n/es.json');blockLoading:true;onLoaded:root.accept('es',text())}
 }

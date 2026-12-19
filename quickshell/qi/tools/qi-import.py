@@ -19,6 +19,7 @@ RULES = [
     (r'\bqs\.(?!qi\b)([A-Za-z_][A-Za-z0-9_]*)', r'qs.qi.\1'),
     # their files find their own scripts and assets from the shell folder; ours sit in qi/
     (r'\bQuickshell\.shellDir\b(?! \+ "/qi")', '(Quickshell.shellDir + "/qi")'),
+    (r'\bQuickshell\.shellPath\(\s*(["\'])(?!qi/)', r'Quickshell.shellPath(\1qi/'),
 ]
 
 def main(argv):

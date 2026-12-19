@@ -218,3 +218,23 @@ phase below is approved, built, tested and applied one at a time.
   - ShellConfig `setPowerProfile`: runs only on the user's choice; to be bridged to our PowerProfiles.
 - **Next in phase 2:** the service bridges (player, Bluetooth, network, night light, keep-awake, power,
   system usage, lyrics, weather, calendar, timers, launcher), then the new services the island needs.
+
+#### Service bridges, part 1 (2026-12-19)
+
+- **Player (`MprisState`):** theirs is imported, because it adds picking a player and app artwork.
+  - When you haven't picked one, it follows our `Players` rule, and skwd's and playerctld's endpoints are
+    filtered out.
+  - The YouTube artwork lookup is **off**: it reads the browser's history databases, so it would be an opt-in.
+- **Night light (`NightShift`):** a bridge on our `Hyprsunset`.
+  - Their adjustable warmth was the unique part, so it moved into **our** `services/Hyprsunset.qml`
+    (`temperature`, `setTemperature`; 4500 K by default, so the pill is unchanged).
+- **Keep awake (`KeepAwake`):** a bridge on our `IdleInhibitor`. Their timed mode lives in the bridge.
+  - Their Python sleep-inhibit helper is not used.
+- **Bluetooth (`BluetoothState`), `PowerState`:** imported as they are. They read Quickshell's built-in
+  Bluetooth or hold one value, and run no programs.
+- `Quickshell.shellPath("...")` in their files now points into `qi/`.
+- ShellConfig's `profileBusy` warned at start-up (read before its processes exist); our copy guards it.
+- **Test:** `tests/qml/qi-services.sh`. Mutation-checked.
+- **Next:**
+  - network (theirs is richer and runs its own `nmcli` monitor, so it needs a careful merge with ours);
+  - system usage, lyrics, weather, calendar, timers, pomodoro, launcher.

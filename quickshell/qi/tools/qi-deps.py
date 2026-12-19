@@ -11,8 +11,8 @@ separately: they get a YEMI-written file instead of an import.
 import os, re, sys
 
 QI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BRIDGED = {'WallpaperSettings', 'WallpaperFiles', 'WallpaperLibrary', 'WallpaperEngine', 'WallpaperVideo',
-           'MprisState', 'BluetoothState', 'NetworkManager', 'NightShift', 'KeepAwake', 'PowerState',
+BRIDGED = {'WallpaperSettings', 'WallpaperLibrary', 'WallpaperEngine', 'WallpaperVideo',
+           'BluetoothState', 'NetworkManager', 'NightShift', 'KeepAwake', 'PowerState',
            'LyricsState', 'WeatherState', 'CalendarState', 'TimerState', 'PomodoroState', 'LauncherState'}
 
 def qml_files(root):
@@ -34,6 +34,10 @@ def main(asm):
         for name in set(re.findall(r'\b([A-Z][A-Za-z0-9]+)\.', text)) & services:
             if name in have: continue
             (bridged if name in BRIDGED else need).setdefault('services/' + name + '.qml', set()).add(rel)
+        # files they open by shell path: scripts, assets (shellPath("qi/...") or shellDir + "/qi/...")
+        for path in set(re.findall(r'shellPath\(\s*["\']qi/([^"\']+)["\']', text)) | set(re.findall(r'shellDir \+ "/qi"\) \+ "/([^"]+)"', text)):
+            if not os.path.exists(os.path.join(QI, path)) and os.path.exists(os.path.join(asm, path)):
+                need.setdefault(path, set()).add(rel)
         # relative imports: "../folder/File.js", "../folder" (as written in their tree)
         for path in set(re.findall(r'^import\s+"([^":]+)"', text, re.M)):
             target = os.path.normpath(os.path.join(os.path.dirname(f), path))
