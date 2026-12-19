@@ -119,7 +119,20 @@ def mpris(s):
         assert n == 1, 'youtubeKey not found'
     return s
 
+def weather(s):
+    # The place comes from YEMI-Shell's settings (Flags.islandWeatherPlace), not
+    # rosa's preferences; empty means no weather, nothing is fetched.
+    s = add_import(s, SINGLETONS)
+    s = re.sub(r'^import qs\.qi\.rosa\.services as Rosa\n', '', s, flags=re.M)
+    if 'Flags.islandWeatherPlace' not in s:
+        s, n = re.subn(r'readonly property string configuredPlace:\s*Rosa\.Prefs\.weatherPlace\.trim\(\)',
+            'readonly property string configuredPlace: String(QsSingletons.Flags.islandWeatherPlace || "").trim() // YEMI-Shell', s, count=1)
+        assert n == 1, 'configuredPlace not found'
+    assert 'Rosa.' not in s, 'rosa reference left'
+    return s
+
 patch('services/Theme.qml', theme)
+patch('services/WeatherState.qml', weather)
 patch('services/MprisState.qml', mpris)
 patch('services/ShellConfig.qml', shellconfig)
 patch('components/glass/LiquidGlassBackdrop.qml', backdrop)

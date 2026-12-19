@@ -238,3 +238,34 @@ phase below is approved, built, tested and applied one at a time.
 - **Next:**
   - network (theirs is richer and runs its own `nmcli` monitor, so it needs a careful merge with ours);
   - system usage, lyrics, weather, calendar, timers, pomodoro, launcher.
+
+#### Service bridges, part 2 (2026-12-19)
+
+- **Network (`NetworkManager`):** theirs is imported as it is.
+  - Both it and ours read NetworkManager itself, so they can't disagree. Theirs reacts to `nmcli monitor`
+    events and doesn't poll.
+  - It adds failure reasons, password prompts, saved networks, connection details, forget and DHCP renew.
+  - It brings `Wired` (wired links; a `wired.py` check every 30 s) and `lock-network-status.py`
+    (read-only: which link carries traffic).
+  - Rewriting it as a bridge would redo ~600 lines of their connection handling for no gain.
+- **System usage (`ResourcesState`):** a bridge on our `SystemUsage` (CPU 0–1 to percent, bytes to GB).
+  - Their unique parts stay in the bridge and run only while watched: CPU name (read once), session network
+    totals, storage and battery history, top apps by memory.
+- **Lyrics (`LyricsState`):** a bridge on the island's Lyrics (lrclib with the search fallback; the Settings
+  switch), in their `{ t, text }` shape.
+  - Word-by-word timing isn't carried, so `wordMarkup` highlights whole lines.
+- **Weather (`WeatherState`):** **theirs is imported** (fuller: forecast, hourly, sunrise/sunset), replacing
+  the temporary stub.
+  - The place comes from a new setting, `Flags.islandWeatherPlace` (a city or "lat,lon"; empty = off, as
+    today, since our coordinates were 0,0).
+  - The place is sent to Open-Meteo.
+- **Calendar (`CalendarState`):** a bridge on the pill's Events, so khal isn't needed: today plus 2 days,
+  with "start–end" times.
+- **Pomodoro (`PomodoroState`):** a bridge on our `TimerService`.
+  - Their unique "skip to the next phase" moved into **our** TimerService (`skip()`).
+- **Countdown timer (`TimerState`):** imported. No shared counterpart; it plays a sound when done.
+- **Launcher (`LauncherState`):** opens **our** launcher (pibble's, kept).
+- **Tests:** `qi-services.sh` covers all of these (each mutation-checked), using fakes for `TimerService` and
+  the pill's Events.
+- **Phase 2 status:** every overlapping service is bridged or reviewed. The new services each phase needs
+  come with that phase.

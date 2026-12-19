@@ -88,6 +88,7 @@ Singleton {
     property alias islandDockMagnify: adapter.islandDockMagnify
     property alias islandDockPinned: adapter.islandDockPinned
     property alias islandLyrics: adapter.islandLyrics
+    property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias backdropEffects: adapter.backdropEffects
     property alias backdropDim: adapter.backdropDim
     property alias backdropVignette: adapter.backdropVignette
@@ -260,6 +261,7 @@ Singleton {
             property bool islandDockMagnify: true
             property var islandDockPinned: []
             property bool islandLyrics: true
+            property string islandWeatherPlace: ""
     property bool backdropEffects: true
     property real backdropDim: 0.20
     property real backdropVignette: 0.35

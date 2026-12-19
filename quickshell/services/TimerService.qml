@@ -86,6 +86,15 @@ Singleton {
         })
     }
 
+    // Jump to the next phase now (focus -> break, break -> focus), as if the
+    // current one had run out. Used by the island's pomodoro (qi PomodoroState).
+    function skip() {
+        if (!root.pomodoroRunning)
+            return
+        _onPhaseComplete()
+        _log("skip", root.currentPhase)
+    }
+
     function _onPhaseComplete() {
         if (root.currentPhase === "focus") {
             root.completedCycles++

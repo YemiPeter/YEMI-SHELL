@@ -6,3 +6,4 @@ singleton IdleInhibitor 1.0 IdleInhibitor.qml
 singleton Hyprsunset 1.0 Hyprsunset.qml
 singleton Network 1.0 Network.qml
 singleton SystemUsage 1.0 SystemUsage.qml
+singleton TimerService 1.0 TimerService.qml

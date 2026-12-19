@@ -11,4 +11,5 @@ Singleton {
     property bool islandDockMagnify: true
     property var islandDockPinned: []
     property bool islandLyrics: true
+    property string islandWeatherPlace: ""
 }

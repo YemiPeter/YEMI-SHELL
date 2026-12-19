@@ -61,3 +61,10 @@ assembled-from-e73d11fadafc assets/control-gallery/music.png
 assembled-from-e73d11fadafc services/MprisState.qml
 assembled-from-e73d11fadafc services/BluetoothState.qml services/PowerState.qml
 assembled-from-e73d11fadafc services/ShellConfig.qml
+assembled-from-e73d11fadafc services/NetworkManager.qml
+assembled-from-e73d11fadafc services/Wired.qml services/lock-network-status.py
+assembled-from-e73d11fadafc services/wired.py
+assembled-from-e73d11fadafc island-shelf/LyricsTiming.js
+assembled-from-e73d11fadafc services/WeatherState.qml
+assembled-from-e73d11fadafc services/WeatherPlace.js
+assembled-from-e73d11fadafc services/TimerState.qml
