@@ -1,5 +1,5 @@
 pragma Singleton
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/services/GameMode.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), services/GameMode.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 
 import QtQuick
 import Quickshell
@@ -36,7 +36,7 @@ Singleton {
             " general = {" +
             "   gaps_in = 0," +
             "   gaps_out = 0," +
-            "   border_size = 1," +
+            "   border_size = 0," +
             "   allow_tearing = true," +
             " }," +
             "})"
@@ -47,7 +47,7 @@ Singleton {
     }
     Process {
         id: _onPowerCmd
-        command: ["powerprofilesctl", "set", "performance"]
+        command: ["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set performance; fi"]
         stderr: SplitParser {
             onRead: line => console.warn("GameMode enable (power profile) error: " + line)
         }
@@ -62,7 +62,7 @@ Singleton {
     }
     Process {
         id: _offPowerCmd
-        command: ["powerprofilesctl", "set", "balanced"]
+        command: ["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set balanced; fi"]
         stderr: SplitParser {
             onRead: line => console.warn("GameMode disable (power profile) error: " + line)
         }

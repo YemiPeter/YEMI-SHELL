@@ -14,7 +14,12 @@ import os, re, subprocess, sys, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 QI = os.path.dirname(HERE)
-RULES = [(r'\bqs\.services\b', 'qs.qi.services'), (r'\bqs\.components\b', 'qs.qi.components'), (r'\bqs\.ui\b', 'qs.qi.ui')]
+RULES = [
+    # every `qs.<folder>` of theirs lives under qs.qi here
+    (r'\bqs\.(?!qi\b)([A-Za-z_][A-Za-z0-9_]*)', r'qs.qi.\1'),
+    # their files find their own scripts and assets from the shell folder; ours sit in qi/
+    (r'\bQuickshell\.shellDir\b(?! \+ "/qi")', '(Quickshell.shellDir + "/qi")'),
+]
 
 def main(argv):
     force = '--force' in argv

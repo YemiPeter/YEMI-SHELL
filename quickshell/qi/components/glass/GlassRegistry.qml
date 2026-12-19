@@ -1,10 +1,12 @@
 pragma Singleton
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/GlassRegistry.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/GlassRegistry.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import Quickshell
+import Quickshell.Io
 
 Singleton {
     id: root
 
+    IpcHandler{target:'panels';function state():string{return JSON.stringify(root.entries.map(e=>({element:e.backdrop.element,visible:e.win.visible,opacity:e.win.contentItem.opacity,active:e.backdrop.presentationActive,prewarming:e.backdrop.prewarming,revealed:e.backdrop.revealed,ready:e.backdrop.ready,settled:e.backdrop.captureSettled,itemVisible:e.backdrop.warmItem?.visible,itemOpacity:e.backdrop.warmItem?.opacity})))}}
     property var entries: []
     property int revision: 0
 

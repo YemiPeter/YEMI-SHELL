@@ -36,5 +36,36 @@ class QiSafety(unittest.TestCase):
         self.assertNotIn('"/tools/energy-usage/sample-processes.sh"', text)
 
 
+    # Commands that change Hyprland or system settings. Each file that has one is
+    # reviewed and listed here with why it is safe; a new one fails this test
+    # until someone reviews it.
+    SYSTEM = re.compile(r'hyprctl"?,? *"?(eval|keyword|reload|dispatch)|gsettings set|dconf write|sed -i'
+                        r'|powerprofilesctl", "set|powerprofilesctl set|Hyprland\.dispatch')
+    REVIEWED = {
+        "services/Theme.qml": "behind applyToCompositor, which is off (test above)",
+        "services/GameMode.qml": "runs only when the user switches game mode on or off",
+        "services/ShellConfig.qml": "setPowerProfile() runs only when the user picks a profile (to be bridged to services/PowerProfiles)",
+    }
+
+    def test_system_commands_are_reviewed(self):
+        found = {}
+        for root, _, files in os.walk(QI):
+            if os.sep + "tools" in root:
+                continue
+            for f in files:
+                if not f.endswith((".qml", ".js", ".py", ".sh")):
+                    continue
+                path = os.path.join(root, f)
+                if self.SYSTEM.search(open(path, encoding="utf-8", errors="replace").read()):
+                    found[os.path.relpath(path, QI)] = True
+        self.assertEqual(sorted(found), sorted(self.REVIEWED),
+                         "a file with a system-changing command is not reviewed (or a reviewed one is gone)")
+
+    def test_game_mode_commands_wait_for_the_user(self):
+        text = open(os.path.join(QI, "services", "GameMode.qml"), encoding="utf-8").read()
+        # its Processes have no `running: true`: they start only from enable()/disable()
+        self.assertNotRegex(text, r"running:\s*true")
+
+
 if __name__ == "__main__":
     unittest.main()

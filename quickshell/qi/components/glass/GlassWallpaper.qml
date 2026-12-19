@@ -1,10 +1,27 @@
 pragma Singleton
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/GlassWallpaper.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/GlassWallpaper.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
+import Quickintosh.Render
 import Quickshell
 import qs.qi.services
 
 Singleton {
+    Instantiator {
+        model: Quickshell.screens
+        delegate: EngineFrameSink {
+            id: reader
+            required property var modelData
+            readonly property string key: "engine:" + modelData.name
+            output: WallpaperSettings.projectFor(modelData.name) && !WallpaperSettings.sharedVideos[modelData.name] && WallpaperSettings.options.videoEnabled ? modelData.name : ""
+            Component.onCompleted: GlassWallpaper.registerVideo(key,reader)
+            Component.onDestruction: GlassWallpaper.unregisterVideo(key,reader)
+        }
+    }
+    property var videoSinks:({})
+    function registerVideo(path,sink){const next=Object.assign({},videoSinks);next[path]=sink;videoSinks=next}
+    function unregisterVideo(path,sink){if(videoSinks[path]!==sink)return;const next=Object.assign({},videoSinks);delete next[path];videoSinks=next}
+    property double videoPosition:0
+    property bool videoPlaying:false
     property string preview: ""
     property string videoUrl: ""
     property var videoGrab: null
@@ -21,7 +38,8 @@ Singleton {
 
     readonly property string basePath: ShellConfig.options.wallpaper.path
 
-    readonly property string stillPath: {
+    readonly property string stillPath: preview || WallpaperSettings.primaryFrame || originalPath
+    readonly property string originalPath: {
         if (preview !== "") return preview
         if (Theme.isDark) {
             var dark = ShellConfig.options.wallpaper.pathDark

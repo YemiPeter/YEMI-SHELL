@@ -66,6 +66,11 @@ def shellconfig(s):
             '    property Connections wallpaperWatch: Connections {\n'
             '        target: QsSingletons.WallpaperState\n'
             '        function onCurrentChanged() { root.seedWallpaper() }\n'
+            '    }\n'
+            '    // first run (no settings file yet) and every later load\n'
+            '    property Connections readyWatch: Connections {\n'
+            '        target: root\n'
+            '        function onReadyChanged() { if (root.ready) root.seedWallpaper() }\n'
             '    }\n\\1', s, count=1)
         assert n == 1, 'pinnedApps anchor not found'
         s, n = re.subn(r'(onLoaded: \{[^\n]*\n(?:[^\n]*\n)*?\s*root\.ready = true\n)', r'\1            root.seedWallpaper() // YEMI-Shell\n', s, count=1)

@@ -1,4 +1,4 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/LiquidGlassBackdrop.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/LiquidGlassBackdrop.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 import Quickshell
 import qs.qi.services
@@ -12,27 +12,33 @@ Item {
     property size screenSize: Qt.size(1920, 1080)
     property point windowPosition: Qt.point(0, 0)
 
+    property Item frozenSource: null
     property bool captureWindows: true
     property bool showDesktopItems: root.monitorName === "" || (Quickshell.screens.length > 0 && root.monitorName === Quickshell.screens[0].name)
     property bool showDesktopWidgets: true
     property real windowOpacity: 1.0
     property var windowOpacityByClass: ({})
+    property string excludedAddress: ""
+    property int excludedPid: 0
     property string monitorName: ""
     property rect captureRegion: glassRegion
     property rect glassRegion: Qt.rect(0, 0, 0, 0)
     property var quads: []
     property bool ready: true
+    property bool retained:false
     property bool warm: false
     property bool instantReveal: false
     property int captureInterval: 400
 
     property real blurRadius: Theme.glassValue(root.element, "blurRadius")
-    property real blurDownscale: 0.5
+    property real blurDownscale: RenderingState.blurScale
     property real aa: GlassTracker.backdropScale
 
-    readonly property Item blurSource: blurFinal
+    readonly property Item blurSource: RenderingState.blurEnabled ? blurFinal:fb
+    // Glyph refraction needs the crisp scene, not the panel frosting pass.
+    readonly property Item glyphSource: fb
     readonly property bool captureSettled: warm && (!captureWindows || (windowsLoader.item !== null && windowsLoader.item.latched))
-    readonly property string shaderDir: Quickshell.shellDir + "/assets/shaders/liquidglass/"
+    readonly property string shaderDir: (Quickshell.shellDir + "/qi") + "/assets/shaders/liquidglass/"
 
     function registerQuad(q) {
         if (root.quads.indexOf(q) === -1)
@@ -68,27 +74,37 @@ Item {
             y1 = Math.max(y1, q.screenPosition.y + q.height)
         }
         var r = any ? Qt.rect(x0, y0, x1 - x0, y1 - y0) : Qt.rect(0, 0, 0, 0)
+        if(!any && !root.ready)return
         if (r.x !== root.glassRegion.x || r.y !== root.glassRegion.y || r.width !== root.glassRegion.width || r.height !== root.glassRegion.height)
             root.glassRegion = r
     }
 
     onReadyChanged: {
-        warm = false
+        if(ready)retained=true
+        if(ready)Qt.callLater(function(){RenderingState.register(root.Window.window,root.element)})
         if (ready)
             warmTimer.restart()
     }
 
+    // Clear the complete offscreen chain after a workspace settles. Partial
+    // source damage must not retain a strip of an outgoing window.
+    Connections {
+        target: GlassTracker
+        function onFastChanged() { if(!GlassTracker.fast && root.ready)settledUpdate.restart() }
+        function onSnapshotSerialChanged() { if(!GlassTracker.fast && root.ready)settledUpdate.restart() }
+    }
+    Timer { id:settledUpdate;interval:0;onTriggered:{fb.scheduleUpdate();blurIntermediate.scheduleUpdate();blurFinal.scheduleUpdate()} }
     Timer {
         id: regionTimer
-        interval: 16
+        interval: 0
         onTriggered: root.recomputeRegion()
     }
 
     Timer {
         id: warmTimer
-        interval: 50
+        interval: 0
         running: root.ready
-        onTriggered: root.warm = true
+        onTriggered: {root.warm = true;fb.scheduleUpdate();blurIntermediate.scheduleUpdate();blurFinal.scheduleUpdate()}
     }
 
     width: 0
@@ -99,28 +115,41 @@ Item {
         width: root.screenSize.width
         height: root.screenSize.height
 
+        readonly property string outputName: root.monitorName || Quickshell.screens[0]?.name || ""
+        readonly property bool useEngine: !WallpaperSettings.sharedVideos[outputName] && !GlassWallpaper.preview && !!WallpaperSettings.projectFor(outputName) && WallpaperSettings.options.videoEnabled
+        readonly property string animatedPath:useEngine ? "engine:"+outputName : WallpaperSettings.videoFor(outputName) || (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:'')
+        Loader {
+            id:animatedBackground
+            anchors.fill:parent
+            active:root.ready && scene.animatedPath!=='' && !root.frozenSource
+            sourceComponent:AnimatedBackdrop{path:scene.animatedPath;playing:GlassWallpaper.videoPlaying && ShellConfig.options.wallpaper.videoEnabled}
+        }
         WallpaperCrossfade {
+            visible:!animatedBackground.item?.hasFrame
             anchors.fill: parent
-            path: root.wallpaperPath
+            path: WallpaperSettings.pathFor(root.monitorName) || root.wallpaperPath
             targetSize: Qt.size(scene.width, scene.height)
         }
 
+        Rectangle{anchors.fill:parent;color:"black";opacity:ShellConfig.options.wallpaper.dim}
         // YEMI-Shell: desktop icons and widgets behind the glass come with the
-        // desktop-widgets phase (docs/QUICKINTOSH-IMPORT.md, phase 5); until
-        // DesktopSnapshot.qml is imported this loads nothing and the glass shows
-        // the wallpaper (and windows).
+        // desktop-widgets phase (docs/QUICKINTOSH-IMPORT.md, phase 5); until then
+        // this loads nothing and the glass shows the wallpaper (and windows).
         Loader {
             anchors.fill: parent
             source: Qt.resolvedUrl("DesktopSnapshot.qml")
             active: false
-            onLoaded: { item.shown = Qt.binding(() => root.showDesktopItems); item.widgetsShown = Qt.binding(() => root.showDesktopWidgets) }
+            onLoaded: { item.shown = Qt.binding(() => root.ready && root.showDesktopItems); item.widgetsShown = Qt.binding(() => root.ready && root.showDesktopWidgets) }
         }
 
         Loader {
             id: windowsLoader
             anchors.fill: parent
-            active: root.captureWindows
+            active: (root.ready || root.retained) && root.captureWindows
             sourceComponent: GlassWindows {
+                capturing:root.ready
+                excludedAddress: root.excludedAddress
+                excludedPid: root.excludedPid
                 monitorName: root.monitorName
                 region: root.captureRegion
                 windowOpacity: root.windowOpacity
@@ -139,8 +168,8 @@ Item {
         id: fb
         visible: false
         live: root.ready
-        sourceItem: scene
-        hideSource: true
+        sourceItem: root.frozenSource || scene
+        hideSource: root.frozenSource === null
         textureSize: Qt.size(root.screenSize.width * root.aa, root.screenSize.height * root.aa)
     }
 
@@ -160,6 +189,7 @@ Item {
     ShaderEffectSource {
         id: blurIntermediate
         visible: false
+        live: root.ready && RenderingState.blurEnabled
         sourceItem: blurH
         textureSize: Qt.size(blurH.width, blurH.height)
     }
@@ -180,6 +210,7 @@ Item {
     ShaderEffectSource {
         id: blurFinal
         visible: false
+        live: root.ready && RenderingState.blurEnabled
         sourceItem: blurV
         textureSize: Qt.size(blurV.width, blurV.height)
     }

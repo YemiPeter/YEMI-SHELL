@@ -84,6 +84,7 @@ bash quickshell/tests/qml/launcher-adapters.sh          # island launcher state 
 bash quickshell/tests/qml/launcher-load.sh              # island launcher window and pages load
 bash quickshell/tests/qml/dock-load.sh                  # island dock shelf and its hover wave
 bash quickshell/tests/qml/qi-foundation.sh              # Quickintosh layer (qi/): motion, theme, settings, glass
+                                                         #   (needs the native plugin: qi/tools/build-native.sh)
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

@@ -1,4 +1,4 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/CaptureGate.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/CaptureGate.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 
 Item {
@@ -10,13 +10,13 @@ Item {
     property int interval: 400
     property int restartDelay: 8000
     property bool armed: false
+    property bool streaming: false
 
     signal requestFrame()
     signal restartRequested()
 
     function evaluate() {
-        if (wanted && (calm || !hasContent))
-            armed = true
+        armed = wanted && (streaming || calm || !hasContent)
     }
 
     onWantedChanged: evaluate()
@@ -26,7 +26,7 @@ Item {
 
     Timer {
         interval: Math.max(50, root.interval)
-        running: root.armed && root.wanted && root.calm && root.hasContent
+        running: !root.streaming && root.armed && root.wanted && root.calm && root.hasContent
         repeat: true
         onTriggered: root.requestFrame()
     }

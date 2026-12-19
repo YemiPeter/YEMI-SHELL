@@ -10,13 +10,19 @@ Every copied file starts with a line naming its upstream path and revision.
 Files are copied with qi/tools/qi-import.py; YEMI-Shell's changes are marked
 "YEMI-Shell:" in comments. The plan is docs/QUICKINTOSH-IMPORT.md.
 
-Changes so far (phase 1):
-- imports rewritten to qs.qi.* so the layer is self-contained;
-- services/Theme.qml: applyToCompositor is off (no Hyprland blur rules, no GTK/icon
-  theme changes); the accent follows YEMI-Shell's wallpaper colours (Dyn);
-- services/ShellConfig.qml: settings file in the shell's state folder
-  (~/.local/state/quickshell/island-config.json); the wallpaper comes from
-  YEMI-Shell's WallpaperState; the upstream process sampler is removed (its script
-  is not shipped; YEMI-Shell's process service takes over in phase 2);
-- components/glass/LiquidGlassBackdrop.qml: the desktop snapshot behind the glass
-  waits for the desktop-widgets phase (DesktopSnapshot.qml not imported yet).
+Source: the finished Quickintosh shell, assembled without Nix by qi/tools/qi-assemble.py
+(their modules/rice.nix build: upstream/quickintosh + ~110 patch steps + rosa's island).
+Rosa: https://github.com/fedyaqq34356/rosa (GPL-3.0). Every copied file names its path and
+the Quickintosh revision it was assembled from.
+
+YEMI-Shell's changes are applied by qi/tools/qi-yemi.py (rerunnable) and marked "YEMI-Shell:":
+- imports rewritten to qs.qi.*, and Quickshell.shellDir to the qi/ folder;
+- services/Theme.qml: applyToCompositor off (no Hyprland or system theme changes); accent
+  from YEMI-Shell's wallpaper colours (Dyn);
+- services/ShellConfig.qml: settings in ~/.local/state/quickshell/island-config.json; the
+  wallpaper from YEMI-Shell's WallpaperState;
+- components/glass/LiquidGlassBackdrop.qml: the desktop snapshot waits for phase 5.
+YEMI-written bridges (not copied; header says so): services/WallpaperSettings.qml,
+services/WidgetState.qml (temporary), services/WeatherState.qml (temporary).
+The native plugin Quickintosh.Render is built from modules/quickintosh/rendering/native
+by qi/tools/build-native.sh into ~/.local/share/yemi-shell (not part of this repo).

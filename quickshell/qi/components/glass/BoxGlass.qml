@@ -1,4 +1,4 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/BoxGlass.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/BoxGlass.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 import Quickshell
 import QtQuick.Controls
@@ -7,6 +7,7 @@ import qs.qi.services
 
 Item {
     id: box
+    property bool trackingPaused:false
 
     property color color: "#10000000"
     property bool highlightEnabled: true
@@ -22,6 +23,7 @@ Item {
     property var shadowOpacity: ""
 
     
+    property real rasterScale: 1
     property real radius: 50
 
     property int animationSpeed: 16
@@ -29,7 +31,7 @@ Item {
 
     readonly property Item registered: GlassRegistry.lookup(QsWindow.window)
     readonly property string element: registered ? registered.element : ""
-    property Item backdrop: Theme.useGlass(box) ? registered : null
+    property Item backdrop: Theme.useGlass(box) && !registered?.nativeOverride ? registered : null
     readonly property bool glassed: backdrop !== null
     readonly property bool plainBackground: box.color.a >= 0.45
         && Math.max(box.color.r, box.color.g, box.color.b) - Math.min(box.color.r, box.color.g, box.color.b) < 0.12
@@ -51,11 +53,13 @@ Item {
         visible: Theme.plainSurfaces && Theme.themed(box)
     }
 
+    Rectangle {anchors.fill:parent;radius:Math.min(box.radius,Math.min(width,height)/2);color:"#24000000";visible:registered?.nativeOverride===true}
     Loader {
         anchors.fill: parent
         active: !box.glassed && !(Theme.plainSurfaces && Theme.themed(box))
 
         sourceComponent: GlassRim {
+            rasterScale:box.rasterScale
             baseColor: box.transparent ? "transparent" : Theme.boxColor(box, box.color)
             radius: box.radius
             glowColor: box.highlightEnabled ? Theme.boxRim(box, box.light) : "#00000000"
@@ -69,6 +73,7 @@ Item {
         active: box.glassed
 
         sourceComponent: TahoeGlass {
+            trackingPaused:box.trackingPaused
             backdrop: box.backdrop
             cornerRadius: box.radius
             autoDarken: !(box.backdrop && box.backdrop.flat === true)

@@ -195,3 +195,26 @@ phase below is approved, built, tested and applied one at a time.
 
   The `qi/` files stay at the tested phase 1 version until the owner decides how to handle the native plugin.
 
+
+- **Owner's decisions (2026-12-19):**
+  - Compile the C++ plugin now.
+  - Import services per phase, each one reviewed as it lands.
+- **Native plugin built:** `qi/tools/build-native.sh` compiles `Quickintosh.Render` (CMake + Qt) into
+  `~/.local/share/yemi-shell/lib/qt-6/qml`. `scripts/start-shell.sh` adds that folder to `QML_IMPORT_PATH`.
+  Nothing is system-wide and nothing needs sudo.
+- **Glass re-imported from the finished shell.** 38 files now; `qi/tools/qi-deps.py` lists what imported
+  files still need.
+  - Also brought in: CompositorQuery, NativeGlassState, PrivacyPresentation, RenderingState,
+    SettingsPreferences, AppRegistry, AppearanceState, LayeredIcons, I18n, WallpaperFiles (an icon-override
+    list, off unless its file exists), `startup/`, `layered-icons/IconAliases.js`.
+  - Bridges written for YEMI-Shell:
+    - WallpaperSettings (our WallpaperState; no video or engine wallpapers behind the glass yet);
+    - WidgetState (only `widgetStyle`, until phase 5);
+    - WeatherState ("no weather" until weather is merged later in phase 2).
+- **Safety:** `tests/test_qi_safety.py` fails on any imported file with a command that changes Hyprland or
+  system settings, unless it is on its reviewed list:
+  - Theme: behind a switch that is off;
+  - GameMode: runs only on the user's toggle;
+  - ShellConfig `setPowerProfile`: runs only on the user's choice; to be bridged to our PowerProfiles.
+- **Next in phase 2:** the service bridges (player, Bluetooth, network, night light, keep-awake, power,
+  system usage, lyrics, weather, calendar, timers, launcher), then the new services the island needs.

@@ -1,2 +1,55 @@
-e73d11fadafc9edaed10577166612decb48d21de services/ShellMotion.qml services/GameMode.qml services/Theme.qml services/ShellConfig.qml components/glass assets/shaders
-e73d11fadafc9edaed10577166612decb48d21de services/IconResolver.qml
+assembled-from-e73d11fadafc services/ShellMotion.qml services/GameMode.qml services/Theme.qml services/ShellConfig.qml services/IconResolver.qml components/glass assets/shaders tools/energy-usage
+assembled-from-e73d11fadafc services/CompositorQuery.qml
+services/I18n.qml
+services/LayeredIcons.qml
+services/NativeGlassState.qml
+services/PrivacyPresentation.qml
+services/RenderingState.qml
+services/SettingsPreferences.qml
+startup
+assembled-from-e73d11fadafc services/CompositorQuery.qml
+services/I18n.qml
+services/LayeredIcons.qml
+services/NativeGlassState.qml
+services/PrivacyPresentation.qml
+services/RenderingState.qml
+services/SettingsPreferences.qml
+startup
+assembled-from-e73d11fadafc services/CompositorQuery.qml
+services/I18n.qml
+services/LayeredIcons.qml
+services/NativeGlassState.qml
+services/PrivacyPresentation.qml
+services/RenderingState.qml
+services/SettingsPreferences.qml
+startup
+assembled-from-e73d11fadafc services/CompositorQuery.qml
+services/I18n.qml
+services/LayeredIcons.qml
+services/NativeGlassState.qml
+services/PrivacyPresentation.qml
+services/RenderingState.qml
+services/SettingsPreferences.qml
+startup
+assembled-from-e73d11fadafc services/CompositorQuery.qml
+services/I18n.qml
+services/LayeredIcons.qml
+services/NativeGlassState.qml
+services/PrivacyPresentation.qml
+services/RenderingState.qml
+services/SettingsPreferences.qml
+startup
+assembled-from-e73d11fadafc services/CompositorQuery.qml
+services/I18n.qml
+services/LayeredIcons.qml
+services/NativeGlassState.qml
+services/PrivacyPresentation.qml
+services/RenderingState.qml
+services/SettingsPreferences.qml
+startup
+assembled services/I18n.qml
+assembled-from-e73d11fadafc services/CompositorQuery.qml services/LayeredIcons.qml services/NativeGlassState.qml services/PrivacyPresentation.qml services/RenderingState.qml services/SettingsPreferences.qml startup
+assembled-from-e73d11fadafc services/AppRegistry.qml services/AppearanceState.qml
+assembled-from-e73d11fadafc services/WallpaperFiles.qml
+assembled-from-e73d11fadafc layered-icons/IconAliases.js
+assembled-from-e73d11fadafc services/ShellConfig.qml

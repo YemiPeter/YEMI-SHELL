@@ -1,10 +1,13 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/GlassRim.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/GlassRim.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
+import QtQuick.Window
 import Quickshell
 
 Item {
     id: box
 
+    property real rasterScale:1
+    layer.textureSize:Qt.size(Math.max(1,Math.ceil(width*Screen.devicePixelRatio*rasterScale)),Math.max(1,Math.ceil(height*Screen.devicePixelRatio*rasterScale)))
     property real     radius:       20.0
     property real     smallerVal:   Math.min(width, height)
     property vector4d cornerRadii:  Qt.vector4d(
@@ -34,7 +37,7 @@ Item {
         property real     glowEdgeBand: box.glowEdgeBand
         property vector4d baseColor:    Qt.vector4d(box.baseColor.r, box.baseColor.g, box.baseColor.b, box.baseColor.a)
         property vector2d lightDir:     box.lightDir
-        fragmentShader: Qt.resolvedUrl(Quickshell.shellDir + "/assets/shaders/grxframe.frag.qsb")
-        vertexShader:   Qt.resolvedUrl(Quickshell.shellDir + "/assets/shaders/grxframe.vert.qsb")
+        fragmentShader: Qt.resolvedUrl((Quickshell.shellDir + "/qi") + "/assets/shaders/grxframe.frag.qsb")
+        vertexShader:   Qt.resolvedUrl((Quickshell.shellDir + "/qi") + "/assets/shaders/grxframe.vert.qsb")
     }
 }

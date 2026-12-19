@@ -1,9 +1,11 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/WallpaperSlot.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/WallpaperSlot.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
+import qs.qi.services
 
 Loader {
     id: slot
 
+    Rectangle{anchors.fill:parent;z:-1;visible:slot.path!=="" && slot.imageStatus===Image.Ready;color:ShellConfig.options.wallpaper.backgroundColor}
     property string path: ""
     property size targetSize: Qt.size(0, 0)
     readonly property int imageStatus: item ? item.status : Image.Null
@@ -17,7 +19,7 @@ Loader {
         Image {
             source: GlassWallpaper.sourceUrl(slot.path)
             sourceSize: slot.targetSize
-            fillMode: Image.PreserveAspectCrop
+            fillMode: ShellConfig.options.wallpaper.fit==='fit' ? Image.PreserveAspectFit:ShellConfig.options.wallpaper.fit==='stretch' ? Image.Stretch:ShellConfig.options.wallpaper.fit==='center' ? Image.Pad:Image.PreserveAspectCrop
             asynchronous: true
             cache: true
             onStatusChanged: if (status === Image.Ready) slot.ready()
@@ -28,7 +30,7 @@ Loader {
         id: grabImage
         Image {
             source: GlassWallpaper.sourceUrl(slot.path)
-            fillMode: Image.PreserveAspectCrop
+            fillMode: ShellConfig.options.wallpaper.fit==='fit' ? Image.PreserveAspectFit:ShellConfig.options.wallpaper.fit==='stretch' ? Image.Stretch:ShellConfig.options.wallpaper.fit==='center' ? Image.Pad:Image.PreserveAspectCrop
             asynchronous: true
             cache: true
             onStatusChanged: if (status === Image.Ready) slot.ready()

@@ -1,5 +1,5 @@
 pragma Singleton
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/services/IconResolver.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), services/IconResolver.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 
 import QtQuick
 import Quickshell
@@ -38,12 +38,23 @@ Singleton {
         return path.replace(/\/MacTahoe(-dark|-light)?\//, "/" + Theme.iconTheme + "/")
     }
 
+    property var iconCache: ({})
+    Connections { target: Theme; function onIconThemeChanged() { root.iconCache = ({}) } }
+    Connections { target: DesktopEntries.applications; function onValuesChanged() { root.iconCache = ({}) } }
     function byName(name) {
-        return name ? root.retheme(Quickshell.iconPath(name, true)) : ""
+        const wallpaperIcon=WallpaperFiles.resolve(name)
+        if(wallpaperIcon)return wallpaperIcon
+        if (!name) return ""
+        if (name.charAt(0) === "/" || name.indexOf("file://") === 0 || name.indexOf("image://") === 0) return root.resolve(name)
+        var key = Theme.iconTheme + ":" + name
+        if (root.iconCache[key] !== undefined) return LayeredIcons.resolve(root.iconCache[key],name)
+        var value = root.retheme(Quickshell.iconPath(name, true))
+        root.iconCache[key] = value
+        return LayeredIcons.resolve(value,name)
     }
 
     function forApp(entry) {
-        return entry && entry.icon ? root.byName(entry.icon) : ""
+        return entry ? LayeredIcons.resolve(entry.icon ? root.byName(entry.icon) : "", entry.desktopId || entry.id || entry.name, true) : ""
     }
 
     function forAppId(appId) {
@@ -51,7 +62,8 @@ Singleton {
     }
 
     function forFile(name) {
-        return root.byName(root.fileIconName(name))
+        const mimeIcon = root.fileIconName(name)
+        return root.byName(mimeIcon) || "file://" + (Quickshell.shellDir + "/qi") + "/assets/icons_desktop/MacTahoe/mimes/scalable/" + mimeIcon + ".svg"
     }
 
     function forFolder() {
@@ -69,9 +81,11 @@ Singleton {
     }
 
     function resolve(source) {
+        const wallpaperIcon=WallpaperFiles.forSource(source)
+        if(wallpaperIcon)return wallpaperIcon
         if (!source) return ""
-        if (source.indexOf("file://") === 0 || source.indexOf("image://") === 0) return root.retheme(source)
-        if (source.charAt(0) === "/") return root.retheme("file://" + source)
+        if (source.indexOf("file://") === 0 || source.indexOf("image://") === 0) return LayeredIcons.resolve(root.retheme(source),source)
+        if (source.charAt(0) === "/") return LayeredIcons.resolve(root.retheme("file://" + source),source)
         return root.byName(source)
     }
 }

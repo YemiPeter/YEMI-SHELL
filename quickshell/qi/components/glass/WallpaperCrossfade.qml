@@ -1,4 +1,4 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/WallpaperCrossfade.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/WallpaperCrossfade.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 
 Item {

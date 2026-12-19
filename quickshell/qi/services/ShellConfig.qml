@@ -1,6 +1,6 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/services/ShellConfig.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), services/ShellConfig.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 
 import QtQuick
 import Quickshell
@@ -12,35 +12,42 @@ Singleton {
 
     reloadableId: "shellConfig"
 
-    // YEMI-Shell: kept with the shell's other state, not in ~/.config/quickintosh.
-    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell"
     Process {
         running: true
         command: ["mkdir", "-p", root.stateDir]
     }
 
+    // YEMI-Shell: kept with the shell's other state, not in ~/.config/quickintosh.
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell"
     readonly property string filePath: root.stateDir + "/island-config.json"
     property alias options: configAdapter
 
     property bool ready: false
 
+    Timer{id:configurationSave;interval:0;onTriggered:configFileView.writeAdapter()}
     FileView {
         id: configFileView
         path: root.filePath
         watchChanges: true
         onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
+        onAdapterUpdated: configurationSave.restart()
         onLoaded: {
+            const backgrounds = configAdapter.wallpaper
+            if (!backgrounds.independentLockBackground) {
+                if (!backgrounds.lockscreenPath) backgrounds.lockscreenPath = backgrounds.path
+                backgrounds.independentLockBackground = true
+                configurationSave.restart()
+            }
             root.ready = true
-            root.seedWallpaper()
-            if (configAdapter.spotlight.indexing.wallpaperDir === "~/Pictures/wallpaper") configAdapter.spotlight.indexing.wallpaperDir = "~/Pictures/wallpapers"
+            root.seedWallpaper() // YEMI-Shell
+            if (configAdapter.spotlight.indexing.wallpaperDir === "~/Pictures/wallpaper") configAdapter.spotlight.indexing.wallpaperDir = "~/Pictures/Wallpapers"
             root.seedKeepAwake()
             root.seedCaptureWindows()
             root.seedAutoDarken()
         }
         onLoadFailed: function(error) {
             if (error === FileViewError.FileNotFound) {
-                root.seedWallpaper()
+                root.ready = true
                 writeAdapter()
             }
         }
@@ -51,7 +58,7 @@ Singleton {
             property JsonObject dock: JsonObject {
                 property list<var> pinnedApps: [
                     { "name": "Launchpad", "cmd": "__launchpad__", "icon": "", "iconPath": "", "autostart": false },
-                    { "name": "Finder",   "cmd": "dolphin", "icon": "system-file-manager", "iconPath": "", "autostart": false },
+                    { "name": "Filer",   "cmd": "quickintosh-finder", "icon": "system-file-manager", "iconPath": "", "autostart": false },
                     { "name": "Terminal", "cmd": "kitty",   "icon": "kitty",               "iconPath": "", "autostart": false },
                     { "name": "Browser",  "cmd": "brave",   "icon": "brave-browser",       "iconPath": "", "autostart": false },
                     { "name": "Settings", "cmd": "",        "icon": "preferences-system",  "iconPath": "", "autostart": false }
@@ -61,19 +68,53 @@ Singleton {
 
             property JsonObject battery: JsonObject {
                 property string powerProfile: ""
+                property string lowPowerRule: ""
             }
 
+            property JsonObject capture: JsonObject {
+                property bool recordSystemAudio:false
+                property bool recordMic:false
+                property bool recordCursor:true
+                property int recordMaxSeconds:120
+                property string videoDirectory:"~/Videos/Screencasts"
+                property string translateLanguage:"pt"
+                property bool autoSave:false
+                property bool screenshotCursor:false
+                property string directory:"~/Desktop"
+                property string filenameTemplate:"Screenshot_{datetime}_{w}x{h}.png"
+                property string feedback:"notification"
+                property bool magnifier:true
+                property string ocrLanguages:"eng+por"
+                property string lastSaveDirectory:""
+            }
             property JsonObject topbar: JsonObject {
+                property bool trayOnArrowOnly:false
+                property bool backgroundEnabled:false
+                property bool blurEnabled:false
+                property string backgroundColor:"#242428"
+                property real backgroundOpacity:0.65
+                property string foregroundMode:"auto"
+                property string foregroundColor:"#fafafa"
+                property bool logoVisible:true
+                property string logoType:"quickintosh"
+                property string logoSource:""
+                property string logoText:""
+                property string logoColorMode:"follow"
+                property string logoColor:"#fafafa"
+                property int logoSize:18
+                property string islandProvider: "rosa"
                 property bool notchVisible:      true
                 property bool clockVisible:      true
                 property bool clockTextVisible:  true
                 property bool clockBadgeVisible: true
 
+                property bool volumeVisible:true
                 property bool batteryVisible:      true
                 property bool batteryTextVisible:  true
                 property bool batteryIconVisible:  true
 
                 property bool showBluetooth:  true
+                property bool showEthernet: true
                 property bool showWifi:       true
                 property bool showSystemTray: true
                 property bool showControlCenter: true
@@ -84,7 +125,25 @@ Singleton {
             }
 
             property JsonObject dockAppearance: JsonObject {
+                property string position:"bottom"
+                property bool showTrash:true
+                property bool confirmEmptyTrash:true
+                property bool showDownloads:true
+                property bool showRecentFiles:true
+                property bool showRecentApps:true
+                property int recentAppCount:3
+                property list<var> recentAppBlacklist: []
+                property string stackDisplay:"stack"
+                property list<var> stackPreferences: []
+                property string stackView:"automatic"
+                property string stackSort:"modified"
+                property bool minimizeToAppIcon:true
+                property bool animateOpening:true
+                property bool showIndicators:true
+                property int hideDelay:500
+
                 property bool enable:            true
+                property bool showPinButton:     true
                 property real height:            60
                 property bool hoverToReveal:     true
                 property bool monochromeIcons:   false
@@ -100,13 +159,34 @@ Singleton {
 
             property JsonObject general: JsonObject {
                 property string language: "auto"
+                property real shellScale: 1.0
             }
 
             property JsonObject menuBar: JsonObject {
                 property bool autoHide: false
+                property string hideMode: ""
             }
 
             property JsonObject appearance: JsonObject {
+                property var applicationIcons: ({})
+                property string appsIconSource: ""
+                property string appStoreIconSource: ""
+                property bool wallpaperGtk:false
+                property bool wallpaperFileIcons:false
+                property string highlightMode:"accent"
+                property string highlightColor:"#0a84ff"
+                property string scrollbarVisibility:"automatic"
+                property string sidebarSize:"medium"
+                property string accentMode:"manual"
+                property string iconStyle:"color"
+                property string iconAppearance:"auto"
+                property bool darkIconsAutomatic:false
+                property string iconPaletteRole:"primary"
+                property string iconLightColor:"#0061a4"
+                property string iconDarkColor:"#9ecaff"
+                property real iconTreatmentStrength:1.0
+                property string iconTintMode:"auto"
+                property string iconTintColor:"#0a84ff"
                 property string accentColor:  "#1C7AFF"
                 property real   panelOpacity: 0.85
                 property bool   reduceMotion: false
@@ -157,7 +237,7 @@ Singleton {
                 }
 
                 property JsonObject indexing: JsonObject {
-                    property string wallpaperDir:       "~/Pictures/wallpapers"
+                    property string wallpaperDir:       "~/Pictures/Wallpapers"
                     property list<string> excludePaths: ["node_modules", "target", "dist", "build", "vendor", "venv", "__pycache__"]
                     property int fullReindexHours:       24
                     property int incrementalMinutes:     5
@@ -177,14 +257,60 @@ Singleton {
             }
 
             property JsonObject wallpaper: JsonObject {
+                property var folders:[]
+                property var favorites:[]
+                property var perDisplay:({})
+                property var engine:({})
+                property var engineFolders:[]
+                property var pendingWorkshopRemoval:[]
+                property var engineControls:({})
+                property var playlist:[]
+                property int duration:900
+                property bool cycling:false
+                property bool randomize:false
+                property string schedule:""
+                property var perWorkspace:({})
+                property string fit:'fill'
+                property string backgroundColor:'#000000'
+                property real dim:0
+                property bool pauseFullscreen:true
+                property bool pauseMaximized:false
+                property int videoHeight:0
+                property int videoFps:0
+                property bool videoEnabled:true
+                property bool videoPauseBattery:false
+                property bool shuffleEnabled:false
+                property int shuffleSeconds:900
+                property bool shuffleRandom:true
+                property bool shuffleFavorites:false
+                property bool showNames:false
+                property int thumbnailSize:166
+                property int transitionMs:350
                 property string path: ""
                 property string videoPath: ""
                 property string pathDark: ""
                 property string pathLight: ""
 
                 property string lockscreenPath: ""
+                property bool independentLockBackground: false
             }
 
+            property JsonObject performance:JsonObject{
+                property int maximumFps:0
+                property int glassFps:0
+                property int geometryFps:0
+                property real textureScale:.5
+                property real blurScale:.5
+                property real motionScale:1
+                property bool glassEnabled:true
+                property bool blurEnabled:true
+                property bool shadows:true
+                property bool ambientAnimations:true
+                property bool prewarm:true
+                property bool measureFrames:false
+                property bool cacheWidgetDrag:false
+                property string renderer:"auto"
+            }
             property JsonObject glass: JsonObject {
                 property bool captureWindows: true
                 property bool captureWindowsSeeded: false
@@ -193,7 +319,27 @@ Singleton {
                 property var windowOpacityByClass: ({ "kitty": 0.3 })
             }
 
+            property JsonObject edges:JsonObject{
+                property bool roundedCorners:false
+                property int cornerRadius:18
+                property bool hideCornersFullscreen:true
+                property bool roundMenuBackground:false
+                property int menuCornerRadius:12
+                property bool hotCorners:false
+                property bool hideHotCornersFullscreen:true
+                property int hotCornerDelay:200
+                property string topLeftAction:"none"
+                property string topRightAction:"none"
+                property string bottomLeftAction:"none"
+                property string bottomRightAction:"none"
+                property int topLeftModifiers:0
+                property int topRightModifiers:0
+                property int bottomLeftModifiers:0
+                property int bottomRightModifiers:0
+            }
             property JsonObject lockscreen: JsonObject {
+                property bool showOwnerMessage:false
+                property string ownerMessage:""
                 property int    clockStyle:  0
 
                 property real   clockWeight: 1.0
@@ -209,9 +355,13 @@ Singleton {
             property JsonObject session: JsonObject {
                 property bool focus: false
                 property bool keepAwake: false
+                property double keepAwakeUntil: 0
                 property bool gameMode: false
                 property bool nightShift: false
                 property int nightTemperature: 4000
+                property bool nightSchedule: false
+                property string nightFrom: "21:00"
+                property string nightTo: "07:00"
             }
 
             property JsonObject controlCenter: JsonObject {
@@ -234,17 +384,6 @@ Singleton {
         }
     }
 
-    readonly property var pinnedApps:  options.dock.pinnedApps
-    readonly property var pinnedFiles: options.dock.pinnedFiles
-
-    function ccWidgetVisible(type) {
-        var list = root.options.controlCenter.items
-        for (var i = 0; i < list.length; i++) {
-            if (list[i].type === type) return true
-        }
-        return false
-    }
-
     // YEMI-Shell: the wallpaper is set by the shell's own wallpaper system
     // (skwd, singletons/WallpaperState); the glass reads it from here.
     function seedWallpaper() {
@@ -255,6 +394,22 @@ Singleton {
     property Connections wallpaperWatch: Connections {
         target: QsSingletons.WallpaperState
         function onCurrentChanged() { root.seedWallpaper() }
+    }
+    // first run (no settings file yet) and every later load
+    property Connections readyWatch: Connections {
+        target: root
+        function onReadyChanged() { if (root.ready) root.seedWallpaper() }
+    }
+
+    readonly property var pinnedApps:  options.dock.pinnedApps
+    readonly property var pinnedFiles: options.dock.pinnedFiles
+
+    function ccWidgetVisible(type) {
+        var list = root.options.controlCenter.items
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].type === type) return true
+        }
+        return false
     }
 
     function seedAutoDarken() {
@@ -287,59 +442,105 @@ Singleton {
     }
 
     readonly property string powerProfile: options.battery.powerProfile
-
-    function setPowerProfile(profileId) {
-        root.options.battery.powerProfile = profileId
-        _setProfileProc.command = ["powerprofilesctl", "set", profileId]
+    readonly property bool profileBusy: _getProfileProc.running || _setProfileProc.running || pendingProfile !== ""
+    property string pendingProfile: ""
+    property string pendingRule: ""
+    property string profileError: ""
+    property bool profileAvailable: false
+    function setPowerProfile(profileId,rule) {
+        if (profileBusy || !["balanced","performance","power-saver"].includes(profileId)) return
+        profileError = ""
+        pendingProfile = profileId
+        pendingRule = rule || ""
         _setProfileProc.running = true
     }
-
+    function profileFailed() {
+        pendingProfile = ""
+        pendingRule = ""
+        profileError = "Could not confirm the power profile."
+    }
+    function verifyProfile() {
+        if (!_getProfileProc.running && !_setProfileProc.running) _getProfileProc.running = true
+    }
     Process {
         id: _setProfileProc
+        command: ["sh","-c",'exec powerprofilesctl set "$1"',"profile",root.pendingProfile]
+        onExited: code => {
+            if (code !== 0) root.profileFailed()
+            else _getProfileProc.running = true
+        }
     }
-
     Process {
         id: _getProfileProc
-        command: ["powerprofilesctl", "get"]
-        stdout: SplitParser {
-            onRead: function(data) {
-                var val = data.trim()
-                if (val.length > 0 && val !== root.options.battery.powerProfile) {
-                    root.options.battery.powerProfile = val
-                }
+        command: ["sh","-c","exec powerprofilesctl get"]
+        stdout: StdioCollector { id: profileOutput }
+        onExited: code => {
+            const reported = profileOutput.text.trim()
+            root.profileAvailable = code === 0 && ["balanced","performance","power-saver"].includes(reported)
+            if (root.profileAvailable) root.options.battery.powerProfile = reported
+            if (!root.pendingProfile) { if (root.profileAvailable) root.profileError = ""; return }
+            if (!root.profileAvailable || root.pendingProfile !== reported) {
+                root.profileFailed()
+                return
             }
+            root.options.battery.lowPowerRule = root.pendingRule
+            root.pendingRule = ""
+            root.pendingProfile = ""
+            root.profileError = ""
         }
     }
-
-    property var previousSample: ({})
-    property double previousTimestamp: 0
-    property double memTotalKb: 1
+    property var energyObservers: ({})
+    readonly property bool energyVisible: Object.keys(root.energyObservers).length > 0
+    function watchEnergy(id, active) {
+        var next = Object.assign({}, root.energyObservers)
+        if (active) next[id] = true
+        else delete next[id]
+        root.energyObservers = next
+    }
     property var topConsumers: []
-    readonly property bool hasCollectedOnce: root.previousTimestamp > 0
-
+    property bool hasCollectedOnce: false
+    readonly property bool energyLoading: energyVisible && !hasCollectedOnce
     function formatMemory(mb) {
-        if (mb >= 1024) return (mb / 1024).toFixed(1) + " GB"
-        return Math.round(mb) + " MB"
+        return mb >= 1024 ? (mb / 1024).toFixed(1) + " GB" : Math.round(mb) + " MB"
     }
-
-    Process {
-        id: _memTotalProc
-        command: ["bash", "-c", "awk '/^MemTotal:/{print $2}' /proc/meminfo"]
-        stdout: SplitParser {
-            onRead: function(data) {
-                var v = parseFloat(data.trim())
-                if (v > 0) root.memTotalKb = v
-            }
+    onEnergyVisibleChanged: {
+        if (energyVisible) energyStart.restart()
+        else {
+            energyStart.stop()
+            _sampleProc.running = false
         }
     }
-
-    // YEMI-Shell: upstream samples processes every 3 s here with a script
-    // (tools/energy-usage/sample-processes.sh) that is not shipped; the shell's
-    // own process service will fill topConsumers in phase 2 of
-    // docs/QUICKINTOSH-IMPORT.md.
-
+    // Skip pages crossed during navigation and let the opening frame finish.
+    Timer {
+        id: energyStart
+        interval: 120
+        onTriggered: if (root.energyVisible) _sampleProc.running = true
+    }
+    Process {
+        id: _sampleProc
+        command: ["python3", (Quickshell.shellDir + "/qi") + "/tools/energy-usage/sample-processes.py"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (!root.energyVisible) return
+                const top = JSON.parse(line)
+                for (const item of top) {
+                    const prior = root.topConsumers.find(row => row.name === item.name)
+                    item.icon = prior ? prior.icon : IconResolver.byName(item.name)
+                }
+                root.topConsumers = top
+                root.hasCollectedOnce = true
+            }
+        }
+        onExited: {
+            if (root.energyVisible) energyRetry.restart()
+        }
+    }
+    Timer {
+        id: energyRetry
+        interval: 3000
+        onTriggered: if (root.energyVisible && !_sampleProc.running) energyStart.restart()
+    }
     Component.onCompleted: {
-        _memTotalProc.running = true
         _getProfileProc.running = true
     }
 }

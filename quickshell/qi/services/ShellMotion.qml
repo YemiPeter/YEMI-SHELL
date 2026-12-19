@@ -1,6 +1,6 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/services/ShellMotion.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), services/ShellMotion.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 
 import QtQuick
 import Quickshell
@@ -21,8 +21,9 @@ Singleton {
     property int pageDuration: 240
     property real pageSlide: 14
     property real speed: 1.0
-    readonly property real motionScale: GameMode.enabled ? 0 : root.speed
+    readonly property real motionScale: GameMode.enabled || SettingsPreferences.accessibility.reduceMotion ? 0 : root.speed * RenderingState.motionScale
 
+    function duration(ms){return Math.max(0,Math.round(ms*root.motionScale))}
     function spatial(factor) {
         return Math.round(root.spatialDuration * root.motionScale * (factor === undefined ? 1 : factor))
     }

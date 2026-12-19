@@ -1,4 +1,5 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/LiquidGlass.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/LiquidGlass.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
+import qs.qi.services as RenderPolicy
 import QtQuick
 import QtQuick.Window
 import QtQuick.Effects
@@ -31,11 +32,11 @@ Item {
     readonly property bool active: backdrop !== null && backdrop.ready && backdrop.captureSettled
     property real level: active ? 1 : 0
 
-    Behavior on level { NumberAnimation { duration: 120; easing.type: Easing.InOutSine } }
+    Behavior on level { NumberAnimation { duration:RenderPolicy.ShellMotion.duration(120); easing.type: Easing.InOutSine } }
 
     property Item registeredBackdrop: null
 
-    readonly property string shaderDir: Quickshell.shellDir + "/assets/shaders/liquidglass/"
+    readonly property string shaderDir: (Quickshell.shellDir + "/qi") + "/assets/shaders/liquidglass/"
     readonly property size screenSize: backdrop ? backdrop.screenSize : Qt.size(1, 1)
 
     function updatePosition() {
@@ -84,7 +85,7 @@ Item {
         invalidate()
     }
     onParentChanged: updatePosition()
-    onVisibleChanged: invalidate()
+    onVisibleChanged:{if(visible)updatePosition();invalidate()}
     onScreenPositionChanged: invalidate()
     Component.onCompleted: {
         syncRegistration()
@@ -98,6 +99,7 @@ Item {
     Connections {
         target: root.Window.window
         ignoreUnknownSignals: true
+        enabled:root.visible && !!root.backdrop && root.backdrop.ready && !!root.Window.window?.visible
 
         function onAfterAnimating() {
             root.updatePosition()

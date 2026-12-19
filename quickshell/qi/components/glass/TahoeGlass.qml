@@ -1,4 +1,4 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/TahoeGlass.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/TahoeGlass.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 import Quickshell
 import qs.qi.services
@@ -7,6 +7,8 @@ Item {
     id: root
 
     property Item backdrop: null
+    property bool trackingPaused:false
+    onTrackingPausedChanged:if(!trackingPaused){updatePosition();invalidate()}
 
     property real cornerRadius: 20.0
     property real cornerSquircle: 0.0
@@ -39,7 +41,7 @@ Item {
 
     property Item registeredBackdrop: null
 
-    readonly property string shaderDir: Quickshell.shellDir + "/assets/shaders/tahoeglass/"
+    readonly property string shaderDir: (Quickshell.shellDir + "/qi") + "/assets/shaders/tahoeglass/"
     readonly property size screenSize: backdrop ? backdrop.screenSize : Qt.size(1, 1)
     readonly property real clampedRadius: Math.max(0, Math.min(cornerRadius, Math.min(width, height) / 2))
     readonly property real screenRadius: clampedRadius * extentScale
@@ -54,10 +56,14 @@ Item {
         var ny = wp.y + p.y
         var ew = q.x - p.x
         var eh = q.y - p.y
-        if (nx !== root.screenPosition.x || ny !== root.screenPosition.y)
+        if (nx !== root.screenPosition.x || ny !== root.screenPosition.y){
             root.screenPosition = Qt.point(nx, ny)
-        if (ew !== root.screenExtent.width || eh !== root.screenExtent.height)
+            root.invalidate()
+        }
+        if (ew !== root.screenExtent.width || eh !== root.screenExtent.height){
             root.screenExtent = Qt.size(ew, eh)
+            root.invalidate()
+        }
     }
 
     function syncRegistration() {
@@ -90,7 +96,7 @@ Item {
         invalidate()
     }
     onParentChanged: updatePosition()
-    onVisibleChanged: invalidate()
+    onVisibleChanged:{if(visible)updatePosition();invalidate()}
     onScreenPositionChanged: invalidate()
     Component.onCompleted: {
         syncRegistration()
@@ -102,8 +108,16 @@ Item {
     }
 
     Connections {
+        target: root.backdrop
+        ignoreUnknownSignals: true
+        enabled:!root.trackingPaused && root.visible && !!root.backdrop && root.backdrop.ready && !!root.Window.window?.visible
+        function onWindowPositionChanged(){root.updatePosition();root.invalidate()}
+        function onScreenSizeChanged(){root.updatePosition();root.invalidate()}
+    }
+    Connections {
         target: root.Window.window
         ignoreUnknownSignals: true
+        enabled:!root.trackingPaused && root.visible && !!root.backdrop && root.backdrop.ready && !!root.Window.window?.visible
 
         function onAfterAnimating() {
             root.updatePosition()
@@ -114,6 +128,7 @@ Item {
         anchors.fill: parent
         blending: true
         visible: root.backdrop !== null && root.level > 0 && root.width > 0 && root.height > 0
+            && (!root.backdrop.ready || !root.backdrop.captureWindows || root.backdrop.captureSettled)
         opacity: root.level
 
         property variant texUnit: root.backdrop ? root.backdrop.blurSource : null

@@ -20,6 +20,10 @@ set -u
 
 # Export so the shell and every QML/script reading RICE_HOME sees one value.
 export RICE_HOME="${RICE_HOME:-$HOME/.config}"
+# Native QML plugins built for the island style (qi/tools/build-native.sh:
+# Quickintosh.Render). Prepended so a system copy of the same module never wins.
+YEMI_QML="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"
+[ -d "$YEMI_QML" ] && export QML_IMPORT_PATH="$YEMI_QML${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 CONFIG_DIR="$RICE_HOME/quickshell"
 CONFIG="$CONFIG_DIR/shell.qml"
 LOG="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell/start-shell.log"

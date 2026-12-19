@@ -1,11 +1,12 @@
 pragma Singleton
 pragma ComponentBehavior: Bound
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/services/Theme.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), services/Theme.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import qs.qi.services
 import "../../singletons" as QsSingletons
 
 Singleton {
@@ -14,29 +15,30 @@ Singleton {
     reloadableId: "theme"
 
     // YEMI-Shell: off. Upstream this sends blur rules to Hyprland and sets the
-    // GTK/icon themes; here the theme only supplies colours, and the live
-    // desktop is changed only by the owner's own config.
+
+    // GTK/icon themes; here the theme only supplies colours.
+
     readonly property bool applyToCompositor: false
     property bool settled: false
     property string lastError: ""
 
     readonly property var blurGeneral: [
-        { key: "size", label: "Taille du flou", type: "int", min: 1, max: 50, def: 8 },
-        { key: "passes", label: "Passes", type: "int", min: 1, max: 10, def: 3 },
-        { key: "noise", label: "Bruit", type: "float", min: 0, max: 1, def: 0.0117 },
-        { key: "brightness", label: "Luminosité", type: "float", min: 0, max: 2, def: 1.0 },
-        { key: "contrast", label: "Contraste", type: "float", min: 0, max: 2, def: 0.8916 },
-        { key: "vibrancy", label: "Vibrance", type: "float", min: 0, max: 1, def: 0.1696 },
-        { key: "vibrancy_darkness", label: "Vibrance des zones sombres", type: "float", min: 0, max: 1, def: 0.0 },
-        { key: "xray", label: "Flou xray", type: "bool", def: false },
-        { key: "new_optimizations", label: "Optimisations du flou", type: "bool", def: true },
-        { key: "popups", label: "Flou des menus contextuels", type: "bool", def: false }
+        { key: "size", label: I18n.tr("Taille du flou"), type: "int", min: 1, max: 50, def: 8 },
+        { key: "passes", label: I18n.tr("Passes"), type: "int", min: 1, max: 10, def: 3 },
+        { key: "noise", label: I18n.tr("Bruit"), type: "float", min: 0, max: 1, def: 0.0117 },
+        { key: "brightness", label: I18n.tr("Luminosité"), type: "float", min: 0, max: 2, def: 1.0 },
+        { key: "contrast", label: I18n.tr("Contraste"), type: "float", min: 0, max: 2, def: 0.8916 },
+        { key: "vibrancy", label: I18n.tr("Vibrance"), type: "float", min: 0, max: 1, def: 0.1696 },
+        { key: "vibrancy_darkness", label: I18n.tr("Vibrance des zones sombres"), type: "float", min: 0, max: 1, def: 0.0 },
+        { key: "xray", label: I18n.tr("Flou xray"), type: "bool", def: false },
+        { key: "new_optimizations", label: I18n.tr("Optimisations du flou"), type: "bool", def: true },
+        { key: "popups", label: I18n.tr("Flou des menus contextuels"), type: "bool", def: false }
     ]
 
     readonly property var glassSpecs: [
-        { key: "glass.refraction", label: "Réfraction", type: "float", min: 0, max: 20, def: 20.0 },
-        { key: "glass.roughness", label: "Rugosité", type: "float", min: 0, max: 1, def: 1.0 },
-        { key: "glass.size", label: "Taille du motif", type: "float", min: 4, max: 512, def: 40.0 }
+        { key: "glass.refraction", label: I18n.tr("Réfraction"), type: "float", min: 0, max: 20, def: 20.0 },
+        { key: "glass.roughness", label: I18n.tr("Rugosité"), type: "float", min: 0, max: 1, def: 1.0 },
+        { key: "glass.size", label: I18n.tr("Taille du motif"), type: "float", min: 4, max: 512, def: 40.0 }
     ]
 
     readonly property var variantTable: ({
@@ -44,21 +46,21 @@ Singleton {
         frost: [],
         prism: root.glassSpecs,
         haze: [
-            { key: "haze.intensity", label: "Intensité du voile", type: "float", min: 0, max: 1, def: 0.35 },
-            { key: "haze.iridescence", label: "Iridescence", type: "float", min: 0, max: 1, def: 0.7 }
+            { key: "haze.intensity", label: I18n.tr("Intensité du voile"), type: "float", min: 0, max: 1, def: 0.35 },
+            { key: "haze.iridescence", label: I18n.tr("Iridescence"), type: "float", min: 0, max: 1, def: 0.7 }
         ],
         aurora: [
-            { key: "aurora.intensity", label: "Intensité de l'aurore", type: "float", min: 0, max: 1, def: 0.35 },
-            { key: "aurora.speed", label: "Vitesse", type: "float", min: 0, max: 10, def: 1.0 }
+            { key: "aurora.intensity", label: I18n.tr("Intensité de l'aurore"), type: "float", min: 0, max: 1, def: 0.35 },
+            { key: "aurora.speed", label: I18n.tr("Vitesse"), type: "float", min: 0, max: 10, def: 1.0 }
         ].concat(root.glassSpecs)
     })
 
     readonly property var blurPresets: [
-        { id: "kawase", name: "Flou classique", description: "Kawase, le flou par défaut de Hyprland.", variant: "kawase", overrides: ({}) },
-        { id: "haze",   name: "Brume",          description: "Flou diffus à reflets nacrés.",            variant: "haze",   overrides: ({}) },
-        { id: "frost",  name: "Givre",          description: "Flou en cristaux de glace.",               variant: "frost",  overrides: ({}) },
-        { id: "prism",  name: "Prisme",         description: "Réfraction en facettes triangulaires.",    variant: "prism",  overrides: ({}) },
-        { id: "aurora", name: "Aurore",         description: "Voiles de lumière animés.",                variant: "aurora", overrides: ({}) }
+        { id: "kawase", name: I18n.tr("Flou classique"), description: I18n.tr("Kawase, le flou par défaut de Hyprland."), variant: "kawase", overrides: ({}) },
+        { id: "haze",   name: I18n.tr("Brume"),          description: I18n.tr("Flou diffus à reflets nacrés."),            variant: "haze",   overrides: ({}) },
+        { id: "frost",  name: I18n.tr("Givre"),          description: I18n.tr("Flou en cristaux de glace."),               variant: "frost",  overrides: ({}) },
+        { id: "prism",  name: I18n.tr("Prisme"),         description: I18n.tr("Réfraction en facettes triangulaires."),    variant: "prism",  overrides: ({}) },
+        { id: "aurora", name: I18n.tr("Aurore"),         description: I18n.tr("Voiles de lumière animés."),                variant: "aurora", overrides: ({}) }
     ]
 
     function presetById(id) {
@@ -85,7 +87,7 @@ Singleton {
     readonly property var blurPresetData: root.presetById(root.blurPreset)
     readonly property bool compositorBlur: root.blurPreset !== ""
     readonly property bool gameMode: GameMode.enabled
-    readonly property bool plainSurfaces: root.compositorBlur || root.gameMode
+    readonly property bool plainSurfaces: root.compositorBlur || root.gameMode || !RenderingState.glassEnabled
     readonly property real blurWindowOpacity: Math.max(0.3, Math.min(1.0, ShellConfig.options.appearance.blurWindowOpacity))
     readonly property real blurWindowOpacityInactive: Math.max(0.3, Math.min(1.0, ShellConfig.options.appearance.blurWindowOpacityInactive))
     readonly property var blurParams: ShellConfig.options.appearance.blurParams
@@ -93,30 +95,30 @@ Singleton {
     readonly property color blurSurface: root.isLight ? Qt.rgba(1, 1, 1, ShellConfig.options.appearance.blurSurfaceAlpha) : Qt.rgba(0, 0, 0, ShellConfig.options.appearance.blurSurfaceAlpha)
 
     readonly property var elementSpecs: [
-        { key: "refractionWidth",     label: "Réfraction",              min: 0, max: 60,  def: 18 },
-        { key: "magnifyGlassStrength", label: "Grossissement",          min: 0, max: 0.5, def: 0.1 },
-        { key: "rgbDriftStrength",    label: "Dispersion chromatique",  min: 0, max: 30,  def: 12 },
-        { key: "highlightWidth",      label: "Largeur du reflet",       min: 0, max: 12,  def: 3.5 },
-        { key: "highlightStrength",   label: "Intensité du reflet",     min: 0, max: 1,   def: 0.1 },
-        { key: "saturation",          label: "Saturation",              min: 0, max: 2.5, def: 1.33 },
-        { key: "materialOpacity",     label: "Opacité du matériau",     min: 0, max: 1,   def: 1 },
-        { key: "centerOpacity",       label: "Opacité du centre",       min: 0, max: 1,   def: 0.98 },
-        { key: "blurRadius",          label: "Rayon de flou",           min: 0, max: 8,   def: 1 },
-        { key: "tintAlpha",           label: "Teinte du verre",         min: 0, max: 0.9, def: -1 },
-        { key: "surfaceAlpha",        label: "Opacité en flou Hyprland", min: 0, max: 1,  def: -1 }
+        { key: "refractionWidth",     label: I18n.tr("Réfraction"),              min: 0, max: 60,  def: 18 },
+        { key: "magnifyGlassStrength", label: I18n.tr("Grossissement"),          min: 0, max: 0.5, def: 0.1 },
+        { key: "rgbDriftStrength",    label: I18n.tr("Dispersion chromatique"),  min: 0, max: 30,  def: 12 },
+        { key: "highlightWidth",      label: I18n.tr("Largeur du reflet"),       min: 0, max: 12,  def: 3.5 },
+        { key: "highlightStrength",   label: I18n.tr("Intensité du reflet"),     min: 0, max: 1,   def: 0.1 },
+        { key: "saturation",          label: I18n.tr("Saturation"),              min: 0, max: 2.5, def: 1.33 },
+        { key: "materialOpacity",     label: I18n.tr("Opacité du matériau"),     min: 0, max: 1,   def: 1 },
+        { key: "centerOpacity",       label: I18n.tr("Opacité du centre"),       min: 0, max: 1,   def: 0.98 },
+        { key: "blurRadius",          label: I18n.tr("Rayon de flou"),           min: 0, max: 8,   def: 1 },
+        { key: "tintAlpha",           label: I18n.tr("Teinte du verre"),         min: 0, max: 0.9, def: -1 },
+        { key: "surfaceAlpha",        label: I18n.tr("Opacité en flou Hyprland"), min: 0, max: 1,  def: -1 }
     ]
 
     readonly property var glassElements: [
-        { id: "*",           name: "Tous" },
-        { id: "dock",        name: "Dock" },
-        { id: "spotlight",   name: "Spotlight" },
-        { id: "cc",          name: "Centre de contrôle" },
-        { id: "notifcenter", name: "Notifications" },
-        { id: "notifpopup",  name: "Bannières" },
-        { id: "osd",         name: "OSD et alertes" },
-        { id: "ai",          name: "Assistant IA" },
-        { id: "menus",       name: "Menus" },
-        { id: "power",       name: "Alimentation" }
+        { id: "*", name: I18n.tr("All") },
+        { id: "dock", name: I18n.tr("Dock") },
+        { id: "spotlight", name: I18n.tr("Spotlight") },
+        { id: "cc", name: I18n.tr("Control Center") },
+        { id: "notifcenter", name: I18n.tr("Notifications") },
+        { id: "notifpopup", name: I18n.tr("Banners", "glass") },
+        { id: "osd", name: I18n.tr("OSD and alerts") },
+        { id: "ai", name: I18n.tr("AI Assistant") },
+        { id: "menus", name: I18n.tr("Menus") },
+        { id: "power", name: I18n.tr("Power") }
     ]
 
     function glassDefault(key) {
@@ -137,6 +139,8 @@ Singleton {
         if (all) {
             if (element && all[element] && all[element][key] !== undefined)
                 return all[element][key]
+            const legacyElement=({'widget-editor':'menus',notifpopup:'notifcenter'})[element]
+            if(legacyElement && all[legacyElement] && all[legacyElement][key]!==undefined)return all[legacyElement][key]
             if (all["*"] && all["*"][key] !== undefined)
                 return all["*"][key]
         }
@@ -302,8 +306,7 @@ Singleton {
     readonly property color textTertiary:   root.current.textTertiary
     readonly property color textQuaternary: root.current.textQuaternary
     readonly property color separator:      root.current.separator
-    // YEMI-Shell: the accent follows the wallpaper colours (Dyn) unless overridden.
-    readonly property color accent:         ShellConfig.options.appearance.accentOverride !== "" ? ShellConfig.options.appearance.accentOverride : QsSingletons.Dyn.primary
+    readonly property color accent:         ShellConfig.options.appearance.accentOverride !== "" ? ShellConfig.options.appearance.accentOverride : QsSingletons.Dyn.primary // YEMI-Shell: accent from the wallpaper colours (Dyn)
     readonly property color onAccent:       root.current.onAccent
     readonly property color window:         root.current.window
     readonly property color panel:          root.current.panel
@@ -473,7 +476,7 @@ Singleton {
             + "break; fi; done; "
             + "[ -f \"$3/tools/quickintosh-colors\" ] && sh \"$3/tools/quickintosh-colors\" \"$4\""
         systemProc.running = false
-        systemProc.command = ["sh", "-c", script, "sh", scheme, root.iconTheme, Quickshell.shellDir, root.isLight ? "light" : "dark"]
+        systemProc.command = ["sh", "-c", script, "sh", scheme, root.iconTheme, (Quickshell.shellDir + "/qi"), root.isLight ? "light" : "dark"]
         systemProc.running = true
     }
 

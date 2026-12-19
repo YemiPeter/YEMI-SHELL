@@ -1,4 +1,4 @@
-// From Quickintosh (GPL-3.0-or-later), upstream/quickintosh/components/glass/SplitGlass.qml @ e73d11fadafc; see qi/NOTICE.
+// From Quickintosh (GPL-3.0-or-later), components/glass/SplitGlass.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 import Quickshell
 import qs.qi.services
@@ -106,7 +106,7 @@ Item {
         property vector4d bud1: root.budVector(1)
         property vector4d bud2: root.budVector(2)
         property vector4d bud3: root.budVector(3)
-        fragmentShader: Qt.resolvedUrl(Quickshell.shellDir + "/assets/shaders/splitglass.frag.qsb")
+        fragmentShader: Qt.resolvedUrl((Quickshell.shellDir + "/qi") + "/assets/shaders/splitglass.frag.qsb")
     }
 
     ShaderEffect {
@@ -135,7 +135,7 @@ Item {
         property real darkThreshold: ShellConfig.options.appearance.glassAutoDarken ? ShellConfig.options.appearance.glassDarkenThreshold : 1.0
         property real darkStrength: ShellConfig.options.appearance.glassAutoDarken ? ShellConfig.options.appearance.glassDarkenStrength : 0.0
 
-        vertexShader: Qt.resolvedUrl(Quickshell.shellDir + "/assets/shaders/liquidglass/SplitLiquidGlass.vert.qsb")
-        fragmentShader: Qt.resolvedUrl(Quickshell.shellDir + "/assets/shaders/liquidglass/SplitLiquidGlass.frag.qsb")
+        vertexShader: Qt.resolvedUrl((Quickshell.shellDir + "/qi") + "/assets/shaders/liquidglass/SplitLiquidGlass.vert.qsb")
+        fragmentShader: Qt.resolvedUrl((Quickshell.shellDir + "/qi") + "/assets/shaders/liquidglass/SplitLiquidGlass.frag.qsb")
     }
 }
