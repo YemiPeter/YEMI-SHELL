@@ -279,3 +279,43 @@ phase below is approved, built, tested and applied one at a time.
   `27-spotlight.webp` (Spotlight).
 - **Today:** their "open applications" opens ours (pibble's Launchpad).
 - **Later:** check theirs out, then add a Settings toggle to switch between the two launchers.
+
+### Phase 3: the island (started 2026-12-19)
+
+- **Two islands in Quickintosh:**
+  - **Rosa's island**, their default: 218 files, ~66,000 lines, about 49 services of its own, and the Rust
+    program `islandd`.
+  - **Their own notch** (`ui/topbar/notch`): 28 files, ~2,600 lines, running on the phase 2 services.
+- **Owner's decision:** both, **their notch first**. Rosa's island follows later as its own step, with
+  `islandd` compiled and its services bridged.
+- **Their notch is in** (`qi/ui/topbar/notch`: pill, live activities, dashboard), plus what it needs: NotchState,
+  alarm, stopwatch, notes, tasks, focus, their notification service, camera and mic, and a few rosa services
+  their notification service reads.
+  - **Hosted by `qi/yemi/NotchHost.qml`** (YEMI-written), one top strip per screen, until their menu bar
+    comes in phase 6. It follows their TopBar notch block (26 px at rest, peek, expanded, dashboard) with
+    their motion curves.
+    - The dashboard is up to **1400 px** wide (theirs: 1200), because the media card is wider than their
+      media module.
+    - It keeps 32 px clear at the top, and clicking outside closes it.
+  - **`qi/yemi/NotchBridge.qml`:**
+    - Notifications: our one server (`Notifs`, which gained a `received` signal) forwards each kept
+      notification to their NotifService and the notch. There is never a second notification server.
+    - Keys and IPC: `IslandState` toggle, open and close drive the notch, and so does the media card's
+      collapse button.
+  - **Media card:** the owner's card (`modules/island/components/tabs/MediaTab.qml`) takes their dashboard's
+    media slot.
+  - **Settings tab:** added to their tab bar: the island settings page (Bar style, so the way back to the
+    pill; glass, lyrics, dock). It stays until their Settings app arrives in phase 4.
+  - **Island style:** `modules/island/IslandRoot.qml` now loads the notch instead of the old floating island.
+    The launcher, wallpaper picker and dock are unchanged.
+  - **Icons:** the MacTahoe icon theme isn't shipped or installed.
+    - Game mode's glyph is a bundled Lucide gamepad (`qi/assets/icons/yemi/gamepad.svg`).
+    - The file-type icon fallback returns nothing.
+- **Import tool fixes:**
+  - The dependency finder asks only for the types a file uses from a folder (it had copied 411 files, Apple
+    fonts included, before this fix).
+  - Folders built at run time are listed for a person to choose, not copied.
+  - The import tool refuses Apple fonts and MacTahoe icon trees, and `test_qi_safety.py` fails if any
+    appears.
+- **Tests:** `tests/qml/qi-island.sh` (mutation-checked).
+  - The host window itself can't be created off-screen ("no PanelWindow backend"), so it's checked live.

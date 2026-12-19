@@ -75,6 +75,12 @@ def shellconfig(s):
         assert n == 1, 'pinnedApps anchor not found'
         s, n = re.subn(r'(onLoaded: \{[^\n]*\n(?:[^\n]*\n)*?\s*root\.ready = true\n)', r'\1            root.seedWallpaper() // YEMI-Shell\n', s, count=1)
         assert n == 1, 'onLoaded ready not found'
+    if 'YEMI-Shell: notch first' not in s:
+        # Quickintosh defaults to rosa's island; YEMI-Shell starts with their own
+        # notch (owner, 2026-12-19; rosa's island is a later step).
+        s, n = re.subn(r'property string islandProvider: "rosa"',
+            'property string islandProvider: "native" // YEMI-Shell: notch first', s, count=1)
+        assert n == 1, 'islandProvider not found'
     if 'YEMI-Shell: start-up order' not in s:
         s, n = re.subn(r'readonly property bool profileBusy: _getProfileProc\.running \|\| _setProfileProc\.running',
             '// YEMI-Shell: start-up order (read before the Processes exist)\n'
@@ -131,7 +137,71 @@ def weather(s):
     assert 'Rosa.' not in s, 'rosa reference left'
     return s
 
+def dashboard(s):
+    # The owner's media card (built in YEMI-Shell, kept by the owner) takes the
+    # media slot of their dashboard, at its own size (404 x 212).
+    if 'YEMI-Shell: media card' not in s:
+        s, n = re.subn(r'\n(\s*)MediaModule \{\}',
+            lambda m: ('\n{i}// YEMI-Shell: media card (modules/island/components/tabs/MediaTab.qml)\n'
+                       '{i}Loader {{ objectName: "yemiMediaCard"; Layout.preferredWidth: 404; Layout.preferredHeight: 212; Layout.alignment: Qt.AlignVCenter; '
+                       'source: Qt.resolvedUrl("../../../../../modules/island/components/tabs/MediaTab.qml") }}').format(i=m.group(1)), s, count=1)
+        assert n == 1, 'MediaModule not found'
+    return s
+
+def tabbar(s):
+    # A third tab, Settings, until their Settings app comes (phase 4): the bar
+    # style switch (the way back to the pill), glass, lyrics and dock toggles.
+    if 'YEMI-Shell: settings tab' not in s:
+        s, n = re.subn(r'(\{ label: I18n\.tr\("Performance"\), icon: "bar-chart2\.svg" \})',
+            r'\1,\n        { label: "Settings", icon: "settings.svg" } // YEMI-Shell: settings tab', s, count=1)
+        assert n == 1, 'tabs not found'
+    return s
+
+def notchdash(s):
+    if 'YEMI-Shell: settings tab' not in s:
+        s, n = re.subn(r'pages: \[dashboardComp, performanceComp\]', 'pages: [dashboardComp, performanceComp, yemiSettingsComp]', s, count=1)
+        assert n == 1, 'pages not found'
+        s, n = re.subn(r'(\n    Component \{ id: performanceComp; PerformancePage \{\} \})',
+            r'\1\n    // YEMI-Shell: settings tab (the island settings page, modules/island/components/tabs/SettingsTab.qml)\n'
+            r'    Component { id: yemiSettingsComp; Loader { objectName: "yemiSettingsTab"; source: Qt.resolvedUrl("../../../../modules/island/components/tabs/SettingsTab.qml") } }', s, count=1)
+        assert n == 1, 'performanceComp not found'
+    return s
+
+GAMEPAD = '(Quickshell.shellDir + "/qi") + "/assets/icons/yemi/gamepad.svg"'
+
+def notchpill(s):
+    # The MacTahoe icon theme is not shipped (or installed here): game mode's
+    # glyph is a Lucide gamepad bundled in qi/assets/icons/yemi.
+    if 'YEMI-Shell: gamepad' not in s:
+        s, n = re.subn(r'case "gamemode":\s*return root\.themeDir \+ "actions/symbolic/gamepad-symbolic\.svg"',
+            'case "gamemode":       return "yemi/gamepad.svg" // YEMI-Shell: gamepad', s, count=1)
+        assert n == 1, 'gamemode icon not found'
+        s, n = re.subn(r'source: root\.themedGlyph \? "file://" \+ root\._icon\(root\.kind\) : ""',
+            'source: root.themedGlyph ? "file://" + (Quickshell.shellDir + "/qi") + "/assets/icons/" + root._icon(root.kind) : ""', s, count=1)
+        assert n == 1, 'themed glyph source not found'
+    return s
+
+def badges(s):
+    if 'YEMI-Shell: gamepad' not in s:
+        s, n = re.subn(r'icon: Quickshell\.env\("HOME"\) \+ "/\.icons/MacTahoe/actions/symbolic/gamepad-symbolic\.svg"',
+            'icon: ' + GAMEPAD + ' // YEMI-Shell: gamepad', s, count=1)
+        assert n == 1, 'badge gamepad not found'
+    return s
+
+def iconresolver(s):
+    if 'YEMI-Shell: no MacTahoe' not in s:
+        s, n = re.subn(r'return root\.byName\(mimeIcon\) \|\| "file://" \+ \(Quickshell\.shellDir \+ "/qi"\) \+ "/assets/icons_desktop/MacTahoe/mimes/scalable/" \+ [^\n]+',
+            'return root.byName(mimeIcon) || "" // YEMI-Shell: no MacTahoe icon tree bundled', s, count=1)
+        assert n == 1, 'mime fallback not found'
+    return s
+
 patch('services/Theme.qml', theme)
+patch('ui/topbar/notch/NotchPill.qml', notchpill)
+patch('ui/topbar/notch/dashboard/AmbientBadges.qml', badges)
+patch('services/IconResolver.qml', iconresolver)
+patch('ui/topbar/notch/dashboard/NotchTabBar.qml', tabbar)
+patch('ui/topbar/notch/NotchDashboard.qml', notchdash)
+patch('ui/topbar/notch/dashboard/DashboardPage.qml', dashboard)
 patch('services/WeatherState.qml', weather)
 patch('services/MprisState.qml', mpris)
 patch('services/ShellConfig.qml', shellconfig)

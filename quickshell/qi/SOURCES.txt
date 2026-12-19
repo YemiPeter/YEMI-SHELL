@@ -68,3 +68,14 @@ assembled-from-e73d11fadafc island-shelf/LyricsTiming.js
 assembled-from-e73d11fadafc services/WeatherState.qml
 assembled-from-e73d11fadafc services/WeatherPlace.js
 assembled-from-e73d11fadafc services/TimerState.qml
+assembled-from-e73d11fadafc ui/topbar/notch services/NotchState.qml
+assembled-from-e73d11fadafc assets/icons assets/icons/notch assets/icons/notch/x.svg components/CFVI.qml components/CircularPortrait.qml components/PageLoader.qml services/AlarmState.qml services/MediaCaptureState.qml services/NotesState.qml services/StopwatchState.qml services/TasksState.qml ui/topbar/statusarea/notifcenter/NotifService.qml
+assembled-from-e73d11fadafc rosa/services/IslandConfig.qml rosa/services/LickNotifications.qml rosa/services/VoiceCalls.qml services/AudioActivity.qml services/FocusState.qml services/NotificationAudio.qml services/PrivacyPreferences.qml services/capture-classifier.js tahoedock/window_navigation.py
+assembled-from-e73d11fadafc notification-sounds/policy.js rosa/services/I18n.qml rosa/services/IncomingRingtone.qml rosa/services/IslandBus.qml rosa/services/NotifHistory.qml rosa/voice-bridge.py services/CaptureState.qml services/FocusPolicy.js services/audio-policy.js
+assembled-from-e73d11fadafc island-shelf/NotificationContent.js rosa/design/Colors.qml rosa/lang
+assembled-from-e73d11fadafc rosa/services/Prefs.qml
+assembled-from-e73d11fadafc assets/icons/notch assets/icons/music assets/icons/arrow-counterclockwise.svg assets/icons/dnd.svg
+assembled-from-e73d11fadafc tools/pipewire-watch.py
+assembled-from-e73d11fadafc services/WorkspaceWatcher.qml
+assembled-from-e73d11fadafc assets/icons/bluetooth/bluetooth.svg
+assembled-from-e73d11fadafc assets/icons/dropdown/clock.svg

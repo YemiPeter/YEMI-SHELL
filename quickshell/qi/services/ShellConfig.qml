@@ -102,7 +102,7 @@ Singleton {
                 property string logoColorMode:"follow"
                 property string logoColor:"#fafafa"
                 property int logoSize:18
-                property string islandProvider: "rosa"
+                property string islandProvider: "native" // YEMI-Shell: notch first
                 property bool notchVisible:      true
                 property bool clockVisible:      true
                 property bool clockTextVisible:  true

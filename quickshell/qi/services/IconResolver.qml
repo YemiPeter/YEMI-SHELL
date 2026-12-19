@@ -63,7 +63,7 @@ Singleton {
 
     function forFile(name) {
         const mimeIcon = root.fileIconName(name)
-        return root.byName(mimeIcon) || "file://" + (Quickshell.shellDir + "/qi") + "/assets/icons_desktop/MacTahoe/mimes/scalable/" + mimeIcon + ".svg"
+        return root.byName(mimeIcon) || "" // YEMI-Shell: no MacTahoe icon tree bundled
     }
 
     function forFolder() {

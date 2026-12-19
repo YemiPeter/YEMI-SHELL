@@ -67,5 +67,15 @@ class QiSafety(unittest.TestCase):
         self.assertNotRegex(text, r"running:\s*true")
 
 
+    def test_no_apple_fonts_or_icon_trees(self):
+        bad = []
+        for root, dirs, files in os.walk(QI):
+            rel = os.path.relpath(root, QI)
+            if "icons_desktop" in rel.split(os.sep) or rel.startswith(os.path.join("assets", "fonts")):
+                bad.append(rel)
+            bad += [os.path.join(rel, f) for f in files if re.search(r"(?i)^SF-?(Pro|Mono|Compact)|NewYork", f)]
+        self.assertEqual(bad, [], "Apple fonts / MacTahoe icon trees must not be in the repo")
+
+
 if __name__ == "__main__":
     unittest.main()

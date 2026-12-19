@@ -22,6 +22,10 @@ RULES = [
     (r'\bQuickshell\.shellPath\(\s*(["\'])(?!qi/)', r'Quickshell.shellPath(\1qi/'),
 ]
 
+# Never copied into the repo: Apple's fonts and the MacTahoe icon trees are not
+# ours to publish (docs/QUICKINTOSH-IMPORT.md, "What cannot come over").
+BLOCKED = [re.compile(p) for p in (r'(^|/)assets/fonts/', r'(^|/)icons_desktop(/|$)', r'(?i)(^|/)SF-?(Pro|Mono|Compact)', r'(?i)NewYork')]
+
 def main(argv):
     force = '--force' in argv
     args = [a for a in argv if a != '--force']
@@ -39,6 +43,10 @@ def main(argv):
         files = [src_root] if os.path.isfile(src_root) else [os.path.join(d, f) for d, _, fs in os.walk(src_root) for f in fs]
         for src in sorted(files):
             r = os.path.relpath(src, up)
+            if any(b.search(r) for b in BLOCKED):
+                print('blocked (not ours to publish):', r); continue
+            if os.path.basename(r) == 'qmldir':
+                continue  # Quickshell builds qs.* modules itself; a copied qmldir would list files we left out
             dst = os.path.join(QI, r)
             if os.path.exists(dst) and not force:
                 print('keep (exists):', r); continue

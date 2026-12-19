@@ -26,3 +26,7 @@ YEMI-written bridges (not copied; header says so): services/WallpaperSettings.qm
 services/WidgetState.qml (temporary), services/WeatherState.qml (temporary).
 The native plugin Quickintosh.Render is built from modules/quickintosh/rendering/native
 by qi/tools/build-native.sh into ~/.local/share/yemi-shell (not part of this repo).
+
+YEMI-written (not copied): yemi/NotchHost.qml (hosts their notch; its notch block follows
+their ui/topbar/TopBar.qml), yemi/NotchBridge.qml, and the bridges in services/ whose header
+says "YEMI-Shell bridge". assets/icons/yemi/gamepad.svg is Lucide's gamepad-2 (ISC).
