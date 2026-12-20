@@ -93,3 +93,4 @@ assembled settingsapp ui/settings
 assembled components/CornerSettings.qml components/HotCornersSettings.qml services/AudioShareSession.qml services/GeneralState.qml services/MonitorState.qml services/WallpaperDiagnostics.qml settings.qml tools/logo-import.py
 assembled services/DisplayLayout.js settingsapp/AboutPage.qml
 assembled assets/icons/menu-actions menu-actions-LICENSE menu-actions-NOTICE
+assembled services/WidgetState.qml
