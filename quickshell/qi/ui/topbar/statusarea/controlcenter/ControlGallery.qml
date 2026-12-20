@@ -43,7 +43,7 @@ Scope {
                     offsetX=Math.max(12-(width-panel.width)/2,Math.min((width-panel.width)/2-12,offsetStart.x+point.x-pointerStart.x))
                     offsetY=Math.max(12-(height-panel.height)/2,Math.min((height-panel.height)/2-12,offsetStart.y+point.y-pointerStart.y))
                 }
-                maximumSize: Qt.size(820, 600)
+                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)
                 color: "transparent"
 
 

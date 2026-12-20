@@ -453,7 +453,14 @@ def islandwindowdashboard(s):
         assert n == 1, 'dashboardRequested not found'
     return s
 
+def controlgallery(s):
+    if 'YEMI-Shell: no maximumSize' not in s:
+        s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
+        assert n == 1, 'ControlGallery maximumSize not found'
+    return s
+
 patch('rosa/overlays/Island.qml', rosaislandipc)
+patch('ui/topbar/statusarea/controlcenter/ControlGallery.qml', controlgallery)
 patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
