@@ -30,7 +30,7 @@ BLOCKED = [re.compile(p) for p in (r'(^|/)assets/fonts/', r'(^|/)icons_desktop(/
     # Apple artwork in their assets (System Settings tiles, SF Symbols renders, Finder, App Store,
     # Mac and AirPods pictures, Launchpad, macOS wallpapers and cursors): qi/tools/qi-icons.mjs
     # draws Lucide stand-ins at these paths instead.
-    r'(^|/)assets/icons/(?!notch/|music/|dropdown/|menu-actions/|yemi/)', r'(^|/)assets/pngs/(launchpad|ai)',
+    r'(^|/)assets/icons/(?!notch/|music/|menu-actions/|yemi/)', r'(^|/)assets/pngs/(launchpad|ai)',
     r'(^|/)assets/control-gallery/widget-', r'(^|/)assets/appearance-previews/style-',
     r'(^|/)assets/wallpapers/', r'(^|/)assets/MacOS-Tahoe-Cursor/', r'(^|/)assets/readme/')]
 

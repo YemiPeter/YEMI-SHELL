@@ -18,7 +18,7 @@ const theirs = path.join(assembled, "assets", "icons");
 
 // Their folders kept as they are (reviewed): Feather icons (MIT) in notch/, plain media glyphs,
 // Material icons (Apache-2.0) in menu-actions/. Only the SF-style files in notch/ are redrawn.
-const KEEP = /^(music|dropdown|menu-actions)\//;
+const KEEP = /^(music|menu-actions)\//;
 const NOTCH_REDRAW = ["battery-charging", "battery", "bell-off", "bell", "bluetooth", "camera-off", "camera",
     "headphones", "mic-off", "mic", "moon", "phone", "sun", "volume-2", "volume-x", "wifi-off", "wifi"];
 
@@ -46,7 +46,8 @@ const GLYPH_RULES = [
     [/camera-off/, "camera-off"], [/camera/, "camera"], [/mic-off/, "mic-off"], [/^mic$/, "mic"],
     [/cloud-drizzle/, "cloud-drizzle"], [/cloud-lightning/, "cloud-lightning"], [/cloud-rain/, "cloud-rain"],
     [/cloud-snow/, "cloud-snow"], [/^clouds$/, "cloudy"], [/cloud-sun/, "cloud-sun"],
-    [/^close$|^x(-bold)?$/, "x"], [/maximize/, "maximize-2"], [/minimize/, "minus"],
+    [/^close$|^x(-bold)?$/, "x"], [/installer/, "download"], [/^quit$/, "log-out"], [/^reload$/, "rotate-cw"],
+    [/caret-left/, "chevron-left"], [/^sleep$/, "moon"], [/^power$/, "power"], [/^mac$/, "laptop"], [/^settings$/, "settings"], [/maximize/, "maximize-2"], [/minimize/, "minus"],
     [/clipboard/, "clipboard"], [/actions/, "zap"], [/clock/, "clock"], [/systemTray/, "panel-top"],
 ];
 // settings tiles: name -> [Lucide icon, colour]
@@ -107,7 +108,15 @@ const EXTRA_TILES = {
     "../control-gallery/widget-volume.png": ["volume-2", "#FF2D55"], "../control-gallery/widget-weather.png": ["cloud-sun", "#0A84FF"],
     "../control-gallery/widget-worldclock.png": ["globe", "#0A84FF"]
 };
+// Other Apple pictures their code loads by path (relative to assets/icons): plain glyphs.
+const EXTRA_GLYPHS = { "yemi/trash-full.svg": "trash-2" };
 const written = [];
+for (const [rel, icon] of Object.entries(EXTRA_GLYPHS)) {
+    const out = path.join(qiIcons, rel);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, plain(icon, 2));
+    written.push(rel);
+}
 for (const [rel, [icon, colour]] of Object.entries(EXTRA_TILES)) {
     const out = path.join(qiIcons, rel), tmp = out + ".tmp.svg";
     fs.mkdirSync(path.dirname(out), { recursive: true });

@@ -95,6 +95,16 @@ devices/mouse.svg
 devices/smartphone.svg
 dialog-warning.svg
 dnd.svg
+dropdown/caret-left.svg
+dropdown/clock.svg
+dropdown/installer.svg
+dropdown/lock.svg
+dropdown/mac.svg
+dropdown/power.svg
+dropdown/quit.svg
+dropdown/reload.svg
+dropdown/settings.svg
+dropdown/sleep.svg
 finder-dark.png
 finder-material.png
 finder-tinted.png
@@ -342,3 +352,4 @@ windows/maximize.svg
 windows/minimize.svg
 x-bold.svg
 x.svg
+yemi/trash-full.svg

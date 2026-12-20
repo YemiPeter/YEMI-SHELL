@@ -460,7 +460,14 @@ def controlgallery(s):
     return s
 
 patch('rosa/overlays/Island.qml', rosaislandipc)
+def trashconfirm(s):
+    if 'yemi/trash-full.svg' not in s:
+        s, n = re.subn(r"'/assets/icons_desktop/MacTahoe-light/places/scalable/user-trash-full\.svg'", "'/assets/icons/yemi/trash-full.svg' /* YEMI-Shell: no MacTahoe icons */", s, count=1)
+        assert n == 1, 'trash icon not found'
+    return s
+
 patch('ui/topbar/statusarea/controlcenter/ControlGallery.qml', controlgallery)
+patch('tahoedock/TrashConfirm.qml', trashconfirm)
 patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('ui/settings/pages/RosaPage.qml', rosapage)

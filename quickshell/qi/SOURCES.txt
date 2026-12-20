@@ -95,3 +95,4 @@ assembled services/DisplayLayout.js settingsapp/AboutPage.qml
 assembled assets/icons/menu-actions menu-actions-LICENSE menu-actions-NOTICE
 assembled services/WidgetState.qml
 assembled quicklook/icons ui/topbar/statusarea/sharing-display.svg
+assembled components/logo assets/control-gallery

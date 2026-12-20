@@ -112,7 +112,7 @@ class QiSafety(unittest.TestCase):
 
     def test_icons_are_ours_or_reviewed(self):
         # Much of Quickintosh's assets/icons is Apple artwork. Every icon file here must be in a
-        # reviewed open folder (Feather in notch/, Material in menu-actions/, plain media glyphs),
+        # reviewed open folder (Feather in notch/, Material in menu-actions/, plain media glyphs in music/),
         # under yemi/, or drawn by qi/tools/qi-icons.mjs (listed in yemi-generated.txt).
         icons = os.path.join(QI, "assets", "icons")
         listed = {l.strip() for l in open(os.path.join(icons, "yemi-generated.txt"), encoding="utf-8")
@@ -123,7 +123,7 @@ class QiSafety(unittest.TestCase):
                 rel = os.path.relpath(os.path.join(root, f), icons)
                 if rel == "yemi-generated.txt" or rel in listed:
                     continue
-                if rel.startswith(("notch/", "music/", "dropdown/", "menu-actions/", "yemi/")):
+                if rel.startswith(("notch/", "music/", "menu-actions/", "yemi/")):
                     continue
                 bad.append(rel)
         for rel in ("../pngs/launchpad.png", "../control-gallery/widget-battery.png"):

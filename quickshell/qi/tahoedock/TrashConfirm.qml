@@ -12,7 +12,7 @@ PanelWindow {
  id:window
  property bool opened:false
  property int count:0
- property string iconSource:'file://'+(Quickshell.shellDir + "/qi")+'/assets/icons_desktop/MacTahoe-light/places/scalable/user-trash-full.svg'
+ property string iconSource:'file://'+(Quickshell.shellDir + "/qi")+'/assets/icons/yemi/trash-full.svg' /* YEMI-Shell: no MacTahoe icons */
  property string heading:I18n.tr('Empty Trash?')
  property string message:I18n.tr('%1 items will be permanently deleted.\nYou can’t undo this action.').arg(count)
  property string confirmText:I18n.tr('Empty Trash')
