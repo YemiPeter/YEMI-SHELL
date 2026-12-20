@@ -21,7 +21,7 @@ cp -r "$qs_root/modules/island" "$tmp/modules/island"
 cp -r "$here/fakes/pill-singletons" "$tmp/modules/pill/Singletons"
 mkdir -p "$tmp/home" "$tmp/state"
 root="$tmp/qi-settings.qml"
-expected="about appearance bluetooth focus notifications sound sound-advanced weather wifi"
+expected="about appearance bluetooth focus island notifications sound sound-advanced weather wifi"
 
 (cd "$tmp" && HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache" \
     QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml" QT_QPA_PLATFORM=offscreen \

@@ -7,6 +7,8 @@ Singleton {
     // Real: maxBrightness is a constant 1.0; a backlight exists only when
     // backlightDevice is set.
     property real brightness: 0.5
+    property bool backlightAvailable: true
+    function readBrightness() {}
     readonly property real maxBrightness: 1.0
     readonly property real level: brightness
     property string backlightDevice: ""

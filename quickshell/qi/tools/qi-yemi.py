@@ -214,7 +214,8 @@ patch('components/glass/LiquidGlassBackdrop.qml', backdrop)
 # stays), Battery (power profiles, to review). System pages (Hyprland options and rules, keybinds,
 # autostart, Flatpak, printers, updates, users, cloud drives) stay hidden until reviewed one by one.
 SETTINGS_PAGES = ['appearance', 'notifications', 'sound', 'sound-advanced', 'focus',
-                  'wifi', 'bluetooth', 'weather', 'about']
+                  'wifi', 'bluetooth', 'weather', 'about',
+                  'island']  # Dynamic Island (rosa's island), since rosa came in
 
 def settingswindow(s):
     if 'YEMI-Shell: quit when closed' not in s:
@@ -350,5 +351,61 @@ patch('services/SettingsCatalog.qml', settingscatalog)
 patch('settingsapp/SettingsContent.qml', settingscontent)
 patch('services/SettingsLauncher.qml', settingslauncher)
 patch('settingsapp/backend.py', settingsbackend)
+# --- Rosa's island (owner's choice 2026-12-20: switch Notch / Rosa, islandd built, no Jarvis) ---
+
+def rosadashboard(s):
+    if 'YEMI-Shell: Inter' not in s:
+        s, n = re.subn(r'    FontLoader \{ id: sfText; source: [^\n]*\n    FontLoader \{ source: [^\n]*\n    FontLoader \{ id: sfDisplay; source: [^\n]*\n    FontLoader \{ source: [^\n]*\n',
+            '    // YEMI-Shell: Inter, the open lookalike of Apple\'s SF fonts (not bundled)\n'
+            '    QtObject { id: sfText; readonly property string name: "Inter" }\n'
+            '    QtObject { id: sfDisplay; readonly property string name: "Inter Display" }\n', s, count=1)
+        assert n == 1, 'SF FontLoaders not found'
+    if 'YEMI-Shell: no ui.widgets' not in s:
+        s, n = re.subn(r'^import qs\.qi\.ui\.widgets\n', '// YEMI-Shell: no ui.widgets import (nothing used from it; phase 5 brings widgets)\n', s, count=1, flags=re.M)
+        assert n == 1, 'ui.widgets import not found'
+    return s
+
+ISLANDD = '(Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/yemi-shell/bin/islandd"'
+
+def islanddpath(s):
+    if 'YEMI-Shell: islandd' not in s:
+        s, n = re.subn(r'"/[^"]*/\.missing/rosaIslandd/bin/islandd"', ISLANDD + ' /* YEMI-Shell: islandd, built by qi/tools/build-islandd.sh */', s)
+        assert n >= 1, 'islandd path not found'
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosadashboard)
+def shelfstate(s):
+    if 'YEMI-Shell: no ring shortcut' not in s:
+        s, n = re.subn(r"if\(event\.name==='configreloaded'\)\{Quickshell\.execDetached\(\[root\.pythonExecutable,Quickshell\.shellPath\('qi/island-shelf/ensure_ring_shortcut\.py'\)\]\);return\}",
+            "if(event.name==='configreloaded')return; /* YEMI-Shell: no ring shortcut; it added a Hyprland keybind on its own */", s, count=1)
+        assert n == 1, 'ring shortcut call not found'
+    return s
+
+def rosapage(s):
+    s = add_import(s, 'import "../../../../singletons" as QsSingletons')
+    if 'YEMI-Shell: island kind' not in s:
+        s, n = re.subn(r'(    property bool weatherLocationRevealed:false\n)',
+            r'''\1    // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
+    ContentSection {
+        title: I18n.tr("Island")
+        RowLayout {
+            Layout.fillWidth: true
+            Text { Layout.fillWidth: true; text: I18n.tr("Island"); color: Theme.textPrimary; font.pixelSize: 13 }
+            TahoeCombo {
+                objectName: "yemiIslandKind"
+                model: ["Notch", "Rosa"]
+                currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
+                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "notch"
+            }
+        }
+    }
+''', s, count=1)
+        assert n == 1, 'RosaPage anchor not found'
+    return s
+
+patch('services/ShelfState.qml', shelfstate)
+patch('ui/settings/pages/RosaPage.qml', rosapage)
+patch('rosa/services/Islandd.qml', islanddpath)
+patch('rosa/services/Sys.qml', islanddpath)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

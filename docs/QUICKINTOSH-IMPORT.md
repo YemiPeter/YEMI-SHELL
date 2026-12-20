@@ -371,3 +371,35 @@ phase below is approved, built, tested and applied one at a time.
   - Mutation-checked: an extra page, a broken icon path, and a missing module registration all fail it.
   - The backend allow-list check is static only: running a mutated backend would send a real Hyprland
     change.
+
+### Rosa's island (started 2026-12-20)
+
+- **Owner's choices:**
+  - The two islands **switch**, one at a time: `Flags.islandKind` `"notch"` (default) or `"rosa"`.
+    Switch from the island's Settings tab (Notch / Rosa), the Settings window's Dynamic Island page,
+    or `qs ipc call islandKind set rosa|notch`.
+  - **islandd built**: `qi/tools/build-islandd.sh` compiles rosa's `src/islandd` (pinned 1944500) with
+    Quickintosh's two patches, default features (no Jarvis), into `~/.local/share/yemi-shell/bin/islandd`.
+    Only its `watch`, `sys` and `net` modes are called; they read D-Bus, `/proc` and a runtime folder.
+  - **Extras in:** the voice-call view, the public IP / VPN check (asks ifconfig.co), the market and
+    sales tickers. **Out:** Jarvis (always-listening voice assistant), stubbed as always off.
+  - The voice-call view needs a hook installed into Discord (`rosa/install-clients.py`). It is
+    imported but **not run**: that is the owner's step.
+- **What came in:** `qi/RosaIntegration.qml`, `qi/rosa/` (overlays, cards, design, panels, services,
+  helpers) and `qi/island-shelf/` (Quickintosh's shelf for the island). About 320 files.
+  - The shelf's unused `icons/ai/` (19 MB) was left out.
+- **Host:** `qi/yemi/RosaHost.qml` runs their integration and keeps the island's reserved 32 px strip
+  per screen (rosa's own window floats over apps). `NotchBridge` runs in both modes; it feeds the
+  notification service rosa reads.
+- **Bridges:** `BrightnessController` reads and sets `services/Brightness`. Most rosa services were
+  already rewired by Quickintosh onto its own services, which phase 2 bridged to ours (media, Do Not
+  Disturb, privacy, timers).
+  - **Still their own (to bridge):** rosa's Network (nmcli + islandd), Weather (wttr.in, ignores
+    `islandWeatherPlace`), Cava (a second cava process while the island shows music).
+- **Fonts:** rosa's dashboard loaded Apple's SF fonts by file; it uses Inter now.
+- **Safety review** (`test_qi_safety.py`): every new file with a system-changing command is listed with
+  why it is safe. One was removed: the shelf ran `ensure_ring_shortcut.py` on every Hyprland reload,
+  which adds a SUPER+ALT+R bind to the live session on its own; a test keeps it out.
+- **Tools:** `qi/tools/qi-register.py` rewrites the `qs.qi` registration block in both root files.
+- **Tests:** `tests/qml/qi-rosa.sh` compiles every rosa and shelf file on its own (off-screen only
+  "No PanelWindow backend" is allowed) and checks the brightness bridge and Jarvis. Mutation-checked.

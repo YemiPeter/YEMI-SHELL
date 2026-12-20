@@ -113,6 +113,17 @@ Scope {
         }
     }
 
+    // Usage: qs ipc call islandKind set <notch|rosa>   (or: get)
+    // Which island the island style shows (Flags.islandKind).
+    IpcHandler {
+        target: "islandKind"
+
+        function set(kind: string): void {
+            if (kind === "notch" || kind === "rosa") QsSingletons.Flags.islandKind = kind;
+        }
+        function get(): string { return QsSingletons.Flags.islandKind; }
+    }
+
     // Usage: qs ipc call pill <surface> [monitor]
     IpcHandler {
         target: "pill"

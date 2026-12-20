@@ -1,0 +1,24 @@
+// From Quickintosh (GPL-3.0-or-later), rosa/reusables/WeatherHold.qml @ assembled; see qi/NOTICE.
+import QtQuick
+import qs.qi.rosa.services
+
+QtObject {
+    id: hold
+
+    property bool active: false
+
+    property bool held: false
+
+    onActiveChanged: hold.sync()
+
+    function sync() {
+        if (hold.active === hold.held)
+            return;
+        hold.held = hold.active;
+        if (hold.active) Weather.hold();
+        else Weather.release();
+    }
+
+    Component.onCompleted: hold.sync()
+    Component.onDestruction: if (hold.held) Weather.release()
+}

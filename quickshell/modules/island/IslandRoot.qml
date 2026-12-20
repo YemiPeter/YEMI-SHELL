@@ -5,11 +5,13 @@ import "launcher"
 import "dock"
 import "launcher/services" as Launcher
 import qs.qi.yemi as Qi
+import "../../singletons" as QsSingletons
 
 // The island bar style. Loaded by shell.qml only while Flags.barStyle is
 // "island" (see lib/style.js). Since phase 3 of docs/QUICKINTOSH-IMPORT.md the
 // island is Quickintosh's notch (qi/), with the owner's media card inside its
 // dashboard; the launcher, wallpaper picker and dock below are YEMI-Shell's.
+// Flags.islandKind "rosa" shows rosa's island (Quickintosh's default) instead.
 Item {
     id: root
 
@@ -30,11 +32,20 @@ Item {
     // The macOS-style dock (docs/ISLAND.md item 6).
     DockRoot {}
 
+    readonly property bool rosa: QsSingletons.Flags.islandKind === "rosa"
+
     // Quickintosh's notch, one per screen, and its links to the shell
-    // (notifications, keys, the media card's buttons).
+    // (notifications, keys, the media card's buttons). The bridge also feeds
+    // the notification service rosa's island reads, so it runs for both.
     Variants {
-        model: Quickshell.screens
+        model: root.rosa ? [] : Quickshell.screens
         delegate: Qi.NotchHost {}
     }
     Qi.NotchBridge {}
+
+    // Rosa's island, with its reserved strip.
+    LazyLoader {
+        active: root.rosa
+        Qi.RosaHost {}
+    }
 }

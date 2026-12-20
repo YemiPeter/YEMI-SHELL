@@ -89,6 +89,11 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] `~/YEMI-SHELL/skwd-wall/` is an old v1 copy (config + reload scripts); likely obsolete
 
 ### From the island bar (2026-12-17, branch `claude/island-bar`)
+- [ ] **Rosa's island (2026-12-20):** rosa's Network, Weather and Cava still run their own work (nmcli and islandd, wttr.in, a second cava). Bridge them to the shell's services; Weather should use `islandWeatherPlace`.
+- [ ] Rosa's voice-call view needs its Discord hook (`qi/rosa/install-clients.py`, injects `main-hook.cjs` into the Discord app). Imported, not run: the owner's step.
+- [ ] islandd is built by hand (`qi/tools/build-islandd.sh`); the installer should build it, like the native plugin.
+- [x] Quickintosh's shelf ran `island-shelf/ensure_ring_shortcut.py` on every Hyprland config reload, adding a SUPER+ALT+R keybind to the live session without asking. Removed (`qi-yemi.py`), and `test_qi_safety.py` keeps it out.
+- [x] `qi/tools/qi-register.py` first read its own registration lines back, so a module never left the list, and then matched partial names; fixed.
 - [ ] **Settings app (phase 4, 2026-12-20): pages still hidden.** Shown: Appearance, Notifications, Sound, Focus, Wi-Fi, Bluetooth, Weather, About. Dock, Control Center, Widgets and Island come with their phases; Lock Screen (qylock kept), Wallpaper (our picker kept) and Battery (power profiles) need a decision; the system pages (keybinds, Hyprland options, printers, users, updates...) need a review each. Details: `docs/QUICKINTOSH-IMPORT.md`, phase 4.
 - [x] Quickintosh's Settings sidebar tiles are copies of Apple's System Settings icons, and its connection, Wi-Fi and mixer glyphs look like SF Symbols renders. Not imported; replaced by Lucide glyphs (`qi/tools/settings-icons.mjs`).
 - [x] Quickintosh's `WindowManager` service installs their window manager into the live Hyprland session as soon as it loads (`hyprctl eval ... minimize.lua`). Not imported; a bridge keeps only `mode: 'tiled'`.

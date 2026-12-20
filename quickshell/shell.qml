@@ -16,16 +16,21 @@ import "modules/pill" as Pill
 // anywhere must be listed (tests/test_qi_safety.py checks).
 import qs.qi.components as QiModule0
 import qs.qi.components.glass as QiModule1
-import qs.qi.rosa.services as QiModule2
-import qs.qi.services as QiModule3
-import qs.qi.settingsapp as QiModule4
-import qs.qi.startup as QiModule5
-import qs.qi.ui.settings.widgets as QiModule6
-import qs.qi.ui.topbar.notch as QiModule7
-import qs.qi.ui.topbar.notch.activities as QiModule8
-import qs.qi.ui.topbar.notch.dashboard as QiModule9
-import qs.qi.ui.topbar.statusarea.notifcenter as QiModule10
-import qs.qi.yemi as QiModule11
+import qs.qi.file_drag as QiModule2
+import qs.qi.rosa.overlays as QiModule3
+import qs.qi.rosa.panels as QiModule4
+import qs.qi.rosa.reusables as QiModule5
+import qs.qi.rosa.services as QiModule6
+import qs.qi.services as QiModule7
+import qs.qi.settingsapp as QiModule8
+import qs.qi.startup as QiModule9
+import qs.qi.ui.settings.widgets as QiModule10
+import qs.qi.ui.topbar.notch as QiModule11
+import qs.qi.ui.topbar.notch.activities as QiModule12
+import qs.qi.ui.topbar.notch.dashboard as QiModule13
+import qs.qi.ui.topbar.statusarea.notifcenter as QiModule14
+import qs.qi.ui.widgets.types as QiModule15
+import qs.qi.yemi as QiModule16
 import "modules/pill/Singletons"
 import "modules/background" as Background
 import "modules/island/lib/style.js" as Style

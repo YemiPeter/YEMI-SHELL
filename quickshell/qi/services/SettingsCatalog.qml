@@ -15,7 +15,7 @@ Singleton{
   onExited:code=>root.internalBattery=code===0
  }
  // YEMI-Shell: pages shown here (qi/tools/qi-yemi.py SETTINGS_PAGES); tiles are ours, not Apple's.
- readonly property var yemiPages:['appearance','notifications','sound','sound-advanced','focus','wifi','bluetooth','weather','about']
+ readonly property var yemiPages:['appearance','notifications','sound','sound-advanced','focus','wifi','bluetooth','weather','about','island']
  readonly property var pages:rawPages.filter(page=>yemiPages.includes(page.id)).map(page=>{
   const desktop=page.id==='battery' && !hasBattery
   return Object.assign({},page,{parent:page.id==='weather' ? undefined:page.parent,legacy:page.id==='appearance' ? undefined:page.legacy,title:I18n.tr(desktop ? 'Energy' : page.title),icon:'../yemi/settings/'+(desktop ? 'energy':page.id)+'.svg'})

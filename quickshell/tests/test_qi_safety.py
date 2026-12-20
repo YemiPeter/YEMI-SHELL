@@ -53,6 +53,16 @@ class QiSafety(unittest.TestCase):
         "settingsapp/cursor_settings.py": "reached only from backend.py runtime, refused",
         "settingsapp/native_glass.py": "reached only from backend.py runtime, refused",
         "settingsapp/printing.py": "reached only from backend.py printer actions, refused",
+        # Rosa's island and the Quickintosh shelf (2026-12-20).
+        "services/BatteryHealthState.qml": "setChargeLimit() only when the user sets a limit; pkexec asks for the password",
+        "services/WorkspaceOverviewState.qml": "focuses a workspace when the user clicks it",
+        "island-shelf/WorkspaceIndicators.qml": "focuses a workspace when the user clicks it",
+        "island-shelf/FloatingMusic.qml": "places its own window when the user opens it",
+        "island-shelf/FloatingTray.qml": "places its own window when the user opens it",
+        "island-shelf/TransformWindow.qml": "places its own window when the user opens it",
+        "island-shelf/ensure_ring_shortcut.py": "never run: ShelfState's call is removed (test below)",
+        "rosa/helpers/print/print-doctor.sh": "only from Printing.doctor(), which nothing calls; sudo -n never prompts",
+        "rosa/overlays/Island.qml": "only reads a command name ('sudo' prefix), runs nothing",
     }
 
     def test_system_commands_are_reviewed(self):
@@ -84,6 +94,12 @@ class QiSafety(unittest.TestCase):
         query = text[text.index("def query(page, args=None):"):]
         self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES:"),
                         "query() must refuse first")
+
+    def test_shelf_never_adds_a_hyprland_keybind(self):
+        # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
+        # which adds a SUPER+ALT+R bind to the live session on its own.
+        text = open(os.path.join(QI, "services", "ShelfState.qml"), encoding="utf-8").read()
+        self.assertNotIn("ensure_ring_shortcut", text)
 
     def test_game_mode_commands_wait_for_the_user(self):
         text = open(os.path.join(QI, "services", "GameMode.qml"), encoding="utf-8").read()

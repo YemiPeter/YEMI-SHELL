@@ -27,7 +27,7 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (76)
+## Keys (77)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
@@ -80,6 +80,7 @@ Keys are read directly from the file by shell scripts too (marked
 | `islandDockPinned` | list | `[]` | Island dock: pinned app ids, in dock order (right-click an icon to pin or unpin). | modules/island/dock/DockWindow.qml |
 | `islandWeatherPlace` | string | `""` | Island style: weather place, a city ("Lagos", "Lagos, NG") or "lat,lon"; empty = no weather. The place is sent to Open-Meteo (geocoding and forecast). | quickshell/qi/services/WeatherState.qml |
 | `islandLyrics` | bool | `true` | Island media card: synced lyrics in the bottom row (fetched from lrclib.net, which receives the track details). Off stops the fetching. | modules/island/services/Settings.qml<br>modules/island/components/tabs/SettingsTab.qml |
+| `islandKind` | string | `"notch"` | Island style: which island is shown, `"notch"` (Quickintosh's notch) or `"rosa"` (rosa's island, with the Quickintosh shelf). Switched in the island's Settings tab. | modules/island/IslandRoot.qml |
 | `islandGlass` | bool | `true` | Island style: glass look (see-through fill, Hyprland blur). | modules/island/services/Settings.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `barStyle` | string | `"pill"` | Bar style: `pill` (default) or `island` (floating dynamic island). | shell.qml<br>modules/pill/PillOverlay.qml<br>modules/pill/BarPills.qml |
 | `backdropEffects` | bool | `true` | Enable backdrop effects (Niri QML backdrop). | modules/background/Backdrop.qml |
