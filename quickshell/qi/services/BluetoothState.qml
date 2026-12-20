@@ -181,13 +181,10 @@ Singleton {
         return pct >= 0 ? (pct + "%") : ""
     }
 
+    // Lucide battery glyphs (qi/tools/settings-icons.mjs), not Quickintosh's icon set.
     function batteryIcon(dev) {
         var pct = root.batteryPercent(dev)
-        if (pct < 0) return "battery/battery-000.svg"
-        var step = Math.round(pct / 10) * 10
-        if (step > 100) step = 100
-        if (step < 0) step = 0
-        var padded = step < 100 ? ("0" + step).slice(-3) : "100"
-        return "battery/battery-" + padded + ".svg"
+        var level = pct < 0 ? "empty" : pct < 25 ? "low" : pct < 60 ? "medium" : "full"
+        return "yemi/battery/" + level + ".svg"
     }
 }

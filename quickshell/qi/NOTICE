@@ -30,3 +30,10 @@ by qi/tools/build-native.sh into ~/.local/share/yemi-shell (not part of this rep
 YEMI-written (not copied): yemi/NotchHost.qml (hosts their notch; its notch block follows
 their ui/topbar/TopBar.qml), yemi/NotchBridge.qml, and the bridges in services/ whose header
 says "YEMI-Shell bridge". assets/icons/yemi/gamepad.svg is Lucide's gamepad-2 (ISC).
+
+Settings app (phase 4): settingsapp/SettingsWindow.qml is their settings.qml, renamed. YEMI-written:
+quickshell/qi-settings.qml (outside qi/), components/WindowControls.qml, services/WindowManager.qml.
+The settings tiles (assets/icons/yemi/settings/), assets/icons/yemi/{wifi,connections,battery,review}/,
+assets/icons/yemi/{history-chevron,expand-more}.svg and assets/icons/{search,x,lock,chevron-*}.svg
+are drawn by qi/tools/settings-icons.mjs from Lucide (ISC, Copyright (c) Lucide Icons and
+Contributors). settingsapp/checkbox-*.png come from WhiteSur-gtk-theme (MIT, settingsapp/checkbox-LICENSE).

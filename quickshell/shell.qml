@@ -18,12 +18,14 @@ import qs.qi.components as QiModule0
 import qs.qi.components.glass as QiModule1
 import qs.qi.rosa.services as QiModule2
 import qs.qi.services as QiModule3
-import qs.qi.startup as QiModule4
-import qs.qi.ui.topbar.notch as QiModule5
-import qs.qi.ui.topbar.notch.activities as QiModule6
-import qs.qi.ui.topbar.notch.dashboard as QiModule7
-import qs.qi.ui.topbar.statusarea.notifcenter as QiModule8
-import qs.qi.yemi as QiModule9
+import qs.qi.settingsapp as QiModule4
+import qs.qi.startup as QiModule5
+import qs.qi.ui.settings.widgets as QiModule6
+import qs.qi.ui.topbar.notch as QiModule7
+import qs.qi.ui.topbar.notch.activities as QiModule8
+import qs.qi.ui.topbar.notch.dashboard as QiModule9
+import qs.qi.ui.topbar.statusarea.notifcenter as QiModule10
+import qs.qi.yemi as QiModule11
 import "modules/pill/Singletons"
 import "modules/background" as Background
 import "modules/island/lib/style.js" as Style

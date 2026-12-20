@@ -39,12 +39,20 @@ class QiSafety(unittest.TestCase):
     # Commands that change Hyprland or system settings. Each file that has one is
     # reviewed and listed here with why it is safe; a new one fails this test
     # until someone reviews it.
-    SYSTEM = re.compile(r'hyprctl"?,? *"?(eval|keyword|reload|dispatch)|gsettings set|dconf write|sed -i'
-                        r'|powerprofilesctl", "set|powerprofilesctl set|Hyprland\.dispatch')
+    SYSTEM = re.compile(r"""hyprctl["']?,? *["']?(eval|keyword|reload|dispatch)|gsettings["']?,? *["']?set|dconf["']?,? *["']?write|sed -i"""
+                        r"""|powerprofilesctl["']?,? *["']?set|Hyprland\.dispatch|flatpak["']?,? *["']?override|lpadmin|pkexec|sudo\b""")
     REVIEWED = {
         "services/Theme.qml": "behind applyToCompositor, which is off (test above)",
         "services/GameMode.qml": "runs only when the user switches game mode on or off",
         "services/ShellConfig.qml": "setPowerProfile() runs only when the user picks a profile (to be bridged to services/PowerProfiles)",
+        "tahoedock/window_navigation.py": "focuses a notification's window, only when the user clicks the notification",
+        # The Settings backend: changes go through action(), which refuses everything but the
+        # audio actions (test_settings_backend_refuses_system_changes below).
+        "settingsapp/backend.py": "action() refuses all but YEMI_ACTIONS (audio)",
+        "settingsapp/compositor_policy.py": "reached only from backend.py action()/runtime, refused",
+        "settingsapp/cursor_settings.py": "reached only from backend.py runtime, refused",
+        "settingsapp/native_glass.py": "reached only from backend.py runtime, refused",
+        "settingsapp/printing.py": "reached only from backend.py printer actions, refused",
     }
 
     def test_system_commands_are_reviewed(self):
@@ -60,6 +68,22 @@ class QiSafety(unittest.TestCase):
                     found[os.path.relpath(path, QI)] = True
         self.assertEqual(sorted(found), sorted(self.REVIEWED),
                          "a file with a system-changing command is not reviewed (or a reviewed one is gone)")
+
+    def test_settings_backend_refuses_system_changes(self):
+        # Their Settings backend can change Hyprland, keybinds, autostart, Flatpak, printers and
+        # more. YEMI-Shell lets through only the audio actions of the pages it shows.
+        import ast
+        text = open(os.path.join(QI, "settingsapp", "backend.py"), encoding="utf-8").read()
+        allowed = ast.literal_eval(re.search(r"^YEMI_ACTIONS = (.*)$", text, re.M).group(1))
+        self.assertTrue(allowed and all(a.startswith("audio-") for a in allowed), allowed)
+        queries = ast.literal_eval(re.search(r"^YEMI_QUERIES = (.*)$", text, re.M).group(1))
+        self.assertLessEqual(queries, {"system", "apps", "audio", "audio-advanced"})
+        action = text[text.index("def action(name, args):"):]
+        self.assertTrue(action.split("\n", 2)[1].strip().startswith("if name not in YEMI_ACTIONS:"),
+                        "action() must refuse first")
+        query = text[text.index("def query(page, args=None):"):]
+        self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES:"),
+                        "query() must refuse first")
 
     def test_game_mode_commands_wait_for_the_user(self):
         text = open(os.path.join(QI, "services", "GameMode.qml"), encoding="utf-8").read()
@@ -91,9 +115,11 @@ class QiSafety(unittest.TestCase):
                 if f.endswith(".qml"):
                     text = open(os.path.join(d, f), encoding="utf-8", errors="replace").read()
                     used |= set(re.findall(r"^import (qs\.qi\.[A-Za-z0-9_.]+)", text, re.M))
-        shell = open(os.path.join(root, "shell.qml"), encoding="utf-8").read()
-        registered = set(re.findall(r"^import (qs\.qi\.[A-Za-z0-9_.]+) as QiModule\d+", shell, re.M))
-        self.assertEqual(sorted(used - registered), [], "qs.qi modules used but not imported in shell.qml")
+        # Both root files: the shell, and the Settings window (its own instance).
+        for name in ("shell.qml", "qi-settings.qml"):
+            shell = open(os.path.join(root, name), encoding="utf-8").read()
+            registered = set(re.findall(r"^import (qs\.qi\.[A-Za-z0-9_.]+) as QiModule\d+", shell, re.M))
+            self.assertEqual(sorted(used - registered), [], "qs.qi modules used but not imported in " + name)
 
 
 if __name__ == "__main__":

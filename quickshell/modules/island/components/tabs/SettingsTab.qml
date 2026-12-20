@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import "../../services"
 import "../../theme"
 import "../../../../singletons" as QsSingletons
@@ -64,6 +65,14 @@ Row {
                 label: "Lyrics"
                 checked: Settings.showLyrics
                 onClicked: QsSingletons.Flags.islandLyrics = !Settings.showLyrics
+            }
+            // The full Settings window (Quickintosh's Settings app; scripts/open-settings.sh).
+            QuickToggle {
+                objectName: "islandOpenSettings"
+                icon: "settings"
+                label: "Settings"
+                checked: false
+                onClicked: Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/open-settings.sh"])
             }
         }
     }

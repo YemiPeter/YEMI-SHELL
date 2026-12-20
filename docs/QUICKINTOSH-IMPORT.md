@@ -327,3 +327,47 @@ phase below is approved, built, tested and applied one at a time.
   - `qi-island.sh` now loads the way the live shell does.
   - **Rule for later phases:** every new `qs.qi.*` folder must be added to that block in `shell.qml`. The
     test says which one is missing.
+
+### Phase 4: the Settings app (started 2026-12-20)
+
+- **Owner's choice:** "shell pages first". Their app has 51 pages; many change the system directly.
+- **How it runs:** as its own Quickshell instance, `quickshell/qi-settings.qml`, so a failing page never touches
+  the running shell. Their `settings.qml` is `qi/settingsapp/SettingsWindow.qml` here. It quits five seconds
+  after its window closes.
+  - Open it: `qs ipc call settings open [page]`, the "Settings" button in the island's Settings tab, or
+    `scripts/open-settings.sh [page]`.
+  - `qi-settings.qml` registers the same `qs.qi.*` modules as `shell.qml`; `test_qi_safety.py` checks both.
+- **Pages shown (9):** Appearance, Notifications, Sound (and Advanced Sound), Focus, Wi-Fi, Bluetooth,
+  Weather, About. The list is `SETTINGS_PAGES` in `qi/tools/qi-yemi.py`.
+- **Pages waiting for their phase,** because what they configure isn't running yet:
+  - Desktop & Dock (phase 7), Control Center (phase 6), Widgets (phase 5), Dynamic Island (rosa's island).
+  - Lock Screen and Automatic Locking: qylock is kept, so these may never come.
+  - Wallpaper: your own picker stays; theirs would be a second one.
+  - Battery: it sets power profiles and pulls in rosa's shelf backend. To review.
+- **System pages hidden until reviewed one by one:** network, VPN, keyboard, mouse, trackpad, shortcuts,
+  printers, users, passwords, sharing, updates, storage, login items, default apps, file servers,
+  privacy/Flatpak permissions, windows & effects, Intelligence, Game Mode, General.
+- **Their backend** (`settingsapp/backend.py`) answers only four read-only queries (`system`, `apps`, `audio`,
+  `audio-advanced`) and five audio actions. Everything else is refused before it runs.
+  - Upstream it refuses changes unless Quickintosh is the active desktop; YEMI-Shell replaces that check
+    with the allow-list.
+  - Its other modules (compositor rules, cursor, glass, printing, cloud) are kept, but nothing reaches them.
+  - `test_qi_safety.py` checks the allow-list and that both functions refuse first.
+- **Not imported:**
+  - Their `WindowManager` installs their window manager into live Hyprland when it loads. YEMI-Shell has a
+    bridge that only says windows are tiled.
+  - Their `WindowControls` (minimize and zoom through that window manager). Ours keeps the traffic lights:
+    red closes, yellow and green are inactive.
+  - Their `SettingsRuntime`, which applies input overrides and auto-lock in the main shell.
+  - The audio-sharing page, which routes the microphone.
+- **Pictures:**
+  - Their sidebar tiles are copies of Apple's System Settings icons.
+  - Their connection, Wi-Fi and mixer glyphs look like SF Symbols renders.
+  - Both are replaced by Lucide glyphs (ISC), drawn by `qi/tools/settings-icons.mjs`, which needs a
+    `lucide-react` checkout.
+- **Tests:**
+  - `tests/qml/qi-settings.sh` opens the window off-screen, visits every page over IPC, checks the backend
+    refuses a Hyprland change, and fails on any missing type, file or picture.
+  - Mutation-checked: an extra page, a broken icon path, and a missing module registration all fail it.
+  - The backend allow-list check is static only: running a mutated backend would send a real Hyprland
+    change.

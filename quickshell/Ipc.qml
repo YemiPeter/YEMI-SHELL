@@ -99,12 +99,18 @@ Scope {
         function releaseCommit(): void { if (ipc.altSwitcher.item) ipc.altSwitcher.item.commitAndClose(); }
     }
 
-    // Legacy entry point (WelcomeDialog, older binds): opens the settings
+    // toggle: legacy entry point (WelcomeDialog, older binds), opens the settings
     // pill surface on the focused monitor.
+    // open [page]: the Settings window (Quickintosh's Settings app, its own
+    // instance; scripts/open-settings.sh). Pages: appearance, notifications,
+    // sound, focus, wifi, bluetooth, weather, about.
     IpcHandler {
         target: "settings"
 
         function toggle(): void { ipc.toggleSurface("", "settings"); }
+        function open(page: string): void {
+            Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/open-settings.sh", page || ""]);
+        }
     }
 
     // Usage: qs ipc call pill <surface> [monitor]

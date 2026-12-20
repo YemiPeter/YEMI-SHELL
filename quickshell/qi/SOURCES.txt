@@ -79,3 +79,5 @@ assembled-from-e73d11fadafc tools/pipewire-watch.py
 assembled-from-e73d11fadafc services/WorkspaceWatcher.qml
 assembled-from-e73d11fadafc assets/icons/bluetooth/bluetooth.svg
 assembled-from-e73d11fadafc assets/icons/dropdown/clock.svg
+assembled components/CFText.qml components/ColorSetting.qml components/ConnectionIcon.qml components/ConnectionIconContrast.qml components/ConnectionMenu.qml components/SettingsTaskDialog.qml components/TahoeButton.qml components/TahoeCombo.qml components/TahoeField.qml components/TahoeSlider.qml components/WifiSwitch.qml components/WindowControls.qml services/AudioApps.qml services/ProfileState.qml
+assembled services/MenuBarMetrics.qml components/NumericChoiceOrder.js components/bar-tint.frag components/bar-tint.frag.qsb

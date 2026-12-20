@@ -206,5 +206,149 @@ patch('services/WeatherState.qml', weather)
 patch('services/MprisState.qml', mpris)
 patch('services/ShellConfig.qml', shellconfig)
 patch('components/glass/LiquidGlassBackdrop.qml', backdrop)
+# --- Phase 4: their Settings app (separate window, quickshell/qi-settings.qml) ---
+
+# Pages shown in YEMI-Shell (owner's choice, 2026-12-20: "shell pages first"), narrowed to pages
+# that drive something already running. Others wait for their phase: Desktop & Dock (7), Control
+# Center (6), Widgets (5), Dynamic Island (rosa), Lock Screen (qylock is kept), Wallpaper (our picker
+# stays), Battery (power profiles, to review). System pages (Hyprland options and rules, keybinds,
+# autostart, Flatpak, printers, updates, users, cloud drives) stay hidden until reviewed one by one.
+SETTINGS_PAGES = ['appearance', 'notifications', 'sound', 'sound-advanced', 'focus',
+                  'wifi', 'bluetooth', 'weather', 'about']
+
+def settingswindow(s):
+    if 'YEMI-Shell: quit when closed' not in s:
+        s, n = re.subn(r"onTriggered:Quickshell\.execDetached\(\['rice-shell','settings-closed'\]\)",
+            "onTriggered:Qt.quit() /* YEMI-Shell: quit when closed (no rice-shell session to tell) */", s, count=1)
+        assert n == 1, 'closed timer not found'
+    if 'YEMI-Shell: Theme never applies' not in s:
+        s, n = re.subn(r'Theme\.applyToCompositor=false;', '/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */', s, count=1)
+        assert n == 1, 'applyToCompositor assignment not found'
+    if 'YEMI-Shell: hidden pages' not in s:
+        s, n = re.subn(r"source:window\.route==='accounts' \? .*?:!window\.page \? '':",
+            "source:/* YEMI-Shell: hidden pages (accounts, activity, glass, compositor) have no route; About uses the content page */ !window.page ? '':", s, count=1)
+        assert n == 1, 'page loader source not found'
+    return s
+
+def settingscatalog(s):
+    if 'YEMI-Shell: pages' not in s:
+        s, n = re.subn(r'readonly property var pages:rawPages\.map\(',
+            '// YEMI-Shell: pages shown here (qi/tools/qi-yemi.py SETTINGS_PAGES); tiles are ours, not Apple\'s.\n'
+            ' readonly property var yemiPages:' + repr(SETTINGS_PAGES).replace(' ', '') + '\n'
+            ' readonly property var pages:rawPages.filter(page=>yemiPages.includes(page.id)).map(', s, count=1)
+        assert n == 1, 'pages map not found'
+        s, n = re.subn(r"icon:desktop \? '\.\./settings-png/energy\.png':page\.icon",
+            "icon:'../yemi/settings/'+(desktop ? 'energy':page.id)+'.svg'", s, count=1)
+        assert n == 1, 'page icon not found'
+        s, n = re.subn(r"return Object\.assign\(\{\},page,\{title:", "return Object.assign({},page,{parent:page.id==='weather' ? undefined:page.parent,legacy:page.id==='appearance' ? undefined:page.legacy,title:", s, count=1)
+        assert n == 1, 'page copy not found'
+        s, n = re.subn(r"\|\| pages\.find\(item=>item\.legacy===id\)\?\.id \|\| 'general'\}", "|| pages.find(item=>item.legacy===id)?.id || pages[0]?.id || 'appearance'}", s, count=1)
+        assert n == 1, 'resolve fallback not found'
+    return s
+
+def settingscontent(s):
+    if 'YEMI-Shell: hidden pages' not in s:
+        s, n = re.subn(r"function nav\(id\)\{const page=SettingsCatalog\.rawPages\.find\(p=>p\.id===id\);",
+            "function nav(id){const page=SettingsCatalog.page(id);if(!page)return null /* YEMI-Shell: hidden pages */;", s, count=1)
+        assert n == 1, 'nav() not found'
+        s, n = re.subn(r"function card\(title,rows,footer\)\{return \{id:title \|\| pageId,title:title,rows:rows \|\| \[\]",
+            "function card(title,rows,footer){return {id:title || pageId,title:title,rows:(rows || []).filter(Boolean)", s, count=1)
+        assert n == 1, 'card() not found'
+        s, n = re.subn(r'readonly property var sections:build\(\)', 'readonly property var sections:build().filter(section=>section.rows.length)', s, count=1)
+        assert n == 1, 'sections not found'
+    if 'YEMI-Shell: reload' not in s:
+        s, n = re.subn(r"Quickshell\.execDetached\(\['systemd-run',[^\n]*?rice-shell restart'\]\);return",
+            "Quickshell.execDetached(['bash',Quickshell.shellDir+'/scripts/reload-shell.sh']);return /* YEMI-Shell: reload */", s, count=1)
+        assert n == 1, 'shell scale reload not found'
+    if 'YEMI-Shell: About' not in s:
+        s, n = re.subn(r"result\.push\(card\('Quickintosh',\[\n    info\('Desktop','Quickintosh'\),\n    button\('Configuration folder','Open…','folder',\{target:Quickshell\.env\('HOME'\)\+'/\.config/quickintosh'\}\)",
+            "result.push(card('YEMI-Shell',[ // YEMI-Shell: About\n    info('Desktop','YEMI-Shell (with parts of Quickintosh, GPL-3.0)'),\n    button('Configuration folder','Open…','folder',{target:Quickshell.shellDir})", s, count=1)
+        assert n == 1, 'About card not found'
+    if 'yemi/settings/general.svg' not in s:
+        s, n = re.subn(r"/assets/icons/settings-png/general\.png", "/assets/icons/yemi/settings/general.svg", s, count=1)
+        assert n == 1, 'general tile not found'
+    if 'YEMI-Shell: no audio sharing' not in s:
+        s, n = re.subn(r"\n *AudioShare\{visible:root\.pageId==='audio-share';[^\n]*\}", "\n  // YEMI-Shell: no audio sharing page (it routes the microphone; hidden for now)", s, count=1)
+        assert n == 1, 'AudioShare not found'
+    return s
+
+def settingslauncher(s):
+    if 'YEMI-Shell: qi-settings.qml' not in s:
+        s, n = re.subn(r'\(Quickshell\.shellDir \+ "/qi"\) \+ "/settings\.qml"', 'Quickshell.shellDir + "/qi-settings.qml" /* YEMI-Shell: qi-settings.qml */', s)
+        assert n == 2, 'settings.qml paths not found'
+    return s
+
+SETTINGS_QUERIES = ['system', 'apps', 'audio', 'audio-advanced']
+SETTINGS_ACTIONS = ['audio-route', 'audio-option', 'audio-volume', 'audio-mute', 'audio-default']
+
+def settingsbackend(s):
+    if 'YEMI-Shell: allowed' not in s:
+        s, n = re.subn(r"\nOUTPUT = threading\.Lock\(\)\n",
+            "\nOUTPUT = threading.Lock()\n"
+            "# YEMI-Shell: allowed requests. Only what the shown pages need; the rest (Hyprland\n"
+            "# options and rules, keybinds, autostart, Flatpak, printers, updates, cloud) is refused.\n"
+            "YEMI_QUERIES = " + repr(set(SETTINGS_QUERIES)) + "\n"
+            "YEMI_ACTIONS = " + repr(set(SETTINGS_ACTIONS)) + "\n", s, count=1)
+        assert n == 1, 'OUTPUT lock not found'
+        s, n = re.subn(r"(def query\(page, args=None\):\n)",
+            r"\1    if page not in YEMI_QUERIES:\n        raise ValueError('This page is not available in YEMI-Shell yet.')\n", s, count=1)
+        assert n == 1, 'query() not found'
+        s, n = re.subn(r"    active = read\(Path\(os\.environ\.get\('RICE_SHELL_STATE_DIR'.*?\n    if name != 'runtime-restore' and active != 'quickintosh':\n        raise RuntimeError\([^\n]*\)\n",
+            "    if name not in YEMI_ACTIONS:\n        raise RuntimeError('This setting is not available in YEMI-Shell yet.')\n", s, count=1, flags=re.S)
+        assert n == 1, 'action gate not found'
+    return s
+
+def audioapps(s):
+    if 'YEMI-Shell: no Quickintosh logo' not in s:
+        s, n = re.subn(r'readonly property string shellIcon: Quickshell\.shellPath\("qi/assets/branding/quickintosh\.png"\)',
+            'readonly property string shellIcon: "" // YEMI-Shell: no Quickintosh logo bundled', s, count=1)
+        assert n == 1, 'shellIcon not found'
+    return s
+
+def connectionicon(s):
+    if 'YEMI-Shell: Lucide' not in s:
+        s, n = re.subn(r'"/assets/icons/" \+ \(icon\.startsWith\("wifi/"\) \?\s*icon\.replace\("\.svg", "\.png"\) : "connections/" \+ icon\.split\("/"\)\.pop\(\)\.replace\("\.svg", "\.png"\)\)',
+            '"/assets/icons/yemi/" + (icon.startsWith("wifi/") ? icon : "connections/" + icon.split("/").pop()) /* YEMI-Shell: Lucide glyphs, not SF Symbols renders */', s, count=1)
+        assert n == 1, 'connection icon source not found'
+    return s
+
+def historychevron(s):
+    if 'yemi/history-chevron.svg' not in s:
+        s, n = re.subn(r"/assets/icons/settings-png/history-chevron\.png", "/assets/icons/yemi/history-chevron.svg", s)
+        assert n >= 1, 'history chevron not found'
+    return s
+
+def settingsrow(s):
+    if 'YEMI-Shell: row tiles' not in s:
+        s, n = re.subn(r"source:\(Quickshell\.shellDir \+ \"/qi\"\)\+'/assets/icons/settings-png/'\+\(root\.iconIndex===0 \? \(Theme\.isLight \? 'light-stageWidget\.png':'stageWidget\.png'\):root\.iconIndex===1 \? 'widgets\.png':root\.iconIndex===2 \? 'auto-lock\.png':'backups\.png'\)",
+            "source:/* YEMI-Shell: row tiles are ours */ root.iconIndex===1 || root.iconIndex===2 ? (Quickshell.shellDir + \"/qi\")+'/assets/icons/yemi/settings/'+(root.iconIndex===1 ? 'widgets':'auto-lock')+'.svg' : ''", s, count=1)
+        assert n == 1, 'row icon source not found'
+    return s
+
+def tahoecombo(s):
+    if 'yemi/expand-more.svg' not in s:
+        s, n = re.subn(r'source:"\.\./assets/control-gallery/expand_more\.png"', 'source:"../assets/icons/yemi/expand-more.svg"', s, count=1)
+        assert n == 1, 'combo arrow not found'
+    return s
+
+def soundaction(s):
+    if 'yemi/review/' not in s:
+        s, n = re.subn(r'Qt\.resolvedUrl\("\.\./island-shelf/icons/review/" \+ glyph \+ "\.png"\)',
+            'Qt.resolvedUrl("../assets/icons/yemi/review/" + glyph + ".svg") // YEMI-Shell: Lucide glyphs', s, count=1)
+        assert n == 1, 'sound action icon not found'
+    return s
+
+patch('services/AudioApps.qml', audioapps)
+patch('settingsapp/SoundAction.qml', soundaction)
+patch('settingsapp/SettingsRow.qml', settingsrow)
+patch('components/TahoeCombo.qml', tahoecombo)
+patch('components/ConnectionIcon.qml', connectionicon)
+patch('settingsapp/SettingsNavigation.qml', historychevron)
+patch('settingsapp/SettingsRow.qml', historychevron)
+patch('settingsapp/SettingsWindow.qml', settingswindow)
+patch('services/SettingsCatalog.qml', settingscatalog)
+patch('settingsapp/SettingsContent.qml', settingscontent)
+patch('services/SettingsLauncher.qml', settingslauncher)
+patch('settingsapp/backend.py', settingsbackend)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
