@@ -319,3 +319,11 @@ phase below is approved, built, tested and applied one at a time.
     appears.
 - **Tests:** `tests/qml/qi-island.sh` (mutation-checked).
   - The host window itself can't be created off-screen ("no PanelWindow backend"), so it's checked live.
+- **Live failure, then fixed (2026-12-20):**
+  - The first apply failed. Quickshell only registers `qs.qi.*` modules that the root `shell.qml` imports,
+    and the island style is loaded later by a Loader.
+  - The island was restored to the old one, then fixed: `shell.qml` registers every `qs.qi.*` module
+    (`import ... as QiModuleN`), guarded by `test_qi_safety.py`.
+  - `qi-island.sh` now loads the way the live shell does.
+  - **Rule for later phases:** every new `qs.qi.*` folder must be added to that block in `shell.qml`. The
+    test says which one is missing.

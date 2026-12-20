@@ -77,5 +77,24 @@ class QiSafety(unittest.TestCase):
         self.assertEqual(bad, [], "Apple fonts / MacTahoe icon trees must not be in the repo")
 
 
+    def test_every_qi_module_is_registered_in_shell_qml(self):
+        # Quickshell only registers a qs.* folder as a module when the root
+        # shell.qml imports it; files loaded later (the island style comes
+        # through a Loader) cannot. A missing one broke the live notch once.
+        root = os.path.normpath(os.path.join(QI, ".."))
+        used = set()
+        for d, _, files in os.walk(root):
+            rel = os.path.relpath(d, root).split(os.sep)
+            if "tests" in rel or "tools" in rel:
+                continue
+            for f in files:
+                if f.endswith(".qml"):
+                    text = open(os.path.join(d, f), encoding="utf-8", errors="replace").read()
+                    used |= set(re.findall(r"^import (qs\.qi\.[A-Za-z0-9_.]+)", text, re.M))
+        shell = open(os.path.join(root, "shell.qml"), encoding="utf-8").read()
+        registered = set(re.findall(r"^import (qs\.qi\.[A-Za-z0-9_.]+) as QiModule\d+", shell, re.M))
+        self.assertEqual(sorted(used - registered), [], "qs.qi modules used but not imported in shell.qml")
+
+
 if __name__ == "__main__":
     unittest.main()

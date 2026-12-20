@@ -18,16 +18,19 @@ cp -r "$here/fakes/singletons" "$tmp/singletons"
 cp -r "$here/fakes/services" "$tmp/services"
 cp -r "$qs_root/modules/island" "$tmp/modules/island"
 cp -r "$here/fakes/pill-singletons" "$tmp/modules/pill/Singletons"
-cat > "$tmp/shell.qml" <<'QML'
+# Like the live shell: the root file only has shell.qml's qs.qi registration block,
+# and the checks load later through a Loader from modules/island (a qs.qi module
+# that is not registered there fails here exactly as it failed live).
+cat > "$tmp/modules/island/QiIslandCheck.qml" <<'QML'
 import QtQuick
 import Quickshell
 import qs.qi.services
 import qs.qi.ui.topbar.notch
 import qs.qi.ui.topbar.statusarea.notifcenter
 import qs.qi.yemi as Qi
-import "modules/island/services" as IslandSvc
-import "modules/pill/Singletons" as PillS
-ShellRoot {
+import "../island/services" as IslandSvc
+import "../pill/Singletons" as PillS
+Item {
     Qi.NotchBridge {}
     function find(item, name) {
         if (!item) return null;
@@ -52,7 +55,7 @@ ShellRoot {
     Timer {
         interval: 2500; running: true
         onTriggered: {
-            var host = Qt.createComponent(Qt.resolvedUrl("qi/yemi/NotchHost.qml"));
+            var host = Qt.createComponent(Qt.resolvedUrl("../../qi/yemi/NotchHost.qml"));
             // Off-screen there is no layer-shell backend, so a PanelWindow cannot be
             // created; anything else wrong in the host still fails the test.
             var hostErr = host.status === Component.Ready ? "" : host.errorString().trim();
@@ -75,6 +78,12 @@ ShellRoot {
     }
 }
 QML
+{ echo 'import QtQuick'; echo 'import Quickshell'; grep -E '^import qs\.qi\.' "$qs_root/shell.qml"; cat <<'QML'
+ShellRoot {
+    Loader { source: "modules/island/QiIslandCheck.qml"; onStatusChanged: if (status === Loader.Error) console.log("RESULT QIISLAND loader error") }
+}
+QML
+} > "$tmp/shell.qml"
 log="$(cd "$tmp" && QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 25 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|is not defined|Type .* unavailable|failed to load|Unable to assign|host error' || true)"
 if ! printf '%s\n' "$log" | grep -q 'RESULT QIISLAND ok'; then

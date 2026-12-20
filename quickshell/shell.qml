@@ -10,6 +10,20 @@ import QtQuick 6.10
 import "services" as QsServices
 import "singletons" as QsSingletons
 import "modules/pill" as Pill
+// Quickintosh layer (qi/): Quickshell only registers a qs.* folder as a module when
+// this root file imports it; the island style is loaded later by a Loader and cannot
+// register new ones. Private names, never used here. Every qs.qi module used
+// anywhere must be listed (tests/test_qi_safety.py checks).
+import qs.qi.components as QiModule0
+import qs.qi.components.glass as QiModule1
+import qs.qi.rosa.services as QiModule2
+import qs.qi.services as QiModule3
+import qs.qi.startup as QiModule4
+import qs.qi.ui.topbar.notch as QiModule5
+import qs.qi.ui.topbar.notch.activities as QiModule6
+import qs.qi.ui.topbar.notch.dashboard as QiModule7
+import qs.qi.ui.topbar.statusarea.notifcenter as QiModule8
+import qs.qi.yemi as QiModule9
 import "modules/pill/Singletons"
 import "modules/background" as Background
 import "modules/island/lib/style.js" as Style
