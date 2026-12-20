@@ -4,10 +4,11 @@ const assert = require("node:assert/strict");
 const { load, ISLAND } = require("./load");
 const S = load("style.js", ISLAND);
 
-test("normalizeBarStyle accepts the two styles and falls back to pill", () => {
+test("normalizeBarStyle accepts the three styles and falls back to pill", () => {
     assert.equal(S.normalizeBarStyle("island"), "island");
+    assert.equal(S.normalizeBarStyle("quickintosh"), "quickintosh");
     assert.equal(S.normalizeBarStyle("pill"), "pill");
-    for (const v of [undefined, null, "", "Island", "notch", 1]) assert.equal(S.normalizeBarStyle(v), "pill");
+    for (const v of [undefined, null, "", "Island", "notch", "Quickintosh", 1]) assert.equal(S.normalizeBarStyle(v), "pill");
 });
 
 test("islandReserve: the strip fits the small island (gap + pill); nothing in fullscreen", () => {

@@ -46,3 +46,9 @@ rosa/services/Jarvis.qml and rosa/overlays/cards/JarvisCard.qml (Jarvis is not i
 services/BrightnessController.qml (bridge to the shell's Brightness). islandd is built from rosa's
 src/islandd with Quickintosh's two patches by qi/tools/build-islandd.sh into
 ~/.local/share/yemi-shell (not part of this repo).
+
+Quickintosh desktop style (2026-12-20): yemi/QuickintoshRoot.qml is their shell.qml, built by
+qi/tools/qi-root.py. Icons at their paths listed in assets/icons/yemi-generated.txt are drawn by
+qi/tools/qi-icons.mjs from Lucide (ISC); they are not Quickintosh artwork. assets/icons/menu-actions
+(if present) holds Material icons (Apache-2.0, see menu-actions-LICENSE). YEMI-written bridge:
+services/InstallerLauncher.qml.

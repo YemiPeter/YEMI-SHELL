@@ -28,10 +28,18 @@ HOME = Path.home()
 STATE = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickintosh/settings'
 PREFERENCES = HOME / '.config/quickintosh/core/settings-preferences.json'
 OUTPUT = threading.Lock()
-# YEMI-Shell: allowed requests. Only what the shown pages need; the rest (Hyprland
-# options and rules, keybinds, autostart, Flatpak, printers, updates, cloud) is refused.
-YEMI_QUERIES = {'system', 'apps', 'audio-advanced', 'audio'}
-YEMI_ACTIONS = {'audio-option', 'audio-route', 'audio-volume', 'audio-mute', 'audio-default'}
+# YEMI-Shell: allowed requests. In the Quickintosh desktop style everything, like upstream when
+# Quickintosh is the active desktop. In the pill and island styles only what their pages need;
+# the rest (Hyprland options and rules, keybinds, autostart, Flatpak, printers, updates, cloud)
+# is refused.
+YEMI_QUERIES = {'apps', 'audio', 'system', 'audio-advanced'}
+YEMI_ACTIONS = {'audio-volume', 'audio-route', 'audio-mute', 'audio-option', 'audio-default'}
+def yemi_full():
+    path = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickshell/flags.json'
+    try:
+        return json.loads(path.read_text()).get('barStyle') == 'quickintosh'
+    except (OSError, ValueError, AttributeError):
+        return False
 import compositor_policy
 INPUTS = {
     'input:sensitivity': ('number', -1, 1),
@@ -784,8 +792,8 @@ def activity_preferences():
 
 
 def query(page, args=None):
-    if page not in YEMI_QUERIES:
-        raise ValueError('This page is not available in YEMI-Shell yet.')
+    if page not in YEMI_QUERIES and not yemi_full():
+        raise ValueError('This page is available in the Quickintosh desktop style.')
     if page in {'cloud','cloud-auth'}:
         from cloud import query as cloud_query
         return cloud_query(args)
@@ -826,8 +834,8 @@ def query(page, args=None):
 
 
 def action(name, args):
-    if name not in YEMI_ACTIONS:
-        raise RuntimeError('This setting is not available in YEMI-Shell yet.')
+    if name not in YEMI_ACTIONS and not yemi_full():
+        raise RuntimeError('Switch to the Quickintosh desktop style to change this setting.')
     if name == 'quickintosh-update':
         return system_updates.start(args.get('action'))
     if name == 'quickintosh-update-auto':

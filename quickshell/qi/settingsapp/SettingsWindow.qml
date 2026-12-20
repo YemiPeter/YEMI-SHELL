@@ -246,7 +246,7 @@ FloatingWindow{
        z:20;visible:false;radius:7;color:'transparent';border.width:2;border.color:Theme.accent
        Timer{id:fadeHighlight;interval:1100;onTriggered:highlight.visible=false}
       }
-      source:/* YEMI-Shell: hidden pages (accounts, activity, glass, compositor) have no route; About uses the content page */ !window.page ? '':window.route==='weather' ? (Quickshell.shellDir + "/qi")+'/settingsapp/WeatherPage.qml':window.page.legacy ? (Quickshell.shellDir + "/qi")+'/ui/settings/pages/'+window.page.legacy+'.qml':(Quickshell.shellDir + "/qi")+'/settingsapp/SettingsContent.qml'
+      source:window.route==='accounts' ? (Quickshell.shellDir + "/qi")+'/settingsapp/CloudDrivesPage.qml':window.route==='activity' ? (Quickshell.shellDir + "/qi")+'/settingsapp/ActivityPage.qml':/* YEMI-Shell: About uses the content page (theirs is their installer's) */ window.route==='glass' ? (Quickshell.shellDir + "/qi")+'/settingsapp/NativeGlassPage.qml':window.route==='compositor' ? (Quickshell.shellDir + "/qi")+'/settingsapp/CompositorPage.qml':!window.page ? '':window.route==='weather' ? (Quickshell.shellDir + "/qi")+'/settingsapp/WeatherPage.qml':window.page.legacy ? (Quickshell.shellDir + "/qi")+'/ui/settings/pages/'+window.page.legacy+'.qml':(Quickshell.shellDir + "/qi")+'/settingsapp/SettingsContent.qml'
       onLoaded:{if(item.hasOwnProperty('pageId'))item.pageId=Qt.binding(()=>window.route);if(item.navigate && item.navigate.connect)item.navigate.connect(id=>window.navigate(id));if(item.hasOwnProperty('goToControlCenterPage'))item.goToControlCenterPage.connect(()=>window.navigate('controlcenter'))}
      }
      ColumnLayout{

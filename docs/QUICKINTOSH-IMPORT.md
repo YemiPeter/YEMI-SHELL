@@ -404,3 +404,35 @@ phase below is approved, built, tested and applied one at a time.
 - **Tools:** `qi/tools/qi-register.py` rewrites the `qs.qi` registration block in both root files.
 - **Tests:** `tests/qml/qi-rosa.sh` compiles every rosa and shelf file on its own (off-screen only
   "No PanelWindow backend" is allowed) and checks the brightness bridge and Jarvis. Mutation-checked.
+
+### The Quickintosh desktop style: everything (2026-12-20)
+
+- **Owner's request:** "complete it, add everything", "just as Quickintosh's". So their whole desktop is
+  a third bar style, **`Flags.barStyle = "quickintosh"`**, beside Pill and Island:
+  `qs ipc call barStyle set quickintosh|island|pill`, the island's Settings tab ("Mac"), or the Settings
+  window's Dynamic Island page ("Desktop style").
+- **`qi/yemi/QuickintoshRoot.qml`** is their `shell.qml`, built by `qi/tools/qi-root.py` with only these
+  changes (each marked YEMI-Shell):
+  - no NotificationServer: the shell's one server feeds theirs through `NotchBridge`;
+  - locking runs the owner's lock (`hypr/scripts/lock.sh`, qylock), never at start-up;
+  - off: `SettingsRuntime` (applies Hyprland input settings, its own auto-lock), `WallpaperTheming`
+    (pushes colours into Hyprland and GTK), the audio-share router (reroutes the microphone);
+  - rosa's island or the notch follows `Flags.islandKind`.
+- **Everything else is theirs:** menu bar with the notch, Apple menu, control centre, notification centre,
+  Spotlight, Launchpad (`LauncherState` opens the shell's launcher only in the island style), AI window,
+  desktop with icons and widgets, widget gallery, dock, OSDs, window switcher, Mission Control, Stage
+  Manager, hot corners, Quick Look, emoji picker, capture, selection actions, the shelf.
+  - Their installer is not imported (it installs packages as root); its menu item opens Settings > About.
+- **Settings window:** in the Quickintosh style all their pages show and their backend allows every change,
+  exactly like upstream when Quickintosh is the active desktop (`yemi_full()` reads `flags.json`). In the
+  pill and island styles the earlier 10 pages and sound changes only.
+  - Their keybinds go to `~/.config/quickintosh/core/shortcuts.tsv` and need their Hyprland bridge, which
+    YEMI-Shell's Hyprland does not load, so saving reports the shortcut service as unavailable.
+- **Pictures:** much of their `assets/icons` is Apple artwork (the Apple logo, System Settings tiles, SF
+  Symbols renders, Finder, App Store, Mac and AirPods pictures, Launchpad, Apple Intelligence-style logo).
+  None is imported. `qi/tools/qi-icons.mjs` draws a Lucide stand-in at every path they ship
+  (`qi/assets/icons/yemi-generated.txt`); the import tool blocks those paths; `test_qi_safety.py` fails on
+  any icon that is neither drawn by us nor in a reviewed open set (Feather, Material, plain media glyphs).
+  Their wallpapers and cursor theme are not imported either.
+- **Tests:** `tests/qml/qi-all.sh` compiles every QML file in `qi/` (615) on its own; `qi-settings.sh`
+  checks the backend both ways; `test_qi_safety.py` reviews every new system-changing command.

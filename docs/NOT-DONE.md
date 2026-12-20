@@ -89,6 +89,10 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] `~/YEMI-SHELL/skwd-wall/` is an old v1 copy (config + reload scripts); likely obsolete
 
 ### From the island bar (2026-12-17, branch `claude/island-bar`)
+- [ ] **Quickintosh desktop style (2026-12-20):** their whole desktop as `barStyle = "quickintosh"`. Not yet checked live screen by screen; the owner will adjust it. Open: their keybind editor needs their Hyprland bridge (not loaded); their global shortcuts (Spotlight, Launchpad, clipboard) need `global, quickintosh:<name>` binds in the owner's Hyprland config; their power menu calls `hyprshutdown` (falls back to systemctl); their AI window calls whatever provider is configured; their lock screen is replaced by qylock.
+- [ ] `qi-deps.py` misses types from a file's own folder (lock screen `mac/`, settings `pages/`); `qi-all.sh` catches them.
+- [x] Quickshell lists a folder's types for one another only when the root imports that folder; `qi/ui/settings/pages` is loaded by path, so `qi-register.py` registers it explicitly.
+- [x] Their installer (installs packages with root rights) came in through the dependency rounds; removed, and its Apple-menu item opens Settings > About.
 - [ ] **Rosa's island (2026-12-20):** rosa's Network, Weather and Cava still run their own work (nmcli and islandd, wttr.in, a second cava). Bridge them to the shell's services; Weather should use `islandWeatherPlace`.
 - [ ] Rosa's voice-call view needs its Discord hook (`qi/rosa/install-clients.py`, injects `main-hook.cjs` into the Discord app). Imported, not run: the owner's step.
 - [ ] islandd is built by hand (`qi/tools/build-islandd.sh`); the installer should build it, like the native plugin.

@@ -1,7 +1,8 @@
-// Which bar style the shell loads. Anything that is not exactly "island"
-// (a typo, an old flags.json, a missing key) falls back to the pill.
+// Which bar style the shell loads: "pill", "island", or "quickintosh" (Quickintosh's
+// whole desktop, qi/yemi/QuickintoshRoot.qml). Anything else (a typo, an old
+// flags.json, a missing key) falls back to the pill.
 function normalizeBarStyle(v) {
-    return v === "island" ? "island" : "pill";
+    return v === "island" || v === "quickintosh" ? v : "pill";
 }
 
 // The strip the island reserves at the top of its screen (docs/ISLAND.md

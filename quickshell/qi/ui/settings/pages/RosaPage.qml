@@ -29,6 +29,16 @@ ContentPage {
                 onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "notch"
             }
         }
+        RowLayout {
+            Layout.fillWidth: true
+            Text { Layout.fillWidth: true; text: I18n.tr("Desktop style"); color: Theme.textPrimary; font.pixelSize: 13 }
+            TahoeCombo {
+                objectName: "yemiBarStyle"
+                model: ["Pill", "Island", "Quickintosh"]
+                currentIndex: Math.max(0, ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle))
+                onActivated: index => QsSingletons.Flags.barStyle = ["pill", "island", "quickintosh"][index]
+            }
+        }
     }
     ContentSection{title:I18n.tr("Shape & Material");ShelfAppearance{Layout.fillWidth:true;settingsPage:true;showAdvancedSections:false}}
     ContentSection {

@@ -20,6 +20,9 @@ for d, _, files in os.walk(ROOT):
             # skip the registration lines themselves (they would keep a module listed forever)
             used |= {m for m, rest in re.findall(r"^import (qs\.qi\.[A-Za-z0-9_.]+)(.*)$", text, re.M)
                      if "as QiModule" not in rest}
+# Folders whose files are loaded by path (Loader source / Qt.createComponent), not imported:
+# registering them still lets Quickshell list their sibling types for one another.
+used |= {"qs.qi.ui.settings.pages"}
 block = "\n".join("import %s as QiModule%d" % (m, i) for i, m in enumerate(sorted(used))) + "\n"
 for name in ("shell.qml", "qi-settings.qml"):
     path = os.path.join(ROOT, name)

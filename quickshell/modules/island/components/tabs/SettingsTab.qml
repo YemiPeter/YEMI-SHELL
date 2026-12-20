@@ -39,6 +39,14 @@ Row {
                 checked: root.islandStyle && QsSingletons.Flags.islandKind !== "rosa"
                 onClicked: { QsSingletons.Flags.islandKind = "notch"; QsSingletons.Flags.barStyle = "island"; }
             }
+            // Quickintosh's whole desktop (Flags.barStyle "quickintosh").
+            QuickToggle {
+                objectName: "islandBarStyleQuickintosh"
+                icon: "grid"
+                label: "Mac"
+                checked: QsSingletons.Flags.barStyle === "quickintosh"
+                onClicked: QsSingletons.Flags.barStyle = "quickintosh"
+            }
             // Rosa's island (Flags.islandKind), Quickintosh's default island.
             QuickToggle {
                 objectName: "islandKindRosa"

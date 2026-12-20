@@ -14,7 +14,7 @@ QI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRIDGED = {'WallpaperSettings', 'WallpaperLibrary', 'WallpaperEngine', 'WallpaperVideo',
            'BluetoothState', 'NightShift', 'KeepAwake', 'PowerState',
            'LyricsState', 'WeatherState', 'CalendarState', 'TimerState', 'PomodoroState', 'LauncherState',
-           'WindowManager', 'Jarvis', 'BrightnessController'}
+           'WindowManager', 'Jarvis', 'BrightnessController', 'InstallerLauncher'}
 
 def qml_files(root):
     for d, _, fs in os.walk(root):

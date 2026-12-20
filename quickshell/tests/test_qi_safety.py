@@ -63,6 +63,19 @@ class QiSafety(unittest.TestCase):
         "island-shelf/ensure_ring_shortcut.py": "never run: ShelfState's call is removed (test below)",
         "rosa/helpers/print/print-doctor.sh": "only from Printing.doctor(), which nothing calls; sudo -n never prompts",
         "rosa/overlays/Island.qml": "only reads a command name ('sudo' prefix), runs nothing",
+        # The Quickintosh bar style (their whole desktop, 2026-12-20).
+        "emoji/paste.py": "pastes the emoji the user picked",
+        "services/GeneralState.qml": "edits an autostart .desktop file only when the user switches that login item",
+        "quicklook/backend.py": "places the Quick Look window the user opened",
+        "services/StageManagerState.qml": "focuses the window the user picks in Stage Manager",
+        "tahoedock/TahoeDockSurface.qml": "unhides a window the user clicks in the dock (no-op without their window manager)",
+        "tahoedock/special-toggle.sh": "toggles a special workspace when the user clicks a notification for a window in it",
+        "ui/dock/Dock.qml": "focuses or launches what the user clicks in the dock",
+        "ui/switcher/WindowSwitcher.qml": "focuses the window the user picks",
+        "ui/topbar/statusarea/ScreenSharingIndicator.qml": "focuses the shared window when the user clicks the indicator",
+        "ui/topbar/statusarea/ai/AiTools.qml": "commands from their AI assistant run only after the user approves each one; dangerous ones (sudo, userdel, passwd...) are blocked",
+        "ui/topbar/statusarea/spotlight/SpotlightWindow.qml": "only checks whether a typed command starts with sudo",
+        "yemi/QuickintoshRoot.qml": "hot corner 'sleep' (dpms off) and the power menu (power off, restart, log out) run only on the user's action and confirmation",
     }
 
     def test_system_commands_are_reviewed(self):
@@ -89,11 +102,34 @@ class QiSafety(unittest.TestCase):
         queries = ast.literal_eval(re.search(r"^YEMI_QUERIES = (.*)$", text, re.M).group(1))
         self.assertLessEqual(queries, {"system", "apps", "audio", "audio-advanced"})
         action = text[text.index("def action(name, args):"):]
-        self.assertTrue(action.split("\n", 2)[1].strip().startswith("if name not in YEMI_ACTIONS:"),
+        self.assertTrue(action.split("\n", 2)[1].strip().startswith("if name not in YEMI_ACTIONS"),
                         "action() must refuse first")
+        # ...unless the Quickintosh desktop style is on, like upstream's own "active desktop" check
+        self.assertIn("get('barStyle') == 'quickintosh'", text)
         query = text[text.index("def query(page, args=None):"):]
-        self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES:"),
+        self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES"),
                         "query() must refuse first")
+
+    def test_icons_are_ours_or_reviewed(self):
+        # Much of Quickintosh's assets/icons is Apple artwork. Every icon file here must be in a
+        # reviewed open folder (Feather in notch/, Material in menu-actions/, plain media glyphs),
+        # under yemi/, or drawn by qi/tools/qi-icons.mjs (listed in yemi-generated.txt).
+        icons = os.path.join(QI, "assets", "icons")
+        listed = {l.strip() for l in open(os.path.join(icons, "yemi-generated.txt"), encoding="utf-8")
+                  if l.strip() and not l.startswith("#")}
+        bad = []
+        for root, _, files in os.walk(icons):
+            for f in files:
+                rel = os.path.relpath(os.path.join(root, f), icons)
+                if rel == "yemi-generated.txt" or rel in listed:
+                    continue
+                if rel.startswith(("notch/", "music/", "dropdown/", "menu-actions/", "yemi/")):
+                    continue
+                bad.append(rel)
+        for rel in ("../pngs/launchpad.png", "../control-gallery/widget-battery.png"):
+            if os.path.exists(os.path.normpath(os.path.join(icons, rel))):
+                self.assertIn(rel, listed)
+        self.assertEqual(bad, [], "icon files that are neither reviewed nor drawn by qi-icons.mjs")
 
     def test_ipc_targets_are_unique(self):
         # Two IpcHandlers with the same target clash: rosa's island also used "island",

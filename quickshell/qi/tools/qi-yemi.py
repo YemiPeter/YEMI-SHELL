@@ -225,23 +225,26 @@ def settingswindow(s):
     if 'YEMI-Shell: Theme never applies' not in s:
         s, n = re.subn(r'Theme\.applyToCompositor=false;', '/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */', s, count=1)
         assert n == 1, 'applyToCompositor assignment not found'
-    if 'YEMI-Shell: hidden pages' not in s:
-        s, n = re.subn(r"source:window\.route==='accounts' \? .*?:!window\.page \? '':",
-            "source:/* YEMI-Shell: hidden pages (accounts, activity, glass, compositor) have no route; About uses the content page */ !window.page ? '':", s, count=1)
-        assert n == 1, 'page loader source not found'
+    if 'YEMI-Shell: About uses the content page' not in s:
+        s, n = re.subn(r"window\.route==='about' \? \(Quickshell\.shellDir \+ \"/qi\"\)\+'/settingsapp/AboutPage\.qml':",
+            "/* YEMI-Shell: About uses the content page (theirs is their installer's) */ ", s, count=1)
+        assert n == 1, 'about route not found'
     return s
 
 def settingscatalog(s):
+    s = add_import(s, 'import "../../singletons" as QsSingletons')
     if 'YEMI-Shell: pages' not in s:
         s, n = re.subn(r'readonly property var pages:rawPages\.map\(',
-            '// YEMI-Shell: pages shown here (qi/tools/qi-yemi.py SETTINGS_PAGES); tiles are ours, not Apple\'s.\n'
+            '// YEMI-Shell: pages shown. Quickintosh style (Flags.barStyle): all of theirs, like upstream when\n'
+            ' // Quickintosh is the active desktop. Pill and island styles: SETTINGS_PAGES (qi/tools/qi-yemi.py).\n'
+            ' readonly property bool allPages:QsSingletons.Flags.barStyle==="quickintosh"\n'
             ' readonly property var yemiPages:' + repr(SETTINGS_PAGES).replace(' ', '') + '\n'
-            ' readonly property var pages:rawPages.filter(page=>yemiPages.includes(page.id)).map(', s, count=1)
+            ' readonly property var pages:rawPages.filter(page=>allPages || yemiPages.includes(page.id)).map(', s, count=1)
         assert n == 1, 'pages map not found'
         s, n = re.subn(r"icon:desktop \? '\.\./settings-png/energy\.png':page\.icon",
-            "icon:'../yemi/settings/'+(desktop ? 'energy':page.id)+'.svg'", s, count=1)
+            "icon:desktop || yemiPages.includes(page.id) ? '../yemi/settings/'+(desktop ? 'energy':page.id)+'.svg':page.icon", s, count=1)
         assert n == 1, 'page icon not found'
-        s, n = re.subn(r"return Object\.assign\(\{\},page,\{title:", "return Object.assign({},page,{parent:page.id==='weather' ? undefined:page.parent,legacy:page.id==='appearance' ? undefined:page.legacy,title:", s, count=1)
+        s, n = re.subn(r"return Object\.assign\(\{\},page,\{title:", "return Object.assign({},page,{parent:!allPages && page.id==='weather' ? undefined:page.parent,legacy:!allPages && page.id==='appearance' ? undefined:page.legacy,title:", s, count=1)
         assert n == 1, 'page copy not found'
         s, n = re.subn(r"\|\| pages\.find\(item=>item\.legacy===id\)\?\.id \|\| 'general'\}", "|| pages.find(item=>item.legacy===id)?.id || pages[0]?.id || 'appearance'}", s, count=1)
         assert n == 1, 'resolve fallback not found'
@@ -286,16 +289,24 @@ def settingsbackend(s):
     if 'YEMI-Shell: allowed' not in s:
         s, n = re.subn(r"\nOUTPUT = threading\.Lock\(\)\n",
             "\nOUTPUT = threading.Lock()\n"
-            "# YEMI-Shell: allowed requests. Only what the shown pages need; the rest (Hyprland\n"
-            "# options and rules, keybinds, autostart, Flatpak, printers, updates, cloud) is refused.\n"
+            "# YEMI-Shell: allowed requests. In the Quickintosh desktop style everything, like upstream when\n"
+            "# Quickintosh is the active desktop. In the pill and island styles only what their pages need;\n"
+            "# the rest (Hyprland options and rules, keybinds, autostart, Flatpak, printers, updates, cloud)\n"
+            "# is refused.\n"
             "YEMI_QUERIES = " + repr(set(SETTINGS_QUERIES)) + "\n"
-            "YEMI_ACTIONS = " + repr(set(SETTINGS_ACTIONS)) + "\n", s, count=1)
+            "YEMI_ACTIONS = " + repr(set(SETTINGS_ACTIONS)) + "\n"
+            "def yemi_full():\n"
+            "    path = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickshell/flags.json'\n"
+            "    try:\n"
+            "        return json.loads(path.read_text()).get('barStyle') == 'quickintosh'\n"
+            "    except (OSError, ValueError, AttributeError):\n"
+            "        return False\n", s, count=1)
         assert n == 1, 'OUTPUT lock not found'
         s, n = re.subn(r"(def query\(page, args=None\):\n)",
-            r"\1    if page not in YEMI_QUERIES:\n        raise ValueError('This page is not available in YEMI-Shell yet.')\n", s, count=1)
+            r"\1    if page not in YEMI_QUERIES and not yemi_full():\n        raise ValueError('This page is available in the Quickintosh desktop style.')\n", s, count=1)
         assert n == 1, 'query() not found'
         s, n = re.subn(r"    active = read\(Path\(os\.environ\.get\('RICE_SHELL_STATE_DIR'.*?\n    if name != 'runtime-restore' and active != 'quickintosh':\n        raise RuntimeError\([^\n]*\)\n",
-            "    if name not in YEMI_ACTIONS:\n        raise RuntimeError('This setting is not available in YEMI-Shell yet.')\n", s, count=1, flags=re.S)
+            "    if name not in YEMI_ACTIONS and not yemi_full():\n        raise RuntimeError('Switch to the Quickintosh desktop style to change this setting.')\n", s, count=1, flags=re.S)
         assert n == 1, 'action gate not found'
     return s
 
@@ -396,6 +407,16 @@ def rosapage(s):
                 model: ["Notch", "Rosa"]
                 currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
                 onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "notch"
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Text { Layout.fillWidth: true; text: I18n.tr("Desktop style"); color: Theme.textPrimary; font.pixelSize: 13 }
+            TahoeCombo {
+                objectName: "yemiBarStyle"
+                model: ["Pill", "Island", "Quickintosh"]
+                currentIndex: Math.max(0, ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle))
+                onActivated: index => QsSingletons.Flags.barStyle = ["pill", "island", "quickintosh"][index]
             }
         }
     }

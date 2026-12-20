@@ -89,6 +89,7 @@ bash quickshell/tests/qml/qi-services.sh                # qi services use ours (
 bash quickshell/tests/qml/qi-island.sh                  # Quickintosh notch as the island: dashboard, keys, notifications
 bash quickshell/tests/qml/qi-settings.sh                # Settings window (qi-settings.qml): pages load, backend refuses system changes
 bash quickshell/tests/qml/qi-rosa.sh                    # Rosa's island: every rosa/shelf file compiles, brightness bridge, no Jarvis
+bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ compiles (the Quickintosh desktop style)
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

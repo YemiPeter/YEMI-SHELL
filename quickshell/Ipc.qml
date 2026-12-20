@@ -113,6 +113,16 @@ Scope {
         }
     }
 
+    // Usage: qs ipc call barStyle set <pill|island|quickintosh>   (or: get)
+    IpcHandler {
+        target: "barStyle"
+
+        function set(style: string): void {
+            if (["pill", "island", "quickintosh"].includes(style)) QsSingletons.Flags.barStyle = style;
+        }
+        function get(): string { return Style.normalizeBarStyle(QsSingletons.Flags.barStyle); }
+    }
+
     // Usage: qs ipc call islandKind set <notch|rosa>   (or: get)
     // Which island the island style shows (Flags.islandKind).
     IpcHandler {

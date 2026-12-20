@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import "../../modules/island/launcher/services" as YemiLauncher
+import "../../singletons" as QsSingletons
 
 Singleton {
     id: root
@@ -15,7 +16,9 @@ Singleton {
 
     function openApplications() {
         root.pendingAction = "applications"
-        YemiLauncher.LauncherState.open("apps", Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
+        // Island style: the shell's launcher. Quickintosh style: their Launchpad answers `requested`.
+        if (QsSingletons.Flags.barStyle === "island")
+            YemiLauncher.LauncherState.open("apps", Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
         root.requested()
     }
 }

@@ -1,0 +1,14 @@
+// From Quickintosh (GPL-3.0-or-later), components/BarMenuHighlight.qml @ assembled; see qi/NOTICE.
+import QtQuick
+import qs.qi.services
+
+Rectangle {
+    property bool active: false
+    anchors.centerIn: parent
+    width: Math.min(46, parent.width)
+    height: Math.min(24, parent.height)
+    radius: height / 2
+    color: Theme.isLight ? "#1f000000" : "#1fffffff"
+    visible: active
+    z: -1
+}
