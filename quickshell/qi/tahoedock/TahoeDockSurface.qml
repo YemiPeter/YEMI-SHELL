@@ -224,7 +224,7 @@ Scope {
  readonly property var pinnedKeys:controller.pinnedApps.map(e=>controller.pinnedKey(e))
  function same(a,b){return AppIdentity.same(a,b)}
  function appIcon(name){return controller.resolveIcon(name)}
- function themeIcon(name){return 'file://'+(Quickshell.shellDir + "/qi")+'/assets/icons_desktop/MacTahoe-light/places/scalable/'+name+'.svg'}
+ function themeIcon(name){return 'file://'+(Quickshell.shellDir + "/qi")+'/assets/icons/yemi/places/' /* YEMI-Shell: places, not MacTahoe */+name+'.svg'}
  function send(data){if(workerReady)worker.write(JSON.stringify(data)+'\n')}
  function preference(path,key){const setting=options.stackPreferences.find(p=>p.path===path);return setting && setting[key]!==undefined ? setting[key] : options[key==='display' ? 'stackDisplay' : key==='view' ? 'stackView' : 'stackSort']}
  function setPreference(path,key,value){let prefs=options.stackPreferences.slice();let i=prefs.findIndex(p=>p.path===path);const entry=i>=0 ? Object.assign({},prefs[i]) : {path:path};entry[key]=value;if(i>=0)prefs[i]=entry;else prefs.push(entry);options.stackPreferences=prefs;refreshPreviews();if(stackOpen && !stackMenuOnly && path===folder)send({action:'list',folder:path,sort:preference(path,'sort')})}

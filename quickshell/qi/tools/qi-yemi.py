@@ -467,7 +467,15 @@ def trashconfirm(s):
     return s
 
 patch('ui/topbar/statusarea/controlcenter/ControlGallery.qml', controlgallery)
+def placeicons(s):
+    if 'YEMI-Shell: places' not in s:
+        s, n = re.subn(r"'/assets/icons_desktop/MacTahoe-(?:light|dark)/places/scalable/'", "'/assets/icons/yemi/places/' /* YEMI-Shell: places, not MacTahoe */", s, count=1)
+        assert n == 1, 'MacTahoe places path not found'
+    return s
+
 patch('tahoedock/TrashConfirm.qml', trashconfirm)
+patch('tahoedock/TahoeDockSurface.qml', placeicons)
+patch('settingsapp/CloudProviderIcon.qml', placeicons)
 patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('ui/settings/pages/RosaPage.qml', rosapage)

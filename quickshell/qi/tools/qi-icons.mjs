@@ -108,9 +108,24 @@ const EXTRA_TILES = {
     "../control-gallery/widget-volume.png": ["volume-2", "#FF2D55"], "../control-gallery/widget-weather.png": ["cloud-sun", "#0A84FF"],
     "../control-gallery/widget-worldclock.png": ["globe", "#0A84FF"]
 };
+const EXTRA_GLYPHS_TILES = [];
 // Other Apple pictures their code loads by path (relative to assets/icons): plain glyphs.
 const EXTRA_GLYPHS = { "yemi/trash-full.svg": "trash-2" };
+// Places (dock folders and trash, cloud drives) their code loads from the MacTahoe theme by name:
+// dock-style tiles under yemi/places/ (tahoedock themeIcon(), CloudProviderIcon; qi-yemi.py).
+const PLACES = {
+    "folder": ["folder", "#0A84FF"], "folders": ["folder-open", "#0A84FF"], "folder-download": ["folder-down", "#0A84FF"],
+    "user-trash": ["trash-2", "#8E8E93"], "user-trash-full": ["trash-2", "#636366"], "folder-cloud": ["cloud", "#32ADE6"],
+    "folder-dropbox": ["cloud", "#0061FE"], "folder-gdrive": ["cloud", "#34A853"], "folder-remote": ["folder-symlink", "#5856D6"]
+};
+for (const [name, [icon, colour]] of Object.entries(PLACES)) EXTRA_GLYPHS_TILES.push(["yemi/places/" + name + ".svg", icon, colour]);
 const written = [];
+for (const [rel, icon, colour] of EXTRA_GLYPHS_TILES) {
+    const out = path.join(qiIcons, rel);
+    fs.mkdirSync(path.dirname(out), { recursive: true });
+    fs.writeFileSync(out, tile(icon, colour));
+    written.push(rel);
+}
 for (const [rel, icon] of Object.entries(EXTRA_GLYPHS)) {
     const out = path.join(qiIcons, rel);
     fs.mkdirSync(path.dirname(out), { recursive: true });

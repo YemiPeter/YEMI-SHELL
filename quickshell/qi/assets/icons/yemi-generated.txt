@@ -352,4 +352,13 @@ windows/maximize.svg
 windows/minimize.svg
 x-bold.svg
 x.svg
+yemi/places/folder-cloud.svg
+yemi/places/folder-download.svg
+yemi/places/folder-dropbox.svg
+yemi/places/folder-gdrive.svg
+yemi/places/folder-remote.svg
+yemi/places/folder.svg
+yemi/places/folders.svg
+yemi/places/user-trash-full.svg
+yemi/places/user-trash.svg
 yemi/trash-full.svg
