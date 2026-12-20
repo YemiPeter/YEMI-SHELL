@@ -908,7 +908,7 @@ Scope {
     property string gtaShort: ""
 
     IpcHandler {
-        target: "island"
+        target: "rosaIsland" // YEMI-Shell: rosaIsland ("island" is the shell IslandState target)
 
         function demo(kind: string): string { return root.runDemo(kind); }
         function play(kind: string): void { root.runDemo(kind); }

@@ -95,6 +95,23 @@ class QiSafety(unittest.TestCase):
         self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES:"),
                         "query() must refuse first")
 
+    def test_ipc_targets_are_unique(self):
+        # Two IpcHandlers with the same target clash: rosa's island also used "island",
+        # the shell's own target for keys and `qs ipc call island ...`.
+        root = os.path.normpath(os.path.join(QI, ".."))
+        seen = {}
+        for d, _, files in os.walk(root):
+            rel = os.path.relpath(d, root).split(os.sep)
+            if "tests" in rel or "tools" in rel:
+                continue
+            for f in files:
+                if f.endswith(".qml"):
+                    text = open(os.path.join(d, f), encoding="utf-8", errors="replace").read()
+                    for t in re.findall(r"IpcHandler\s*\{\s*(?:id:\s*\w+\s*;?\s*)?target:\s*\"([^\"]+)\"", text):
+                        seen.setdefault(t, []).append(os.path.relpath(os.path.join(d, f), root))
+        dupes = {t: fs for t, fs in seen.items() if len(fs) > 1}
+        self.assertEqual(dupes, {})
+
     def test_root_urls_point_into_qi(self):
         # Their files load shaders as root:/rosa/...; root:/ is the shell folder, so the
         # import must make it root:/qi/... (a miss left rosa's island without its shapes).

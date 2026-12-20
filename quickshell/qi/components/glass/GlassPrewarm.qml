@@ -37,6 +37,6 @@ Singleton {
  Connections{target:RenderingState;function onPrewarmChanged(){if(RenderingState.prewarm)root.requestAll();else{root.queue=[];root.finish()}}}
  Connections{target:GlassTracker;function onTransitionEpochChanged(){root.invalidate()}function onCaptureBlockedChanged(){if(!GlassTracker.captureBlocked)root.invalidate()}}
  Connections{target:Hyprland;function onRawEvent(event){if(GlassTracker.geometryEvents.includes(event.name) || event.name==="focusedmon" || event.name.startsWith("monitor"))root.invalidate()}}
- Connections{target:ControlCatalog;function onItemsChanged(){root.invalidate()}}
+ // YEMI-Shell: no ControlCatalog yet (their control centre comes in phase 6)
  Connections{target:GlassWallpaper;function onStillPathChanged(){root.invalidate()}function onVideoActiveChanged(){root.invalidate()}}
 }

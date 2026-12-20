@@ -403,7 +403,22 @@ def rosapage(s):
         assert n == 1, 'RosaPage anchor not found'
     return s
 
+def glassprewarm(s):
+    if 'YEMI-Shell: no ControlCatalog' not in s:
+        s, n = re.subn(r' Connections\{target:ControlCatalog;function onItemsChanged\(\)\{root\.invalidate\(\)\}\}\n',
+            ' // YEMI-Shell: no ControlCatalog yet (their control centre comes in phase 6)\n', s, count=1)
+        assert n == 1, 'ControlCatalog connection not found'
+    return s
+
 patch('services/ShelfState.qml', shelfstate)
+def rosaislandipc(s):
+    if 'YEMI-Shell: rosaIsland' not in s:
+        s, n = re.subn(r'(    IpcHandler \{\n        target: )"island"', r'\1"rosaIsland" // YEMI-Shell: rosaIsland ("island" is the shell IslandState target)', s, count=1)
+        assert n == 1, 'rosa island IPC target not found'
+    return s
+
+patch('components/glass/GlassPrewarm.qml', glassprewarm)
+patch('rosa/overlays/Island.qml', rosaislandipc)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
