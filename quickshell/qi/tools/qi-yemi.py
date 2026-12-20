@@ -320,7 +320,7 @@ def audioapps(s):
 def connectionicon(s):
     if 'YEMI-Shell: Lucide' not in s:
         s, n = re.subn(r'"/assets/icons/" \+ \(icon\.startsWith\("wifi/"\) \?\s*icon\.replace\("\.svg", "\.png"\) : "connections/" \+ icon\.split\("/"\)\.pop\(\)\.replace\("\.svg", "\.png"\)\)',
-            '"/assets/icons/yemi/" + (icon.startsWith("wifi/") ? icon : "connections/" + icon.split("/").pop()) /* YEMI-Shell: Lucide glyphs, not SF Symbols renders */', s, count=1)
+            '"/assets/icons/yemi/" + (icon.startsWith("wifi/") ? icon : "connections/" + icon.split("/").pop()).replace(/\\.(png|svg)$/, "") + ".svg" /* YEMI-Shell: Lucide glyphs, not SF Symbols renders */', s, count=1)
         assert n == 1, 'connection icon source not found'
     return s
 

@@ -10,7 +10,7 @@ Image {
     property color color: ConnectionIconContrast.activeInk
     width: size
     height: size
-    source: icon ? (Quickshell.shellDir + "/qi") + "/assets/icons/yemi/" + (icon.startsWith("wifi/") ? icon : "connections/" + icon.split("/").pop()) /* YEMI-Shell: Lucide glyphs, not SF Symbols renders */ : ""
+    source: icon ? (Quickshell.shellDir + "/qi") + "/assets/icons/yemi/" + (icon.startsWith("wifi/") ? icon : "connections/" + icon.split("/").pop()).replace(/\.(png|svg)$/, "") + ".svg" /* YEMI-Shell: Lucide glyphs, not SF Symbols renders */ : ""
     fillMode: Image.PreserveAspectFit
     smooth: true
     mipmap: true
