@@ -15,6 +15,9 @@ Scope {
     id: root
 
     property bool enabled: true
+    // Keys and IPC open the notch; off in rosa mode, where RosaBridge answers them
+    // (notifications still flow: rosa's island reads the same service).
+    property bool keys: true
 
     Connections {
         target: root.enabled ? PillS.Notifs : null
@@ -26,7 +29,7 @@ Scope {
     }
 
     Connections {
-        target: root.enabled ? IslandSvc.IslandState : null
+        target: root.enabled && root.keys ? IslandSvc.IslandState : null
         function onToggleRequested(tab) { NotchState.toggleExpanded() }
         function onOpenRequested(tab) { if (!NotchState.expanded) NotchState.toggleExpanded() }
         function onCloseRequested() { NotchState.close() }

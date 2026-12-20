@@ -132,6 +132,8 @@ PanelWindow {
     }
     property bool dashboardPointerInside: false
     property bool dashboardRequested: false
+    // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)
+    Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }
     property bool dashboardCover:false
     function collapseActivity(){force.stop();windupHold.stop();win.forced=false;win.hub.mediaBig=false;win.hub.voicePeek=false;win.hub.pinned=false;win.hushed=true;win.opened=false}
     onDashboardRequestedChanged:{

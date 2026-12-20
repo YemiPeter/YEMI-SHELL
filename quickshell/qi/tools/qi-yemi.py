@@ -418,7 +418,23 @@ def rosaislandipc(s):
     return s
 
 patch('components/glass/GlassPrewarm.qml', glassprewarm)
+def shelfdashboardstate(s):
+    if 'yemiDashboardOpen' not in s:
+        s, n = re.subn(r'( signal closeRequested\(\)\n)', r' // YEMI-Shell: whether the rosa dashboard is open (set by IslandWindow; read by yemi/RosaBridge)\n property bool yemiDashboardOpen:false\n\1', s, count=1)
+        assert n == 1, 'ShelfState closeRequested not found'
+    return s
+
+def islandwindowdashboard(s):
+    if 'yemiDashboardOpen' not in s:
+        s, n = re.subn(r'(    property bool dashboardRequested: false\n)',
+            r'\1    // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)\n'
+            r'    Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }\n', s, count=1)
+        assert n == 1, 'dashboardRequested not found'
+    return s
+
 patch('rosa/overlays/Island.qml', rosaislandipc)
+patch('services/ShelfState.qml', shelfdashboardstate)
+patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)

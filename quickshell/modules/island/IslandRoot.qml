@@ -41,7 +41,9 @@ Item {
         model: root.rosa ? [] : Quickshell.screens
         delegate: Qi.NotchHost {}
     }
-    Qi.NotchBridge {}
+    Qi.NotchBridge {
+        keys: !root.rosa
+    }
 
     // Rosa's island, with its reserved strip.
     LazyLoader {

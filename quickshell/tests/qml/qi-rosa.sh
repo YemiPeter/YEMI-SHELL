@@ -5,7 +5,9 @@
 #  - rosa's integration, island window, dashboard, panels and the YEMI host compile (the only
 #    error allowed is "No PanelWindow backend loaded" and types that fail because of it);
 #  - brightness reads and sets the shell's own service (bridge), Jarvis is always off;
-#  - the island style's root compiles with the Notch / Rosa switch.
+#  - the island style's root compiles with the Notch / Rosa switch;
+#  - island keys and IPC open rosa's dashboard on the right page and close it (RosaBridge),
+#    and the notch ignores them in rosa mode.
 #   bash quickshell/tests/qml/qi-rosa.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -23,8 +25,27 @@ import QtQuick
 import Quickshell
 import qs.qi.services
 import qs.qi.rosa.services as Rosa
+import qs.qi.yemi as Qi
 import "../../services" as Fake
+import "services" as IslandSvc
 Item {
+    // Island keys in rosa mode: RosaBridge answers, the notch bridge does not.
+    Qi.RosaBridge { id: bridge }
+    Qi.NotchBridge { keys: false }
+    property var reveals: []
+    property int closes: 0
+    property int notchChanges: 0
+    Connections { target: NotchState; function onExpandedChanged() { notchChanges++ } }
+    Connections { target: ShelfState; function onReveal(page) { reveals.push(page) } function onCloseRequested() { closes++ } }
+    function keys() {
+        IslandSvc.IslandState.toggleRequested("media");        // opens page 3
+        ShelfState.yemiDashboardOpen = true;
+        IslandSvc.IslandState.toggleRequested("media");        // same tab: closes
+        IslandSvc.IslandState.openRequested("stats");          // page 2
+        IslandSvc.IslandState.toggleRequested("clipboard");    // other tab: page 7
+        IslandSvc.IslandState.closeRequested();                // closes
+        return JSON.stringify(reveals) === "[3,2,7]" && closes === 2 && notchChanges === 0;
+    }
     // Every rosa and shelf file on its own: one that fails because of the missing layer-shell
     // backend would otherwise hide errors in the files it uses.
     readonly property var files: FILES_JSON
@@ -53,8 +74,9 @@ Item {
             }
             var bright = Math.abs(Fake.Brightness.lastSet - 0.3) < 0.001 && Math.abs(BrightnessController.value - 0.3) < 0.001;
             var jarvis = Rosa.Jarvis.active === false && Rosa.Jarvis.state === "idle";
-            console.log("RESULT QIROSA " + (bad.length === 0 && bright && jarvis ? "ok"
-                : "bad compile=[" + bad.join("\n  ") + "] brightness=" + bright + " jarvis=" + jarvis));
+            var keyed = keys();
+            console.log("RESULT QIROSA " + (bad.length === 0 && bright && jarvis && keyed ? "ok"
+                : "bad compile=[" + bad.join("\n  ") + "] brightness=" + bright + " jarvis=" + jarvis + " keys=" + keyed + " reveals=" + JSON.stringify(reveals) + " closes=" + closes + " notch=" + notchChanges));
             Qt.quit();
         }
     }

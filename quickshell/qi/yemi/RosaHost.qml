@@ -27,6 +27,12 @@ Scope {
     }
 
     QiTop.RosaIntegration {
+        id: integration
         enabled: true
+    }
+
+    // Island keys and IPC open rosa's dashboard (the notch's are off in rosa mode).
+    RosaBridge {
+        integration: integration
     }
 }

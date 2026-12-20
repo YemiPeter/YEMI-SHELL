@@ -388,6 +388,7 @@ phase below is approved, built, tested and applied one at a time.
 - **What came in:** `qi/RosaIntegration.qml`, `qi/rosa/` (overlays, cards, design, panels, services,
   helpers) and `qi/island-shelf/` (Quickintosh's shelf for the island). About 320 files.
   - The shelf's unused `icons/ai/` (19 MB) was left out.
+- **Keys and IPC** in rosa mode: `qi/yemi/RosaBridge.qml` maps the island tabs to rosa's dashboard pages (media 3, stats 2, clipboard 7, notifications 4, overview 0), calendar to rosa's calendar panel and settings to the Settings window; the same key closes it. The notch bridge ignores keys in rosa mode.
 - **Host:** `qi/yemi/RosaHost.qml` runs their integration and keeps the island's reserved 32 px strip
   per screen (rosa's own window floats over apps). `NotchBridge` runs in both modes; it feeds the
   notification service rosa reads.
