@@ -117,7 +117,7 @@ Item {
         id: shader
 
         anchors.fill: parent
-        fragmentShader: "root:/rosa/design/shaders/blob.frag.qsb"
+        fragmentShader: "root:/qi/rosa/design/shaders/blob.frag.qsb"
         blending: true
 
         property vector2d size: Qt.vector2d(width, height)

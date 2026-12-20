@@ -95,6 +95,20 @@ class QiSafety(unittest.TestCase):
         self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES:"),
                         "query() must refuse first")
 
+    def test_root_urls_point_into_qi(self):
+        # Their files load shaders as root:/rosa/...; root:/ is the shell folder, so the
+        # import must make it root:/qi/... (a miss left rosa's island without its shapes).
+        bad = []
+        for root, _, files in os.walk(QI):
+            if os.sep + "tools" in root:
+                continue
+            for f in files:
+                if f.endswith((".qml", ".js")):
+                    text = open(os.path.join(root, f), encoding="utf-8", errors="replace").read()
+                    bad += [os.path.relpath(os.path.join(root, f), QI) + ": " + m
+                            for m in re.findall(r"""["']root:/(?!qi/)[^"']*""", text)]
+        self.assertEqual(bad, [])
+
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
         # which adds a SUPER+ALT+R bind to the live session on its own.

@@ -26,7 +26,7 @@ Scope {
     component OrbFx: ShaderEffect {
         id: orb
 
-        fragmentShader: "root:/rosa/design/shaders/orb.frag.qsb"
+        fragmentShader: "root:/qi/rosa/design/shaders/orb.frag.qsb"
         blending: true
 
         property var coreLoads: []

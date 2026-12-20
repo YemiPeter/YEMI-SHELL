@@ -51,7 +51,7 @@ Item {
         layer.enabled: root.overflows && root.width > 0
         layer.smooth: true
         layer.effect: ShaderEffect {
-            fragmentShader: "root:/rosa/design/shaders/edgefade.frag.qsb"
+            fragmentShader: "root:/qi/rosa/design/shaders/edgefade.frag.qsb"
             property real fadeL: root.width > 0 ? root.fade / root.width * root.leftFade : 0
             property real fadeR: root.width > 0 ? root.fade / root.width : 0
         }

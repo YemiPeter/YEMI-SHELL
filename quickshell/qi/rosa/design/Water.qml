@@ -4,7 +4,7 @@ import QtQuick
 ShaderEffect {
     id: water
 
-    fragmentShader: "root:/rosa/design/shaders/water.frag.qsb"
+    fragmentShader: "root:/qi/rosa/design/shaders/water.frag.qsb"
     blending: true
 
     property vector2d size: Qt.vector2d(water.width, water.height)

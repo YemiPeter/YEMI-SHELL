@@ -178,7 +178,7 @@ Item {
         layer.enabled: em.on
         width: em.fw
         height: em.fh
-        fragmentShader: "root:/rosa/design/shaders/pourwave.frag.qsb"
+        fragmentShader: "root:/qi/rosa/design/shaders/pourwave.frag.qsb"
         property real pour: em.pour
         property real aspect: em.fh > 0 ? em.fw / em.fh : 1
     }

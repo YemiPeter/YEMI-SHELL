@@ -20,6 +20,8 @@ RULES = [
     # their files find their own scripts and assets from the shell folder; ours sit in qi/
     (r'\bQuickshell\.shellDir\b(?! \+ "/qi")', '(Quickshell.shellDir + "/qi")'),
     (r'\bQuickshell\.shellPath\(\s*(["\'])(?!qi/)', r'Quickshell.shellPath(\1qi/'),
+    # Quickshell's root:/ URLs (shader files and the like) point at the shell folder too
+    (r'(["\'])root:/(?!qi/)', r'\1root:/qi/'),
 ]
 
 # Never copied into the repo: Apple's fonts and the MacTahoe icon trees are not
