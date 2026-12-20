@@ -25,7 +25,7 @@
 --     modules/autostart.lua   login-time process spawning
 --     modules/binds.lua       keybinds + mouse binds
 --     modules/rules.lua       window rules + layer rules
---     modules/shell-layers.lua layer rules for YEMI-Shell surfaces (island launcher)
+--     modules/shell-layers.lua rules for YEMI-Shell surfaces (island launcher, dock, Settings window)
 --
 -- NOTE the old *.lua files in modules/ were hyprlang text behind a .lua
 -- extension — the extension had been changed but the contents never converted,

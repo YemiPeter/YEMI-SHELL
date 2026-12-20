@@ -97,7 +97,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 - [ ] The Settings window's yellow and green buttons do nothing (no minimize or zoom without their window manager).
 - [ ] **Live check of the Settings window (2026-12-20):** opens from `qs ipc call settings open`; Wi-Fi, Bluetooth (paired devices listed), Notifications and About pages show live data. Finds:
   - Wi-Fi says "No networks found" for about 5 s after the page first opens: their first `nmcli d w` is slow and the page shows the empty state instead of "Scanning…". Fills in afterwards (checked off-screen: 6 s).
-  - The window opens tiled (945×1032 on the left half), not as a floating macOS-style window. A Hyprland window rule for class `org.yemishell.Settings` would float it; that changes the owner's Hyprland config, so ask first.
+  - [x] The window opened tiled (945×1032 on the left half). Fixed with the owner's OK: `hypr/modules/shell-layers.lua` floats and centres class `org.yemishell.Settings` at 760×680 (not `rules.lua`, which has the owner's uncommitted edits).
   - About shows an iMac picture with an Apple logo: it comes from the icon theme installed on this machine (`IconResolver.byName('computer')`), not from the repo.
   - The portal warns "App info not found for org.yemishell.Settings" (no .desktop file); harmless.
   - Their notification sound `qi/notification-sounds/assets/rebound.wav` is missing ("Notification sound could not be loaded").

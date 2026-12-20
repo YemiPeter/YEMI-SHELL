@@ -36,3 +36,22 @@ hl.layer_rule({
     match     = { namespace = "quickshell:dock" },
     animation = "fade",
 })
+
+-- Settings window (class org.yemishell.Settings, quickshell/qi-settings.qml, Quickintosh's
+-- Settings app): a floating, centred window like macOS System Settings, at its own size
+-- (760×680, SettingsWindow.qml) instead of being tiled.
+hl.window_rule({
+    name  = "yemi-settings-float",
+    match = { class = "org.yemishell.Settings" },
+    float = true,
+})
+hl.window_rule({
+    name  = "yemi-settings-size",
+    match = { class = "org.yemishell.Settings" },
+    size  = { 760, 680 },
+})
+hl.window_rule({
+    name   = "yemi-settings-center",
+    match  = { class = "org.yemishell.Settings" },
+    center = true,
+})
