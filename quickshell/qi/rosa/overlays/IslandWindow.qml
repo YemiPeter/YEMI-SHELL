@@ -1780,7 +1780,7 @@ PanelWindow {
                 glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,
                               text: Math.round(Weather.temp) + "° " + Weather.text }] : [])
                     .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",
-                              text: Power.percent + "%" + (Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])
+                              text: Power.percent + "%" + (Power.charging ? " · charging" : Power.plugged ? " · plugged in" : Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])
                 charging: Power.charging
                 batteryPercent: Power.present ? Power.percent : -1
             }

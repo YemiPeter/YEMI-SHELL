@@ -99,7 +99,7 @@ Item {
             id: clockRoll
             anchors.centerIn: parent
             readonly property string text: L.clockText(new Date(root.now), root.scene.name === "date")
-            readonly property real textWidth: Math.max(a.implicitWidth, b.implicitWidth)
+            readonly property real textWidth: (clockRoll.flip ? b : a).implicitWidth  // the text in front only
             width: textWidth; height: root.pillH
             property bool flip: false
             property string shownText: ""

@@ -509,7 +509,7 @@ IDLE_LIFE = (
     '                glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,\n'
     '                              text: Math.round(Weather.temp) + "° " + Weather.text }] : [])\n'
     '                    .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",\n'
-    '                              text: Power.percent + "%" + (Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])\n'
+    '                              text: Power.percent + "%" + (Power.charging ? " · charging" : Power.plugged ? " · plugged in" : Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])\n'
     '                charging: Power.charging\n'
     '                batteryPercent: Power.present ? Power.percent : -1\n'
     '            }\n\n')
