@@ -128,7 +128,7 @@ fi
 # 3. Launch, retrying once. A very early exit usually means we lost the race
 #    above; a single retry covers that without risking a crash loop.
 for attempt in 1 2; do
-    if pgrep -f "quickshell -p $CONFIG" >/dev/null 2>&1; then
+    if pgrep -xf "(/usr/bin/)?quickshell -p $CONFIG( .*)?" >/dev/null 2>&1; then
         log "an instance is already running; nothing to do"
         exit 0
     fi
@@ -139,7 +139,7 @@ for attempt in 1 2; do
     # Give it time to either stabilise or die during startup.
     for _ in $(seq 1 30); do
         sleep 0.2
-        if pgrep -f "quickshell -p $CONFIG" >/dev/null 2>&1; then
+        if pgrep -xf "(/usr/bin/)?quickshell -p $CONFIG( .*)?" >/dev/null 2>&1; then
             log "quickshell is running"
             exit 0
         fi
