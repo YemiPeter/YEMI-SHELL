@@ -29,6 +29,10 @@ ShellRoot {
             options: ({ face: "clock", dateEveryMin: 0, glance: true, glanceEverySec: 1, glanceAtSec: 0, glanceForSec: 100 })
             glances: [{ key: "weather", glyph: "x", text: "12° rain" }] }
         IdleLife { id: idle; width: 200; height: 26; active: false; options: ({ face: "eyes" }) }
+        IdleLife { id: dt; width: 300; height: 26; active: true; options: ({ face: "datetime", glance: false }); workspace: 1 }
+        property bool sawWorkspace: false
+        Timer { interval: 3000; running: true; onTriggered: dt.workspace = 3 }
+        Timer { interval: 3300; running: true; onTriggered: t.sawWorkspace = dt.scene.name === "workspace" && t.texts(dt).indexOf("3") >= 0 }
         Timer { interval: 5000; running: true; onTriggered: charge.charging = true }  // the charge scene lasts 6 s from plugging in
         function texts(item, out) { out = out || []; for (let i = 0; i < item.children.length; i++) { const c = item.children[i]; if (c.text !== undefined && c.visible !== false) out.push(c.text); texts(c, out) } return out }
         function find(item, pred) { for (let i = 0; i < item.children.length; i++) { const c = item.children[i]; if (pred(c)) return c; const f = find(c, pred); if (f) return f } return null }
@@ -52,6 +56,9 @@ ShellRoot {
                 t.check(glance.scene.name === "glance" && t.texts(glance).indexOf("12° rain") >= 0, "glance " + glance.scene.name + " " + t.texts(glance));
                 t.check(glance.wantWidth > clock.wantWidth * 0.5 && timer.wantWidth > 0 && charge.wantWidth > 0, "widths");
                 t.check(!idle.shown && idle.scene.name === "" && idle.breath === 1, "inactive " + idle.scene.name + " " + idle.breath);
+                const d = new Date(), h = d.getHours() % 12 || 12, ampm = d.getHours() < 12 ? " AM" : " PM";
+                t.check(dt.scene.name === "clock" && t.texts(dt).some(x => / (AM|PM)$/.test(x)) && t.texts(dt).some(x => /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [A-Z][a-z]{2}$/.test(x)), "datetime " + dt.scene.name + " " + t.texts(dt));
+                t.check(t.sawWorkspace && dt.scene.name === "clock", "workspace roll " + t.sawWorkspace + " " + dt.scene.name);
                 t.check(t.maxBreath > 1.01, "breath " + t.maxBreath);
                 t.check(t.blinked, "no blink");
                 t.check(Object.keys(t.looks).length >= 2, "eyes never moved " + JSON.stringify(t.looks));

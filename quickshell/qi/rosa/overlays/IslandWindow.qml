@@ -1776,7 +1776,9 @@ PanelWindow {
                 glyphFamily: Fonts.glyph
                 options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,
                             glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,
-                            sweep: QsSingletons.Flags.idleSweep })
+                            sweep: QsSingletons.Flags.idleSweep, clock24: QsSingletons.Flags.idleClock24 })
+                // a workspace switch rolls the number in (the rosa workspace dots stay off)
+                workspace: Hyprland.monitorFor(win.modelData)?.activeWorkspace?.id ?? null
                 glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,
                               text: Math.round(Weather.temp) + "° " + Weather.text }] : [])
                     .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",

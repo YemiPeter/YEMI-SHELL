@@ -35,7 +35,7 @@ Singleton {
 
     function sourceTitle(key) { return I18n.t("isle.src." + key); }
 
-    readonly property var spec: ({workspaceIndicators:{type:"bool",def:true /* YEMI-Shell: workspace dots on */},trayShakeEnabled:{type:"bool",def:true},
+    readonly property var spec: ({workspaceIndicators:{type:"bool",def:false},trayShakeEnabled:{type:"bool",def:true},
         reserveClockSpace:{type:"bool",def:true},
         mediaGradient:{type:"bool",def:true},
         mediaGradientCustom:{type:"bool",def:false},

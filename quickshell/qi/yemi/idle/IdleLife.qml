@@ -33,7 +33,8 @@ Item {
     readonly property real wantWidth: {
         const n = root.scene.name, h = root.pillH;
         if (n === "eyes") return h * 2.9;
-        if (n === "clock" || n === "date") return Math.max(h * 3.4, clockRoll.textWidth + h * 1.3);
+        // a workspace switch keeps the size, like the first island
+        if (n === "clock" || n === "date" || n === "workspace") return Math.max(h * 3.4, clockRow.implicitWidth + h * 1.3);
         if (n === "glance") return glanceRow.implicitWidth + h * 1.1;
         if (n === "timer") return timerRow.implicitWidth + h * 1.1;
         if (n === "charge") return chargeRow.implicitWidth + h * 1.1;
@@ -54,9 +55,19 @@ Item {
     property double now: Date.now()
     property double chargingSince: 0
     onChargingChanged: root.chargingSince = root.charging ? Date.now() : 0
+    // the workspace in use (rosa passes it; the island style rolls its own): a change rolls it in
+    property var workspace: null
+    property double workspaceAt: 0
+    property var lastWorkspace: null
+    onWorkspaceChanged: {
+        if (root.lastWorkspace !== null && root.workspace !== null && root.workspace !== root.lastWorkspace) {
+            root.workspaceAt = Date.now(); root.now = Date.now();
+        }
+        if (root.workspace !== null) root.lastWorkspace = root.workspace;
+    }
     Timer { interval: 250; repeat: true; running: root.active; triggeredOnStart: true; onTriggered: root.now = Date.now() }
     readonly property var scene: root.active
-        ? L.scene({ now: root.now, o: root.options, glances: root.glances, timer: root.timer, chargingSince: root.chargingSince })
+        ? L.scene({ now: root.now, o: root.options, glances: root.glances, timer: root.timer, chargingSince: root.chargingSince, workspaceAt: root.workspaceAt })
         : ({ name: "" })
 
     clip: true
@@ -95,10 +106,15 @@ Item {
     // ---- clock and date: the text rolls (old up and out, new up from below)
     Scene {
         name: "clock"
+        // the time (bold, rolls each minute) and, in the "datetime" face, the date beside it in grey
+        Row {
+            id: clockRow
+            anchors.centerIn: parent
+            spacing: root.pillH * 0.62
         Item {
             id: clockRoll
-            anchors.centerIn: parent
-            readonly property string text: L.clockText(new Date(root.now), root.scene.name === "date")
+            anchors.verticalCenter: parent.verticalCenter
+            readonly property string text: L.clockText(new Date(root.now), root.scene.name === "date", root.options.clock24 !== true)
             readonly property real textWidth: (clockRoll.flip ? b : a).implicitWidth  // the text in front only
             width: textWidth; height: root.pillH
             property bool flip: false
@@ -126,6 +142,40 @@ Item {
             }
             RollText { id: a; front: !clockRoll.flip }
             RollText { id: b; front: clockRoll.flip }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: root.options.face === "datetime" && root.scene.name !== "date"
+            text: L.clockText(new Date(root.now), true)
+            color: root.dim
+            font.family: root.fontFamily
+            font.pixelSize: Math.round(root.pillH * 0.52)
+            font.weight: Font.Normal
+        }
+        }
+    }
+
+    // ---- workspace switch: the time rolls up and the workspace rolls in, then back (like the first island)
+    Scene {
+        name: "workspace"
+        Row {
+            anchors.centerIn: parent
+            spacing: root.pillH * 0.3
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: "󰕰"
+                color: root.dim
+                font.family: root.glyphFamily
+                font.pixelSize: Math.round(root.pillH * 0.56)
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.workspace !== null ? String(root.workspace) : ""
+                color: root.ink
+                font.family: root.fontFamily
+                font.pixelSize: Math.round(root.pillH * 0.52)
+                font.weight: Font.DemiBold
+            }
         }
     }
 

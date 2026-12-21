@@ -27,7 +27,7 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (85)
+## Keys (86)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
@@ -82,8 +82,9 @@ Keys are read directly from the file by shell scripts too (marked
 | `islandLyrics` | bool | `true` | Island media card: synced lyrics in the bottom row (fetched from lrclib.net, which receives the track details). Off stops the fetching. | modules/island/services/Settings.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `islandKind` | string | `"notch"` | Island style: which island is shown, `"notch"` (Quickintosh's notch) or `"rosa"` (rosa's island, with the Quickintosh shelf). Switched in the island's Settings tab. | modules/island/IslandRoot.qml |
 | `idleLife` | bool | `true` | Resting island (rosa and the island style): idle life on/off: rolling clock, date, glances, eyes, breathing, light sweep. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
-| `idleFace` | string | `"mix"` | Resting island face: `"mix"` (clock, with the eyes peeking out every 90 s), `"clock"` or `"eyes"`. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
-| `idleDateEvery` | int | `5` | Resting island: the clock rolls over to the date for 8 s every N minutes; `0` = never. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleFace` | string | `"datetime"` | Resting island face: `"datetime"` (the time in bold and the date in grey beside it, the owner's reference), `"mix"` (clock, with the eyes peeking out every 90 s), `"clock"` or `"eyes"`. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleClock24` | bool | `false` | Resting island: 24-hour time ("23:38"); off shows "11:38 PM". | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleDateEvery` | int | `5` | Resting island: the clock rolls over to the date for 8 s every N minutes; `0` = never. Not used by the `datetime` face (the date is always shown). | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
 | `idleGlance` | bool | `true` | Resting island: weather and battery glances, one after another every 45 s. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
 | `idleBreathe` | bool | `true` | Resting island: the pill slowly breathes (swells and settles). | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
 | `idleSweep` | bool | `true` | Resting island: a soft light streak runs across the pill every few seconds. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |

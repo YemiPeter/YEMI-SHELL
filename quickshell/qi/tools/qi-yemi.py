@@ -505,7 +505,9 @@ IDLE_LIFE = (
     '                glyphFamily: Fonts.glyph\n'
     '                options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,\n'
     '                            glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,\n'
-    '                            sweep: QsSingletons.Flags.idleSweep })\n'
+    '                            sweep: QsSingletons.Flags.idleSweep, clock24: QsSingletons.Flags.idleClock24 })\n'
+    '                // a workspace switch rolls the number in (the rosa workspace dots stay off)\n'
+    '                workspace: Hyprland.monitorFor(win.modelData)?.activeWorkspace?.id ?? null\n'
     '                glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,\n'
     '                              text: Math.round(Weather.temp) + "° " + Weather.text }] : [])\n'
     '                    .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",\n'
@@ -535,12 +537,10 @@ def islandwindowidle(s):
     return s
 
 def islandconfigdefaults(s):
-    # YEMI-Shell defaults for the owner's "all of them": the notification comet and the workspace dots on.
+    # YEMI-Shell default: the notification comet on. (Workspace dots stay off: a switch rolls the number into the island.)
     if 'YEMI-Shell: comet on' not in s:
         s, n = re.subn(r'comet:(\s*)\{ type: "bool", def: false \}', r'comet:\1{ type: "bool", def: true /* YEMI-Shell: comet on */ }', s, count=1)
         assert n == 1, 'comet default not found'
-        s, n = re.subn(r'workspaceIndicators:\{type:"bool",def:false\}', 'workspaceIndicators:{type:"bool",def:true /* YEMI-Shell: workspace dots on */}', s, count=1)
-        assert n == 1, 'workspaceIndicators default not found'
     return s
 
 IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island does (Flags.idle*, qi/yemi/idle; rosa's own effects below).
@@ -558,9 +558,9 @@ IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island do
             Text { Layout.fillWidth: true; text: I18n.tr("Face"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiIdleFace"
-                model: [I18n.tr("Clock, eyes peek out"), I18n.tr("Clock"), I18n.tr("Eyes")]
-                currentIndex: Math.max(0, ["mix", "clock", "eyes"].indexOf(QsSingletons.Flags.idleFace))
-                onActivated: index => QsSingletons.Flags.idleFace = ["mix", "clock", "eyes"][index]
+                model: [I18n.tr("Time and date"), I18n.tr("Clock, eyes peek out"), I18n.tr("Clock"), I18n.tr("Eyes")]
+                currentIndex: Math.max(0, ["datetime", "mix", "clock", "eyes"].indexOf(QsSingletons.Flags.idleFace))
+                onActivated: index => QsSingletons.Flags.idleFace = ["datetime", "mix", "clock", "eyes"][index]
             }
         }
         RowLayout {
@@ -577,6 +577,7 @@ IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island do
         }
         Repeater {
             model: [
+                { key: "idleClock24", label: I18n.tr("24-hour time") },
                 { key: "idleGlance", label: I18n.tr("Weather and battery glances") },
                 { key: "idleBreathe", label: I18n.tr("Breathing") },
                 { key: "idleSweep", label: I18n.tr("Light sweep") },
@@ -594,8 +595,7 @@ IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island do
             model: [
                 { key: "magnet", label: I18n.tr("Stretch toward the pointer") },
                 { key: "comet", label: I18n.tr("Notification drop") },
-                { key: "sparks", label: I18n.tr("Sparkles on new events") },
-                { key: "workspaceIndicators", label: I18n.tr("Workspace dots") }
+                { key: "sparks", label: I18n.tr("Sparkles on new events") }
             ]
             delegate: ConfigSwitch {
                 required property var modelData

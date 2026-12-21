@@ -22,11 +22,11 @@ test("a quiet moment shows the clock", () => {
 });
 
 test("the clock rolls over to the date for 8 s every 5 minutes", () => {
-    assert.equal(L.scene({ now: base + 5 * MIN + 1000, o: {}, glances }).name, "date");
-    assert.equal(L.scene({ now: base + 5 * MIN + 7999, o: {}, glances }).name, "date");
-    assert.notEqual(L.scene({ now: base + 5 * MIN + 8000, o: {}, glances }).name, "date");
-    assert.notEqual(L.scene({ now: base + 5 * MIN + 1000, o: { dateEveryMin: 0 }, glances }).name, "date");
-    assert.equal(L.scene({ now: base + 60 * MIN + 1000, o: { dateEveryMin: 60 }, glances }).name, "date");
+    assert.equal(L.scene({ now: base + 5 * MIN + 1000, o: { face: "mix" }, glances }).name, "date");
+    assert.equal(L.scene({ now: base + 5 * MIN + 7999, o: { face: "mix" }, glances }).name, "date");
+    assert.notEqual(L.scene({ now: base + 5 * MIN + 8000, o: { face: "mix" }, glances }).name, "date");
+    assert.notEqual(L.scene({ now: base + 5 * MIN + 1000, o: { face: "mix", dateEveryMin: 0 }, glances }).name, "date");
+    assert.equal(L.scene({ now: base + 60 * MIN + 1000, o: { face: "mix", dateEveryMin: 60 }, glances }).name, "date");
 });
 
 test("glances show one after another, then the clock comes back", () => {
@@ -43,7 +43,7 @@ test("glances show one after another, then the clock comes back", () => {
 
 test("in mix the eyes peek for 12 s every 90 s; eyes face always, clock face never", () => {
     const c = base + 90000 * 1000;
-    const o = { dateEveryMin: 0, glance: false };
+    const o = { face: "mix", dateEveryMin: 0, glance: false };
     assert.equal(L.scene({ now: c + 61000, o }).name, "eyes");
     assert.equal(L.scene({ now: c + 73000, o }).name, "clock");
     assert.equal(L.scene({ now: c + 10000, o: { ...o, face: "eyes" } }).name, "eyes");
@@ -102,4 +102,22 @@ test("blinks come every 1.8 to 6 s, one in five doubled; moods", () => {
     assert.equal(L.nextMood(0.15, 1000), "curious");
     assert.equal(L.nextMood(0.5, 1000), "normal");
     assert.equal(L.nextMood(0.05, 6 * MIN), "sleepy");
+});
+
+test("time and date face: the reference look, no date roll; 12-hour time", () => {
+    const o = { face: "datetime", glance: false };
+    assert.equal(L.scene({ now: base + 5 * MIN + 1000, o }).name, "clock");
+    assert.equal(L.scene({ now: base + 90000 * 1000 + 61000, o }).name, "clock"); // no eye peeks either
+    assert.equal(L.clockText(new Date(2026, 11, 7, 23, 38), false, true), "11:38 PM");
+    assert.equal(L.clockText(new Date(2026, 11, 7, 0, 5), false, true), "12:05 AM");
+    assert.equal(L.clockText(new Date(2026, 11, 7, 12, 0), false, true), "12:00 PM");
+    assert.equal(L.clockText(new Date(2026, 11, 7, 9, 5), false, true), "9:05 AM");
+    assert.equal(L.clockText(new Date(2026, 11, 7, 23, 38), true, true), "Mon 7 Dec");
+});
+
+test("a workspace switch rolls the number in for 0.9 s, over everything", () => {
+    const t = { running: true, leftSec: 90, total: 300 };
+    assert.equal(L.scene({ now: quiet, o: {}, workspaceAt: quiet - 500, timer: t }).name, "workspace");
+    assert.equal(L.scene({ now: quiet, o: {}, workspaceAt: quiet - 900 }).name, "clock");
+    assert.equal(L.scene({ now: quiet, o: {}, workspaceAt: 0 }).name, "clock");
 });

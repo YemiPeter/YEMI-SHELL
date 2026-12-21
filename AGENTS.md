@@ -10,7 +10,7 @@ command installs everything and the shell is easy to use. Owner: Yemi Peter. Rep
 (`origin`). `upstream` is `YEMI-DEV`: never push there.
 
 Read in this order: `docs/MAP.md` (the plan by category A to K), `docs/NOT-DONE.md` (everything still open
-and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `docs/FLAGS.md` (all 85 settings),
+and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `docs/FLAGS.md` (all 86 settings),
 `docs/ALT-SWITCHER.md` and `quickshell/tests/README.md`.
 
 ## Where we are
@@ -73,7 +73,7 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
 
 ```bash
 python3 -m unittest discover -s quickshell/tests -v     # 1 expected failure: dark-vs-light check (category G backlog)
-node --test 'quickshell/tests/js/*.test.js'              # 120 tests
+node --test 'quickshell/tests/js/*.test.js'              # 122 tests
 bash quickshell/tests/qml/players-pick.sh                # runs a real Quickshell with fake players
 bash quickshell/tests/qml/island-load.sh                 # island views load against fakes
 bash quickshell/tests/qml/island-adapters.sh             # island adapters against fakes of our services

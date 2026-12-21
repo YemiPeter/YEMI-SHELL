@@ -4,7 +4,7 @@
 .pragma library
 
 var DEFAULTS = {
-    face: "mix",          // "mix": clock with eye peeks, "clock", "eyes"
+    face: "datetime",     // "datetime": time and date side by side; "mix": clock with eye peeks; "clock"; "eyes"
     dateEveryMin: 5,      // the clock rolls over to the date every N minutes (0 = never)
     dateForSec: 8,
     glance: true,         // weather, battery... one after another
@@ -14,19 +14,22 @@ var DEFAULTS = {
     eyesEverySec: 90,
     eyesForSec: 12,
     eyesAtSec: 60,
-    chargeForSec: 6
+    chargeForSec: 6,
+    workspaceForMs: 900   // a workspace switch rolls the number in for this long (like the first island)
 };
 
 function opt(o, k) { return o && o[k] !== undefined ? o[k] : DEFAULTS[k]; }
 
 // Which scene the resting island shows at `now` (ms). s: { now, o (options), glances: [{key,text}],
 // timer: {running, leftSec, total}, chargingSince (ms, 0 = not charging) }.
-// Order: timer, just plugged in, date, glance, eye peek, the base face.
+// s.workspaceAt: when the workspace last changed (ms, 0 = never).
+// Order: workspace switch, timer, just plugged in, date, glance, eye peek, the base face.
 function scene(s) {
     var now = s.now, o = s.o || {};
+    if (s.workspaceAt > 0 && now - s.workspaceAt < opt(o, "workspaceForMs")) return { name: "workspace" };
     if (s.timer && s.timer.running) return { name: "timer" };
     if (s.chargingSince > 0 && now - s.chargingSince < opt(o, "chargeForSec") * 1000) return { name: "charge" };
-    var every = opt(o, "dateEveryMin");
+    var every = opt(o, "face") === "datetime" ? 0 : opt(o, "dateEveryMin");  // the date is already shown
     if (every > 0 && (now % (every * 60000)) < opt(o, "dateForSec") * 1000) return { name: "date" };
     var g = (s.glances || []).filter(function (x) { return x && x.text; });
     if (opt(o, "glance") && g.length) {
@@ -44,12 +47,16 @@ function scene(s) {
     return { name: "clock" };
 }
 
-// The clock text, or the date in the date scene: "14:05", "Mon 21 Dec".
+// The clock text, or the date: "14:05" (or "2:05 PM" with h12), "Mon 21 Dec".
 var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function pad(n) { return (n < 10 ? "0" : "") + n; }
-function clockText(d, showDate) {
+function clockText(d, showDate, h12) {
     if (showDate) return DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()];
+    if (h12) {
+        var h = d.getHours() % 12;
+        return (h === 0 ? 12 : h) + ":" + pad(d.getMinutes()) + (d.getHours() < 12 ? " AM" : " PM");
+    }
     return pad(d.getHours()) + ":" + pad(d.getMinutes());
 }
 

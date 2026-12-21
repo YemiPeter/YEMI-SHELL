@@ -15,7 +15,8 @@ Singleton {
     property string islandKind: "notch"
     // the resting island's idle life (qi/yemi/idle)
     property bool idleLife: true
-    property string idleFace: "mix"
+    property string idleFace: "datetime"
+    property bool idleClock24: false
     property int idleDateEvery: 5
     property bool idleGlance: true
     property bool idleBreathe: true

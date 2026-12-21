@@ -112,9 +112,9 @@ ContentPage {
             Text { Layout.fillWidth: true; text: I18n.tr("Face"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiIdleFace"
-                model: [I18n.tr("Clock, eyes peek out"), I18n.tr("Clock"), I18n.tr("Eyes")]
-                currentIndex: Math.max(0, ["mix", "clock", "eyes"].indexOf(QsSingletons.Flags.idleFace))
-                onActivated: index => QsSingletons.Flags.idleFace = ["mix", "clock", "eyes"][index]
+                model: [I18n.tr("Time and date"), I18n.tr("Clock, eyes peek out"), I18n.tr("Clock"), I18n.tr("Eyes")]
+                currentIndex: Math.max(0, ["datetime", "mix", "clock", "eyes"].indexOf(QsSingletons.Flags.idleFace))
+                onActivated: index => QsSingletons.Flags.idleFace = ["datetime", "mix", "clock", "eyes"][index]
             }
         }
         RowLayout {
@@ -131,6 +131,7 @@ ContentPage {
         }
         Repeater {
             model: [
+                { key: "idleClock24", label: I18n.tr("24-hour time") },
                 { key: "idleGlance", label: I18n.tr("Weather and battery glances") },
                 { key: "idleBreathe", label: I18n.tr("Breathing") },
                 { key: "idleSweep", label: I18n.tr("Light sweep") },
@@ -148,8 +149,7 @@ ContentPage {
             model: [
                 { key: "magnet", label: I18n.tr("Stretch toward the pointer") },
                 { key: "comet", label: I18n.tr("Notification drop") },
-                { key: "sparks", label: I18n.tr("Sparkles on new events") },
-                { key: "workspaceIndicators", label: I18n.tr("Workspace dots") }
+                { key: "sparks", label: I18n.tr("Sparkles on new events") }
             ]
             delegate: ConfigSwitch {
                 required property var modelData

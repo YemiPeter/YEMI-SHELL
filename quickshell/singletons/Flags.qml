@@ -92,6 +92,7 @@ Singleton {
     property alias islandKind: adapter.islandKind
     property alias idleLife: adapter.idleLife
     property alias idleFace: adapter.idleFace
+    property alias idleClock24: adapter.idleClock24
     property alias idleDateEvery: adapter.idleDateEvery
     property alias idleGlance: adapter.idleGlance
     property alias idleBreathe: adapter.idleBreathe
@@ -275,11 +276,12 @@ Singleton {
             // "rosa" (rosa's island, Quickintosh's default).
             property string islandKind: "notch"
             // The resting island's "idle life" (qi/yemi/idle, rosa and the island style): on/off; the
-            // face ("mix": clock with eye peeks, "clock", "eyes"); the clock turns into the date every N
+            // face ("datetime": time and date side by side, "mix": clock with eye peeks, "clock", "eyes"); 12- or 24-hour time; the clock turns into the date every N
             // minutes (0 = never); weather and battery glances; breathing; light sweep; sleep (shrinks to
             // a dot) after N seconds of rest.
             property bool idleLife: true
-            property string idleFace: "mix"
+            property string idleFace: "datetime"
+            property bool idleClock24: false
             property int idleDateEvery: 5
             property bool idleGlance: true
             property bool idleBreathe: true
