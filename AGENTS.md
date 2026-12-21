@@ -91,6 +91,7 @@ bash quickshell/tests/qml/qi-settings.sh                # Settings window (qi-se
 bash quickshell/tests/qml/qi-rosa.sh                    # Rosa's island: every rosa/shelf file compiles, brightness bridge, no Jarvis
 bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ compiles (the Quickintosh desktop style)
 bash quickshell/tests/qml/idle-life.sh                  # the resting island's idle life: clock, date, eyes, timer, charge, glances
+bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two processes: a re-read never writes back
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

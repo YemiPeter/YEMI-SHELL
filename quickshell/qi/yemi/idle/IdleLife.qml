@@ -33,6 +33,9 @@ Item {
 
     // ---- to the host
     readonly property bool shown: root.active && root.scene.name !== "" && !(root.scene.name === "clock" && root.options.nativeClock)
+    // 0..1, eased: how far the idle life covers the host's own resting content (fade that content by 1 - cover)
+    property real cover: root.shown ? 1 : 0
+    Behavior on cover { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
     readonly property real wantWidth: {
         const n = root.scene.name, h = root.pillH;
         if (n === "eyes") return h * 2.9;

@@ -191,6 +191,13 @@ class QiSafety(unittest.TestCase):
         rules = open(os.path.join(QI, "..", "..", "hypr", "modules", "shell-layers.lua"), encoding="utf-8").read()
         self.assertRegex(rules, r'match\s*=\s*\{ namespace = "qs-island" \},\n\s*blur\s*=\s*true')
 
+    def test_rosa_island_is_one_body(self):
+        # Like the owner's pill: nothing of the resting pill shows behind what replaces it.
+        win = open(os.path.join(QI, "rosa/overlays/IslandWindow.qml"), encoding="utf-8").read()
+        self.assertIn("opacity: (1 - yemiIdle.cover) * (win.bigMotion", win, "rosa's resting content stays under the idle life")
+        self.assertRegex(win, r"opacity: win\.presentationProgress[^\n]*\* \(1 - win\.yemiSectionOpen\)", "the resting pill stays behind an open section")
+        self.assertIn("property real yemiSectionOpen: win.dashboardCover ? 1 : 0", win)
+
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
         # which adds a SUPER+ALT+R bind to the live session on its own.

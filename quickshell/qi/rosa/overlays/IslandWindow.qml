@@ -134,6 +134,9 @@ PanelWindow {
     }
     property bool dashboardPointerInside: false
     property bool dashboardRequested: false
+    // YEMI-Shell: one body: 1 while a section (the dashboard) is open over the island, eased
+    property real yemiSectionOpen: win.dashboardCover ? 1 : 0
+    Behavior on yemiSectionOpen { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)
     Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }
     property bool dashboardCover:false
@@ -1443,7 +1446,7 @@ PanelWindow {
         x:Math.max(4,Math.min(parent.width-width-(privacy.on ? 22:4),stage.desiredX))
 
 
-        opacity: win.presentationProgress * birth.value * Math.min(1,idleVisibility.progress*4) * 1
+        opacity: win.presentationProgress * birth.value * Math.min(1,idleVisibility.progress*4) * 1 * (1 - win.yemiSectionOpen) /* YEMI-Shell: one body: no resting pill behind an open section */
         scale: (0.90 + 0.10 * birth.value)
                * (1 + (Motion.isleHoverScale - 1) * hoverLift.value)
                * (1 + (Motion.islePeekScale - 1) * peek.value)
@@ -2294,8 +2297,9 @@ PanelWindow {
                         const k = Math.max(0, Math.min(1, (0.32 - morph.value) / 0.28));
                         return k * k * (3 - 2 * k);
                     }
-                    opacity: win.bigMotion && !win.seeking ? pill.bigFade
-                           : win.wide || win.seeking ? 0 : 1
+                    // YEMI-Shell: one body: fades out under the idle life
+                    opacity: (1 - yemiIdle.cover) * (win.bigMotion && !win.seeking ? pill.bigFade
+                           : win.wide || win.seeking ? 0 : 1)
                     scale: win.wide || win.seeking ? 0.92 : 1
                     visible: !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 

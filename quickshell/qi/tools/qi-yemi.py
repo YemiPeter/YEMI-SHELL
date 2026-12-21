@@ -641,6 +641,25 @@ def islandwindowglass(s):
         assert n >= 5, 'goo uses: %d' % n
     return s
 
+def islandwindowmorph(s):
+    # One body, like the owner's pill: (1) rosa's own resting content fades out while the idle life
+    # shows (it was drawn under the eyes and the time, and showed through); (2) the resting pill fades
+    # out while a section grows out of it (the dashboard is its own window, so the pill stayed behind
+    # it and showed through the glass).
+    if 'YEMI-Shell: one body' not in s:
+        s, n = re.subn(r'(                    opacity: win\.bigMotion && !win\.seeking \? pill\.bigFade\n                           : win\.wide \|\| win\.seeking \? 0 : 1)\n',
+            r'                    // YEMI-Shell: one body: fades out under the idle life\n                    opacity: (1 - yemiIdle.cover) * (win.bigMotion && !win.seeking ? pill.bigFade\n                           : win.wide || win.seeking ? 0 : 1)\n', s, count=1)
+        assert n == 1, 'pill opacity not found'
+        s, n = re.subn(r'(        opacity: win\.presentationProgress \* birth\.value \* Math\.min\(1,idleVisibility\.progress\*4\) \* 1)\n',
+            r'\1 * (1 - win.yemiSectionOpen) /* YEMI-Shell: one body: no resting pill behind an open section */\n', s, count=1)
+        assert n == 1, 'stage opacity not found'
+        s, n = re.subn(r'(    property bool dashboardRequested: false\n)',
+            r'\1    // YEMI-Shell: one body: 1 while a section (the dashboard) is open over the island, eased\n'
+            r'    property real yemiSectionOpen: win.dashboardCover ? 1 : 0\n'
+            r'    Behavior on yemiSectionOpen { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }\n', s, count=1)
+        assert n == 1, 'dashboardRequested not found'
+    return s
+
 def controlgallery(s):
     if 'YEMI-Shell: no maximumSize' not in s:
         s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
@@ -713,6 +732,7 @@ patch('rosa/overlays/IslandWindow.qml', islandwindowclose)
 patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
 patch('rosa/overlays/IslandWindow.qml', islandwindowidle)
 patch('rosa/overlays/IslandWindow.qml', islandwindowglass)
+patch('rosa/overlays/IslandWindow.qml', islandwindowmorph)
 patch('rosa/services/IslandConfig.qml', islandconfigdefaults)
 patch('ui/topbar/statusarea/systemtray/SystemTray.qml', systemtray)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
