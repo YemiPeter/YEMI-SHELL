@@ -501,11 +501,7 @@ IDLE_LIFE = (
     '                    && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover\n'
     '                    && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent\n'
     '                pillH: stage.pillH\n'
-    '                // like the pill bar at rest: its font, a 16 px bold time, 18 px either side, at least 160 px wide\n'
-    '                fontFamily: QsSingletons.Theme.font\n'
-    '                textPx: 16\n'
-    '                padX: 36\n'
-    '                minWidth: 160\n'
+    '                fontFamily: QsSingletons.Theme.font // the pill bar font; rosa keeps its own small size\n'
     '                glyphFamily: Fonts.glyph\n'
     '                options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,\n'
     '                            glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,\n'
@@ -545,12 +541,6 @@ def islandconfigdefaults(s):
     if 'YEMI-Shell: comet on' not in s:
         s, n = re.subn(r'comet:(\s*)\{ type: "bool", def: false \}', r'comet:\1{ type: "bool", def: true /* YEMI-Shell: comet on */ }', s, count=1)
         assert n == 1, 'comet default not found'
-    if 'YEMI-Shell: pill bar size' not in s:
-        # the resting island is the pill bar's size: 38 px tall, at least 160 px wide
-        s, n = re.subn(r'pillHeight:(\s*)\{ type: "int", def: 26,', r'pillHeight:\1{ type: "int", def: 38 /* YEMI-Shell: pill bar size */,', s, count=1)
-        assert n == 1, 'pillHeight default not found'
-        s, n = re.subn(r'pillMin:(\s*)\{ type: "int", def: 92,', r'pillMin:\1{ type: "int", def: 160,', s, count=1)
-        assert n == 1, 'pillMin default not found'
     return s
 
 IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island does (Flags.idle*, qi/yemi/idle; rosa's own effects below).
@@ -624,6 +614,22 @@ def rosapageidle(s):
         assert n == 1, 'RosaPage settingsHost not found'
     return s
 
+def islandwindowglass(s):
+    # Frosted glass (Flags.islandGlass, the island's glass switch): the body is see-through and
+    # Hyprland blurs what is behind it (hypr/modules/shell-layers.lua, namespace qs-island). The drop
+    # shadow is off with glass, or the blur would frost it into a halo.
+    if 'YEMI-Shell: frosted glass' not in s:
+        s, n = re.subn(r'(    readonly property color bodyColor:\n        )(\(win\.droppyCompact \|\| IslandConfig\.s\("black"\)\) \? Qt\.rgba\(0, 0, 0, 1\) : Colors\.bg)\n',
+            r'\1Colors.alpha(\2, QsSingletons.Flags.islandGlass ? 0.55 : 1) /* YEMI-Shell: frosted glass */\n', s, count=1)
+        assert n == 1, 'bodyColor not found'
+        s, n = re.subn(r'(                layer\.enabled: IslandConfig\.s\("shadow"\))\n', r'\1 && !QsSingletons.Flags.islandGlass\n', s, count=1)
+        assert n == 1, 'plate shadow not found'
+        # rosa sets the fill's alpha outright (Colors.alpha), which would drop the glass: keep it
+        s, n = re.subn(r'color: Colors\.alpha\(win\.bodyColor, IslandConfig\.s\("fill"\) / 100\)',
+            'color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)', s)
+        assert n == 3, 'body fills: %d' % n
+    return s
+
 def controlgallery(s):
     if 'YEMI-Shell: no maximumSize' not in s:
         s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
@@ -695,6 +701,7 @@ patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('rosa/overlays/IslandWindow.qml', islandwindowclose)
 patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
 patch('rosa/overlays/IslandWindow.qml', islandwindowidle)
+patch('rosa/overlays/IslandWindow.qml', islandwindowglass)
 patch('rosa/services/IslandConfig.qml', islandconfigdefaults)
 patch('ui/topbar/statusarea/systemtray/SystemTray.qml', systemtray)
 patch('ui/settings/pages/RosaPage.qml', rosapage)

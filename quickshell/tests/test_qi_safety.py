@@ -180,6 +180,16 @@ class QiSafety(unittest.TestCase):
         self.assertRegex(dash, r'Shortcut \{ sequences: \["Escape"\]; enabled: panel\.expanded;[^}]*onActivated: panel\.dismissed\(\) \}')
         self.assertRegex(dash, r"keyboardFocus: panel\.expanded \? WlrKeyboardFocus\.Exclusive")
 
+    def test_rosa_island_is_frosted_glass_with_the_glass_switch(self):
+        # Flags.islandGlass: see-through body (every fill keeps that alpha), no shadow halo, and
+        # Hyprland blurs the qs-island layer.
+        win = open(os.path.join(QI, "rosa/overlays/IslandWindow.qml"), encoding="utf-8").read()
+        self.assertRegex(win, r"bodyColor:\n\s*Colors\.alpha\([^\n]*, QsSingletons\.Flags\.islandGlass \? 0\.55 : 1\)")
+        self.assertEqual(win.count('Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)'), 0, "a body fill drops the glass alpha")
+        self.assertIn('layer.enabled: IslandConfig.s("shadow") && !QsSingletons.Flags.islandGlass', win)
+        rules = open(os.path.join(QI, "..", "..", "hypr", "modules", "shell-layers.lua"), encoding="utf-8").read()
+        self.assertRegex(rules, r'match\s*=\s*\{ namespace = "qs-island" \},\n\s*blur\s*=\s*true')
+
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
         # which adds a SUPER+ALT+R bind to the live session on its own.

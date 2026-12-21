@@ -148,8 +148,8 @@ Singleton {
         offsetY:     { type: "int", def: 3,  min: 0,    max: 400 },
         where:       { type: "pick", def: "focus", values: ["focus", "all"] },
 
-        pillHeight:  { type: "int", def: 38 /* YEMI-Shell: pill bar size */,  min: 18, max: 64 },
-        pillMin:     { type: "int", def: 160, min: 60, max: 420 },
+        pillHeight:  { type: "int", def: 26,  min: 18, max: 64 },
+        pillMin:     { type: "int", def: 92, min: 60, max: 420 },
         wideWidth:   { type: "int", def: 420, min: 240, max: 900 },
         wideHeight:  { type: "int", def: 96,  min: 60,  max: 320 },
         mediaHeight: { type: "int", def: 158, min: 96,  max: 320 },

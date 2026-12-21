@@ -425,7 +425,7 @@ PanelWindow {
     readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking
 
     readonly property color bodyColor:
-        (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
+        Colors.alpha((win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg, QsSingletons.Flags.islandGlass ? 0.55 : 1) /* YEMI-Shell: frosted glass */
 
     readonly property color tint: {
         if (win.seeking)
@@ -1729,7 +1729,7 @@ PanelWindow {
                 visible: (win.attachedNotch) || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: surface.corner
                 antialiasing: true
-                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)
+                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
                 topLeftRadius:win.attachedNotch ? 0:radius
                 topRightRadius:win.attachedNotch ? 0:radius
                 border.width: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
@@ -1738,7 +1738,7 @@ PanelWindow {
                 Behavior on color { ColorAnimation { duration: Motion.base } }
                 Behavior on border.color { ColorAnimation { duration: Motion.base } }
 
-                layer.enabled: IslandConfig.s("shadow")
+                layer.enabled: IslandConfig.s("shadow") && !QsSingletons.Flags.islandGlass
                 layer.effect: MultiEffect {
                     shadowEnabled:RenderPolicy.RenderingState.shadows && (true)
                     shadowColor: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("tintShadow")
@@ -1772,11 +1772,7 @@ PanelWindow {
                     && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover
                     && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent
                 pillH: stage.pillH
-                // like the pill bar at rest: its font, a 16 px bold time, 18 px either side, at least 160 px wide
-                fontFamily: QsSingletons.Theme.font
-                textPx: 16
-                padX: 36
-                minWidth: 160
+                fontFamily: QsSingletons.Theme.font // the pill bar font; rosa keeps its own small size
                 glyphFamily: Fonts.glyph
                 options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,
                             glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,
@@ -2959,7 +2955,7 @@ PanelWindow {
                 visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: height / 2
                 antialiasing: true
-                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)
+                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
                 border.width: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("borderAlpha") > 0 ? 1 : 0
                 border.color: Colors.alpha(win.tint,
                                            IslandConfig.s("borderAlpha") / 100)
@@ -3053,7 +3049,7 @@ PanelWindow {
                 visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: height / 2
                 antialiasing: true
-                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)
+                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
                 border.width: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("borderAlpha") > 0 ? 1 : 0
                 border.color: Colors.alpha(win.tint,
                                            IslandConfig.s("borderAlpha") / 100)

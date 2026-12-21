@@ -55,3 +55,13 @@ hl.window_rule({
     match  = { class = "org.yemishell.Settings" },
     center = true,
 })
+
+-- Rosa's island (namespace qs-island, quickshell/qi/rosa/overlays/IslandWindow.qml): frosted
+-- glass when Flags.islandGlass is on (its body is 55% see-through then). ignore_alpha keeps the
+-- blur to the body and off its faint edges.
+hl.layer_rule({
+    name         = "rosa-island-blur",
+    match        = { namespace = "qs-island" },
+    blur         = true,
+    ignore_alpha = 0.3,
+})
