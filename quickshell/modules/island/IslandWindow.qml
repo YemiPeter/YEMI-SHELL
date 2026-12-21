@@ -440,6 +440,12 @@ PanelWindow {
             }
         }
 
+        // One body: the island's own resting content fades out while the idle life shows the date,
+        // eyes or a glance (it was drawn under them and showed through the glass).
+        Item {
+            anchors.fill: parent
+            opacity: 1 - idleLife.cover
+            visible: opacity > 0.01
         CompactView {
             id: compact
             anchors.left: parent.left
@@ -450,6 +456,7 @@ PanelWindow {
             mode: window.mode
             visible: opacity > 0
             enabled: !window.expanded
+        }
         }
 
         // Idle life (qi/yemi/idle): at rest the island keeps its own clock and status icons, and now and
@@ -462,7 +469,7 @@ PanelWindow {
             height: Theme.compactHeight
             active: QsSingletons.Flags.idleLife && window.mode === "idle" && !window.expanded
             pillH: Theme.compactHeight * 0.78
-            backdrop: Theme.island
+            // no backdrop: the island's own content fades out instead (it is glass)
             ink: Theme.text
             fontFamily: Theme.fontFamily
             options: ({ nativeClock: true, face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,

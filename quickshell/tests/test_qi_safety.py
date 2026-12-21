@@ -197,6 +197,8 @@ class QiSafety(unittest.TestCase):
         self.assertIn("opacity: (1 - yemiIdle.cover) * (win.bigMotion", win, "rosa's resting content stays under the idle life")
         self.assertRegex(win, r"opacity: win\.presentationProgress[^\n]*\* \(1 - win\.yemiSectionOpen\)", "the resting pill stays behind an open section")
         self.assertIn("property real yemiSectionOpen: win.dashboardCover ? 1 : 0", win)
+        first = open(os.path.join(QI, "..", "modules", "island", "IslandWindow.qml"), encoding="utf-8").read()
+        self.assertRegex(first, r"Item \{\n\s*anchors\.fill: parent\n\s*opacity: 1 - idleLife\.cover\n(?:.*\n){1,3}\s*CompactView \{", "the first island's content stays under the idle life")
 
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
