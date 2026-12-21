@@ -96,3 +96,4 @@ assembled assets/icons/menu-actions menu-actions-LICENSE menu-actions-NOTICE
 assembled services/WidgetState.qml
 assembled quicklook/icons ui/topbar/statusarea/sharing-display.svg
 assembled components/logo assets/control-gallery
+assembled layered-icons/app_tile.py layered-icons/artwork.py
