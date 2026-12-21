@@ -16,6 +16,7 @@ import "../../island-shelf" as ShelfVisual
 import qs.qi.services as NativeSettings
 import "../../yemi/idle" as YemiIdle
 import "../../../singletons" as QsSingletons
+import qs.qi.components.glass as QiGlass
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -181,6 +182,9 @@ PanelWindow {
         windows: [win, yemiDashboardLoader.item].filter(w => !!w)
         onCleared: win.dashboardRequested = false
     }
+
+    // YEMI-Shell: island glass: the backdrop the island glass reads (wallpaper and windows behind)
+    QiGlass.GlassBackdrop { id: yemiBackdrop; element: "island"; hostWindow: win; gateEnabled: false }
 
     mask: Region { item: stage }
 
@@ -1726,13 +1730,16 @@ PanelWindow {
             anchors.leftMargin: stage.head
             anchors.top: stage.top
 
+            // YEMI-Shell: island glass under the body (Flags.islandGlass)
+            QiGlass.BoxGlass { anchors.fill: parent; radius: surface.corner; visible: QsSingletons.Flags.islandGlass && !win.attachedNotch }
+
             Rectangle {
                 id: plate
                 anchors.fill: parent
                 visible: (win.attachedNotch) || pill.newEvent || !(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: surface.corner
                 antialiasing: true
-                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
+                color: QsSingletons.Flags.islandGlass && !win.attachedNotch ? "transparent" : Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
                 topLeftRadius:win.attachedNotch ? 0:radius
                 topRightRadius:win.attachedNotch ? 0:radius
                 border.width: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
