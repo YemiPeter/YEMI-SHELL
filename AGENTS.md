@@ -52,7 +52,7 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
 ## Running and verifying the shell
 
 - Start/restart: `bash ~/.config/quickshell/scripts/reload-shell.sh` (stops it and relaunches via
-  `start-shell.sh`). Log: `qs -p ~/.config/quickshell/shell.qml log`.
+  `start-shell.sh`, which starts `systemd/user/yemi-shell.service`: systemd restarts the shell after a crash). Log: `qs -p ~/.config/quickshell/shell.qml log`.
 - **Hot reload hides load errors**: if a changed file fails to compile, Quickshell keeps running the old
   one. After any change that adds or renames QML files, do a **full restart** and grep the log for
   `is not a type|ReferenceError|TypeError|Cannot`. (This bit us in F: files loaded through a `Loader` need a

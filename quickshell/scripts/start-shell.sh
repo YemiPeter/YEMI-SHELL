@@ -134,7 +134,13 @@ for attempt in 1 2; do
     fi
 
     log "launching quickshell (attempt $attempt)"
-    setsid --fork quickshell -p "$CONFIG" >>"$LOG" 2>&1 </dev/null
+    # Through yemi-shell.service when it is installed: systemd restarts the shell if it crashes.
+    if systemctl --user cat yemi-shell.service >/dev/null 2>&1; then
+        systemctl --user reset-failed yemi-shell.service >/dev/null 2>&1
+        systemctl --user start yemi-shell.service >>"$LOG" 2>&1 || log "WARN: systemctl start yemi-shell.service failed"
+    else
+        setsid --fork quickshell -p "$CONFIG" >>"$LOG" 2>&1 </dev/null
+    fi
 
     # Give it time to either stabilise or die during startup.
     for _ in $(seq 1 30); do
