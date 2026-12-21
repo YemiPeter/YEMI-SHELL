@@ -481,6 +481,15 @@ def dashboardesc(s):
         assert n == 1, 'dashboard keyboardFocus not found'
     return s
 
+def systemtray(s):
+    # The menu bar has its own Wi-Fi and Bluetooth menus; nm-applet's and blueman's tray icons doubled them.
+    if 'TrayFilter' not in s:
+        s, n = re.subn(r"\.filter\(item=>!/kde\.\?connect/i\.test\(\[item\.id,item\.title,item\.iconName\]\.join\(' '\)\)\)",
+            ".filter(item=>!TrayFilter.hidden(item)) /* YEMI-Shell: also leaves out nm-applet and blueman (yemi/TrayFilter.js) */", s, count=1)
+        assert n == 1, 'tray filter not found'
+        s = add_import(s, 'import "../../../../yemi/TrayFilter.js" as TrayFilter')
+    return s
+
 def controlgallery(s):
     if 'YEMI-Shell: no maximumSize' not in s:
         s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
@@ -551,6 +560,7 @@ patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('rosa/overlays/IslandWindow.qml', islandwindowclose)
 patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
+patch('ui/topbar/statusarea/systemtray/SystemTray.qml', systemtray)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
