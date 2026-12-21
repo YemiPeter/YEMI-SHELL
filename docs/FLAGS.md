@@ -27,7 +27,7 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (86)
+## Keys (87)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
@@ -81,6 +81,7 @@ Keys are read directly from the file by shell scripts too (marked
 | `islandWeatherPlace` | string | `""` | Island style: weather place, a city ("Lagos", "Lagos, NG") or "lat,lon"; empty = no weather. The place is sent to Open-Meteo (geocoding and forecast). | quickshell/qi/services/WeatherState.qml |
 | `islandLyrics` | bool | `true` | Island media card: synced lyrics in the bottom row (fetched from lrclib.net, which receives the track details). Off stops the fetching. | modules/island/services/Settings.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `islandKind` | string | `"island"` | Which island the island and Mac styles show: `"island"` (the first island, with the media card; `modules/island/FirstIsland.qml`) or `"rosa"` (rosa's island). The old value `"notch"` (Quickintosh's notch, no longer offered) means `"island"`. Switched in Settings (Dynamic Island page) or the island's Settings tab; `qs ipc call islandKind set island\|rosa`. | modules/island/IslandRoot.qml<br>qi/yemi/QuickintoshRoot.qml |
+| `glassFrost` | bool | `true` | Quickintosh glass (Mac style: launcher, control centre, popovers, notifications, dock): frosted like the owner's reference (`qi/yemi/frost.js`: no lens edges or colour fringes, soft blur, thin bright rim), white frost in Light appearance and tinted dark in Dark. Off = Quickintosh's liquid glass. Settings, Appearance, "Glass": Frosted / Clear / Tinted. | quickshell/qi/services/Theme.qml<br>quickshell/qi/settingsapp/SettingsContent.qml |
 | `idleLife` | bool | `true` | Resting island (rosa and the island style): idle life on/off: rolling clock, date, glances, eyes, breathing, light sweep. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
 | `idleFace` | string | `"datetime"` | Resting island face: `"datetime"` (the time in bold and the date in grey beside it, the owner's reference), `"mix"` (clock, with the eyes peeking out every 90 s), `"clock"` or `"eyes"`. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
 | `idleClock24` | bool | `false` | Resting island: 24-hour time ("23:38"); off shows "11:38 PM". | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |

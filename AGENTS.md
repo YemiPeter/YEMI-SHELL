@@ -73,7 +73,7 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
 
 ```bash
 python3 -m unittest discover -s quickshell/tests -v     # 1 expected failure: dark-vs-light check (category G backlog)
-node --test 'quickshell/tests/js/*.test.js'              # 122 tests
+node --test 'quickshell/tests/js/*.test.js'              # 126 tests
 bash quickshell/tests/qml/players-pick.sh                # runs a real Quickshell with fake players
 bash quickshell/tests/qml/island-load.sh                 # island views load against fakes
 bash quickshell/tests/qml/island-adapters.sh             # island adapters against fakes of our services

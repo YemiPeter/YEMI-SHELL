@@ -90,6 +90,7 @@ Singleton {
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
+    property alias glassFrost: adapter.glassFrost
     property alias idleLife: adapter.idleLife
     property alias idleFace: adapter.idleFace
     property alias idleClock24: adapter.idleClock24
@@ -275,6 +276,9 @@ Singleton {
             // Which island the island and Mac styles show: "island" (the first island, with the
             // media card) or "rosa" (rosa's island). The old value "notch" means "island".
             property string islandKind: "island"
+            // Quickintosh glass (Mac style): frosted like the owner's reference (qi/yemi/frost.js), light
+            // or dark by the appearance mode; off = Quickintosh's liquid glass (lens edges).
+            property bool glassFrost: true
             // The resting island's "idle life" (qi/yemi/idle, rosa and the island style): on/off; the
             // face ("datetime": time and date side by side, "mix": clock with eye peeks, "clock", "eyes"); 12- or 24-hour time; the clock turns into the date every N
             // minutes (0 = never); weather and battery glances; breathing; light sweep; sleep (shrinks to

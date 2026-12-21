@@ -195,7 +195,38 @@ def iconresolver(s):
         assert n == 1, 'mime fallback not found'
     return s
 
+def themefrost(s):
+    # Frosted glass (Flags.glassFrost, the owner's reference): qi/yemi/frost.js gives the dials (no
+    # lens, no colour fringes, softer blur, thin rim; light or dark by the appearance mode). A value
+    # set for one element in Settings still wins; frost replaces the "All" defaults.
+    if 'YEMI-Shell: frosted glass' not in s:
+        s = add_import(s, 'import "../yemi/frost.js" as Frost')
+        s, n = re.subn(r'(            if\(legacyElement && all\[legacyElement\] && all\[legacyElement\]\[key\]!==undefined\)return all\[legacyElement\]\[key\]\n)',
+            r'\1            /* YEMI-Shell: frosted glass */ if (QsSingletons.Flags.glassFrost) { const fv = Frost.value(key, root.isDark); if (fv !== undefined) return fv }\n', s, count=1)
+        assert n == 1, 'glassValue legacy line not found'
+        s, n = re.subn(r'(    function glassValue\(element, key\) \{\n)',
+            r'\1        if (QsSingletons.Flags.glassFrost && !ShellConfig.options.appearance.glassElements) { const f0 = Frost.value(key, root.isDark); if (f0 !== undefined) return f0 }\n', s, count=1)
+        assert n == 1, 'glassValue not found'
+        s, n = re.subn(r'(    function glassTintFor\(element\) \{\n        var a = root\.glassValue\(element, "tintAlpha"\)\n)        return root\.isLight \? Qt\.rgba\(1, 1, 1, a\) : Qt\.rgba\(0, 0, 0, a\)\n',
+            r'\1        if (QsSingletons.Flags.glassFrost) { const t = Frost.tint(root.isDark, a); return Qt.rgba(t.r, t.g, t.b, t.a) } // YEMI-Shell: white frost unless dark\n        return root.isLight ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0, 0, a)\n', s, count=1)
+        assert n == 1, 'glassTintFor not found'
+    return s
+
+def settingsglasschoice(s):
+    # The Appearance "Liquid Glass" choice gets Frosted (the owner's reference) first.
+    if 'YEMI-Shell: frosted choice' not in s:
+        s = add_import(s, 'import "../../singletons" as QsSingletons')
+        s, n = re.subn(r"choice\('Liquid Glass',\[I18n\.tr\('Clear','material'\),'Tinted','Transparent'\],Theme\.glassValue\('\*','tintAlpha'\)>\.45 \? 1:0,'glass-look'\)",
+            "choice('Glass',['Frosted',I18n.tr('Clear','material'),'Tinted'],QsSingletons.Flags.glassFrost ? 0:Theme.glassValue('*','tintAlpha')>.45 ? 2:1,'glass-look') /* YEMI-Shell: frosted choice */", s, count=1)
+        assert n == 1, 'Liquid Glass choice not found'
+        s, n = re.subn(r"  if\(name==='glass-look'\)\{Theme\.setGlassParam\('\*','tintAlpha',value===0 \? \.12:\.62\);return\}",
+            "  if(name==='glass-look'){QsSingletons.Flags.glassFrost=value===0;if(value>0)Theme.setGlassParam('*','tintAlpha',value===1 ? .12:.62);return}", s, count=1)
+        assert n == 1, 'glass-look action not found'
+    return s
+
 patch('services/Theme.qml', theme)
+patch('services/Theme.qml', themefrost)
+patch('settingsapp/SettingsContent.qml', settingsglasschoice)
 patch('ui/topbar/notch/NotchPill.qml', notchpill)
 patch('ui/topbar/notch/dashboard/AmbientBadges.qml', badges)
 patch('services/IconResolver.qml', iconresolver)

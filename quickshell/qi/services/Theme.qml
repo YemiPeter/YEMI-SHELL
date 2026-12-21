@@ -8,6 +8,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import qs.qi.services
 import "../../singletons" as QsSingletons
+import "../yemi/frost.js" as Frost
 
 Singleton {
     id: root
@@ -135,12 +136,14 @@ Singleton {
     readonly property var elementDefaults: ({ dock: { blurRadius: 0 } })
 
     function glassValue(element, key) {
+        if (QsSingletons.Flags.glassFrost && !ShellConfig.options.appearance.glassElements) { const f0 = Frost.value(key, root.isDark); if (f0 !== undefined) return f0 }
         var all = ShellConfig.options.appearance.glassElements
         if (all) {
             if (element && all[element] && all[element][key] !== undefined)
                 return all[element][key]
             const legacyElement=({'widget-editor':'menus',notifpopup:'notifcenter'})[element]
             if(legacyElement && all[legacyElement] && all[legacyElement][key]!==undefined)return all[legacyElement][key]
+            /* YEMI-Shell: frosted glass */ if (QsSingletons.Flags.glassFrost) { const fv = Frost.value(key, root.isDark); if (fv !== undefined) return fv }
             if (all["*"] && all["*"][key] !== undefined)
                 return all["*"][key]
         }
@@ -171,6 +174,7 @@ Singleton {
 
     function glassTintFor(element) {
         var a = root.glassValue(element, "tintAlpha")
+        if (QsSingletons.Flags.glassFrost) { const t = Frost.tint(root.isDark, a); return Qt.rgba(t.r, t.g, t.b, t.a) } // YEMI-Shell: white frost unless dark
         return root.isLight ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0, 0, a)
     }
 

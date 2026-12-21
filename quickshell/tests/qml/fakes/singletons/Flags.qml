@@ -13,6 +13,7 @@ Singleton {
     property bool islandLyrics: true
     property string islandWeatherPlace: ""
     property string islandKind: "notch"
+    property bool glassFrost: true
     // the resting island's idle life (qi/yemi/idle)
     property bool idleLife: true
     property string idleFace: "datetime"

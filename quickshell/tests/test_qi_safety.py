@@ -200,6 +200,16 @@ class QiSafety(unittest.TestCase):
         first = open(os.path.join(QI, "..", "modules", "island", "IslandWindow.qml"), encoding="utf-8").read()
         self.assertRegex(first, r"Item \{\n\s*anchors\.fill: parent\n\s*opacity: 1 - idleLife\.cover\n(?:.*\n){1,3}\s*CompactView \{", "the first island's content stays under the idle life")
 
+    def test_quickintosh_glass_is_frosted_when_glass_frost_is_on(self):
+        # The owner's reference: frost (qi/yemi/frost.js) replaces the "All" glass defaults, a value
+        # set for one element still wins, and the tint is white unless dark.
+        theme = open(os.path.join(QI, "services/Theme.qml"), encoding="utf-8").read()
+        body = theme[theme.index("function glassValue(element, key)"):theme.index("function glassOverridden")]
+        frost = body.index("Frost.value(key, root.isDark)")
+        self.assertLess(body.index("all[element][key]"), body.index("/* YEMI-Shell: frosted glass */"), "an element's own value must win")
+        self.assertLess(body.index("/* YEMI-Shell: frosted glass */"), body.index('all["*"]'), "frost must replace the All defaults")
+        self.assertIn("Frost.tint(root.isDark, a)", theme)
+
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
         # which adds a SUPER+ALT+R bind to the live session on its own.
