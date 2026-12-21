@@ -11,7 +11,6 @@ import "lib/workspace.js" as Ws
 import "lib/style.js" as Style
 import "../../qi/yemi/idle" as YemiIdle
 import "../../singletons" as QsSingletons
-import qs.qi.components.glass as QiGlass
 
 // One island per monitor, anchored top-centre. The window spans the full width
 // so the pill can grow, while the input mask limits the pointer to the pill.
@@ -50,10 +49,6 @@ PanelWindow {
     mask: Region {
         item: window.mode === "hidden" ? null : pill
     }
-
-    // Quickintosh's glass (frosted, qi/yemi/frost.js), like the Mac style's panels: the backdrop the
-    // pill's glass reads (the wallpaper and windows behind). Used while the island's glass is on.
-    QiGlass.GlassBackdrop { id: glassBackdrop; element: "island"; hostWindow: window; gateEnabled: false }
 
     // `open` follows the pointer with a short delay each way: brushing past
     // does not open the island, and leaving it always closes it.
@@ -175,17 +170,10 @@ PanelWindow {
         width: Theme.idleWidth
         height: Theme.compactHeight
         radius: Theme.compactHeight / 2
-        // With glass the fill is Quickintosh's frosted glass below; without, the solid island colour.
-        color: Settings.glass ? "transparent" : Theme.island
+        color: Theme.island
         border.color: Theme.border
         border.width: 1
         clip: true
-
-        QiGlass.BoxGlass {
-            anchors.fill: parent
-            radius: pill.radius
-            visible: Settings.glass
-        }
 
         // 1 while shown; 0 shrinks the dot to nothing as the island hides.
         property real reveal: 1

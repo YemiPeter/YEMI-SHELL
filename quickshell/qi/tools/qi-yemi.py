@@ -691,25 +691,6 @@ def islandwindowmorph(s):
         assert n == 1, 'dashboardRequested not found'
     return s
 
-def islandwindowtahoe(s):
-    # Quickintosh's glass (frosted, qi/yemi/frost.js) under rosa's island, like the panels: a glass
-    # backdrop for the island window and the glass under the body (it follows the morph every frame).
-    # The body's own fill is then transparent; the detached dots keep the see-through fill.
-    if 'YEMI-Shell: island glass' not in s:
-        s = add_import(s, 'import qs.qi.components.glass as QiGlass')
-        s, n = re.subn(r'(    mask: Region \{ item: stage \}\n)',
-            r'    // YEMI-Shell: island glass: the backdrop the island glass reads (wallpaper and windows behind)\n'
-            r'    QiGlass.GlassBackdrop { id: yemiBackdrop; element: "island"; hostWindow: win; gateEnabled: false }\n\n\1', s, count=1)
-        assert n == 1, 'mask not found'
-        s, n = re.subn(r'(            Rectangle \{\n                id: plate\n)',
-            r'            // YEMI-Shell: island glass under the body (Flags.islandGlass)\n'
-            r'            QiGlass.BoxGlass { anchors.fill: parent; radius: surface.corner; visible: QsSingletons.Flags.islandGlass && !win.attachedNotch }\n\n\1', s, count=1)
-        assert n == 1, 'plate not found'
-        s, n = re.subn(r'(                id: plate\n(?:.*\n){4})                color: Colors\.alpha\(win\.bodyColor, IslandConfig\.s\("fill"\) / 100 \* win\.bodyColor\.a\)\n',
-            r'\1                color: QsSingletons.Flags.islandGlass && !win.attachedNotch ? "transparent" : Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)\n', s, count=1)
-        assert n == 1, 'plate colour not found'
-    return s
-
 def controlgallery(s):
     if 'YEMI-Shell: no maximumSize' not in s:
         s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
@@ -783,7 +764,6 @@ patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
 patch('rosa/overlays/IslandWindow.qml', islandwindowidle)
 patch('rosa/overlays/IslandWindow.qml', islandwindowglass)
 patch('rosa/overlays/IslandWindow.qml', islandwindowmorph)
-patch('rosa/overlays/IslandWindow.qml', islandwindowtahoe)
 patch('rosa/services/IslandConfig.qml', islandconfigdefaults)
 patch('ui/topbar/statusarea/systemtray/SystemTray.qml', systemtray)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
