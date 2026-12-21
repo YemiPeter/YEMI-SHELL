@@ -541,6 +541,12 @@ def islandconfigdefaults(s):
     if 'YEMI-Shell: comet on' not in s:
         s, n = re.subn(r'comet:(\s*)\{ type: "bool", def: false \}', r'comet:\1{ type: "bool", def: true /* YEMI-Shell: comet on */ }', s, count=1)
         assert n == 1, 'comet default not found'
+    if 'YEMI-Shell: no idle reflection' not in s:
+        # the owner does not want the reflection on the resting island: sheen and glint off
+        s, n = re.subn(r'sheen:(\s*)\{ type: "bool", def: true \}', r'sheen:\1{ type: "bool", def: false /* YEMI-Shell: no idle reflection */ }', s, count=1)
+        assert n == 1, 'sheen default not found'
+        s, n = re.subn(r'glint:(\s*)\{ type: "bool", def: true \}', r'glint:\1{ type: "bool", def: false }', s, count=1)
+        assert n == 1, 'glint default not found'
     return s
 
 IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island does (Flags.idle*, qi/yemi/idle; rosa's own effects below).
