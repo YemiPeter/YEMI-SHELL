@@ -217,6 +217,7 @@ class QiSafety(unittest.TestCase):
         for name, src in (("rosa", rosa), ("first island", first)):
             self.assertRegex(src, r'QiGlass\.GlassBackdrop \{[^}]*element: "island"', name + ": no glass backdrop")
             self.assertIn("QiGlass.BoxGlass {", src, name + ": no glass under the body")
+            self.assertRegex(src, r'QiGlass\.GlassBackdrop \{[^}]*captureWindows: false', name + ": the always-on island must not capture windows live (the shell died)")
         self.assertIn('color: QsSingletons.Flags.islandGlass && !win.attachedNotch ? "transparent"', rosa)
         self.assertIn('color: Settings.glass ? "transparent" : Theme.island', first)
 

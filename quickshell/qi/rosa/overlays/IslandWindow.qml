@@ -184,7 +184,8 @@ PanelWindow {
     }
 
     // YEMI-Shell: island glass: the backdrop the island glass reads (wallpaper and windows behind)
-    QiGlass.GlassBackdrop { id: yemiBackdrop; element: "island"; hostWindow: win; gateEnabled: false }
+    // wallpaper only: capturing every window behind an always-on island live made the shell die
+    QiGlass.GlassBackdrop { id: yemiBackdrop; element: "island"; hostWindow: win; gateEnabled: false; captureWindows: false }
 
     mask: Region { item: stage }
 
