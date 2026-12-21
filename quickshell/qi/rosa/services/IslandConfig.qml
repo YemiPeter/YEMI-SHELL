@@ -35,7 +35,7 @@ Singleton {
 
     function sourceTitle(key) { return I18n.t("isle.src." + key); }
 
-    readonly property var spec: ({workspaceIndicators:{type:"bool",def:false},trayShakeEnabled:{type:"bool",def:true},
+    readonly property var spec: ({workspaceIndicators:{type:"bool",def:true /* YEMI-Shell: workspace dots on */},trayShakeEnabled:{type:"bool",def:true},
         reserveClockSpace:{type:"bool",def:true},
         mediaGradient:{type:"bool",def:true},
         mediaGradientCustom:{type:"bool",def:false},
@@ -186,7 +186,7 @@ Singleton {
         sparks:      { type: "bool", def: true },
         hero:        { type: "bool", def: true },
         anticipate:  { type: "bool", def: true },
-        comet:       { type: "bool", def: false },
+        comet:       { type: "bool", def: true /* YEMI-Shell: comet on */ },
         micRim:      { type: "bool", def: true },
         magnet:      { type: "bool", def: true },
 

@@ -10,7 +10,7 @@ command installs everything and the shell is easy to use. Owner: Yemi Peter. Rep
 (`origin`). `upstream` is `YEMI-DEV`: never push there.
 
 Read in this order: `docs/MAP.md` (the plan by category A to K), `docs/NOT-DONE.md` (everything still open
-and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `docs/FLAGS.md` (all 76 settings),
+and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `docs/FLAGS.md` (all 85 settings),
 `docs/ALT-SWITCHER.md` and `quickshell/tests/README.md`.
 
 ## Where we are
@@ -73,7 +73,7 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
 
 ```bash
 python3 -m unittest discover -s quickshell/tests -v     # 1 expected failure: dark-vs-light check (category G backlog)
-node --test 'quickshell/tests/js/*.test.js'              # 111 tests
+node --test 'quickshell/tests/js/*.test.js'              # 120 tests
 bash quickshell/tests/qml/players-pick.sh                # runs a real Quickshell with fake players
 bash quickshell/tests/qml/island-load.sh                 # island views load against fakes
 bash quickshell/tests/qml/island-adapters.sh             # island adapters against fakes of our services
@@ -90,6 +90,7 @@ bash quickshell/tests/qml/qi-island.sh                  # Quickintosh notch as t
 bash quickshell/tests/qml/qi-settings.sh                # Settings window (qi-settings.qml): pages load, backend refuses system changes
 bash quickshell/tests/qml/qi-rosa.sh                    # Rosa's island: every rosa/shelf file compiles, brightness bridge, no Jarvis
 bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ compiles (the Quickintosh desktop style)
+bash quickshell/tests/qml/idle-life.sh                  # the resting island's idle life: clock, date, eyes, timer, charge, glances
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

@@ -90,6 +90,14 @@ Singleton {
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
+    property alias idleLife: adapter.idleLife
+    property alias idleFace: adapter.idleFace
+    property alias idleDateEvery: adapter.idleDateEvery
+    property alias idleGlance: adapter.idleGlance
+    property alias idleBreathe: adapter.idleBreathe
+    property alias idleSweep: adapter.idleSweep
+    property alias idleSleep: adapter.idleSleep
+    property alias idleSleepAfter: adapter.idleSleepAfter
     property alias backdropEffects: adapter.backdropEffects
     property alias backdropDim: adapter.backdropDim
     property alias backdropVignette: adapter.backdropVignette
@@ -266,6 +274,18 @@ Singleton {
             // Which island the island style shows: "notch" (Quickintosh's notch) or
             // "rosa" (rosa's island, Quickintosh's default).
             property string islandKind: "notch"
+            // The resting island's "idle life" (qi/yemi/idle, rosa and the island style): on/off; the
+            // face ("mix": clock with eye peeks, "clock", "eyes"); the clock turns into the date every N
+            // minutes (0 = never); weather and battery glances; breathing; light sweep; sleep (shrinks to
+            // a dot) after N seconds of rest.
+            property bool idleLife: true
+            property string idleFace: "mix"
+            property int idleDateEvery: 5
+            property bool idleGlance: true
+            property bool idleBreathe: true
+            property bool idleSweep: true
+            property bool idleSleep: true
+            property int idleSleepAfter: 180
     property bool backdropEffects: true
     property real backdropDim: 0.20
     property real backdropVignette: 0.35

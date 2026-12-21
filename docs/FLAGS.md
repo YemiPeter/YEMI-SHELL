@@ -27,7 +27,7 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (77)
+## Keys (85)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
@@ -81,6 +81,14 @@ Keys are read directly from the file by shell scripts too (marked
 | `islandWeatherPlace` | string | `""` | Island style: weather place, a city ("Lagos", "Lagos, NG") or "lat,lon"; empty = no weather. The place is sent to Open-Meteo (geocoding and forecast). | quickshell/qi/services/WeatherState.qml |
 | `islandLyrics` | bool | `true` | Island media card: synced lyrics in the bottom row (fetched from lrclib.net, which receives the track details). Off stops the fetching. | modules/island/services/Settings.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `islandKind` | string | `"notch"` | Island style: which island is shown, `"notch"` (Quickintosh's notch) or `"rosa"` (rosa's island, with the Quickintosh shelf). Switched in the island's Settings tab. | modules/island/IslandRoot.qml |
+| `idleLife` | bool | `true` | Resting island (rosa and the island style): idle life on/off: rolling clock, date, glances, eyes, breathing, light sweep. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleFace` | string | `"mix"` | Resting island face: `"mix"` (clock, with the eyes peeking out every 90 s), `"clock"` or `"eyes"`. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleDateEvery` | int | `5` | Resting island: the clock rolls over to the date for 8 s every N minutes; `0` = never. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleGlance` | bool | `true` | Resting island: weather and battery glances, one after another every 45 s. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleBreathe` | bool | `true` | Resting island: the pill slowly breathes (swells and settles). | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleSweep` | bool | `true` | Resting island: a soft light streak runs across the pill every few seconds. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleSleep` | bool | `true` | Resting island: after `idleSleepAfter` seconds of rest it shrinks to a small dot (rosa's doze); it wakes on hover or any activity. | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
+| `idleSleepAfter` | int | `180` | Resting island: seconds of rest before it sleeps (see `idleSleep`). | quickshell/qi/yemi/idle/IdleLife.qml<br>quickshell/qi/rosa/overlays/IslandWindow.qml |
 | `islandGlass` | bool | `true` | Island style: glass look (see-through fill, Hyprland blur). | modules/island/services/Settings.qml<br>modules/island/components/tabs/SettingsTab.qml |
 | `barStyle` | string | `"pill"` | Bar style: `pill` (default), `island` (floating dynamic island) or `quickintosh` (Quickintosh's whole desktop: menu bar, control centre, dock, Spotlight, widgets). `qs ipc call barStyle set <style>`. | shell.qml<br>modules/pill/PillOverlay.qml<br>modules/pill/BarPills.qml |
 | `backdropEffects` | bool | `true` | Enable backdrop effects (Niri QML backdrop). | modules/background/Backdrop.qml |

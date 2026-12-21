@@ -14,6 +14,8 @@ import "../reusables"
 import qs.qi.rosa.services
 import "../../island-shelf" as ShelfVisual
 import qs.qi.services as NativeSettings
+import "../../yemi/idle" as YemiIdle
+import "../../../singletons" as QsSingletons
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -538,7 +540,7 @@ PanelWindow {
         response: win.hub.kind === "osd" ? 0.16 : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
         damping: Motion.isleWidthDamping
-        target: hiddenEventReveal.blank ? IslandConfig.s("pillMin"):pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)
+        target: yemiIdle.shown ? yemiIdle.wantWidth : hiddenEventReveal.blank ? IslandConfig.s("pillMin"):pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)
         epsilon: 0.25
         Component.onCompleted: pillWidth.land()
     }
@@ -924,7 +926,7 @@ PanelWindow {
     }
 
     readonly property bool restful:
-        IslandConfig.s("sleep") && win.hub.kind === "clock"
+        (IslandConfig.s("sleep") || QsSingletons.Flags.idleSleep) && (win.hub.kind === "clock" || win.hub.kind === "")
         && !win.hub.miniMedia && win.hub.leftKind === ""
         && !win.hovering && !win.wide && !win.hub.pinned
         && !(IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen))
@@ -933,7 +935,7 @@ PanelWindow {
     onRestfulChanged: if (!win.restful) win.asleep = false
 
     Timer {
-        interval: IslandConfig.s("sleepSec") * 1000
+        interval: QsSingletons.Flags.idleSleep ? QsSingletons.Flags.idleSleepAfter * 1000 : IslandConfig.s("sleepSec") * 1000 /* YEMI-Shell */
         running: win.restful && !win.asleep && win.visible
         onTriggered: win.asleep = true
     }
@@ -1451,6 +1453,7 @@ PanelWindow {
                * (1 + 0.22 * win.breath * doze.value)
                * (1 - Motion.isleWindupScale * windup.value)
                * (1 + 0.016 * voice.value)
+               * yemiIdle.breath /* YEMI-Shell: idle breathing */
 
         readonly property real rush:
             morph.velocity * 0.16
@@ -1757,6 +1760,29 @@ PanelWindow {
                 border: false
                 grain: false
                 strength: 0.6
+            }
+
+            // YEMI-Shell: idle life (qi/yemi/idle): clock and date, glances, eyes, breathing, light sweep
+            YemiIdle.IdleLife {
+                id: yemiIdle
+                anchors.fill: parent
+                z: 5
+                active: QsSingletons.Flags.idleLife && win.presentationWanted
+                    && (win.hub.kind === "" || win.hub.kind === "clock") && win.hub.leftKind === ""
+                    && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover
+                    && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent
+                pillH: stage.pillH
+                fontFamily: Fonts.display
+                glyphFamily: Fonts.glyph
+                options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,
+                            glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,
+                            sweep: QsSingletons.Flags.idleSweep })
+                glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,
+                              text: Math.round(Weather.temp) + "° " + Weather.text }] : [])
+                    .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",
+                              text: Power.percent + "%" + (Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])
+                charging: Power.charging
+                batteryPercent: Power.present ? Power.percent : -1
             }
 
             IslandRim {

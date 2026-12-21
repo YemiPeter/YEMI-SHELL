@@ -490,6 +490,130 @@ def systemtray(s):
         s = add_import(s, 'import "../../../../yemi/TrayFilter.js" as TrayFilter')
     return s
 
+IDLE_LIFE = (
+    '            // YEMI-Shell: idle life (qi/yemi/idle): clock and date, glances, eyes, breathing, light sweep\n'
+    '            YemiIdle.IdleLife {\n'
+    '                id: yemiIdle\n'
+    '                anchors.fill: parent\n'
+    '                z: 5\n'
+    '                active: QsSingletons.Flags.idleLife && win.presentationWanted\n'
+    '                    && (win.hub.kind === "" || win.hub.kind === "clock") && win.hub.leftKind === ""\n'
+    '                    && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover\n'
+    '                    && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent\n'
+    '                pillH: stage.pillH\n'
+    '                fontFamily: Fonts.display\n'
+    '                glyphFamily: Fonts.glyph\n'
+    '                options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,\n'
+    '                            glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,\n'
+    '                            sweep: QsSingletons.Flags.idleSweep })\n'
+    '                glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,\n'
+    '                              text: Math.round(Weather.temp) + "° " + Weather.text }] : [])\n'
+    '                    .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",\n'
+    '                              text: Power.percent + "%" + (Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])\n'
+    '                charging: Power.charging\n'
+    '                batteryPercent: Power.present ? Power.percent : -1\n'
+    '            }\n\n')
+
+def islandwindowidle(s):
+    # The resting island showed a still black pill (its clock source is off upstream). YEMI's idle
+    # life draws inside it and sizes it, the pill breathes, and Flags.idleSleep uses rosa's own doze.
+    if 'YemiIdle.IdleLife' not in s:
+        s = add_import(s, 'import "../../yemi/idle" as YemiIdle')
+        s = add_import(s, 'import "../../../singletons" as QsSingletons')
+        s, n = re.subn(r'(            IslandRim \{\n                visible:win\.wideKind!=="media" && !pill\.newEvent\n)', IDLE_LIFE.replace('\\', '\\\\') + r'\1', s, count=1)
+        assert n == 1, 'IslandRim in surface not found'
+        s, n = re.subn(r'(        target: )(hiddenEventReveal\.blank \? IslandConfig\.s\("pillMin"\):)', r'\1yemiIdle.shown ? yemiIdle.wantWidth : \2', s, count=1)
+        assert n == 1, 'pillWidth target not found'
+        s, n = re.subn(r'(               \* \(1 \+ 0\.016 \* voice\.value\)\n)', r'\1               * yemiIdle.breath /* YEMI-Shell: idle breathing */\n', s, count=1)
+        assert n == 1, 'stage scale not found'
+        s, n = re.subn(r'(    readonly property bool restful:\n        )IslandConfig\.s\("sleep"\) && win\.hub\.kind === "clock"',
+            r'\1(IslandConfig.s("sleep") || QsSingletons.Flags.idleSleep) && (win.hub.kind === "clock" || win.hub.kind === "")', s, count=1)
+        assert n == 1, 'restful not found'
+        s, n = re.subn(r'        interval: IslandConfig\.s\("sleepSec"\) \* 1000\n',
+            '        interval: QsSingletons.Flags.idleSleep ? QsSingletons.Flags.idleSleepAfter * 1000 : IslandConfig.s("sleepSec") * 1000 /* YEMI-Shell */\n', s, count=1)
+        assert n == 1, 'sleep timer not found'
+    return s
+
+def islandconfigdefaults(s):
+    # YEMI-Shell defaults for the owner's "all of them": the notification comet and the workspace dots on.
+    if 'YEMI-Shell: comet on' not in s:
+        s, n = re.subn(r'comet:(\s*)\{ type: "bool", def: false \}', r'comet:\1{ type: "bool", def: true /* YEMI-Shell: comet on */ }', s, count=1)
+        assert n == 1, 'comet default not found'
+        s, n = re.subn(r'workspaceIndicators:\{type:"bool",def:false\}', 'workspaceIndicators:{type:"bool",def:true /* YEMI-Shell: workspace dots on */}', s, count=1)
+        assert n == 1, 'workspaceIndicators default not found'
+    return s
+
+IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island does (Flags.idle*, qi/yemi/idle; rosa's own effects below).
+    ContentSection {
+        title: I18n.tr("Idle animations")
+        ConfigSwitch {
+            objectName: "yemiIdleLife"
+            text: I18n.tr("Animate the island at rest")
+            checked: QsSingletons.Flags.idleLife
+            onToggled: value => QsSingletons.Flags.idleLife = value
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            enabled: QsSingletons.Flags.idleLife
+            Text { Layout.fillWidth: true; text: I18n.tr("Face"); color: Theme.textPrimary; font.pixelSize: 13 }
+            TahoeCombo {
+                objectName: "yemiIdleFace"
+                model: [I18n.tr("Clock, eyes peek out"), I18n.tr("Clock"), I18n.tr("Eyes")]
+                currentIndex: Math.max(0, ["mix", "clock", "eyes"].indexOf(QsSingletons.Flags.idleFace))
+                onActivated: index => QsSingletons.Flags.idleFace = ["mix", "clock", "eyes"][index]
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            enabled: QsSingletons.Flags.idleLife
+            Text { Layout.fillWidth: true; text: I18n.tr("Show the date"); color: Theme.textPrimary; font.pixelSize: 13 }
+            TahoeCombo {
+                objectName: "yemiIdleDate"
+                readonly property var values: [0, 1, 5, 15, 60]
+                model: [I18n.tr("Never"), I18n.tr("Every minute"), I18n.tr("Every 5 minutes"), I18n.tr("Every 15 minutes"), I18n.tr("Every hour")]
+                currentIndex: Math.max(0, values.indexOf(QsSingletons.Flags.idleDateEvery))
+                onActivated: index => QsSingletons.Flags.idleDateEvery = values[index]
+            }
+        }
+        Repeater {
+            model: [
+                { key: "idleGlance", label: I18n.tr("Weather and battery glances") },
+                { key: "idleBreathe", label: I18n.tr("Breathing") },
+                { key: "idleSweep", label: I18n.tr("Light sweep") },
+                { key: "idleSleep", label: I18n.tr("Sleep after 3 minutes at rest") }
+            ]
+            delegate: ConfigSwitch {
+                required property var modelData
+                enabled: QsSingletons.Flags.idleLife
+                text: modelData.label
+                checked: QsSingletons.Flags[modelData.key]
+                onToggled: value => QsSingletons.Flags[modelData.key] = value
+            }
+        }
+        Repeater {
+            model: [
+                { key: "magnet", label: I18n.tr("Stretch toward the pointer") },
+                { key: "comet", label: I18n.tr("Notification drop") },
+                { key: "sparks", label: I18n.tr("Sparkles on new events") },
+                { key: "workspaceIndicators", label: I18n.tr("Workspace dots") }
+            ]
+            delegate: ConfigSwitch {
+                required property var modelData
+                text: modelData.label
+                checked: Rosa.IslandConfig.s(modelData.key)
+                onToggled: function(value) { Rosa.IslandConfig.setStyle(modelData.key, value) }
+            }
+        }
+    }
+
+"""
+
+def rosapageidle(s):
+    if 'YEMI-Shell: idle animations' not in s:
+        s, n = re.subn(r'(    readonly property var settingsHost:QsWindow\.window\n)', lambda m: IDLE_SECTION + m.group(1), s, count=1)
+        assert n == 1, 'RosaPage settingsHost not found'
+    return s
+
 def controlgallery(s):
     if 'YEMI-Shell: no maximumSize' not in s:
         s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
@@ -560,8 +684,11 @@ patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('rosa/overlays/IslandWindow.qml', islandwindowclose)
 patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
+patch('rosa/overlays/IslandWindow.qml', islandwindowidle)
+patch('rosa/services/IslandConfig.qml', islandconfigdefaults)
 patch('ui/topbar/statusarea/systemtray/SystemTray.qml', systemtray)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
+patch('ui/settings/pages/RosaPage.qml', rosapageidle)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
 if fails:
