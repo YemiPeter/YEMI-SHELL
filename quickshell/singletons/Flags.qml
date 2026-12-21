@@ -283,9 +283,9 @@ Singleton {
             property string idleFace: "datetime"
             property bool idleClock24: false
             property int idleDateEvery: 5
-            property bool idleGlance: true
-            property bool idleBreathe: true
-            property bool idleSweep: true
+            property bool idleGlance: false
+            property bool idleBreathe: false
+            property bool idleSweep: false
             property bool idleSleep: true
             property int idleSleepAfter: 180
     property bool backdropEffects: true
