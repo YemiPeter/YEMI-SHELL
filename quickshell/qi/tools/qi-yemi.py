@@ -453,6 +453,34 @@ def islandwindowdashboard(s):
         assert n == 1, 'dashboardRequested not found'
     return s
 
+def islandwindowclose(s):
+    # Upstream the open dashboard only closed by tapping the island again or right-clicking its body:
+    # taps outside went to the app below and its pointer-left check is switched off, so it stayed open.
+    if 'YEMI-Shell: tap outside closes' not in s:
+        s, n = re.subn(r'(    LazyLoader \{\n)(        active: IslandConfig\.s\("dashboardEnabled"\) && !IslandBus\.locked\n        IslandDashboard \{\n)',
+            r'\1        id: yemiDashboardLoader\n\2', s, count=1)
+        assert n == 1, 'dashboard LazyLoader not found'
+        s, n = re.subn(r'(    mask: Region \{ item: stage \}\n)',
+            r'    // YEMI-Shell: tap outside closes the open dashboard. The grab holds the island and the dashboard,\n'
+            r'    // so taps on either keep working; a tap anywhere else clears it. Starts once the dashboard is on screen.\n'
+            r'    HyprlandFocusGrab {\n'
+            r'        active: win.dashboardRequested && win.dashboardCover && !!yemiDashboardLoader.item\n'
+            r'        windows: [win, yemiDashboardLoader.item].filter(w => !!w)\n'
+            r'        onCleared: win.dashboardRequested = false\n'
+            r'    }\n\n\1', s, count=1)
+        assert n == 1, 'IslandWindow mask not found'
+    return s
+
+def dashboardesc(s):
+    # Esc is the backup close: the open dashboard takes the keyboard (Exclusive) so Esc always reaches it.
+    if 'YEMI-Shell: Esc closes' not in s:
+        s, n = re.subn(r'    WlrLayershell\.keyboardFocus: WlrKeyboardFocus\.OnDemand\n',
+            r'    // YEMI-Shell: Esc closes the open dashboard (backup for a tap outside); it takes the keyboard while open\n'
+            r'    WlrLayershell.keyboardFocus: panel.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand\n'
+            r'    Shortcut { sequences: ["Escape"]; enabled: panel.expanded; context: Qt.WindowShortcut; onActivated: panel.dismissed() }\n', s, count=1)
+        assert n == 1, 'dashboard keyboardFocus not found'
+    return s
+
 def controlgallery(s):
     if 'YEMI-Shell: no maximumSize' not in s:
         s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
@@ -521,6 +549,8 @@ patch('tahoedock/TahoeDockSurface.qml', placeicons)
 patch('settingsapp/CloudProviderIcon.qml', placeicons)
 patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
+patch('rosa/overlays/IslandWindow.qml', islandwindowclose)
+patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
