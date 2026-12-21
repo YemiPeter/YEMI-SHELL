@@ -74,9 +74,12 @@ Item {
             }
             var bright = Math.abs(Fake.Brightness.lastSet - 0.3) < 0.001 && Math.abs(BrightnessController.value - 0.3) < 0.001;
             var jarvis = Rosa.Jarvis.active === false && Rosa.Jarvis.state === "idle";
+            // rosa's weather reads the shell's (WeatherState), WMO codes turned into wttr.in's
+            WeatherState.tempC = 21; WeatherState.weatherCode = 61;
+            var weather = Rosa.Weather.temp === 21 && Rosa.Weather.code === 296 && Rosa.Weather.isRain(Rosa.Weather.code);
             var keyed = keys();
-            console.log("RESULT QIROSA " + (bad.length === 0 && bright && jarvis && keyed ? "ok"
-                : "bad compile=[" + bad.join("\n  ") + "] brightness=" + bright + " jarvis=" + jarvis + " keys=" + keyed + " reveals=" + JSON.stringify(reveals) + " closes=" + closes + " notch=" + notchChanges));
+            console.log("RESULT QIROSA " + (bad.length === 0 && bright && jarvis && keyed && weather ? "ok"
+                : "bad compile=[" + bad.join("\n  ") + "] brightness=" + bright + " jarvis=" + jarvis + " weather=" + weather + " keys=" + keyed + " reveals=" + JSON.stringify(reveals) + " closes=" + closes + " notch=" + notchChanges));
             Qt.quit();
         }
     }
