@@ -459,7 +459,50 @@ def controlgallery(s):
         assert n == 1, 'ControlGallery maximumSize not found'
     return s
 
+def networkmanager(s):
+    if 'YEMI-Shell: listed' not in s:
+        s, n = re.subn(r'(    readonly property string emptyMessage: \{\n        const pt = I18n\.lang === "pt_BR"\n)',
+            r'''    // YEMI-Shell: listed. Until the first network list arrives (nmcli takes a few seconds),
+    // say "Scanning…" instead of "No networks found" or "Wi-Fi off".
+    property bool listed: false
+\1        if (!simulating && !listed) return pt ? "Procurando redes…" : "Scanning…"
+''', s, count=1)
+        assert n == 1, 'emptyMessage not found'
+        s, n = re.subn(r'(                var PLACEHOLDER = "STRWHICHHOPEFULLYWONTBEUSED"\n)', r'                root.listed = true\n\1', s, count=1)
+        assert n == 1, 'network list parse not found'
+    return s
+
 patch('rosa/overlays/Island.qml', rosaislandipc)
+FREEDESKTOP = 'file:///usr/share/sounds/freedesktop/stereo/'
+
+def notificationaudio(s):
+    if 'YEMI-Shell: freedesktop' not in s:
+        s, n = re.subn(r" readonly property var names:\['Rebound','Glass','Ping','Custom File'\]",
+            " // YEMI-Shell: freedesktop tones (sound-theme-freedesktop). Their Rebound, Glass and Ping are\n"
+            " // Apple's sounds, not ours to publish; the keys stay so saved choices keep working.\n"
+            " readonly property var names:['Message','Bell','Complete','Custom File']\n"
+            " readonly property var files:({rebound:'message.oga',glass:'bell.oga',ping:'complete.oga'})", s, count=1)
+        assert n == 1, 'tone names not found'
+        s, n = re.subn(r"readonly property url selectedSource:preferences\.sound==='custom' \? preferences\.soundFile:\(Quickshell\.shellDir \+ \"/qi\"\)\+'/notification-sounds/assets/'\+\(keys\.includes\(preferences\.sound\) \? preferences\.sound:'rebound'\)\+'\.wav'",
+            "readonly property url selectedSource:preferences.sound==='custom' ? preferences.soundFile:'" + FREEDESKTOP + "'+(files[preferences.sound] || files.rebound)", s, count=1)
+        assert n == 1, 'selectedSource not found'
+        # .oga plays through MediaPlayer (SoundEffect reads only WAV)
+        s, n = re.subn(r"  if\(preferences\.sound==='custom'\)\{\n   player\.source=selectedSource", "  if(true){ // YEMI-Shell: freedesktop .oga tones play through MediaPlayer\n   player.source=selectedSource", s, count=1)
+        assert n == 1, 'custom branch not found'
+        s, n = re.subn(r"id:effect;source:root\.preferences\.sound==='custom' \? '':root\.selectedSource", "id:effect;source:'' /* YEMI-Shell: unused, MediaPlayer plays every tone */", s, count=1)
+        assert n == 1, 'SoundEffect source not found'
+    return s
+
+def incomingringtone(s):
+    if 'YEMI-Shell: freedesktop' not in s:
+        s, n = re.subn(r":\(Quickshell\.shellDir \+ \"/qi\"\)\+'/rosa/ringtones/'\+\(preferences\.callRingtone==='reflection' \? 'reflection':'opening'\)\+'\.m4r'",
+            ":'" + FREEDESKTOP + "phone-incoming-call.oga' /* YEMI-Shell: freedesktop ringtone; rosa's are Apple's */", s, count=1)
+        assert n == 1, 'ringtone source not found'
+    return s
+
+patch('services/NetworkManager.qml', networkmanager)
+patch('services/NotificationAudio.qml', notificationaudio)
+patch('rosa/services/IncomingRingtone.qml', incomingringtone)
 def trashconfirm(s):
     if 'yemi/trash-full.svg' not in s:
         s, n = re.subn(r"'/assets/icons_desktop/MacTahoe-light/places/scalable/user-trash-full\.svg'", "'/assets/icons/yemi/trash-full.svg' /* YEMI-Shell: no MacTahoe icons */", s, count=1)

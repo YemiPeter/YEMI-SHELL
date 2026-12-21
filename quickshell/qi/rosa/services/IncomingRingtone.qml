@@ -9,7 +9,7 @@ Singleton{
  id:root
  readonly property var preferences:SettingsPreferences.notifications
  readonly property bool ringing:VoiceCalls.enabled && VoiceCalls.showIncoming && preferences.callRingtoneEnabled
- readonly property url source:preferences.callRingtone==='custom' ? preferences.callRingtoneFile:(Quickshell.shellDir + "/qi")+'/rosa/ringtones/'+(preferences.callRingtone==='reflection' ? 'reflection':'opening')+'.m4r'
+ readonly property url source:preferences.callRingtone==='custom' ? preferences.callRingtoneFile:'file:///usr/share/sounds/freedesktop/stereo/phone-incoming-call.oga' /* YEMI-Shell: freedesktop ringtone; rosa's are Apple's */
  onRingingChanged:{if(ringing && preferences.callRingtoneVolume>0 && /^(file:|\/)/.test(String(source)))player.play();else player.stop()}
  onSourceChanged:player.stop()
  AudioOutput{id:audio;volume:Math.max(0,Math.min(1,root.preferences.callRingtoneVolume))}

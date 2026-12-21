@@ -110,6 +110,15 @@ class QiSafety(unittest.TestCase):
         self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES"),
                         "query() must refuse first")
 
+    def test_no_apple_sounds(self):
+        # Their notification tones and rosa's ringtones are Apple's system sounds; YEMI-Shell
+        # plays the freedesktop sound theme instead.
+        bad = []
+        for sub in ("notification-sounds", os.path.join("rosa", "ringtones")):
+            for root, _, files in os.walk(os.path.join(QI, sub)):
+                bad += [os.path.join(root, f) for f in files if f.lower().endswith((".wav", ".m4r", ".caf", ".aiff", ".mp3", ".ogg", ".oga"))]
+        self.assertEqual(bad, [])
+
     def test_icons_are_ours_or_reviewed(self):
         # Much of Quickintosh's assets/icons is Apple artwork. Every icon file here must be in a
         # reviewed open folder (Feather in notch/, Material in menu-actions/, plain media glyphs in music/),

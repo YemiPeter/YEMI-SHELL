@@ -56,8 +56,12 @@ Singleton {
     readonly property bool wifiEnabled: simulating ? preview !== "off" : radioEnabled
     readonly property list<AccessPoint> networks: !wifiEnabled || !wifiAvailable ? [] : simulating ? samples : realNetworks
     readonly property list<AccessPoint> networksKnown: !wifiEnabled || !wifiAvailable ? [] : simulating ? samples : realKnown
+    // YEMI-Shell: listed. Until the first network list arrives (nmcli takes a few seconds),
+    // say "Scanning…" instead of "No networks found" or "Wi-Fi off".
+    property bool listed: false
     readonly property string emptyMessage: {
         const pt = I18n.lang === "pt_BR"
+        if (!simulating && !listed) return pt ? "Procurando redes…" : "Scanning…"
         if (!wifiEnabled) return I18n.tr("Wi-Fi désactivé")
         if (!wifiAvailable) return I18n.tr("Aucune carte Wi-Fi disponible")
         if (scanning) return pt ? "Procurando redes…" : "Scanning…"
@@ -475,6 +479,7 @@ Singleton {
         environment: ({ LANG: "C", LC_ALL: "C" })
         stdout: StdioCollector {
             onStreamFinished: {
+                root.listed = true
                 var PLACEHOLDER = "STRWHICHHOPEFULLYWONTBEUSED"
                 var lines       = text.trim().split("\n")
                 var allNets     = []
