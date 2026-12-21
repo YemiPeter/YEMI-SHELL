@@ -85,7 +85,7 @@ Item {
     }
 }
 QML
-files="$(cd "$tmp" && { printf '%s\n' qi/RosaIntegration.qml qi/yemi/RosaHost.qml modules/island/IslandRoot.qml modules/island/IslandWindow.qml; \
+files="$(cd "$tmp" && { printf '%s\n' qi/RosaIntegration.qml qi/yemi/RosaHost.qml modules/island/IslandRoot.qml modules/island/IslandWindow.qml modules/island/FirstIsland.qml qi/yemi/QuickintoshRoot.qml; \
     find qi/rosa qi/island-shelf -name '*.qml' | sort; } | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')"
 python3 - "$tmp/modules/island/QiRosaCheck.qml" "$files" <<'PY'
 import sys

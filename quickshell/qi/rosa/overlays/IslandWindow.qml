@@ -1772,7 +1772,11 @@ PanelWindow {
                     && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover
                     && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent
                 pillH: stage.pillH
-                fontFamily: Fonts.display
+                // like the pill bar at rest: its font, a 16 px bold time, 18 px either side, at least 160 px wide
+                fontFamily: QsSingletons.Theme.font
+                textPx: 16
+                padX: 36
+                minWidth: 160
                 glyphFamily: Fonts.glyph
                 options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,
                             glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,

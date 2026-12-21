@@ -18,6 +18,9 @@ Item {
     property color dim: "#9a9aa0"
     property color accent: "#64d2ff"
     property string fontFamily: "Inter"
+    property real textPx: Math.round(root.pillH * 0.52)   // the time and date size (rosa: 16, like the pill bar)
+    property real minWidth: root.pillH * 3.4              // the resting pill is never narrower than this
+    property real padX: root.pillH * 1.3                  // room left and right of the time
     property string glyphFamily: "Symbols Nerd Font Mono"
     property var options: ({})             // idlelife.js options (face, dateEveryMin, glance...)
     property var glances: []               // [{key, glyph, text, color}]
@@ -34,7 +37,7 @@ Item {
         const n = root.scene.name, h = root.pillH;
         if (n === "eyes") return h * 2.9;
         // a workspace switch keeps the size, like the first island
-        if (n === "clock" || n === "date" || n === "workspace") return Math.max(h * 3.4, clockRow.implicitWidth + h * 1.3);
+        if (n === "clock" || n === "date" || n === "workspace") return Math.max(root.minWidth, clockRow.implicitWidth + root.padX);
         if (n === "glance") return glanceRow.implicitWidth + h * 1.1;
         if (n === "timer") return timerRow.implicitWidth + h * 1.1;
         if (n === "charge") return chargeRow.implicitWidth + h * 1.1;
@@ -132,8 +135,8 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
                 color: root.ink
                 font.family: root.fontFamily
-                font.pixelSize: Math.round(root.pillH * 0.52)
-                font.weight: Font.DemiBold
+                font.pixelSize: root.textPx
+                font.weight: Font.Bold
                 font.features: { "tnum": 1 }
                 y: front ? (parent.height - height) / 2 : (opacity > 0.01 ? -height : parent.height)
                 opacity: front ? 1 : 0
@@ -149,7 +152,7 @@ Item {
             text: L.clockText(new Date(root.now), true)
             color: root.dim
             font.family: root.fontFamily
-            font.pixelSize: Math.round(root.pillH * 0.52)
+            font.pixelSize: root.textPx
             font.weight: Font.Normal
         }
         }

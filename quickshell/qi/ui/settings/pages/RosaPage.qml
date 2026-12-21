@@ -16,7 +16,7 @@ ContentPage {
     signal navigate(string page)
     pageTitle: "Dynamic Island"
     property bool weatherLocationRevealed:false
-    // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
+    // YEMI-Shell: island kind. Which island the island and Mac styles show (Flags.islandKind): the first island or rosa.
     ContentSection {
         title: I18n.tr("Island")
         RowLayout {
@@ -24,9 +24,9 @@ ContentPage {
             Text { Layout.fillWidth: true; text: I18n.tr("Island"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiIslandKind"
-                model: ["Notch", "Rosa"]
+                model: ["Island", "Rosa"]
                 currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
-                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "notch"
+                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "island"
             }
         }
         RowLayout {

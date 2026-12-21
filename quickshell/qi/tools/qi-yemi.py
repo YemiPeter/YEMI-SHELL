@@ -396,7 +396,7 @@ def rosapage(s):
     s = add_import(s, 'import "../../../../singletons" as QsSingletons')
     if 'YEMI-Shell: island kind' not in s:
         s, n = re.subn(r'(    property bool weatherLocationRevealed:false\n)',
-            r'''\1    // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
+            r'''\1    // YEMI-Shell: island kind. Which island the island and Mac styles show (Flags.islandKind): the first island or rosa.
     ContentSection {
         title: I18n.tr("Island")
         RowLayout {
@@ -404,9 +404,9 @@ def rosapage(s):
             Text { Layout.fillWidth: true; text: I18n.tr("Island"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiIslandKind"
-                model: ["Notch", "Rosa"]
+                model: ["Island", "Rosa"]
                 currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
-                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "notch"
+                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "island"
             }
         }
         RowLayout {
@@ -501,7 +501,11 @@ IDLE_LIFE = (
     '                    && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover\n'
     '                    && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent\n'
     '                pillH: stage.pillH\n'
-    '                fontFamily: Fonts.display\n'
+    '                // like the pill bar at rest: its font, a 16 px bold time, 18 px either side, at least 160 px wide\n'
+    '                fontFamily: QsSingletons.Theme.font\n'
+    '                textPx: 16\n'
+    '                padX: 36\n'
+    '                minWidth: 160\n'
     '                glyphFamily: Fonts.glyph\n'
     '                options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,\n'
     '                            glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,\n'
@@ -541,6 +545,12 @@ def islandconfigdefaults(s):
     if 'YEMI-Shell: comet on' not in s:
         s, n = re.subn(r'comet:(\s*)\{ type: "bool", def: false \}', r'comet:\1{ type: "bool", def: true /* YEMI-Shell: comet on */ }', s, count=1)
         assert n == 1, 'comet default not found'
+    if 'YEMI-Shell: pill bar size' not in s:
+        # the resting island is the pill bar's size: 38 px tall, at least 160 px wide
+        s, n = re.subn(r'pillHeight:(\s*)\{ type: "int", def: 26,', r'pillHeight:\1{ type: "int", def: 38 /* YEMI-Shell: pill bar size */,', s, count=1)
+        assert n == 1, 'pillHeight default not found'
+        s, n = re.subn(r'pillMin:(\s*)\{ type: "int", def: 92,', r'pillMin:\1{ type: "int", def: 160,', s, count=1)
+        assert n == 1, 'pillMin default not found'
     return s
 
 IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island does (Flags.idle*, qi/yemi/idle; rosa's own effects below).
