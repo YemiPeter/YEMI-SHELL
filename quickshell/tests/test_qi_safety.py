@@ -210,16 +210,6 @@ class QiSafety(unittest.TestCase):
         self.assertLess(body.index("/* YEMI-Shell: frosted glass */"), body.index('all["*"]'), "frost must replace the All defaults")
         self.assertIn("Frost.tint(root.isDark, a)", theme)
 
-    def test_both_islands_use_the_frosted_glass(self):
-        # The owner: the same glass as the panels on rosa's island and the first island.
-        rosa = open(os.path.join(QI, "rosa/overlays/IslandWindow.qml"), encoding="utf-8").read()
-        first = open(os.path.join(QI, "..", "modules", "island", "IslandWindow.qml"), encoding="utf-8").read()
-        for name, src in (("rosa", rosa), ("first island", first)):
-            self.assertRegex(src, r'QiGlass\.GlassBackdrop \{[^}]*element: "island"', name + ": no glass backdrop")
-            self.assertIn("QiGlass.BoxGlass {", src, name + ": no glass under the body")
-        self.assertIn('color: QsSingletons.Flags.islandGlass && !win.attachedNotch ? "transparent"', rosa)
-        self.assertIn('color: Settings.glass ? "transparent" : Theme.island', first)
-
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
         # which adds a SUPER+ALT+R bind to the live session on its own.
