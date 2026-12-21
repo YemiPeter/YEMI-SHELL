@@ -699,8 +699,7 @@ def islandwindowtahoe(s):
         s = add_import(s, 'import qs.qi.components.glass as QiGlass')
         s, n = re.subn(r'(    mask: Region \{ item: stage \}\n)',
             r'    // YEMI-Shell: island glass: the backdrop the island glass reads (wallpaper and windows behind)\n'
-            r'    // wallpaper only: capturing every window behind an always-on island live made the shell die\n'
-            r'    QiGlass.GlassBackdrop { id: yemiBackdrop; element: "island"; hostWindow: win; gateEnabled: false; captureWindows: false }\n\n\1', s, count=1)
+            r'    QiGlass.GlassBackdrop { id: yemiBackdrop; element: "island"; hostWindow: win; gateEnabled: false }\n\n\1', s, count=1)
         assert n == 1, 'mask not found'
         s, n = re.subn(r'(            Rectangle \{\n                id: plate\n)',
             r'            // YEMI-Shell: island glass under the body (Flags.islandGlass)\n'

@@ -53,9 +53,7 @@ PanelWindow {
 
     // Quickintosh's glass (frosted, qi/yemi/frost.js), like the Mac style's panels: the backdrop the
     // pill's glass reads (the wallpaper and windows behind). Used while the island's glass is on.
-    // Wallpaper only (captureWindows false): the island is always on screen, and capturing every window
-    // behind it live, every frame, made the shell die (2026-12-21, screencopy failures).
-    QiGlass.GlassBackdrop { id: glassBackdrop; element: "island"; hostWindow: window; gateEnabled: false; captureWindows: false }
+    QiGlass.GlassBackdrop { id: glassBackdrop; element: "island"; hostWindow: window; gateEnabled: false }
 
     // `open` follows the pointer with a short delay each way: brushing past
     // does not open the island, and leaving it always closes it.
