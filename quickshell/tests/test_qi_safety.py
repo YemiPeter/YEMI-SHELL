@@ -187,6 +187,7 @@ class QiSafety(unittest.TestCase):
         self.assertRegex(win, r"bodyColor:\n\s*Colors\.alpha\([^\n]*, QsSingletons\.Flags\.islandGlass \? 0\.55 : 1\)")
         self.assertEqual(win.count('Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)'), 0, "a body fill drops the glass alpha")
         self.assertIn('layer.enabled: IslandConfig.s("shadow") && !QsSingletons.Flags.islandGlass', win)
+        self.assertNotRegex(win, r'(?<!\()IslandConfig\.s\("goo"\)(?! && !QsSingletons\.Flags\.islandGlass)', "goo makes the glass solid")
         rules = open(os.path.join(QI, "..", "..", "hypr", "modules", "shell-layers.lua"), encoding="utf-8").read()
         self.assertRegex(rules, r'match\s*=\s*\{ namespace = "qs-island" \},\n\s*blur\s*=\s*true')
 

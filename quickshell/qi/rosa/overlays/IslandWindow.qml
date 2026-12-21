@@ -1679,7 +1679,7 @@ PanelWindow {
         Blobs {
             id: goo
             host: stage
-            visible: !(win.attachedNotch) && !pill.newEvent && IslandConfig.s("goo") && count > 0 && !win.hub.voiceSide && !pill.compactMedia
+            visible: !(win.attachedNotch) && !pill.newEvent && (IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) && count > 0 && !win.hub.voiceSide && !pill.compactMedia
             fuse: Math.max(6, stage.gapPx * 1.2)
             corner: surface.corner
             stroke: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
@@ -1726,7 +1726,7 @@ PanelWindow {
             Rectangle {
                 id: plate
                 anchors.fill: parent
-                visible: (win.attachedNotch) || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: (win.attachedNotch) || pill.newEvent || !(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: surface.corner
                 antialiasing: true
                 color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
@@ -2931,7 +2931,7 @@ PanelWindow {
                     if (dotLife.value < 0.4)
                         dot.armed = true;
                     else if (dot.armed && dotLife.value > 0.86
-                             && IslandConfig.s("goo")) {
+                             && (IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass)) {
                         dot.armed = false;
                         dotWob.restart();
                     }
@@ -2952,7 +2952,7 @@ PanelWindow {
 
             Rectangle {
                 anchors.fill: parent
-                visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: pill.newEvent || !(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: height / 2
                 antialiasing: true
                 color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
@@ -3002,7 +3002,7 @@ PanelWindow {
                     if (slotLife.value < 0.4)
                         task.armed = true;
                     else if (task.armed && slotLife.value > 0.86
-                             && IslandConfig.s("goo")) {
+                             && (IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass)) {
                         task.armed = false;
                         taskWob.restart();
                     }
@@ -3046,7 +3046,7 @@ PanelWindow {
 
             Rectangle {
                 anchors.fill: parent
-                visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: pill.newEvent || !(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: height / 2
                 antialiasing: true
                 color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)

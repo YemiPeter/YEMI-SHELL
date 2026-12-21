@@ -628,6 +628,11 @@ def islandwindowglass(s):
         s, n = re.subn(r'color: Colors\.alpha\(win\.bodyColor, IslandConfig\.s\("fill"\) / 100\)',
             'color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)', s)
         assert n == 3, 'body fills: %d' % n
+    if 'goo") && !QsSingletons.Flags.islandGlass' not in s:
+        # rosa's goo (blobs that melt together) thresholds the body's alpha, which makes glass solid:
+        # with glass the body is drawn as a plain shape instead
+        s, n = re.subn(r'IslandConfig\.s\("goo"\)', '(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass)', s)
+        assert n >= 5, 'goo uses: %d' % n
     return s
 
 def controlgallery(s):
