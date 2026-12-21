@@ -29,7 +29,7 @@ Item {
     property double idleSince: Date.now()
 
     // ---- to the host
-    readonly property bool shown: root.active && root.scene.name !== ""
+    readonly property bool shown: root.active && root.scene.name !== "" && !(root.scene.name === "clock" && root.options.nativeClock)
     readonly property real wantWidth: {
         const n = root.scene.name, h = root.pillH;
         if (n === "eyes") return h * 2.9;
@@ -61,11 +61,24 @@ Item {
 
     clip: true
 
+    // A host that keeps its own content underneath (island style) gives its fill colour here, so
+    // the scenes cover it while they show.
+    property color backdrop: "transparent"
+    Rectangle {
+        anchors.fill: parent
+        radius: height / 2
+        color: root.backdrop
+        opacity: root.shown ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: 240 } }
+    }
+
     // Each scene rolls in from below and out upwards.
     component Scene: Item {
         id: sc
         property string name: ""
-        readonly property bool on: root.scene.name === sc.name
+        // options.nativeClock: the host draws its own clock (island style), so only the date rolls in here
+        readonly property bool on: (root.scene.name === sc.name && !(sc.name === "clock" && root.options.nativeClock))
             || (sc.name === "clock" && root.scene.name === "date")
         anchors.horizontalCenter: parent.horizontalCenter
         width: parent.width

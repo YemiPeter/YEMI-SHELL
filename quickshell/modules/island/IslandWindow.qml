@@ -9,6 +9,8 @@ import "theme"
 import "lib/mode.js" as Mode
 import "lib/workspace.js" as Ws
 import "lib/style.js" as Style
+import "../../qi/yemi/idle" as YemiIdle
+import "../../singletons" as QsSingletons
 
 // One island per monitor, anchored top-centre. The window spans the full width
 // so the pill can grow, while the input mask limits the pointer to the pill.
@@ -179,7 +181,12 @@ PanelWindow {
         }
 
         opacity: reveal
-        scale: pressScale * (0.3 + 0.7 * reveal)
+        // idleLife.breath: the resting pill breathes (qi/yemi/idle).
+        scale: pressScale * (0.3 + 0.7 * reveal) * idleLife.breath
+
+        // The resting width follows the idle scene (date, glance, eyes, timer...), springing between sizes.
+        property real idleW: idleLife.shown ? Math.max(Theme.idleWidth * 0.55, idleLife.wantWidth) : Theme.idleWidth
+        Behavior on idleW { SpringAnimation { spring: 3.6; damping: 0.28; epsilon: 0.25 } }
 
         state: window.mode
         states: [
@@ -196,7 +203,7 @@ PanelWindow {
             },
             State {
                 name: "idle"
-                PropertyChanges { target: pill; width: Theme.idleWidth }
+                PropertyChanges { target: pill; width: pill.idleW }
             },
             State {
                 name: "media"
@@ -440,6 +447,32 @@ PanelWindow {
             mode: window.mode
             visible: opacity > 0
             enabled: !window.expanded
+        }
+
+        // Idle life (qi/yemi/idle): at rest the island keeps its own clock and status icons, and now and
+        // then rolls in the date, a weather or battery glance, the eyes, a running timer or charging.
+        YemiIdle.IdleLife {
+            id: idleLife
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            height: Theme.compactHeight
+            active: QsSingletons.Flags.idleLife && window.mode === "idle" && !window.expanded
+            pillH: Theme.compactHeight * 0.78
+            backdrop: Theme.island
+            ink: Theme.text
+            fontFamily: Theme.fontFamily
+            options: ({ nativeClock: true, face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,
+                        glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,
+                        sweep: QsSingletons.Flags.idleSweep })
+            glances: (Weather.temperature !== "" ? [{ key: "weather", glyph: "󰖐", color: "#8fd3ff",
+                          text: Weather.temperature + (Weather.condition ? " " + Weather.condition : "") }] : [])
+                .concat(Battery.available ? [{ key: "battery", glyph: Battery.charging ? "󰂄" : "󰁹",
+                          color: Battery.percent <= 15 && !Battery.charging ? "#ff6b6b" : "#7be08f",
+                          text: Battery.percent + "%" + (Battery.status ? " · " + Battery.status : "") }] : [])
+            timer: Timers.timerRunning ? ({ running: true, leftSec: Timers.timerRemaining / 1000, total: Timers.timerPreset / 1000 }) : null
+            charging: Battery.charging
+            batteryPercent: Battery.available ? Battery.percent : -1
         }
 
 
