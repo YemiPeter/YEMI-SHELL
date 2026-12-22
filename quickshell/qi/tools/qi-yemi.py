@@ -840,20 +840,5 @@ patch('tahoedock/TahoeDockSurface.qml', dockedge(24))
 patch('tahoedock/DockStack.qml', dockedge(22))
 patch('settingsapp/SettingsContent.qml', settingscompositorglass)
 
-def topbarglass(s):
-    # The owner (2026-12-22): the menu bar gets a glass body too (upstream it is fully transparent):
-    # the same see-through fill as the panels (Flags.qiGlassOpacity) blurred by Hyprland, and a
-    # faint hairline along its bottom edge.
-    if 'YEMI-Shell: glass bar' not in s:
-        s, n = re.subn(r'    readonly property color themeBackground: "transparent"\n',
-            '    readonly property color themeBackground: Theme.surfaceFor("menubar") // YEMI-Shell: glass bar\n', s, count=1)
-        assert n == 1, 'themeBackground not found'
-        s, n = re.subn(r'(    implicitHeight: themeHeight\n    color:          themeBackground\n)',
-            r'\1    Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Theme.isLight ? "#14000000" : "#1affffff" } // YEMI-Shell: glass bar hairline\n', s, count=1)
-        assert n == 1, 'TopBar color line not found'
-    return s
-
-patch('ui/topbar/TopBar.qml', topbarglass)
-
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

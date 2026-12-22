@@ -40,13 +40,12 @@ Rectangle {
         && Rosa.IslandBus.expandedScreens[root.hostWindow.screen.name] === true
     readonly property alias notchExpandedPanel: notchPill
 
-    readonly property color themeBackground: Theme.surfaceFor("menubar") // YEMI-Shell: glass bar
+    readonly property color themeBackground: "transparent"
     readonly property int   themeHeight:     32
     readonly property int   themeMargin:     20
 
     implicitHeight: themeHeight
     color:          themeBackground
-    Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom; height: 1; color: Theme.isLight ? "#14000000" : "#1affffff" } // YEMI-Shell: glass bar hairline
 
     anchors.top:   parent.top
     anchors.left:  parent.left

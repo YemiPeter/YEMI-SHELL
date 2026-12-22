@@ -301,7 +301,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
   - [x] Found live: a live `blur = false` rule does not beat a static `blur = true` rule from the Hyprland config (Clear still blurred the dock); a later `ignore_alpha = 0.99` does. Clear now uses that
   - [ ] Panels that open on click (control centre, notifications, Spotlight, menus) not yet looked at live; the dock was the test surface
   - [ ] Frost Strength is Hyprland's global blur size: see-through windows (kitty) get it too while Frosted; the config's size comes back with Clear, another bar style, or a Hyprland reload. If the shell crashes while Frosted, the size stays until a Hyprland reload
-  - [x] The menu bar gets a glass body (owner, 2026-12-22): the panels' see-through fill, Hyprland blur, a faint hairline along its bottom (`qi-yemi.py` `topbarglass`)
+  - [ ] The menu bar is still fully transparent (as on a Mac): it has no fill to blur. Decide whether it gets a glass body like the concept's capsule
   - [ ] Rosa's island keeps its own glass (`Flags.islandGlass`), not these settings
   - [ ] Quickintosh's shader looks (lens, Tinted) are gone from Settings with this: they need the screen capture. `Flags.glassFrost` is no longer read by anything visible
 
