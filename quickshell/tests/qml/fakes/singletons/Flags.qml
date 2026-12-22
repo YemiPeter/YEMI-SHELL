@@ -14,6 +14,10 @@ Singleton {
     property string islandWeatherPlace: ""
     property string islandKind: "notch"
     property bool glassFrost: true
+    property string qiGlassMode: "frosted"
+    property real qiGlassOpacity: 0.45
+    property int qiGlassFrost: 8
+    property bool qiGlassEdge: true
     // the resting island's idle life (qi/yemi/idle)
     property bool idleLife: true
     property string idleFace: "datetime"

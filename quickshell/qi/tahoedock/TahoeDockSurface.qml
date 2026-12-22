@@ -12,6 +12,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.qi.services
 import qs.qi.components.glass
+import "../yemi/edge" as Edge
 Scope {
  id:root
  property bool nativeDockGlassAvailable:false
@@ -440,7 +441,7 @@ Scope {
    y:root.vertical ? (dock.height-height)/2 : dock.height-height-8
    transform:Translate{id:dockSlide;x:!root.displayShown && root.vertical ? (options.position==='right' ? plate.width+12 : -plate.width-12) : 0;y:!root.displayShown && !root.vertical ? plate.height+12 : 0;Behavior on x{NumberAnimation{id:dockSlideX;duration:RenderPolicy.ShellMotion.duration(160);easing.type:Easing.OutCubic}}Behavior on y{NumberAnimation{id:dockSlideY;duration:RenderPolicy.ShellMotion.duration(160);easing.type:Easing.OutCubic}}}
    TahoeGlass{anchors.fill:parent;visible:!root.nativeDockGlass;backdrop:Theme.plainSurfaces || root.nativeDockGlass ? null : dockGlass;cornerRadius:24}
-   Rectangle{anchors.fill:parent;radius:24;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'#10ffffff';border.width:1;border.color:'#38ffffff'}
+   Rectangle{anchors.fill:parent;radius:24;color:Theme.plainSurfaces ? Theme.surfaceFor('dock') : root.nativeDockGlass ? '#08000000':'#10ffffff';border.width:1;border.color:'#38ffffff';Edge.EdgeLight{radius:24;dark:!Theme.isLight;restIntensity:0.32} /* YEMI-Shell: glass edge */}
 
    DropArea{id:lensDrop;anchors.fill:parent;onEntered:drag=>root.trackDrag(lensDrop,drag);onPositionChanged:drag=>root.trackDrag(lensDrop,drag);onExited:root.finishDragLens();onDropped:drop=>{root.finishDragLens();if(drop.hasUrls){for(const url of drop.urls)controller.pinDroppedPath(decodeURIComponent(url.toString().replace(/^file:\/\//,'')));drop.acceptProposedAction()}}}
    ListModel{id:entryModel;dynamicRoles:true}

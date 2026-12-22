@@ -359,7 +359,10 @@ ScrollView{
   }else if(pageId==='appearance'){
    result.push(card('Appearance',[
     choice('Appearance',['Light','Dark','Automatic'],SettingsPreferences.profile.autoAppearance ? 2:Theme.isLight ? 0:1,'appearance'),
-    choice('Glass',['Frosted',I18n.tr('Clear','material'),'Tinted'],QsSingletons.Flags.glassFrost ? 0:Theme.glassValue('*','tintAlpha')>.45 ? 2:1,'glass-look') /* YEMI-Shell: frosted choice */,
+    choice('Glass',['Frosted',I18n.tr('Clear','material')],QsSingletons.Flags.qiGlassMode==='clear' ? 1:0,'yemi-glass') /* YEMI-Shell: compositor glass (replaces the frosted choice) */,
+    row('Glass Opacity','slider',{minimum:.1,maximum:1,step:.05,number:Number(QsSingletons.Flags.qiGlassOpacity),value:Math.round(QsSingletons.Flags.qiGlassOpacity*100)+'%',action:'yemi-glass-opacity'}),
+    row('Frost Strength','slider',{minimum:1,maximum:20,step:1,number:Number(QsSingletons.Flags.qiGlassFrost),value:String(QsSingletons.Flags.qiGlassFrost),available:QsSingletons.Flags.qiGlassMode!=='clear',action:'yemi-glass-frost'}),
+    toggle('Glass Edge Light',QsSingletons.Flags.qiGlassEdge,'yemi-glass-edge'),
     choice('Accent Color',['Wallpaper','Custom'],ShellConfig.options.appearance.accentMode==='auto' ? 0:1,'accent-source'),
     choice('Icon & Widget Style',['Automatic','Full Color',I18n.tr('Clear','style'),'Tinted','Transparent'],['auto','color','clear','tinted','transparent'].indexOf(WidgetState.widgetStyle),'widget-style'),
     pref('Show Network on Lock Screen','profile','showLockNetwork','switch'),
@@ -465,6 +468,10 @@ ScrollView{
   if(name==='server-add'){const authority=serverAddress.split('://')[1]?.split('/')[0] || '';if(authority.includes('@') && authority.split('@')[0].includes(':')){SettingsState.error='Enter a server address without a password.';return}if(!/^(sftp|smb|davs?|ftp):\/\/[^\s]+$/.test(serverAddress)){SettingsState.error='Enter a supported server address.';return}SettingsPreferences.servers=SettingsPreferences.servers.concat([{name:serverName || serverAddress,url:serverAddress}]);SettingsState.change('open-server',{url:serverAddress});return}
   if(name==='game-mode'){SettingsState.change('game-mode',{enabled:!!value});return}
   if(name==='appearance'){AppearanceState.chooseAppearance(['light','dark','auto'][value]);return}
+  if(name==='yemi-glass'){QsSingletons.Flags.qiGlassMode=value===1 ? 'clear':'frosted';return} // YEMI-Shell: compositor glass
+  if(name==='yemi-glass-opacity'){QsSingletons.Flags.qiGlassOpacity=Math.max(.1,Math.min(1,Math.round(Number(value)*20)/20));return}
+  if(name==='yemi-glass-frost'){QsSingletons.Flags.qiGlassFrost=Math.max(1,Math.min(20,Math.round(Number(value))));return}
+  if(name==='yemi-glass-edge'){QsSingletons.Flags.qiGlassEdge=!!value;return}
   if(name==='glass-look'){QsSingletons.Flags.glassFrost=value===0;if(value>0)Theme.setGlassParam('*','tintAlpha',value===1 ? .12:.62);return}
   if(name==='accent-source'){ShellConfig.options.appearance.accentMode=value===0 ? 'auto':'manual';return}
   if(name==='icon-style'){ShellConfig.options.appearance.iconStyle=value===1 ? 'tinted':'color';return}

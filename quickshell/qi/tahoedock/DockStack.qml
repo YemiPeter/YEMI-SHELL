@@ -9,6 +9,7 @@ import Quickshell.Hyprland
 import qs.qi.components
 import qs.qi.services
 import qs.qi.components.glass
+import "../yemi/edge" as Edge
 Scope {
  id:root
  property bool dragging:false
@@ -164,7 +165,7 @@ Scope {
    width:root.fan ? 430 : root.effectiveView==='list' ? 390 : 570
    height:Math.min(window.height-100,root.fan ? 88+Math.min(9,fileModel.count)*60 : root.effectiveView==='list' ? 100+Math.min(11,fileModel.count)*42 : 104+Math.max(1,Math.ceil(Math.min(20,fileModel.count)/5))*106)
    TahoeGlass{anchors.fill:parent;visible:!root.fan && !Theme.plainSurfaces;cornerRadius:22;backdrop:visible ? stackGlass:null}
-   Rectangle{anchors.fill:parent;visible:!root.fan;radius:22;color:Theme.plainSurfaces ? Theme.surfaceFor('dock'):'#501a1a20';border.color:'#38ffffff'}
+   Rectangle{anchors.fill:parent;visible:!root.fan;radius:22;color:Theme.plainSurfaces ? Theme.surfaceFor('dock'):'#501a1a20';border.color:'#38ffffff';Edge.EdgeLight{radius:22;dark:!Theme.isLight;restIntensity:0.32} /* YEMI-Shell: glass edge */}
    readonly property real finalX:root.dockPosition==='left' ? Math.min(window.width-width-12,root.point.x+48) : root.dockPosition==='right' ? Math.max(12,root.point.x-width-48) : Math.max(12,Math.min(window.width-width-12,root.point.x-width+76))
    readonly property real finalY:root.dockPosition==='bottom' ? Math.max(42,root.point.y-height-46) : Math.max(42,Math.min(window.height-height-20,root.point.y-height/2))
    x:finalX;y:finalY

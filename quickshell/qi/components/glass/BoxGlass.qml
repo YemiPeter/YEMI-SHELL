@@ -4,6 +4,7 @@ import Quickshell
 import QtQuick.Controls
 import QtQuick.Effects
 import qs.qi.services
+import "../../yemi/edge" as Edge
 
 Item {
     id: box
@@ -78,5 +79,12 @@ Item {
             cornerRadius: box.radius
             autoDarken: !(box.backdrop && box.backdrop.flat === true)
         }
+    }
+    // YEMI-Shell: glass edge (Flags.qiGlassEdge)
+    Edge.EdgeLight {
+        radius: Math.min(box.radius, Math.min(width, height) / 2)
+        dark: !Theme.isLight
+        restIntensity: Math.min(width, height) >= 120 ? 0.35 : 0
+        active: Theme.plainSurfaces && Theme.themed(box)
     }
 }

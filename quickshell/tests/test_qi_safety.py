@@ -76,6 +76,8 @@ class QiSafety(unittest.TestCase):
         "ui/topbar/statusarea/ai/AiTools.qml": "commands from their AI assistant run only after the user approves each one; dangerous ones (sudo, userdel, passwd...) are blocked",
         "ui/topbar/statusarea/spotlight/SpotlightWindow.qml": "only checks whether a typed command starts with sudo",
         "yemi/QuickintoshRoot.qml": "hot corner 'sleep' (dpms off) and the power menu (power off, restart, log out) run only on the user's action and confirmation",
+        "yemi/CompositorGlass.qml": "the owner's glass setting (2026-12-22): live Hyprland layer rules for the Quickintosh panels' blur and the blur size while Frosted; never written to the config, switched off and the size restored when the Mac style closes, gone on a Hyprland reload",
+        "yemi/compositorglass.js": "builds that Lua (layer rules on Quickintosh namespaces only, blur size); tested in tests/js/qi-glass.test.js",
     }
 
     def test_system_commands_are_reviewed(self):

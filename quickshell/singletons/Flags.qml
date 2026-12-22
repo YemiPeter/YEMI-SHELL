@@ -91,6 +91,10 @@ Singleton {
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
     property alias glassFrost: adapter.glassFrost
+    property alias qiGlassMode: adapter.qiGlassMode
+    property alias qiGlassOpacity: adapter.qiGlassOpacity
+    property alias qiGlassFrost: adapter.qiGlassFrost
+    property alias qiGlassEdge: adapter.qiGlassEdge
     property alias idleLife: adapter.idleLife
     property alias idleFace: adapter.idleFace
     property alias idleClock24: adapter.idleClock24
@@ -279,6 +283,15 @@ Singleton {
             // Quickintosh glass (Mac style): frosted like the owner's reference (qi/yemi/frost.js), light
             // or dark by the appearance mode; off = Quickintosh's liquid glass (lens edges).
             property bool glassFrost: true
+            // Mac style glass done by Hyprland (qi/yemi/compositorglass.js): "frosted" (blur behind
+            // every panel) or "clear" (see-through, no blur); the panels' fill opacity (0.10-1.00,
+            // like pillOpacity); Hyprland's blur size while frosted (1-20, global: see-through
+            // windows get it too; the owner's size comes back when Frosted or the Mac style is left);
+            // the lit glass edge (qi/yemi/edge, from liquid-glass).
+            property string qiGlassMode: "frosted"
+            property real qiGlassOpacity: 0.45
+            property int qiGlassFrost: 8
+            property bool qiGlassEdge: true
             // The resting island's "idle life" (qi/yemi/idle, rosa and the island style): on/off; the
             // face ("datetime": time and date side by side, "mix": clock with eye peeks, "clock", "eyes"); 12- or 24-hour time; the clock turns into the date every N
             // minutes (0 = never); weather and battery glances; breathing; light sweep; sleep (shrinks to
