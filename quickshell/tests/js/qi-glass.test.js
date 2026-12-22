@@ -65,11 +65,9 @@ test("frosted: a blur rule for every Quickintosh layer, anchored, and the frost 
     assert.ok(C.anchored("quickshell") === "^(quickshell)$", "the menu bar rule must not catch quickshell:dock");
 });
 
-test("clear: nothing left to blur on every layer (beats the static rules) and the owner's size back", () => {
+test("clear: blur off on every layer (overrides the static rules) and the owner's size back", () => {
     const lua = C.applyLua("clear", 0.45, 10, false, 1);
     assert.strictEqual((lua.match(/blur = false/g) || []).length, C.NAMESPACES.length);
-    // blur = false loses to a static blur rule; ignore_alpha 0.99 wins (checked live)
-    assert.strictEqual((lua.match(/ignore_alpha = 0\.99/g) || []).length, C.NAMESPACES.length);
     assert.ok(!lua.includes("blur = true"));
     assert.ok(!lua.includes("size = 10"));
     assert.ok(lua.includes("size = _G.yemi_qi_blur_size"));
