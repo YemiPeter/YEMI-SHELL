@@ -65,7 +65,7 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
 - Quickshell was rebuilt on 2026-12-16 (0.3.2.r11 against Qt 6.12.1). Some earlier crashes came from a Qt
   mismatch, but hot reloads after a merge still crash it (see `docs/NOT-DONE.md`): stop the shell before
   merging, or restart right after. If the shell dies again, check `~/.cache/quickshell/crashes/*/report.txt`. Quickshell refuses to
-  relaunch a process that crashes within 10 s of starting, and nothing supervises it (open item).
+  relaunch a process that crashes within 10 s of starting; `yemi-shell.service` (systemd) restarts it then.
 - Settings live in `~/.local/state/quickshell/flags.json`. **The shell drops unknown keys when it rewrites
   that file**, so new settings must be declared in `quickshell/singletons/Flags.qml` and `docs/FLAGS.md`.
 
@@ -124,8 +124,11 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 
 ## Known open items (full list in `docs/NOT-DONE.md`)
 
-Nothing supervises Quickshell (systemd user service with `Restart=on-failure` is the fix); tray not enabled in
-the bar; multi-monitor and Niri paths untested; `install.sh` creates a dead `app_usage.json` and lacks
-`playerctl`, `hypridle`, `fastfetch`, `gpu-screen-recorder`, `ddcutil`; Media/Osd/Pill still carry their own
-copies of the player-pick rule; the AltSwitcher state machine has no tests; zsh/bash/ASCII/fastfetch-image
-and SDDM theming are not in the repo yet.
+Main work from the 2026-12-22 review (details in `docs/NOT-DONE.md`, "From the full review"): three QML
+suites fail (`qi-all`, `qi-rosa`, `qi-settings`, cause not found yet); `yemi-shell.service` cuts the PATH that
+apps opened from the shell get; the live log is flooded by rosa's caps-lock poll and the Mac style's fullscreen
+check; Quickintosh code calls tools under a hard-coded `/home/yemi/.cache/yemi-qi/...` that does not exist;
+the installer knows nothing of `islandd`, the native plugin, the patched Quickshell or the service.
+Older open items: tray not in the bar; multi-monitor and Niri untested; installer never run on a fresh
+machine; Media/Osd/Pill still carry their own copies of the player-pick rule; the AltSwitcher state machine
+has no tests; ASCII script, fastfetch picture pack and SDDM theming are not in the repo yet.
