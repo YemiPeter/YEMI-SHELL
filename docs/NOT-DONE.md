@@ -297,7 +297,7 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 
 ### Mac style glass (2026-12-22)
 - [x] Owner's call: simple Hyprland frost. The live-rule glass (Frosted/Clear, opacity, frost strength, edge light, glass menu bar) was built and tried live, then removed (reverted). Now: Quickintosh panels use their plain mode (see-through fill, `appearance.blurSurfaceAlpha`, 0.3) and one static Hyprland rule `quickintosh-glass` in `hypr/modules/shell-layers.lua` blurs them (`ignore_alpha` 0.2). The screen-capture glass stays off
-  - [ ] Blur strength is Hyprland's own (`decoration.lua`: size 2, 3 passes), so the frost is light; raise `size` there for more
+  - [x] Owner: the bar, notifications and dock still looked unblurred. The menu bar had no fill (nothing to blur): it now gets the panels' see-through fill (`qi-yemi.py` `topbarplain`). Hyprland's blur size was 2 (barely visible): now 8 in `decoration.lua` (also editable in the pill's Look screen; it blurs see-through windows too)
   - [ ] Found live while trying the other version: a live `blur = false` rule does not beat a static `blur = true` rule; a later `ignore_alpha` does
 
 ### From the full review (2026-12-22)

@@ -783,5 +783,16 @@ def themeplain(s):
 
 patch('services/Theme.qml', themeplain)
 
+def topbarplain(s):
+    # Simple Hyprland frost: the menu bar gets the panels' see-through fill (upstream it is fully
+    # transparent, so Hyprland had nothing to blur); its layer is blurred by rules.lua "blur-quickshell".
+    if 'YEMI-Shell: frosted bar' not in s:
+        s, n = re.subn(r'    readonly property color themeBackground: "transparent"\n',
+            '    readonly property color themeBackground: Theme.surfaceFor("menubar") // YEMI-Shell: frosted bar\n', s, count=1)
+        assert n == 1, 'themeBackground not found'
+    return s
+
+patch('ui/topbar/TopBar.qml', topbarplain)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
