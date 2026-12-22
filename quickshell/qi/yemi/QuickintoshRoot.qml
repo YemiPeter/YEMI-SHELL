@@ -41,8 +41,6 @@ Scope {
     // YEMI-Shell: the shell's notification server feeds theirs (no second server); the notch
     // bridge also hands each notification to the notch.
     NotchBridge { keys: false }
-    // YEMI-Shell: glass done by Hyprland (Frosted / Clear, opacity, frost; Flags.qiGlass*).
-    CompositorGlass {}
     // YEMI-Shell: the first island (modules/island, with the media card) when rosa is not chosen,
     // sitting in their menu bar.
     LazyLoader {

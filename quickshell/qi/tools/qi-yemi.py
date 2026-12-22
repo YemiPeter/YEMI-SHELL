@@ -214,7 +214,7 @@ def themefrost(s):
 
 def settingsglasschoice(s):
     # The Appearance "Liquid Glass" choice gets Frosted (the owner's reference) first.
-    if 'YEMI-Shell: frosted choice' not in s and 'YEMI-Shell: compositor glass' not in s:
+    if 'YEMI-Shell: frosted choice' not in s:
         s = add_import(s, 'import "../../singletons" as QsSingletons')
         s, n = re.subn(r"choice\('Liquid Glass',\[I18n\.tr\('Clear','material'\),'Tinted','Transparent'\],Theme\.glassValue\('\*','tintAlpha'\)>\.45 \? 1:0,'glass-look'\)",
             "choice('Glass',['Frosted',I18n.tr('Clear','material'),'Tinted'],QsSingletons.Flags.glassFrost ? 0:Theme.glassValue('*','tintAlpha')>.45 ? 2:1,'glass-look') /* YEMI-Shell: frosted choice */", s, count=1)
@@ -770,75 +770,5 @@ patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('ui/settings/pages/RosaPage.qml', rosapageidle)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
-# --- Glass done by Hyprland (Flags.qiGlass*; qi/yemi/CompositorGlass.qml, qi/yemi/edge) ---------
-# Quickintosh's own glass captures the screen behind each panel; that capture is what killed the
-# shell (2026-12-21), so it stays off. Its "compositor blur" path is used instead: every panel paints
-# a plain see-through fill and Hyprland blurs behind it (layer rules sent live by CompositorGlass).
-
-def compositorglasstheme(s):
-    if 'YEMI-Shell: compositor glass' not in s:
-        s, n = re.subn(r'    readonly property bool plainSurfaces: root\.compositorBlur \|\| root\.gameMode \|\| !RenderingState\.glassEnabled\n',
-            '    // YEMI-Shell: compositor glass. Panels paint a plain see-through fill and Hyprland blurs\n'
-            '    // behind it (qi/yemi/CompositorGlass.qml); their screen-capture glass is never used.\n'
-            '    readonly property bool plainSurfaces: true\n', s, count=1)
-        assert n == 1, 'plainSurfaces not found'
-        s, n = re.subn(r'(    function surfaceFor\(element\) \{\n)        var a = root\.gameMode \? 0\.55 : root\.glassValue\(element, "surfaceAlpha"\)\n',
-            r'\1        var a = Math.max(0.1, Math.min(1, Number(QsSingletons.Flags.qiGlassOpacity) || 0.45)) // YEMI-Shell: compositor glass opacity\n', s, count=1)
-        assert n == 1, 'surfaceFor not found'
-    return s
-
-EDGE_IMPORT = 'import "../../yemi/edge" as Edge'
-
-def boxglassedge(s):
-    # The lit glass edge (liquid-glass's ChromeEdge) on every plain glass box: panels glow faintly
-    # at rest, small controls only on hover.
-    if 'YEMI-Shell: glass edge' not in s:
-        s = add_import(s, EDGE_IMPORT)
-        assert s.rstrip().endswith('}'), 'BoxGlass end not found'
-        s = s.rstrip()[:-1] + ('    // YEMI-Shell: glass edge (Flags.qiGlassEdge)\n'
-            '    Edge.EdgeLight {\n'
-            '        radius: Math.min(box.radius, Math.min(width, height) / 2)\n'
-            '        dark: !Theme.isLight\n'
-            '        restIntensity: Math.min(width, height) >= 120 ? 0.35 : 0\n'
-            '        active: Theme.plainSurfaces && Theme.themed(box)\n'
-            '    }\n}\n')
-    return s
-
-def dockedge(radius):
-    def fn(s):
-        if 'YEMI-Shell: glass edge' not in s:
-            s = add_import(s, 'import "../yemi/edge" as Edge')
-            old = "Theme.surfaceFor('dock')"
-            i = s.find(old); assert i >= 0, 'dock fill not found'
-            j = s.find('}', i); assert j > 0
-            s = s[:j] + ";Edge.EdgeLight{radius:%d;dark:!Theme.isLight;restIntensity:0.32} /* YEMI-Shell: glass edge */" % radius + s[j:]
-        return s
-    return fn
-
-def settingscompositorglass(s):
-    # Appearance: Glass (Frosted / Clear), Glass Opacity, Frost Strength, Glass Edge Light. This row
-    # set replaces the YEMI-Shell: frosted choice (Quickintosh's shader looks need the screen capture).
-    if 'YEMI-Shell: compositor glass' not in s:
-        s, n = re.subn(r"choice\('Glass',\['Frosted',I18n\.tr\('Clear','material'\),'Tinted'\],[^\n]*?'glass-look'\) /\* YEMI-Shell: frosted choice \*/",
-            "choice('Glass',['Frosted',I18n.tr('Clear','material')],QsSingletons.Flags.qiGlassMode==='clear' ? 1:0,'yemi-glass') /* YEMI-Shell: compositor glass (replaces the frosted choice) */,\n"
-            "    row('Glass Opacity','slider',{minimum:.1,maximum:1,step:.05,number:Number(QsSingletons.Flags.qiGlassOpacity),value:Math.round(QsSingletons.Flags.qiGlassOpacity*100)+'%',action:'yemi-glass-opacity'}),\n"
-            "    row('Frost Strength','slider',{minimum:1,maximum:20,step:1,number:Number(QsSingletons.Flags.qiGlassFrost),value:String(QsSingletons.Flags.qiGlassFrost),available:QsSingletons.Flags.qiGlassMode!=='clear',action:'yemi-glass-frost'}),\n"
-            "    toggle('Glass Edge Light',QsSingletons.Flags.qiGlassEdge,'yemi-glass-edge')", s, count=1)
-        assert n == 1, 'frosted Glass choice not found'
-        s, n = re.subn(r"(  if\(name==='glass-look'\))",
-            "  if(name==='yemi-glass'){QsSingletons.Flags.qiGlassMode=value===1 ? 'clear':'frosted';return} // YEMI-Shell: compositor glass\n"
-            "  if(name==='yemi-glass-opacity'){QsSingletons.Flags.qiGlassOpacity=Math.max(.1,Math.min(1,Math.round(Number(value)*20)/20));return}\n"
-            "  if(name==='yemi-glass-frost'){QsSingletons.Flags.qiGlassFrost=Math.max(1,Math.min(20,Math.round(Number(value))));return}\n"
-            "  if(name==='yemi-glass-edge'){QsSingletons.Flags.qiGlassEdge=!!value;return}\n"
-            r"\1", s, count=1)
-        assert n == 1, 'glass-look action not found'
-    return s
-
-patch('services/Theme.qml', compositorglasstheme)
-patch('components/glass/BoxGlass.qml', boxglassedge)
-patch('tahoedock/TahoeDockSurface.qml', dockedge(24))
-patch('tahoedock/DockStack.qml', dockedge(22))
-patch('settingsapp/SettingsContent.qml', settingscompositorglass)
-
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

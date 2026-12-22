@@ -52,8 +52,3 @@ qi/tools/qi-root.py. Icons at their paths listed in assets/icons/yemi-generated.
 qi/tools/qi-icons.mjs from Lucide (ISC); they are not Quickintosh artwork. assets/icons/menu-actions
 (if present) holds Material icons (Apache-2.0, see menu-actions-LICENSE). YEMI-written bridge:
 services/InstallerLauncher.qml.
-
-Glass edge light (2026-12-22): yemi/edge/chromeedge.frag and yemi/edge/EdgeLight.qml come from
-liquid-glass by sudarshanmg (https://github.com/sudarshanmg/liquid-glass, commit e1dffd3),
-quickshell/components/chromeedge.frag and ChromeEdge.qml, MIT licence (yemi/edge/LICENSE).
-The shader is unchanged; the QML reads YEMI-Shell's Flags instead of its theme.

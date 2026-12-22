@@ -295,14 +295,6 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 
 - [ ] **J (welcome dashboard) and K (doctor) are on hold until the owner describes the design** (2026-12-16). Original plan A to I is otherwise complete; the redesign in `docs/FEATURES.md` also waits for the owner's inputs
 
-### Mac style glass (2026-12-22)
-- [x] **Mac style glass, done by Hyprland (2026-12-22, owner):** Quickintosh's screen-capture glass stays off (it killed the shell on 21 Dec), so the panels drew solid fills. Now every panel paints a see-through fill and Hyprland blurs behind it, through live layer rules sent with `hyprctl eval` (`qi/yemi/CompositorGlass.qml`, logic in `compositorglass.js`, 12 tests in `tests/js/qi-glass.test.js`). Settings, Appearance: **Glass** Frosted / Clear, **Glass Opacity** (0.10-1.00, like the pill), **Frost Strength** (Hyprland blur size 1-20), **Glass Edge Light** (thin prism rim that follows the pointer, from liquid-glass by sudarshanmg, MIT, `qi/yemi/edge`). IPC: `qs ipc call qiGlass toggle|frosted|clear|up|down|opacity N|frost N|edge|status`. Checked with a test panel: live rules blur an already-open layer, a later `blur = false` rule overrides the static ones, rules switch on and off. Flags `qiGlassMode`, `qiGlassOpacity`, `qiGlassFrost`, `qiGlassEdge`
-  - [ ] Not yet seen on the live desktop (needs the branch merged into `~/.config` and a shell restart)
-  - [ ] Frost Strength is Hyprland's global blur size: see-through windows (kitty) get it too while Frosted; the config's size comes back with Clear, another bar style, or a Hyprland reload. If the shell crashes while Frosted, the size stays until a Hyprland reload
-  - [ ] The menu bar is still fully transparent (as on a Mac): it has no fill to blur. Decide whether it gets a glass body like the concept's capsule
-  - [ ] Rosa's island keeps its own glass (`Flags.islandGlass`), not these settings
-  - [ ] Quickintosh's shader looks (lens, Tinted) are gone from Settings with this: they need the screen capture. `Flags.glassFrost` is no longer read by anything visible
-
 ### From the full review (2026-12-22)
 Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pass. Live log of the boot: about 5,800 warnings.
 - [ ] **3 QML suites fail: `qi-all.sh`, `qi-rosa.sh`, `qi-settings.sh`.** All three load every `qs.qi.*` module in one root and die with "Type X unavailable" chains (`ConnectionIconContrast` -> `AlarmState` -> ... -> `BatteryHistoryState` / `EmojiState`); Quickshell cuts the chain off before the real error. They also fail at older commits (`c5409c3`, `19e3657`), so the cause is likely on the machine (the patched Quickshell build from 21 Dec, or the native plugin), not new code. `import qs.qi.services` alone loads fine. Next: import the 45 modules one at a time (a failed config keeps Quickshell running, so use a short timeout) to find the one that breaks

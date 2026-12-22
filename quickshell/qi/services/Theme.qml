@@ -88,9 +88,7 @@ Singleton {
     readonly property var blurPresetData: root.presetById(root.blurPreset)
     readonly property bool compositorBlur: root.blurPreset !== ""
     readonly property bool gameMode: GameMode.enabled
-    // YEMI-Shell: compositor glass. Panels paint a plain see-through fill and Hyprland blurs
-    // behind it (qi/yemi/CompositorGlass.qml); their screen-capture glass is never used.
-    readonly property bool plainSurfaces: true
+    readonly property bool plainSurfaces: root.compositorBlur || root.gameMode || !RenderingState.glassEnabled
     readonly property real blurWindowOpacity: Math.max(0.3, Math.min(1.0, ShellConfig.options.appearance.blurWindowOpacity))
     readonly property real blurWindowOpacityInactive: Math.max(0.3, Math.min(1.0, ShellConfig.options.appearance.blurWindowOpacityInactive))
     readonly property var blurParams: ShellConfig.options.appearance.blurParams
@@ -181,7 +179,7 @@ Singleton {
     }
 
     function surfaceFor(element) {
-        var a = Math.max(0.1, Math.min(1, Number(QsSingletons.Flags.qiGlassOpacity) || 0.45)) // YEMI-Shell: compositor glass opacity
+        var a = root.gameMode ? 0.55 : root.glassValue(element, "surfaceAlpha")
         return root.isLight ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0, 0, a)
     }
 
