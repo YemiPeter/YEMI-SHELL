@@ -770,5 +770,18 @@ patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('ui/settings/pages/RosaPage.qml', rosapageidle)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
+def themeplain(s):
+    # Simple Hyprland frost (owner, 2026-12-22): Quickintosh's screen-capture glass stays off (it
+    # killed the shell on 2026-12-21). Panels use Quickintosh's own plain mode: a see-through fill
+    # (appearance.blurSurfaceAlpha) that Hyprland blurs through the static layer rule
+    # "quickintosh-glass" in hypr/modules/shell-layers.lua.
+    if 'YEMI-Shell: simple Hyprland frost' not in s:
+        s, n = re.subn(r'    readonly property bool plainSurfaces: root\.compositorBlur \|\| root\.gameMode \|\| !RenderingState\.glassEnabled\n',
+            '    readonly property bool plainSurfaces: true // YEMI-Shell: simple Hyprland frost (hypr/modules/shell-layers.lua)\n', s, count=1)
+        assert n == 1, 'plainSurfaces not found'
+    return s
+
+patch('services/Theme.qml', themeplain)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

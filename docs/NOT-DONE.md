@@ -295,6 +295,11 @@ Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 
 - [ ] **J (welcome dashboard) and K (doctor) are on hold until the owner describes the design** (2026-12-16). Original plan A to I is otherwise complete; the redesign in `docs/FEATURES.md` also waits for the owner's inputs
 
+### Mac style glass (2026-12-22)
+- [x] Owner's call: simple Hyprland frost. The live-rule glass (Frosted/Clear, opacity, frost strength, edge light, glass menu bar) was built and tried live, then removed (reverted). Now: Quickintosh panels use their plain mode (see-through fill, `appearance.blurSurfaceAlpha`, 0.3) and one static Hyprland rule `quickintosh-glass` in `hypr/modules/shell-layers.lua` blurs them (`ignore_alpha` 0.2). The screen-capture glass stays off
+  - [ ] Blur strength is Hyprland's own (`decoration.lua`: size 2, 3 passes), so the frost is light; raise `size` there for more
+  - [ ] Found live while trying the other version: a live `blur = false` rule does not beat a static `blur = true` rule; a later `ignore_alpha` does
+
 ### From the full review (2026-12-22)
 Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pass. Live log of the boot: about 5,800 warnings.
 - [ ] **3 QML suites fail: `qi-all.sh`, `qi-rosa.sh`, `qi-settings.sh`.** All three load every `qs.qi.*` module in one root and die with "Type X unavailable" chains (`ConnectionIconContrast` -> `AlarmState` -> ... -> `BatteryHistoryState` / `EmojiState`); Quickshell cuts the chain off before the real error. They also fail at older commits (`c5409c3`, `19e3657`), so the cause is likely on the machine (the patched Quickshell build from 21 Dec, or the native plugin), not new code. `import qs.qi.services` alone loads fine. Next: import the 45 modules one at a time (a failed config keeps Quickshell running, so use a short timeout) to find the one that breaks

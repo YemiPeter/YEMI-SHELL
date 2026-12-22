@@ -88,7 +88,7 @@ Singleton {
     readonly property var blurPresetData: root.presetById(root.blurPreset)
     readonly property bool compositorBlur: root.blurPreset !== ""
     readonly property bool gameMode: GameMode.enabled
-    readonly property bool plainSurfaces: root.compositorBlur || root.gameMode || !RenderingState.glassEnabled
+    readonly property bool plainSurfaces: true // YEMI-Shell: simple Hyprland frost (hypr/modules/shell-layers.lua)
     readonly property real blurWindowOpacity: Math.max(0.3, Math.min(1.0, ShellConfig.options.appearance.blurWindowOpacity))
     readonly property real blurWindowOpacityInactive: Math.max(0.3, Math.min(1.0, ShellConfig.options.appearance.blurWindowOpacityInactive))
     readonly property var blurParams: ShellConfig.options.appearance.blurParams

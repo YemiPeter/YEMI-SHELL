@@ -65,3 +65,14 @@ hl.layer_rule({
     blur         = true,
     ignore_alpha = 0.3,
 })
+
+-- Mac style (Quickintosh) panels: simple Hyprland frost. They paint a see-through fill (their plain
+-- mode, appearance.blurSurfaceAlpha) and Hyprland blurs behind it. ignore_alpha keeps the blur on the
+-- panel body and off its soft shadow. The menu bar and dock have their own rules (rules.lua
+-- "blur-quickshell", "island-dock-blur" above).
+hl.layer_rule({
+    name         = "quickintosh-glass",
+    match        = { namespace = "^(quickshell:(applemenu|globalmenu|statusmenu|cc|notifcenter|notifpopup|spotlight|ai|power|about|osd|btbattery|batteryosd|switcher|reload-popup)|quickintosh:(notification-banners|widget-gallery|widget-editor|control-gallery|workspace-overview))$" },
+    blur         = true,
+    ignore_alpha = 0.2,
+})
