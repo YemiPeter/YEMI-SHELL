@@ -40,7 +40,7 @@ Rectangle {
         && Rosa.IslandBus.expandedScreens[root.hostWindow.screen.name] === true
     readonly property alias notchExpandedPanel: notchPill
 
-    readonly property color themeBackground: Theme.surfaceFor("menubar") // YEMI-Shell: frosted bar
+    readonly property color themeBackground: "transparent"
     readonly property int   themeHeight:     32
     readonly property int   themeMargin:     20
 

@@ -13,7 +13,6 @@ import Quickshell.Wayland
 import QtQuick
 import ".."
 import "../../singletons" as QsSingletons
-import "../../modules/island" as FirstIsland
 import Quickshell.Services.Notifications
 import qs.qi.services
 import qs.qi.ui.topbar.statusarea
@@ -41,12 +40,6 @@ Scope {
     // YEMI-Shell: the shell's notification server feeds theirs (no second server); the notch
     // bridge also hands each notification to the notch.
     NotchBridge { keys: false }
-    // YEMI-Shell: the first island (modules/island, with the media card) when rosa is not chosen,
-    // sitting in their menu bar.
-    LazyLoader {
-        active: QsSingletons.Flags.islandKind !== "rosa"
-        FirstIsland.FirstIsland { inMenuBar: true; ownLive: true }
-    }
     property bool bootReady:false
     property bool startupCovered:true
     onStartupCoveredChanged: if (!startupCovered) Startup.Gate.pending = false
@@ -426,8 +419,8 @@ Scope {
                 overviewVisible: topBarWindow.overviewVisible
                 fullscreen:PrivacyPresentation.fullscreen(topBarWindow.screen.name)
             }
-            // YEMI-Shell: their notch is not used (Flags.islandKind: the first island or rosa)
-            Binding { target: ShellConfig.options.topbar; property: "islandProvider"; value: "rosa" }
+            // YEMI-Shell: the notch follows Flags.islandKind too
+            Binding { target: ShellConfig.options.topbar; property: "islandProvider"; value: QsSingletons.Flags.islandKind === "rosa" ? "rosa" : "native" }
             TopBar {
                 id: _topBarItem
                 overviewVisible: topBarWindow.overviewVisible

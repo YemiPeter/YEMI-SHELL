@@ -10,16 +10,13 @@ Singleton {
  id:root
  readonly property var preferences:SettingsPreferences.notifications
  readonly property bool dnd:ShellConfig.options.session.focus
- // YEMI-Shell: freedesktop tones (sound-theme-freedesktop). Their Rebound, Glass and Ping are
- // Apple's sounds, not ours to publish; the keys stay so saved choices keep working.
- readonly property var names:['Message','Bell','Complete','Custom File']
- readonly property var files:({rebound:'message.oga',glass:'bell.oga',ping:'complete.oga'})
+ readonly property var names:['Rebound','Glass','Ping','Custom File']
  readonly property var keys:['rebound','glass','ping','custom']
  property double lastAt:0
  property string lastEvent:''
  property string pending:''
  property int played:0
- readonly property url selectedSource:preferences.sound==='custom' ? preferences.soundFile:'file:///usr/share/sounds/freedesktop/stereo/'+(files[preferences.sound] || files.rebound)
+ readonly property url selectedSource:preferences.sound==='custom' ? preferences.soundFile:(Quickshell.shellDir + "/qi")+'/notification-sounds/assets/'+(keys.includes(preferences.sound) ? preferences.sound:'rebound')+'.wav'
  onSelectedSourceChanged:stop()
  function stop(){pending='';effect.stop();player.stop()}
  onDndChanged:if(dnd)stop()
@@ -37,7 +34,7 @@ Singleton {
   stop()
   if(!preview){lastAt=Date.now();lastEvent=stamp}
   pending=String(selectedSource)
-  if(true){ // YEMI-Shell: freedesktop .oga tones play through MediaPlayer
+  if(preferences.sound==='custom'){
    player.source=selectedSource
    if(player.mediaStatus===MediaPlayer.LoadedMedia || player.mediaStatus===MediaPlayer.BufferedMedia)startCustom()
    else player.play()
@@ -46,7 +43,7 @@ Singleton {
  }
  function startCustom(){if(!pending || dnd)return;player.play();played++;pending=''}
  SoundEffect{
-  id:effect;source:'' /* YEMI-Shell: unused, MediaPlayer plays every tone */
+  id:effect;source:root.preferences.sound==='custom' ? '':root.selectedSource
   volume:Math.max(0,Math.min(1,root.preferences.soundVolume))
   onStatusChanged:if(status===SoundEffect.Error){root.pending='';console.warn('Notification sound could not be loaded')}else if(status===SoundEffect.Ready && root.pending && !root.dnd){play();root.played++;root.pending=''}
  }

@@ -3,7 +3,6 @@ import Quickshell
 import "../services"
 import "../theme"
 import "../lib/workspace.js" as Ws
-import "../../../singletons" as QsSingletons
 
 // Content of the collapsed island. `mode` picks one layout, and layouts
 // cross-fade with a small scale so the change reads as a morph:
@@ -283,8 +282,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: clockSlot.showWorkspace ? -clockSlot.roll : 0
                 opacity: clockSlot.showWorkspace ? 0 : 1
-                // 12-hour like the pill and rosa ("2:54 PM"), or 24-hour with Flags.idleClock24
-                text: Qt.formatDateTime(clock.date, QsSingletons.Flags.idleClock24 ? "HH:mm" : "h:mm AP")
+                text: Qt.formatDateTime(clock.date, "HH:mm")
                 font.pixelSize: Theme.fontBody
                 font.weight: Font.DemiBold
                 Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: Ws.rollMs; easing.type: Easing.OutCubic } }

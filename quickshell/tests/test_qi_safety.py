@@ -110,15 +110,6 @@ class QiSafety(unittest.TestCase):
         self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES"),
                         "query() must refuse first")
 
-    def test_no_apple_sounds(self):
-        # Their notification tones and rosa's ringtones are Apple's system sounds; YEMI-Shell
-        # plays the freedesktop sound theme instead.
-        bad = []
-        for sub in ("notification-sounds", os.path.join("rosa", "ringtones")):
-            for root, _, files in os.walk(os.path.join(QI, sub)):
-                bad += [os.path.join(root, f) for f in files if f.lower().endswith((".wav", ".m4r", ".caf", ".aiff", ".mp3", ".ogg", ".oga"))]
-        self.assertEqual(bad, [])
-
     def test_icons_are_ours_or_reviewed(self):
         # Much of Quickintosh's assets/icons is Apple artwork. Every icon file here must be in a
         # reviewed open folder (Feather in notch/, Material in menu-actions/, plain media glyphs in music/),
@@ -170,45 +161,6 @@ class QiSafety(unittest.TestCase):
                     bad += [os.path.relpath(os.path.join(root, f), QI) + ": " + m
                             for m in re.findall(r"""["']root:/(?!qi/)[^"']*""", text)]
         self.assertEqual(bad, [])
-
-    def test_rosa_dashboard_closes_on_tap_outside_and_escape(self):
-        # It used to stay open: taps outside went to the app below (docs/NOT-DONE.md, 2026-12-21).
-        win = open(os.path.join(QI, "rosa/overlays/IslandWindow.qml"), encoding="utf-8").read()
-        grab = re.search(r"HyprlandFocusGrab \{\n\s*active: win\.dashboardRequested[^\n]*\n\s*windows: \[win, yemiDashboardLoader\.item\][^\n]*\n\s*onCleared: win\.dashboardRequested = false", win)
-        self.assertTrue(grab, "IslandWindow: no focus grab that closes the dashboard on a tap outside")
-        dash = open(os.path.join(QI, "rosa/overlays/IslandDashboard.qml"), encoding="utf-8").read()
-        self.assertRegex(dash, r'Shortcut \{ sequences: \["Escape"\]; enabled: panel\.expanded;[^}]*onActivated: panel\.dismissed\(\) \}')
-        self.assertRegex(dash, r"keyboardFocus: panel\.expanded \? WlrKeyboardFocus\.Exclusive")
-
-    def test_rosa_island_is_frosted_glass_with_the_glass_switch(self):
-        # Flags.islandGlass: see-through body (every fill keeps that alpha), no shadow halo, and
-        # Hyprland blurs the qs-island layer.
-        win = open(os.path.join(QI, "rosa/overlays/IslandWindow.qml"), encoding="utf-8").read()
-        self.assertRegex(win, r"bodyColor:\n\s*Colors\.alpha\([^\n]*, QsSingletons\.Flags\.islandGlass \? 0\.55 : 1\)")
-        self.assertEqual(win.count('Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)'), 0, "a body fill drops the glass alpha")
-        self.assertIn('layer.enabled: IslandConfig.s("shadow") && !QsSingletons.Flags.islandGlass', win)
-        self.assertNotRegex(win, r'(?<!\()IslandConfig\.s\("goo"\)(?! && !QsSingletons\.Flags\.islandGlass)', "goo makes the glass solid")
-        rules = open(os.path.join(QI, "..", "..", "hypr", "modules", "shell-layers.lua"), encoding="utf-8").read()
-        self.assertRegex(rules, r'match\s*=\s*\{ namespace = "qs-island" \},\n\s*blur\s*=\s*true')
-
-    def test_rosa_island_is_one_body(self):
-        # Like the owner's pill: nothing of the resting pill shows behind what replaces it.
-        win = open(os.path.join(QI, "rosa/overlays/IslandWindow.qml"), encoding="utf-8").read()
-        self.assertIn("opacity: (1 - yemiIdle.cover) * (win.bigMotion", win, "rosa's resting content stays under the idle life")
-        self.assertRegex(win, r"opacity: win\.presentationProgress[^\n]*\* \(1 - win\.yemiSectionOpen\)", "the resting pill stays behind an open section")
-        self.assertIn("property real yemiSectionOpen: win.dashboardCover ? 1 : 0", win)
-        first = open(os.path.join(QI, "..", "modules", "island", "IslandWindow.qml"), encoding="utf-8").read()
-        self.assertRegex(first, r"Item \{\n\s*anchors\.fill: parent\n\s*opacity: 1 - idleLife\.cover\n(?:.*\n){1,3}\s*CompactView \{", "the first island's content stays under the idle life")
-
-    def test_quickintosh_glass_is_frosted_when_glass_frost_is_on(self):
-        # The owner's reference: frost (qi/yemi/frost.js) replaces the "All" glass defaults, a value
-        # set for one element still wins, and the tint is white unless dark.
-        theme = open(os.path.join(QI, "services/Theme.qml"), encoding="utf-8").read()
-        body = theme[theme.index("function glassValue(element, key)"):theme.index("function glassOverridden")]
-        frost = body.index("Frost.value(key, root.isDark)")
-        self.assertLess(body.index("all[element][key]"), body.index("/* YEMI-Shell: frosted glass */"), "an element's own value must win")
-        self.assertLess(body.index("/* YEMI-Shell: frosted glass */"), body.index('all["*"]'), "frost must replace the All defaults")
-        self.assertIn("Frost.tint(root.isDark, a)", theme)
 
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,

@@ -12,16 +12,4 @@ Singleton {
     property var islandDockPinned: []
     property bool islandLyrics: true
     property string islandWeatherPlace: ""
-    property string islandKind: "notch"
-    property bool glassFrost: true
-    // the resting island's idle life (qi/yemi/idle)
-    property bool idleLife: true
-    property string idleFace: "datetime"
-    property bool idleClock24: false
-    property int idleDateEvery: 5
-    property bool idleGlance: false
-    property bool idleBreathe: false
-    property bool idleSweep: false
-    property bool idleSleep: true
-    property int idleSleepAfter: 180
 }

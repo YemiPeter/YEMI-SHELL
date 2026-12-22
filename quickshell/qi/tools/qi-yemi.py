@@ -195,38 +195,7 @@ def iconresolver(s):
         assert n == 1, 'mime fallback not found'
     return s
 
-def themefrost(s):
-    # Frosted glass (Flags.glassFrost, the owner's reference): qi/yemi/frost.js gives the dials (no
-    # lens, no colour fringes, softer blur, thin rim; light or dark by the appearance mode). A value
-    # set for one element in Settings still wins; frost replaces the "All" defaults.
-    if 'YEMI-Shell: frosted glass' not in s:
-        s = add_import(s, 'import "../yemi/frost.js" as Frost')
-        s, n = re.subn(r'(            if\(legacyElement && all\[legacyElement\] && all\[legacyElement\]\[key\]!==undefined\)return all\[legacyElement\]\[key\]\n)',
-            r'\1            /* YEMI-Shell: frosted glass */ if (QsSingletons.Flags.glassFrost) { const fv = Frost.value(key, root.isDark); if (fv !== undefined) return fv }\n', s, count=1)
-        assert n == 1, 'glassValue legacy line not found'
-        s, n = re.subn(r'(    function glassValue\(element, key\) \{\n)',
-            r'\1        if (QsSingletons.Flags.glassFrost && !ShellConfig.options.appearance.glassElements) { const f0 = Frost.value(key, root.isDark); if (f0 !== undefined) return f0 }\n', s, count=1)
-        assert n == 1, 'glassValue not found'
-        s, n = re.subn(r'(    function glassTintFor\(element\) \{\n        var a = root\.glassValue\(element, "tintAlpha"\)\n)        return root\.isLight \? Qt\.rgba\(1, 1, 1, a\) : Qt\.rgba\(0, 0, 0, a\)\n',
-            r'\1        if (QsSingletons.Flags.glassFrost) { const t = Frost.tint(root.isDark, a); return Qt.rgba(t.r, t.g, t.b, t.a) } // YEMI-Shell: white frost unless dark\n        return root.isLight ? Qt.rgba(1, 1, 1, a) : Qt.rgba(0, 0, 0, a)\n', s, count=1)
-        assert n == 1, 'glassTintFor not found'
-    return s
-
-def settingsglasschoice(s):
-    # The Appearance "Liquid Glass" choice gets Frosted (the owner's reference) first.
-    if 'YEMI-Shell: frosted choice' not in s:
-        s = add_import(s, 'import "../../singletons" as QsSingletons')
-        s, n = re.subn(r"choice\('Liquid Glass',\[I18n\.tr\('Clear','material'\),'Tinted','Transparent'\],Theme\.glassValue\('\*','tintAlpha'\)>\.45 \? 1:0,'glass-look'\)",
-            "choice('Glass',['Frosted',I18n.tr('Clear','material'),'Tinted'],QsSingletons.Flags.glassFrost ? 0:Theme.glassValue('*','tintAlpha')>.45 ? 2:1,'glass-look') /* YEMI-Shell: frosted choice */", s, count=1)
-        assert n == 1, 'Liquid Glass choice not found'
-        s, n = re.subn(r"  if\(name==='glass-look'\)\{Theme\.setGlassParam\('\*','tintAlpha',value===0 \? \.12:\.62\);return\}",
-            "  if(name==='glass-look'){QsSingletons.Flags.glassFrost=value===0;if(value>0)Theme.setGlassParam('*','tintAlpha',value===1 ? .12:.62);return}", s, count=1)
-        assert n == 1, 'glass-look action not found'
-    return s
-
 patch('services/Theme.qml', theme)
-patch('services/Theme.qml', themefrost)
-patch('settingsapp/SettingsContent.qml', settingsglasschoice)
 patch('ui/topbar/notch/NotchPill.qml', notchpill)
 patch('ui/topbar/notch/dashboard/AmbientBadges.qml', badges)
 patch('services/IconResolver.qml', iconresolver)
@@ -427,7 +396,7 @@ def rosapage(s):
     s = add_import(s, 'import "../../../../singletons" as QsSingletons')
     if 'YEMI-Shell: island kind' not in s:
         s, n = re.subn(r'(    property bool weatherLocationRevealed:false\n)',
-            r'''\1    // YEMI-Shell: island kind. Which island the island and Mac styles show (Flags.islandKind): the first island or rosa.
+            r'''\1    // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
     ContentSection {
         title: I18n.tr("Island")
         RowLayout {
@@ -435,9 +404,9 @@ def rosapage(s):
             Text { Layout.fillWidth: true; text: I18n.tr("Island"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiIslandKind"
-                model: ["Island", "Rosa"]
+                model: ["Notch", "Rosa"]
                 currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
-                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "island"
+                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "notch"
             }
         }
         RowLayout {
@@ -484,263 +453,13 @@ def islandwindowdashboard(s):
         assert n == 1, 'dashboardRequested not found'
     return s
 
-def islandwindowclose(s):
-    # Upstream the open dashboard only closed by tapping the island again or right-clicking its body:
-    # taps outside went to the app below and its pointer-left check is switched off, so it stayed open.
-    if 'YEMI-Shell: tap outside closes' not in s:
-        s, n = re.subn(r'(    LazyLoader \{\n)(        active: IslandConfig\.s\("dashboardEnabled"\) && !IslandBus\.locked\n        IslandDashboard \{\n)',
-            r'\1        id: yemiDashboardLoader\n\2', s, count=1)
-        assert n == 1, 'dashboard LazyLoader not found'
-        s, n = re.subn(r'(    mask: Region \{ item: stage \}\n)',
-            r'    // YEMI-Shell: tap outside closes the open dashboard. The grab holds the island and the dashboard,\n'
-            r'    // so taps on either keep working; a tap anywhere else clears it. Starts once the dashboard is on screen.\n'
-            r'    HyprlandFocusGrab {\n'
-            r'        active: win.dashboardRequested && win.dashboardCover && !!yemiDashboardLoader.item\n'
-            r'        windows: [win, yemiDashboardLoader.item].filter(w => !!w)\n'
-            r'        onCleared: win.dashboardRequested = false\n'
-            r'    }\n\n\1', s, count=1)
-        assert n == 1, 'IslandWindow mask not found'
-    return s
-
-def dashboardesc(s):
-    # Esc is the backup close: the open dashboard takes the keyboard (Exclusive) so Esc always reaches it.
-    if 'YEMI-Shell: Esc closes' not in s:
-        s, n = re.subn(r'    WlrLayershell\.keyboardFocus: WlrKeyboardFocus\.OnDemand\n',
-            r'    // YEMI-Shell: Esc closes the open dashboard (backup for a tap outside); it takes the keyboard while open\n'
-            r'    WlrLayershell.keyboardFocus: panel.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand\n'
-            r'    Shortcut { sequences: ["Escape"]; enabled: panel.expanded; context: Qt.WindowShortcut; onActivated: panel.dismissed() }\n', s, count=1)
-        assert n == 1, 'dashboard keyboardFocus not found'
-    return s
-
-def systemtray(s):
-    # The menu bar has its own Wi-Fi and Bluetooth menus; nm-applet's and blueman's tray icons doubled them.
-    if 'TrayFilter' not in s:
-        s, n = re.subn(r"\.filter\(item=>!/kde\.\?connect/i\.test\(\[item\.id,item\.title,item\.iconName\]\.join\(' '\)\)\)",
-            ".filter(item=>!TrayFilter.hidden(item)) /* YEMI-Shell: also leaves out nm-applet and blueman (yemi/TrayFilter.js) */", s, count=1)
-        assert n == 1, 'tray filter not found'
-        s = add_import(s, 'import "../../../../yemi/TrayFilter.js" as TrayFilter')
-    return s
-
-IDLE_LIFE = (
-    '            // YEMI-Shell: idle life (qi/yemi/idle): clock and date, glances, eyes, breathing, light sweep\n'
-    '            YemiIdle.IdleLife {\n'
-    '                id: yemiIdle\n'
-    '                anchors.fill: parent\n'
-    '                z: 5\n'
-    '                active: QsSingletons.Flags.idleLife && win.presentationWanted\n'
-    '                    && (win.hub.kind === "" || win.hub.kind === "clock") && win.hub.leftKind === ""\n'
-    '                    && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover\n'
-    '                    && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent\n'
-    '                pillH: stage.pillH\n'
-    '                fontFamily: QsSingletons.Theme.font // the pill bar font; rosa keeps its own small size\n'
-    '                glyphFamily: Fonts.glyph\n'
-    '                options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,\n'
-    '                            glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,\n'
-    '                            sweep: QsSingletons.Flags.idleSweep, clock24: QsSingletons.Flags.idleClock24 })\n'
-    '                // a workspace switch rolls the number in (the rosa workspace dots stay off)\n'
-    '                workspace: Hyprland.monitorFor(win.modelData)?.activeWorkspace?.id ?? null\n'
-    '                glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,\n'
-    '                              text: Math.round(Weather.temp) + "° " + Weather.text }] : [])\n'
-    '                    .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",\n'
-    '                              text: Power.percent + "%" + (Power.charging ? " · charging" : Power.plugged ? " · plugged in" : Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])\n'
-    '                charging: Power.charging\n'
-    '                batteryPercent: Power.present ? Power.percent : -1\n'
-    '            }\n\n')
-
-def islandwindowidle(s):
-    # The resting island showed a still black pill (its clock source is off upstream). YEMI's idle
-    # life draws inside it and sizes it, the pill breathes, and Flags.idleSleep uses rosa's own doze.
-    if 'YemiIdle.IdleLife' not in s:
-        s = add_import(s, 'import "../../yemi/idle" as YemiIdle')
-        s = add_import(s, 'import "../../../singletons" as QsSingletons')
-        s, n = re.subn(r'(            IslandRim \{\n                visible:win\.wideKind!=="media" && !pill\.newEvent\n)', IDLE_LIFE.replace('\\', '\\\\') + r'\1', s, count=1)
-        assert n == 1, 'IslandRim in surface not found'
-        s, n = re.subn(r'(        target: )(hiddenEventReveal\.blank \? IslandConfig\.s\("pillMin"\):)', r'\1yemiIdle.shown ? yemiIdle.wantWidth : \2', s, count=1)
-        assert n == 1, 'pillWidth target not found'
-        s, n = re.subn(r'(               \* \(1 \+ 0\.016 \* voice\.value\)\n)', r'\1               * yemiIdle.breath /* YEMI-Shell: idle breathing */\n', s, count=1)
-        assert n == 1, 'stage scale not found'
-        s, n = re.subn(r'(    readonly property bool restful:\n        )IslandConfig\.s\("sleep"\) && win\.hub\.kind === "clock"',
-            r'\1(IslandConfig.s("sleep") || QsSingletons.Flags.idleSleep) && (win.hub.kind === "clock" || win.hub.kind === "")', s, count=1)
-        assert n == 1, 'restful not found'
-        s, n = re.subn(r'        interval: IslandConfig\.s\("sleepSec"\) \* 1000\n',
-            '        interval: QsSingletons.Flags.idleSleep ? QsSingletons.Flags.idleSleepAfter * 1000 : IslandConfig.s("sleepSec") * 1000 /* YEMI-Shell */\n', s, count=1)
-        assert n == 1, 'sleep timer not found'
-    return s
-
-def islandconfigdefaults(s):
-    # YEMI-Shell default: the notification comet on. (Workspace dots stay off: a switch rolls the number into the island.)
-    if 'YEMI-Shell: comet on' not in s:
-        s, n = re.subn(r'comet:(\s*)\{ type: "bool", def: false \}', r'comet:\1{ type: "bool", def: true /* YEMI-Shell: comet on */ }', s, count=1)
-        assert n == 1, 'comet default not found'
-    if 'YEMI-Shell: no idle reflection' not in s:
-        # the owner does not want the reflection on the resting island: sheen and glint off
-        s, n = re.subn(r'sheen:(\s*)\{ type: "bool", def: true \}', r'sheen:\1{ type: "bool", def: false /* YEMI-Shell: no idle reflection */ }', s, count=1)
-        assert n == 1, 'sheen default not found'
-        s, n = re.subn(r'glint:(\s*)\{ type: "bool", def: true \}', r'glint:\1{ type: "bool", def: false }', s, count=1)
-        assert n == 1, 'glint default not found'
-    return s
-
-IDLE_SECTION = """    // YEMI-Shell: idle animations. What the resting island does (Flags.idle*, qi/yemi/idle; rosa's own effects below).
-    ContentSection {
-        title: I18n.tr("Idle animations")
-        ConfigSwitch {
-            objectName: "yemiIdleLife"
-            text: I18n.tr("Animate the island at rest")
-            checked: QsSingletons.Flags.idleLife
-            onToggled: value => QsSingletons.Flags.idleLife = value
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            enabled: QsSingletons.Flags.idleLife
-            Text { Layout.fillWidth: true; text: I18n.tr("Face"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiIdleFace"
-                model: [I18n.tr("Time and date"), I18n.tr("Clock, eyes peek out"), I18n.tr("Clock"), I18n.tr("Eyes")]
-                currentIndex: Math.max(0, ["datetime", "mix", "clock", "eyes"].indexOf(QsSingletons.Flags.idleFace))
-                onActivated: index => QsSingletons.Flags.idleFace = ["datetime", "mix", "clock", "eyes"][index]
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            enabled: QsSingletons.Flags.idleLife
-            Text { Layout.fillWidth: true; text: I18n.tr("Show the date"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiIdleDate"
-                readonly property var values: [0, 1, 5, 15, 60]
-                model: [I18n.tr("Never"), I18n.tr("Every minute"), I18n.tr("Every 5 minutes"), I18n.tr("Every 15 minutes"), I18n.tr("Every hour")]
-                currentIndex: Math.max(0, values.indexOf(QsSingletons.Flags.idleDateEvery))
-                onActivated: index => QsSingletons.Flags.idleDateEvery = values[index]
-            }
-        }
-        Repeater {
-            model: [
-                { key: "idleClock24", label: I18n.tr("24-hour time") },
-                { key: "idleGlance", label: I18n.tr("Weather and battery glances") },
-                { key: "idleBreathe", label: I18n.tr("Breathing") },
-                { key: "idleSweep", label: I18n.tr("Light sweep") },
-                { key: "idleSleep", label: I18n.tr("Sleep after 3 minutes at rest") }
-            ]
-            delegate: ConfigSwitch {
-                required property var modelData
-                enabled: QsSingletons.Flags.idleLife
-                text: modelData.label
-                checked: QsSingletons.Flags[modelData.key]
-                onToggled: value => QsSingletons.Flags[modelData.key] = value
-            }
-        }
-        Repeater {
-            model: [
-                { key: "magnet", label: I18n.tr("Stretch toward the pointer") },
-                { key: "comet", label: I18n.tr("Notification drop") },
-                { key: "sparks", label: I18n.tr("Sparkles on new events") }
-            ]
-            delegate: ConfigSwitch {
-                required property var modelData
-                text: modelData.label
-                checked: Rosa.IslandConfig.s(modelData.key)
-                onToggled: function(value) { Rosa.IslandConfig.setStyle(modelData.key, value) }
-            }
-        }
-    }
-
-"""
-
-def rosapageidle(s):
-    if 'YEMI-Shell: idle animations' not in s:
-        s, n = re.subn(r'(    readonly property var settingsHost:QsWindow\.window\n)', lambda m: IDLE_SECTION + m.group(1), s, count=1)
-        assert n == 1, 'RosaPage settingsHost not found'
-    return s
-
-def islandwindowglass(s):
-    # Frosted glass (Flags.islandGlass, the island's glass switch): the body is see-through and
-    # Hyprland blurs what is behind it (hypr/modules/shell-layers.lua, namespace qs-island). The drop
-    # shadow is off with glass, or the blur would frost it into a halo.
-    if 'YEMI-Shell: frosted glass' not in s:
-        s, n = re.subn(r'(    readonly property color bodyColor:\n        )(\(win\.droppyCompact \|\| IslandConfig\.s\("black"\)\) \? Qt\.rgba\(0, 0, 0, 1\) : Colors\.bg)\n',
-            r'\1Colors.alpha(\2, QsSingletons.Flags.islandGlass ? 0.55 : 1) /* YEMI-Shell: frosted glass */\n', s, count=1)
-        assert n == 1, 'bodyColor not found'
-        s, n = re.subn(r'(                layer\.enabled: IslandConfig\.s\("shadow"\))\n', r'\1 && !QsSingletons.Flags.islandGlass\n', s, count=1)
-        assert n == 1, 'plate shadow not found'
-        # rosa sets the fill's alpha outright (Colors.alpha), which would drop the glass: keep it
-        s, n = re.subn(r'color: Colors\.alpha\(win\.bodyColor, IslandConfig\.s\("fill"\) / 100\)',
-            'color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)', s)
-        assert n == 3, 'body fills: %d' % n
-    if 'goo") && !QsSingletons.Flags.islandGlass' not in s:
-        # rosa's goo (blobs that melt together) thresholds the body's alpha, which makes glass solid:
-        # with glass the body is drawn as a plain shape instead
-        s, n = re.subn(r'IslandConfig\.s\("goo"\)', '(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass)', s)
-        assert n >= 5, 'goo uses: %d' % n
-    return s
-
-def islandwindowmorph(s):
-    # One body, like the owner's pill: (1) rosa's own resting content fades out while the idle life
-    # shows (it was drawn under the eyes and the time, and showed through); (2) the resting pill fades
-    # out while a section grows out of it (the dashboard is its own window, so the pill stayed behind
-    # it and showed through the glass).
-    if 'YEMI-Shell: one body' not in s:
-        s, n = re.subn(r'(                    opacity: win\.bigMotion && !win\.seeking \? pill\.bigFade\n                           : win\.wide \|\| win\.seeking \? 0 : 1)\n',
-            r'                    // YEMI-Shell: one body: fades out under the idle life\n                    opacity: (1 - yemiIdle.cover) * (win.bigMotion && !win.seeking ? pill.bigFade\n                           : win.wide || win.seeking ? 0 : 1)\n', s, count=1)
-        assert n == 1, 'pill opacity not found'
-        s, n = re.subn(r'(        opacity: win\.presentationProgress \* birth\.value \* Math\.min\(1,idleVisibility\.progress\*4\) \* 1)\n',
-            r'\1 * (1 - win.yemiSectionOpen) /* YEMI-Shell: one body: no resting pill behind an open section */\n', s, count=1)
-        assert n == 1, 'stage opacity not found'
-        s, n = re.subn(r'(    property bool dashboardRequested: false\n)',
-            r'\1    // YEMI-Shell: one body: 1 while a section (the dashboard) is open over the island, eased\n'
-            r'    property real yemiSectionOpen: win.dashboardCover ? 1 : 0\n'
-            r'    Behavior on yemiSectionOpen { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }\n', s, count=1)
-        assert n == 1, 'dashboardRequested not found'
-    return s
-
 def controlgallery(s):
     if 'YEMI-Shell: no maximumSize' not in s:
         s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
         assert n == 1, 'ControlGallery maximumSize not found'
     return s
 
-def networkmanager(s):
-    if 'YEMI-Shell: listed' not in s:
-        s, n = re.subn(r'(    readonly property string emptyMessage: \{\n        const pt = I18n\.lang === "pt_BR"\n)',
-            r'''    // YEMI-Shell: listed. Until the first network list arrives (nmcli takes a few seconds),
-    // say "Scanning…" instead of "No networks found" or "Wi-Fi off".
-    property bool listed: false
-\1        if (!simulating && !listed) return pt ? "Procurando redes…" : "Scanning…"
-''', s, count=1)
-        assert n == 1, 'emptyMessage not found'
-        s, n = re.subn(r'(                var PLACEHOLDER = "STRWHICHHOPEFULLYWONTBEUSED"\n)', r'                root.listed = true\n\1', s, count=1)
-        assert n == 1, 'network list parse not found'
-    return s
-
 patch('rosa/overlays/Island.qml', rosaislandipc)
-FREEDESKTOP = 'file:///usr/share/sounds/freedesktop/stereo/'
-
-def notificationaudio(s):
-    if 'YEMI-Shell: freedesktop' not in s:
-        s, n = re.subn(r" readonly property var names:\['Rebound','Glass','Ping','Custom File'\]",
-            " // YEMI-Shell: freedesktop tones (sound-theme-freedesktop). Their Rebound, Glass and Ping are\n"
-            " // Apple's sounds, not ours to publish; the keys stay so saved choices keep working.\n"
-            " readonly property var names:['Message','Bell','Complete','Custom File']\n"
-            " readonly property var files:({rebound:'message.oga',glass:'bell.oga',ping:'complete.oga'})", s, count=1)
-        assert n == 1, 'tone names not found'
-        s, n = re.subn(r"readonly property url selectedSource:preferences\.sound==='custom' \? preferences\.soundFile:\(Quickshell\.shellDir \+ \"/qi\"\)\+'/notification-sounds/assets/'\+\(keys\.includes\(preferences\.sound\) \? preferences\.sound:'rebound'\)\+'\.wav'",
-            "readonly property url selectedSource:preferences.sound==='custom' ? preferences.soundFile:'" + FREEDESKTOP + "'+(files[preferences.sound] || files.rebound)", s, count=1)
-        assert n == 1, 'selectedSource not found'
-        # .oga plays through MediaPlayer (SoundEffect reads only WAV)
-        s, n = re.subn(r"  if\(preferences\.sound==='custom'\)\{\n   player\.source=selectedSource", "  if(true){ // YEMI-Shell: freedesktop .oga tones play through MediaPlayer\n   player.source=selectedSource", s, count=1)
-        assert n == 1, 'custom branch not found'
-        s, n = re.subn(r"id:effect;source:root\.preferences\.sound==='custom' \? '':root\.selectedSource", "id:effect;source:'' /* YEMI-Shell: unused, MediaPlayer plays every tone */", s, count=1)
-        assert n == 1, 'SoundEffect source not found'
-    return s
-
-def incomingringtone(s):
-    if 'YEMI-Shell: freedesktop' not in s:
-        s, n = re.subn(r":\(Quickshell\.shellDir \+ \"/qi\"\)\+'/rosa/ringtones/'\+\(preferences\.callRingtone==='reflection' \? 'reflection':'opening'\)\+'\.m4r'",
-            ":'" + FREEDESKTOP + "phone-incoming-call.oga' /* YEMI-Shell: freedesktop ringtone; rosa's are Apple's */", s, count=1)
-        assert n == 1, 'ringtone source not found'
-    return s
-
-patch('services/NetworkManager.qml', networkmanager)
-patch('services/NotificationAudio.qml', notificationaudio)
-patch('rosa/services/IncomingRingtone.qml', incomingringtone)
 def trashconfirm(s):
     if 'yemi/trash-full.svg' not in s:
         s, n = re.subn(r"'/assets/icons_desktop/MacTahoe-light/places/scalable/user-trash-full\.svg'", "'/assets/icons/yemi/trash-full.svg' /* YEMI-Shell: no MacTahoe icons */", s, count=1)
@@ -759,40 +478,8 @@ patch('tahoedock/TahoeDockSurface.qml', placeicons)
 patch('settingsapp/CloudProviderIcon.qml', placeicons)
 patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
-patch('rosa/overlays/IslandWindow.qml', islandwindowclose)
-patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
-patch('rosa/overlays/IslandWindow.qml', islandwindowidle)
-patch('rosa/overlays/IslandWindow.qml', islandwindowglass)
-patch('rosa/overlays/IslandWindow.qml', islandwindowmorph)
-patch('rosa/services/IslandConfig.qml', islandconfigdefaults)
-patch('ui/topbar/statusarea/systemtray/SystemTray.qml', systemtray)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
-patch('ui/settings/pages/RosaPage.qml', rosapageidle)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
-def themeplain(s):
-    # Simple Hyprland frost (owner, 2026-12-22): Quickintosh's screen-capture glass stays off (it
-    # killed the shell on 2026-12-21). Panels use Quickintosh's own plain mode: a see-through fill
-    # (appearance.blurSurfaceAlpha) that Hyprland blurs through the static layer rule
-    # "quickintosh-glass" in hypr/modules/shell-layers.lua.
-    if 'YEMI-Shell: simple Hyprland frost' not in s:
-        s, n = re.subn(r'    readonly property bool plainSurfaces: root\.compositorBlur \|\| root\.gameMode \|\| !RenderingState\.glassEnabled\n',
-            '    readonly property bool plainSurfaces: true // YEMI-Shell: simple Hyprland frost (hypr/modules/shell-layers.lua)\n', s, count=1)
-        assert n == 1, 'plainSurfaces not found'
-    return s
-
-patch('services/Theme.qml', themeplain)
-
-def topbarplain(s):
-    # Simple Hyprland frost: the menu bar gets the panels' see-through fill (upstream it is fully
-    # transparent, so Hyprland had nothing to blur); its layer is blurred by rules.lua "blur-quickshell".
-    if 'YEMI-Shell: frosted bar' not in s:
-        s, n = re.subn(r'    readonly property color themeBackground: "transparent"\n',
-            '    readonly property color themeBackground: Theme.surfaceFor("menubar") // YEMI-Shell: frosted bar\n', s, count=1)
-        assert n == 1, 'themeBackground not found'
-    return s
-
-patch('ui/topbar/TopBar.qml', topbarplain)
-
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

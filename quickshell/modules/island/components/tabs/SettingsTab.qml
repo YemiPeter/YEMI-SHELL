@@ -35,9 +35,9 @@ Row {
             QuickToggle {
                 objectName: "islandBarStyleIsland"
                 icon: "music"
-                label: "Island"
+                label: "Notch"
                 checked: root.islandStyle && QsSingletons.Flags.islandKind !== "rosa"
-                onClicked: { QsSingletons.Flags.islandKind = "island"; QsSingletons.Flags.barStyle = "island"; }
+                onClicked: { QsSingletons.Flags.islandKind = "notch"; QsSingletons.Flags.barStyle = "island"; }
             }
             // Quickintosh's whole desktop (Flags.barStyle "quickintosh").
             QuickToggle {

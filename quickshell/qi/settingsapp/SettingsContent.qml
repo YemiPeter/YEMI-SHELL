@@ -11,7 +11,6 @@ import Quickshell.Io
 import qs.qi.services
 import qs.qi.components
 import qs.qi.settingsapp
-import "../../singletons" as QsSingletons
 ScrollView{
  id:root
  property string pageId:'general'
@@ -359,7 +358,7 @@ ScrollView{
   }else if(pageId==='appearance'){
    result.push(card('Appearance',[
     choice('Appearance',['Light','Dark','Automatic'],SettingsPreferences.profile.autoAppearance ? 2:Theme.isLight ? 0:1,'appearance'),
-    choice('Glass',['Frosted',I18n.tr('Clear','material'),'Tinted'],QsSingletons.Flags.glassFrost ? 0:Theme.glassValue('*','tintAlpha')>.45 ? 2:1,'glass-look') /* YEMI-Shell: frosted choice */,
+    choice('Liquid Glass',[I18n.tr('Clear','material'),'Tinted','Transparent'],Theme.glassValue('*','tintAlpha')>.45 ? 1:0,'glass-look'),
     choice('Accent Color',['Wallpaper','Custom'],ShellConfig.options.appearance.accentMode==='auto' ? 0:1,'accent-source'),
     choice('Icon & Widget Style',['Automatic','Full Color',I18n.tr('Clear','style'),'Tinted','Transparent'],['auto','color','clear','tinted','transparent'].indexOf(WidgetState.widgetStyle),'widget-style'),
     pref('Show Network on Lock Screen','profile','showLockNetwork','switch'),
@@ -465,7 +464,7 @@ ScrollView{
   if(name==='server-add'){const authority=serverAddress.split('://')[1]?.split('/')[0] || '';if(authority.includes('@') && authority.split('@')[0].includes(':')){SettingsState.error='Enter a server address without a password.';return}if(!/^(sftp|smb|davs?|ftp):\/\/[^\s]+$/.test(serverAddress)){SettingsState.error='Enter a supported server address.';return}SettingsPreferences.servers=SettingsPreferences.servers.concat([{name:serverName || serverAddress,url:serverAddress}]);SettingsState.change('open-server',{url:serverAddress});return}
   if(name==='game-mode'){SettingsState.change('game-mode',{enabled:!!value});return}
   if(name==='appearance'){AppearanceState.chooseAppearance(['light','dark','auto'][value]);return}
-  if(name==='glass-look'){QsSingletons.Flags.glassFrost=value===0;if(value>0)Theme.setGlassParam('*','tintAlpha',value===1 ? .12:.62);return}
+  if(name==='glass-look'){Theme.setGlassParam('*','tintAlpha',value===0 ? .12:.62);return}
   if(name==='accent-source'){ShellConfig.options.appearance.accentMode=value===0 ? 'auto':'manual';return}
   if(name==='icon-style'){ShellConfig.options.appearance.iconStyle=value===1 ? 'tinted':'color';return}
   if(name==='icon-source'){ShellConfig.options.appearance.iconTintMode=value===0 ? 'auto':'manual';return}

@@ -14,8 +14,6 @@ import "../reusables"
 import qs.qi.rosa.services
 import "../../island-shelf" as ShelfVisual
 import qs.qi.services as NativeSettings
-import "../../yemi/idle" as YemiIdle
-import "../../../singletons" as QsSingletons
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -134,9 +132,6 @@ PanelWindow {
     }
     property bool dashboardPointerInside: false
     property bool dashboardRequested: false
-    // YEMI-Shell: one body: 1 while a section (the dashboard) is open over the island, eased
-    property real yemiSectionOpen: win.dashboardCover ? 1 : 0
-    Behavior on yemiSectionOpen { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)
     Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }
     property bool dashboardCover:false
@@ -153,7 +148,6 @@ PanelWindow {
         function onVisibleChanged() { if (!win.visible) win.dashboardRequested = false }
     }
     LazyLoader {
-        id: yemiDashboardLoader
         active: IslandConfig.s("dashboardEnabled") && !IslandBus.locked
         IslandDashboard {
             output: win.modelData
@@ -172,14 +166,6 @@ PanelWindow {
             onDismissed: win.dashboardRequested = false
             onCollapseFinished:Qt.callLater(function(){if(!win.dashboardRequested)win.dashboardCover=false})
         }
-    }
-
-    // YEMI-Shell: tap outside closes the open dashboard. The grab holds the island and the dashboard,
-    // so taps on either keep working; a tap anywhere else clears it. Starts once the dashboard is on screen.
-    HyprlandFocusGrab {
-        active: win.dashboardRequested && win.dashboardCover && !!yemiDashboardLoader.item
-        windows: [win, yemiDashboardLoader.item].filter(w => !!w)
-        onCleared: win.dashboardRequested = false
     }
 
     mask: Region { item: stage }
@@ -428,7 +414,7 @@ PanelWindow {
     readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking
 
     readonly property color bodyColor:
-        Colors.alpha((win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg, QsSingletons.Flags.islandGlass ? 0.55 : 1) /* YEMI-Shell: frosted glass */
+        (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
 
     readonly property color tint: {
         if (win.seeking)
@@ -543,7 +529,7 @@ PanelWindow {
         response: win.hub.kind === "osd" ? 0.16 : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
         damping: Motion.isleWidthDamping
-        target: yemiIdle.shown ? yemiIdle.wantWidth : hiddenEventReveal.blank ? IslandConfig.s("pillMin"):pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)
+        target: hiddenEventReveal.blank ? IslandConfig.s("pillMin"):pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)
         epsilon: 0.25
         Component.onCompleted: pillWidth.land()
     }
@@ -929,7 +915,7 @@ PanelWindow {
     }
 
     readonly property bool restful:
-        (IslandConfig.s("sleep") || QsSingletons.Flags.idleSleep) && (win.hub.kind === "clock" || win.hub.kind === "")
+        IslandConfig.s("sleep") && win.hub.kind === "clock"
         && !win.hub.miniMedia && win.hub.leftKind === ""
         && !win.hovering && !win.wide && !win.hub.pinned
         && !(IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen))
@@ -938,7 +924,7 @@ PanelWindow {
     onRestfulChanged: if (!win.restful) win.asleep = false
 
     Timer {
-        interval: QsSingletons.Flags.idleSleep ? QsSingletons.Flags.idleSleepAfter * 1000 : IslandConfig.s("sleepSec") * 1000 /* YEMI-Shell */
+        interval: IslandConfig.s("sleepSec") * 1000
         running: win.restful && !win.asleep && win.visible
         onTriggered: win.asleep = true
     }
@@ -1446,7 +1432,7 @@ PanelWindow {
         x:Math.max(4,Math.min(parent.width-width-(privacy.on ? 22:4),stage.desiredX))
 
 
-        opacity: win.presentationProgress * birth.value * Math.min(1,idleVisibility.progress*4) * 1 * (1 - win.yemiSectionOpen) /* YEMI-Shell: one body: no resting pill behind an open section */
+        opacity: win.presentationProgress * birth.value * Math.min(1,idleVisibility.progress*4) * 1
         scale: (0.90 + 0.10 * birth.value)
                * (1 + (Motion.isleHoverScale - 1) * hoverLift.value)
                * (1 + (Motion.islePeekScale - 1) * peek.value)
@@ -1456,7 +1442,6 @@ PanelWindow {
                * (1 + 0.22 * win.breath * doze.value)
                * (1 - Motion.isleWindupScale * windup.value)
                * (1 + 0.016 * voice.value)
-               * yemiIdle.breath /* YEMI-Shell: idle breathing */
 
         readonly property real rush:
             morph.velocity * 0.16
@@ -1682,7 +1667,7 @@ PanelWindow {
         Blobs {
             id: goo
             host: stage
-            visible: !(win.attachedNotch) && !pill.newEvent && (IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) && count > 0 && !win.hub.voiceSide && !pill.compactMedia
+            visible: !(win.attachedNotch) && !pill.newEvent && IslandConfig.s("goo") && count > 0 && !win.hub.voiceSide && !pill.compactMedia
             fuse: Math.max(6, stage.gapPx * 1.2)
             corner: surface.corner
             stroke: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
@@ -1729,10 +1714,10 @@ PanelWindow {
             Rectangle {
                 id: plate
                 anchors.fill: parent
-                visible: (win.attachedNotch) || pill.newEvent || !(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: (win.attachedNotch) || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: surface.corner
                 antialiasing: true
-                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
+                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)
                 topLeftRadius:win.attachedNotch ? 0:radius
                 topRightRadius:win.attachedNotch ? 0:radius
                 border.width: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
@@ -1741,7 +1726,7 @@ PanelWindow {
                 Behavior on color { ColorAnimation { duration: Motion.base } }
                 Behavior on border.color { ColorAnimation { duration: Motion.base } }
 
-                layer.enabled: IslandConfig.s("shadow") && !QsSingletons.Flags.islandGlass
+                layer.enabled: IslandConfig.s("shadow")
                 layer.effect: MultiEffect {
                     shadowEnabled:RenderPolicy.RenderingState.shadows && (true)
                     shadowColor: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("tintShadow")
@@ -1763,31 +1748,6 @@ PanelWindow {
                 border: false
                 grain: false
                 strength: 0.6
-            }
-
-            // YEMI-Shell: idle life (qi/yemi/idle): clock and date, glances, eyes, breathing, light sweep
-            YemiIdle.IdleLife {
-                id: yemiIdle
-                anchors.fill: parent
-                z: 5
-                active: QsSingletons.Flags.idleLife && win.presentationWanted
-                    && (win.hub.kind === "" || win.hub.kind === "clock") && win.hub.leftKind === ""
-                    && !win.wide && !win.seeking && !win.asleep && !win.dashboardRequested && !win.dashboardCover
-                    && !win.hub.miniMedia && !pill.compactMedia && !pill.newEvent
-                pillH: stage.pillH
-                fontFamily: QsSingletons.Theme.font // the pill bar font; rosa keeps its own small size
-                glyphFamily: Fonts.glyph
-                options: ({ face: QsSingletons.Flags.idleFace, dateEveryMin: QsSingletons.Flags.idleDateEvery,
-                            glance: QsSingletons.Flags.idleGlance, breathe: QsSingletons.Flags.idleBreathe,
-                            sweep: QsSingletons.Flags.idleSweep, clock24: QsSingletons.Flags.idleClock24 })
-                // a workspace switch rolls the number in (the rosa workspace dots stay off)
-                workspace: Hyprland.monitorFor(win.modelData)?.activeWorkspace?.id ?? null
-                glances: (Weather.ready ? [{ key: "weather", glyph: Weather.glyph, color: Weather.tint,
-                              text: Math.round(Weather.temp) + "° " + Weather.text }] : [])
-                    .concat(Power.present ? [{ key: "battery", glyph: Power.glyph, color: Power.low ? "#ff6b6b" : "#7be08f",
-                              text: Power.percent + "%" + (Power.charging ? " · charging" : Power.plugged ? " · plugged in" : Power.timeLabel ? " · " + Power.timeLabel : "") }] : [])
-                charging: Power.charging
-                batteryPercent: Power.present ? Power.percent : -1
             }
 
             IslandRim {
@@ -2297,9 +2257,8 @@ PanelWindow {
                         const k = Math.max(0, Math.min(1, (0.32 - morph.value) / 0.28));
                         return k * k * (3 - 2 * k);
                     }
-                    // YEMI-Shell: one body: fades out under the idle life
-                    opacity: (1 - yemiIdle.cover) * (win.bigMotion && !win.seeking ? pill.bigFade
-                           : win.wide || win.seeking ? 0 : 1)
+                    opacity: win.bigMotion && !win.seeking ? pill.bigFade
+                           : win.wide || win.seeking ? 0 : 1
                     scale: win.wide || win.seeking ? 0.92 : 1
                     visible: !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 
@@ -2935,7 +2894,7 @@ PanelWindow {
                     if (dotLife.value < 0.4)
                         dot.armed = true;
                     else if (dot.armed && dotLife.value > 0.86
-                             && (IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass)) {
+                             && IslandConfig.s("goo")) {
                         dot.armed = false;
                         dotWob.restart();
                     }
@@ -2956,10 +2915,10 @@ PanelWindow {
 
             Rectangle {
                 anchors.fill: parent
-                visible: pill.newEvent || !(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: height / 2
                 antialiasing: true
-                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
+                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)
                 border.width: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("borderAlpha") > 0 ? 1 : 0
                 border.color: Colors.alpha(win.tint,
                                            IslandConfig.s("borderAlpha") / 100)
@@ -3006,7 +2965,7 @@ PanelWindow {
                     if (slotLife.value < 0.4)
                         task.armed = true;
                     else if (task.armed && slotLife.value > 0.86
-                             && (IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass)) {
+                             && IslandConfig.s("goo")) {
                         task.armed = false;
                         taskWob.restart();
                     }
@@ -3050,10 +3009,10 @@ PanelWindow {
 
             Rectangle {
                 anchors.fill: parent
-                visible: pill.newEvent || !(IslandConfig.s("goo") && !QsSingletons.Flags.islandGlass) || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: height / 2
                 antialiasing: true
-                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100 * win.bodyColor.a)
+                color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)
                 border.width: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("borderAlpha") > 0 ? 1 : 0
                 border.color: Colors.alpha(win.tint,
                                            IslandConfig.s("borderAlpha") / 100)

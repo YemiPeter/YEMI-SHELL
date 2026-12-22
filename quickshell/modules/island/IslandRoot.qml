@@ -8,10 +8,10 @@ import qs.qi.yemi as Qi
 import "../../singletons" as QsSingletons
 
 // The island bar style. Loaded by shell.qml only while Flags.barStyle is
-// "island" (see lib/style.js). The island is the first island (FirstIsland: latto's, with the
-// owner's media card), or rosa's island when Flags.islandKind is "rosa". (Quickintosh's notch
-// was the island from phase 3 until the owner swapped it back, 2026-12-21.) The launcher,
-// wallpaper picker and dock below are YEMI-Shell's.
+// "island" (see lib/style.js). Since phase 3 of docs/QUICKINTOSH-IMPORT.md the
+// island is Quickintosh's notch (qi/), with the owner's media card inside its
+// dashboard; the launcher, wallpaper picker and dock below are YEMI-Shell's.
+// Flags.islandKind "rosa" shows rosa's island (Quickintosh's default) instead.
 Item {
     id: root
 
@@ -34,16 +34,15 @@ Item {
 
     readonly property bool rosa: QsSingletons.Flags.islandKind === "rosa"
 
-    // The first island, one per screen. It reads the shell's services itself and answers the
-    // island keys through IslandState.
-    LazyLoader {
-        active: !root.rosa
-        FirstIsland {}
+    // Quickintosh's notch, one per screen, and its links to the shell
+    // (notifications, keys, the media card's buttons). The bridge also feeds
+    // the notification service rosa's island reads, so it runs for both.
+    Variants {
+        model: root.rosa ? [] : Quickshell.screens
+        delegate: Qi.NotchHost {}
     }
-    // The bridge feeds the notification service rosa's island reads; island keys are not sent to
-    // Quickintosh's notch any more (RosaBridge answers them in rosa mode).
     Qi.NotchBridge {
-        keys: false
+        keys: !root.rosa
     }
 
     // Rosa's island, with its reserved strip.

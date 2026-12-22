@@ -128,24 +128,18 @@ fi
 # 3. Launch, retrying once. A very early exit usually means we lost the race
 #    above; a single retry covers that without risking a crash loop.
 for attempt in 1 2; do
-    if pgrep -xf "(/usr/bin/)?quickshell -p $CONFIG( .*)?" >/dev/null 2>&1; then
+    if pgrep -f "quickshell -p $CONFIG" >/dev/null 2>&1; then
         log "an instance is already running; nothing to do"
         exit 0
     fi
 
     log "launching quickshell (attempt $attempt)"
-    # Through yemi-shell.service when it is installed: systemd restarts the shell if it crashes.
-    if systemctl --user cat yemi-shell.service >/dev/null 2>&1; then
-        systemctl --user reset-failed yemi-shell.service >/dev/null 2>&1
-        systemctl --user start yemi-shell.service >>"$LOG" 2>&1 || log "WARN: systemctl start yemi-shell.service failed"
-    else
-        setsid --fork quickshell -p "$CONFIG" >>"$LOG" 2>&1 </dev/null
-    fi
+    setsid --fork quickshell -p "$CONFIG" >>"$LOG" 2>&1 </dev/null
 
     # Give it time to either stabilise or die during startup.
     for _ in $(seq 1 30); do
         sleep 0.2
-        if pgrep -xf "(/usr/bin/)?quickshell -p $CONFIG( .*)?" >/dev/null 2>&1; then
+        if pgrep -f "quickshell -p $CONFIG" >/dev/null 2>&1; then
             log "quickshell is running"
             exit 0
         fi

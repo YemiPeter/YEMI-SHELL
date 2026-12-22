@@ -6,7 +6,6 @@ import Quickshell
 import Quickshell.Services.SystemTray as TrayService
 import qs.qi.components
 import qs.qi.services
-import "../../../../yemi/TrayFilter.js" as TrayFilter
 
 RowLayout {
     id: root
@@ -21,7 +20,7 @@ RowLayout {
     property real maxWidth: 200
 
     readonly property int iconSlotWidth: 30
-    readonly property var allItems: TrayService.SystemTray.items.values.filter(item=>!TrayFilter.hidden(item)) /* YEMI-Shell: also leaves out nm-applet and blueman (yemi/TrayFilter.js) */
+    readonly property var allItems: TrayService.SystemTray.items.values.filter(item=>!/kde.?connect/i.test([item.id,item.title,item.iconName].join(' ')))
     readonly property bool hasOverflow: root.allItems.length>0 && (root.revealOnArrowOnly || root.allItems.length>root.maxVisibleItems)
     readonly property var visibleItems: root.hasOverflow ? [] : root.allItems
     readonly property int maxOverflowCount: Math.max(1, Math.floor(root.maxWidth / root.iconSlotWidth))

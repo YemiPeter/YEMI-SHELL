@@ -2,6 +2,9 @@
 
 Beta `v1.0.0-beta.1` is tagged locally. Everything below is still open.
 
+## Rolled back (2026-12-22, owner's call)
+All code is back to `2efbc50` (2026-12-20 11:03, the end of the Quickintosh port), as one forward commit; history keeps everything after it. Undone with it: all of 2026-12-21 (rosa's idle life, sizing and glass, the Island/Rosa choice, the doubled Wi-Fi/Bluetooth fix, the dashboard close fix, Wi-Fi "Scanning", freedesktop tones, rosa's weather/cava on the shell's services, the exact-match `pgrep` in the start scripts, **`yemi-shell.service` and the crash restart**, the patched-Quickshell recipe) and all of 2026-12-22's glass work (Hyprland blur size back to 2). Docs below still describe those items; they are not in the running code. Kept: the patched Quickshell package stays installed (a system package, not in the repo), which is what stopped the crashes.
+
 ## Release / git
 - [x] Pushed `main` (up to `ebebd57`) and tag `v1.0.0-beta.1` to origin on 2026-12-16
 - [ ] Decide if the uncommitted edits belong in the beta: `install.sh`, `fish/config.fish`, `ghostty/themes/yemi-auto`, `hypr/modules/env.lua`, `hypr/modules/rules.lua`, `kitty/kitty.conf`, `kitty/theme.conf`

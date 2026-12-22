@@ -28,11 +28,11 @@ RULES = [
 # ours to publish (docs/QUICKINTOSH-IMPORT.md, "What cannot come over").
 BLOCKED = [re.compile(p) for p in (r'(^|/)assets/fonts/', r'(^|/)icons_desktop(/|$)', r'(?i)(^|/)SF-?(Pro|Mono|Compact)', r'(?i)NewYork',
     # Apple artwork in their assets (System Settings tiles, SF Symbols renders, Finder, App Store,
-    # Mac and AirPods pictures, Launchpad, macOS wallpapers and cursors, Apple's notification tones and ringtones): qi/tools/qi-icons.mjs
+    # Mac and AirPods pictures, Launchpad, macOS wallpapers and cursors): qi/tools/qi-icons.mjs
     # draws Lucide stand-ins at these paths instead.
     r'(^|/)assets/icons/(?!notch/|music/|menu-actions/|yemi/)', r'(^|/)assets/pngs/(launchpad|ai)',
     r'(^|/)assets/control-gallery/widget-', r'(^|/)assets/appearance-previews/style-',
-    r'(^|/)assets/wallpapers/', r'(^|/)notification-sounds/assets/', r'(^|/)rosa/ringtones/', r'(^|/)assets/MacOS-Tahoe-Cursor/', r'(^|/)assets/readme/')]
+    r'(^|/)assets/wallpapers/', r'(^|/)assets/MacOS-Tahoe-Cursor/', r'(^|/)assets/readme/')]
 
 def main(argv):
     force = '--force' in argv

@@ -16,7 +16,7 @@ ContentPage {
     signal navigate(string page)
     pageTitle: "Dynamic Island"
     property bool weatherLocationRevealed:false
-    // YEMI-Shell: island kind. Which island the island and Mac styles show (Flags.islandKind): the first island or rosa.
+    // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
     ContentSection {
         title: I18n.tr("Island")
         RowLayout {
@@ -24,9 +24,9 @@ ContentPage {
             Text { Layout.fillWidth: true; text: I18n.tr("Island"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiIslandKind"
-                model: ["Island", "Rosa"]
+                model: ["Notch", "Rosa"]
                 currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
-                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "island"
+                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "notch"
             }
         }
         RowLayout {
@@ -87,69 +87,6 @@ ContentPage {
                 {key:"dashboardEnabled", label:I18n.tr("Open dashboard with right click")},
                 {key:"dashboardCamera", label:I18n.tr("Offer camera in profile tile")},
                 {key:"dashboardWeatherLocation", label:I18n.tr("Show weather location")}
-            ]
-            delegate: ConfigSwitch {
-                required property var modelData
-                text: modelData.label
-                checked: Rosa.IslandConfig.s(modelData.key)
-                onToggled: function(value) { Rosa.IslandConfig.setStyle(modelData.key, value) }
-            }
-        }
-    }
-
-    // YEMI-Shell: idle animations. What the resting island does (Flags.idle*, qi/yemi/idle; rosa's own effects below).
-    ContentSection {
-        title: I18n.tr("Idle animations")
-        ConfigSwitch {
-            objectName: "yemiIdleLife"
-            text: I18n.tr("Animate the island at rest")
-            checked: QsSingletons.Flags.idleLife
-            onToggled: value => QsSingletons.Flags.idleLife = value
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            enabled: QsSingletons.Flags.idleLife
-            Text { Layout.fillWidth: true; text: I18n.tr("Face"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiIdleFace"
-                model: [I18n.tr("Time and date"), I18n.tr("Clock, eyes peek out"), I18n.tr("Clock"), I18n.tr("Eyes")]
-                currentIndex: Math.max(0, ["datetime", "mix", "clock", "eyes"].indexOf(QsSingletons.Flags.idleFace))
-                onActivated: index => QsSingletons.Flags.idleFace = ["datetime", "mix", "clock", "eyes"][index]
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            enabled: QsSingletons.Flags.idleLife
-            Text { Layout.fillWidth: true; text: I18n.tr("Show the date"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiIdleDate"
-                readonly property var values: [0, 1, 5, 15, 60]
-                model: [I18n.tr("Never"), I18n.tr("Every minute"), I18n.tr("Every 5 minutes"), I18n.tr("Every 15 minutes"), I18n.tr("Every hour")]
-                currentIndex: Math.max(0, values.indexOf(QsSingletons.Flags.idleDateEvery))
-                onActivated: index => QsSingletons.Flags.idleDateEvery = values[index]
-            }
-        }
-        Repeater {
-            model: [
-                { key: "idleClock24", label: I18n.tr("24-hour time") },
-                { key: "idleGlance", label: I18n.tr("Weather and battery glances") },
-                { key: "idleBreathe", label: I18n.tr("Breathing") },
-                { key: "idleSweep", label: I18n.tr("Light sweep") },
-                { key: "idleSleep", label: I18n.tr("Sleep after 3 minutes at rest") }
-            ]
-            delegate: ConfigSwitch {
-                required property var modelData
-                enabled: QsSingletons.Flags.idleLife
-                text: modelData.label
-                checked: QsSingletons.Flags[modelData.key]
-                onToggled: value => QsSingletons.Flags[modelData.key] = value
-            }
-        }
-        Repeater {
-            model: [
-                { key: "magnet", label: I18n.tr("Stretch toward the pointer") },
-                { key: "comet", label: I18n.tr("Notification drop") },
-                { key: "sparks", label: I18n.tr("Sparkles on new events") }
             ]
             delegate: ConfigSwitch {
                 required property var modelData

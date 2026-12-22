@@ -33,9 +33,7 @@ import "modules/island/launcher/services" as YemiLauncher
 import "modules/pill/Singletons" as PillS
 ShellRoot {
     // Services start when first used; the real shell uses them from start-up.
-    // Wi-Fi says "Scanning…" until its first network list arrives (not "No networks found").
-    property string firstWifiMessage: ""
-    Component.onCompleted: { firstWifiMessage = NetworkManager.emptyMessage; console.log("start " + ShellConfig.ready + " " + MprisState.hasPlayer) }
+    Component.onCompleted: console.log("start " + ShellConfig.ready + " " + MprisState.hasPlayer)
     Timer {
         interval: 2500; running: true
         onTriggered: {
@@ -76,10 +74,8 @@ ShellRoot {
             LauncherState.openApplications();
             var launchOk = YemiLauncher.LauncherState.shown && YemiLauncher.LauncherState.pane === "apps";
             YemiLauncher.LauncherState.close();
-            var wifiOk = firstWifiMessage === "Scanning…";
-            var toneOk = String(NotificationAudio.selectedSource) === "file:///usr/share/sounds/freedesktop/stereo/message.oga";
-            var ok = wifiOk && toneOk && playerOk && nightOn && warmOk && awakeOn && awakeOff && usageOk && lyricsOk && weatherOk && calOk && pomoOn && pomoSkip && launchOk;
-            console.log("RESULT QISVC " + (ok ? "ok" : "bad wifi=" + firstWifiMessage + " tone=" + NotificationAudio.selectedSource + " player=" + playerOk + " night=" + nightOn + " warm=" + warmOk + " awakeOn=" + awakeOn
+            var ok = playerOk && nightOn && warmOk && awakeOn && awakeOff && usageOk && lyricsOk && weatherOk && calOk && pomoOn && pomoSkip && launchOk;
+            console.log("RESULT QISVC " + (ok ? "ok" : "bad player=" + playerOk + " night=" + nightOn + " warm=" + warmOk + " awakeOn=" + awakeOn
                 + " awakeOff=" + awakeOff + " usage=" + usageOk + " lyrics=" + lyricsOk + " weather=" + weatherOk + " cal=" + calOk
                 + " pomoOn=" + pomoOn + " pomoSkip=" + pomoSkip + " launch=" + launchOk));
             Qt.quit();
