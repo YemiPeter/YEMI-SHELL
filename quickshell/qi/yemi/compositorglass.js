@@ -7,8 +7,10 @@
 //   "frosted": layer rules with blur on for every Quickintosh layer, and Hyprland's blur
 //              size set to Flags.qiGlassFrost (global: see-through windows get it too;
 //              your own size comes back when the Mac style or Frosted is left);
-//   "clear":   layer rules with blur off, which also override the static blur rules in
-//              hypr/modules/rules.lua and shell-layers.lua (a later rule wins).
+//   "clear":   layer rules that leave nothing to blur: ignore_alpha 0.99 means "blur only where a
+//              pixel is fully opaque", which a see-through panel never is. (blur = false alone is
+//              not enough: Hyprland still blurs when any static rule in hypr/modules/rules.lua or
+//              shell-layers.lua says blur; a later ignore_alpha does win. Checked live 2026-12-22.)
 // Rules are added live with `hyprctl eval`. Hyprland's rule objects are read-only and can
 // only be switched on or off, so each look is one cached set of rules: "clear", plus one
 // "frosted" set per ignore_alpha step (at most 6). Switching enables one set and disables
@@ -22,6 +24,8 @@ var DEFAULT_OPACITY = 0.45;
 var MIN_FROST = 1;
 var MAX_FROST = 20;
 var DEFAULT_FROST = 8;
+// Clear: blur only where a pixel is fully opaque (see above).
+var CLEAR_IGNORE_ALPHA = "0.99";
 
 // Every layer the Quickintosh style draws a glass panel on. Rosa's island (qs-island and
 // its dashboard) keeps its own rule and switch (Flags.islandGlass).
@@ -120,7 +124,7 @@ function applyLua(mode, opacity, frost, fresh, stamp) {
         var ns = NAMESPACES[i];
         var rule = "{ name = " + luaString("yemi-qi-glass-" + key + "-" + ns + tag) +
             ", match = { namespace = " + luaString(anchored(ns)) + " }, blur = " + (frosted ? "true" : "false") +
-            (frosted ? ", ignore_alpha = " + ignoreAlpha(opacity).toFixed(2) : "") + " }";
+            ", ignore_alpha = " + (frosted ? ignoreAlpha(opacity).toFixed(2) : CLEAR_IGNORE_ALPHA) + " }";
         lines.push("  table.insert(rules, hl.layer_rule(" + rule + "))");
     }
     lines.push("  sets[want] = rules");
