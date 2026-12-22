@@ -40,7 +40,9 @@ PanelWindow {
     color: 'transparent'
     WlrLayershell.namespace: 'quickintosh-island-dashboard'
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
+    // YEMI-Shell: Esc closes the open dashboard (backup for a tap outside); it takes the keyboard while open
+    WlrLayershell.keyboardFocus: panel.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+    Shortcut { sequences: ["Escape"]; enabled: panel.expanded; context: Qt.WindowShortcut; onActivated: panel.dismissed() }
 
     // YEMI-Shell: Inter, the open lookalike of Apple's SF fonts (not bundled)
     QtObject { id: sfText; readonly property string name: "Inter" }

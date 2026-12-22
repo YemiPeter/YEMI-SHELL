@@ -162,6 +162,15 @@ class QiSafety(unittest.TestCase):
                             for m in re.findall(r"""["']root:/(?!qi/)[^"']*""", text)]
         self.assertEqual(bad, [])
 
+    def test_rosa_dashboard_closes_on_tap_outside_and_escape(self):
+        # It used to stay open: taps outside went to the app below (docs/NOT-DONE.md, 2026-12-21).
+        win = open(os.path.join(QI, "rosa/overlays/IslandWindow.qml"), encoding="utf-8").read()
+        grab = re.search(r"HyprlandFocusGrab \{\n\s*active: win\.dashboardRequested[^\n]*\n\s*windows: \[win, yemiDashboardLoader\.item\][^\n]*\n\s*onCleared: win\.dashboardRequested = false", win)
+        self.assertTrue(grab, "IslandWindow: no focus grab that closes the dashboard on a tap outside")
+        dash = open(os.path.join(QI, "rosa/overlays/IslandDashboard.qml"), encoding="utf-8").read()
+        self.assertRegex(dash, r'Shortcut \{ sequences: \["Escape"\]; enabled: panel\.expanded;[^}]*onActivated: panel\.dismissed\(\) \}')
+        self.assertRegex(dash, r"keyboardFocus: panel\.expanded \? WlrKeyboardFocus\.Exclusive")
+
     def test_shelf_never_adds_a_hyprland_keybind(self):
         # Upstream ShelfState runs ensure_ring_shortcut.py on every Hyprland config reload,
         # which adds a SUPER+ALT+R bind to the live session on its own.

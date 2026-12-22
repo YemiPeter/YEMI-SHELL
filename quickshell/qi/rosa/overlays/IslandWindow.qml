@@ -148,6 +148,7 @@ PanelWindow {
         function onVisibleChanged() { if (!win.visible) win.dashboardRequested = false }
     }
     LazyLoader {
+        id: yemiDashboardLoader
         active: IslandConfig.s("dashboardEnabled") && !IslandBus.locked
         IslandDashboard {
             output: win.modelData
@@ -166,6 +167,14 @@ PanelWindow {
             onDismissed: win.dashboardRequested = false
             onCollapseFinished:Qt.callLater(function(){if(!win.dashboardRequested)win.dashboardCover=false})
         }
+    }
+
+    // YEMI-Shell: tap outside closes the open dashboard. The grab holds the island and the dashboard,
+    // so taps on either keep working; a tap anywhere else clears it. Starts once the dashboard is on screen.
+    HyprlandFocusGrab {
+        active: win.dashboardRequested && win.dashboardCover && !!yemiDashboardLoader.item
+        windows: [win, yemiDashboardLoader.item].filter(w => !!w)
+        onCleared: win.dashboardRequested = false
     }
 
     mask: Region { item: stage }
