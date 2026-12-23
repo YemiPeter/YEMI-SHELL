@@ -105,7 +105,7 @@ pill's calendar, Home's dots and Up Next all see the same events. Built one step
 | 7d Bluetooth card | not started (same) |
 | 7e Sound card | not started (same) |
 | 8 Polish | done (owner's list, 2026-12-23): **the morph** (the island grows out of the notch: Hyprland's pop-in is off for the dashboard layer in `hypr/modules/shell-layers.lua`, and the body waits until the window is on screen); **notch or island** (the dashboard follows rosa's Settings > Island shape like the resting island does); **compact Home** 800x368 (was 860x400); **bigger Claude ring** 64 px; **spring** (opens a little past its size and settles, closes with an ease); **clickable calendar days** (a tapped day's events show in Up Next; tap it again or today to go back). Left: multi-monitor and Niri checks |
-| C1 Calendar: big view | done (2026-12-23), waiting for the owner's look: Calendar button behind the arrow (next to Stats) or the month title on Home; 860x420; big month and the picked day's schedule with Join |
+| C1 Calendar: big view | done (2026-12-23): Calendar button behind the arrow (next to Stats) or the month title on Home; the size of Home (owner); big month and the picked day's schedule with Join. **Size:** Settings > Island > Dashboard width scales the whole dashboard (every card), 1140 = the approved 800x368 |
 | C2 Calendar: add events | not started |
 | C3 Calendar: reminders | not started |
 | C4 Calendar: edit and delete | not started |

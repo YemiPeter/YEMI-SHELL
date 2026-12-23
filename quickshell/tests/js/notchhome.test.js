@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -376,8 +376,8 @@ test("the pin icon exists", () => {
 
 // ---- C1: the Calendar card (owner, 2026-12-23) ----------------------------------------------------
 test("Calendar is a card: its own size, name and icon, and its button turns into Home", () => {
-    const c = N.viewSize("calendar");
-    assert.ok(c.width >= 800 && c.height >= 400, JSON.stringify(c));
+    // Owner, 2026-12-23: the Calendar card is the size of Home, never bigger.
+    assert.strictEqual(JSON.stringify(N.viewSize("calendar")), JSON.stringify(N.viewSize("home")));
     assert.strictEqual(N.viewMeta("calendar").name, "Calendar");
     assert.strictEqual(N.cardFor("calendar"), "calendar");
     assert.strictEqual(N.slotIcon("calendar", "calendar"), "home");
@@ -398,4 +398,25 @@ test("daySchedule lists every event of the day with its id and time range", () =
     assert.strictEqual(d[2].range, "10:00 AM – 10:30 AM");
     assert.strictEqual(d[2].title, "E0");
     assert.strictEqual(N.daySchedule([], "2026-12-26").length, 0);
+});
+
+// ---- Size from Settings > Island > Dashboard width (owner, 2026-12-23) ----------------------------
+test("scaleFor: the default width keeps the approved size; the slider's ends shrink and grow it", () => {
+    assert.strictEqual(N.scaleFor(1140), 1);
+    assert.strictEqual(N.scaleFor(600), 0.75);
+    assert.strictEqual(N.scaleFor(1400), 1.25);
+    assert.ok(N.scaleFor(800) < N.scaleFor(1000) && N.scaleFor(1200) < N.scaleFor(1300));
+    assert.strictEqual(N.scaleFor(100), 0.75);
+    assert.strictEqual(N.scaleFor(5000), 1.25);
+    assert.strictEqual(N.scaleFor(undefined), 1);
+    assert.strictEqual(N.scaleFor("abc"), 1);
+});
+
+test("viewSize scales every card together", () => {
+    const h = N.viewSize("home", 1.25), c = N.viewSize("calendar", 1.25), s1 = N.viewSize("stats", 1);
+    assert.strictEqual(h.width, 1000);
+    assert.strictEqual(h.height, 460);
+    assert.strictEqual(JSON.stringify(c), JSON.stringify(h));
+    assert.strictEqual(N.viewSize("stats", 0.75).width, Math.round(s1.width * 0.75));
+    assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify(N.viewSize("home", 1)));
 });

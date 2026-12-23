@@ -771,6 +771,26 @@ def rosanotchtyping(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchtyping)
 
+def rosanotchsize(s):
+    # Owner, 2026-12-23: the dashboard's size follows the existing Settings > Island > Dashboard width
+    # slider (rosa's shelfWidth); every card (Home, Calendar, Stats) and NotchHome's drawing scale with it
+    # (notchhome.js scaleFor: the default 1140 keeps the approved 800x368).
+    if 'YEMI-Shell: NotchBar size' not in s:
+        n = s.count('NHJ.viewSize(panel.notchView)')
+        assert n == 4, 'viewSize uses %d' % n
+        s = s.replace('NHJ.viewSize(panel.notchView)', 'NHJ.viewSize(panel.notchView,panel.notchScale)')
+        old = '    property string notchView: "home"\n'
+        assert s.count(old) == 1, 'notchView'
+        s = s.replace(old, old +
+            '    // YEMI-Shell: NotchBar size: Settings > Island > Dashboard width scales the whole dashboard\n'
+            '    readonly property real notchScale: NHJ.scaleFor(IslandConfig.s("shelfWidth"))\n')
+        old = '        onViewChanged: panel.notchView = view\n'
+        assert s.count(old) == 1, 'onViewChanged'
+        s = s.replace(old, old + '        u: panel.notchScale\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchsize)
+
 def weatherpage(s):
     # The Settings window's Weather field saved rosa's own place, which the island's weather does not read
     # (it reads Flags.islandWeatherPlace). It now shows and saves that one (rosa's copy kept in step for

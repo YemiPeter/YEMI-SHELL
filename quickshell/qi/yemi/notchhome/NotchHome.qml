@@ -1180,18 +1180,18 @@ Item {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: NH.px(420, root.u)
+            width: NH.px(390, root.u)
 
             Text {
                 id: bigTitle
                 anchors.left: parent.left
                 anchors.top: parent.top
-                height: NH.px(28, root.u)
+                height: NH.px(24, root.u)
                 verticalAlignment: Text.AlignVCenter
                 text: NH.monthTitle(root.viewYear, root.viewMonth)
                 color: "white"
                 font.family: root.font
-                font.pixelSize: NH.px(17, root.u)
+                font.pixelSize: NH.px(15, root.u)
                 font.weight: Font.DemiBold
             }
             Row {
@@ -1203,7 +1203,7 @@ Item {
                     delegate: Rectangle {
                         required property var modelData
                         objectName: modelData.name
-                        width: NH.px(26, root.u); height: width; radius: width / 2
+                        width: NH.px(24, root.u); height: width; radius: width / 2
                         color: bigArrowHover.hovered ? root.selected : root.capsule
                         Glyph { anchors.centerIn: parent; name: modelData.icon; size: NH.px(13, root.u); tint: root.iconGrey }
                         HoverHandler { id: bigArrowHover; cursorShape: Qt.PointingHandCursor }
@@ -1215,18 +1215,18 @@ Item {
             Grid {
                 id: bigGrid
                 anchors.top: bigTitle.bottom
-                anchors.topMargin: NH.px(10, root.u)
+                anchors.topMargin: NH.px(6, root.u)
                 anchors.left: parent.left
                 anchors.right: parent.right
                 columns: 7
                 readonly property real cellW: width / 7
-                readonly property real cellH: NH.px(40, root.u)
+                readonly property real cellH: NH.px(34, root.u)
                 Repeater {
                     model: NH.WEEKDAYS
                     delegate: Text {
                         required property string modelData
                         width: bigGrid.cellW
-                        height: NH.px(22, root.u)
+                        height: NH.px(20, root.u)
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter
                         text: modelData
@@ -1246,7 +1246,7 @@ Item {
                         height: bigGrid.cellH
                         Rectangle {
                             anchors.centerIn: parent
-                            width: NH.px(32, root.u); height: width; radius: width / 2
+                            width: NH.px(28, root.u); height: width; radius: width / 2
                             color: modelData.isToday ? "#2f7bf6" : bigDayHover.hovered ? root.capsule : "transparent"
                             border.width: parent.isDay && !modelData.isToday ? NH.px(1.5, root.u) : 0
                             border.color: "#2f7bf6"
@@ -1256,7 +1256,7 @@ Item {
                             text: modelData.day
                             color: modelData.isToday ? "white" : modelData.inMonth ? "#e8e8ec" : "#4a4a50"
                             font.family: root.font
-                            font.pixelSize: NH.px(14, root.u)
+                            font.pixelSize: NH.px(13, root.u)
                             font.weight: modelData.isToday || parent.isDay ? Font.Bold : Font.Medium
                         }
                         Rectangle {
@@ -1285,7 +1285,7 @@ Item {
             id: schedulePane
             objectName: "notchSchedule"
             anchors.left: bigMonth.right
-            anchors.leftMargin: NH.px(36, root.u)
+            anchors.leftMargin: NH.px(32, root.u)
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: parent.bottom
@@ -1295,12 +1295,12 @@ Item {
                 objectName: "notchScheduleTitle"
                 anchors.left: parent.left
                 anchors.top: parent.top
-                height: NH.px(28, root.u)
+                height: NH.px(24, root.u)
                 verticalAlignment: Text.AlignVCenter
                 text: NH.dayTitle(calendarBody.day, root.todayIso)
                 color: "white"
                 font.family: root.font
-                font.pixelSize: NH.px(17, root.u)
+                font.pixelSize: NH.px(15, root.u)
                 font.weight: Font.DemiBold
             }
             Text {
@@ -1318,7 +1318,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: scheduleCount.bottom
-                anchors.topMargin: NH.px(14, root.u)
+                anchors.topMargin: NH.px(12, root.u)
                 anchors.bottom: parent.bottom
                 clip: true
                 spacing: NH.px(10, root.u)
@@ -1329,7 +1329,7 @@ Item {
                     required property int index
                     objectName: "notchScheduleItem" + index
                     width: ListView.view.width
-                    height: NH.px(44, root.u)
+                    height: NH.px(40, root.u)
                     Rectangle {
                         width: NH.px(3, root.u)
                         height: parent.height

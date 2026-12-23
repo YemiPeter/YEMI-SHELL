@@ -356,16 +356,32 @@ function usageView(text, nowSec) {
 var VIEWS = {
     home: { width: WIDTH, height: HEIGHT },
     stats: { width: 560, height: 290 },
-    // C1 (owner, 2026-12-23): the big calendar with the picked day's schedule.
-    calendar: { width: 860, height: 420 }
+    // C1 (owner, 2026-12-23): the calendar with the picked day's schedule, the size of Home.
+    calendar: { width: WIDTH, height: HEIGHT }
 };
 
 function normView(v) {
     return VIEWS[v] ? v : "home";
 }
 
-function viewSize(v) {
-    return VIEWS[normView(v)];
+// A card's size at `scale` (1 by default; scaleFor() gives the owner's setting).
+function viewSize(v, scale) {
+    var b = VIEWS[normView(v)], k = scale > 0 ? scale : 1;
+    return { width: Math.round(b.width * k), height: Math.round(b.height * k) };
+}
+
+// ---- Size from Settings > Island > Dashboard width (owner, 2026-12-23) ----------------------------
+// The slider (600..1400 px, rosa's shelfWidth) sizes the whole dashboard: everything is drawn at this
+// scale, so the layout keeps its shape. Rosa's default (1140) keeps the approved 800x368; the ends of
+// the slider give 0.75 and 1.25.
+var SIZE_DEFAULT = 1140, SIZE_MIN = 600, SIZE_MAX = 1400;
+function scaleFor(shelfWidth) {
+    var w = Number(shelfWidth);
+    if (!isFinite(w) || shelfWidth === undefined || shelfWidth === null || shelfWidth === "") return 1;
+    w = Math.max(SIZE_MIN, Math.min(SIZE_MAX, w));
+    var k = w <= SIZE_DEFAULT ? 0.75 + 0.25 * (w - SIZE_MIN) / (SIZE_DEFAULT - SIZE_MIN)
+                              : 1 + 0.25 * (w - SIZE_DEFAULT) / (SIZE_MAX - SIZE_DEFAULT);
+    return Math.round(k * 1000) / 1000;
 }
 
 // "4.9 / 15 GB" from bytes used and total.
