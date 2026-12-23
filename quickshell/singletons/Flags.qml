@@ -263,9 +263,9 @@ Singleton {
             property var islandDockPinned: []
             property bool islandLyrics: true
             property string islandWeatherPlace: ""
-            // Which island the island style shows: "notch" (Quickintosh's notch) or
-            // "rosa" (rosa's island, Quickintosh's default).
-            property string islandKind: "notch"
+            // Which island the island and Mac styles show: "island" (the first island, with the
+            // media card) or "rosa" (rosa's island). The old value "notch" means "island".
+            property string islandKind: "island"
     property bool backdropEffects: true
     property real backdropDim: 0.20
     property real backdropVignette: 0.35

@@ -123,13 +123,14 @@ Scope {
         function get(): string { return Style.normalizeBarStyle(QsSingletons.Flags.barStyle); }
     }
 
-    // Usage: qs ipc call islandKind set <notch|rosa>   (or: get)
+    // Usage: qs ipc call islandKind set <island|rosa>   (or: get; "notch" is taken as "island")
     // Which island the island style shows (Flags.islandKind).
     IpcHandler {
         target: "islandKind"
 
         function set(kind: string): void {
-            if (kind === "notch" || kind === "rosa") QsSingletons.Flags.islandKind = kind;
+            if (kind === "island" || kind === "notch") QsSingletons.Flags.islandKind = "island";
+            else if (kind === "rosa") QsSingletons.Flags.islandKind = "rosa";
         }
         function get(): string { return QsSingletons.Flags.islandKind; }
     }

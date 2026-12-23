@@ -33,7 +33,7 @@ s = src
 s = sub(r'^import "island-shelf"$', 'import "../island-shelf"', s, flags=re.M, what="island-shelf import")
 s = sub(r'^import qs\.theming\n', '', s, flags=re.M, what="theming import")
 s = re.sub(r'^import qs\.(?!qi\b)', 'import qs.qi.', s, flags=re.M)
-s = s.replace('import QtQuick\n', 'import QtQuick\nimport ".."\nimport "../../singletons" as QsSingletons\n', 1)
+s = s.replace('import QtQuick\n', 'import QtQuick\nimport ".."\nimport "../../singletons" as QsSingletons\nimport "../../modules/island" as FirstIsland\n', 1)
 s = s.replace('Quickshell.shellPath("', 'Quickshell.shellPath("qi/')
 s = s.replace('Quickshell.shellDir + "/BootScreen.qml"', '(Quickshell.shellDir + "/qi") + "/BootScreen.qml"')
 # root
@@ -44,6 +44,12 @@ Scope {
     // YEMI-Shell: the shell's notification server feeds theirs (no second server); the notch
     // bridge also hands each notification to the notch.
     NotchBridge { keys: false }
+    // YEMI-Shell: the first island (modules/island, with the media card) when rosa is not chosen,
+    // sitting in their menu bar.
+    LazyLoader {
+        active: QsSingletons.Flags.islandKind !== "rosa"
+        FirstIsland.FirstIsland { inMenuBar: true; ownLive: true }
+    }
 ''', s, flags=re.M, what="ShellRoot")
 # audio-share router off
 s = sub(r'    Timer \{ id: retryAudio;[^\n]*\n    Process \{\n        id: shareRouter\n(?:.*\n)*?    \}\n',
@@ -54,8 +60,8 @@ s = sub(r'    WallpaperTheming \{[^\n]*\}\n', '    // YEMI-Shell: no WallpaperTh
 # rosa follows Flags.islandKind
 s = sub(r'&& ShellConfig\.options\.topbar\.islandProvider === "rosa"', '&& QsSingletons.Flags.islandKind === "rosa" /* YEMI-Shell: Flags.islandKind */', s, what="rosa provider")
 s = s.replace('            TopBar {\n                id: _topBarItem\n',
-              '            // YEMI-Shell: the notch follows Flags.islandKind too\n'
-              '            Binding { target: ShellConfig.options.topbar; property: "islandProvider"; value: QsSingletons.Flags.islandKind === "rosa" ? "rosa" : "native" }\n'
+              '            // YEMI-Shell: their notch is not used (Flags.islandKind: the first island or rosa)\n'
+              '            Binding { target: ShellConfig.options.topbar; property: "islandProvider"; value: "rosa" }\n'
               '            TopBar {\n                id: _topBarItem\n', 1)
 # no notification server
 s = sub(r'                notifServer:      _globalNotifServer\n', '                notifServer:      null // YEMI-Shell: NotchBridge feeds the notch\n', s, what="TopBar notifServer")

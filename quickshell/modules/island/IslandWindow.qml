@@ -17,6 +17,9 @@ PanelWindow {
 
     required property var modelData
     screen: modelData
+    // Mac style (FirstIsland.inMenuBar): no strip of its own, drawn at the very top in the menu bar.
+    property bool inMenuBar: false
+    readonly property real topGap: inMenuBar ? 0 : Theme.topMargin
 
     // YEMI-Shell runs latto's floating presentation only (the attached-notch
     // bar host was removed): small gap under the top edge, fully rounded.
@@ -28,9 +31,9 @@ PanelWindow {
         right: true
     }
     // Room for the expanded pill plus its shadow.
-    implicitHeight: Theme.topMargin + Theme.expandedHeight + 48
+    implicitHeight: window.topGap + Theme.expandedHeight + 48
     // Its own bar strip: windows start below the small island (lib/style.js).
-    exclusiveZone: Style.islandReserve(Theme.topMargin, Theme.compactHeight, fullscreen)
+    exclusiveZone: window.inMenuBar ? -1 : Style.islandReserve(Theme.topMargin, Theme.compactHeight, fullscreen)
     // The keyboard only while a field is being typed into (a Wi-Fi password);
     // Hyprland won't hand an "on demand" overlay the keyboard, so it is taken
     // exclusively for that moment and given straight back.
@@ -158,7 +161,7 @@ PanelWindow {
         id: pill
 
         anchors.top: parent.top
-        anchors.topMargin: Theme.topMargin
+        anchors.topMargin: window.topGap
         anchors.horizontalCenter: parent.horizontalCenter
         transformOrigin: Item.Top
 
