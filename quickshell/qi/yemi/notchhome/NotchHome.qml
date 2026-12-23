@@ -3,7 +3,7 @@
 // (Claude usage ring, timer); and the Stats card (step 6: CPU and memory) the island morphs into.
 // `view` ("home" or "stats") is this page's; rosa's dashboard sizes its body from it (notchhome.js VIEWS)
 // and passes `shown` (the dashboard is open): closing it resets the view, the reveal and the calendar.
-//   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
+//   Left:  one pill on a slightly lighter capsule naming the card shown (Home, Stats...).
 //   Right: the battery pill and the reveal arrow. Settings (opens the Settings window), Stats (its card)
 //          and the quick buttons (Wi-Fi, Bluetooth, Sound open that Settings page; Do not disturb; Lock)
 //          hide behind the arrow: they slide out one by one when the cursor
@@ -197,8 +197,10 @@ Item {
         property alias icon: slotButton.icon
         property alias name: slotButton.name
         property alias lit: slotButton.lit
+        // Out whatever the reveal does (the Home button that took a card button's place).
+        property bool staysOut: false
         signal activated()
-        readonly property bool shown: NH.shownAt(root.revealLevel, order)
+        readonly property bool shown: NH.shownAt(root.revealLevel, order) || staysOut
         objectName: name + "Slot"
         height: root.rowH
         width: shown ? root.rowH + NH.px(6, root.u) : 0
@@ -238,66 +240,28 @@ Item {
                 anchors.centerIn: parent
                 spacing: NH.px(4, root.u)
 
-                // Home: named while it is the card shown, only the house otherwise (a click goes back).
+                // One pill naming the card shown: Home, Stats (Wi-Fi, Bluetooth, Sound once their cards
+                // exist). The way back Home is the button on the right that took the tapped one's place.
                 Rectangle {
-                    id: homeTab
-                    objectName: "notchTabHome"
-                    readonly property bool current: root.view === "home"
-                    height: root.rowH - 2 * NH.px(3, root.u)
-                    width: current ? homeRow.implicitWidth + 2 * NH.px(11, root.u) : height
-                    radius: height / 2
-                    clip: true
-                    color: current ? root.selected : (homeHover.hovered ? "#1f1f23" : "transparent")
-                    Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                    Row {
-                        id: homeRow
-                        x: homeTab.current ? NH.px(11, root.u) : (homeTab.width - homeIcon.width) / 2
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: NH.px(6, root.u)
-                        Behavior on x { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                        Glyph { id: homeIcon; anchors.verticalCenter: parent.verticalCenter; name: "home"; size: NH.px(14, root.u); tint: homeTab.current || homeHover.hovered ? "white" : root.iconGrey }
-                        Text {
-                            objectName: "notchTabHomeName"
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: "Home"
-                            color: "white"
-                            opacity: homeTab.current ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 160 } }
-                            font.family: root.font
-                            font.pixelSize: NH.px(12.5, root.u)
-                            font.weight: Font.DemiBold
-                        }
-                    }
-                    HoverHandler { id: homeHover; cursorShape: homeTab.current ? Qt.ArrowCursor : Qt.PointingHandCursor }
-                    TapHandler { onTapped: root.view = "home" }
-                }
-
-                // The card shown (Stats, Wi-Fi...): its icon and name in the lit pill.
-                Rectangle {
-                    id: currentTab
-                    objectName: "notchTabCurrent"
-                    readonly property bool shownCard: root.view !== "home"
+                    id: cardTab
+                    objectName: "notchTab"
                     readonly property var meta: NH.viewMeta(root.view)
-                    // Keeps the last card's name while the pill closes, so the text does not jump.
-                    property var lastMeta: NH.viewMeta("stats")
-                    onMetaChanged: if (shownCard) lastMeta = meta
                     height: root.rowH - 2 * NH.px(3, root.u)
-                    width: shownCard ? currentRow.implicitWidth + 2 * NH.px(11, root.u) : 0
-                    visible: width > 0.5
+                    width: cardRow.implicitWidth + 2 * NH.px(11, root.u)
                     radius: height / 2
                     clip: true
                     color: root.selected
                     Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
                     Row {
-                        id: currentRow
+                        id: cardRow
                         x: NH.px(11, root.u)
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: NH.px(6, root.u)
-                        Glyph { anchors.verticalCenter: parent.verticalCenter; name: currentTab.lastMeta.icon; size: NH.px(14, root.u) }
+                        Glyph { objectName: "notchTabIcon"; anchors.verticalCenter: parent.verticalCenter; name: cardTab.meta.icon; size: NH.px(14, root.u) }
                         Text {
-                            objectName: "notchTabCurrentName"
+                            objectName: "notchTabName"
                             anchors.verticalCenter: parent.verticalCenter
-                            text: currentTab.lastMeta.name
+                            text: cardTab.meta.name
                             color: "white"
                             font.family: root.font
                             font.pixelSize: NH.px(12.5, root.u)
@@ -413,12 +377,13 @@ Item {
             HiddenSlot { order: 2; name: "notchWifi"; icon: "wifi"; onActivated: root.openSettings("wifi") }
 
             // Stats: CPU and memory; the island morphs into its card.
+            // On Stats this button is Home (it stays out), and takes the island back.
             HiddenSlot {
                 order: 1
                 name: "notchStats"
-                icon: "stats"
-                lit: root.view === "stats"
-                onActivated: root.view = root.view === "stats" ? "home" : "stats"
+                icon: NH.slotIcon("stats", root.view)
+                staysOut: NH.slotStaysOut("stats", root.view)
+                onActivated: root.view = NH.slotTarget("stats", root.view)
             }
 
             // Settings: opens the Settings window (the shell's settings overview), not a card.

@@ -11,7 +11,8 @@
 # countdown with Pause, Resume when paused, "Time's up" with Dismiss, chips again after; the Claude usage
 # ring (no data, then the reference's 58% / 2h 24m left / weekly 31% from a saved file); step 6's Stats card
 # (the Stats button swaps it in, CPU and memory, the monitor watched only while it shows, closing the
-# dashboard returns to Home and resets the reveal; the left pill names the card shown). (The battery pill only shows on a machine with a battery.) Also checks that
+# dashboard returns to Home and resets the reveal; the left pill names the card shown; the tapped
+# Stats button turns into Home, stays out, and takes the island back). (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -110,9 +111,9 @@ ShellRoot {
         id: step; interval: 900; running: true; repeat: true
         onTriggered: {
             if (phase === 0) {
-                ["notchTabs", "notchTabHome", "notchChecks", "notchBattery", "notchSettings", "notchStats", "notchReveal",
+                ["notchTabs", "notchTab", "notchChecks", "notchBattery", "notchSettings", "notchStats", "notchReveal",
                  "notchNearZone", "notchBody"].forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
-                if (texts(find(home, "notchTabHome"), []).indexOf("Home") < 0) bad.push("Home tab has no name");
+                if (find(home, "notchTabName").text !== "Home") bad.push("left pill does not say Home");
                 if (home.activeTab !== "home") bad.push("Home is not selected");
                 if (!find(home, "notchBody")) bad.push("no body");
                 // At rest: Settings and Stats tucked behind the arrow.
@@ -264,14 +265,18 @@ ShellRoot {
                 if (find(home, "notchCpuValue").text !== "12%") bad.push("cpu " + find(home, "notchCpuValue").text);
                 if (find(home, "notchMemoryValue").text !== "32%") bad.push("memory " + find(home, "notchMemoryValue").text);
                 if (find(home, "notchMemoryDetail").text !== "4.9 / 15 GB") bad.push("memory detail " + find(home, "notchMemoryDetail").text);
-                if (!find(home, "notchStats").lit) bad.push("Stats button not lit");
-                // The left pill follows the card: "Stats" named, Home only the house.
-                if (find(home, "notchTabCurrentName").text !== "Stats" || !find(home, "notchTabCurrent").shownCard) bad.push("left pill does not name Stats");
-                if (find(home, "notchTabHome").current) bad.push("Home still the named tab on Stats");
+                // The left pill names Stats; the Stats button became Home and stays out.
+                if (find(home, "notchTabName").text !== "Stats") bad.push("left pill does not name Stats");
+                if (find(home, "notchStats").icon !== "home") bad.push("Stats button did not turn into Home");
+                if (!find(home, "notchStatsSlot").staysOut || !slotShown("notchStats")) bad.push("Home button not kept out on Stats");
+                // Tapping it goes back Home (then Stats again for the checks below).
+                find(home, "notchStatsSlot").activated();
+                if (home.view !== "home") bad.push("Home button did not go back Home");
                 // Home tab goes back; the monitor stops.
                 home.view = "home";
                 if (fakeResources.watchers !== 0) bad.push("monitor still watched back on Home");
-                if (find(home, "notchTabCurrent").shownCard || !find(home, "notchTabHome").current) bad.push("back on Home the left pill does not say Home");
+                if (find(home, "notchTabName").text !== "Home") bad.push("back on Home the left pill does not say Home");
+                if (find(home, "notchStats").icon !== "stats" || find(home, "notchStatsSlot").staysOut) bad.push("back on Home the button is not Stats again");
                 // Stats again, then the dashboard closes: back to Home, monitor off, reveal reset.
                 home.view = "stats";
                 home.pinned = true;

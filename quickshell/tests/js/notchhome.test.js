@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut};", C);
 const N = C.N;
 
 test("Home is 860 x 400 with a 30 px top row", () => {
@@ -275,4 +275,21 @@ test("only buttons with a card open one (Stats today); actions do not", () => {
     assert.strictEqual(N.cardFor("dnd"), "");
     assert.strictEqual(N.cardFor("lock"), "");
     assert.strictEqual(N.cardFor("settings"), "");
+});
+
+test("the tapped card button becomes Home, and back", () => {
+    assert.strictEqual(N.slotIcon("stats", "home"), "stats");
+    assert.strictEqual(N.slotIcon("stats", "stats"), "home");
+    assert.strictEqual(N.slotTarget("stats", "home"), "stats");
+    assert.strictEqual(N.slotTarget("stats", "stats"), "home");
+    assert.strictEqual(N.slotStaysOut("stats", "stats"), true);
+    assert.strictEqual(N.slotStaysOut("stats", "home"), false);
+});
+
+test("action buttons never turn into Home and never change the card", () => {
+    for (const id of ["settings", "dnd", "lock"]) {
+        assert.strictEqual(N.slotIcon(id, id), id);
+        assert.strictEqual(N.slotTarget(id, "home"), "");
+        assert.strictEqual(N.slotStaysOut(id, id), false);
+    }
 });

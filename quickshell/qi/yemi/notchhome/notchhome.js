@@ -403,3 +403,22 @@ function viewMeta(v) {
 function cardFor(id) {
     return Object.prototype.hasOwnProperty.call(VIEWS, id) && id !== "home" ? id : "";
 }
+
+// ---- The Home button takes the tapped card button's place (owner, 2026-12-23) --------------------
+// On Home there is no Home button. Tap a card button (Stats; Wi-Fi, Bluetooth, Sound once their cards
+// exist) and the island goes to that card while the same button turns into Home (and stays out after
+// the other buttons tuck in, so the way back is always there). Tap it to go back Home.
+function slotIcon(id, view) {
+    return cardFor(id) && view === id ? "home" : id;
+}
+
+// Where a tap on the slot goes: a view name, or "" for an action button (Settings, DND, Lock...).
+function slotTarget(id, view) {
+    if (!cardFor(id)) return "";
+    return view === id ? "home" : id;
+}
+
+// The slot that is the way back Home stays out whatever the reveal does.
+function slotStaysOut(id, view) {
+    return !!cardFor(id) && view === id;
+}
