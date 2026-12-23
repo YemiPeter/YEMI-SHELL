@@ -382,3 +382,24 @@ function sparkPoints(values, w, h) {
     }
     return out;
 }
+
+// ---- The left pill follows the card (owner, 2026-12-23) -------------------------------------------
+// What the tab row's named pill shows for each card. Home is always in the row (its house icon); on any
+// other card a second pill names that card, and the house takes the island back Home.
+var VIEW_META = {
+    home: { icon: "home", name: "Home" },
+    stats: { icon: "stats", name: "Stats" },
+    wifi: { icon: "wifi", name: "Wi-Fi" },
+    bluetooth: { icon: "bluetooth", name: "Bluetooth" },
+    sound: { icon: "sound", name: "Sound" }
+};
+
+// { icon, name } of the card shown (Home for anything unknown).
+function viewMeta(v) {
+    return Object.prototype.hasOwnProperty.call(VIEW_META, v) ? VIEW_META[v] : VIEW_META.home;
+}
+
+// A right-hand button that opens a card instead of an action: its card's view name, or "".
+function cardFor(id) {
+    return Object.prototype.hasOwnProperty.call(VIEWS, id) && id !== "home" ? id : "";
+}

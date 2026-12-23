@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor};", C);
 const N = C.N;
 
 test("Home is 860 x 400 with a 30 px top row", () => {
@@ -258,4 +258,21 @@ test("sparkline points span the box, high values near the top", () => {
     assert.strictEqual(N.sparkPoints([0.5], 100, 20).length, 0);
     const p = N.sparkPoints([0, 1, 0.5], 100, 20);
     assert.strictEqual(JSON.stringify(p), JSON.stringify([{ x: 0, y: 20 }, { x: 50, y: 0 }, { x: 100, y: 10 }]));
+});
+
+test("the left pill names the card shown", () => {
+    assert.strictEqual(JSON.stringify(N.viewMeta("home")), JSON.stringify({ icon: "home", name: "Home" }));
+    assert.strictEqual(N.viewMeta("stats").name, "Stats");
+    assert.strictEqual(N.viewMeta("wifi").name, "Wi-Fi");
+    assert.strictEqual(N.viewMeta("nope").name, "Home");
+    assert.strictEqual(N.viewMeta("toString").name, "Home");
+    for (const k of Object.keys(N.VIEW_META)) assert.ok(/^M[\d.]/.test(N.ICONS[N.VIEW_META[k].icon] || ""), "icon for " + k);
+});
+
+test("only buttons with a card open one (Stats today); actions do not", () => {
+    assert.strictEqual(N.cardFor("stats"), "stats");
+    assert.strictEqual(N.cardFor("home"), "");
+    assert.strictEqual(N.cardFor("dnd"), "");
+    assert.strictEqual(N.cardFor("lock"), "");
+    assert.strictEqual(N.cardFor("settings"), "");
 });

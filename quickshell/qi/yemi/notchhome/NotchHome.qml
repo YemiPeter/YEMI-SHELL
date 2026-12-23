@@ -238,27 +238,72 @@ Item {
                 anchors.centerIn: parent
                 spacing: NH.px(4, root.u)
 
+                // Home: named while it is the card shown, only the house otherwise (a click goes back).
                 Rectangle {
+                    id: homeTab
                     objectName: "notchTabHome"
+                    readonly property bool current: root.view === "home"
                     height: root.rowH - 2 * NH.px(3, root.u)
-                    width: homeRow.implicitWidth + 2 * NH.px(11, root.u)
+                    width: current ? homeRow.implicitWidth + 2 * NH.px(11, root.u) : height
                     radius: height / 2
-                    color: root.activeTab === "home" ? root.selected : "transparent"
+                    clip: true
+                    color: current ? root.selected : (homeHover.hovered ? "#1f1f23" : "transparent")
+                    Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
                     Row {
                         id: homeRow
-                        anchors.centerIn: parent
+                        x: homeTab.current ? NH.px(11, root.u) : (homeTab.width - homeIcon.width) / 2
+                        anchors.verticalCenter: parent.verticalCenter
                         spacing: NH.px(6, root.u)
-                        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "home"; size: NH.px(14, root.u) }
+                        Behavior on x { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                        Glyph { id: homeIcon; anchors.verticalCenter: parent.verticalCenter; name: "home"; size: NH.px(14, root.u); tint: homeTab.current || homeHover.hovered ? "white" : root.iconGrey }
                         Text {
+                            objectName: "notchTabHomeName"
                             anchors.verticalCenter: parent.verticalCenter
                             text: "Home"
+                            color: "white"
+                            opacity: homeTab.current ? 1 : 0
+                            Behavior on opacity { NumberAnimation { duration: 160 } }
+                            font.family: root.font
+                            font.pixelSize: NH.px(12.5, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    HoverHandler { id: homeHover; cursorShape: homeTab.current ? Qt.ArrowCursor : Qt.PointingHandCursor }
+                    TapHandler { onTapped: root.view = "home" }
+                }
+
+                // The card shown (Stats, Wi-Fi...): its icon and name in the lit pill.
+                Rectangle {
+                    id: currentTab
+                    objectName: "notchTabCurrent"
+                    readonly property bool shownCard: root.view !== "home"
+                    readonly property var meta: NH.viewMeta(root.view)
+                    // Keeps the last card's name while the pill closes, so the text does not jump.
+                    property var lastMeta: NH.viewMeta("stats")
+                    onMetaChanged: if (shownCard) lastMeta = meta
+                    height: root.rowH - 2 * NH.px(3, root.u)
+                    width: shownCard ? currentRow.implicitWidth + 2 * NH.px(11, root.u) : 0
+                    visible: width > 0.5
+                    radius: height / 2
+                    clip: true
+                    color: root.selected
+                    Behavior on width { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                    Row {
+                        id: currentRow
+                        x: NH.px(11, root.u)
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: NH.px(6, root.u)
+                        Glyph { anchors.verticalCenter: parent.verticalCenter; name: currentTab.lastMeta.icon; size: NH.px(14, root.u) }
+                        Text {
+                            objectName: "notchTabCurrentName"
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: currentTab.lastMeta.name
                             color: "white"
                             font.family: root.font
                             font.pixelSize: NH.px(12.5, root.u)
                             font.weight: Font.DemiBold
                         }
                     }
-                    TapHandler { onTapped: root.view = "home" }
                 }
             }
         }

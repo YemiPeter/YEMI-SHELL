@@ -11,7 +11,7 @@
 # countdown with Pause, Resume when paused, "Time's up" with Dismiss, chips again after; the Claude usage
 # ring (no data, then the reference's 58% / 2h 24m left / weekly 31% from a saved file); step 6's Stats card
 # (the Stats button swaps it in, CPU and memory, the monitor watched only while it shows, closing the
-# dashboard returns to Home and resets the reveal). (The battery pill only shows on a machine with a battery.) Also checks that
+# dashboard returns to Home and resets the reveal; the left pill names the card shown). (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -265,9 +265,13 @@ ShellRoot {
                 if (find(home, "notchMemoryValue").text !== "32%") bad.push("memory " + find(home, "notchMemoryValue").text);
                 if (find(home, "notchMemoryDetail").text !== "4.9 / 15 GB") bad.push("memory detail " + find(home, "notchMemoryDetail").text);
                 if (!find(home, "notchStats").lit) bad.push("Stats button not lit");
+                // The left pill follows the card: "Stats" named, Home only the house.
+                if (find(home, "notchTabCurrentName").text !== "Stats" || !find(home, "notchTabCurrent").shownCard) bad.push("left pill does not name Stats");
+                if (find(home, "notchTabHome").current) bad.push("Home still the named tab on Stats");
                 // Home tab goes back; the monitor stops.
                 home.view = "home";
                 if (fakeResources.watchers !== 0) bad.push("monitor still watched back on Home");
+                if (find(home, "notchTabCurrent").shownCard || !find(home, "notchTabHome").current) bad.push("back on Home the left pill does not say Home");
                 // Stats again, then the dashboard closes: back to Home, monitor off, reveal reset.
                 home.view = "stats";
                 home.pinned = true;

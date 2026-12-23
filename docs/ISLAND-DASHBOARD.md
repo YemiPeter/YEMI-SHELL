@@ -86,4 +86,8 @@ has seen and approved the step before it.
 | 5 Home right | done (2026-12-23). Timer: rosa's Timers, 5m/15m/25m chips, countdown with Pause/Resume and cancel, Time's up with Dismiss. Claude usage ring (owner's choice): session %, time left, weekly %, from `scripts/claude-usage-statusline.sh` (Claude Code's status line saves only its `rate_limits` to `~/.cache/yemi-shell/claude-usage.json`; no network, no credentials). Needs `statusLine` in `~/.claude/settings.json` |
 | 6 Stats card | done (owner approved, 2026-12-23). The Stats button morphs the island to a 560x290 card (CPU % with a one-minute line, memory % with used / total and a bar); the Home tab morphs back; CPU and memory are sampled only while it shows |
 | 7 More buttons | done (2026-12-23, owner: buttons only, no new cards or tabs): Wi-Fi, Bluetooth and Sound open that Settings page, Do not disturb toggles the shell's DND (lit while on), Lock runs the qylock lock; all behind the arrow with Settings and Stats |
+| 7b Left pill follows the card | done (2026-12-23, owner): the tab row names the card shown (Home, Stats; Wi-Fi, Bluetooth, Sound once their cards exist); Home shrinks to its house icon, which goes back Home |
+| 7c Wi-Fi card | not started: Wi-Fi's button will morph the island into it (until then it opens Settings > Wi-Fi) |
+| 7d Bluetooth card | not started (same) |
+| 7e Sound card | not started (same) |
 | 8 Polish | not started |
