@@ -557,5 +557,24 @@ def voicebackoff(s):
 patch('ui/dock/Dock.qml', dockevents)
 patch('rosa/services/VoiceCalls.qml', voicebackoff)
 
+def privacyslow(s):
+    # Fullscreen check: Hyprland events already trigger it; the 1 s safety poll is now 10 s.
+    if 'YEMI-Shell: slower safety poll' not in s:
+        s, n = re.subn(r' Timer\{interval:1000;running:true;repeat:true;triggeredOnStart:true;onTriggered:root\.refresh\(\)\}\n',
+            ' Timer{interval:10000;running:true;repeat:true;triggeredOnStart:true;onTriggered:root.refresh()} // YEMI-Shell: slower safety poll (was 1 s; events do the work)\n', s, count=1)
+        assert n == 1, 'privacy timer not found'
+    return s
+
+def dockinventoryslow(s):
+    # Dock occlusion: workspace events keep it current; the 2 s repair poll is now 10 s.
+    if 'YEMI-Shell: slower safety poll' not in s:
+        s, n = re.subn(r'property Timer visibilityInventory:Timer\{interval:2000;',
+            'property Timer visibilityInventory:Timer{interval:10000 /* YEMI-Shell: slower safety poll (was 2 s) */;', s, count=1)
+        assert n == 1, 'dock inventory timer not found'
+    return s
+
+patch('services/PrivacyPresentation.qml', privacyslow)
+patch('tahoedock/TahoeDockSurface.qml', dockinventoryslow)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

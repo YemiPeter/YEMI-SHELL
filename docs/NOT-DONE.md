@@ -303,6 +303,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 Measured at rest: the shell 2% CPU steady, 316 MB, 61 threads, ~15 helper processes; a resident Settings process (131 MB) with its own copies of two backends.
 - [x] The dock polled Hyprland every 1.5 s (`sh -c hyprctl` twice, plus `finder_windows.py` in Python when a window may be hidden: 4 Python starts in 20 s). Now it refreshes on Hyprland's window events and polls every 10 s (`qi-yemi.py` `dockevents`)
 - [x] Rosa's voice-call bridge (`qi/rosa/voice-bridge.py`) dies at once (`ModuleNotFoundError: avatar_cache`: the import never copied `modules/quickintosh/voice/avatar_cache.py`; the Discord hook is not installed either) and was restarted every 5 s for ever. Now it backs off to 5 min (`voicebackoff`). The feature itself does not work until both are added
+- [x] Fullscreen check (`PrivacyPresentation`) polled Hyprland every 1 s and the dock's occlusion inventory every 2 s, on top of the events they already follow; both safety polls are 10 s now (`privacyslow`, `dockinventoryslow`). Nothing redraws at rest (frames monitor: 0 fps on every window)
 - [ ] The Settings window process (`qi-settings.qml`) stays resident after closing (131 MB, its own island-shelf and settings backends). Upstream keeps it warm on purpose; decide whether to quit it on close
 
 ### Mac style glass (2026-12-22)

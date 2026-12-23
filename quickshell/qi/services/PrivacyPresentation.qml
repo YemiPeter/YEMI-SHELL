@@ -47,5 +47,5 @@ Singleton {
   function onActiveToplevelChanged(){root.refresh()}
  }
  Connections{target:SettingsPreferences;function onLockedChanged(){root.refresh()}}
- Timer{interval:1000;running:true;repeat:true;triggeredOnStart:true;onTriggered:root.refresh()}
+ Timer{interval:10000;running:true;repeat:true;triggeredOnStart:true;onTriggered:root.refresh()} // YEMI-Shell: slower safety poll (was 1 s; events do the work)
 }
