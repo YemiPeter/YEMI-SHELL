@@ -3,7 +3,7 @@
 // Resting: cover, title with a lyrics key, artist, bars; elapsed, the line, remaining; star, previous,
 // play, next, output. The output key adds the speakers under the controls, inside the card. The lyrics
 // key squeezes the card (title cut, star and output hidden) and opens a see-through panel on the right:
-// one big line in the middle, the ones around it fading, expand and close at the top right.
+// one big line in the middle, the ones around it fading, close at the top right.
 // Not taken from the reference (owner): the player badge on the cover, the camera.
 import QtQuick
 import QtQuick.Layouts
@@ -25,7 +25,6 @@ Item {
     property bool outputsOpen: false
     property bool lyricsOpen: false
     property string waveTrack: "groove"   // the unplayed part: a fading 2 px groove (owner's pick)
-    signal fullLyricsRequested()
     readonly property Item hero: cover   // rosa's island media view morphs from the cover
     function p(x) { return Math.round(x * u) }
 
@@ -327,7 +326,7 @@ Item {
             id: lyricLines
             anchors.fill: parent
             anchors.leftMargin: root.p(18); anchors.rightMargin: root.p(18)
-            anchors.topMargin: root.p(30); anchors.bottomMargin: root.p(6)   // clear of expand and close
+            anchors.topMargin: root.p(30); anchors.bottomMargin: root.p(6)   // clear of the close key
             interactive: false
             model: root.lyricsOpen ? LyricsState.lines : []
             currentIndex: Math.max(0, lyricsPanel.line)
@@ -363,13 +362,6 @@ Item {
         Row {
             anchors.top: parent.top; anchors.right: parent.right; anchors.margins: root.p(9)
             spacing: root.p(6)
-            ShelfButton {
-                objectName: "notchMusicLyricsExpand"
-                implicitWidth: root.p(22); implicitHeight: root.p(22); iconSize: root.p(11); radius: width / 2
-                icon: "notch/maximize-2.svg"; foreground: "#d0d0d4"
-                accessibleLabel: "All lyrics"
-                onClicked: root.fullLyricsRequested()
-            }
             ShelfButton {
                 objectName: "notchMusicLyricsClose"
                 implicitWidth: root.p(22); implicitHeight: root.p(22); iconSize: root.p(11); radius: width / 2

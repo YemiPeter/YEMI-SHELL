@@ -996,16 +996,7 @@ def rosanotchmusic(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusic)
 
-def rosanotchmusiclyrics(s):
-    # Owner, 2026-12-23: the lyrics panel's expand key opens rosa's full Lyrics page.
-    if 'YEMI-Shell: NotchBar music lyrics' not in s:
-        old = '        u: panel.notchScale\n        onWantSizeChanged: { panel.musicWidth'
-        assert s.count(old) == 1, 'notchMusic component'
-        s = s.replace(old, '        // YEMI-Shell: NotchBar music lyrics: expand opens the full Lyrics page\n'
-                           '        onFullLyricsRequested: panel.selectPage(9)\n' + old)
-    return s
-
-patch('rosa/overlays/IslandDashboard.qml', rosanotchmusiclyrics)
+# (rosanotchmusiclyrics removed 2026-12-23: the owner dropped the full Lyrics page; see rmlyricspage.)
 
 def rosanotchmusicradius(s):
     # Owner, 2026-12-23: the music card keeps the Quickintosh player's corners (32), not rosa's 52.
@@ -1022,11 +1013,13 @@ def rosanotchmusicfixed(s):
     # Owner, 2026-12-23: the music card is exactly the Quickintosh player's size (420 x 162); it does not
     # follow the Dashboard width setting (at 640 it shrank the card to about 77%).
     if 'YEMI-Shell: NotchBar music fixed size' not in s:
-        old = '        onFullLyricsRequested: panel.selectPage(9)\n        u: panel.notchScale\n'
+        old = '        u: panel.notchScale\n        onWantSizeChanged: { panel.musicWidth'
         assert s.count(old) == 1, 'notchMusic u'
-        s = s.replace(old, '        onFullLyricsRequested: panel.selectPage(9)\n'
+        s = s.replace(old, '        onWantSizeChanged: { panel.musicWidth', 1)
+        old = '        onWantSizeChanged: { panel.musicWidth'
+        s = s.replace(old, ''
                            '        // YEMI-Shell: NotchBar music fixed size: always the Quickintosh player\'s size\n'
-                           '        u: 1\n')
+                           '        u: 1\n' + old, 1)
     return s
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusicfixed)
@@ -1072,7 +1065,7 @@ def rmplayerhome(s):
         s = s.replace(old, '')
         old = ' Component{id:music;ShelfMedia{onOpenLyrics:root.openPage(9);onOpenSources:root.openPage(10)}}\n'
         assert s.count(old) == 1, 'music widget'
-        s = s.replace(old, ' Component{id:music;NotchMusic.NotchMusic{onFullLyricsRequested:root.openPage(9)}} // YEMI-Shell: one media player\n')
+        s = s.replace(old, ' Component{id:music;NotchMusic.NotchMusic{}} // YEMI-Shell: one media player\n')
     return s
 
 patch('island-shelf/ShelfHome.qml', rmplayerhome)
@@ -1116,3 +1109,27 @@ patch('island-shelf/backend.py', rmplayerbackend)
 
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
+
+
+# Owner, 2026-12-23: no full Lyrics page; the music card's own lyrics panel is enough. The expand key,
+# rosa's LyricsShelf page (page 9 stays as an empty slot so the other page numbers keep) and the Lyrics
+# entry in the widget library are gone.
+def rmlyricsdashboard(s):
+    for line in ('        // YEMI-Shell: NotchBar music lyrics: expand opens the full Lyrics page\n',
+                 '        onFullLyricsRequested: panel.selectPage(9)\n'):
+        s = s.replace(line, '')
+    s = s.replace('    Component {id:lyrics;LyricsShelf{}}\n',
+                  '    Component {id:lyrics;Item{}} // YEMI-Shell: no full Lyrics page\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rmlyricsdashboard)
+
+def rmlyricshome(s):
+    return s.replace('NotchMusic.NotchMusic{onFullLyricsRequested:root.openPage(9)}', 'NotchMusic.NotchMusic{}')
+
+patch('island-shelf/ShelfHome.qml', rmlyricshome)
+
+def rmlyricslibrary(s):
+    return s.replace("  {key:'lyrics',title:I18n.tr('Lyrics'),icon:'lyrics',page:9},\n", '')
+
+patch('island-shelf/WidgetLibrary.qml', rmlyricslibrary)

@@ -127,7 +127,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:calculatorWidget;CalculatorShelf{}}
  Component{id:developerWidget;DeveloperTools{}}
  Component{id:teleprompterWidget;Teleprompter{}}
- Component{id:music;NotchMusic.NotchMusic{onFullLyricsRequested:root.openPage(9)}} // YEMI-Shell: one media player
+ Component{id:music;NotchMusic.NotchMusic{}} // YEMI-Shell: one media player
  Component{id:calendar;ShelfCalendar{detailView:root.detailView;onRequestDetailHeight:height=>root.detailHeightRequested(height)}}
  Component{id:focusComponent;ShelfFocus{}}
  Component{id:notes;ShelfNotes{}}

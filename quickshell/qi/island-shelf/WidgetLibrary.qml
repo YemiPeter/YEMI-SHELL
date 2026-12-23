@@ -56,7 +56,6 @@ Item {
   {key:'performance',title:I18n.tr('System Stats'),icon:'cpu',page:2},
   {key:'files',title:I18n.tr('Files'),icon:'inbox',page:6},
   {key:'clipboard',title:I18n.tr('Clipboard'),icon:'clipboard',page:7},
-  {key:'lyrics',title:I18n.tr('Lyrics'),icon:'lyrics',page:9},
   {key:'audio',title:I18n.tr('Audio Control'),icon:'volume-2',page:10},
   {key:'notifications',title:I18n.tr('Notifications'),icon:'bell',page:4},
   {key:'camera',title:I18n.tr('Camera'),icon:'camera',page:5},

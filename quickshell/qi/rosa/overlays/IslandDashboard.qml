@@ -394,8 +394,6 @@ PanelWindow {
     property int musicHeight: 194
     Component { id: notchMusic; NotchMusic.NotchMusic {
         shown: panel.expanded && panel.page===3
-        // YEMI-Shell: NotchBar music lyrics: expand opens the full Lyrics page
-        onFullLyricsRequested: panel.selectPage(9)
         // YEMI-Shell: NotchBar music fixed size: always the Quickintosh player's size
         u: 1
         onWantSizeChanged: { panel.musicWidth = wantSize.width; panel.musicHeight = wantSize.height }
@@ -455,7 +453,7 @@ PanelWindow {
     Component {id:clipboard;ClipboardShelf{}}
     Component {id:library;WidgetLibrary{onOpenPage:page=>panel.selectPage(page);onOpenWidget:key=>{panel.detailWidget=key;panel.selectPage(13)}}}
     Component{id:widgetDetail;ShelfHome{detailView:true;slots:[panel.detailWidget];onDetailHeightRequested:height=>panel.calendarPreferredHeight=height;onOpenPage:page=>panel.selectPage(page)}}
-    Component {id:lyrics;LyricsShelf{}}
+    Component {id:lyrics;Item{}} // YEMI-Shell: no full Lyrics page
     Component {id:audioApps;AudioShelf{}}
     Component {id:awake;StayAwakeShelf{}}
     Component {id:activities;ActivitiesShelf{hub:panel.hub;onOpenPage:page=>panel.selectPage(page)}}
