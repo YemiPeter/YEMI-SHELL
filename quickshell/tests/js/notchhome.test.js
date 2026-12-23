@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon};", C);
 const N = C.N;
 
 test("Home is 860 x 400 with a 30 px top row", () => {
@@ -96,4 +96,77 @@ test("now playing text: track, artist list, fallbacks", () => {
     assert.strictEqual(N.trackArtist({ trackArtist: ["A", "B"] }), "A, B");
     assert.strictEqual(N.trackArtist({ identity: "Spotify" }), "Spotify");
     assert.strictEqual(N.trackArtist(null), "");
+});
+
+test("weather line and temperature", () => {
+    assert.strictEqual(N.weatherLine("Cupertino", 31.4, 22), "Cupertino · H 31° L 22°");
+    assert.strictEqual(N.weatherLine("", 31, undefined), "H 31°");
+    assert.strictEqual(N.weatherLine("Lagos", null, null), "Lagos");
+    assert.strictEqual(N.tempLabel(26.6, true), "27°");
+    assert.strictEqual(N.tempLabel(26.6, false), "--");
+});
+
+test("times: HH:MM to minutes, 12-hour clock like the reference", () => {
+    assert.strictEqual(N.minutesOf("14:21"), 861);
+    assert.strictEqual(N.minutesOf(""), -1);
+    assert.strictEqual(N.clock12(861), "2:21 PM");
+    assert.strictEqual(N.clock12(0), "12:00 AM");
+    assert.strictEqual(N.clock12(12 * 60 + 5), "12:05 PM");
+});
+
+test("meeting link becomes Join; the title drops the link", () => {
+    assert.strictEqual(N.meetingLink("Design review https://meet.google.com/abc-defg-hij"), "https://meet.google.com/abc-defg-hij");
+    assert.strictEqual(N.meetingLink("Gym"), "");
+    assert.strictEqual(N.meetingLink("call (https://zoom.us/j/1)."), "https://zoom.us/j/1");
+    assert.strictEqual(N.eventTitle("Design review https://meet.google.com/x"), "Design review");
+    assert.strictEqual(N.eventTitle("https://x.y"), "Event");
+});
+
+test("when labels, as in the reference", () => {
+    const t = "2026-10-31", now = 14 * 60 + 17;
+    assert.strictEqual(N.whenLabel({ date: t, time: "14:21" }, t, now), "In 4 min · 2:21 PM");
+    assert.strictEqual(N.whenLabel({ date: t, time: "17:17" }, t, now), "5:17 PM");
+    assert.strictEqual(N.whenLabel({ date: t, time: "14:00" }, t, now), "Now");
+    assert.strictEqual(N.whenLabel({ date: t, time: "" }, t, now), "All day");
+    assert.strictEqual(N.whenLabel({ date: "2026-11-01", time: "10:17" }, t, now), "Tomorrow, 10:17 AM");
+    assert.strictEqual(N.whenLabel({ date: "2026-11-03", time: "09:00" }, t, now), "Tue 3, 9:00 AM");
+});
+
+test("Up Next: upcoming only, soonest first, at most 3, colours in turn", () => {
+    const t = "2026-10-31", now = 14 * 60 + 17;
+    const ev = [
+        { date: "2026-11-01", time: "10:17", text: "Sprint planning" },
+        { date: t, time: "17:17", text: "Gym" },
+        { date: t, time: "14:21", endTime: "15:00", text: "Design review https://meet.google.com/x" },
+        { date: t, time: "09:00", endTime: "10:00", text: "Standup (over)" },
+        { date: "2026-10-30", text: "Yesterday" },
+        { date: "2026-11-05", time: "09:00", text: "Fourth" }
+    ];
+    const u = N.upNext(ev, t, now);
+    assert.strictEqual(JSON.stringify(u.map(x => x.title)), JSON.stringify(["Design review", "Gym", "Sprint planning"]));
+    assert.strictEqual(u[0].link, "https://meet.google.com/x");
+    assert.strictEqual(u[1].link, "");
+    assert.strictEqual(u[0].when, "In 4 min · 2:21 PM");
+    assert.strictEqual(JSON.stringify(u.map(x => x.colour)), JSON.stringify(["#c084fc", "#4ade80", "#60a5fa"]));
+    assert.strictEqual(N.upNext([], t, now).length, 0);
+    assert.strictEqual(N.upNext(undefined, t, now).length, 0);
+});
+
+test("Up Next: a multi-day event still running today counts", () => {
+    const u = N.upNext([{ date: "2026-10-29", endDate: "2026-11-02", text: "Trip" }], "2026-10-31", 600);
+    assert.strictEqual(u.length, 1);
+    assert.strictEqual(u[0].when, "All day");
+});
+
+test("weather picture for each code, day and night, and every file exists", () => {
+    assert.strictEqual(N.weatherIcon(0, true), "clear-day.png");
+    assert.strictEqual(N.weatherIcon(1, false), "clear-night.png");
+    assert.strictEqual(N.weatherIcon(2, true), "partly-day.png");
+    assert.strictEqual(N.weatherIcon(63, true), "rain.png");
+    assert.strictEqual(N.weatherIcon(95, true), "thunder.png");
+    assert.strictEqual(N.weatherIcon(99, true), "hail.png");
+    assert.strictEqual(N.weatherIcon(73, true), "snow.png");
+    const dir = path.join(__dirname, "../../qi/island-shelf/icons/weather");
+    for (let c = 0; c <= 99; c++) for (const d of [true, false])
+        assert.ok(fs.existsSync(path.join(dir, N.weatherIcon(c, d))), c + " " + d);
 });

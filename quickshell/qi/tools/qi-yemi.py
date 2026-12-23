@@ -620,5 +620,18 @@ def rosanotchhome(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchhome)
 
+def rosanotchweather(s):
+    # Step 4: NotchHome's weather is rosa's own (WeatherState) with rosa's weather pictures.
+    if 'YEMI-Shell: NotchBar weather' not in s:
+        old = '    Component { id: notchHome; NotchHome.NotchHome { onSettingsRequested: panel.dismissed() } }\n'
+        assert s.count(old) == 1, 'notchHome component not found'
+        s = s.replace(old,
+            '    Component { id: notchHome; NotchHome.NotchHome { onSettingsRequested: panel.dismissed()\n'
+            '        // YEMI-Shell: NotchBar weather (rosa\'s WeatherState)\n'
+            '        weather: WeatherState } }\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchweather)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

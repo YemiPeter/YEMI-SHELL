@@ -57,7 +57,7 @@ has seen and approved the step before it.
    reveal arrow on the right. The body is empty.
 2. **Smart reveal** of the right-hand buttons (cursor near, slide out one by one, tuck back in).
 3. **Home, left column:** now playing and the month calendar.
-4. **Home, middle column:** weather and Up Next (calendar source to decide).
+4. **Home, middle column:** weather and Up Next (from the pill's events for now; another calendar source can come later).
 5. **Home, right column:** timer chips and the extra glance.
 6. **Stats card:** CPU and memory; the island morphs into it and back.
 7. **More tabs and buttons** the owner adds.
@@ -81,8 +81,8 @@ has seen and approved the step before it.
 |---|---|
 | 1 Frame | done (owner approved, 2026-12-23) |
 | 2 Smart reveal | done (owner approved, 2026-12-23). Settings and Stats hide behind the arrow (Stats does nothing until step 6) |
-| 3 Home left | built and live (2026-12-23); waiting for the owner's review. Player: the shell's `Players.active`; event dots: the pill's `Events`; the waveform is four animated bars (no cava process) |
-| 4 Home middle | not started |
+| 3 Home left | done (owner approved, 2026-12-23). Player: the shell's `Players.active`; event dots: the pill's `Events`; the waveform is four animated bars (no cava process) |
+| 4 Home middle | built and live (2026-12-23); waiting for the owner's review. Weather: rosa's WeatherState and Quickintosh's colour weather pictures; Up Next: the pill's Events (next three, Join for a meeting link; events have no place field yet) |
 | 5 Home right | not started |
 | 6 Stats card | not started |
 | 7 More buttons | not started |

@@ -19,6 +19,9 @@ var ICONS = {
     pause: "M6 4h4v16H6zM14 4h4v16h-4z",
     previous: "M19 5.5v13a1 1 0 0 1-1.55.83L9 13.7V18a1 1 0 0 1-2 0V6a1 1 0 0 1 2 0v4.3l8.45-5.63A1 1 0 0 1 19 5.5z",
     next: "M5 5.5v13a1 1 0 0 0 1.55.83L15 13.7V18a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v4.3L6.55 4.67A1 1 0 0 0 5 5.5z",
+    cloudSun: "M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z",
+    calendarDays: "M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18",
+    video: "M16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
     stats: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
 };
 
@@ -131,4 +134,124 @@ function trackArtist(player) {
     var a = player.trackArtist;
     if (Array.isArray(a)) a = a.join(", ");
     return a ? String(a) : (player.identity ? String(player.identity) : "");
+}
+
+// ---- Step 4: Home, middle column (weather and Up Next) ---------------------------------------------
+// Weather line under the condition: "Lagos · H 31° L 22°" (parts left out when unknown).
+function weatherLine(city, high, low) {
+    var parts = [];
+    if (city) parts.push(String(city));
+    var hl = [];
+    if (high !== undefined && high !== null && isFinite(Number(high))) hl.push("H " + Math.round(Number(high)) + "°");
+    if (low !== undefined && low !== null && isFinite(Number(low))) hl.push("L " + Math.round(Number(low)) + "°");
+    if (hl.length) parts.push(hl.join(" "));
+    return parts.join(" · ");
+}
+
+function tempLabel(c, available) {
+    return available ? Math.round(Number(c) || 0) + "°" : "--";
+}
+
+// Colours of the bars beside Up Next events, in turn (the reference: purple, green, blue).
+var EVENT_COLOURS = ["#c084fc", "#4ade80", "#60a5fa", "#fb923c"];
+
+// "14:21" -> minutes since midnight, or -1 for an all-day event.
+function minutesOf(hhmm) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ""));
+    return m ? Number(m[1]) * 60 + Number(m[2]) : -1;
+}
+
+// 12-hour clock like the reference: "2:21 PM".
+function clock12(minutes) {
+    var h = Math.floor(minutes / 60), m = minutes % 60;
+    return ((h % 12) || 12) + ":" + pad2(m) + " " + (h < 12 ? "AM" : "PM");
+}
+
+// A meeting link in an event's text (Meet, Zoom, Teams, Jitsi, Webex, or any https link): the URL, or "".
+function meetingLink(text) {
+    var m = /(https?:\/\/[^\s]+)/.exec(String(text || ""));
+    return m ? m[1].replace(/[).,;]+$/, "") : "";
+}
+
+// The event's title: its text without the link.
+function eventTitle(text) {
+    var t = String(text || "").replace(/https?:\/\/[^\s]+/g, "").replace(/\s+/g, " ").trim();
+    return t || "Event";
+}
+
+// Days between two "YYYY-MM-DD" dates (b - a).
+function dayDiff(a, b) {
+    var pa = a.split("-"), pb = b.split("-");
+    var da = Date.UTC(+pa[0], +pa[1] - 1, +pa[2]), db = Date.UTC(+pb[0], +pb[1] - 1, +pb[2]);
+    return Math.round((db - da) / 86400000);
+}
+
+var WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+// When an event is, as the reference writes it: "In 4 min · 2:21 PM", "Now", "5:17 PM", "All day",
+// "Tomorrow, 10:17 AM", "Mon 28, 10:17 AM".
+function whenLabel(e, todayIso, nowMin) {
+    var start = minutesOf(e.time), end = minutesOf(e.endTime);
+    var days = dayDiff(todayIso, e.date);
+    var time = start < 0 ? "All day" : clock12(start);
+    if (days <= 0) {
+        if (start < 0) return "All day";
+        if (start <= nowMin) return "Now";
+        var mins = start - nowMin;
+        return mins <= 60 ? "In " + mins + " min · " + time : time;
+    }
+    if (days === 1) return "Tomorrow, " + time;
+    var p = e.date.split("-");
+    var d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return WEEKDAY_SHORT[d.getDay()] + " " + d.getDate() + ", " + time;
+}
+
+// The next few events from now: not yet ended, soonest first, at most `max` (3 by default). Each is
+// { title, when, link, colour }. Multi-day events count while any of their days is today or later.
+function upNext(events, todayIso, nowMin, max) {
+    var limit = max || 3;
+    var list = [];
+    var src = events || [];
+    for (var i = 0; i < src.length; i++) {
+        var e = src[i];
+        if (!e || !e.date) continue;
+        var last = e.endDate && e.endDate.length > 0 ? e.endDate : e.date;
+        if (last < todayIso) continue;
+        if (e.date <= todayIso && last === todayIso) {
+            var end = minutesOf(e.endTime), start = minutesOf(e.time);
+            var over = end >= 0 ? end <= nowMin : (start >= 0 && start + 60 <= nowMin);
+            if (over) continue;
+        }
+        list.push(e);
+    }
+    list.sort(function (a, b) {
+        var da = a.date < todayIso ? todayIso : a.date, db = b.date < todayIso ? todayIso : b.date;
+        if (da !== db) return da < db ? -1 : 1;
+        return minutesOf(a.time) - minutesOf(b.time);
+    });
+    var out = [];
+    for (var j = 0; j < list.length && out.length < limit; j++) {
+        var ev = list[j];
+        var shown = ev.date < todayIso ? Object.assign({}, ev, { date: todayIso }) : ev;
+        out.push({ title: eventTitle(ev.text), when: whenLabel(shown, todayIso, nowMin), link: meetingLink(ev.text),
+                   colour: EVENT_COLOURS[out.length % EVENT_COLOURS.length] });
+    }
+    return out;
+}
+
+// The weather picture for a WMO code, from Quickintosh's colour set (qi/island-shelf/icons/weather/).
+function weatherIcon(code, isDay) {
+    var c = Number(code);
+    var day = isDay !== false;
+    if (c === 0 || c === 1) return day ? "clear-day.png" : "clear-night.png";
+    if (c === 2) return day ? "partly-day.png" : "partly-night.png";
+    if (c === 3) return "overcast.png";
+    if (c === 45 || c === 48) return "fog.png";
+    if (c >= 51 && c <= 57) return "drizzle.png";
+    if (c === 66 || c === 67) return "sleet.png";
+    if ((c >= 61 && c <= 65) || (c >= 80 && c <= 82)) return "rain.png";
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return "snow.png";
+    if (c === 96 || c === 99) return "hail.png";
+    if (c >= 95) return "thunder.png";
+    return "overcast.png";
 }

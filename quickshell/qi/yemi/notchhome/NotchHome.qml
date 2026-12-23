@@ -1,12 +1,14 @@
-// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-3: the top row
-// and the left column (now playing, month calendar).
+// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-4: the top row,
+// the left column (now playing, month calendar) and the middle column (weather, Up Next).
 //   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
 //   Right: the battery pill and the reveal arrow. Settings (opens the Settings window) and Stats (its
 //          card comes in step 6) hide behind the arrow: they slide out one by one when the cursor
 //          comes near that corner and tuck back in after it leaves; a click on the arrow pins them out.
 // Body, left column: now playing (the shell's active player, as the pill and media keys pick it) and the
-// month calendar (today circled, a dot under days with an event from the pill's Events). The middle and
-// right columns come in steps 4 and 5. Rosa's dashboard (IslandDashboard.qml,
+// month calendar (today circled, a dot under days with an event from the pill's Events). Middle column:
+// weather (rosa's WeatherState, handed in by rosa's dashboard as `weather`; Quickintosh's colour weather
+// pictures) and Up Next (the pill's Events: the next three, a Join button for a meeting link). The
+// right column comes in step 5. Rosa's dashboard (IslandDashboard.qml,
 // patched by qi/tools/qi-yemi.py) loads this as its page 0 while Flags.islandDashboard is on.
 import QtQuick
 import QtQuick.Shapes
@@ -55,7 +57,7 @@ Item {
     // ---- Step 3: data for the left column ---------------------------------------------------
     readonly property var player: QsServices.Players.active
     readonly property bool playing: !!player && player.isPlaying === true
-    SystemClock { id: clock; precision: SystemClock.Hours }
+    SystemClock { id: clock; precision: SystemClock.Minutes }
     readonly property string todayIso: NH.isoDate(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate())
     property int viewYear: clock.date.getFullYear()
     property int viewMonth: clock.date.getMonth()
@@ -64,6 +66,16 @@ Item {
     readonly property var cells: NH.monthGrid(viewYear, viewMonth, todayIso)
     readonly property var eventDays: NH.eventDays(PillS.Events.events, cells)
     readonly property color accent: "#c084fc"
+
+    // ---- Step 4: data for the middle column -------------------------------------------------
+    // Rosa's dashboard hands in its weather service (tempC, description, weatherCode, isDay, city,
+    // available, forecast[0].tempMax/tempMin).
+    property var weather: null
+    readonly property url weatherArt: weather && weather.available
+        ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(weather.weatherCode, weather.isDay)) : ""
+    readonly property var today: weather && weather.forecast && weather.forecast.length ? weather.forecast[0] : null
+    readonly property int nowMinutes: clock.date.getHours() * 60 + clock.date.getMinutes()
+    readonly property var upcoming: NH.upNext(PillS.Events.events, todayIso, nowMinutes, 3)
     Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
@@ -545,6 +557,169 @@ Item {
                                 color: "#3b82f6"
                                 visible: !!root.eventDays[modelData.iso] && !modelData.isToday
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Middle column: weather, then Up Next.
+        Column {
+            id: middleColumn
+            objectName: "notchMiddle"
+            anchors.left: leftColumn.right
+            anchors.leftMargin: NH.px(30, root.u)
+            anchors.top: parent.top
+            width: NH.px(250, root.u)
+            spacing: NH.px(18, root.u)
+
+            // Weather.
+            Column {
+                objectName: "notchWeather"
+                width: parent.width
+                spacing: NH.px(2, root.u)
+                Row {
+                    spacing: NH.px(6, root.u)
+                    Glyph { anchors.verticalCenter: parent.verticalCenter; name: "cloudSun"; size: NH.px(13, root.u); tint: root.iconGrey }
+                    Text {
+                        text: "Weather"
+                        color: "#e8e8ec"
+                        font.family: root.font
+                        font.pixelSize: NH.px(12.5, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Row {
+                    topPadding: NH.px(4, root.u)
+                    spacing: NH.px(8, root.u)
+                    Image {
+                        objectName: "notchWeatherArt"
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: NH.px(34, root.u); height: width
+                        source: root.weatherArt
+                        sourceSize: Qt.size(NH.px(68, root.u), NH.px(68, root.u))
+                        fillMode: Image.PreserveAspectFit
+                        asynchronous: true
+                        visible: root.weatherArt != "" && status !== Image.Error
+                    }
+                    Text {
+                        objectName: "notchTemp"
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: NH.tempLabel(root.weather ? root.weather.tempC : 0, !!root.weather && root.weather.available === true)
+                        color: "white"
+                        font.family: root.font
+                        font.pixelSize: NH.px(30, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Text {
+                    objectName: "notchCondition"
+                    text: root.weather && root.weather.available ? String(root.weather.description || "") : "Weather unavailable"
+                    color: "white"
+                    font.family: root.font
+                    font.pixelSize: NH.px(13, root.u)
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    objectName: "notchWeatherLine"
+                    width: parent.width
+                    elide: Text.ElideRight
+                    text: NH.weatherLine(root.weather ? root.weather.city : "", root.today ? root.today.tempMax : null, root.today ? root.today.tempMin : null)
+                    visible: text !== ""
+                    color: "#7c7c84"
+                    font.family: root.font
+                    font.pixelSize: NH.px(11, root.u)
+                }
+            }
+
+            // Up Next.
+            Column {
+                objectName: "notchUpNext"
+                width: parent.width
+                spacing: NH.px(10, root.u)
+                Row {
+                    spacing: NH.px(6, root.u)
+                    Glyph { anchors.verticalCenter: parent.verticalCenter; name: "calendarDays"; size: NH.px(13, root.u); tint: root.iconGrey }
+                    Text {
+                        text: "Up Next"
+                        color: "#e8e8ec"
+                        font.family: root.font
+                        font.pixelSize: NH.px(12.5, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Text {
+                    objectName: "notchNothingNext"
+                    visible: root.upcoming.length === 0
+                    text: "Nothing coming up"
+                    color: "#7c7c84"
+                    font.family: root.font
+                    font.pixelSize: NH.px(11.5, root.u)
+                }
+                Repeater {
+                    model: root.upcoming
+                    delegate: Item {
+                        required property var modelData
+                        required property int index
+                        objectName: "notchEvent" + index
+                        width: parent.width
+                        height: NH.px(36, root.u)
+                        Rectangle {
+                            width: NH.px(3, root.u)
+                            height: parent.height
+                            radius: width / 2
+                            color: modelData.colour
+                        }
+                        Column {
+                            anchors.left: parent.left
+                            anchors.leftMargin: NH.px(10, root.u)
+                            anchors.right: join.visible ? join.left : parent.right
+                            anchors.rightMargin: NH.px(8, root.u)
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: NH.px(1, root.u)
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: modelData.title
+                                color: "white"
+                                font.family: root.font
+                                font.pixelSize: NH.px(12.5, root.u)
+                                font.weight: Font.DemiBold
+                            }
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                text: modelData.when
+                                color: "#7c7c84"
+                                font.family: root.font
+                                font.pixelSize: NH.px(10.5, root.u)
+                            }
+                        }
+                        Rectangle {
+                            id: join
+                            objectName: "notchJoin" + index
+                            visible: modelData.link !== ""
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: NH.px(24, root.u)
+                            width: joinRow.implicitWidth + NH.px(20, root.u)
+                            radius: height / 2
+                            color: joinHover.hovered ? "#2fbf5f" : "#22a34f"
+                            Row {
+                                id: joinRow
+                                anchors.centerIn: parent
+                                spacing: NH.px(5, root.u)
+                                Glyph { anchors.verticalCenter: parent.verticalCenter; name: "video"; size: NH.px(12, root.u) }
+                                Text {
+                                    text: "Join"
+                                    color: "white"
+                                    font.family: root.font
+                                    font.pixelSize: NH.px(11.5, root.u)
+                                    font.weight: Font.DemiBold
+                                }
+                            }
+                            HoverHandler { id: joinHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: Qt.openUrlExternally(modelData.link) }
                         }
                     }
                 }

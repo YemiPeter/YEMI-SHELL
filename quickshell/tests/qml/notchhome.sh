@@ -5,7 +5,9 @@
 # first) when the cursor is near, tuck back in when it leaves, a click on the arrow pins them out, and
 # closing the dashboard resets it; step 3's left column: now playing (placeholder, then a fake player's
 # title and artist, play/pause reaching it) and the month calendar (this month, today circled, a dot under
-# an event day, month arrows, back to this month on close). (The battery pill only shows on a machine with a battery.) Also checks that
+# an event day, month arrows, back to this month on close); step 4's middle column: weather (none, then a
+# fake: temperature, condition, place and high/low, picture) and Up Next (nothing, then a meeting in 4
+# minutes with a Join button and a later event without one). (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -44,6 +46,16 @@ ShellRoot {
     }
     property var bad: []
     readonly property var months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    QtObject {
+        id: fakeWeather
+        property bool available: true
+        property real tempC: 26.6
+        property string description: "Partly Cloudy"
+        property int weatherCode: 2
+        property bool isDay: true
+        property string city: "Cupertino"
+        property var forecast: [{ tempMax: 31, tempMin: 22 }]
+    }
     QtObject {
         id: fakePlayer
         property string trackTitle: "Midnight City"
@@ -123,6 +135,37 @@ ShellRoot {
                 var now2 = new Date();
                 if (t1 === find(home, "notchMonthTitle").text) bad.push("month arrow did nothing");
                 if (find(home, "notchMonthTitle").text !== months[now2.getMonth()] + " " + now2.getFullYear()) bad.push("closing did not return to this month");
+                // ---- Step 4: middle column ----
+                ["notchMiddle", "notchWeather", "notchTemp", "notchCondition", "notchUpNext"]
+                    .forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
+                if (find(home, "notchTemp").text !== "--") bad.push("no weather yet but temp is " + find(home, "notchTemp").text);
+                home.weather = fakeWeather;
+                FakePill.Events.events = [];
+                phase = 7; step.interval = 300;
+            } else if (phase === 7) {
+                if (find(home, "notchTemp").text !== "27°") bad.push("temp " + find(home, "notchTemp").text);
+                if (find(home, "notchCondition").text !== "Partly Cloudy") bad.push("condition " + find(home, "notchCondition").text);
+                if (find(home, "notchWeatherLine").text !== "Cupertino · H 31° L 22°") bad.push("weather line " + find(home, "notchWeatherLine").text);
+                if (String(home.weatherArt).indexOf("partly-day.png") < 0) bad.push("weather picture " + home.weatherArt);
+                if (!find(home, "notchNothingNext").visible) bad.push("no events but 'Nothing coming up' hidden");
+                // A meeting in 4 minutes with a link, and a later one without.
+                var n = new Date(), soon = new Date(n.getTime() + 4 * 60000), later = new Date(n.getTime() + 3 * 3600000);
+                function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+                function hm(d) { return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+                FakePill.Events.events = [{ date: iso(soon), time: hm(soon), text: "Design review https://meet.google.com/abc" },
+                                          { date: iso(later), time: hm(later), text: "Gym" }];
+                phase = 8; step.interval = 300;
+            } else if (phase === 8) {
+                var e0 = find(home, "notchEvent0"), j0 = find(home, "notchJoin0"), j1 = find(home, "notchJoin1");
+                if (!e0) bad.push("no first event");
+                else {
+                    var t0 = texts(e0, []);
+                    if (t0.indexOf("Design review") < 0) bad.push("first event title " + JSON.stringify(t0));
+                    if (!t0.some(function (x) { return /^In [345] min · /.test(x); })) bad.push("first event time " + JSON.stringify(t0));
+                }
+                if (!j0 || !j0.visible) bad.push("no Join on the meeting");
+                if (j1 && j1.visible) bad.push("Join on an event without a link");
+                if (find(home, "notchNothingNext").visible) bad.push("'Nothing coming up' shown with events");
                 console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
                 Qt.quit();
             }
