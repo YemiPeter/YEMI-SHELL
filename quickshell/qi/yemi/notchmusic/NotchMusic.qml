@@ -86,7 +86,7 @@ Item {
         ClippingRectangle {
             id: cover
             objectName: "notchMusicCover"
-            width: root.p(58); height: width; radius: root.p(13)
+            width: root.p(46); height: width; radius: root.p(10)
             color: "#1c1c1f"
             Image {
                 id: coverArt
@@ -161,7 +161,7 @@ Item {
         Item {
             id: progress
             anchors.left: parent.left; anchors.right: parent.right
-            anchors.top: cover.bottom; anchors.topMargin: root.p(14)
+            anchors.top: cover.bottom; anchors.topMargin: root.p(10)
             height: root.p(16)
             Text {
                 id: elapsed
@@ -258,13 +258,13 @@ Item {
         Item {
             id: controls
             anchors.left: parent.left; anchors.right: parent.right
-            anchors.top: progress.bottom; anchors.topMargin: root.p(10)
-            height: root.p(44)
+            anchors.top: progress.bottom; anchors.topMargin: root.p(6)
+            height: root.p(36)
             ShelfButton {
                 objectName: "notchMusicStar"
                 visible: !root.lyricsOpen
                 anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: root.p(34); implicitHeight: root.p(34); flat: true
+                implicitWidth: root.p(30); implicitHeight: root.p(30); flat: true
                 accessibleLabel: root.starred ? "Remove from favourites" : "Add to favourites"
                 enabled: !!root.favKey
                 onClicked: root.toggleStar()
@@ -280,13 +280,13 @@ Item {
                 height: parent.height
                 spacing: root.lyricsOpen ? root.p(6) : root.p(16)
                 playing: root.playing
-                buttonWidth: root.p(44)
+                buttonWidth: root.p(40)
             }
             ShelfButton {
                 objectName: "notchMusicOutput"
                 visible: !root.lyricsOpen
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: root.p(34); implicitHeight: root.p(34); iconSize: root.p(17)
+                implicitWidth: root.p(30); implicitHeight: root.p(30); iconSize: root.p(17)
                 radius: width / 2
                 flat: !root.outputsOpen; selected: root.outputsOpen; selectedColor: "#3a3a3f"
                 icon: "laptop.png"; foreground: "#e8e8ea"
@@ -299,7 +299,7 @@ Item {
         Column {
             id: outputs
             objectName: "notchMusicOutputs"
-            anchors.top: controls.bottom; anchors.topMargin: root.p(6)
+            anchors.top: controls.bottom; anchors.topMargin: root.p(4)
             width: parent.width
             visible: root.outputsOpen
             Repeater {

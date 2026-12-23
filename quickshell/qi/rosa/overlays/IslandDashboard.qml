@@ -271,7 +271,8 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: panel.geometryExpanded ? panel.targetWidth : Math.min(parent.width, panel.capsuleWidth)
         height: panel.geometryExpanded ? panel.bodyHeight : panel.capsuleHeight
-        radius: Math.min(52,height/2)
+        // YEMI-Shell: NotchBar music corners: the Quickintosh player's 32 on the Music page
+        radius: QsSingletons.Flags.islandDashboard && panel.page===3 ? Math.min(32,height/2):Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
         color: QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"

@@ -1007,5 +1007,16 @@ def rosanotchmusiclyrics(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusiclyrics)
 
+def rosanotchmusicradius(s):
+    # Owner, 2026-12-23: the music card keeps the Quickintosh player's corners (32), not rosa's 52.
+    if 'YEMI-Shell: NotchBar music corners' not in s:
+        old = '        radius: Math.min(52,height/2)\n'
+        assert s.count(old) == 1, 'body radius'
+        s = s.replace(old, '        // YEMI-Shell: NotchBar music corners: the Quickintosh player\'s 32 on the Music page\n'
+                           '        radius: QsSingletons.Flags.islandDashboard && panel.page===3 ? Math.min(32,height/2):Math.min(52,height/2)\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchmusicradius)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

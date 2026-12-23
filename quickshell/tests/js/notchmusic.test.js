@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,PAD,size,timeText,remainText,favKey,isFav,toggleFav,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,PAD,size,timeText,remainText,favKey,isFav,toggleFav,sinkName,outputs,lyricIndex};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -79,4 +79,9 @@ test("lyrics fade around the line being sung", () => {
     assert.strictEqual(M.lineOpacity(9, 4), 0);
     assert.strictEqual(M.lineOpacity(0, -1), 1);
     assert.strictEqual(M.lineOpacity(1, -1), 0.35);
+});
+
+test("the card is the Quickintosh player's size: 420 x 162, corners 32", () => {
+    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: 420, height: 162 });
+    assert.strictEqual(M.RADIUS, 32);
 });
