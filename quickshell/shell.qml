@@ -77,6 +77,8 @@ ShellRoot {
     readonly property var brightness: QsServices.Brightness
     readonly property var conflictKiller: QsServices.ConflictKiller
     readonly property var firstRun: QsServices.FirstRunExperience
+    // Calendar reminders (island Calendar card, C3) run from start, dashboard open or not.
+    readonly property var reminders: QsServices.Reminders
 
     // Every `qs ipc call` entry point lives in Ipc.qml.
     Ipc {

@@ -1,0 +1,59 @@
+// C3: calendar reminders (owner, 2026-12-23): services/reminders.js
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+const src = fs.readFileSync(path.join(__dirname, "../../services/reminders.js"), "utf8").replace(".pragma library", "");
+const C = {};
+vm.runInNewContext(src + "\nthis.R={startMs,due,keyOf,bodyFor,prune,GRACE_MS};", C);
+const R = C.R;
+const at = (y, mo, d, h, mi) => new Date(y, mo - 1, d, h, mi).getTime();
+const ev = (o) => Object.assign({ id: 1, date: "2026-12-28", time: "14:00", endTime: "", text: "Dentist", remind: 15 }, o);
+
+test("startMs: local time; all day starts at midnight", () => {
+    assert.strictEqual(R.startMs(ev()), at(2026, 12, 28, 14, 0));
+    assert.strictEqual(R.startMs(ev({ time: "" })), at(2026, 12, 28, 0, 0));
+    assert.ok(isNaN(R.startMs(ev({ date: "nope" }))));
+});
+
+test("a reminder is due from its time for a few minutes, once", () => {
+    const e = ev();
+    assert.strictEqual(R.due([e], at(2026, 12, 28, 13, 44), {}).length, 0, "a minute early");
+    const d = R.due([e], at(2026, 12, 28, 13, 45), {});
+    assert.strictEqual(d.length, 1);
+    assert.strictEqual(d[0].title, "Dentist");
+    assert.strictEqual(d[0].body, "In 15 min · 2:00 PM");
+    const fired = {}; fired[d[0].key] = d[0].dueMs;
+    assert.strictEqual(R.due([e], at(2026, 12, 28, 13, 46), fired).length, 0, "not twice");
+    assert.strictEqual(R.due([e], at(2026, 12, 28, 13, 45) + R.GRACE_MS + 60000, {}).length, 0, "too late (shell was off)");
+    assert.strictEqual(R.due([e], at(2026, 12, 28, 13, 45) + R.GRACE_MS - 60000, {}).length, 1, "late, but still useful");
+});
+
+test("no reminder, bad events and the link are handled", () => {
+    const now = at(2026, 12, 28, 14, 0);
+    assert.strictEqual(R.due([ev({ remind: -1 }), ev({ remind: undefined }), null, ev({ date: "" })], now, {}).length, 0);
+    const d = R.due([ev({ remind: 0, text: "Standup https://meet.google.com/abc" })], now, {});
+    assert.strictEqual(d[0].title, "Standup");
+    assert.strictEqual(d[0].body, "Now · 2:00 PM");
+});
+
+test("all-day and long reminders read well", () => {
+    const day = R.due([ev({ time: "", remind: 900 })], at(2026, 12, 27, 9, 0), {});
+    assert.strictEqual(day.length, 1);
+    assert.strictEqual(day[0].body, "Tomorrow · all day");
+    const hour = R.due([ev({ remind: 90 })], at(2026, 12, 28, 12, 30), {});
+    assert.strictEqual(hour[0].body, "In 1 h 30 min · 2:00 PM");
+});
+
+test("each event instance has its own key; a changed time or reminder fires again", () => {
+    assert.notStrictEqual(R.keyOf(ev()), R.keyOf(ev({ date: "2026-12-29" })));
+    assert.notStrictEqual(R.keyOf(ev()), R.keyOf(ev({ time: "15:00" })));
+    assert.notStrictEqual(R.keyOf(ev()), R.keyOf(ev({ remind: 30 })));
+});
+
+test("prune drops what fired more than two days ago", () => {
+    const now = at(2026, 12, 28, 12, 0);
+    const p = R.prune({ old: now - 3 * 86400000, recent: now - 3600000 }, now);
+    assert.strictEqual(JSON.stringify(Object.keys(p)), JSON.stringify(["recent"]));
+});
