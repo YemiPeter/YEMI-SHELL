@@ -15,6 +15,7 @@ import qs.qi.services
 import qs.qi.rosa.services
 import "../../island-shelf"
 import "notchmusic.js" as NM
+import "../../../modules/island/components" as Isl
 
 Item {
     id: root
@@ -86,7 +87,7 @@ Item {
         ClippingRectangle {
             id: cover
             objectName: "notchMusicCover"
-            width: root.p(46); height: width; radius: root.p(10)
+            width: root.p(50); height: width; radius: root.p(11)
             color: "#1c1c1f"
             Image {
                 id: coverArt
@@ -161,7 +162,7 @@ Item {
         Item {
             id: progress
             anchors.left: parent.left; anchors.right: parent.right
-            anchors.top: cover.bottom; anchors.topMargin: root.p(10)
+            anchors.top: cover.bottom; anchors.topMargin: root.p(13)
             height: root.p(16)
             Text {
                 id: elapsed
@@ -171,78 +172,23 @@ Item {
                 text: NM.timeText(seekBar.dragging ? seekBar.dragValue : MprisState.position)
                 color: "#9a9aa0"; font.pixelSize: root.p(11); font.family: ShelfStyle.textFamily; font.features: ({ tnum: 1 })
             }
-            // the line: album-coloured fill with a soft glow; grows and shows a knob under the cursor
-            Item {
+            // the line: the owner's wavy progress line from the island's media tab (modules/island WaveBar),
+            // in the album's colour; it travels while playing and flattens when paused; click or drag to seek
+            Isl.WaveBar {
                 id: seekBar
                 objectName: "notchMusicSeek"
                 anchors.left: elapsed.right; anchors.right: remaining.left
-                anchors.leftMargin: root.p(4); anchors.rightMargin: root.p(6)
+                anchors.leftMargin: root.p(6); anchors.rightMargin: root.p(8)
                 anchors.verticalCenter: parent.verticalCenter
-                height: root.p(16)
+                height: root.p(18)
                 readonly property real length: Math.max(0, MprisState.length)
-                readonly property bool canSeek: MprisState.canSeek && length > 0
-                property bool dragging: false
-                property real dragValue: 0
-                readonly property real fraction: length > 0 ? Math.max(0, Math.min(1, (dragging ? dragValue : MprisState.position) / length)) : 0
-                readonly property bool lifted: seekHover.hovered || dragging
-                property real trackH: lifted ? root.p(7) : root.p(4)
-                Behavior on trackH { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-
-                Rectangle {   // track
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width; height: seekBar.trackH; radius: height / 2
-                    color: "#2e2e33"
-                }
-                Rectangle {   // glow under the fill
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(seekBar.trackH, parent.width * seekBar.fraction) + root.p(6)
-                    x: -root.p(3)
-                    height: seekBar.trackH + root.p(6); radius: height / 2
-                    color: root.accent
-                    opacity: root.playing ? 0.22 : 0.1
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                }
-                Rectangle {   // fill
-                    id: fill
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(seekBar.trackH, parent.width * seekBar.fraction)
-                    height: seekBar.trackH; radius: height / 2
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: root.accent }
-                        GradientStop { position: 1; color: "white" }
-                    }
-                    // a small shine running along the played part while the song plays
-                    Rectangle {
-                        visible: root.playing && fill.width > root.p(30) && root.easeMs > 0
-                        width: root.p(22); height: parent.height; radius: parent.radius
-                        gradient: Gradient {
-                            orientation: Gradient.Horizontal
-                            GradientStop { position: 0; color: "#00ffffff" }
-                            GradientStop { position: 0.5; color: "#aaffffff" }
-                            GradientStop { position: 1; color: "#00ffffff" }
-                        }
-                        NumberAnimation on x { from: -root.p(22); to: fill.width; duration: 2400; loops: Animation.Infinite; running: root.playing && root.watching }
-                    }
-                }
-                Rectangle {   // knob
-                    width: root.p(12); height: width; radius: width / 2
-                    color: "white"
-                    x: parent.width * seekBar.fraction - width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    scale: seekBar.lifted && seekBar.canSeek ? 1 : 0
-                    Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutBack } }
-                }
-                HoverHandler { id: seekHover; enabled: seekBar.canSeek; cursorShape: Qt.PointingHandCursor }
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: seekBar.canSeek
-                    function valueAt(x) { return Math.max(0, Math.min(1, x / width)) * seekBar.length }
-                    onPressed: mouse => { seekBar.dragValue = valueAt(mouse.x); seekBar.dragging = true; ShelfState.interaction(true) }
-                    onPositionChanged: mouse => { if (pressed) seekBar.dragValue = valueAt(mouse.x) }
-                    onReleased: { MprisState.seek(seekBar.dragValue); seekBar.dragging = false; ShelfState.interaction(false) }
-                    onCanceled: { seekBar.dragging = false; ShelfState.interaction(false) }
-                }
+                readonly property bool dragging: shownValue !== value
+                readonly property real dragValue: shownValue * length
+                value: length > 0 ? Math.max(0, Math.min(1, MprisState.position / length)) : 0
+                playing: root.playing
+                color: root.accent
+                enabled: MprisState.canSeek && length > 0
+                onSeekRequested: fraction => MprisState.seek(fraction * length)
             }
             Text {
                 id: remaining
@@ -258,8 +204,8 @@ Item {
         Item {
             id: controls
             anchors.left: parent.left; anchors.right: parent.right
-            anchors.top: progress.bottom; anchors.topMargin: root.p(6)
-            height: root.p(36)
+            anchors.top: progress.bottom; anchors.topMargin: root.p(8)
+            height: root.p(40)
             ShelfButton {
                 objectName: "notchMusicStar"
                 visible: !root.lyricsOpen
@@ -280,7 +226,7 @@ Item {
                 height: parent.height
                 spacing: root.lyricsOpen ? root.p(6) : root.p(16)
                 playing: root.playing
-                buttonWidth: root.p(40)
+                buttonWidth: root.p(44)
             }
             ShelfButton {
                 objectName: "notchMusicOutput"

@@ -4,11 +4,11 @@
 // next, output. The output key opens a list of speakers under the card; the lyrics key opens a panel
 // beside it. Plain logic here so Node can test it (tests/js/notchmusic.test.js).
 
-var CARD_W = 376        // the card itself; with the padding: 420 x 162, the Quickintosh player's size
-var CARD_H = 118
+var CARD_W = 400        // the card itself; with the padding 444 x 172 (owner: the Quickintosh player's 420 x 162, a little roomier)
+var CARD_H = 128
 var CARD_SQ = 210      // the card squeezed beside the lyrics (title cut, star and output hidden)
 var LYRICS_W = 290      // the lyrics panel beside it (with the divider)
-var OUTPUT_ROW = 36     // one speaker in the list under the card
+var OUTPUT_ROW = 40     // one speaker in the list under the card
 var PAD = 22            // rosa's page padding on each side (IslandDashboard: body - 44)
 
 function size(u, outputsOpen, lyricsOpen, outputCount) {

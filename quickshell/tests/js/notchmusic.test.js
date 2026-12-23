@@ -81,7 +81,7 @@ test("lyrics fade around the line being sung", () => {
     assert.strictEqual(M.lineOpacity(1, -1), 0.35);
 });
 
-test("the card is the Quickintosh player's size: 420 x 162, corners 32", () => {
-    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: 420, height: 162 });
+test("the card is a little roomier than the Quickintosh player (420 x 162): 444 x 172, corners 32", () => {
+    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: 444, height: 172 });
     assert.strictEqual(M.RADIUS, 32);
 });
