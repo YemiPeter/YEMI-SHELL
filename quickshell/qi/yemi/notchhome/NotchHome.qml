@@ -149,6 +149,10 @@ Item {
     // (owner's bug, 2026-12-23: the buttons went out and in on their own). The cursor on the zone or on
     // the button row counts as near.
     readonly property bool cursorNear: nearHover.hovered || checksHover.hovered
+    // React to the combined value, not to each handler: inside a handler's own hoveredChanged the
+    // combined binding was still the old value, so moving from the zone onto a button read "not near"
+    // and started the close timer under a still cursor (owner's bug, traced live 2026-12-23).
+    onCursorNearChanged: nearHoverChanged()
     function nearHoverChanged() {
         if (cursorNear) { leaveDelay.stop(); near = true }
         // Closed by the arrow: leaving just forgets it (no delay, nothing to tuck in, never a reopen).
@@ -295,14 +299,14 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: checks.width + NH.px(90, root.u)
             height: root.rowH + NH.px(28, root.u)
-            HoverHandler { id: nearHover; onHoveredChanged: root.nearHoverChanged() }
+            HoverHandler { id: nearHover }
         }
 
         // Check buttons (right): battery pill, then the hidden ones, then the reveal arrow.
         Row {
             id: checks
             objectName: "notchChecks"
-            HoverHandler { id: checksHover; onHoveredChanged: root.nearHoverChanged() }
+            HoverHandler { id: checksHover }
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0

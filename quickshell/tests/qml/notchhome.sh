@@ -336,4 +336,9 @@ nav="$(awk '/id:navigation$/{f=1} f&&/HoverHandler/{exit} f' "$dash" | grep -c '
 # the dashboard, or it pops up over the notch instead of growing out of it.
 grep -qF 'panel.surfaceFrames>=2)geometryExpanded=true' "$dash" || { echo "rosa dashboard: morph patch missing (qi-yemi.py rosanotchmorph)"; echo "DONE bad=1"; exit 1; }
 grep -qF 'namespace = "quickintosh-island-dashboard"' "$qs_root/../hypr/modules/shell-layers.lua" || { echo "hypr: no no_anim rule for the dashboard (shell-layers.lua)"; echo "DONE bad=1"; exit 1; }
+# Hover (owner's bug, traced live 2026-12-23): the reveal must follow the combined cursorNear, not each
+# HoverHandler's own hoveredChanged (that read a stale combined value and closed under a still cursor).
+nh="$qs_root/qi/yemi/notchhome/NotchHome.qml"
+grep -qF 'onCursorNearChanged: nearHoverChanged()' "$nh" && ! grep -qF 'onHoveredChanged: root.nearHoverChanged()' "$nh" \
+    || { echo "NotchHome: the reveal is not driven by cursorNear"; echo "DONE bad=1"; exit 1; }
 echo "DONE bad=0"
