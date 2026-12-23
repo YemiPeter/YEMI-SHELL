@@ -168,7 +168,8 @@ class QiSafety(unittest.TestCase):
         grab = re.search(r"HyprlandFocusGrab \{\n\s*active: win\.dashboardRequested[^\n]*\n\s*windows: \[win, yemiDashboardLoader\.item\][^\n]*\n\s*onCleared: win\.dashboardRequested = false", win)
         self.assertTrue(grab, "IslandWindow: no focus grab that closes the dashboard on a tap outside")
         dash = open(os.path.join(QI, "rosa/overlays/IslandDashboard.qml"), encoding="utf-8").read()
-        self.assertRegex(dash, r'Shortcut \{ sequences: \["Escape"\]; enabled: panel\.expanded;[^}]*onActivated: panel\.dismissed\(\) \}')
+        # Esc closes it, except while NotchHome's text box is open (then Esc closes the box; 2026-12-23).
+        self.assertRegex(dash, r'Shortcut \{ sequences: \["Escape"\]; enabled: panel\.expanded( && !panel\.notchTyping)?;[^}]*onActivated: panel\.dismissed\(\) \}')
         self.assertRegex(dash, r"keyboardFocus: panel\.expanded \? WlrKeyboardFocus\.Exclusive")
 
     def test_shelf_never_adds_a_hyprland_keybind(self):
