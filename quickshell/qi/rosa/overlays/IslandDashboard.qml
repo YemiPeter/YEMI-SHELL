@@ -244,7 +244,9 @@ PanelWindow {
     // YEMI-Shell: NotchBar home (docs/ISLAND-DASHBOARD.md)
     Component { id: notchHome; NotchHome.NotchHome { onSettingsRequested: panel.dismissed()
         // YEMI-Shell: NotchBar weather (rosa's WeatherState)
-        weather: WeatherState } }
+        weather: WeatherState
+        // YEMI-Shell: NotchBar timer (rosa's Timers)
+        timers: Timers } }
     ShelfRoundedSurface {
         id: body
         smoothTopCorners:!panel.attachedNotch

@@ -82,8 +82,8 @@ has seen and approved the step before it.
 | 1 Frame | done (owner approved, 2026-12-23) |
 | 2 Smart reveal | done (owner approved, 2026-12-23). Settings and Stats hide behind the arrow (Stats does nothing until step 6) |
 | 3 Home left | done (owner approved, 2026-12-23). Player: the shell's `Players.active`; event dots: the pill's `Events`; the waveform is four animated bars (no cava process) |
-| 4 Home middle | built and live (2026-12-23); waiting for the owner's review. Weather: rosa's WeatherState and Quickintosh's colour weather pictures; Up Next: the pill's Events (next three, Join for a meeting link; events have no place field yet) |
-| 5 Home right | not started |
+| 4 Home middle | done (owner approved, 2026-12-23; the owner sets the weather place). Weather: rosa's WeatherState and Quickintosh's colour weather pictures; Up Next: the pill's Events (next three, Join for a meeting link; events have no place field yet) |
+| 5 Home right | timer built and live (2026-12-23): rosa's Timers, 5m/15m/25m chips, countdown with Pause/Resume and cancel, Time's up with Dismiss. The extra glance: waiting for the owner's choice |
 | 6 Stats card | not started |
 | 7 More buttons | not started |
 | 8 Polish | not started |

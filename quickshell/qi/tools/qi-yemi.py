@@ -633,5 +633,15 @@ def rosanotchweather(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchweather)
 
+def rosanotchtimers(s):
+    # Step 5: NotchHome's timer is rosa's own (Timers), so it also counts down in rosa's resting island.
+    if 'YEMI-Shell: NotchBar timer' not in s:
+        old = '        weather: WeatherState } }\n'
+        assert s.count(old) == 1, 'notchHome weather line not found'
+        s = s.replace(old, '        weather: WeatherState\n        // YEMI-Shell: NotchBar timer (rosa\'s Timers)\n        timers: Timers } }\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchtimers)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

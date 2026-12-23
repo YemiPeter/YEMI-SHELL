@@ -7,7 +7,8 @@
 # title and artist, play/pause reaching it) and the month calendar (this month, today circled, a dot under
 # an event day, month arrows, back to this month on close); step 4's middle column: weather (none, then a
 # fake: temperature, condition, place and high/low, picture) and Up Next (nothing, then a meeting in 4
-# minutes with a Join button and a later event without one). (The battery pill only shows on a machine with a battery.) Also checks that
+# minutes with a Join button and a later event without one); step 5's timer: chips at rest, a running
+# countdown with Pause, Resume when paused, "Time's up" with Dismiss, chips again after. (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -46,6 +47,20 @@ ShellRoot {
     }
     property var bad: []
     readonly property var months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    // Fake of rosa's Timers: the calls NotchHome makes.
+    QtObject {
+        id: fakeTimers
+        property var items: []
+        property double now: 0
+        readonly property var soonest: items.length ? items[0] : null
+        function start(sec, label) { items = [{ id: 1, label: label, total: sec, left: sec, running: true, ringing: false }] }
+        function left(t) { return t ? t.left : 0 }
+        function progress(t) { return t ? t.left / t.total : 0 }
+        function toggle(id) { var t = Object.assign({}, items[0]); t.running = !t.running; items = [t] }
+        function ring() { var t = Object.assign({}, items[0]); t.running = false; t.ringing = true; items = [t] }
+        function cancel(id) { items = [] }
+        function dismiss(id) { items = [] }
+    }
     QtObject {
         id: fakeWeather
         property bool available: true
@@ -166,6 +181,34 @@ ShellRoot {
                 if (!j0 || !j0.visible) bad.push("no Join on the meeting");
                 if (j1 && j1.visible) bad.push("Join on an event without a link");
                 if (find(home, "notchNothingNext").visible) bad.push("'Nothing coming up' shown with events");
+                // ---- Step 5: right column (timer) ----
+                if (!find(home, "notchRight")) bad.push("missing notchRight");
+                home.timers = fakeTimers;
+                phase = 9; step.interval = 200;
+            } else if (phase === 9) {
+                var chips = find(home, "notchTimerChips");
+                if (!chips || !chips.visible) bad.push("no chips at rest");
+                ["notchTimer5", "notchTimer15", "notchTimer25"].forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
+                if (find(home, "notchTimerRunning").visible) bad.push("countdown shown with no timer");
+                fakeTimers.start(300, "5m");
+                phase = 10; step.interval = 200;
+            } else if (phase === 10) {
+                if (find(home, "notchTimerChips").visible) bad.push("chips still shown while a timer runs");
+                if (find(home, "notchTimerText").text !== "05:00") bad.push("countdown " + find(home, "notchTimerText").text);
+                if (texts(find(home, "notchTimerToggle"), []).indexOf("Pause") < 0) bad.push("no Pause while running");
+                fakeTimers.toggle(fakeTimers.soonest.id);
+                phase = 11;
+            } else if (phase === 11) {
+                if (texts(find(home, "notchTimerToggle"), []).indexOf("Resume") < 0) bad.push("no Resume while paused");
+                fakeTimers.ring();
+                phase = 12;
+            } else if (phase === 12) {
+                if (find(home, "notchTimerText").text !== "Time's up") bad.push("ringing shows " + find(home, "notchTimerText").text);
+                if (texts(find(home, "notchTimerStop"), []).indexOf("Dismiss") < 0) bad.push("no Dismiss while ringing");
+                fakeTimers.dismiss(fakeTimers.soonest.id);
+                phase = 13;
+            } else if (phase === 13) {
+                if (!find(home, "notchTimerChips").visible) bad.push("chips not back after dismiss");
                 console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
                 Qt.quit();
             }

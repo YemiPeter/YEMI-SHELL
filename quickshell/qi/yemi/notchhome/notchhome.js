@@ -22,6 +22,8 @@ var ICONS = {
     cloudSun: "M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z",
     calendarDays: "M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18",
     video: "M16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+    timer: "M10 2L14 2M12 14L15 11M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z",
+    x: "M18 6L6 18M6 6l12 12",
     stats: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
 };
 
@@ -254,4 +256,27 @@ function weatherIcon(code, isDay) {
     if (c === 96 || c === 99) return "hail.png";
     if (c >= 95) return "thunder.png";
     return "overcast.png";
+}
+
+// ---- Step 5: Home, right column (timer) -------------------------------------------------------------
+// The quick timer chips, in minutes, as in the reference.
+var TIMER_CHIPS = [5, 15, 25];
+
+function chipLabel(minutes) {
+    return minutes + "m";
+}
+
+// What the timer area shows for rosa's soonest timer: "idle" (the chips), "running", "paused" or
+// "ringing" (time's up).
+function timerState(t) {
+    if (!t) return "idle";
+    if (t.ringing) return "ringing";
+    return t.running ? "running" : "paused";
+}
+
+// "mm:ss" (or "h:mm:ss") for seconds left.
+function countdown(seconds) {
+    var s = Math.max(0, Math.round(Number(seconds) || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return h > 0 ? h + ":" + pad2(m) + ":" + pad2(sec) : pad2(m) + ":" + pad2(sec);
 }

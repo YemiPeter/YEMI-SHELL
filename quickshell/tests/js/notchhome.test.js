@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown};", C);
 const N = C.N;
 
 test("Home is 860 x 400 with a 30 px top row", () => {
@@ -169,4 +169,22 @@ test("weather picture for each code, day and night, and every file exists", () =
     const dir = path.join(__dirname, "../../qi/island-shelf/icons/weather");
     for (let c = 0; c <= 99; c++) for (const d of [true, false])
         assert.ok(fs.existsSync(path.join(dir, N.weatherIcon(c, d))), c + " " + d);
+});
+
+test("timer chips are 5m, 15m, 25m like the reference", () => {
+    assert.strictEqual(JSON.stringify(N.TIMER_CHIPS.map(N.chipLabel)), JSON.stringify(["5m", "15m", "25m"]));
+});
+
+test("timer state: chips when none, then running / paused / ringing", () => {
+    assert.strictEqual(N.timerState(null), "idle");
+    assert.strictEqual(N.timerState({ running: true }), "running");
+    assert.strictEqual(N.timerState({ running: false }), "paused");
+    assert.strictEqual(N.timerState({ running: false, ringing: true }), "ringing");
+});
+
+test("countdown text", () => {
+    assert.strictEqual(N.countdown(299.2), "04:59");
+    assert.strictEqual(N.countdown(0), "00:00");
+    assert.strictEqual(N.countdown(3725), "1:02:05");
+    assert.strictEqual(N.countdown(-5), "00:00");
 });

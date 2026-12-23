@@ -1,5 +1,6 @@
-// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-4: the top row,
-// the left column (now playing, month calendar) and the middle column (weather, Up Next).
+// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-5: the top row,
+// the left column (now playing, month calendar), the middle column (weather, Up Next) and the right column
+// (timer).
 //   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
 //   Right: the battery pill and the reveal arrow. Settings (opens the Settings window) and Stats (its
 //          card comes in step 6) hide behind the arrow: they slide out one by one when the cursor
@@ -8,7 +9,9 @@
 // month calendar (today circled, a dot under days with an event from the pill's Events). Middle column:
 // weather (rosa's WeatherState, handed in by rosa's dashboard as `weather`; Quickintosh's colour weather
 // pictures) and Up Next (the pill's Events: the next three, a Join button for a meeting link). The
-// right column comes in step 5. Rosa's dashboard (IslandDashboard.qml,
+// Right column: the timer (rosa's Timers, handed in as `timers`, so a timer started here also counts down
+// in rosa's resting island): 5m / 15m / 25m chips, then the countdown with pause and cancel, then
+// "Time's up" with Dismiss. Rosa's dashboard (IslandDashboard.qml,
 // patched by qi/tools/qi-yemi.py) loads this as its page 0 while Flags.islandDashboard is on.
 import QtQuick
 import QtQuick.Shapes
@@ -76,6 +79,14 @@ Item {
     readonly property var today: weather && weather.forecast && weather.forecast.length ? weather.forecast[0] : null
     readonly property int nowMinutes: clock.date.getHours() * 60 + clock.date.getMinutes()
     readonly property var upcoming: NH.upNext(PillS.Events.events, todayIso, nowMinutes, 3)
+
+    // ---- Step 5: data for the right column --------------------------------------------------
+    // Rosa's Timers (start, soonest, left, progress, toggle, cancel, dismiss), handed in by rosa's dashboard.
+    property var timers: null
+    readonly property var timer: timers ? timers.soonest : null
+    readonly property string timerState: NH.timerState(timer)
+    // Timers.now ticks only while a timer runs; reading it keeps the countdown live.
+    readonly property real timerLeft: timers && timer ? (timers.now, timers.left(timer)) : 0
     Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
@@ -720,6 +731,136 @@ Item {
                             }
                             HoverHandler { id: joinHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: Qt.openUrlExternally(modelData.link) }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Right column: the timer.
+        Column {
+            id: rightColumn
+            objectName: "notchRight"
+            anchors.left: middleColumn.right
+            anchors.leftMargin: NH.px(30, root.u)
+            anchors.right: parent.right
+            anchors.top: parent.top
+            spacing: NH.px(10, root.u)
+
+            Row {
+                spacing: NH.px(6, root.u)
+                Glyph { anchors.verticalCenter: parent.verticalCenter; name: "timer"; size: NH.px(13, root.u); tint: root.iconGrey }
+                Text {
+                    text: "Timer"
+                    color: "#e8e8ec"
+                    font.family: root.font
+                    font.pixelSize: NH.px(12.5, root.u)
+                    font.weight: Font.DemiBold
+                }
+            }
+
+            // No timer: the quick chips.
+            Row {
+                objectName: "notchTimerChips"
+                visible: root.timerState === "idle"
+                spacing: NH.px(6, root.u)
+                Repeater {
+                    model: NH.TIMER_CHIPS
+                    delegate: Rectangle {
+                        required property int modelData
+                        objectName: "notchTimer" + modelData
+                        height: NH.px(26, root.u)
+                        width: chipText.implicitWidth + NH.px(22, root.u)
+                        radius: height / 2
+                        color: chipHover.hovered ? root.selected : root.capsule
+                        opacity: root.timers ? 1 : 0.4
+                        Text {
+                            id: chipText
+                            anchors.centerIn: parent
+                            text: NH.chipLabel(modelData)
+                            color: "white"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11.5, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                        HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            enabled: !!root.timers
+                            onTapped: root.timers.start(modelData * 60, NH.chipLabel(modelData))
+                        }
+                    }
+                }
+            }
+
+            // A timer: the countdown, its progress, pause/resume and cancel (or Dismiss once it rings).
+            Column {
+                objectName: "notchTimerRunning"
+                visible: root.timerState !== "idle"
+                width: parent.width
+                spacing: NH.px(8, root.u)
+                Text {
+                    objectName: "notchTimerText"
+                    text: root.timerState === "ringing" ? "Time's up" : NH.countdown(root.timerLeft)
+                    color: root.timerState === "ringing" ? "#fb923c" : "white"
+                    font.family: root.font
+                    font.pixelSize: NH.px(root.timerState === "ringing" ? 18 : 24, root.u)
+                    font.weight: Font.DemiBold
+                    font.features: { "tnum": 1 }
+                }
+                Rectangle {
+                    width: parent.width
+                    height: NH.px(4, root.u)
+                    radius: height / 2
+                    color: root.capsule
+                    visible: root.timerState !== "ringing"
+                    Rectangle {
+                        height: parent.height
+                        radius: height / 2
+                        color: root.accent
+                        width: parent.width * (root.timers && root.timer ? (root.timers.now, root.timers.progress(root.timer)) : 0)
+                    }
+                }
+                Row {
+                    spacing: NH.px(6, root.u)
+                    Rectangle {
+                        objectName: "notchTimerToggle"
+                        visible: root.timerState !== "ringing"
+                        height: NH.px(26, root.u)
+                        width: toggleText.implicitWidth + NH.px(22, root.u)
+                        radius: height / 2
+                        color: toggleHover.hovered ? root.selected : root.capsule
+                        Text {
+                            id: toggleText
+                            anchors.centerIn: parent
+                            text: root.timerState === "paused" ? "Resume" : "Pause"
+                            color: "white"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11.5, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                        HoverHandler { id: toggleHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.timers.toggle(root.timer.id) }
+                    }
+                    Rectangle {
+                        objectName: "notchTimerStop"
+                        height: NH.px(26, root.u)
+                        width: root.timerState === "ringing" ? dismissText.implicitWidth + NH.px(22, root.u) : height
+                        radius: height / 2
+                        color: stopHover.hovered ? "#3a2222" : root.capsule
+                        Glyph { anchors.centerIn: parent; visible: root.timerState !== "ringing"; name: "x"; size: NH.px(12, root.u); tint: root.iconGrey }
+                        Text {
+                            id: dismissText
+                            anchors.centerIn: parent
+                            visible: root.timerState === "ringing"
+                            text: "Dismiss"
+                            color: "white"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11.5, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                        HoverHandler { id: stopHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            onTapped: root.timerState === "ringing" ? root.timers.dismiss(root.timer.id) : root.timers.cancel(root.timer.id)
                         }
                     }
                 }
