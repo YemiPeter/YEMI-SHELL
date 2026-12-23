@@ -99,8 +99,11 @@ Singleton {
             try { const data=JSON.parse(line); root.clients=data.clients || {}; root.generic=data.generic || null; root.error=data.error || "" }
             catch (_) { root.error="Invalid voice bridge event" }
         } }
-        onExited: { root.clients=({}); root.generic=null; if(root.enabled) { root.restartReady=false; retry.restart() } }
+        property double startedAt: 0
+        onRunningChanged: if (running) startedAt = Date.now()
+        onExited: { root.clients=({}); root.generic=null; if(root.enabled) { root.retryMs = Date.now() - startedAt > 60000 ? 5000 : Math.min(300000, root.retryMs * 2); root.restartReady=false; retry.restart() } } // YEMI-Shell: voice backoff
     }
-    Timer { id: retry; interval:5000; onTriggered: root.restartReady=true }
+    property int retryMs: 2500
+    Timer { id: retry; interval: root.retryMs; onTriggered: root.restartReady=true }
     onEnabledChanged: if(!enabled) { retry.stop(); restartReady=true; clients=({}); generic=null; error="" }
 }

@@ -511,5 +511,51 @@ patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
 patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
+# --- Lighter at rest (owner, 2026-12-23: "the shell is taking a lot of resources") ---------------
+
+def dockevents(s):
+    # The dock asked Hyprland for its windows every 1.5 s (two processes each time, plus a Python
+    # window lister when a window may be hidden). Now it refreshes on Hyprland's window events
+    # (debounced 120 ms) and keeps a slow 10 s safety poll.
+    if 'YEMI-Shell: dock on events' not in s:
+        s, n = re.subn(r'(    Timer \{\n        id: _pollTimer\n        interval: )1500(\n)', r'\g<1>10000 // YEMI-Shell: dock on events (was 1500)\2', s, count=1)
+        assert n == 1, 'dock _pollTimer not found'
+        s, n = re.subn(r'(    Component\.onCompleted: \{\n        _hyprClients\.running = true\n        _hyprActive\.running  = true\n)',
+            '    Timer {\n'
+            '        id: _eventRefresh\n'
+            '        interval: 120\n'
+            '        onTriggered: { _hyprClients.running = true; _hyprActive.running = true }\n'
+            '    }\n'
+            '    Connections {\n'
+            '        target: Hyprland\n'
+            '        function onRawEvent(event) {\n'
+            '            if (["openwindow", "closewindow", "movewindow", "movewindowv2", "activewindow", "activewindowv2",\n'
+            '                 "windowtitle", "windowtitlev2", "changefloatingmode", "minimized", "fullscreen",\n'
+            '                 "workspace", "workspacev2", "focusedmon", "pin"].includes(event.name))\n'
+            '                _eventRefresh.restart()\n'
+            '        }\n'
+            '    }\n\n'
+            r'\1', s, count=1)
+        assert n == 1, 'dock onCompleted not found'
+    return s
+
+def voicebackoff(s):
+    # Rosa's voice-call bridge exits at once here (its avatar_cache module was never imported and
+    # the Discord hook is not installed), and was restarted every 5 s for ever. Now each failed
+    # start waits twice as long, up to 5 minutes; a run of over a minute resets the wait.
+    if 'YEMI-Shell: voice backoff' not in s:
+        s, n = re.subn(r'        onExited: \{ root\.clients=\(\{\}\); root\.generic=null; if\(root\.enabled\) \{ root\.restartReady=false; retry\.restart\(\) \} \}\n    \}\n    Timer \{ id: retry; interval:5000; onTriggered: root\.restartReady=true \}\n',
+            '        property double startedAt: 0\n'
+            '        onRunningChanged: if (running) startedAt = Date.now()\n'
+            '        onExited: { root.clients=({}); root.generic=null; if(root.enabled) { root.retryMs = Date.now() - startedAt > 60000 ? 5000 : Math.min(300000, root.retryMs * 2); root.restartReady=false; retry.restart() } } // YEMI-Shell: voice backoff\n'
+            '    }\n'
+            '    property int retryMs: 2500\n'
+            '    Timer { id: retry; interval: root.retryMs; onTriggered: root.restartReady=true }\n', s, count=1)
+        assert n == 1, 'voice bridge retry not found'
+    return s
+
+patch('ui/dock/Dock.qml', dockevents)
+patch('rosa/services/VoiceCalls.qml', voicebackoff)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

@@ -329,12 +329,27 @@ Scope {
 
     Timer {
         id: _pollTimer
-        interval: 1500
+        interval: 10000 // YEMI-Shell: dock on events (was 1500)
         running:  true
         repeat:   true
         onTriggered: {
             _hyprClients.running = true
             _hyprActive.running  = true
+        }
+    }
+
+    Timer {
+        id: _eventRefresh
+        interval: 120
+        onTriggered: { _hyprClients.running = true; _hyprActive.running = true }
+    }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (["openwindow", "closewindow", "movewindow", "movewindowv2", "activewindow", "activewindowv2",
+                 "windowtitle", "windowtitlev2", "changefloatingmode", "minimized", "fullscreen",
+                 "workspace", "workspacev2", "focusedmon", "pin"].includes(event.name))
+                _eventRefresh.restart()
         }
     }
 

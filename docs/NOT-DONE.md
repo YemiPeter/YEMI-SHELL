@@ -299,6 +299,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 - [ ] **J (welcome dashboard) and K (doctor) are on hold until the owner describes the design** (2026-12-16). Original plan A to I is otherwise complete; the redesign in `docs/FEATURES.md` also waits for the owner's inputs
 
+### Lighter at rest (2026-12-23, owner: "the shell is taking a lot of resources")
+Measured at rest: the shell 2% CPU steady, 316 MB, 61 threads, ~15 helper processes; a resident Settings process (131 MB) with its own copies of two backends.
+- [x] The dock polled Hyprland every 1.5 s (`sh -c hyprctl` twice, plus `finder_windows.py` in Python when a window may be hidden: 4 Python starts in 20 s). Now it refreshes on Hyprland's window events and polls every 10 s (`qi-yemi.py` `dockevents`)
+- [x] Rosa's voice-call bridge (`qi/rosa/voice-bridge.py`) dies at once (`ModuleNotFoundError: avatar_cache`: the import never copied `modules/quickintosh/voice/avatar_cache.py`; the Discord hook is not installed either) and was restarted every 5 s for ever. Now it backs off to 5 min (`voicebackoff`). The feature itself does not work until both are added
+- [ ] The Settings window process (`qi-settings.qml`) stays resident after closing (131 MB, its own island-shelf and settings backends). Upstream keeps it warm on purpose; decide whether to quit it on close
+
 ### Mac style glass (2026-12-22)
 - [x] Owner's call: simple Hyprland frost. The live-rule glass (Frosted/Clear, opacity, frost strength, edge light, glass menu bar) was built and tried live, then removed (reverted). Now: Quickintosh panels use their plain mode (see-through fill, `appearance.blurSurfaceAlpha`, 0.3) and one static Hyprland rule `quickintosh-glass` in `hypr/modules/shell-layers.lua` blurs them (`ignore_alpha` 0.2). The screen-capture glass stays off
   - [x] Owner: the bar, notifications and dock still looked unblurred. The menu bar had no fill (nothing to blur): it now gets the panels' see-through fill (`qi-yemi.py` `topbarplain`). Hyprland's blur size was 2 (barely visible): now 8 in `decoration.lua` (also editable in the pill's Look screen; it blurs see-through windows too)
