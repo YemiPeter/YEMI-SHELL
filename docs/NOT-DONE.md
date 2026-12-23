@@ -60,11 +60,9 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
-- **To test later (owner, 2026-12-23): calendar accounts.** The island reads Online Accounts calendars (c8a1d5d)
-  but has not seen a real account yet, and the Calendar card's Accounts button (gnome-control-center
-  online-accounts, started with XDG_CURRENT_DESKTOP=GNOME) has not been opened on this desktop. Check: sign in
-  (Google; iCloud as CalDAV caldav.icloud.com with an app-specific password), then events show in their colours.
-
+- **Calendar accounts (owner confirmed, 2026-12-23):** signed in; the island reads 5 calendars. Adding to a
+  synced calendar from the island is tested on the local calendar only (add, edit, delete round trip); the owner
+  checks Google/iCloud from the form.
 - **Settings > Weather saved a place nothing read (fixed, 2cac0e1):** the field saved rosa's `weatherPlace`, but
   the island's weather reads `Flags.islandWeatherPlace`, so a typed place never showed. It now saves the island's
   setting (rosa's copy kept in step). Empty now means automatic (ipinfo.io, every 3 hours).

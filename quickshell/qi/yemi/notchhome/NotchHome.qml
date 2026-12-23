@@ -69,7 +69,7 @@ Item {
         levelSweep.start();
     }
     NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
-    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; held = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.editingPlace = false; root.view = "home" }
+    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; held = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.editingPlace = false; root.closeForm(); root.view = "home" }
     // Opening the dashboard re-reads Online Accounts (they sync on their own; this picks up the latest).
     onShownChanged: if (shown) QsServices.OnlineCalendars.refresh()
 
@@ -98,7 +98,53 @@ Item {
     readonly property string typedPlace: String(QsSingletons.Flags.islandWeatherPlace || "")
     property bool editingPlace: false
     // A text box is open: rosa's dashboard lets Esc through to it instead of closing (qi-yemi rosanotchtyping).
-    readonly property bool typing: editingPlace
+    readonly property bool typing: editingPlace || formOpen
+
+    // ---- C2/C4: the add / edit event form on the Calendar card -----------------------------------
+    property bool formOpen: false
+    property var formItem: null          // the schedule item being edited, or null for a new event
+    property bool formAllDay: false
+    property int formRemind: 15
+    property string formCalendar: ""     // "" = this computer (the shell's own events), else a calendar's uid
+    property string formError: ""
+    property string formDay: ""
+    function openForm(item) {
+        formItem = item || null;
+        formDay = item ? item.date : (pickedDay || todayIso);
+        formAllDay = !!item && item.time === "";
+        formRemind = item ? item.remind : 15;
+        formCalendar = item ? item.calendarUid : "";
+        formError = "";
+        formTitle.text = item ? item.title : "";
+        formStart.text = item && item.time ? item.time : "";
+        formEnd.text = item && item.endTime ? item.endTime : "";
+        formOpen = true;
+        formTitle.input.forceActiveFocus();
+    }
+    function closeForm() { formOpen = false; formItem = null; formError = "" }
+    function saveForm() {
+        const f = { title: formTitle.text, allDay: formAllDay, time: formStart.text, endTime: formEnd.text };
+        formError = NH.formError(f);
+        if (formError) return;
+        const title = String(formTitle.text).trim();
+        const time = formAllDay ? "" : NH.parseTime(formStart.text);
+        const end = formAllDay ? "" : NH.parseTime(formEnd.text);
+        const item = formItem;
+        if (formCalendar === "") {
+            if (item) PillS.Events.update(item.id, { time: time, endTime: end, text: NH.withLink(title, item.link), remind: formRemind });
+            else PillS.Events.add(formDay, "", time, end, title, formRemind);
+        } else {
+            QsServices.OnlineCalendars.write({ action: item ? "edit" : "add", calendar: formCalendar, uid: item ? item.uid : "",
+                                               title: title, date: formDay, allDay: formAllDay, time: time, endTime: end,
+                                               remind: formRemind });
+        }
+        closeForm();
+    }
+    function deleteEvent(item) {
+        if (!item || !item.editable) return;
+        if (item.calendarUid === "") PillS.Events.remove(item.id);
+        else QsServices.OnlineCalendars.write({ action: "delete", calendar: item.calendarUid, uid: item.uid });
+    }
     function startPlaceEdit() { placeInput.text = typedPlace; editingPlace = true; placeInput.forceActiveFocus(); placeInput.selectAll() }
     function savePlace(text) { QsSingletons.Flags.islandWeatherPlace = NH.cleanPlace(text); editingPlace = false }
     readonly property var today: weather && weather.forecast && weather.forecast.length ? weather.forecast[0] : null
@@ -190,6 +236,65 @@ Item {
             joinStyle: ShapePath.RoundJoin
             scale: Qt.size(glyph.size / 24, glyph.size / 24)
             PathSvg { path: NH.ICONS[glyph.name] || "" }
+        }
+    }
+
+    // C2/C4: a choice in the event form (reminder, calendar, all day).
+    component FormChip: Rectangle {
+        id: chip
+        property string label
+        property bool selected: false
+        property color dot: "transparent"
+        signal picked()
+        height: NH.px(24, root.u)
+        width: chipRow.implicitWidth + NH.px(18, root.u)
+        radius: height / 2
+        color: selected ? "#2f7bf6" : chipHov.hovered ? root.selected : root.capsule
+        Row {
+            id: chipRow
+            anchors.centerIn: parent
+            spacing: NH.px(5, root.u)
+            Rectangle { visible: chip.dot.a > 0; anchors.verticalCenter: parent.verticalCenter; width: NH.px(7, root.u); height: width; radius: width / 2; color: chip.dot }
+            Text { text: chip.label; color: "white"; font.family: root.font; font.pixelSize: NH.px(11, root.u); font.weight: Font.DemiBold }
+        }
+        HoverHandler { id: chipHov; cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: chip.picked() }
+    }
+
+    // C2/C4: a one-line text box in the event form.
+    component FormField: Rectangle {
+        id: field
+        property alias input: fieldInput
+        property alias text: fieldInput.text
+        property string placeholder
+        signal submitted()
+        height: NH.px(28, root.u)
+        radius: height / 2
+        color: root.capsule
+        border.width: fieldInput.activeFocus ? 1 : 0
+        border.color: "#2f7bf6"
+        TextInput {
+            id: fieldInput
+            anchors.fill: parent
+            anchors.leftMargin: NH.px(11, root.u)
+            anchors.rightMargin: NH.px(11, root.u)
+            verticalAlignment: TextInput.AlignVCenter
+            clip: true
+            selectByMouse: true
+            color: "white"
+            font.family: root.font
+            font.pixelSize: NH.px(12, root.u)
+            onAccepted: field.submitted()
+            Keys.onEscapePressed: event => { event.accepted = true; root.closeForm() }
+        }
+        Text {
+            anchors.left: fieldInput.left
+            anchors.verticalCenter: parent.verticalCenter
+            visible: fieldInput.text === ""
+            text: field.placeholder
+            color: "#6e6e75"
+            font.family: root.font
+            font.pixelSize: NH.px(12, root.u)
         }
     }
 
@@ -1309,7 +1414,21 @@ Item {
             }
             // Online Accounts (owner, 2026-12-23): sign in to Google, Microsoft, iCloud (CalDAV)... there,
             // and their calendars show here. Opens the system's own sign-in window; the dashboard closes.
+            // C2: a new event on the picked day.
             Rectangle {
+                objectName: "notchAddEvent"
+                anchors.right: accountsButton.left
+                anchors.rightMargin: NH.px(6, root.u)
+                anchors.verticalCenter: scheduleTitle.verticalCenter
+                visible: !root.formOpen
+                width: NH.px(26, root.u); height: width; radius: width / 2
+                color: addHover.hovered ? "#2f7bf6" : root.capsule
+                Glyph { anchors.centerIn: parent; name: "plus"; size: NH.px(13, root.u); tint: "white" }
+                HoverHandler { id: addHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: root.openForm(null) }
+            }
+            Rectangle {
+                id: accountsButton
                 objectName: "notchAccounts"
                 anchors.right: parent.right
                 anchors.verticalCenter: scheduleTitle.verticalCenter
@@ -1338,7 +1457,8 @@ Item {
                 id: scheduleCount
                 anchors.left: parent.left
                 anchors.top: scheduleTitle.bottom
-                text: calendarBody.schedule.length === 0 ? "Nothing scheduled"
+                text: root.formOpen ? (root.formItem ? "Edit event" : "New event")
+                    : calendarBody.schedule.length === 0 ? "Nothing scheduled"
                     : calendarBody.schedule.length === 1 ? "1 event" : calendarBody.schedule.length + " events"
                 color: "#7c7c84"
                 font.family: root.font
@@ -1346,6 +1466,7 @@ Item {
             }
             ListView {
                 objectName: "notchScheduleList"
+                visible: !root.formOpen
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: scheduleCount.bottom
@@ -1358,9 +1479,13 @@ Item {
                 delegate: Item {
                     required property var modelData
                     required property int index
+                    id: schedItem
                     objectName: "notchScheduleItem" + index
                     width: ListView.view.width
                     height: NH.px(40, root.u)
+                    // C4: edit and delete show on hover; delete asks once ("Delete?").
+                    property bool confirming: false
+                    HoverHandler { id: itemHover; onHoveredChanged: if (!hovered) schedItem.confirming = false }
                     Rectangle {
                         width: NH.px(3, root.u)
                         height: parent.height
@@ -1370,7 +1495,7 @@ Item {
                     Column {
                         anchors.left: parent.left
                         anchors.leftMargin: NH.px(12, root.u)
-                        anchors.right: schedJoin.visible ? schedJoin.left : parent.right
+                        anchors.right: schedJoin.visible ? schedJoin.left : itemActions.visible ? itemActions.left : parent.right
                         anchors.rightMargin: NH.px(8, root.u)
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: NH.px(2, root.u)
@@ -1395,7 +1520,8 @@ Item {
                     Rectangle {
                         id: schedJoin
                         visible: modelData.link !== ""
-                        anchors.right: parent.right
+                        anchors.right: itemActions.visible ? itemActions.left : parent.right
+                        anchors.rightMargin: itemActions.visible ? NH.px(6, root.u) : 0
                         anchors.verticalCenter: parent.verticalCenter
                         height: NH.px(26, root.u)
                         width: schedJoinRow.implicitWidth + NH.px(20, root.u)
@@ -1410,6 +1536,125 @@ Item {
                         }
                         HoverHandler { id: schedJoinHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: Qt.openUrlExternally(modelData.link) }
+                    }
+                    Row {
+                        id: itemActions
+                        objectName: "notchItemActions" + index
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: NH.px(4, root.u)
+                        visible: modelData.editable && (itemHover.hovered || schedItem.confirming)
+                        Rectangle {
+                            objectName: "notchEditEvent" + index
+                            visible: !schedItem.confirming
+                            width: NH.px(24, root.u); height: width; radius: width / 2
+                            color: editHover.hovered ? root.selected : root.capsule
+                            Glyph { anchors.centerIn: parent; name: "pencil"; size: NH.px(11, root.u); tint: "white" }
+                            HoverHandler { id: editHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: root.openForm(modelData) }
+                        }
+                        Rectangle {
+                            objectName: "notchDeleteEvent" + index
+                            height: NH.px(24, root.u)
+                            width: schedItem.confirming ? delText.implicitWidth + NH.px(18, root.u) : height
+                            radius: height / 2
+                            color: schedItem.confirming ? "#dc2626" : delHover.hovered ? "#7f1d1d" : root.capsule
+                            Glyph { visible: !schedItem.confirming; anchors.centerIn: parent; name: "trash"; size: NH.px(11, root.u); tint: "white" }
+                            Text { id: delText; visible: schedItem.confirming; anchors.centerIn: parent; text: "Delete?"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11, root.u); font.weight: Font.DemiBold }
+                            HoverHandler { id: delHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: { if (schedItem.confirming) { schedItem.confirming = false; root.deleteEvent(modelData) } else schedItem.confirming = true } }
+                        }
+                    }
+                    // A repeating synced event: changed in its own calendar app, not here.
+                    Text {
+                        visible: !modelData.editable && itemHover.hovered
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Repeats · edit it in its calendar"
+                        color: "#6e6e75"
+                        font.family: root.font
+                        font.pixelSize: NH.px(10.5, root.u)
+                    }
+                }
+            }
+            // C2/C4: the add / edit form, in place of the list.
+            Column {
+                objectName: "notchEventForm"
+                visible: root.formOpen
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: scheduleCount.bottom
+                anchors.topMargin: NH.px(10, root.u)
+                spacing: NH.px(8, root.u)
+                FormField {
+                    id: formTitle
+                    objectName: "notchFormTitle"
+                    width: parent.width
+                    placeholder: "Title"
+                    onSubmitted: root.saveForm()
+                    input.KeyNavigation.tab: root.formAllDay ? null : formStart.input
+                }
+                Row {
+                    spacing: NH.px(6, root.u)
+                    FormChip { objectName: "notchFormAllDay"; label: "All day"; selected: root.formAllDay; anchors.verticalCenter: parent.verticalCenter; onPicked: root.formAllDay = !root.formAllDay }
+                    FormField { id: formStart; objectName: "notchFormStart"; visible: !root.formAllDay; width: NH.px(84, root.u); placeholder: "9:30"; onSubmitted: root.saveForm(); input.KeyNavigation.tab: formEnd.input }
+                    Text { visible: !root.formAllDay; anchors.verticalCenter: parent.verticalCenter; text: "–"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(12, root.u) }
+                    FormField { id: formEnd; objectName: "notchFormEnd"; visible: !root.formAllDay; width: NH.px(84, root.u); placeholder: "10:30"; onSubmitted: root.saveForm(); input.KeyNavigation.tab: formTitle.input }
+                }
+                Text { text: "Reminder"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(10.5, root.u); font.weight: Font.DemiBold }
+                Flow {
+                    width: parent.width
+                    spacing: NH.px(5, root.u)
+                    Repeater {
+                        model: NH.REMIND_CHOICES
+                        delegate: FormChip {
+                            required property int modelData
+                            objectName: "notchFormRemind" + modelData
+                            label: NH.remindLabel(modelData)
+                            selected: root.formRemind === modelData
+                            onPicked: root.formRemind = modelData
+                        }
+                    }
+                }
+                Text { visible: !root.formItem; text: "Calendar"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(10.5, root.u); font.weight: Font.DemiBold }
+                Flow {
+                    visible: !root.formItem
+                    width: parent.width
+                    spacing: NH.px(5, root.u)
+                    FormChip { objectName: "notchFormCalLocal"; label: "This computer"; selected: root.formCalendar === ""; onPicked: root.formCalendar = "" }
+                    Repeater {
+                        model: QsServices.OnlineCalendars.writableCalendars
+                        delegate: FormChip {
+                            required property var modelData
+                            required property int index
+                            objectName: "notchFormCal" + index
+                            label: modelData.name
+                            dot: modelData.colour || "transparent"
+                            selected: root.formCalendar === modelData.uid
+                            onPicked: root.formCalendar = modelData.uid
+                        }
+                    }
+                }
+                Item {
+                    width: parent.width
+                    height: NH.px(28, root.u)
+                    Text {
+                        objectName: "notchFormError"
+                        anchors.left: parent.left
+                        anchors.right: formButtons.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
+                        text: root.formError
+                        color: "#f87171"
+                        font.family: root.font
+                        font.pixelSize: NH.px(11, root.u)
+                    }
+                    Row {
+                        id: formButtons
+                        anchors.right: parent.right
+                        spacing: NH.px(6, root.u)
+                        FormChip { objectName: "notchFormCancel"; label: "Cancel"; height: NH.px(28, root.u); onPicked: root.closeForm() }
+                        FormChip { objectName: "notchFormSave"; label: root.formItem ? "Save" : "Add"; selected: true; height: NH.px(28, root.u); onPicked: root.saveForm() }
                     }
                 }
             }

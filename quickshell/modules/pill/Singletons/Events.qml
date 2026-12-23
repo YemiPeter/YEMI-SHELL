@@ -99,7 +99,7 @@ Singleton {
     }
 
     /** Append an event and persist; reassigns `events` so bindings refresh. */
-    function add(dateStr, endDate, time, endTime, text) {
+    function add(dateStr, endDate, time, endTime, text, remind) {
         var next = root.events.slice();
         next.push({
             id: root.nextId,
@@ -107,10 +107,23 @@ Singleton {
             endDate: endDate || "",
             time: time || "",
             endTime: endTime || "",
-            text: text || ""
+            text: text || "",
+            // Minutes before the start for a reminder (-1 none); the island's Calendar card sets it (C2/C3).
+            remind: typeof remind === "number" ? remind : -1
         });
         root.nextId += 1;
         root.events = next;
+        root.persist();
+    }
+
+    /** Change some fields of one event (the island's Calendar card, C4) and persist. */
+    function update(id, fields) {
+        root.events = root.events.map(function (e) {
+            if (e.id !== id) return e;
+            var c = Object.assign({}, e);
+            for (var k in fields) if (k !== "id") c[k] = fields[k];
+            return c;
+        });
         root.persist();
     }
 

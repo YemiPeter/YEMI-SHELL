@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -429,4 +429,58 @@ test("events from Online Accounts keep their calendar's colour everywhere", () =
     assert.strictEqual(N.daySchedule(ev, "2026-12-26")[0].colour, "#33b679");
     assert.strictEqual(N.upNext(ev, "2026-12-26", 0)[0].colour, "#33b679");
     assert.ok(N.dayEvents(ev, "2026-12-26")[1].colour.startsWith("#"), "a local event still gets a colour");
+});
+
+// ---- C2/C4: the add / edit form (owner, 2026-12-23) -----------------------------------------------
+test("parseTime reads the ways people type a time", () => {
+    const cases = { "9": "09:00", "09": "09:00", "930": "09:30", "9:30": "09:30", "9.30": "09:30", "21:05": "21:05",
+                    "9pm": "21:00", "9:30 PM": "21:30", "12am": "00:00", "12pm": "12:00", "0": "00:00", " 7:5 ": "" };
+    for (const [t, want] of Object.entries(cases)) assert.strictEqual(N.parseTime(t), want, JSON.stringify(t));
+    for (const bad of ["", "25", "9:60", "13pm", "abc", "12345", undefined]) assert.strictEqual(N.parseTime(bad), "", String(bad));
+});
+
+test("reminder choices and labels", () => {
+    assert.strictEqual(JSON.stringify(N.REMIND_CHOICES), JSON.stringify([-1, 0, 5, 15, 30, 60]));
+    assert.strictEqual(N.remindLabel(-1), "None");
+    assert.strictEqual(N.remindLabel(0), "At time");
+    assert.strictEqual(N.remindLabel(15), "15 min");
+    assert.strictEqual(N.remindLabel(60), "1 hour");
+    assert.strictEqual(N.remindLabel(1440), "1 day");
+});
+
+test("formError says what is missing, or nothing", () => {
+    const ok = { title: "Gym", allDay: false, time: "9", endTime: "" };
+    assert.strictEqual(N.formError(ok), "");
+    assert.strictEqual(N.formError(Object.assign({}, ok, { title: " " })), "Add a title");
+    assert.strictEqual(N.formError(Object.assign({}, ok, { time: "" })), "Add a start time");
+    assert.strictEqual(N.formError(Object.assign({}, ok, { time: "99" })), "Start time? (like 9:30 or 2pm)");
+    assert.strictEqual(N.formError(Object.assign({}, ok, { endTime: "x" })), "End time? (like 10:30 or 3pm)");
+    assert.strictEqual(N.formError(Object.assign({}, ok, { allDay: true, time: "" })), "");
+});
+
+test("canEdit: own events always; synced ones when writable and not repeating", () => {
+    assert.strictEqual(N.canEdit({ id: 3 }), true);
+    assert.strictEqual(N.canEdit({ id: "c:u:d", calendarUid: "c", writable: true, recurring: false }), true);
+    assert.strictEqual(N.canEdit({ id: "c:u:d", calendarUid: "c", writable: false, recurring: false }), false);
+    assert.strictEqual(N.canEdit({ id: "c:u:d", calendarUid: "c", writable: true, recurring: true }), false);
+});
+
+test("withLink keeps a meeting link when a title is edited", () => {
+    assert.strictEqual(N.withLink("Standup", "https://meet.google.com/a"), "Standup https://meet.google.com/a");
+    assert.strictEqual(N.withLink("Standup", ""), "Standup");
+    assert.strictEqual(N.withLink("Call https://x.io/1", "https://x.io/1"), "Call https://x.io/1");
+});
+
+test("daySchedule carries what the edit form needs", () => {
+    const ev = [{ id: 4, date: "2026-12-26", time: "09:30", endTime: "10:00", text: "Gym https://meet.google.com/a", remind: 15 },
+                { id: "c:u:2026-12-26", date: "2026-12-26", time: "11:00", endTime: "", text: "Synced", calendarUid: "c", uid: "u", writable: true, recurring: true, remind: -1, colour: "#33b679" }];
+    const d = N.daySchedule(ev, "2026-12-26");
+    assert.strictEqual(d[0].time, "09:30");
+    assert.strictEqual(d[0].endTime, "10:00");
+    assert.strictEqual(d[0].remind, 15);
+    assert.strictEqual(d[0].editable, true);
+    assert.strictEqual(d[0].calendarUid, "");
+    assert.strictEqual(d[1].editable, false);
+    assert.strictEqual(d[1].uid, "u");
+    assert.strictEqual(d[1].calendarUid, "c");
 });

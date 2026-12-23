@@ -21,3 +21,4 @@ singleton ConflictKiller ConflictKiller.qml
 singleton FirstRunExperience FirstRunExperience.qml
 singleton CavaService CavaService.qml
 singleton OnlineCalendars OnlineCalendars.qml
+singleton Reminders Reminders.qml

@@ -51,5 +51,25 @@ class ToEvent(unittest.TestCase):
         self.assertEqual((e["endDate"], e["endTime"]), ("", ""))
 
 
+
+class Reminders(unittest.TestCase):
+    def test_durations(self):
+        self.assertEqual(cs.duration_minutes("-PT15M"), -15)
+        self.assertEqual(cs.duration_minutes("-P1D"), -1440)
+        self.assertEqual(cs.duration_minutes("-P1DT2H"), -1560)
+        self.assertEqual(cs.duration_minutes("-P1W"), -10080)
+        self.assertEqual(cs.duration_minutes("PT0S"), 0)
+        self.assertEqual(cs.duration_minutes("PT10M"), 10)
+        for bad in ("", "P", "PT", "15M", "-PTXM", None):
+            self.assertIsNone(cs.duration_minutes(bad), bad)
+
+    def test_first_reminder_before_the_start(self):
+        self.assertEqual(cs.remind_from(["-PT15M", "-P1D"]), 15)
+        self.assertEqual(cs.remind_from(["PT5M", "-PT30M"]), 30)   # after the start: skipped
+        self.assertEqual(cs.remind_from(["PT0S"]), 0)
+        self.assertEqual(cs.remind_from([]), -1)
+        self.assertEqual(cs.remind_from(["junk"]), -1)
+
+
 if __name__ == "__main__":
     unittest.main()

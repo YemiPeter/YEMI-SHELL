@@ -67,6 +67,30 @@ def to_event(uid, summary, location, description, url, start, end, colour, calen
     return ev
 
 
+DUR = re.compile(r"^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$")
+
+
+def duration_minutes(text):
+    """An iCalendar duration ("-PT15M", "-P1D", "-P1DT2H", "PT0S") -> signed whole minutes, or None.
+    (libical's own as_seconds() leaves the days out.)"""
+    m = DUR.match((text or "").strip().upper())
+    if not m or not any(m.group(i) for i in range(2, 7)):
+        return None
+    w, d, h, mi, sec = (int(m.group(i) or 0) for i in range(2, 7))
+    total = ((w * 7 + d) * 24 + h) * 60 + mi + sec // 60
+    return -total if m.group(1) == "-" else total
+
+
+def remind_from(triggers):
+    """Minutes before the start of the first reminder that is at or before the start (from the event's
+    alarm triggers, as durations), or -1 for none."""
+    for t in triggers:
+        mins = duration_minutes(t)
+        if mins is not None and mins <= 0:
+            return -mins
+    return -1
+
+
 def sort_key(e):
     return (e["date"], e["time"] or "", e["text"])
 
@@ -118,19 +142,37 @@ def main(argv):
             continue
         name = src.get_display_name() or "Calendar"
         colour = ext.get_color() or ""
-        out["calendars"].append({"name": name, "colour": colour, "backend": ext.get_backend_name() or ""})
+        backend = ext.get_backend_name() or ""
+        cal = {"name": name, "colour": colour, "backend": backend, "uid": src.get_uid(), "writable": False}
+        out["calendars"].append(cal)
         try:
             # 1 s at most for "online": a local calendar never says so, synced ones read their cache (0 = forever)
             client = ECal.Client.connect_sync(src, ECal.ClientSourceType.EVENTS, 1, None)
         except Exception as e:  # an account that is offline or needs signing in again
             out["errors"].append({"calendar": name, "error": str(e).splitlines()[0][:200]})
             continue
+        # The island may add, edit and delete here (calendar-write.py); birthdays and read-only ones not.
+        cal["writable"] = backend != "contacts" and not client.is_readonly()
 
-        def instance(icomp, start, end, *rest, name=name, colour=colour):
+        def instance(icomp, start, end, *rest, name=name, colour=colour, cal=cal):
             s = parts(start)
             if s:
-                out["events"].append(to_event(icomp.get_uid() or "", icomp.get_summary(), icomp.get_location(),
-                                              icomp.get_description(), "", s, parts(end), colour, name))
+                triggers = []
+                a = icomp.get_first_component(ICalGLib.ComponentKind.VALARM_COMPONENT)
+                while a:
+                    p = a.get_first_property(ICalGLib.PropertyKind.TRIGGER_PROPERTY)
+                    if p:
+                        tr = p.get_trigger()
+                        if tr and tr.get_time() is None or (tr and tr.get_time().is_null_time()):
+                            triggers.append(tr.get_duration().as_ical_string())
+                    a = icomp.get_next_component(ICalGLib.ComponentKind.VALARM_COMPONENT)
+                recurring = any(icomp.get_first_property(k) for k in (ICalGLib.PropertyKind.RRULE_PROPERTY,
+                                ICalGLib.PropertyKind.RDATE_PROPERTY, ICalGLib.PropertyKind.RECURRENCEID_PROPERTY))
+                ev = to_event(icomp.get_uid() or "", icomp.get_summary(), icomp.get_location(),
+                              icomp.get_description(), "", s, parts(end), colour, name)
+                ev.update({"calendarUid": cal["uid"], "uid": icomp.get_uid() or "", "recurring": bool(recurring),
+                           "writable": cal["writable"], "remind": remind_from(triggers)})
+                out["events"].append(ev)
             return len(out["events"]) < 3000
 
         try:

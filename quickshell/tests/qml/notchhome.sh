@@ -40,6 +40,7 @@ ShellRoot {
         implicitWidth: 800; implicitHeight: 368
         NotchHome { id: home; anchors.fill: parent }
     }
+    function schedOf(home) { return find(home, "notchCalendarBody").schedule; }
     function find(item, name) {
         if (!item) return null;
         if (item.objectName === name) return item;
@@ -337,6 +338,54 @@ ShellRoot {
                 if (!find(home, "notchAccounts")) bad.push("no Accounts button on the Calendar card");
                 FakeSvc.OnlineCalendars.openAccounts();
                 FakeSvc.OnlineCalendars.events = [];
+                // ---- C2: add an event (own list, then a synced calendar) ----
+                FakePill.Events.events = [];
+                home.openForm(null);
+                if (!find(home, "notchEventForm").visible || find(home, "notchScheduleList").visible) bad.push("form did not replace the list");
+                if (!home.typing) bad.push("typing not reported while the form is open");
+                home.saveForm();
+                if (home.formError !== "Add a title" || !home.formOpen) bad.push("empty title saved or no message: " + home.formError);
+                find(home, "notchFormTitle").text = "Dentist";
+                find(home, "notchFormStart").text = "2pm";
+                find(home, "notchFormEnd").text = "3:15pm";
+                home.formRemind = 30;
+                home.saveForm();
+                var added = FakePill.Events.events[0];
+                if (!added || added.text !== "Dentist" || added.time !== "14:00" || added.endTime !== "15:15" || added.remind !== 30 || added.date !== "2027-03-04")
+                    bad.push("added event: " + JSON.stringify(added));
+                if (home.formOpen || home.typing) bad.push("form still open after saving");
+                FakeSvc.OnlineCalendars.calendars = [{ name: "Work", colour: "#33b679", backend: "caldav", uid: "cal1", writable: true },
+                                                     { name: "Holidays", colour: "#888", backend: "caldav", uid: "cal2", writable: false }];
+                home.openForm(null);
+                if (!find(home, "notchFormCal0") || find(home, "notchFormCal1")) bad.push("calendar choices are not just the writable ones");
+                find(home, "notchFormTitle").text = "Team lunch";
+                home.formAllDay = true;
+                home.formCalendar = "cal1";
+                home.saveForm();
+                var w = FakeSvc.OnlineCalendars.writes[FakeSvc.OnlineCalendars.writes.length - 1];
+                if (!w || w.action !== "add" || w.calendar !== "cal1" || !w.allDay || w.title !== "Team lunch" || w.date !== "2027-03-04")
+                    bad.push("synced add: " + JSON.stringify(w));
+                // ---- C4: edit and delete ----
+                var item = schedOf(home)[0];
+                home.openForm(item);
+                if (find(home, "notchFormTitle").text !== "Dentist" || find(home, "notchFormStart").text !== "14:00" || home.formRemind !== 30) bad.push("edit form not filled from the event");
+                find(home, "notchFormTitle").text = "Dentist (moved)";
+                find(home, "notchFormStart").text = "16:00";
+                home.saveForm();
+                if (FakePill.Events.events.length !== 1 || FakePill.Events.events[0].text !== "Dentist (moved)" || FakePill.Events.events[0].time !== "16:00")
+                    bad.push("edit: " + JSON.stringify(FakePill.Events.events));
+                home.deleteEvent(schedOf(home)[0]);
+                if (FakePill.Events.events.length !== 0) bad.push("delete left the event");
+                FakeSvc.OnlineCalendars.events = [{ id: "cal1:u9:2027-03-04", uid: "u9", calendarUid: "cal1", writable: true, recurring: false, date: "2027-03-04", time: "08:00", endTime: "", text: "Sync", remind: -1 },
+                                                  { id: "cal1:r1:2027-03-04", uid: "r1", calendarUid: "cal1", writable: true, recurring: true, date: "2027-03-04", time: "09:00", endTime: "", text: "Weekly", remind: -1 }];
+                var n0 = FakeSvc.OnlineCalendars.writes.length;
+                home.deleteEvent(schedOf(home)[0]);
+                w = FakeSvc.OnlineCalendars.writes[FakeSvc.OnlineCalendars.writes.length - 1];
+                if (!w || w.action !== "delete" || w.uid !== "u9" || w.calendar !== "cal1") bad.push("synced delete: " + JSON.stringify(w));
+                home.deleteEvent(schedOf(home)[1]);
+                if (FakeSvc.OnlineCalendars.writes.length !== n0 + 1) bad.push("a repeating synced event was deleted from the island");
+                FakeSvc.OnlineCalendars.events = [];
+                FakeSvc.OnlineCalendars.calendars = [];
                 home.pickedDay = "";
                 find(home, "notchCalendarButtonSlot").activated();
                 if (home.view !== "home") bad.push("Home button did not leave the Calendar card");

@@ -30,6 +30,9 @@ var ICONS = {
     dnd: "M10.268 21a2 2 0 0 0 3.464 0M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742M2 2l20 20M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05",
     lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
     calendar: "M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18",
+    plus: "M5 12h14M12 5v14",
+    pencil: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+    trash: "M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2",
     mapPin: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6z",
     stats: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
 };
@@ -523,6 +526,59 @@ function daySchedule(events, iso) {
         var ev = byKey[e.id] || {};
         var start = minutesOf(ev.time), end = minutesOf(ev.endTime);
         var range = start < 0 ? "All day" : end >= 0 ? clock12(start) + " – " + clock12(end) : clock12(start);
-        return { id: e.id, title: e.title, range: range, link: e.link, colour: e.colour };
+        return { id: e.id, title: e.title, range: range, link: e.link, colour: e.colour,
+                 // C4: what the edit form needs
+                 date: ev.date || iso, time: ev.time || "", endTime: ev.endTime || "",
+                 remind: typeof ev.remind === "number" ? ev.remind : -1,
+                 calendarUid: ev.calendarUid || "", uid: ev.uid || "", editable: canEdit(ev) };
     });
+}
+
+// ---- C2/C4: the add / edit form (owner, 2026-12-23) -----------------------------------------------
+// A typed time -> "HH:MM", or "" when it is not one: "9", "930", "9:30", "9.30", "21:05", "9pm", "9:30 PM".
+function parseTime(text) {
+    var t = String(text === undefined || text === null ? "" : text).trim().toLowerCase().replace(/\s+/g, "");
+    var m = /^(\d{1,2})(?:[:.](\d{2}))?(am|pm)?$/.exec(t) || /^(\d{1,2})(\d{2})(am|pm)?$/.exec(t);
+    if (!m) return "";
+    var h = Number(m[1]), mi = Number(m[2] || 0), ap = m[3];
+    if (mi > 59) return "";
+    if (ap) {
+        if (h < 1 || h > 12) return "";
+        h = (h % 12) + (ap === "pm" ? 12 : 0);
+    } else if (h > 23) return "";
+    return pad2(h) + ":" + pad2(mi);
+}
+
+// Reminder choices, in minutes before the start (-1 = none), and their labels.
+var REMIND_CHOICES = [-1, 0, 5, 15, 30, 60];
+function remindLabel(m) {
+    if (m < 0) return "None";
+    if (m === 0) return "At time";
+    if (m % 1440 === 0) return (m / 1440) + (m === 1440 ? " day" : " days");
+    if (m % 60 === 0) return (m / 60) + (m === 60 ? " hour" : " hours");
+    return m + " min";
+}
+
+// What is missing in the form, in plain words, or "" when it can be saved.
+function formError(f) {
+    if (!String(f.title || "").trim()) return "Add a title";
+    if (!f.allDay) {
+        if (!String(f.time || "").trim()) return "Add a start time";
+        if (!parseTime(f.time)) return "Start time? (like 9:30 or 2pm)";
+        if (String(f.endTime || "").trim() && !parseTime(f.endTime)) return "End time? (like 10:30 or 3pm)";
+    }
+    return "";
+}
+
+// The island's own events can always be changed; synced ones when their calendar takes writes and the
+// event does not repeat (changing one would change every time it repeats).
+function canEdit(e) {
+    if (!e || !e.calendarUid) return true;
+    return e.writable === true && e.recurring !== true;
+}
+
+// An edited title keeps the event's meeting link (the island keeps the link in its own events' text).
+function withLink(title, link) {
+    var t = String(title || "").trim();
+    return link && t.indexOf(link) < 0 ? t + " " + link : t;
 }
