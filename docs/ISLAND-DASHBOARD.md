@@ -101,6 +101,31 @@ pill's calendar, Home's dots and Up Next all see the same events. Built one step
 - **Weather card:** tap the weather on Home and the island morphs into its own Weather card. Waiting for the
   owner's reference before starting.
 
+## Music card: polish later (owner, 2026-12-23)
+The Droppy-style music card (`qi/yemi/notchmusic/`, Music on the floating bar) is the working prototype
+and the only media player now. Left to do, when the owner picks it up again:
+
+Not working yet or unchecked
+1. Star / favourites: songs are saved (`~/.local/state/yemi-shell/music-favourites.json`) but nothing
+   shows the list yet; decide on a Favourites view or what the star should do.
+2. Lyrics expand opens rosa's full Lyrics page: old look, not tried by hand.
+3. Rosa's expanded island media view and the old Home music widget now hold this card: not seen on
+   screen, may need size fixes.
+4. No automated test covers the lyrics fetch path or the card on screen (the test copy cannot draw the
+   play buttons).
+
+Missing from the reference
+5. Animate the squeeze for lyrics and the speaker row sliding in (Droppy-like), not a jump.
+6. Long titles scroll on hover instead of being cut with "…".
+7. Speaker list: more than 4 speakers; a volume slider (Alcove/Droppy).
+8. A proper idle look instead of plain "Nothing playing".
+
+Polish (the fancier layout)
+9. Fancier layout: bigger artwork, depth/3D, an album-colour glow behind the card.
+10. Word-by-word karaoke in the lyrics (only whole lines light up now).
+11. Switch between players (Spotify, browser...) from the card.
+12. Music in the closed notch: tiny bars and the cover, as in the references.
+
 ## Where it lives
 
 - Switch: `Flags.islandDashboard` (default on). Off keeps rosa's own Home and tabs.
