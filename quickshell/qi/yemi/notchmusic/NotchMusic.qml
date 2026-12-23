@@ -24,6 +24,7 @@ Item {
     property real u: 1
     property bool outputsOpen: false
     property bool lyricsOpen: false
+    property string waveTrack: "groove"   // the unplayed part: a fading 2 px groove (owner's pick)
     signal fullLyricsRequested()
     function p(x) { return Math.round(x * u) }
 
@@ -187,6 +188,8 @@ Item {
                 value: length > 0 ? Math.max(0, Math.min(1, MprisState.position / length)) : 0
                 playing: root.playing
                 color: root.accent
+                trackStyle: root.waveTrack
+                trackColor: "white"
                 enabled: MprisState.canSeek && length > 0
                 onSeekRequested: fraction => MprisState.seek(fraction * length)
             }

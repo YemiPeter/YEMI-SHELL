@@ -34,8 +34,13 @@ Item {
         loops: Animation.Infinite
     }
 
-    // Unplayed track.
+    // Unplayed track. "flat": a thin flat line (the island's own). "groove" (the NotchBar music card,
+    // owner 2026-12-23): a 2 px rounded groove that starts just clear of the dot and fades away towards
+    // the end, so the wave stays the one thing that is drawn.
+    property string trackStyle: "flat"
+    property color trackColor: Theme.text
     Rectangle {
+        visible: root.trackStyle !== "groove"
         x: root.knobX
         width: Math.max(0, root.width - root.knobX)
         anchors.verticalCenter: parent.verticalCenter
@@ -43,6 +48,21 @@ Item {
         radius: 1
         color: Theme.text
         opacity: 0.2
+    }
+    Rectangle {
+        objectName: "waveGroove"
+        visible: root.trackStyle === "groove" && width > 2
+        x: root.knobX + 9
+        width: Math.max(0, root.width - x)
+        anchors.verticalCenter: parent.verticalCenter
+        height: 2
+        radius: 1
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.rgba(root.trackColor.r, root.trackColor.g, root.trackColor.b, 0.26) }
+            GradientStop { position: 0.7; color: Qt.rgba(root.trackColor.r, root.trackColor.g, root.trackColor.b, 0.1) }
+            GradientStop { position: 1; color: Qt.rgba(root.trackColor.r, root.trackColor.g, root.trackColor.b, 0.03) }
+        }
     }
 
     Shape {
