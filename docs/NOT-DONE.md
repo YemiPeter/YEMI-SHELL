@@ -60,6 +60,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- **Music card finished (owner, 2026-12-23):** eases open and shut (speakers, lyrics), long titles scroll on
+  hover, a volume line plus every speaker (more than four scroll), an idle face. Not seen on screen by me:
+  the test copy cannot draw icons or run the hover scroll. Kept for later polish: bigger art with an
+  album-colour glow, word-by-word lyrics, switching players from the card, music in the closed notch.
 - **Widgets to-do (owner, 2026-12-23):** rosa's expanded island media view and the old Home music widget
   (`ShelfHome`) both hold the music card but were never checked on screen. Leave them for the new widgets
   work, not the music card. Also decided: no full Lyrics page (removed); the card's star: the
