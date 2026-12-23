@@ -92,6 +92,7 @@ bash quickshell/tests/qml/qi-rosa.sh                    # Rosa's island: every r
 bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ compiles (the Quickintosh desktop style)
 bash quickshell/tests/qml/idle-life.sh                  # the resting island's idle life: clock, date, eyes, timer, charge, glances
 bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two processes: a re-read never writes back
+bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style Home (docs/ISLAND-DASHBOARD.md): top row parts load
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

@@ -576,5 +576,48 @@ def dockinventoryslow(s):
 patch('services/PrivacyPresentation.qml', privacyslow)
 patch('tahoedock/TahoeDockSurface.qml', dockinventoryslow)
 
+# --- Rosa's dashboard in the NotchBar design (owner, 2026-12-23; docs/ISLAND-DASHBOARD.md) ---------
+# While Flags.islandDashboard is on: the dashboard sits flush with the top edge with rosa's own curved
+# shoulders (notch mode), solid black, page 0 is qi/yemi/notchhome/NotchHome.qml at 860x400, and
+# rosa's tab row and the floating buttons under the body are hidden (NotchHome has its own top row).
+DASH = 'QsSingletons.Flags.islandDashboard'
+
+def rosanotchhome(s):
+    if 'YEMI-Shell: NotchBar home' not in s:
+        s = add_import(s, 'import "../../../singletons" as QsSingletons')
+        s = add_import(s, 'import "../../yemi/notchhome" as NotchHome')
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, what + ' not found (%d)' % s.count(old)
+            s = s.replace(old, new)
+        s, n = re.subn(r'\n    readonly property bool attachedNotch:(\([^\n]*)\n',
+            '\n    // YEMI-Shell: NotchBar home: the dashboard is a notch fused to the top edge\n'
+            '    readonly property bool attachedNotch:' + DASH + ' || (\\1)\n', s, count=1)
+        assert n == 1, 'attachedNotch not found'
+        one('    readonly property real targetWidth:Math.min(width,page===0 && ',
+            '    readonly property real targetWidth:' + DASH + ' && page===0 ? Math.min(width,860):Math.min(width,page===0 && ', 'targetWidth')
+        one('    readonly property int bodyHeight: panel.page===0 ? ',
+            '    readonly property int bodyHeight: ' + DASH + ' && panel.page===0 ? 400:panel.page===0 ? ', 'bodyHeight')
+        one('    function pageBodyWidth(index){return Math.min(width,index===0 && ',
+            '    function pageBodyWidth(index){if(' + DASH + ' && index===0)return Math.min(width,860);return Math.min(width,index===0 && ', 'pageBodyWidth')
+        one('    function pageBodyHeight(index){return index===0 ? ',
+            '    function pageBodyHeight(index){if(' + DASH + ' && index===0)return 400;return index===0 ? ', 'pageBodyHeight')
+        one('        color: IslandConfig.s("shelfMaterial")==="black" || ',
+            '        color: ' + DASH + ' || IslandConfig.s("shelfMaterial")==="black" || ', 'body colour')
+        n = s.count('IslandConfig.s("shelfExpandedTabs")')
+        assert n >= 2, 'shelfExpandedTabs %d' % n
+        s = s.replace('IslandConfig.s("shelfExpandedTabs")', '(IslandConfig.s("shelfExpandedTabs") && !' + DASH + ')')
+        one('        id:navigation\n', '        id:navigation\n        visible: !' + DASH + ' // YEMI-Shell: NotchBar home has its own top row\n', 'navigation')
+        one('            anchors.margins: 22\n            opacity: panel.expandedBody ? 1 : 0\n',
+            '            anchors.margins: ' + DASH + ' ? 16:22\n            opacity: panel.expandedBody ? 1 : 0\n', 'content margins')
+        one('sourceComponent:[overview,', 'sourceComponent:[(' + DASH + ' ? notchHome:overview),', 'page 0 component')
+        one('    ShelfRoundedSurface {\n        id: body\n',
+            '    // YEMI-Shell: NotchBar home (docs/ISLAND-DASHBOARD.md)\n'
+            '    Component { id: notchHome; NotchHome.NotchHome { onSettingsRequested: panel.dismissed() } }\n'
+            '    ShelfRoundedSurface {\n        id: body\n', 'body')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchhome)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

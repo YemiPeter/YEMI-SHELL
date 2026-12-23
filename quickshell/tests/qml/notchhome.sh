@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Rosa's NotchBar-style Home (qi/yemi/notchhome/NotchHome.qml; docs/ISLAND-DASHBOARD.md): it loads, and
+# step 1's top row is there: the Home tab (selected, with its name), the Settings button, the reveal
+# arrow, and an empty body. (The battery pill only shows on a machine with a battery.) Also checks that
+# rosa's dashboard is patched to use it.
+#   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+qs_root="$here/../.."
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/qi/yemi"
+cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
+
+cat > "$tmp/shell.qml" <<'QML'
+import QtQuick
+import Quickshell
+import "qi/yemi/notchhome"
+ShellRoot {
+    FloatingWindow {
+        implicitWidth: 860; implicitHeight: 400
+        NotchHome { id: home; anchors.fill: parent }
+    }
+    function find(item, name) {
+        if (!item) return null;
+        if (item.objectName === name) return item;
+        var kids = item.children || [];
+        for (var i = 0; i < kids.length; i++) { var f = find(kids[i], name); if (f) return f; }
+        return null;
+    }
+    function texts(item, out) {
+        if (!item) return out;
+        if (typeof item.text === "string") out.push(item.text);
+        var kids = item.children || [];
+        for (var i = 0; i < kids.length; i++) texts(kids[i], out);
+        return out;
+    }
+    Timer {
+        interval: 1000; running: true
+        onTriggered: {
+            var bad = [];
+            ["notchTabs", "notchTabHome", "notchChecks", "notchBattery", "notchSettings", "notchReveal", "notchBody"]
+                .forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
+            if (texts(find(home, "notchTabHome"), []).indexOf("Home") < 0) bad.push("Home tab has no name");
+            if (home.activeTab !== "home") bad.push("Home is not selected");
+            var body = find(home, "notchBody");
+            if (!body || body.children.length !== 0) bad.push("body is not empty in step 1");
+            console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
+            Qt.quit();
+        }
+    }
+}
+QML
+log="$(cd "$tmp" && QT_QPA_PLATFORM=offscreen timeout 30 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
+errors="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|is not defined|Type .* unavailable|failed to load|Unable to assign|Cannot assign' || true)"
+if [ -n "$errors" ]; then printf '%s\n' "$errors"; echo "DONE bad=1 (load errors)"; exit 1; fi
+if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHHOME ok'; then
+    printf '%s\n' "$log" | grep 'RESULT NOTCHHOME' || printf '%s\n' "$log" | tail -15
+    echo "DONE bad=1"; exit 1
+fi
+dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
+for want in 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'attachedNotch:QsSingletons.Flags.islandDashboard ||'; do
+    grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
+done
+echo "DONE bad=0"
