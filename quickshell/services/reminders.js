@@ -102,3 +102,29 @@ function readState(text) {
     if (j.fired && typeof j.fired === "object") return { fired: j.fired, snoozed: Array.isArray(j.snoozed) ? j.snoozed : [] };
     return { fired: j, snoozed: [] };
 }
+
+// ---- Meeting heads-up on the resting island (owner, 2026-12-23) -------------------------------------
+// The meeting (an event with a link: Meet, Zoom, Teams...) about to start or just started: from 5 min
+// before to 10 min after its start, the soonest first. { key, title, link, startMs, when, progress }, with
+// `when` "in 5 min" / "now" / "started 7 min ago" and `progress` 0..1 over the 5 minutes before.
+var MEET_BEFORE_MS = 5 * 60000;
+var MEET_AFTER_MS = 10 * 60000;
+
+function nextMeeting(events, nowMs) {
+    var best = null;
+    var list = events || [];
+    for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        if (!e || !/^(\d{1,2}):(\d{2})$/.test(String(e.time || ""))) continue;
+        var m = /(https?:\/\/[^\s]+)/.exec(String(e.text || ""));
+        if (!m) continue;
+        var s = startMs(e);
+        if (isNaN(s) || nowMs < s - MEET_BEFORE_MS || nowMs > s + MEET_AFTER_MS) continue;
+        if (best && best.startMs <= s) continue;
+        var mins = Math.round((s - nowMs) / 60000);
+        best = { key: keyOf(e), title: title(e.text), link: m[1].replace(/[).,;]+$/, ""), startMs: s,
+                 when: mins > 0 ? "in " + mins + " min" : mins === 0 ? "now" : "started " + (-mins) + " min ago",
+                 progress: Math.max(0, Math.min(1, (nowMs - (s - MEET_BEFORE_MS)) / MEET_BEFORE_MS)) };
+    }
+    return best;
+}

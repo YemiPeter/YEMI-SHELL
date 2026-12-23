@@ -7,6 +7,7 @@ import Quickshell.Io
 import QtQuick
 import "../design"
 import qs.qi.rosa.services
+import qs.services as QsSvc
 
 Scope {
     id: root
@@ -43,6 +44,14 @@ Scope {
         }
     }
 
+    // YEMI-Shell: meeting heads-up: a flash card once, when a meeting comes up
+    Connections {
+        target: QsSvc.Reminders
+        function onMeetingKeyChanged() {
+            const m = QsSvc.Reminders.meeting;
+            if (m) root.flash("meeting", "󰕧", m.title + " · " + m.when, -1, true);
+        }
+    }
     function flash(kind, glyph, text, fraction, force) {
         if (!IslandConfig.s("enabled") || (!IslandConfig.on(kind)
             && (!force || IslandConfig.spec["src" + kind.charAt(0).toUpperCase() + kind.slice(1)] !== undefined)))
@@ -114,6 +123,9 @@ Scope {
         if (root.voiceSide) return "voice";
         if (!IslandConfig.s("enabled") || !IslandConfig.s("leftSlot"))
             return "";
+        // YEMI-Shell: meeting heads-up (services/Reminders.qml)
+        if (QsSvc.Reminders.meeting !== null)
+            return "meeting";
         if (IslandConfig.on("launch") && root.launch !== null)
             return "launch";
         if (IslandConfig.on("download") && root.shelfActivity?.kind === "download")return "download";

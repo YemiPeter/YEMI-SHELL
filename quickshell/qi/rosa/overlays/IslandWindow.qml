@@ -14,6 +14,7 @@ import "../reusables"
 import qs.qi.rosa.services
 import "../../island-shelf" as ShelfVisual
 import qs.qi.services as NativeSettings
+import qs.services as QsSvc
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -2998,6 +2999,7 @@ PanelWindow {
                 switch (win.hub.leftKind) {
                 case "print": return Colors.accentAlt;
                 case "remind": return Colors.warn;
+                case "meeting": return Colors.good; // YEMI-Shell: meeting
                 case "sys":
                     return Colors.mix(Colors.warn, Colors.bad,
                                       Math.max(0, Math.min(1, (win.hub.sysHeat - 0.75) / 0.2)));
@@ -3052,6 +3054,16 @@ PanelWindow {
             }
             HoverHandler {
                 enabled: win.hub.leftKind === "sys"
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            // YEMI-Shell: meeting: the badge joins the meeting
+            TapHandler {
+                enabled: win.hub.leftKind === "meeting" && QsSvc.Reminders.meeting !== null
+                onTapped: Qt.openUrlExternally(QsSvc.Reminders.meeting.link)
+            }
+            HoverHandler {
+                enabled: win.hub.leftKind === "meeting"
                 cursorShape: Qt.PointingHandCursor
             }
 

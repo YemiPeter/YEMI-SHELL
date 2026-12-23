@@ -19,7 +19,12 @@ Singleton {
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/yemi-shell/reminders-fired.json"
     property var fired: ({})
     property var snoozed: []
-    property var live: []                // notifications waiting for a tap (kept so they are not collected)
+    property var live: []
+    // The meeting about to start or just started (an event with a link), for the resting island's
+    // heads-up (rosa's island shows it on its left badge with Join; qi-yemi.py rosameeting).
+    property double now: Date.now()
+    readonly property var meeting: R.nextMeeting(root.allEvents(), root.now)
+    readonly property string meetingKey: root.meeting ? root.meeting.key : ""                // notifications waiting for a tap (kept so they are not collected)
     property bool loaded: false
     // The island's own repeating events laid out per date (as on the island), plus the synced ones.
     function allEvents() {
@@ -32,8 +37,9 @@ Singleton {
     }
 
     function check() {
+        root.now = Date.now();
         if (!root.loaded) return;
-        const now = Date.now();
+        const now = root.now;
         const list = R.due(root.allEvents(), now, root.fired);
         const back = R.takeSnoozed(root.snoozed, now);
         if (!list.length && !back.due.length) return;

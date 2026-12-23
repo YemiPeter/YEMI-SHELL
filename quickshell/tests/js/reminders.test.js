@@ -6,7 +6,7 @@ const path = require("path");
 const vm = require("vm");
 const src = fs.readFileSync(path.join(__dirname, "../../services/reminders.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.R={startMs,due,keyOf,bodyFor,prune,GRACE_MS,SNOOZE_MS,snooze,takeSnoozed,readState};", C);
+vm.runInNewContext(src + "\nthis.R={startMs,due,keyOf,bodyFor,prune,GRACE_MS,SNOOZE_MS,snooze,takeSnoozed,readState,nextMeeting,MEET_BEFORE_MS,MEET_AFTER_MS};", C);
 const R = C.R;
 const at = (y, mo, d, h, mi) => new Date(y, mo - 1, d, h, mi).getTime();
 const ev = (o) => Object.assign({ id: 1, date: "2026-12-28", time: "14:00", endTime: "", text: "Dentist", remind: 15 }, o);
@@ -100,4 +100,32 @@ test("readState reads the saved file, old (fired only) or new", () => {
     assert.strictEqual(n.snoozed[0].key, "k");
     const bad = R.readState("not json");
     assert.strictEqual(JSON.stringify(bad), JSON.stringify({ fired: {}, snoozed: [] }));
+});
+
+// ---- Meeting heads-up on the resting island (owner, 2026-12-23) -------------------------------------
+const meet = (o) => ev(Object.assign({ id: 9, text: "Standup https://meet.google.com/abc-defg", remind: -1 }, o));
+
+test("a meeting with a link shows from 5 min before to 10 min after its start", () => {
+    assert.strictEqual(R.nextMeeting([meet()], at(2026, 12, 28, 13, 54)), null, "6 min early");
+    const m = R.nextMeeting([meet()], at(2026, 12, 28, 13, 55));
+    assert.strictEqual(m.title, "Standup");
+    assert.strictEqual(m.link, "https://meet.google.com/abc-defg");
+    assert.strictEqual(m.when, "in 5 min");
+    assert.strictEqual(m.progress, 0);
+    assert.strictEqual(R.nextMeeting([meet()], at(2026, 12, 28, 13, 59)).when, "in 1 min");
+    const now = R.nextMeeting([meet()], at(2026, 12, 28, 14, 0));
+    assert.strictEqual(now.when, "now");
+    assert.strictEqual(now.progress, 1);
+    assert.strictEqual(R.nextMeeting([meet()], at(2026, 12, 28, 14, 7)).when, "started 7 min ago");
+    assert.strictEqual(R.nextMeeting([meet()], at(2026, 12, 28, 14, 11)), null, "11 min late");
+});
+
+test("only events with a link, timed, and the soonest one", () => {
+    const t = at(2026, 12, 28, 13, 58);
+    assert.strictEqual(R.nextMeeting([ev({ text: "No link" })], t), null);
+    assert.strictEqual(R.nextMeeting([meet({ time: "" })], t), null, "all day");
+    const two = R.nextMeeting([meet({ id: 2, time: "14:02", text: "Later https://zoom.us/j/2" }), meet()], t);
+    assert.strictEqual(two.title, "Standup");
+    assert.ok(two.key.indexOf("9|") === 0);
+    assert.strictEqual(R.nextMeeting(undefined, t), null);
 });

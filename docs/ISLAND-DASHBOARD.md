@@ -84,6 +84,15 @@ pill's calendar, Home's dots and Up Next all see the same events. Built one step
 - **C3 Reminders:** a notification when an event's reminder is due (the shell's own notifications).
 - **C4 Edit and delete** an event from the schedule.
 
+## Calendar extras (owner, 2026-12-23, done)
+
+- **Repeat** (never, daily, weekly, monthly) in the event form; `services/repeats.js` lays the island's own
+  repeating events out per date for the island and the reminders; synced ones get an RRULE.
+- **Snooze 5 min** on reminder notifications (`services/Reminders.qml`), kept across restarts.
+- **Meeting heads-up on the resting island:** from 5 min before to 10 min after a meeting with a link, rosa's
+  left badge shows a green camera with a ring toward the start (tap: join), and a flash card with the title,
+  "in 5 min" and Join appears once (`qi-yemi.py` rosameeting*).
+
 ## Later (owner, 2026-12-23)
 
 - **Weather card:** tap the weather on Home and the island morphs into its own Weather card. Waiting for the

@@ -791,6 +791,77 @@ def rosanotchsize(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchsize)
 
+# ---- Meeting heads-up on the resting island (owner, 2026-12-23) -----------------------------------
+# The shell's calendar reminders (services/Reminders.qml) know the meeting about to start (an event with a
+# link, 5 min before to 10 min after). Rosa's island shows it as a "meeting" activity: a green camera on
+# its left badge with a ring filling toward the start (tap: join), and once, as it appears, a flash card
+# with the title, "in 5 min" and a Join button.
+MEETING_IMPORT = 'import qs.services as QsSvc'
+
+def rosameetingisland(s):
+    if 'YEMI-Shell: meeting' not in s:
+        s = add_import(s, MEETING_IMPORT)
+        old = '''        if (IslandConfig.on("launch") && root.launch !== null)
+            return "launch";'''
+        assert s.count(old) == 1, 'leftKind launch'
+        s = s.replace(old, '''        // YEMI-Shell: meeting heads-up (services/Reminders.qml)
+        if (QsSvc.Reminders.meeting !== null)
+            return "meeting";
+''' + old)
+        old = '''    function flash(kind, glyph, text, fraction, force) {'''
+        assert s.count(old) == 1, 'flash'
+        s = s.replace(old, '''    // YEMI-Shell: meeting heads-up: a flash card once, when a meeting comes up
+    Connections {
+        target: QsSvc.Reminders
+        function onMeetingKeyChanged() {
+            const m = QsSvc.Reminders.meeting;
+            if (m) root.flash("meeting", "\U000f0567", m.title + " · " + m.when, -1, true);
+        }
+    }
+''' + old)
+    return s
+
+def rosameetingwindow(s):
+    if 'YEMI-Shell: meeting' not in s:
+        s = add_import(s, MEETING_IMPORT)
+        old = '''                case "remind": return Colors.warn;
+                case "sys":'''
+        assert s.count(old) == 1, 'head hue'
+        s = s.replace(old, '''                case "remind": return Colors.warn;
+                case "meeting": return Colors.good; // YEMI-Shell: meeting
+                case "sys":''')
+        old = '''            TapHandler {
+                enabled: win.hub.leftKind === "remind" && Reminders.soon !== null'''
+        assert s.count(old) == 1, 'remind tap'
+        s = s.replace(old, '''            // YEMI-Shell: meeting: the badge joins the meeting
+            TapHandler {
+                enabled: win.hub.leftKind === "meeting" && QsSvc.Reminders.meeting !== null
+                onTapped: Qt.openUrlExternally(QsSvc.Reminders.meeting.link)
+            }
+            HoverHandler {
+                enabled: win.hub.leftKind === "meeting"
+                cursorShape: Qt.PointingHandCursor
+            }
+
+''' + old)
+    return s
+
+def rosameetingdata(s):
+    if 'YEMI-Shell: meeting' not in s:
+        s = add_import(s, MEETING_IMPORT)
+        old = "  else if(kind==='focus'){"
+        assert s.count(old) == 1, 'focus branch'
+        s = s.replace(old, "  else if(kind==='meeting'){const m=QsSvc.Reminders.meeting;d.title=m ? m.title:I18n.tr('Meeting');d.label=d.title;"
+                           "d.subtitle=m ? m.when:'';d.value=d.subtitle;d.icon='video';d.color='#30d158';d.fraction=m ? m.progress:-1;d.action='open'} // YEMI-Shell: meeting\n" + old)
+        old = "if(Object.keys(demo).length)return;"
+        assert s.count(old) == 1, 'action demo'
+        s = s.replace(old, "if(kind==='meeting' && name==='open'){const m=QsSvc.Reminders.meeting;if(m)Qt.openUrlExternally(m.link);return;}" + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosameetingisland)
+patch('rosa/overlays/IslandWindow.qml', rosameetingwindow)
+patch('island-shelf/ActivityData.qml', rosameetingdata)
+
 def weatherpage(s):
     # The Settings window's Weather field saved rosa's own place, which the island's weather does not read
     # (it reads Flags.islandWeatherPlace). It now shows and saves that one (rosa's copy kept in step for

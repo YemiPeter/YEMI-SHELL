@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import qs.qi.rosa.services
 import qs.qi.services as Native
+import qs.services as QsSvc
 QtObject {
  id:root
  property string kind:''
@@ -33,6 +34,7 @@ QtObject {
   else if(kind==='download'){d.fraction=context.progress!==null && context.progress!==undefined && Number.isFinite(Number(context.progress)) ? Number(context.progress)<0 ? -1:Math.max(0,Math.min(1,Number(context.progress))):fraction;d.title=I18n.tr('Download');d.label=context.result==='ok' ? I18n.tr('Completed'):I18n.tr('Downloading');d.subtitle=context.title || label;d.value=d.fraction>=0 && d.fraction<1 && context.result!=='ok' ? Math.round(d.fraction*100)+'%':'';d.color='#30d158';d.icon=context.result==='ok' ? 'check':'download'}
   else if(kind==='tray'){d.title=I18n.tr('File tray');d.label='';d.value=String(Native.ShelfState.items.length);d.icon='inbox';d.color='#30d158'}
   else if(kind==='done'){d.title=label || I18n.tr('Completed');d.label=d.title;d.color='#30d158'}
+  else if(kind==='meeting'){const m=QsSvc.Reminders.meeting;d.title=m ? m.title:I18n.tr('Meeting');d.label=d.title;d.subtitle=m ? m.when:'';d.value=d.subtitle;d.icon='video';d.color='#30d158';d.fraction=m ? m.progress:-1;d.action='open'} // YEMI-Shell: meeting
   else if(kind==='focus'){d.title=label || I18n.tr('Off');d.label=d.title;d.icon='moon'}
   d.channel=kind==='osd' ? Feedback.channel:'';
   d.muted=kind==='osd' && Feedback.flat;
@@ -44,5 +46,5 @@ QtObject {
   if(d.status==='failed' && ['task','download','share','cloud'].includes(kind))d.value=I18n.tr('Failed');
   return d;
  }
- function action(name){if(['stocks','sales','aiStats','breather','systemStats','deviceBattery'].includes(kind) && name==='open'){if(kind==='systemStats')Native.ShelfState.reveal(2);else if(kind==='deviceBattery')Native.ShelfState.openDetail('batteries');else Native.ShelfState.openDetail(kind);return;}if(kind==='tray' && name==='open'){Native.ShelfState.reveal(6);return;}if(Object.keys(demo).length)return;if(kind==='alarm' && name==='dismiss')Timers.dismissAll();if(kind==='record' && name==='stop')Recorder.stop();if(kind==='timer' && Timers.soonest && name==='pause')Timers.toggle(Timers.soonest.id)}
+ function action(name){if(['stocks','sales','aiStats','breather','systemStats','deviceBattery'].includes(kind) && name==='open'){if(kind==='systemStats')Native.ShelfState.reveal(2);else if(kind==='deviceBattery')Native.ShelfState.openDetail('batteries');else Native.ShelfState.openDetail(kind);return;}if(kind==='tray' && name==='open'){Native.ShelfState.reveal(6);return;}if(kind==='meeting' && name==='open'){const m=QsSvc.Reminders.meeting;if(m)Qt.openUrlExternally(m.link);return;}if(Object.keys(demo).length)return;if(kind==='alarm' && name==='dismiss')Timers.dismissAll();if(kind==='record' && name==='stop')Recorder.stop();if(kind==='timer' && Timers.soonest && name==='pause')Timers.toggle(Timers.soonest.id)}
 }
