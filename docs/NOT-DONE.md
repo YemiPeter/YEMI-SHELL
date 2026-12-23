@@ -60,6 +60,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- **Lyrics never came in the Quickintosh style (fixed 2026-12-23):** the island's lyrics service
+  (`modules/island/services/Lyrics.qml`) only fetched while the island bar style runs
+  (`IslandState.live`), so both media cards (Quickintosh's and the NotchBar music card) showed none.
+  Cards now watch through `qi/services/LyricsState.qml`, which makes it fetch. Checked with a real song
+  (99 lines from lrclib); no automated test covers the watch path yet.
 - **Quickintosh pages hidden behind the NotchBar Home (2026-12-23):** with `islandDashboard` on, rosa's
   floating icon bar under the island is hidden (`qi/rosa/overlays/IslandDashboard.qml`, navigation item:
   `visible: ... && !QsSingletons.Flags.islandDashboard`) and our Home links only to Stats and Calendar, so

@@ -13,7 +13,8 @@ Singleton {
     id: root
 
     property int watchers: 0
-    function watch(on) { watchers = Math.max(0, watchers + (on ? 1 : -1)) }
+    // Watching also makes the island's lyrics fetch in the Quickintosh style (see Lyrics.watch).
+    function watch(on) { watchers = Math.max(0, watchers + (on ? 1 : -1)); IslandSvc.Lyrics.watch(on) }
 
     readonly property var lines: (IslandSvc.Lyrics.lines || []).map(l => ({ t: l.time, text: l.text }))
     readonly property bool synced: lines.length > 0

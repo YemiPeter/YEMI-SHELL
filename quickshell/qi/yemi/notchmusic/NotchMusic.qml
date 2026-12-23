@@ -323,6 +323,7 @@ Item {
             id: lyricLines
             anchors.fill: parent
             anchors.leftMargin: root.p(18); anchors.rightMargin: root.p(18)
+            anchors.topMargin: root.p(30); anchors.bottomMargin: root.p(6)   // clear of expand and close
             interactive: false
             model: root.lyricsOpen ? LyricsState.lines : []
             currentIndex: Math.max(0, lyricsPanel.line)

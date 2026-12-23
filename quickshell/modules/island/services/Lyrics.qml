@@ -22,10 +22,24 @@ QtObject {
 
     readonly property string currentText: currentIndex >= 0 ? lines[currentIndex].text : ""
 
+    // Cards outside the island bar style that show lyrics (the Quickintosh media card and lyrics page,
+    // the NotchBar music card, via qi/services/LyricsState.qml) watch while they are open, so lyrics
+    // are fetched in the Quickintosh style too (owner, 2026-12-23: they never came there).
+    property int watchers: 0
+    property string fetchedKey: ""
+    readonly property string trackKey: Media.artist + "\n" + Media.title
+    function watch(on) {
+        watchers = Math.max(0, watchers + (on ? 1 : -1));
+        if (on && watchers === 1 && (fetchedKey !== trackKey || !lines.length))
+            fetch();
+    }
+
     function fetch() {
         lines = [];
-        if (!IslandState.live || !Settings.showLyrics || !Media.title || !Media.artist)
+        fetchedKey = "";
+        if ((!IslandState.live && watchers === 0) || !Settings.showLyrics || !Media.title || !Media.artist)
             return;
+        fetchedKey = trackKey;
 
         const params = [
             "track_name=" + encodeURIComponent(Media.title),
