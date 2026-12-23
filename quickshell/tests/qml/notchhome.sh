@@ -358,6 +358,9 @@ ShellRoot {
                                                      { name: "Holidays", colour: "#888", backend: "caldav", uid: "cal2", writable: false }];
                 home.openForm(null);
                 if (!find(home, "notchFormCal0") || find(home, "notchFormCal1")) bad.push("calendar choices are not just the writable ones");
+                // Owner's bug (2026-12-23): with many calendars the buttons fell off the card. They sit in the title row.
+                var sv = find(home, "notchFormSave"), sp = sv.mapToItem(home, 0, 0);
+                if (!sv.visible || sp.y < 0 || sp.y + sv.height > home.height) bad.push("Add button off the card: y=" + sp.y);
                 find(home, "notchFormTitle").text = "Team lunch";
                 home.formAllDay = true;
                 home.formCalendar = "cal1";

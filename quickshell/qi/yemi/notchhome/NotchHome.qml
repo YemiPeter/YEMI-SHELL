@@ -1430,6 +1430,7 @@ Item {
             Rectangle {
                 id: accountsButton
                 objectName: "notchAccounts"
+                visible: !root.formOpen
                 anchors.right: parent.right
                 anchors.verticalCenter: scheduleTitle.verticalCenter
                 height: NH.px(26, root.u)
@@ -1453,14 +1454,25 @@ Item {
                 HoverHandler { id: accountsHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: { QsServices.OnlineCalendars.openAccounts(); root.settingsRequested() } }
             }
+            // The form's buttons sit in the title row, so a long form can never push them off the card.
+            Row {
+                id: formButtons
+                visible: root.formOpen
+                anchors.right: parent.right
+                anchors.verticalCenter: scheduleTitle.verticalCenter
+                spacing: NH.px(6, root.u)
+                FormChip { objectName: "notchFormCancel"; label: "Cancel"; height: NH.px(26, root.u); onPicked: root.closeForm() }
+                FormChip { objectName: "notchFormSave"; label: root.formItem ? "Save" : "Add"; selected: true; height: NH.px(26, root.u); onPicked: root.saveForm() }
+            }
             Text {
                 id: scheduleCount
                 anchors.left: parent.left
                 anchors.top: scheduleTitle.bottom
-                text: root.formOpen ? (root.formItem ? "Edit event" : "New event")
+                objectName: "notchFormError"
+                color: root.formOpen && root.formError ? "#f87171" : "#7c7c84"
+                text: root.formOpen ? (root.formError || (root.formItem ? "Edit event" : "New event"))
                     : calendarBody.schedule.length === 0 ? "Nothing scheduled"
                     : calendarBody.schedule.length === 1 ? "1 event" : calendarBody.schedule.length + " events"
-                color: "#7c7c84"
                 font.family: root.font
                 font.pixelSize: NH.px(11.5, root.u)
             }
@@ -1577,14 +1589,24 @@ Item {
                     }
                 }
             }
-            // C2/C4: the add / edit form, in place of the list.
-            Column {
-                objectName: "notchEventForm"
+            // C2/C4: the add / edit form, in place of the list; it scrolls if it is ever taller than the card.
+            Flickable {
+                id: formView
+                objectName: "notchEventFormView"
                 visible: root.formOpen
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.top: scheduleCount.bottom
                 anchors.topMargin: NH.px(10, root.u)
+                anchors.bottom: parent.bottom
+                clip: true
+                contentHeight: eventForm.implicitHeight
+                boundsBehavior: Flickable.StopAtBounds
+            Column {
+                id: eventForm
+                objectName: "notchEventForm"
+                visible: root.formOpen
+                width: formView.width
                 spacing: NH.px(8, root.u)
                 FormField {
                     id: formTitle
@@ -1635,28 +1657,7 @@ Item {
                         }
                     }
                 }
-                Item {
-                    width: parent.width
-                    height: NH.px(28, root.u)
-                    Text {
-                        objectName: "notchFormError"
-                        anchors.left: parent.left
-                        anchors.right: formButtons.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        elide: Text.ElideRight
-                        text: root.formError
-                        color: "#f87171"
-                        font.family: root.font
-                        font.pixelSize: NH.px(11, root.u)
-                    }
-                    Row {
-                        id: formButtons
-                        anchors.right: parent.right
-                        spacing: NH.px(6, root.u)
-                        FormChip { objectName: "notchFormCancel"; label: "Cancel"; height: NH.px(28, root.u); onPicked: root.closeForm() }
-                        FormChip { objectName: "notchFormSave"; label: root.formItem ? "Save" : "Add"; selected: true; height: NH.px(28, root.u); onPicked: root.saveForm() }
-                    }
-                }
+            }
             }
         }
       }
