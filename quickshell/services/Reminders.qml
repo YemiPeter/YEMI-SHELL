@@ -18,6 +18,8 @@ Singleton {
 
     readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/yemi-shell/reminders-fired.json"
     property var fired: ({})
+    property var snoozed: []
+    property var live: []                // notifications waiting for a tap (kept so they are not collected)
     property bool loaded: false
     // The island's own repeating events laid out per date (as on the island), plus the synced ones.
     function allEvents() {
@@ -25,18 +27,51 @@ Singleton {
         return RP.expand(PillS.Events.events, w.from, w.to).concat(OnlineCalendars.events);
     }
 
+    function save() {
+        firedFile.setText(JSON.stringify({ fired: root.fired, snoozed: root.snoozed }));
+    }
+
     function check() {
         if (!root.loaded) return;
         const now = Date.now();
         const list = R.due(root.allEvents(), now, root.fired);
-        if (!list.length) return;
+        const back = R.takeSnoozed(root.snoozed, now);
+        if (!list.length && !back.due.length) return;
         const next = R.prune(Object.assign({}, root.fired), now);
         for (const r of list) {
             next[r.key] = r.dueMs;
-            Quickshell.execDetached(["notify-send", "-a", "Calendar", "-i", "x-office-calendar", r.title, r.body]);
+            root.notify(r);
         }
+        for (const r of back.due) root.notify(r);
         root.fired = next;
-        firedFile.setText(JSON.stringify(next));
+        root.snoozed = back.rest;
+        root.save();
+    }
+
+    // One notification with a "Snooze 5 min" button (owner, 2026-12-23). notify-send waits for the
+    // notification to close and prints "snooze" when that button was pressed.
+    function notify(r) {
+        const p = notifier.createObject(root, { reminder: r });
+        root.live = root.live.concat([p]);
+        p.running = true;
+    }
+    Component {
+        id: notifier
+        Process {
+            id: proc
+            property var reminder
+            command: ["notify-send", "-a", "Calendar", "-i", "x-office-calendar", "-A", "snooze=Snooze 5 min",
+                      reminder.title, reminder.body]
+            stdout: StdioCollector { id: out }
+            onExited: {
+                if (out.text.trim() === "snooze") {
+                    root.snoozed = R.snooze(root.snoozed, proc.reminder, Date.now());
+                    root.save();
+                }
+                root.live = root.live.filter(x => x !== proc);
+                proc.destroy();
+            }
+        }
     }
 
     FileView {
@@ -45,10 +80,13 @@ Singleton {
         blockLoading: true
         atomicWrites: true
         onLoaded: {
-            try { root.fired = JSON.parse(text()) || {}; } catch (e) { root.fired = {}; }
+            const st = R.readState(text());
+            root.fired = st.fired;
+            root.snoozed = st.snoozed;
             root.loaded = true;
+            Qt.callLater(root.check);   // a reminder due at login fires now, not at the next tick
         }
-        onLoadFailed: error => { root.fired = {}; root.loaded = true; }
+        onLoadFailed: error => { root.fired = {}; root.loaded = true; Qt.callLater(root.check); }
     }
 
     Timer {

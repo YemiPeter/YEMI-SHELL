@@ -25,6 +25,9 @@ printf 'singleton Events 1.0 Events.qml\n' > "$tmp/modules/pill/Singletons/qmldi
 cat > "$tmp/bin/notify-send" <<SH2
 #!/bin/sh
 printf '%s\n' "\$*" >> "$tmp/sent.log"
+# FAKE_SNOOZE=1: press "Snooze 5 min" on the Dentist reminder
+case "\$*" in *Dentist*) [ "\${FAKE_SNOOZE:-}" = 1 ] && echo snooze ;; esac
+exit 0
 SH2
 chmod +x "$tmp/bin/notify-send"
 cat > "$tmp/shell.qml" <<'QML'
@@ -45,7 +48,7 @@ ShellRoot {
         S.OnlineCalendars.events = [{ id: "c:u:1", date: iso(later), time: hm(later), endTime: "", text: "Later", remind: 15 }];
         S.Reminders.check();
     }
-    Timer { interval: 1500; running: true; onTriggered: { S.Reminders.check(); console.log("RESULT done"); Qt.quit() } }
+    Timer { interval: 3000; running: true; onTriggered: { S.Reminders.check(); console.log("RESULT done"); Qt.quit() } }
 }
 QML
 run() { (cd "$tmp" && PATH="$tmp/bin:$PATH" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 20 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g'); }
@@ -63,5 +66,11 @@ run >/dev/null
 sleep 0.5
 n="$(grep -c . "$tmp/sent.log" 2>/dev/null || echo 0)"
 [ "$n" = "2" ] || { echo "a restart repeated the reminder ($n sent)"; bad=1; }
+grep -q "Snooze 5 min" "$tmp/sent.log" 2>/dev/null || { echo "no Snooze button on the reminder"; bad=1; }
+# Snooze: a fresh state, the Dentist reminder snoozed, kept in the state file for later.
+printf '{}' > "$tmp/state/yemi-shell/reminders-fired.json"
+(cd "$tmp" && FAKE_SNOOZE=1 PATH="$tmp/bin:$PATH" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 20 quickshell -p "$tmp/shell.qml" >/dev/null 2>&1)
+sleep 0.5
+grep -q '"snoozed":\[{"key":"1|' "$tmp/state/yemi-shell/reminders-fired.json" || { echo "snooze not kept: $(cat "$tmp/state/yemi-shell/reminders-fired.json")"; bad=1; }
 echo "DONE bad=$bad"
 [ "$bad" = 0 ]

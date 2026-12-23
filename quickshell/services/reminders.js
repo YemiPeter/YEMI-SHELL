@@ -57,7 +57,8 @@ function due(events, nowMs, fired) {
         if (nowMs < d || nowMs - d > GRACE_MS) continue;
         var k = keyOf(e);
         if (fired && fired[k]) continue;
-        out.push({ key: k, dueMs: d, title: title(e.text), body: bodyFor(e, nowMs) });
+        out.push({ key: k, dueMs: d, title: title(e.text), body: bodyFor(e, nowMs),
+                   event: { id: e.id, date: e.date, time: e.time || "", text: e.text || "", remind: e.remind } });
     }
     return out;
 }
@@ -67,4 +68,37 @@ function prune(fired, nowMs) {
     var out = {};
     for (var k in fired) if (nowMs - fired[k] <= 2 * 86400000) out[k] = fired[k];
     return out;
+}
+
+// ---- Snooze (owner, 2026-12-23) --------------------------------------------------------------------
+// A notification's "Snooze 5 min" puts the reminder in a list ([{ key, atMs, event }], kept in the same
+// state file as what fired); it comes back when its time comes, with a fresh time line.
+var SNOOZE_MS = 5 * 60000;
+
+function snooze(list, reminder, nowMs) {
+    var out = (list || []).filter(function (x) { return x.key !== reminder.key; });
+    out.push({ key: reminder.key, atMs: nowMs + SNOOZE_MS, event: reminder.event });
+    return out;
+}
+
+// { due: [{ key, title, body, event }], rest: [...still waiting] }
+function takeSnoozed(list, nowMs) {
+    var due = [], rest = [];
+    var l = list || [];
+    for (var i = 0; i < l.length; i++) {
+        var x = l[i];
+        if (!x || !x.event) continue;
+        if (nowMs >= x.atMs) due.push({ key: x.key, title: title(x.event.text), body: bodyFor(x.event, nowMs), event: x.event });
+        else rest.push(x);
+    }
+    return { due: due, rest: rest };
+}
+
+// The state file: { fired: { key: dueMs }, snoozed: [...] }; an older file held only the fired map.
+function readState(text) {
+    var j;
+    try { j = JSON.parse(text); } catch (e) { return { fired: {}, snoozed: [] }; }
+    if (!j || typeof j !== "object" || Array.isArray(j)) return { fired: {}, snoozed: [] };
+    if (j.fired && typeof j.fired === "object") return { fired: j.fired, snoozed: Array.isArray(j.snoozed) ? j.snoozed : [] };
+    return { fired: j, snoozed: [] };
 }

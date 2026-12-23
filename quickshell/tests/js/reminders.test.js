@@ -6,7 +6,7 @@ const path = require("path");
 const vm = require("vm");
 const src = fs.readFileSync(path.join(__dirname, "../../services/reminders.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.R={startMs,due,keyOf,bodyFor,prune,GRACE_MS};", C);
+vm.runInNewContext(src + "\nthis.R={startMs,due,keyOf,bodyFor,prune,GRACE_MS,SNOOZE_MS,snooze,takeSnoozed,readState};", C);
 const R = C.R;
 const at = (y, mo, d, h, mi) => new Date(y, mo - 1, d, h, mi).getTime();
 const ev = (o) => Object.assign({ id: 1, date: "2026-12-28", time: "14:00", endTime: "", text: "Dentist", remind: 15 }, o);
@@ -56,4 +56,48 @@ test("prune drops what fired more than two days ago", () => {
     const now = at(2026, 12, 28, 12, 0);
     const p = R.prune({ old: now - 3 * 86400000, recent: now - 3600000 }, now);
     assert.strictEqual(JSON.stringify(Object.keys(p)), JSON.stringify(["recent"]));
+});
+
+// ---- Snooze (owner, 2026-12-23) ---------------------------------------------------------------------
+test("a due reminder carries its event, so it can be snoozed", () => {
+    const d = R.due([ev()], at(2026, 12, 28, 13, 45), {});
+    assert.strictEqual(d[0].event.text, "Dentist");
+    assert.strictEqual(d[0].event.time, "14:00");
+});
+
+test("snooze brings it back 5 minutes later with a fresh time line, then it is gone", () => {
+    const now = at(2026, 12, 28, 13, 45);
+    const r = R.due([ev()], now, {})[0];
+    const list = R.snooze([], r, now);
+    assert.strictEqual(list.length, 1);
+    assert.strictEqual(list[0].atMs, now + R.SNOOZE_MS);
+    let t = R.takeSnoozed(list, now + R.SNOOZE_MS - 1000);
+    assert.strictEqual(t.due.length, 0);
+    assert.strictEqual(t.rest.length, 1);
+    t = R.takeSnoozed(list, now + R.SNOOZE_MS);
+    assert.strictEqual(t.due.length, 1);
+    assert.strictEqual(t.rest.length, 0);
+    assert.strictEqual(t.due[0].title, "Dentist");
+    assert.strictEqual(t.due[0].body, "In 10 min · 2:00 PM");
+    const late = R.takeSnoozed(R.snooze([], r, at(2026, 12, 28, 13, 58)), at(2026, 12, 28, 14, 3));
+    assert.strictEqual(late.due[0].body, "Now · 2:00 PM");
+});
+
+test("snoozing again keeps one entry per reminder", () => {
+    const now = at(2026, 12, 28, 13, 45);
+    const r = R.due([ev()], now, {})[0];
+    const twice = R.snooze(R.snooze([], r, now), r, now + R.SNOOZE_MS);
+    assert.strictEqual(twice.length, 1);
+    assert.strictEqual(twice[0].atMs, now + 2 * R.SNOOZE_MS);
+});
+
+test("readState reads the saved file, old (fired only) or new", () => {
+    const old = R.readState('{"a|b":5}');
+    assert.strictEqual(old.fired["a|b"], 5);
+    assert.strictEqual(old.snoozed.length, 0);
+    const n = R.readState('{"fired":{"x":1},"snoozed":[{"key":"k","atMs":9,"event":{"text":"T"}}]}');
+    assert.strictEqual(n.fired.x, 1);
+    assert.strictEqual(n.snoozed[0].key, "k");
+    const bad = R.readState("not json");
+    assert.strictEqual(JSON.stringify(bad), JSON.stringify({ fired: {}, snoozed: [] }));
 });
