@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import qs.qi.services
 import "../../singletons" as QsSingletons
+import "../yemi/weather/autoplace.js" as AutoPlace
 
 Singleton {
     id: root
@@ -73,8 +74,9 @@ Singleton {
     property int requestGeneration:0
     onConfiguredPlaceChanged:{requestGeneration++;loc='';available=false;reload()}
     function reload() {
-        if(root.loc && root.resolvedPlace===root.configuredPlace){root._fetchWeather();return}
-        if(!root.configuredPlace){root.available=false;return}
+        // YEMI-Shell: auto place: no typed place -> the connection's location, re-checked every few hours
+        if(root.loc && root.resolvedPlace===root.configuredPlace && (root.configuredPlace || !AutoPlace.needsLocate(root.loc,root.autoAt,Date.now()))){root._fetchWeather();return}
+        if(!root.configuredPlace){root._autoLocate();return}
         const token=++root.requestGeneration,query=WeatherPlace.parse(root.configuredPlace)
         if(query.error || (!query.coordinates && !query.name)){root.available=false;return}
         if(query.coordinates){root.loc=query.coordinates;root.resolvedPlace=root.configuredPlace;root.city='';root._fetchWeather();return}
@@ -88,6 +90,16 @@ Singleton {
         })
     }
 
+    property real autoAt: 0
+    function _autoLocate() {
+        const token=++root.requestGeneration
+        root._get(AutoPlace.URL,function(text){
+            if(token!==root.requestGeneration || root.configuredPlace)return
+            const p=AutoPlace.fromIpInfo(text)
+            if(!p){if(root.loc && root.resolvedPlace==='')root._fetchWeather();else root.available=false;return}
+            root.city=p.city;root.loc=p.loc;root.autoAt=Date.now();root.resolvedPlace='';root._fetchWeather()
+        })
+    }
     function _fetchWeather() {
         if (!root.loc) return
         const location=root.loc,generation=root.requestGeneration

@@ -725,5 +725,52 @@ def rosanotcheasing(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotcheasing)
 
+def weatherauto(s):
+    # Owner, 2026-12-23: with no place typed in, the weather follows the internet connection's location
+    # (qi/yemi/weather/autoplace.js: ipinfo.io -> coordinates -> Open-Meteo as before), asked again every
+    # few hours. A failed re-check keeps the last place; a typed place always wins.
+    if 'YEMI-Shell: auto place' not in s:
+        s = add_import(s, 'import "../yemi/weather/autoplace.js" as AutoPlace')
+        old = '        if(root.loc && root.resolvedPlace===root.configuredPlace){root._fetchWeather();return}\n        if(!root.configuredPlace){root.available=false;return}\n'
+        assert s.count(old) == 1, 'reload start'
+        s = s.replace(old,
+            '        // YEMI-Shell: auto place: no typed place -> the connection\'s location, re-checked every few hours\n'
+            '        if(root.loc && root.resolvedPlace===root.configuredPlace && (root.configuredPlace || !AutoPlace.needsLocate(root.loc,root.autoAt,Date.now()))){root._fetchWeather();return}\n'
+            '        if(!root.configuredPlace){root._autoLocate();return}\n')
+        old = '    function _fetchWeather() {\n'
+        assert s.count(old) == 1, '_fetchWeather'
+        s = s.replace(old,
+            '    property real autoAt: 0\n'
+            '    function _autoLocate() {\n'
+            '        const token=++root.requestGeneration\n'
+            '        root._get(AutoPlace.URL,function(text){\n'
+            '            if(token!==root.requestGeneration || root.configuredPlace)return\n'
+            '            const p=AutoPlace.fromIpInfo(text)\n'
+            '            if(!p){if(root.loc && root.resolvedPlace===\'\')root._fetchWeather();else root.available=false;return}\n'
+            '            root.city=p.city;root.loc=p.loc;root.autoAt=Date.now();root.resolvedPlace=\'\';root._fetchWeather()\n'
+            '        })\n'
+            '    }\n' + old)
+    return s
+
+patch('services/WeatherState.qml', weatherauto)
+
+def weatherpage(s):
+    # The Settings window's Weather field saved rosa's own place, which the island's weather does not read
+    # (it reads Flags.islandWeatherPlace). It now shows and saves that one (rosa's copy kept in step for
+    # rosa's own glances); empty means automatic.
+    if 'YEMI-Shell: weather place' not in s:
+        s = add_import(s, 'import "../../singletons" as QsSingletons')
+        old = ("  TahoeField{visible:root.revealed;Layout.fillWidth:true;text:root.revealed ? Rosa.Prefs.weatherPlace:'';"
+               "placeholderText:I18n.tr('City or city,country');onEditingFinished:if(root.revealed)Rosa.Prefs.set('weatherPlace',text.trim())}\n")
+        assert s.count(old) == 1, 'weather field'
+        s = s.replace(old,
+            "  // YEMI-Shell: weather place: the island's own setting; empty = from your internet connection\n"
+            "  TahoeField{visible:root.revealed;Layout.fillWidth:true;text:root.revealed ? String(QsSingletons.Flags.islandWeatherPlace || ''):'';"
+            "placeholderText:I18n.tr('Automatic (from your internet connection), or a city');"
+            "onEditingFinished:if(root.revealed){QsSingletons.Flags.islandWeatherPlace=text.trim();Rosa.Prefs.set('weatherPlace',text.trim())}}\n")
+    return s
+
+patch('settingsapp/WeatherPage.qml', weatherpage)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

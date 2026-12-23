@@ -9,7 +9,7 @@
 #  - keep awake drives services/IdleInhibitor, with its timer;
 #  - the YouTube artwork lookup (reads browser history) stays off;
 #  - system usage, lyrics, calendar, pomodoro and the launcher are ours, in
-#    their API; weather fetches nothing until a place is set.
+#    their API; with no place set, weather looks up the connection's location (ipinfo.io, then Open-Meteo).
 #   bash quickshell/tests/qml/qi-services.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -58,8 +58,8 @@ ShellRoot {
             var lyricsOk = LyricsState.lines.length === 2 && LyricsState.lines[0].t === 1.5 && LyricsState.lines[1].text === "second"
                 && LyricsState.status === "ok" && LyricsState.indexAt(4) === 1;
             IslandSvc.Lyrics.lines = [];
-            // Weather: no place set -> nothing fetched, not available.
-            var weatherOk = WeatherState.configuredPlace === "" && !WeatherState.available;
+            // Weather: no place set -> automatic place (a lookup may be in flight; the result is not checked here).
+            var weatherOk = WeatherState.configuredPlace === "" && typeof WeatherState._autoLocate === "function";
             // Calendar: the pill's events.
             var today = Qt.formatDate(new Date(), "yyyy-MM-dd");
             PillS.Events.add(today, "", "09:00", "10:00", "standup");
