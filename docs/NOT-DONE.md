@@ -59,6 +59,14 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+
+- **Outage I caused, 2026-12-23 (about 1 minute, fixed):** a temporary hover trace added an `onRevealedChanged`
+  that NotchHome already had ("Property value set multiple times"), so rosa's island failed to load. I had
+  skipped the real-code compile check because the change was "temporary". Restored the committed file and
+  restarted. Rule kept: the compile check runs before every go-live, debug changes included.
+- **Rosa dashboard right buttons (fixed, a895597):** they slid out and in under a still cursor. Traced live:
+  a HoverHandler's own hoveredChanged ran before the combined `cursorNear` binding updated, so it read a stale
+  "not near" and started the close timer. The reveal now reacts to `cursorNear` itself. Guarded in notchhome.sh.
 - [ ] **Hot-reload crashes still happen after the Qt rebuild.** 2026-12-16 15:24, merging the tray fix (4fee8eb) into the live config: crash `~/.cache/quickshell/crashes/573u455qt`, report says "Qt: 6.12.1 (built against 6.12.1)". Stack: `QQuickItemView::~QQuickItemView` → `QQmlDelegateModel::cancel` → `QQmlDelegateModelItem::destroyObjectLater` while the old shell is torn down, so a ListView/GridView in some module dies badly on reload. Not the Qt mismatch. Quickshell auto-restarted and the shell came back. Safer until fixed: stop the shell, merge, then start it (or restart right after merging)
 - [x] Pill tray showed `nm-applet` and `blueman` icons that duplicate the bar's Wi-Fi/Bluetooth pill; now hidden by tray ID (`modules/pill/lib/trayfilter.js`). The applets still run (Wi-Fi password and pairing prompts)
 - [ ] Both applets are started by `/etc/xdg/autostart` (`nm-applet.desktop`, `blueman.desktop`), not by the rice; a fresh install depends on the packages being present. The installer/doctor should know about them
