@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook,dayTile};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -536,4 +536,16 @@ test("dayLook: today matches Home (the reading now); other days their forecast",
     const offline = N.dayLook(rainDay, true, { available: false }, cond);
     assert.strictEqual(offline.code, 61, "no reading now: the forecast");
     assert.strictEqual(N.dayLook(null, true, now, cond), null);
+});
+
+// ---- The day tile on the Calendar card (owner's reference, 2026-12-23) -----------------------------
+test("dayTile names the picked day like the reference", () => {
+    const t = N.dayTile("2026-10-12");
+    assert.strictEqual(t.month, "October");
+    assert.strictEqual(t.year, "2026");
+    assert.strictEqual(t.day, "12");
+    assert.strictEqual(t.weekday, "Monday");
+    assert.strictEqual(N.dayTile("2027-01-03").day, "3");
+    assert.strictEqual(N.dayTile("2026-12-23").weekday, "Wednesday");
+    assert.strictEqual(N.dayTile("nope"), null);
 });

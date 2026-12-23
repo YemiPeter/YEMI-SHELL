@@ -626,3 +626,15 @@ function dayLook(w, isToday, now, cond) {
         return { code: Number(now.weatherCode), isDay: now.isDay !== false, condition: String(now.description || "") };
     return { code: w.code, isDay: true, condition: cond ? String(cond(w.code) || "") : "" };
 }
+
+// ---- The day tile on the Calendar card (owner's reference, 2026-12-23) -----------------------------
+var WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// "YYYY-MM-DD" -> { month: "October", year: "2026", day: "12", weekday: "Monday" }, or null.
+function dayTile(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!m) return null;
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (d.getMonth() !== +m[2] - 1) return null;
+    return { month: MONTHS[d.getMonth()], year: m[1], day: String(d.getDate()), weekday: WEEKDAY_NAMES[d.getDay()] };
+}

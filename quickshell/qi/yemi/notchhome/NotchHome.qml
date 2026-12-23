@@ -1552,11 +1552,71 @@ Item {
                 font.family: root.font
                 font.pixelSize: NH.px(11.5, root.u)
             }
+            // The day tile (owner's reference, 2026-12-23): the picked day at the far right of the schedule.
+            Rectangle {
+                id: dayTileCard
+                objectName: "notchDayTile"
+                readonly property var t: NH.dayTile(calendarBody.day)
+                visible: !root.formOpen && !!t
+                anchors.right: parent.right
+                anchors.top: scheduleTitle.bottom
+                anchors.topMargin: NH.px(6, root.u)
+                width: NH.px(96, root.u)
+                height: NH.px(124, root.u)
+                radius: NH.px(16, root.u)
+                color: "#1a1a1e"
+                border.width: 1
+                border.color: "#14ffffff"
+                Column {
+                    anchors.top: parent.top
+                    anchors.topMargin: NH.px(12, root.u)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 0
+                    Text {
+                        objectName: "notchTileMonth"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: dayTileCard.t ? dayTileCard.t.month : ""
+                        color: "#d4a84b"
+                        font.family: root.font
+                        font.pixelSize: NH.px(11.5, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: dayTileCard.t ? dayTileCard.t.year : ""
+                        color: "#6e6e75"
+                        font.family: root.font
+                        font.pixelSize: NH.px(9.5, root.u)
+                    }
+                }
+                Text {
+                    objectName: "notchTileDay"
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: NH.px(4, root.u)
+                    text: dayTileCard.t ? dayTileCard.t.day : ""
+                    color: "white"
+                    font.family: root.font
+                    font.pixelSize: NH.px(40, root.u)
+                    font.weight: Font.Bold
+                }
+                Text {
+                    objectName: "notchTileWeekday"
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: NH.px(10, root.u)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: dayTileCard.t ? dayTileCard.t.weekday : ""
+                    color: "#8a8a92"
+                    font.family: root.font
+                    font.pixelSize: NH.px(11, root.u)
+                    font.weight: Font.Medium
+                }
+            }
             ListView {
                 objectName: "notchScheduleList"
                 visible: !root.formOpen
                 anchors.left: parent.left
-                anchors.right: parent.right
+                anchors.right: dayTileCard.visible ? dayTileCard.left : parent.right
+                anchors.rightMargin: dayTileCard.visible ? NH.px(12, root.u) : 0
                 anchors.top: scheduleCount.bottom
                 anchors.topMargin: NH.px(12, root.u)
                 anchors.bottom: parent.bottom
@@ -1612,7 +1672,8 @@ Item {
                         anchors.rightMargin: itemActions.visible ? NH.px(6, root.u) : 0
                         anchors.verticalCenter: parent.verticalCenter
                         height: NH.px(26, root.u)
-                        width: schedJoinRow.implicitWidth + NH.px(20, root.u)
+                        // Beside the day tile it is a round camera button (where Join goes is decided later).
+                        width: dayTileCard.visible ? height : schedJoinRow.implicitWidth + NH.px(20, root.u)
                         radius: height / 2
                         color: schedJoinHover.hovered ? "#22c55e" : "#16a34a"
                         Row {
@@ -1620,7 +1681,7 @@ Item {
                             anchors.centerIn: parent
                             spacing: NH.px(5, root.u)
                             Glyph { anchors.verticalCenter: parent.verticalCenter; name: "video"; size: NH.px(12, root.u) }
-                            Text { text: "Join"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11.5, root.u); font.weight: Font.DemiBold }
+                            Text { visible: !dayTileCard.visible; text: "Join"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11.5, root.u); font.weight: Font.DemiBold }
                         }
                         HoverHandler { id: schedJoinHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: Qt.openUrlExternally(modelData.link) }

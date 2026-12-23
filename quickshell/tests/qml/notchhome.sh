@@ -326,6 +326,14 @@ ShellRoot {
                 if (find(home, "notchTabName").text !== "Calendar") bad.push("left pill does not name Calendar");
                 if (find(home, "notchCalendarButton").icon !== "home" || !find(home, "notchCalendarButtonSlot").staysOut) bad.push("Calendar button did not turn into a kept-out Home");
                 if (find(home, "notchScheduleTitle").text !== "Today") bad.push("schedule does not start on today: " + find(home, "notchScheduleTitle").text);
+                // The day tile (owner's reference): the picked day, at the far right; it steps aside for the form.
+                home.pickedDay = "2027-03-04";
+                if (!find(home, "notchDayTile").visible || find(home, "notchTileDay").text !== "4" || find(home, "notchTileMonth").text !== "March" || find(home, "notchTileWeekday").text !== "Thursday")
+                    bad.push("day tile: " + find(home, "notchTileMonth").text + " " + find(home, "notchTileDay").text + " " + find(home, "notchTileWeekday").text);
+                home.openForm(null);
+                if (find(home, "notchDayTile").visible) bad.push("day tile still shown over the form");
+                home.closeForm();
+                home.pickedDay = "";
                 // Weather on the Calendar card: the picked day's forecast, none for a day without one.
                 var oldFc = fakeWeather.forecast;
                 fakeWeather.forecast = [{ date: "2027-03-04", code: 61, tempMax: 28.2, tempMin: 19 }];
