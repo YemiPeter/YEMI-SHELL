@@ -334,21 +334,20 @@ test("Home is compact: smaller than before and still roomy enough for three colu
     assert.ok(h.height <= 380 && h.height >= 350, "height " + h.height);
 });
 
-// ---- Fix (owner, 2026-12-23): the arrow opens and closes; closing beats the hover -----------------
-test("arrow: a tap while the buttons are in opens and keeps them out", () => {
-    const t = N.arrowTap(false, false);
-    assert.strictEqual(t.pinned, true);
-    assert.strictEqual(t.held, false);
-    assert.strictEqual(N.revealed(t.pinned, false, t.held), true);
+// ---- Fix (owner, 2026-12-23): the arrow opens and closes; no pinning --------------------------------
+test("arrow: a tap while the buttons are out closes them, even with the cursor still near", () => {
+    const t = N.arrowTap(true);
+    assert.strictEqual(t.pinned, false);
+    assert.strictEqual(t.held, true);
+    assert.strictEqual(N.revealed(t.pinned, true, t.held), false);
 });
 
-test("arrow: a tap while they are out closes them, even with the cursor still near", () => {
-    for (const [pinned, near] of [[true, true], [false, true], [true, false]]) {
-        const t = N.arrowTap(pinned, N.revealed(pinned, near, false));
-        assert.strictEqual(t.pinned, false);
-        assert.strictEqual(t.held, true);
-        assert.strictEqual(N.revealed(t.pinned, near, t.held), false, "pinned " + pinned + " near " + near);
-    }
+test("arrow: a tap while they are closed (cursor on the arrow) opens them, never pinned", () => {
+    const t = N.arrowTap(false);
+    assert.strictEqual(t.pinned, false);
+    assert.strictEqual(t.held, false);
+    assert.strictEqual(N.revealed(t.pinned, true, t.held), true);
+    assert.strictEqual(N.revealed(t.pinned, false, t.held), false, "leaving closes them");
 });
 
 test("held: once the cursor leaves, hover reveals again", () => {

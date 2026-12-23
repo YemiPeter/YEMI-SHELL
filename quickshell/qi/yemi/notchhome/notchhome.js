@@ -67,10 +67,11 @@ function revealed(pinned, near, held) {
     return !!pinned || (!!near && !held);
 }
 
-// A tap on the arrow (owner, 2026-12-23): out -> in at once (and held in while the cursor stays near);
-// in -> out and kept out. Returns the new { pinned, held }.
-function arrowTap(pinned, revealedNow) {
-    return revealedNow ? { pinned: false, held: true } : { pinned: true, held: false };
+// A tap on the arrow (owner, 2026-12-23): out -> in at once, held in while the cursor stays near;
+// in (held, cursor on the arrow) -> out again, until the cursor leaves. Nothing is pinned: leaving the
+// corner always closes them. Returns the new { pinned, held }.
+function arrowTap(revealedNow) {
+    return { pinned: false, held: !!revealedNow };
 }
 
 // The reveal level runs from 0 (all hidden) to HIDDEN.length (all out); button i (0 = nearest the

@@ -151,7 +151,9 @@ Item {
     readonly property bool cursorNear: nearHover.hovered || checksHover.hovered
     function nearHoverChanged() {
         if (cursorNear) { leaveDelay.stop(); near = true }
-        else { held = false; leaveDelay.restart() }
+        // Closed by the arrow: leaving just forgets it (no delay, nothing to tuck in, never a reopen).
+        else if (held) { leaveDelay.stop(); near = false; held = false }
+        else leaveDelay.restart()
     }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
@@ -409,7 +411,7 @@ Item {
                 name: "notchReveal"
                 icon: "chevronLeft"
                 glyphRotation: root.revealed ? 180 : 0
-                onActivated: { const t = NH.arrowTap(root.pinned, root.revealed); root.pinned = t.pinned; root.held = t.held }
+                onActivated: { const t = NH.arrowTap(root.revealed); root.pinned = t.pinned; root.held = t.held; root.near = true }
             }
         }
     }
