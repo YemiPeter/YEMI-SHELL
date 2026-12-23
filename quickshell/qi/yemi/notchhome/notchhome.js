@@ -62,8 +62,15 @@ var HIDE_DELAY = 600;
 var STAGGER = 55;
 
 // Shown when the arrow pinned them open, or while the cursor is near.
-function revealed(pinned, near) {
-    return !!pinned || !!near;
+// held: the arrow just closed them; the cursor near does not bring them back until it has left.
+function revealed(pinned, near, held) {
+    return !!pinned || (!!near && !held);
+}
+
+// A tap on the arrow (owner, 2026-12-23): out -> in at once (and held in while the cursor stays near);
+// in -> out and kept out. Returns the new { pinned, held }.
+function arrowTap(pinned, revealedNow) {
+    return revealedNow ? { pinned: false, held: true } : { pinned: true, held: false };
 }
 
 // The reveal level runs from 0 (all hidden) to HIDDEN.length (all out); button i (0 = nearest the

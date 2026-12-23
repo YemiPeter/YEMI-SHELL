@@ -144,6 +144,11 @@ ShellRoot {
                 phase = 4;
             } else if (phase === 4) {
                 if (!home.pinned || !slotShown("notchSettings") || !slotShown("notchStats")) bad.push("arrow click did not pin them out");
+                // A second tap closes them, even with the cursor still near (owner's bug, 2026-12-23).
+                home.near = true;
+                find(home, "notchReveal").activated();
+                if (home.pinned || home.revealed) bad.push("arrow tap did not close them: pinned=" + home.pinned + " revealed=" + home.revealed);
+                home.near = false; home.held = false;
                 // Closing the dashboard (the page hides) resets it.
                 home.visible = false; home.visible = true;
                 if (home.pinned || home.revealLevel !== 0) bad.push("closing did not reset the reveal: pinned=" + home.pinned + " near=" + home.near + " level=" + home.revealLevel);

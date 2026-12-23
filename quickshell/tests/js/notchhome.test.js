@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -332,4 +332,26 @@ test("Home is compact: smaller than before and still roomy enough for three colu
     const h = N.viewSize("home");
     assert.ok(h.width <= 820 && h.width >= 760, "width " + h.width);
     assert.ok(h.height <= 380 && h.height >= 350, "height " + h.height);
+});
+
+// ---- Fix (owner, 2026-12-23): the arrow opens and closes; closing beats the hover -----------------
+test("arrow: a tap while the buttons are in opens and keeps them out", () => {
+    const t = N.arrowTap(false, false);
+    assert.strictEqual(t.pinned, true);
+    assert.strictEqual(t.held, false);
+    assert.strictEqual(N.revealed(t.pinned, false, t.held), true);
+});
+
+test("arrow: a tap while they are out closes them, even with the cursor still near", () => {
+    for (const [pinned, near] of [[true, true], [false, true], [true, false]]) {
+        const t = N.arrowTap(pinned, N.revealed(pinned, near, false));
+        assert.strictEqual(t.pinned, false);
+        assert.strictEqual(t.held, true);
+        assert.strictEqual(N.revealed(t.pinned, near, t.held), false, "pinned " + pinned + " near " + near);
+    }
+});
+
+test("held: once the cursor leaves, hover reveals again", () => {
+    assert.strictEqual(N.revealed(false, true, false), true);
+    assert.strictEqual(N.revealed(false, true), true);
 });

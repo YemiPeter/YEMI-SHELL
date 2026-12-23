@@ -56,7 +56,9 @@ Item {
     // pinned: the arrow was clicked. Both reset when the dashboard closes (this page hides).
     property bool near: false
     property bool pinned: false
-    readonly property bool revealed: NH.revealed(pinned, near)
+    // held: the arrow closed them; hover does not reopen them until the cursor has left the corner.
+    property bool held: false
+    readonly property bool revealed: NH.revealed(pinned, near, held)
     // 0 (all tucked in) .. NH.HIDDEN.length (all out), driven by levelSweep; a closed dashboard jumps
     // straight back to 0 so it opens with the buttons already tucked in.
     property real revealLevel: 0
@@ -67,7 +69,7 @@ Item {
         levelSweep.start();
     }
     NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
-    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.view = "home" }
+    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; held = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.view = "home" }
 
     // ---- Step 3: data for the left column ---------------------------------------------------
     readonly property var player: QsServices.Players.active
@@ -149,7 +151,7 @@ Item {
     readonly property bool cursorNear: nearHover.hovered || checksHover.hovered
     function nearHoverChanged() {
         if (cursorNear) { leaveDelay.stop(); near = true }
-        else leaveDelay.restart()
+        else { held = false; leaveDelay.restart() }
     }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
@@ -407,7 +409,7 @@ Item {
                 name: "notchReveal"
                 icon: "chevronLeft"
                 glyphRotation: root.revealed ? 180 : 0
-                onActivated: root.pinned = !root.pinned
+                onActivated: { const t = NH.arrowTap(root.pinned, root.revealed); root.pinned = t.pinned; root.held = t.held }
             }
         }
     }
