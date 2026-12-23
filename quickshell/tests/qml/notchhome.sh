@@ -33,6 +33,7 @@ import Quickshell
 import "qi/yemi/notchhome"
 import "services" as FakeSvc
 import "modules/pill/Singletons" as FakePill
+import "singletons" as FakeS
 ShellRoot {
     FloatingWindow {
         implicitWidth: 860; implicitHeight: 400
@@ -118,13 +119,20 @@ ShellRoot {
                 if (slotShown("notchSettings") || slotShown("notchStats")) bad.push("hidden buttons show at rest");
                 // Cursor near: they come out, Settings (nearest the arrow) first.
                 home.near = true;
-                phase = 1; step.interval = 60;
+                phase = 1; step.interval = 55;
             } else if (phase === 1) {
                 // ~60 ms in: Settings out, Stats not yet (one by one).
                 if (!(slotShown("notchSettings") && !slotShown("notchStats"))) bad.push("not one by one: settings=" + slotShown("notchSettings") + " stats=" + slotShown("notchStats") + " level=" + home.revealLevel);
                 phase = 2; step.interval = 600;
             } else if (phase === 2) {
                 if (!slotShown("notchSettings") || !slotShown("notchStats")) bad.push("not all out when near");
+                ["notchWifi", "notchBluetooth", "notchSound", "notchDnd", "notchLock"].forEach(function (n) {
+                    if (!slotShown(n)) bad.push(n + " not out when near"); });
+                // Do not disturb toggles the shell's DND and lights while on.
+                find(home, "notchDndSlot").activated();
+                if (FakeS.Flags.dnd !== true || !find(home, "notchDnd").lit) bad.push("DND button did not turn DND on / light up");
+                find(home, "notchDndSlot").activated();
+                if (FakeS.Flags.dnd !== false) bad.push("DND button did not turn DND off");
                 if (Math.abs(find(home, "notchReveal").glyphRotation - 180) > 0.1) bad.push("arrow did not turn");
                 // Cursor gone: they tuck back in. Then the arrow pins them out.
                 home.near = false;

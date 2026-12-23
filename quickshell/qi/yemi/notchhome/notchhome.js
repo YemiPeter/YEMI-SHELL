@@ -24,6 +24,11 @@ var ICONS = {
     video: "M16 13l5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
     timer: "M10 2L14 2M12 14L15 11M4 14a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z",
     x: "M18 6L6 18M6 6l12 12",
+    wifi: "M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.859a10 10 0 0 1 14 0M8.5 16.429a5 5 0 0 1 7 0",
+    bluetooth: "M7 7l10 10-5 5V2l5 5L7 17",
+    sound: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728",
+    dnd: "M10.268 21a2 2 0 0 0 3.464 0M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742M2 2l20 20M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05",
+    lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
     stats: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
 };
 
@@ -41,11 +46,20 @@ function batteryLabel(available, fraction) {
 
 // ---- Step 2: smart reveal of the right-hand buttons ------------------------------------------------
 // The buttons that hide behind the arrow, nearest the arrow first. They slide out in this order and
-// tuck back in the reverse order.
-var HIDDEN = ["settings", "stats"];
+// tuck back in the reverse order. Settings, Stats (its card), then the owner's quick buttons
+// (2026-12-23): Wi-Fi, Bluetooth and Sound open the Settings window on that page, Do not disturb
+// toggles the shell's DND, Lock locks the screen.
+var HIDDEN = ["settings", "stats", "wifi", "bluetooth", "sound", "dnd", "lock"];
+
+// The Settings window page each quick button opens ("" = its first page).
+var SETTINGS_PAGE = { settings: "", wifi: "wifi", bluetooth: "bluetooth", sound: "sound" };
+
+function settingsPage(id) {
+    return Object.prototype.hasOwnProperty.call(SETTINGS_PAGE, id) ? SETTINGS_PAGE[id] : null;
+}
 // How long the cursor may be away before they tuck back in, and the time between two buttons.
 var HIDE_DELAY = 600;
-var STAGGER = 90;
+var STAGGER = 55;
 
 // Shown when the arrow pinned them open, or while the cursor is near.
 function revealed(pinned, near) {

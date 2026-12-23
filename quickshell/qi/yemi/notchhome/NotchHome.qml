@@ -4,8 +4,9 @@
 // `view` ("home" or "stats") is this page's; rosa's dashboard sizes its body from it (notchhome.js VIEWS)
 // and passes `shown` (the dashboard is open): closing it resets the view, the reveal and the calendar.
 //   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
-//   Right: the battery pill and the reveal arrow. Settings (opens the Settings window) and Stats (its
-//          card comes in step 6) hide behind the arrow: they slide out one by one when the cursor
+//   Right: the battery pill and the reveal arrow. Settings (opens the Settings window), Stats (its card)
+//          and the quick buttons (Wi-Fi, Bluetooth, Sound open that Settings page; Do not disturb; Lock)
+//          hide behind the arrow: they slide out one by one when the cursor
 //          comes near that corner and tuck back in after it leaves; a click on the arrow pins them out.
 // Body, left column: now playing (the shell's active player, as the pill and media keys pick it) and the
 // month calendar (today circled, a dot under days with an event from the pill's Events). Middle column:
@@ -26,6 +27,7 @@ import Quickshell.Io
 import "notchhome.js" as NH
 import "../../../services" as QsServices
 import "../../../modules/pill/Singletons" as PillS
+import "../../../singletons" as QsSingletons
 
 Item {
     id: root
@@ -117,6 +119,16 @@ Item {
     property var resources: null
     readonly property bool statsShown: active && view === "stats"
     property bool watching: false
+
+    // Opens the Settings window, on a page for the quick buttons (notchhome.js SETTINGS_PAGE); the
+    // dashboard closes as the window takes over.
+    function openSettings(id) {
+        const page = NH.settingsPage(id);
+        if (page === null) return;
+        Quickshell.execDetached(page === "" ? ["bash", Quickshell.shellDir + "/scripts/open-settings.sh"]
+                                            : ["bash", Quickshell.shellDir + "/scripts/open-settings.sh", page]);
+        root.settingsRequested();
+    }
     onStatsShownChanged: root.syncWatch()
     onResourcesChanged: root.syncWatch()
     Component.onDestruction: if (watching && resources) resources.watch(false)
@@ -333,7 +345,29 @@ Item {
 
             Item { width: NH.px(6, root.u); height: 1; visible: root.hasBattery }
 
-            // Stats: CPU and memory; its card comes in step 6.
+            // Behind the arrow, farthest first in this row (they come out nearest the arrow first:
+            // Settings, Stats, Wi-Fi, Bluetooth, Sound, Do not disturb, Lock; notchhome.js HIDDEN).
+            HiddenSlot {
+                order: 6
+                name: "notchLock"
+                icon: "lock"
+                onActivated: {
+                    Quickshell.execDetached(["bash", (Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config")) + "/hypr/scripts/lock.sh"]);
+                    root.settingsRequested();
+                }
+            }
+            HiddenSlot {
+                order: 5
+                name: "notchDnd"
+                icon: "dnd"
+                lit: QsSingletons.Flags.dnd === true
+                onActivated: QsSingletons.Flags.dnd = !QsSingletons.Flags.dnd
+            }
+            HiddenSlot { order: 4; name: "notchSound"; icon: "sound"; onActivated: root.openSettings("sound") }
+            HiddenSlot { order: 3; name: "notchBluetooth"; icon: "bluetooth"; onActivated: root.openSettings("bluetooth") }
+            HiddenSlot { order: 2; name: "notchWifi"; icon: "wifi"; onActivated: root.openSettings("wifi") }
+
+            // Stats: CPU and memory; the island morphs into its card.
             HiddenSlot {
                 order: 1
                 name: "notchStats"
@@ -347,10 +381,7 @@ Item {
                 order: 0
                 name: "notchSettings"
                 icon: "settings"
-                onActivated: {
-                    Quickshell.execDetached(["bash", Quickshell.shellDir + "/scripts/open-settings.sh"]);
-                    root.settingsRequested();
-                }
+                onActivated: root.openSettings("settings")
             }
 
             // Reveal arrow: points left while the buttons hide, turns to point right once they are out;

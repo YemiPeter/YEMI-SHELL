@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints};", C);
 const N = C.N;
 
 test("Home is 860 x 400 with a 30 px top row", () => {
@@ -39,8 +39,23 @@ test("reveal: pinned by the arrow or the cursor near", () => {
     assert.strictEqual(N.revealed(false, true), true);
 });
 
-test("Settings and Stats hide behind the arrow, Settings nearest", () => {
-    assert.strictEqual(JSON.stringify(N.HIDDEN), JSON.stringify(["settings", "stats"]));
+test("Settings, Stats and the quick buttons hide behind the arrow, Settings nearest", () => {
+    assert.strictEqual(JSON.stringify(N.HIDDEN), JSON.stringify(["settings", "stats", "wifi", "bluetooth", "sound", "dnd", "lock"]));
+    for (const id of N.HIDDEN) assert.ok(/^M[\d.]/.test(N.ICONS[id] || ""), "icon for " + id);
+});
+
+test("quick buttons open the right Settings page; others are not Settings links", () => {
+    assert.strictEqual(N.settingsPage("wifi"), "wifi");
+    assert.strictEqual(N.settingsPage("bluetooth"), "bluetooth");
+    assert.strictEqual(N.settingsPage("sound"), "sound");
+    assert.strictEqual(N.settingsPage("settings"), "");
+    assert.strictEqual(N.settingsPage("lock"), null);
+    assert.strictEqual(N.settingsPage("dnd"), null);
+    assert.strictEqual(N.settingsPage("toString"), null);
+});
+
+test("seven buttons still come out in well under half a second", () => {
+    assert.ok(N.sweepMs() <= 450, "sweep " + N.sweepMs());
 });
 
 test("buttons come out one by one, nearest the arrow first, and tuck in the reverse order", () => {
