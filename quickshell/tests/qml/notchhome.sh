@@ -9,7 +9,9 @@
 # fake: temperature, condition, place and high/low, picture) and Up Next (nothing, then a meeting in 4
 # minutes with a Join button and a later event without one); step 5's timer: chips at rest, a running
 # countdown with Pause, Resume when paused, "Time's up" with Dismiss, chips again after; the Claude usage
-# ring (no data, then the reference's 58% / 2h 24m left / weekly 31% from a saved file). (The battery pill only shows on a machine with a battery.) Also checks that
+# ring (no data, then the reference's 58% / 2h 24m left / weekly 31% from a saved file); step 6's Stats card
+# (the Stats button swaps it in, CPU and memory, the monitor watched only while it shows, closing the
+# dashboard returns to Home and resets the reveal). (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -52,6 +54,20 @@ ShellRoot {
     }
     property var bad: []
     readonly property var months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    // Fake of Quickintosh's ResourcesState over the shell's SystemUsage.
+    QtObject {
+        id: fakeResources
+        property int watchers: 0
+        function watch(on) { watchers = Math.max(0, watchers + (on ? 1 : -1)) }
+        property QtObject usage: QtObject {
+            property real cpuPerc: 0.12
+            property real cpuTemp: 54
+            property var cpuUsageHistory: [0.1, 0.3, 0.2, 0.12]
+            property real memUsed: 4.9 * 1073741824
+            property real memTotal: 15.2 * 1073741824
+            readonly property real memPerc: memUsed / memTotal
+        }
+    }
     // Fake of rosa's Timers: the calls NotchHome makes.
     QtObject {
         id: fakeTimers
@@ -227,6 +243,31 @@ ShellRoot {
                 if (find(home, "notchClaudePct").text !== "58%") bad.push("ring shows " + find(home, "notchClaudePct").text);
                 if (!/^2h 2[34]m left$/.test(find(home, "notchClaudeLeft").text)) bad.push("time left " + find(home, "notchClaudeLeft").text);
                 if (find(home, "notchClaudeWeekly").text !== "Weekly 31%") bad.push("weekly " + find(home, "notchClaudeWeekly").text);
+                // ---- Step 6: Stats card ----
+                home.resources = fakeResources;
+                if (fakeResources.watchers !== 0) bad.push("monitor watched on Home");
+                if (home.view !== "home") bad.push("not on Home");
+                find(home, "notchStatsSlot").activated();
+                phase = 16; step.interval = 300;
+            } else if (phase === 16) {
+                if (home.view !== "stats") bad.push("Stats button did not open Stats");
+                if (!find(home, "notchStatsBody").visible || find(home, "notchHomeBody").visible) bad.push("Stats card not swapped in for Home");
+                if (fakeResources.watchers !== 1) bad.push("monitor not watched while Stats shows: " + fakeResources.watchers);
+                if (find(home, "notchCpuValue").text !== "12%") bad.push("cpu " + find(home, "notchCpuValue").text);
+                if (find(home, "notchMemoryValue").text !== "32%") bad.push("memory " + find(home, "notchMemoryValue").text);
+                if (find(home, "notchMemoryDetail").text !== "4.9 / 15 GB") bad.push("memory detail " + find(home, "notchMemoryDetail").text);
+                if (!find(home, "notchStats").lit) bad.push("Stats button not lit");
+                // Home tab goes back; the monitor stops.
+                home.view = "home";
+                if (fakeResources.watchers !== 0) bad.push("monitor still watched back on Home");
+                // Stats again, then the dashboard closes: back to Home, monitor off, reveal reset.
+                home.view = "stats";
+                home.pinned = true;
+                home.shown = false;
+                if (home.view !== "home") bad.push("closing did not return to Home");
+                if (fakeResources.watchers !== 0) bad.push("monitor watched after closing");
+                if (home.pinned) bad.push("closing (shown) did not reset the reveal");
+                home.shown = true;
                 console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
                 Qt.quit();
             }

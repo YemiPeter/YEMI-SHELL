@@ -22,6 +22,7 @@ import qs.qi.ui.topbar.statusarea.notifcenter
 import qs.qi.ui.widgets.types
 import "../../../singletons" as QsSingletons
 import "../../yemi/notchhome" as NotchHome
+import "../../yemi/notchhome/notchhome.js" as NHJ
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -132,7 +133,7 @@ PanelWindow {
     readonly property bool expandedBody: expanded && entered
     property bool expanded: false
     property bool geometryExpanded:false
-    readonly property real targetWidth:QsSingletons.Flags.islandDashboard && page===0 ? Math.min(width,860):Math.min(width,page===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):pageWidth)
+    readonly property real targetWidth:QsSingletons.Flags.islandDashboard && page===0 ? Math.min(width,NHJ.viewSize(panel.notchView).width):Math.min(width,page===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):pageWidth)
     readonly property bool geometryReady:Math.abs(body.width-targetWidth)<1 && Math.abs(body.height-bodyHeight)<1
     readonly property bool collapsed:!expanded && !geometryExpanded && Math.abs(body.width-Math.min(width,capsuleWidth))<1 && Math.abs(body.height-capsuleHeight)<1
     signal collapseFinished()
@@ -162,7 +163,7 @@ PanelWindow {
 
     readonly property int audioBodyHeight:Math.min(340,78+Math.max(1,Pipewire.nodes.values.filter(n=>n.isStream && n.audio).length)*46)
     readonly property int detailBodyHeight:Math.min(output.height-120,({calendar:calendarPreferredHeight,calculator:452,keys:440,openrouter:340,aiStats:800,plane:440,stocks:440,sales:380,iconSettings:520,navigation:520,batteries:260,translate:260,ring:430,jobs:320,queue:540,developer:320,vault:360,terminal:320,teleprompter:330,transcribe:300,breather:340})[detailWidget] || IslandConfig.s("shelfHeight"))
-    readonly property int bodyHeight: QsSingletons.Flags.islandDashboard && panel.page===0 ? 400:panel.page===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):panel.page===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[panel.page] || IslandConfig.s("shelfHeight")
+    readonly property int bodyHeight: QsSingletons.Flags.islandDashboard && panel.page===0 ? NHJ.viewSize(panel.notchView).height:panel.page===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):panel.page===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[panel.page] || IslandConfig.s("shelfHeight")
     readonly property var notices: {
         const entries = []
         for (const list of [NotifService.appGroupsList, NotifService.systemGroupsList])
@@ -171,8 +172,8 @@ PanelWindow {
         return entries
     }
     property int pendingPage: 0
-    function pageBodyWidth(index){if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,860);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:1000,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
-    function pageBodyHeight(index){if(QsSingletons.Flags.islandDashboard && index===0)return 400;return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
+    function pageBodyWidth(index){if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,NHJ.viewSize(panel.notchView).width);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:1000,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
+    function pageBodyHeight(index){if(QsSingletons.Flags.islandDashboard && index===0)return NHJ.viewSize(panel.notchView).height;return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
     property var visitedPages:({0:true})
     property int prewarmCursor:0
     readonly property var prewarmPages:[2,5,11,13]
@@ -242,7 +243,12 @@ PanelWindow {
         }
     }
     // YEMI-Shell: NotchBar home (docs/ISLAND-DASHBOARD.md)
+    // YEMI-Shell: NotchBar views (Home, Stats): the body follows NotchHome's view
+    property string notchView: "home"
     Component { id: notchHome; NotchHome.NotchHome { onSettingsRequested: panel.dismissed()
+        shown: panel.expanded
+        resources: ResourcesState
+        onViewChanged: panel.notchView = view
         // YEMI-Shell: NotchBar weather (rosa's WeatherState)
         weather: WeatherState
         // YEMI-Shell: NotchBar timer (rosa's Timers)

@@ -16,7 +16,9 @@ Singleton {
     readonly property var usage: QsServices.SystemUsage
 
     property int watchers: 0
-    function watch(active) { watchers = Math.max(0, watchers + (active ? 1 : -1)); if (watchers > 0) usage.ensureRunning() }
+    // The shell's monitor samples only while something watches: started by the first watcher, stopped
+    // when the last one leaves (it used to keep sampling every 2 s for ever after the first look).
+    function watch(active) { watchers = Math.max(0, watchers + (active ? 1 : -1)); if (watchers > 0) usage.ensureRunning(); else usage.stop() }
     property int topMemoryWatchers: 0
 
     readonly property real cpuPercent: usage.cpuPerc * 100

@@ -1,6 +1,8 @@
-// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-5: the top row,
+// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-6: the top row,
 // the left column (now playing, month calendar), the middle column (weather, Up Next) and the right column
-// (Claude usage ring, timer).
+// (Claude usage ring, timer); and the Stats card (step 6: CPU and memory) the island morphs into.
+// `view` ("home" or "stats") is this page's; rosa's dashboard sizes its body from it (notchhome.js VIEWS)
+// and passes `shown` (the dashboard is open): closing it resets the view, the reveal and the calendar.
 //   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
 //   Right: the battery pill and the reveal arrow. Settings (opens the Settings window) and Stats (its
 //          card comes in step 6) hide behind the arrow: they slide out one by one when the cursor
@@ -33,7 +35,12 @@ Item {
 
     property real u: 1
     readonly property real rowH: NH.px(NH.HEADER, u)
-    property string activeTab: "home"
+    // Which card the island shows: "home" or "stats" (step 6). Rosa's dashboard follows it to morph.
+    property string view: "home"
+    readonly property string activeTab: view
+    // The dashboard is open (rosa passes its own state; closing it only shrinks this page, never hides it).
+    property bool shown: true
+    readonly property bool active: visible && shown
 
     readonly property color capsule: "#141416"
     readonly property color selected: "#2a2a2e"
@@ -53,12 +60,12 @@ Item {
     property real revealLevel: 0
     onRevealedChanged: {
         levelSweep.stop();
-        if (!root.visible) { revealLevel = NH.levelFor(revealed); return; }
+        if (!root.active) { revealLevel = NH.levelFor(revealed); return; }
         levelSweep.to = NH.levelFor(revealed);
         levelSweep.start();
     }
     NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
-    onVisibleChanged: if (!visible) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0; root.showThisMonth() }
+    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0; root.showThisMonth(); root.view = "home" }
 
     // ---- Step 3: data for the left column ---------------------------------------------------
     readonly property var player: QsServices.Players.active
@@ -103,6 +110,23 @@ Item {
     }
     readonly property var usage: (clock.date, NH.usageView(usageReader.loaded ? usageReader.text() : "", Date.now() / 1000))
     readonly property color claudeOrange: "#d97757"
+
+    // ---- Step 6: data for the Stats card ----------------------------------------------------
+    // Quickintosh's ResourcesState (over the shell's SystemUsage), handed in by rosa's dashboard. It is
+    // watched only while the Stats card is showing, so nothing samples CPU or memory at rest.
+    property var resources: null
+    readonly property bool statsShown: active && view === "stats"
+    property bool watching: false
+    onStatsShownChanged: root.syncWatch()
+    onResourcesChanged: root.syncWatch()
+    Component.onDestruction: if (watching && resources) resources.watch(false)
+    function syncWatch() {
+        const want = statsShown && !!resources;
+        if (want === watching) return;
+        watching = want;
+        if (resources) resources.watch(want);
+    }
+    readonly property var usageNow: resources ? resources.usage : null
     Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
@@ -132,18 +156,20 @@ Item {
         property string icon
         property string name
         property real glyphRotation: 0
+        // Lit while its card is the one shown (Stats).
+        property bool lit: false
         signal activated()
         objectName: name
         height: root.rowH
         width: height
         radius: height / 2
-        color: hover.hovered ? root.selected : root.capsule
+        color: hover.hovered || lit ? root.selected : root.capsule
         Behavior on color { ColorAnimation { duration: 140 } }
         Glyph {
             anchors.centerIn: parent
             name: button.icon
             size: NH.px(14, root.u)
-            tint: hover.hovered ? "white" : root.iconGrey
+            tint: hover.hovered || button.lit ? "white" : root.iconGrey
             rotation: button.glyphRotation
             Behavior on rotation { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
         }
@@ -158,6 +184,7 @@ Item {
         property int order: 0
         property alias icon: slotButton.icon
         property alias name: slotButton.name
+        property alias lit: slotButton.lit
         signal activated()
         readonly property bool shown: NH.shownAt(root.revealLevel, order)
         objectName: name + "Slot"
@@ -219,7 +246,7 @@ Item {
                             font.weight: Font.DemiBold
                         }
                     }
-                    TapHandler { onTapped: root.activeTab = "home" }
+                    TapHandler { onTapped: root.view = "home" }
                 }
             }
         }
@@ -307,7 +334,13 @@ Item {
             Item { width: NH.px(6, root.u); height: 1; visible: root.hasBattery }
 
             // Stats: CPU and memory; its card comes in step 6.
-            HiddenSlot { order: 1; name: "notchStats"; icon: "stats" }
+            HiddenSlot {
+                order: 1
+                name: "notchStats"
+                icon: "stats"
+                lit: root.view === "stats"
+                onActivated: root.view = root.view === "stats" ? "home" : "stats"
+            }
 
             // Settings: opens the Settings window (the shell's settings overview), not a card.
             HiddenSlot {
@@ -341,6 +374,13 @@ Item {
         anchors.top: header.bottom
         anchors.topMargin: NH.px(16, root.u)
         anchors.bottom: parent.bottom
+
+      // Home (steps 3-5).
+      Item {
+        id: homeBody
+        objectName: "notchHomeBody"
+        anchors.fill: parent
+        visible: root.view === "home"
 
         // Left column: now playing, then the month calendar.
         Column {
@@ -439,7 +479,7 @@ Item {
                                 opacity: root.playing ? 1 : 0.45
                                 height: parent.height * (root.playing ? modelData : 0.3)
                                 SequentialAnimation on height {
-                                    running: root.playing && root.visible
+                                    running: root.playing && root.active
                                     loops: Animation.Infinite
                                     NumberAnimation { to: bar.parent.height * 0.25; duration: 260 + index * 70; easing.type: Easing.InOutSine }
                                     NumberAnimation { to: bar.parent.height * modelData; duration: 300 + index * 50; easing.type: Easing.InOutSine }
@@ -980,5 +1020,116 @@ Item {
                 }
             }
         }
+      }
+
+      // Stats (step 6): CPU and memory.
+      Row {
+        id: statsBody
+        objectName: "notchStatsBody"
+        anchors.fill: parent
+        visible: root.view === "stats"
+        spacing: NH.px(14, root.u)
+
+        component StatCard: Rectangle {
+            id: card
+            property string title
+            property string value
+            property string detail
+            default property alias graph: graphSlot.data
+            width: (statsBody.width - statsBody.spacing) / 2
+            height: statsBody.height
+            radius: NH.px(18, root.u)
+            color: "#0e0e10"
+            border.width: 1
+            border.color: "#1c1c20"
+            Column {
+                anchors.fill: parent
+                anchors.margins: NH.px(16, root.u)
+                spacing: NH.px(4, root.u)
+                Text {
+                    text: card.title
+                    color: "#7c7c84"
+                    font.family: root.font
+                    font.pixelSize: NH.px(11, root.u)
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: NH.px(1, root.u)
+                }
+                Text {
+                    objectName: card.objectName + "Value"
+                    text: card.value
+                    color: "white"
+                    font.family: root.font
+                    font.pixelSize: NH.px(30, root.u)
+                    font.weight: Font.DemiBold
+                    font.features: { "tnum": 1 }
+                }
+                Text {
+                    objectName: card.objectName + "Detail"
+                    text: card.detail
+                    visible: text !== ""
+                    color: "#9b9ba1"
+                    font.family: root.font
+                    font.pixelSize: NH.px(11.5, root.u)
+                }
+            }
+            Item {
+                id: graphSlot
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: NH.px(16, root.u)
+                height: NH.px(56, root.u)
+            }
+        }
+
+        StatCard {
+            objectName: "notchCpu"
+            title: "CPU"
+            value: root.usageNow ? NH.pctLabel(root.usageNow.cpuPerc) : "--"
+            detail: root.usageNow && root.usageNow.cpuTemp > 0 ? Math.round(root.usageNow.cpuTemp) + "°C" : ""
+            // CPU over the last minute.
+            Shape {
+                id: spark
+                anchors.fill: parent
+                preferredRendererType: Shape.CurveRenderer
+                readonly property var pts: NH.sparkPoints(root.usageNow ? root.usageNow.cpuUsageHistory : [], width, height)
+                visible: pts.length > 1
+                ShapePath {
+                    strokeColor: root.accent
+                    strokeWidth: NH.px(2, root.u)
+                    fillColor: "transparent"
+                    joinStyle: ShapePath.RoundJoin
+                    capStyle: ShapePath.RoundCap
+                    startX: spark.pts.length ? spark.pts[0].x : 0
+                    startY: spark.pts.length ? spark.pts[0].y : 0
+                    PathPolyline { path: spark.pts.map(p => Qt.point(p.x, p.y)) }
+                }
+            }
+        }
+
+        StatCard {
+            objectName: "notchMemory"
+            title: "MEMORY"
+            value: root.usageNow ? NH.pctLabel(root.usageNow.memPerc) : "--"
+            detail: root.usageNow ? NH.memLabel(root.usageNow.memUsed, root.usageNow.memTotal) : ""
+            // Used memory as a bar.
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: NH.px(8, root.u)
+                radius: height / 2
+                color: root.capsule
+                Rectangle {
+                    objectName: "notchMemoryBar"
+                    height: parent.height
+                    radius: height / 2
+                    color: "#60a5fa"
+                    width: parent.width * (root.usageNow ? Math.max(0, Math.min(1, root.usageNow.memPerc)) : 0)
+                    Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+                }
+            }
+        }
+      }
     }
 }

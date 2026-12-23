@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints};", C);
 const N = C.N;
 
 test("Home is 860 x 400 with a 30 px top row", () => {
@@ -222,4 +222,25 @@ test("Claude usage: a window that has reset reads 0; nothing saved reads unavail
     assert.strictEqual(N.usageView("", now).available, false);
     assert.strictEqual(N.usageView("not json", now).available, false);
     assert.strictEqual(N.usageView("{}", now).available, false);
+});
+
+test("views: Home is the big card, Stats a smaller one; unknown views fall back to Home", () => {
+    assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify({ width: 860, height: 400 }));
+    assert.ok(N.viewSize("stats").width < 860 && N.viewSize("stats").height < 400);
+    assert.strictEqual(N.normView("nope"), "home");
+    assert.strictEqual(JSON.stringify(N.viewSize(undefined)), JSON.stringify(N.viewSize("home")));
+});
+
+test("memory and percent labels like the reference", () => {
+    assert.strictEqual(N.memLabel(4.9 * 1073741824, 15.2 * 1073741824), "4.9 / 15 GB");
+    assert.strictEqual(N.memLabel(1, 0), "--");
+    assert.strictEqual(N.pctLabel(0.123), "12%");
+    assert.strictEqual(N.pctLabel(3), "100%");
+    assert.strictEqual(N.pctLabel("x"), "--");
+});
+
+test("sparkline points span the box, high values near the top", () => {
+    assert.strictEqual(N.sparkPoints([0.5], 100, 20).length, 0);
+    const p = N.sparkPoints([0, 1, 0.5], 100, 20);
+    assert.strictEqual(JSON.stringify(p), JSON.stringify([{ x: 0, y: 20 }, { x: 50, y: 0 }, { x: 100, y: 10 }]));
 });

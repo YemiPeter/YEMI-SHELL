@@ -643,5 +643,33 @@ def rosanotchtimers(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchtimers)
 
+def rosanotchviews(s):
+    # Step 6: NotchHome has views (Home, Stats) of different sizes; the dashboard's body follows its
+    # `view` (notchhome.js VIEWS) so the island morphs between them, and tells NotchHome when it is open
+    # (`shown`: closing only shrinks the page, it never hides it). Stats reads Quickintosh's ResourcesState.
+    if 'YEMI-Shell: NotchBar views' not in s:
+        s = add_import(s, 'import "../../yemi/notchhome/notchhome.js" as NHJ')
+        n = s.count('Math.min(width,860)')
+        assert n == 2, 'home width %d' % n
+        s = s.replace('Math.min(width,860)', 'Math.min(width,NHJ.viewSize(panel.notchView).width)')
+        old = '    readonly property int bodyHeight: ' + DASH + ' && panel.page===0 ? 400:'
+        assert s.count(old) == 1, 'bodyHeight'
+        s = s.replace(old, '    readonly property int bodyHeight: ' + DASH + ' && panel.page===0 ? NHJ.viewSize(panel.notchView).height:')
+        old = 'if(' + DASH + ' && index===0)return 400;'
+        assert s.count(old) == 1, 'pageBodyHeight'
+        s = s.replace(old, 'if(' + DASH + ' && index===0)return NHJ.viewSize(panel.notchView).height;')
+        old = '    Component { id: notchHome; NotchHome.NotchHome { onSettingsRequested: panel.dismissed()\n'
+        assert s.count(old) == 1, 'notchHome component'
+        s = s.replace(old,
+            '    // YEMI-Shell: NotchBar views (Home, Stats): the body follows NotchHome\'s view\n'
+            '    property string notchView: "home"\n'
+            '    Component { id: notchHome; NotchHome.NotchHome { onSettingsRequested: panel.dismissed()\n'
+            '        shown: panel.expanded\n'
+            '        resources: ResourcesState\n'
+            '        onViewChanged: panel.notchView = view\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchviews)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

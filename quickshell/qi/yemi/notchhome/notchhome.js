@@ -326,3 +326,45 @@ function usageView(text, nowSec) {
     var left = isFinite(r) && r > nowSec ? leftLabel(r - nowSec) : (rl.five_hour ? "window reset" : "");
     return { available: session >= 0 || weekly >= 0, session: session, sessionLeft: left, weekly: weekly };
 }
+
+// ---- Step 6: views (Home, Stats) and their sizes -------------------------------------------------
+// The island morphs between these sizes (at uiScale 1); rosa's dashboard sizes its body from here.
+var VIEWS = {
+    home: { width: 860, height: 400 },
+    stats: { width: 560, height: 290 }
+};
+
+function normView(v) {
+    return VIEWS[v] ? v : "home";
+}
+
+function viewSize(v) {
+    return VIEWS[normView(v)];
+}
+
+// "4.9 / 15 GB" from bytes used and total.
+function memLabel(usedBytes, totalBytes) {
+    var gb = 1073741824;
+    var u = Number(usedBytes) / gb, t = Number(totalBytes) / gb;
+    if (!isFinite(u) || !isFinite(t) || t <= 0) return "--";
+    return u.toFixed(1) + " / " + Math.round(t) + " GB";
+}
+
+function pctLabel(fraction) {
+    var f = Number(fraction);
+    if (!isFinite(f)) return "--";
+    return Math.round(Math.max(0, Math.min(1, f)) * 100) + "%";
+}
+
+// A sparkline's points in a w x h box from values 0..1 (oldest first): "x,y x,y ...". Empty with fewer
+// than two values.
+function sparkPoints(values, w, h) {
+    var v = (values || []).filter(function (x) { return isFinite(Number(x)); });
+    if (v.length < 2) return [];
+    var out = [];
+    for (var i = 0; i < v.length; i++) {
+        var f = Math.max(0, Math.min(1, Number(v[i])));
+        out.push({ x: i * w / (v.length - 1), y: h - f * h });
+    }
+    return out;
+}
