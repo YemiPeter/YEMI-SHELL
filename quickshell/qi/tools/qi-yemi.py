@@ -671,5 +671,25 @@ def rosanotchviews(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchviews)
 
+def rosanotchmorph(s):
+    # Polish, morph: the dashboard window is mapped when it opens, so its first frames were spent
+    # being mapped while the body had already started growing; the owner saw it pop up over the notch.
+    # With the NotchBar home the body now waits until the window is on screen (two frames,
+    # surfacePresented) and then grows from the resting island's exact size. A reopen while the window
+    # is still on screen grows at once. Hyprland's own pop-in is turned off in hypr/modules/shell-layers.lua.
+    if 'YEMI-Shell: NotchBar morph' not in s:
+        old = '        if(expanded){closeGeometry.stop();geometryExpanded=true}\n'
+        assert s.count(old) == 1, 'onExpandedChanged'
+        s = s.replace(old,
+            '        // YEMI-Shell: NotchBar morph: grow only once the window is on screen\n'
+            '        if(expanded){closeGeometry.stop();if(!' + DASH + ' || panel.surfaceFrames>=2)geometryExpanded=true}\n')
+        old = '    signal surfacePresented()\n'
+        assert s.count(old) == 1, 'surfacePresented'
+        s = s.replace(old, old +
+            '    Connections{target:panel;function onSurfacePresented(){if(panel.expanded)panel.geometryExpanded=true}}\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchmorph)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

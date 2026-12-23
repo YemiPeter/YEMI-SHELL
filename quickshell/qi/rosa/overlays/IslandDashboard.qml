@@ -141,11 +141,13 @@ PanelWindow {
     Connections{target:body;function onWidthChanged(){panel.queueCollapseHandoff()}function onHeightChanged(){panel.queueCollapseHandoff()}}
     function queueCollapseHandoff(){if(!expanded && collapsed)Qt.callLater(function(){if(panel.collapsed)panel.collapseFinished()})}
     onExpandedChanged:{
-        if(expanded){closeGeometry.stop();geometryExpanded=true}
+        // YEMI-Shell: NotchBar morph: grow only once the window is on screen
+        if(expanded){closeGeometry.stop();if(!QsSingletons.Flags.islandDashboard || panel.surfaceFrames>=2)geometryExpanded=true}
         else {closeGeometry.restart()}
     }
     Timer{id:closeGeometry;interval:SettingsPreferences.accessibility.reduceMotion ? 0:80;onTriggered:panel.geometryExpanded=false}
     signal surfacePresented()
+    Connections{target:panel;function onSurfacePresented(){if(panel.expanded)panel.geometryExpanded=true}}
     property int surfaceFrames:0
     onVisibleChanged:if(!visible)surfaceFrames=0
     FrameAnimation{running:panel.visible && panel.expanded && panel.surfaceFrames<2;onTriggered:{panel.surfaceFrames++;if(panel.surfaceFrames===2)panel.surfacePresented()}}

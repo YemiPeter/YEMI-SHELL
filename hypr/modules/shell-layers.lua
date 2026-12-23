@@ -55,3 +55,13 @@ hl.window_rule({
     match  = { class = "org.yemishell.Settings" },
     center = true,
 })
+
+-- Rosa's island dashboard (namespace quickintosh-island-dashboard, quickshell/qi/rosa/overlays/
+-- IslandDashboard.qml): the island grows into it in QML, one black shape out of the notch. The
+-- global layersIn (bounce + slide) made it pop up over the notch instead; no animation at all here,
+-- the QML morph is the only motion.
+hl.layer_rule({
+    name    = "qi-dashboard-anim",
+    match   = { namespace = "quickintosh-island-dashboard" },
+    no_anim = true,
+})

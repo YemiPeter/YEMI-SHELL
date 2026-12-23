@@ -307,4 +307,8 @@ done
 # to load ("Property value set multiple times"), which took the Mac style down. One binding only.
 nav="$(awk '/id:navigation$/{f=1} f&&/HoverHandler/{exit} f' "$dash" | grep -c 'visible:' || true)"
 [ "$nav" = "1" ] || { echo "rosa's navigation item sets visible $nav times (must be 1)"; echo "DONE bad=1"; exit 1; }
+# The morph (polish): the body waits until the window is on screen, and Hyprland's own pop-in is off for
+# the dashboard, or it pops up over the notch instead of growing out of it.
+grep -qF 'panel.surfaceFrames>=2)geometryExpanded=true' "$dash" || { echo "rosa dashboard: morph patch missing (qi-yemi.py rosanotchmorph)"; echo "DONE bad=1"; exit 1; }
+grep -qF 'namespace = "quickintosh-island-dashboard"' "$qs_root/../hypr/modules/shell-layers.lua" || { echo "hypr: no no_anim rule for the dashboard (shell-layers.lua)"; echo "DONE bad=1"; exit 1; }
 echo "DONE bad=0"
