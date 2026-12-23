@@ -90,4 +90,4 @@ has seen and approved the step before it.
 | 7c Wi-Fi card | not started: Wi-Fi's button will morph the island into it (until then it opens Settings > Wi-Fi) |
 | 7d Bluetooth card | not started (same) |
 | 7e Sound card | not started (same) |
-| 8 Polish | not started |
+| 8 Polish | in progress (owner's list, 2026-12-23): (a) **the morph**: done, the island grows out of the notch as one shape (Hyprland's pop-in is off for the dashboard layer, `hypr/modules/shell-layers.lua`; the body waits until the window is on screen). Next: (b) bigger Claude ring, compact and minimal; (c) fill the empty space at the bottom; (d) match the reference's spacing and type; (e) smoother morph timing; (f) clickable calendar days |
