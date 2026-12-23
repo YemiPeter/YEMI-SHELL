@@ -143,6 +143,14 @@ Item {
     }
     readonly property var usageNow: resources ? resources.usage : null
     Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
+    // The zone sits behind the buttons, so a button sliding under a still cursor takes the hover from it
+    // (owner's bug, 2026-12-23: the buttons went out and in on their own). The cursor on the zone or on
+    // the button row counts as near.
+    readonly property bool cursorNear: nearHover.hovered || checksHover.hovered
+    function nearHoverChanged() {
+        if (cursorNear) { leaveDelay.stop(); near = true }
+        else leaveDelay.restart()
+    }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
     component Glyph: Shape {
@@ -283,19 +291,14 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: checks.width + NH.px(90, root.u)
             height: root.rowH + NH.px(28, root.u)
-            HoverHandler {
-                id: nearHover
-                onHoveredChanged: {
-                    if (hovered) { leaveDelay.stop(); root.near = true }
-                    else leaveDelay.restart()
-                }
-            }
+            HoverHandler { id: nearHover; onHoveredChanged: root.nearHoverChanged() }
         }
 
         // Check buttons (right): battery pill, then the hidden ones, then the reveal arrow.
         Row {
             id: checks
             objectName: "notchChecks"
+            HoverHandler { id: checksHover; onHoveredChanged: root.nearHoverChanged() }
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
