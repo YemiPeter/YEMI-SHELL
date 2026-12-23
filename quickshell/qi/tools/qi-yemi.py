@@ -996,5 +996,16 @@ def rosanotchmusic(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusic)
 
+def rosanotchmusiclyrics(s):
+    # Owner, 2026-12-23: the lyrics panel's expand key opens rosa's full Lyrics page.
+    if 'YEMI-Shell: NotchBar music lyrics' not in s:
+        old = '        u: panel.notchScale\n        onWantSizeChanged: { panel.musicWidth'
+        assert s.count(old) == 1, 'notchMusic component'
+        s = s.replace(old, '        // YEMI-Shell: NotchBar music lyrics: expand opens the full Lyrics page\n'
+                           '        onFullLyricsRequested: panel.selectPage(9)\n' + old)
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchmusiclyrics)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

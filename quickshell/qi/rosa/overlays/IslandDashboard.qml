@@ -393,6 +393,8 @@ PanelWindow {
     property int musicHeight: 194
     Component { id: notchMusic; NotchMusic.NotchMusic {
         shown: panel.expanded && panel.page===3
+        // YEMI-Shell: NotchBar music lyrics: expand opens the full Lyrics page
+        onFullLyricsRequested: panel.selectPage(9)
         u: panel.notchScale
         onWantSizeChanged: { panel.musicWidth = wantSize.width; panel.musicHeight = wantSize.height }
         Component.onCompleted: { panel.musicWidth = wantSize.width; panel.musicHeight = wantSize.height }

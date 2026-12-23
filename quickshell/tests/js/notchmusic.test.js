@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={CARD_W,CARD_H,LYRICS_W,OUTPUT_ROW,PAD,size,timeText,remainText,favKey,isFav,toggleFav,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,PAD,size,timeText,remainText,favKey,isFav,toggleFav,sinkName,outputs,lyricIndex};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -17,7 +17,9 @@ test("size: the card, plus the output list and the lyrics panel", () => {
     assert.strictEqual(out.height, M.CARD_H + 2 * M.PAD + 2 * M.OUTPUT_ROW);
     assert.strictEqual(M.size(1, true, false, 9).height, M.CARD_H + 2 * M.PAD + 4 * M.OUTPUT_ROW); // at most 4 rows
     assert.strictEqual(M.size(1, true, false, 0).height, M.CARD_H + 2 * M.PAD + M.OUTPUT_ROW); // "no outputs" row
-    assert.strictEqual(M.size(1, false, true, 0).width, M.CARD_W + M.LYRICS_W + 2 * M.PAD);
+    assert.strictEqual(M.size(1, false, true, 0).width, M.CARD_SQ + M.LYRICS_W + 2 * M.PAD);
+    assert.strictEqual(M.size(1, false, true, 0).height, M.CARD_H + 2 * M.PAD); // same height, only wider
+    assert.strictEqual(M.size(1, true, true, 3).height, M.CARD_H + 2 * M.PAD); // lyrics hide the speakers
     assert.strictEqual(M.size(1.25, false, false, 0).width, Math.round((M.CARD_W + 2 * M.PAD) * 1.25));
     assert.strictEqual(M.size(undefined, false, false, 0).width, M.CARD_W + 2 * M.PAD);
 });
@@ -68,4 +70,13 @@ test("lyrics: the line being sung", () => {
     assert.strictEqual(M.lyricIndex(lines, true, 30), 2);
     assert.strictEqual(M.lyricIndex(lines, false, 6), -1);
     assert.strictEqual(M.lyricIndex([], true, 6), -1);
+});
+
+test("lyrics fade around the line being sung", () => {
+    assert.strictEqual(M.lineOpacity(4, 4), 1);
+    assert.strictEqual(M.lineOpacity(3, 4), 0.35);
+    assert.strictEqual(M.lineOpacity(6, 4), 0.15);
+    assert.strictEqual(M.lineOpacity(9, 4), 0);
+    assert.strictEqual(M.lineOpacity(0, -1), 1);
+    assert.strictEqual(M.lineOpacity(1, -1), 0.35);
 });

@@ -6,14 +6,16 @@
 
 var CARD_W = 400        // the card itself, before the window's padding
 var CARD_H = 150
-var LYRICS_W = 280      // the panel beside the card
+var CARD_SQ = 236      // the card squeezed beside the lyrics (title cut, star and output hidden)
+var LYRICS_W = 300      // the lyrics panel beside it (with the divider)
 var OUTPUT_ROW = 38     // one speaker in the list under the card
 var PAD = 22            // rosa's page padding on each side (IslandDashboard: body - 44)
 
 function size(u, outputsOpen, lyricsOpen, outputCount) {
     var k = u > 0 ? u : 1
-    var w = CARD_W + (lyricsOpen ? LYRICS_W : 0) + 2 * PAD
-    var rows = outputsOpen ? Math.max(1, Math.min(4, outputCount || 0)) : 0
+    // Lyrics and the speaker list never show together: the lyrics squeeze the card and hide its output key.
+    var w = (lyricsOpen ? CARD_SQ + LYRICS_W : CARD_W) + 2 * PAD
+    var rows = outputsOpen && !lyricsOpen ? Math.max(1, Math.min(4, outputCount || 0)) : 0
     var h = CARD_H + rows * OUTPUT_ROW + 2 * PAD
     return { width: Math.round(w * k), height: Math.round(h * k) }
 }
@@ -63,4 +65,11 @@ function lyricIndex(lines, synced, pos) {
         if (lines[i].t <= pos + 0.1) index = i; else break
     }
     return index
+}
+
+// The lyrics panel: one big line in the middle, the ones around it fading with distance.
+function lineOpacity(index, current) {
+    if (current < 0) return index === 0 ? 1 : 0.35
+    var d = Math.abs(index - current)
+    return d === 0 ? 1 : d === 1 ? 0.35 : d === 2 ? 0.15 : 0
 }
