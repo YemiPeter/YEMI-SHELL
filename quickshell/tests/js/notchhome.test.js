@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -353,4 +353,23 @@ test("arrow: a tap while they are closed (cursor on the arrow) opens them, never
 test("held: once the cursor leaves, hover reveals again", () => {
     assert.strictEqual(N.revealed(false, true, false), true);
     assert.strictEqual(N.revealed(false, true), true);
+});
+
+// ---- The weather place, set from the dashboard (owner, 2026-12-23) ---------------------------------
+test("cleanPlace trims, squeezes spaces and caps the length", () => {
+    assert.strictEqual(N.cleanPlace("  Port   Harcourt ,  NG  "), "Port Harcourt , NG");
+    assert.strictEqual(N.cleanPlace("   "), "");
+    assert.strictEqual(N.cleanPlace(undefined), "");
+    assert.strictEqual(N.cleanPlace("x".repeat(200)).length, 80);
+});
+
+test("cityLabel marks an automatic place as a guess", () => {
+    assert.strictEqual(N.cityLabel("Kano", ""), "Kano (auto)");
+    assert.strictEqual(N.cityLabel("Lagos", "Lagos"), "Lagos");
+    assert.strictEqual(N.cityLabel("", ""), "");
+    assert.strictEqual(N.cityLabel("", "6.5,3.3"), "6.5,3.3");
+});
+
+test("the pin icon exists", () => {
+    assert.ok(N.ICONS.mapPin && N.ICONS.mapPin.length > 10);
 });

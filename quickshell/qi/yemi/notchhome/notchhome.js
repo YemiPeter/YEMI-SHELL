@@ -29,6 +29,7 @@ var ICONS = {
     sound: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728",
     dnd: "M10.268 21a2 2 0 0 0 3.464 0M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742M2 2l20 20M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05",
     lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
+    mapPin: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6z",
     stats: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
 };
 
@@ -471,4 +472,21 @@ function dayTitle(iso, todayIso) {
 // The day picked after a tap on `iso`: tapping the picked day again, or today, goes back to Up Next ("").
 function pickDay(picked, iso, todayIso) {
     return iso === picked || iso === todayIso ? "" : iso;
+}
+
+// ---- The weather place, set from the dashboard (owner, 2026-12-23) ---------------------------------
+// Automatic places come from the internet connection and can be far off on mobile data, so the place
+// line says so, and a tap on it lets the owner type the real one (saved as Flags.islandWeatherPlace).
+
+// What was typed, tidied: trimmed, single spaces, at most 80 characters. "" means automatic.
+function cleanPlace(text) {
+    return String(text === undefined || text === null ? "" : text).replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
+// The place shown in the weather line: the found city, "(auto)" when it was guessed; a typed place
+// with no city name (coordinates) shows as typed.
+function cityLabel(city, typed) {
+    var c = String(city || "");
+    if (!typed) return c ? c + " (auto)" : "";
+    return c || String(typed);
 }

@@ -69,7 +69,7 @@ Item {
         levelSweep.start();
     }
     NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
-    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; held = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.view = "home" }
+    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; held = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.editingPlace = false; root.view = "home" }
 
     // ---- Step 3: data for the left column ---------------------------------------------------
     readonly property var player: QsServices.Players.active
@@ -90,6 +90,11 @@ Item {
     property var weather: null
     readonly property url weatherArt: weather && weather.available
         ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(weather.weatherCode, weather.isDay)) : ""
+    // The place typed by the owner ("" = automatic, from the internet connection); edited from the place line.
+    readonly property string typedPlace: String(QsSingletons.Flags.islandWeatherPlace || "")
+    property bool editingPlace: false
+    function startPlaceEdit() { placeInput.text = typedPlace; editingPlace = true; placeInput.forceActiveFocus(); placeInput.selectAll() }
+    function savePlace(text) { QsSingletons.Flags.islandWeatherPlace = NH.cleanPlace(text); editingPlace = false }
     readonly property var today: weather && weather.forecast && weather.forecast.length ? weather.forecast[0] : null
     readonly property int nowMinutes: clock.date.getHours() * 60 + clock.date.getMinutes()
     readonly property var upcoming: NH.upNext(PillS.Events.events, todayIso, nowMinutes, 3)
@@ -749,15 +754,64 @@ Item {
                     font.pixelSize: NH.px(13, root.u)
                     font.weight: Font.DemiBold
                 }
-                Text {
-                    objectName: "notchWeatherLine"
+                // The place (owner, 2026-12-23): a guessed one says "(auto)"; tap to type the real one.
+                Item {
                     width: parent.width
-                    elide: Text.ElideRight
-                    text: NH.weatherLine(root.weather ? root.weather.city : "", root.today ? root.today.tempMax : null, root.today ? root.today.tempMin : null)
-                    visible: text !== ""
-                    color: "#7c7c84"
-                    font.family: root.font
-                    font.pixelSize: NH.px(11, root.u)
+                    height: NH.px(24, root.u)
+                    Row {
+                        objectName: "notchPlace"
+                        visible: !root.editingPlace
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        spacing: NH.px(4, root.u)
+                        Glyph { anchors.verticalCenter: parent.verticalCenter; name: "mapPin"; size: NH.px(11, root.u); tint: placeHover.hovered ? "white" : root.iconGrey }
+                        Text {
+                            objectName: "notchWeatherLine"
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - NH.px(15, root.u)
+                            elide: Text.ElideRight
+                            text: NH.weatherLine(NH.cityLabel(root.weather ? root.weather.city : "", root.typedPlace),
+                                                 root.today ? root.today.tempMax : null, root.today ? root.today.tempMin : null) || "Set location"
+                            color: placeHover.hovered ? "#c8c8ce" : "#7c7c84"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11, root.u)
+                        }
+                        HoverHandler { id: placeHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.startPlaceEdit() }
+                    }
+                    Rectangle {
+                        objectName: "notchPlaceEditor"
+                        visible: root.editingPlace
+                        anchors.fill: parent
+                        radius: height / 2
+                        color: root.capsule
+                        border.width: 1
+                        border.color: "#2f7bf6"
+                        TextInput {
+                            id: placeInput
+                            objectName: "notchPlaceInput"
+                            anchors.fill: parent
+                            anchors.leftMargin: NH.px(10, root.u)
+                            anchors.rightMargin: NH.px(10, root.u)
+                            verticalAlignment: TextInput.AlignVCenter
+                            clip: true
+                            selectByMouse: true
+                            color: "white"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11.5, root.u)
+                            onAccepted: root.savePlace(text)
+                            Keys.onEscapePressed: event => { event.accepted = true; root.editingPlace = false }
+                        }
+                        Text {
+                            anchors.left: placeInput.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: placeInput.text === ""
+                            text: "City, or empty for automatic"
+                            color: "#6e6e75"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11.5, root.u)
+                        }
+                    }
                 }
             }
 

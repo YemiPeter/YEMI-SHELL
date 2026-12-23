@@ -200,7 +200,22 @@ ShellRoot {
             } else if (phase === 7) {
                 if (find(home, "notchTemp").text !== "27°") bad.push("temp " + find(home, "notchTemp").text);
                 if (find(home, "notchCondition").text !== "Partly Cloudy") bad.push("condition " + find(home, "notchCondition").text);
-                if (find(home, "notchWeatherLine").text !== "Cupertino · H 31° L 22°") bad.push("weather line " + find(home, "notchWeatherLine").text);
+                if (find(home, "notchWeatherLine").text !== "Cupertino (auto) · H 31° L 22°") bad.push("weather line " + find(home, "notchWeatherLine").text);
+                // The place, set from the dashboard (owner, 2026-12-23): tap, type, Enter saves; Esc cancels.
+                home.startPlaceEdit();
+                var ed = find(home, "notchPlaceEditor"), inp = find(home, "notchPlaceInput");
+                if (!ed.visible || find(home, "notchPlace").visible) bad.push("tap did not open the place editor");
+                inp.text = "  Port   Harcourt  ";
+                inp.accepted();
+                if (FakeS.Flags.islandWeatherPlace !== "Port Harcourt") bad.push("Enter did not save the place: " + JSON.stringify(FakeS.Flags.islandWeatherPlace));
+                if (ed.visible) bad.push("editor still open after Enter");
+                if (find(home, "notchWeatherLine").text.indexOf("(auto)") >= 0) bad.push("typed place still says (auto)");
+                home.startPlaceEdit();
+                if (inp.text !== "Port Harcourt") bad.push("editor does not start from the saved place");
+                home.editingPlace = false;
+                if (FakeS.Flags.islandWeatherPlace !== "Port Harcourt") bad.push("cancel changed the place");
+                home.startPlaceEdit(); inp.text = ""; inp.accepted();
+                if (FakeS.Flags.islandWeatherPlace !== "") bad.push("clearing did not go back to automatic");
                 if (String(home.weatherArt).indexOf("partly-day.png") < 0) bad.push("weather picture " + home.weatherArt);
                 if (!find(home, "notchNothingNext").visible) bad.push("no events but 'Nothing coming up' hidden");
                 // A meeting in 4 minutes with a link, and a later one without.
