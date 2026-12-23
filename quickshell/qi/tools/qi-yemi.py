@@ -960,5 +960,41 @@ def rosanotchnav(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchnav)
 
+def rosanotchmusic(s):
+    # Owner, 2026-12-23: the Music page (floating bar) is our Droppy-style card (qi/yemi/notchmusic/)
+    # when the NotchBar dashboard is on; its size follows the card (output list, lyrics panel).
+    if 'YEMI-Shell: NotchBar music' not in s:
+        s = add_import(s, 'import "../../yemi/notchmusic" as NotchMusic')
+        old = 'readonly property real targetWidth:QsSingletons.Flags.islandDashboard && page===0 ?'
+        assert s.count(old) == 1, 'targetWidth'
+        s = s.replace(old, 'readonly property real targetWidth:QsSingletons.Flags.islandDashboard && page===3 ? Math.min(width,panel.musicWidth):QsSingletons.Flags.islandDashboard && page===0 ?')
+        old = 'readonly property int bodyHeight: QsSingletons.Flags.islandDashboard && panel.page===0 ?'
+        assert s.count(old) == 1, 'bodyHeight'
+        s = s.replace(old, 'readonly property int bodyHeight: QsSingletons.Flags.islandDashboard && panel.page===3 ? panel.musicHeight:QsSingletons.Flags.islandDashboard && panel.page===0 ?')
+        old = 'function pageBodyWidth(index){'
+        assert s.count(old) == 1, 'pageBodyWidth'
+        s = s.replace(old, old + 'if(QsSingletons.Flags.islandDashboard && index===3)return Math.min(width,panel.musicWidth);')
+        old = 'function pageBodyHeight(index){'
+        assert s.count(old) == 1, 'pageBodyHeight'
+        s = s.replace(old, old + 'if(QsSingletons.Flags.islandDashboard && index===3)return panel.musicHeight;')
+        old = 'forecast,performance,media,notifications'
+        assert s.count(old) == 1, 'page list'
+        s = s.replace(old, 'forecast,performance,(QsSingletons.Flags.islandDashboard ? notchMusic:media),notifications')
+        old = '    property string notchViewRequest: ""\n'
+        assert s.count(old) == 1, 'nav (rosanotchnav first)'
+        s = s.replace(old, old +
+            '    // YEMI-Shell: NotchBar music: the Droppy-style card on the Music page\n'
+            '    property int musicWidth: 444\n'
+            '    property int musicHeight: 194\n'
+            '    Component { id: notchMusic; NotchMusic.NotchMusic {\n'
+            '        shown: panel.expanded && panel.page===3\n'
+            '        u: panel.notchScale\n'
+            '        onWantSizeChanged: { panel.musicWidth = wantSize.width; panel.musicHeight = wantSize.height }\n'
+            '        Component.onCompleted: { panel.musicWidth = wantSize.width; panel.musicHeight = wantSize.height }\n'
+            '    } }\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchmusic)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
