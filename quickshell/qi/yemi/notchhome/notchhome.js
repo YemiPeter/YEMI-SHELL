@@ -609,3 +609,10 @@ function dayWeatherLine(w, condition) {
     if (!w) return "";
     return w.hi + "° / " + w.lo + "°" + (condition ? " · " + condition : "");
 }
+
+// The big number on the Calendar card's weather: today, the temperature now (as on Home); any other day,
+// its high. "" without a forecast.
+function dayTemp(w, isToday, currentC, available) {
+    if (!w) return "";
+    return (isToday && available ? Math.round(Number(currentC) || 0) : w.hi) + "°";
+}

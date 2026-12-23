@@ -333,7 +333,8 @@ ShellRoot {
                 if (find(home, "notchDayWeather").visible) bad.push("weather shown for a day with no forecast");
                 home.pickedDay = "2027-03-04";
                 var wx = find(home, "notchDayWeather");
-                if (!wx.visible || find(home, "notchDayWeatherText").text.indexOf("28° / 19°") !== 0) bad.push("picked day's weather: " + find(home, "notchDayWeatherText").text);
+                if (!wx.visible || find(home, "notchDayTemp").text !== "28°" || find(home, "notchDayHiLo").text !== "H 28° L 19°")
+                    bad.push("picked day's weather: " + find(home, "notchDayTemp").text + " / " + find(home, "notchDayHiLo").text);
                 fakeWeather.forecast = oldFc;
                 FakePill.Events.events = [{ id: 7, date: "2027-03-04", time: "09:30", endTime: "10:00", text: "Dentist" }];
                 home.pickedDay = "2027-03-04";

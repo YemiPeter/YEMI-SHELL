@@ -1483,37 +1483,60 @@ Item {
                 FormChip { objectName: "notchFormCancel"; label: "Cancel"; height: NH.px(26, root.u); onPicked: root.closeForm() }
                 FormChip { objectName: "notchFormSave"; label: root.formItem ? "Save" : "Add"; selected: true; height: NH.px(26, root.u); onPicked: root.saveForm() }
             }
+            // The day's weather, like Home's but a little smaller (owner, 2026-12-23).
             Row {
                 id: dayWeatherRow
                 objectName: "notchDayWeather"
                 visible: !!calendarBody.dayWx
                 anchors.left: parent.left
                 anchors.top: scheduleTitle.bottom
-                anchors.topMargin: NH.px(2, root.u)
-                height: visible ? NH.px(20, root.u) : 0
-                spacing: NH.px(6, root.u)
+                anchors.topMargin: NH.px(4, root.u)
+                height: visible ? NH.px(32, root.u) : 0
+                spacing: NH.px(8, root.u)
                 Image {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: NH.px(18, root.u); height: width
+                    width: NH.px(28, root.u); height: width
                     source: calendarBody.dayWx ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.dayWx.code, true)) : ""
-                    sourceSize: Qt.size(NH.px(36, root.u), NH.px(36, root.u))
+                    sourceSize: Qt.size(NH.px(56, root.u), NH.px(56, root.u))
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
                 }
                 Text {
-                    objectName: "notchDayWeatherText"
+                    objectName: "notchDayTemp"
                     anchors.verticalCenter: parent.verticalCenter
-                    text: NH.dayWeatherLine(calendarBody.dayWx, calendarBody.dayWx && root.weather && typeof root.weather._conditionFor === "function" ? root.weather._conditionFor(calendarBody.dayWx.code) : "")
-                    color: "#c8c8ce"
+                    text: NH.dayTemp(calendarBody.dayWx, calendarBody.day === root.todayIso,
+                                     root.weather ? root.weather.tempC : 0, !!root.weather && root.weather.available === true)
+                    color: "white"
                     font.family: root.font
-                    font.pixelSize: NH.px(11.5, root.u)
-                    font.weight: Font.Medium
+                    font.pixelSize: NH.px(24, root.u)
+                    font.weight: Font.DemiBold
+                }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: NH.px(1, root.u)
+                    Text {
+                        objectName: "notchDayWeatherText"
+                        text: calendarBody.dayWx && root.weather && typeof root.weather._conditionFor === "function" ? root.weather._conditionFor(calendarBody.dayWx.code) : ""
+                        visible: text !== ""
+                        color: "white"
+                        font.family: root.font
+                        font.pixelSize: NH.px(12, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        objectName: "notchDayHiLo"
+                        text: calendarBody.dayWx ? NH.weatherLine("", calendarBody.dayWx.hi, calendarBody.dayWx.lo) : ""
+                        color: "#7c7c84"
+                        font.family: root.font
+                        font.pixelSize: NH.px(10.5, root.u)
+                    }
                 }
             }
             Text {
                 id: scheduleCount
                 anchors.left: parent.left
                 anchors.top: dayWeatherRow.visible ? dayWeatherRow.bottom : scheduleTitle.bottom
+                anchors.topMargin: dayWeatherRow.visible ? NH.px(4, root.u) : 0
                 objectName: "notchFormError"
                 color: root.formOpen && root.formError ? "#f87171" : "#7c7c84"
                 text: root.formOpen ? (root.formError || (root.formItem ? "Edit event" : "New event"))
