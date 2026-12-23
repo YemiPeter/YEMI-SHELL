@@ -79,8 +79,8 @@ has seen and approved the step before it.
 
 | Step | State |
 |---|---|
-| 1 Frame | built and live (2026-12-23); waiting for the owner's review |
-| 2 Smart reveal | not started |
+| 1 Frame | done (owner approved, 2026-12-23) |
+| 2 Smart reveal | built and live (2026-12-23); waiting for the owner's review. Settings and Stats hide behind the arrow (Stats does nothing until step 6) |
 | 3 Home left | not started |
 | 4 Home middle | not started |
 | 5 Home right | not started |

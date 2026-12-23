@@ -1,7 +1,8 @@
-// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), step 1: the top row.
+// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-2: the top row.
 //   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
-//   Right: the battery pill, the Settings button (opens the Settings window) and the reveal arrow
-//          (step 2 makes it reveal more buttons).
+//   Right: the battery pill and the reveal arrow. Settings (opens the Settings window) and Stats (its
+//          card comes in step 6) hide behind the arrow: they slide out one by one when the cursor
+//          comes near that corner and tuck back in after it leaves; a click on the arrow pins them out.
 // The body below the row is empty until steps 3 to 5 fill it. Rosa's dashboard (IslandDashboard.qml,
 // patched by qi/tools/qi-yemi.py) loads this as its page 0 while Flags.islandDashboard is on.
 import QtQuick
@@ -26,6 +27,25 @@ Item {
     readonly property string font: "Inter"
 
     readonly property var battery: UPower.displayDevice
+
+    // ---- Step 2: smart reveal --------------------------------------------------------------
+    // near: the cursor is in the zone around the right-hand corner (held a moment after it leaves).
+    // pinned: the arrow was clicked. Both reset when the dashboard closes (this page hides).
+    property bool near: false
+    property bool pinned: false
+    readonly property bool revealed: NH.revealed(pinned, near)
+    // 0 (all tucked in) .. NH.HIDDEN.length (all out), driven by levelSweep; a closed dashboard jumps
+    // straight back to 0 so it opens with the buttons already tucked in.
+    property real revealLevel: 0
+    onRevealedChanged: {
+        levelSweep.stop();
+        if (!root.visible) { revealLevel = NH.levelFor(revealed); return; }
+        levelSweep.to = NH.levelFor(revealed);
+        levelSweep.start();
+    }
+    NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
+    onVisibleChanged: if (!visible) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0 }
+    Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
     component Glyph: Shape {
@@ -51,6 +71,7 @@ Item {
         id: button
         property string icon
         property string name
+        property real glyphRotation: 0
         signal activated()
         objectName: name
         height: root.rowH
@@ -63,9 +84,36 @@ Item {
             name: button.icon
             size: NH.px(14, root.u)
             tint: hover.hovered ? "white" : root.iconGrey
+            rotation: button.glyphRotation
+            Behavior on rotation { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
         }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: button.activated() }
+    }
+
+    // A button that hides behind the arrow: its slot opens to the button's width (plus the gap) when
+    // the reveal level reaches it, and the button slides in from the arrow's side.
+    component HiddenSlot: Item {
+        id: slot
+        property int order: 0
+        property alias icon: slotButton.icon
+        property alias name: slotButton.name
+        signal activated()
+        readonly property bool shown: NH.shownAt(root.revealLevel, order)
+        objectName: name + "Slot"
+        height: root.rowH
+        width: shown ? root.rowH + NH.px(6, root.u) : 0
+        clip: true
+        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        RoundButton {
+            id: slotButton
+            x: slot.shown ? 0 : NH.px(12, root.u)
+            opacity: slot.shown ? 1 : 0
+            enabled: slot.shown
+            Behavior on x { NumberAnimation { duration: 260; easing.type: Easing.OutBack; easing.overshoot: 1.2 } }
+            Behavior on opacity { NumberAnimation { duration: 160 } }
+            onActivated: slot.activated()
+        }
     }
 
     // ---- Top row --------------------------------------------------------------------------
@@ -116,17 +164,36 @@ Item {
             }
         }
 
-        // Check buttons (right): battery pill, Settings, reveal arrow.
+        // The zone around the right-hand corner: the cursor in it brings the hidden buttons out.
+        Item {
+            id: nearZone
+            objectName: "notchNearZone"
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: checks.width + NH.px(90, root.u)
+            height: root.rowH + NH.px(28, root.u)
+            HoverHandler {
+                id: nearHover
+                onHoveredChanged: {
+                    if (hovered) { leaveDelay.stop(); root.near = true }
+                    else leaveDelay.restart()
+                }
+            }
+        }
+
+        // Check buttons (right): battery pill, then the hidden ones, then the reveal arrow.
         Row {
+            id: checks
             objectName: "notchChecks"
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            spacing: NH.px(6, root.u)
+            spacing: 0
 
             Rectangle {
                 objectName: "notchBattery"
                 visible: root.hasBattery
                 height: root.rowH
+                anchors.verticalCenter: parent.verticalCenter
                 width: batteryRow.implicitWidth + 2 * NH.px(11, root.u)
                 radius: height / 2
                 color: root.capsule
@@ -177,8 +244,14 @@ Item {
                 }
             }
 
+            Item { width: NH.px(6, root.u); height: 1; visible: root.hasBattery }
+
+            // Stats: CPU and memory; its card comes in step 6.
+            HiddenSlot { order: 1; name: "notchStats"; icon: "stats" }
+
             // Settings: opens the Settings window (the shell's settings overview), not a card.
-            RoundButton {
+            HiddenSlot {
+                order: 0
                 name: "notchSettings"
                 icon: "settings"
                 onActivated: {
@@ -187,12 +260,19 @@ Item {
                 }
             }
 
-            // Reveal arrow: step 2 makes it (and the cursor coming near) slide out more buttons.
-            RoundButton { name: "notchReveal"; icon: "chevronLeft" }
+            // Reveal arrow: points left while the buttons hide, turns to point right once they are out;
+            // a click pins them out (or tucks them back in).
+            RoundButton {
+                id: arrow
+                name: "notchReveal"
+                icon: "chevronLeft"
+                glyphRotation: root.revealed ? 180 : 0
+                onActivated: root.pinned = !root.pinned
+            }
         }
     }
 
-    // ---- Body: empty in step 1 ------------------------------------------------------------
+    // ---- Body: empty until step 3 ------------------------------------------------------------
     Item {
         objectName: "notchBody"
         anchors.left: parent.left

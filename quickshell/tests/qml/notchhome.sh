@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Rosa's NotchBar-style Home (qi/yemi/notchhome/NotchHome.qml; docs/ISLAND-DASHBOARD.md): it loads, and
-# step 1's top row is there: the Home tab (selected, with its name), the Settings button, the reveal
-# arrow, and an empty body. (The battery pill only shows on a machine with a battery.) Also checks that
+# step 1's top row is there: the Home tab (selected, with its name), the reveal arrow and an empty body;
+# step 2's smart reveal works: Settings and Stats hide at rest, come out one by one (nearest the arrow
+# first) when the cursor is near, tuck back in when it leaves, a click on the arrow pins them out, and
+# closing the dashboard resets it. (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -34,18 +36,51 @@ ShellRoot {
         for (var i = 0; i < kids.length; i++) texts(kids[i], out);
         return out;
     }
+    property var bad: []
+    property int phase: 0
+    function slotShown(n) { var x = find(home, n + "Slot"); return !!x && x.shown === true; }
     Timer {
-        interval: 1000; running: true
+        id: step; interval: 900; running: true; repeat: true
         onTriggered: {
-            var bad = [];
-            ["notchTabs", "notchTabHome", "notchChecks", "notchBattery", "notchSettings", "notchReveal", "notchBody"]
-                .forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
-            if (texts(find(home, "notchTabHome"), []).indexOf("Home") < 0) bad.push("Home tab has no name");
-            if (home.activeTab !== "home") bad.push("Home is not selected");
-            var body = find(home, "notchBody");
-            if (!body || body.children.length !== 0) bad.push("body is not empty in step 1");
-            console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
-            Qt.quit();
+            if (phase === 0) {
+                ["notchTabs", "notchTabHome", "notchChecks", "notchBattery", "notchSettings", "notchStats", "notchReveal",
+                 "notchNearZone", "notchBody"].forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
+                if (texts(find(home, "notchTabHome"), []).indexOf("Home") < 0) bad.push("Home tab has no name");
+                if (home.activeTab !== "home") bad.push("Home is not selected");
+                var body = find(home, "notchBody");
+                if (!body || body.children.length !== 0) bad.push("body is not empty yet");
+                // At rest: Settings and Stats tucked behind the arrow.
+                if (slotShown("notchSettings") || slotShown("notchStats")) bad.push("hidden buttons show at rest");
+                // Cursor near: they come out, Settings (nearest the arrow) first.
+                home.near = true;
+                phase = 1; step.interval = 60;
+            } else if (phase === 1) {
+                // ~60 ms in: Settings out, Stats not yet (one by one).
+                if (!(slotShown("notchSettings") && !slotShown("notchStats"))) bad.push("not one by one: settings=" + slotShown("notchSettings") + " stats=" + slotShown("notchStats") + " level=" + home.revealLevel);
+                phase = 2; step.interval = 600;
+            } else if (phase === 2) {
+                if (!slotShown("notchSettings") || !slotShown("notchStats")) bad.push("not all out when near");
+                if (Math.abs(find(home, "notchReveal").glyphRotation - 180) > 0.1) bad.push("arrow did not turn");
+                // Cursor gone: they tuck back in. Then the arrow pins them out.
+                home.near = false;
+                phase = 3;
+            } else if (phase === 3) {
+                if (slotShown("notchSettings") || slotShown("notchStats")) bad.push("did not tuck back in");
+                find(home, "notchReveal").activated();
+                phase = 4;
+            } else if (phase === 4) {
+                if (!home.pinned || !slotShown("notchSettings") || !slotShown("notchStats")) bad.push("arrow click did not pin them out");
+                // Closing the dashboard (the page hides) resets it.
+                home.visible = false; home.visible = true;
+                if (home.pinned || home.revealLevel !== 0) bad.push("closing did not reset the reveal: pinned=" + home.pinned + " near=" + home.near + " level=" + home.revealLevel);
+                // ...and the reveal still works after a close.
+                home.near = true;
+                phase = 5; step.interval = 600;
+            } else if (phase === 5) {
+                if (!slotShown("notchSettings") || !slotShown("notchStats")) bad.push("reveal broken after a close");
+                console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
+                Qt.quit();
+            }
         }
     }
 }
