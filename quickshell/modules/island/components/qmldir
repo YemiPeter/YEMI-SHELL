@@ -1,6 +1,7 @@
 BlurEffect 1.0 BlurEffect.qml
 Card 1.0 Card.qml
 CompactView 1.0 CompactView.qml
+DashboardView 1.0 DashboardView.qml
 ExpandedView 1.0 ExpandedView.qml
 Icon 1.0 Icon.qml
 IslandBar 1.0 IslandBar.qml

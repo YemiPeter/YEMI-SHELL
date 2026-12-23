@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -9,6 +10,8 @@ import "theme"
 import "lib/mode.js" as Mode
 import "lib/workspace.js" as Ws
 import "lib/style.js" as Style
+import "lib/dashboard.js" as Dash
+import "../../singletons" as QsSingletons
 
 // One island per monitor, anchored top-centre. The window spans the full width
 // so the pill can grow, while the input mask limits the pointer to the pill.
@@ -30,14 +33,15 @@ PanelWindow {
         left: true
         right: true
     }
-    // Room for the expanded pill plus its shadow.
-    implicitHeight: window.topGap + Theme.expandedHeight + 48
+    // Room for the expanded pill (or the dashboard) plus its shadow.
+    implicitHeight: window.topGap + Math.max(Theme.expandedHeight, window.dash ? Dash.size(Theme.u).height : 0) + 48
     // Its own bar strip: windows start below the small island (lib/style.js).
     exclusiveZone: window.inMenuBar ? -1 : Style.islandReserve(Theme.topMargin, Theme.compactHeight, fullscreen)
     // The keyboard only while a field is being typed into (a Wi-Fi password);
     // Hyprland won't hand an "on demand" overlay the keyboard, so it is taken
     // exclusively for that moment and given straight back.
-    WlrLayershell.keyboardFocus: IslandState.heldOpen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // The open dashboard takes it too, for Esc (a click outside closes it, see dashGrab).
+    WlrLayershell.keyboardFocus: IslandState.heldOpen || (window.dash && window.open) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
     // "quickshell": the shell's layer-blur rule (hypr/modules/rules.lua) then
     // blurs behind the island's see-through glass fill, as it does for the pill.
@@ -59,9 +63,12 @@ PanelWindow {
         && !!(hyprMonitor && hyprMonitor.activeWorkspace && hyprMonitor.activeWorkspace.hasFullscreen)
 
     readonly property bool expanded: open
+    // The island dashboard (docs/ISLAND-DASHBOARD.md, Flags.islandDashboard): opens on a click, is
+    // solid black and fused to the top edge, and closes on a click outside or Esc.
+    readonly property bool dash: QsSingletons.Flags.islandDashboard === true
     // Open size follows the page: the media page is a smaller card
     // (lib/mode.js expandedSize). A tab switch while open springs between sizes.
-    readonly property var openSize: Mode.expandedSize(expandedView.activeTab, Theme.u)
+    readonly property var openSize: window.dash ? Dash.size(Theme.u) : Mode.expandedSize(expandedView.activeTab, Theme.u)
     property real openWidth: openSize.width
     property real openHeight: openSize.height
     Behavior on openWidth { enabled: window.expanded; NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.settleCurve } }
@@ -161,15 +168,21 @@ PanelWindow {
         id: pill
 
         anchors.top: parent.top
-        anchors.topMargin: window.topGap
+        // 1 while the dashboard is open: up against the top edge, square top corners (the shoulders
+        // below round them into the edge), solid black, no border.
+        property real flush: 0
+        anchors.topMargin: window.topGap * (1 - flush)
         anchors.horizontalCenter: parent.horizontalCenter
         transformOrigin: Item.Top
 
         width: Theme.idleWidth
         height: Theme.compactHeight
         radius: Theme.compactHeight / 2
-        color: Theme.island
-        border.color: Theme.border
+        topLeftRadius: radius * (1 - flush)
+        topRightRadius: radius * (1 - flush)
+        readonly property var blackened: Dash.towardBlack(Theme.island, flush)
+        color: Qt.rgba(blackened.r, blackened.g, blackened.b, blackened.a)
+        border.color: Qt.rgba(Theme.border.r, Theme.border.g, Theme.border.b, Theme.border.a * (1 - flush))
         border.width: 1
         clip: true
 
@@ -231,7 +244,8 @@ PanelWindow {
                     target: pill
                     width: window.openWidth
                     height: window.openHeight
-                    radius: Theme.expandedRadius
+                    radius: window.dash ? Dash.px(Dash.RADIUS, Theme.u) : Theme.expandedRadius
+                    flush: window.dash ? 1 : 0
                 }
                 PropertyChanges { target: compact; opacity: 0; scale: 1.08; blur: Theme.hiddenBlur }
                 PropertyChanges { target: expandedView; opacity: 1; scale: 1; blur: 0 }
@@ -325,7 +339,7 @@ PanelWindow {
                 ParallelAnimation {
                     NumberAnimation {
                         target: pill
-                        properties: "width,height,radius"
+                        properties: "width,height,radius,flush"
                         duration: Theme.expandDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theme.springCurve
@@ -356,7 +370,7 @@ PanelWindow {
                 ParallelAnimation {
                     NumberAnimation {
                         target: pill
-                        properties: "width,height,radius"
+                        properties: "width,height,radius,flush"
                         duration: Theme.collapseDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theme.settleCurve
@@ -386,7 +400,7 @@ PanelWindow {
                 ParallelAnimation {
                     NumberAnimation {
                         target: pill
-                        properties: "width,height,radius"
+                        properties: "width,height,radius,flush"
                         duration: Theme.morphDuration
                         easing.type: Easing.BezierSpline
                         easing.bezierCurve: Theme.springCurve
@@ -414,11 +428,13 @@ PanelWindow {
                 }
                 if (hovered) {
                     closeTimer.stop();
-                    if (Settings.hoverToExpand)
+                    if (Settings.hoverToExpand && !window.dash)
                         openTimer.restart();
                 } else {
                     openTimer.stop();
-                    closeTimer.restart();
+                    // The dashboard stays open until a click outside or Esc.
+                    if (!(window.dash && window.open))
+                        closeTimer.restart();
                 }
             }
         }
@@ -479,8 +495,57 @@ PanelWindow {
             opacity: 0
             scale: 0.92
             blur: Theme.hiddenBlur
-            visible: opacity > 0
-            enabled: window.expanded
+            visible: opacity > 0 && !window.dash
+            enabled: window.expanded && !window.dash
         }
+
+        // The dashboard (docs/ISLAND-DASHBOARD.md) in place of the tabbed view; it fades in and out
+        // with the same timing as the view it replaces.
+        DashboardView {
+            id: dashboardView
+            anchors.top: parent.top
+            anchors.topMargin: Dash.px(12, Theme.u)
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: window.openWidth - 2 * Theme.padding
+            height: window.openHeight - Dash.px(12, Theme.u) - Theme.padding
+            transformOrigin: Item.Top
+            opacity: expandedView.opacity
+            scale: expandedView.scale
+            visible: window.dash && opacity > 0
+            enabled: window.dash && window.expanded
+            focus: window.dash && window.expanded
+            Keys.onEscapePressed: window.open = false
+            onCloseRequested: window.open = false
+        }
+    }
+
+    // The shoulders: the screen edge curving into the island's sides while the dashboard is open.
+    Repeater {
+        model: [true, false]
+        delegate: Shape {
+            id: shoulder
+            required property bool modelData
+            readonly property real r: Dash.px(Dash.SHOULDER, Theme.u)
+            width: r
+            height: r
+            x: modelData ? pill.x - r : pill.x + pill.width
+            y: pill.y
+            opacity: pill.flush
+            visible: pill.flush > 0.01
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath {
+                strokeWidth: -1
+                fillColor: pill.color
+                PathSvg { path: Dash.shoulderPath(shoulder.r, shoulder.modelData) }
+            }
+        }
+    }
+
+    // A click anywhere outside the island closes the open dashboard.
+    HyprlandFocusGrab {
+        id: dashGrab
+        windows: [window]
+        active: window.dash && window.open
+        onCleared: window.open = false
     }
 }
