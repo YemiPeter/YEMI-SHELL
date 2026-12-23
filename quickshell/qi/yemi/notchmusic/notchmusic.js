@@ -1,12 +1,12 @@
 .pragma library
 // YEMI-Shell: the island's music card, Droppy style (owner's pick, 2026-12-23; docs/ISLAND-DESIGN-REFS.md).
-// Cover, title with the lyrics key, artist, bars; times either side of the line; star, previous, play,
-// next, output. The output key opens a list of speakers under the card; the lyrics key opens a panel
+// Cover, title with the lyrics key, artist, bars; times either side of the line; previous, play, next,
+// output. The output key opens a list of speakers under the card; the lyrics key opens a panel
 // beside it. Plain logic here so Node can test it (tests/js/notchmusic.test.js).
 
 var CARD_W = 376        // the card itself; with the padding exactly the Quickintosh player's 420 x 162 (owner)
 var CARD_H = 118
-var CARD_SQ = 210      // the card squeezed beside the lyrics (title cut, star and output hidden)
+var CARD_SQ = 210      // the card squeezed beside the lyrics (title cut, output hidden)
 var LYRICS_W = 290      // the lyrics panel beside it (with the divider)
 var OUTPUT_ROW = 40     // one speaker in the list under the card
 var PAD = 22            // rosa's page padding on each side (IslandDashboard: body - 44)
@@ -28,21 +28,6 @@ function timeText(sec) {
 function remainText(pos, len) {
     if (!(len > 0)) return "--:--"
     return "-" + timeText(Math.max(0, len - Math.floor(pos || 0)))
-}
-
-// Favourites (the star): our own list, kept by the card; players have no common "like".
-function favKey(title, artist) {
-    var t = String(title || "").trim().toLowerCase()
-    if (!t) return ""
-    return String(artist || "").trim().toLowerCase() + "|" + t
-}
-function isFav(list, key) { return !!key && (list || []).indexOf(key) >= 0 }
-function toggleFav(list, key) {
-    var l = (list || []).slice()
-    if (!key) return l
-    var i = l.indexOf(key)
-    if (i >= 0) l.splice(i, 1); else l.push(key)
-    return l
 }
 
 function sinkName(node) {

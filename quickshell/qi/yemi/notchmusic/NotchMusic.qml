@@ -1,8 +1,9 @@
 // YEMI-Shell: the island's music card, Droppy style (owner's pick, 2026-12-23; frames in
 // docs/island-reference/phase2/droppy-music/). Opened from the floating icon bar (Music).
-// Resting: cover, title with a lyrics key, artist, bars; elapsed, the line, remaining; star, previous,
-// play, next, output. The output key adds the speakers under the controls, inside the card. The lyrics
-// key squeezes the card (title cut, star and output hidden) and opens a see-through panel on the right:
+// Resting: cover, title with a lyrics key, artist, bars; elapsed, the line, remaining; previous, play,
+// next, output (no star: players share no "like"; owner, 2026-12-23). The output key adds the speakers
+// under the controls, inside the card. The lyrics
+// key squeezes the card (title cut, output hidden) and opens a see-through panel on the right:
 // one big line in the middle, the ones around it fading, close at the top right.
 // Not taken from the reference (owner): the player badge on the cover, the camera.
 import QtQuick
@@ -55,23 +56,6 @@ Item {
     onLyricsWatchingChanged: if (lyricsHeld !== lyricsWatching) { lyricsHeld = lyricsWatching; LyricsState.watch(lyricsHeld) }
     Component.onCompleted: syncWatch()
     Component.onDestruction: { if (positionHeld) MprisState.watchPosition(false); if (lyricsHeld) LyricsState.watch(false) }
-
-    // ---- favourites (the star): our own list; players have no common "like" ---------------------
-    property var favourites: []
-    readonly property string favKey: NM.favKey(title, artist)
-    readonly property bool starred: NM.isFav(favourites, favKey)
-    FileView {
-        id: favFile
-        path: Quickshell.env("HOME") + "/.local/state/yemi-shell/music-favourites.json"
-        atomicWrites: true
-        printErrors: false
-        onLoaded: { try { root.favourites = JSON.parse(text()).favourites || [] } catch (e) { root.favourites = [] } }
-    }
-    function toggleStar() {
-        if (!favKey) return
-        favourites = NM.toggleFav(favourites, favKey)
-        favFile.setText(JSON.stringify({ favourites: favourites }, null, 1))
-    }
 
     readonly property int easeMs: SettingsPreferences.accessibility.reduceMotion ? 0 : 260
 
@@ -203,27 +187,12 @@ Item {
             }
         }
 
-        // bottom: star, previous / play / next, output (star and output hide beside the lyrics)
+        // bottom: previous / play / next, output (output hides beside the lyrics)
         Item {
             id: controls
             anchors.left: parent.left; anchors.right: parent.right
             anchors.top: progress.bottom; anchors.topMargin: root.p(6)
             height: root.p(38)
-            ShelfButton {
-                objectName: "notchMusicStar"
-                visible: !root.lyricsOpen
-                anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
-                implicitWidth: root.p(30); implicitHeight: root.p(30); flat: true
-                accessibleLabel: root.starred ? "Remove from favourites" : "Add to favourites"
-                enabled: !!root.favKey
-                onClicked: root.toggleStar()
-                Text {
-                    anchors.centerIn: parent
-                    text: root.starred ? "★" : "☆"
-                    color: root.starred ? "white" : "#b5b5bb"
-                    font.pixelSize: root.p(19)
-                }
-            }
             MediaTransport {
                 anchors.centerIn: parent
                 height: parent.height

@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,PAD,size,timeText,remainText,favKey,isFav,toggleFav,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,PAD,size,timeText,remainText,sinkName,outputs,lyricIndex};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -31,19 +31,6 @@ test("times: elapsed, and the minus remaining", () => {
     assert.strictEqual(M.remainText(151, 234), "-1:23");
     assert.strictEqual(M.remainText(10, 0), "--:--");
     assert.strictEqual(M.remainText(300, 234), "-0:00");
-});
-
-test("favourites: keyed by title and artist, toggled on and off", () => {
-    const k = M.favKey("On Melancholy Hill", "Gorillaz");
-    assert.strictEqual(k, "gorillaz|on melancholy hill");
-    assert.strictEqual(M.favKey(" On Melancholy Hill ", "GORILLAZ"), k);
-    assert.strictEqual(M.favKey("", "x"), "");
-    let list = M.toggleFav([], k);
-    assert.ok(M.isFav(list, k));
-    list = M.toggleFav(list, k);
-    assert.ok(!M.isFav(list, k));
-    assert.deepStrictEqual(J(M.toggleFav(["a"], "")), ["a"]);
-    assert.ok(!M.isFav(["a"], ""));
 });
 
 test("outputs: real speakers only, named by description, the default first", () => {
