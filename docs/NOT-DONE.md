@@ -60,6 +60,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- **Quickintosh pages hidden behind the NotchBar Home (2026-12-23):** with `islandDashboard` on, rosa's
+  floating icon bar under the island is hidden (`qi/rosa/overlays/IslandDashboard.qml`, navigation item:
+  `visible: ... && !QsSingletons.Flags.islandDashboard`) and our Home links only to Stats and Calendar, so
+  the media player, lyrics, sound sources, file tray, clipboard, widget library and the other shelf pages
+  (1, 3-14) cannot be opened from the island. Details in `docs/ISLAND-DESIGN-REFS.md`.
 - **Calendar accounts (owner confirmed, 2026-12-23):** signed in; the island reads 5 calendars. Adding to a
   synced calendar from the island is tested on the local calendar only (add, edit, delete round trip); the owner
   checks Google/iCloud from the form.

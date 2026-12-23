@@ -77,8 +77,29 @@ later steps can point at them. We build our own design from them; nothing is cop
 - **Quick toggles as round buttons with a label under them** (Awake, Mic, Focus).
 
 ## Where we are against them
-Have: the NotchBar Home, Stats, Calendar (with weather, add/edit, reminders, meeting heads-up), the morph,
-the Claude ring, the timer chips, rosa's resting island (clock, timer, notices, the meeting badge).
-Not yet: a music card, live activities in the closed notch in this style, earbuds/devices card, volume and
-brightness strip, Weather card (planned, owner's reference to come), widget picker / tiles, floating tab
-bar, file shelf in this style, system notices in this style, the Claude card in full.
+Ours (YEMI): the NotchBar Home, Stats, Calendar (with weather, add/edit, reminders, meeting heads-up), the
+morph, the Claude ring, the timer chips, rosa's resting island (clock, timer, notices, the meeting badge).
+
+**Already in the imported Quickintosh dashboard** (owner's reminder, 2026-12-23). Rosa's island dashboard
+(`qi/rosa/overlays/IslandDashboard.qml`) has 15 pages from `qi/island-shelf/`; with the NotchBar Home on,
+page 0 is our Home and the rest are still there:
+- 1 Forecast (`ShelfForecast`), 2 Performance (`ShelfStats`), 3 **Media player** (`ShelfMedia`: art, seek,
+  transport), 9 **Lyrics** (`LyricsShelf`), 10 **Sound sources** (`AudioShelf`: the output picker).
+- 4 Notifications, 5 Camera mirror (`ShelfCamera`), 6 **File tray** (`FileTray`, plus the drag basket),
+  7 Clipboard, 11 Live Activities list, 12 Stay Awake, 14 Storage.
+- 8 **Widget library** (`WidgetLibrary`) and 13 one widget full size: this is the widget picker. The old
+  Home (`HomeEditor`, slots `shelfSlot1..4`) is the Toppnotch-style row of tiles with Edit.
+- A **floating icon bar under the island** (Home, File tray, Widgets, favourites): the Droppy/Toppnotch bar.
+- Rosa's small cards (`qi/rosa/overlays/cards/`): Media, Bluetooth, OSD (volume/brightness), Weather,
+  Battery/Power, Timer, Alarm, Call, Notification, Record, Screenshot, VPN, Wi-Fi.
+- Quickintosh's own Mac top bar also has a **Control Center** (Wi-Fi, Bluetooth, Ethernet panels) and a
+  notch dashboard with Media, Calendar, Focus, Notes, Tasks, Performance and live activities (media, timer,
+  stopwatch, alarm, battery, Bluetooth, capture, game mode); that top bar is not the one running today.
+
+**Find:** with the NotchBar Home on, the floating icon bar is hidden (`visible: ... &&
+!QsSingletons.Flags.islandDashboard`), and Home links only to Stats and Calendar, so pages 1 and 3 to 14
+(the media player, lyrics, sound sources, file tray, widget library...) cannot be reached from the island.
+
+So the next phase is mostly **reaching and restyling what exists**, not building from zero. Still missing
+in any form: an earbuds battery card (left/right/case), the full Claude card, the Glance-style devices
+panel with round toggles, and the closed-notch live activities in the reference style.
