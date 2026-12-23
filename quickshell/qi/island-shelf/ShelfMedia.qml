@@ -47,7 +47,6 @@ Item {
  Component.onDestruction:if(held)MprisState.watchPosition(false)
  MouseArea{anchors.fill:parent;acceptedButtons:Qt.RightButton;onClicked:event=>contextMenu.toggleAt(root,event.x,event.y)}
  ShelfMenu{id:contextMenu
-  ShelfMenuItem{symbol:'notch/list.svg';text:I18n.tr('Playing Next');onTriggered:root.openQueue()}
   ShelfMenuItem{symbol:'notch/type.svg';text:I18n.tr('Lyrics');onTriggered:root.openLyrics()}
   ShelfMenuItem{symbol:'notch/layout.svg';text:I18n.tr('Customize Home');onTriggered:{ShelfState.reveal(0);ShelfState.editing=true}}
   ShelfMenu{id:sourcesMenu;title:I18n.tr('Source')
@@ -133,7 +132,7 @@ Item {
   }
   RowLayout {
    id:transport;Layout.fillWidth:true;Layout.maximumHeight:Layout.preferredHeight;Layout.preferredHeight:root.queueSelected ? 56:root.portrait ? 54:40;spacing:Math.max(2,Math.min(18,(transport.width-144-(root.showUtilityButtons ? (root.queueSelected ? 108:96):0))/6))
-   ShelfButton{objectName:"player-queue-button";visible:root.showUtilityButtons;implicitWidth:root.queueSelected ? 52:40;implicitHeight:root.queueSelected ? 52:40;Layout.leftMargin:6;selected:root.queueSelected;flat:true;icon:'notch/list.svg';iconSize:26;accessibleLabel:I18n.tr('Playing Next');onClicked:root.openQueue()}
+   ShelfButton{objectName:"player-queue-button";visible:false /* YEMI-Shell: no queue */;implicitWidth:root.queueSelected ? 52:40;implicitHeight:root.queueSelected ? 52:40;Layout.leftMargin:6;selected:root.queueSelected;flat:true;icon:'notch/list.svg';iconSize:26;accessibleLabel:I18n.tr('Playing Next');onClicked:root.openQueue()}
    Item{Layout.fillWidth:true}
    MediaTransport {
     Layout.fillHeight:true

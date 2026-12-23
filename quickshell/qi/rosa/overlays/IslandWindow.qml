@@ -198,7 +198,8 @@ PanelWindow {
         // YEMI-Shell: meeting tap: the meeting flash joins the meeting
         if(hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
-        if(wideKind===""){toggleDashboardFromPointer();return}
+        // YEMI-Shell: tap opens the dashboard, also while music plays
+        if(wideKind==="" || wideKind==="media"){toggleDashboardFromPointer();return}
         force.stop()
         hushed=false
         forced=true

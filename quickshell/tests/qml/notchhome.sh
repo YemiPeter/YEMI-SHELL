@@ -466,6 +466,10 @@ dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
 for want in 'NHJ.scaleFor(IslandConfig.s("shelfWidth"))' 'u: panel.notchScale' 'enabled: panel.expanded && !panel.notchTyping' 'onTypingChanged: panel.notchTyping = typing' 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'NotchBar shape follows' 'NotchBar spring' 'objectName: "notchNav"' 'Region { item: notchNav; radius: 22 }' 'onNotchViewRequestChanged' 'QsSingletons.Flags.islandDashboard ? notchMusic:media' 'NotchMusic.NotchMusic' 'NotchBar music fixed size'; do
     grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 done
+grep -qF 'wideKind==="" || wideKind==="media"){toggleDashboardFromPointer()' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF 'visible:false /* YEMI-Shell: no queue */' "$qs_root/qi/island-shelf/ShelfMedia.qml" \
+  && ! grep -qF "text:I18n.tr('Playing Next')" "$qs_root/qi/island-shelf/ShelfMedia.qml" "$qs_root/qi/island-shelf/FloatingMusic.qml" \
+  || { echo "rosa: tap-to-dashboard or no-queue patch missing (qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 # Regression (2026-12-23): a second `visible:` on rosa's floating buttons made the whole dashboard fail
 # to load ("Property value set multiple times"), which took the Mac style down. One binding only.
 nav="$(awk '/id:navigation$/{f=1} f&&/HoverHandler/{exit} f' "$dash" | grep -c 'visible:' || true)"

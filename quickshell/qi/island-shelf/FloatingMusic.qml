@@ -91,7 +91,7 @@ FloatingWindow {
     ShelfMenu{id:options
      ShelfMenuItem{text:I18n.tr('Shuffle');checkable:true;checked:MprisState.shuffle;enabled:MprisState.shuffleSupported;onTriggered:MprisState.toggleShuffle()}
      ShelfMenuItem{text:I18n.tr('Repeat');checkable:true;checked:MprisState.loopActive;enabled:MprisState.loopSupported;onTriggered:MprisState.cycleLoop()}
-     ShelfMenuItem{text:I18n.tr('Playing Next');onTriggered:root.content='queue'}
+     /* YEMI-Shell: no queue (Playing Next removed) */
      ShelfMenuItem{text:I18n.tr('Lyrics');onTriggered:root.content='lyrics'}
     }
    }

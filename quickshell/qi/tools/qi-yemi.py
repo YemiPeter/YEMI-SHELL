@@ -1031,5 +1031,40 @@ def rosanotchmusicfixed(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusicfixed)
 
+def shelfnoqueue(s):
+    # Owner, 2026-12-23: the "Playing Next" queue does not work here (players give no queue), so the
+    # media card has no queue button and the menus no "Playing Next".
+    if 'YEMI-Shell: no queue' not in s:
+        old = 'ShelfButton{objectName:"player-queue-button";visible:root.showUtilityButtons;'
+        assert s.count(old) == 1, 'queue button'
+        s = s.replace(old, 'ShelfButton{objectName:"player-queue-button";visible:false /* YEMI-Shell: no queue */;')
+        old = "  ShelfMenuItem{symbol:'notch/list.svg';text:I18n.tr('Playing Next');onTriggered:root.openQueue()}\n"
+        assert s.count(old) == 1, 'queue menu'
+        s = s.replace(old, '')
+    return s
+
+patch('island-shelf/ShelfMedia.qml', shelfnoqueue)
+
+def floatingnoqueue(s):
+    if 'YEMI-Shell: no queue' not in s:
+        old = "ShelfMenuItem{text:I18n.tr('Playing Next');onTriggered:root.content='queue'}"
+        assert s.count(old) == 1, 'floating queue menu'
+        s = s.replace(old, "/* YEMI-Shell: no queue (Playing Next removed) */")
+    return s
+
+patch('island-shelf/FloatingMusic.qml', floatingnoqueue)
+
+def rosatapdashboard(s):
+    # Owner, 2026-12-23: a tap on the island opens the dashboard even while music plays (it used to
+    # open the media activity every time).
+    if 'YEMI-Shell: tap opens the dashboard' not in s:
+        old = '        if(wideKind===""){toggleDashboardFromPointer();return}\n'
+        assert s.count(old) == 1, 'expandCompactActivity'
+        s = s.replace(old, '        // YEMI-Shell: tap opens the dashboard, also while music plays\n'
+                           '        if(wideKind==="" || wideKind==="media"){toggleDashboardFromPointer();return}\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosatapdashboard)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
