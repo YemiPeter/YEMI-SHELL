@@ -897,5 +897,68 @@ def weatherpage(s):
 
 patch('settingsapp/WeatherPage.qml', weatherpage)
 
+def rosanotchnav(s):
+    # Owner, 2026-12-23: a small floating icon bar under the NotchBar dashboard (Toppnotch / Glance
+    # reference): one dark pill, the open page as a light capsule with its name, the rest icons only.
+    # It reaches rosa's shelf pages that the NotchBar Home hid (music, notifications, file tray,
+    # clipboard, widgets) and the Home/Calendar views. rosa's own bar stays as it was for the old Home.
+    if 'YEMI-Shell: NotchBar nav' not in s:
+        old = '    Connections{target:ShelfNavigation;function onWidgetsShownChanged()'
+        assert s.count(old) == 1, 'nav anchor'
+        bar = (
+            '    // YEMI-Shell: NotchBar nav: floating icon bar under the dashboard\n'
+            '    property string notchViewRequest: ""\n'
+            '    function notchGo(page, view){ panel.selectPage(page); if(page===0){ panel.notchViewRequest=""; panel.notchViewRequest=view } }\n'
+            '    Rectangle {\n'
+            '        id: notchNav; objectName: "notchNav"\n'
+            '        anchors.horizontalCenter: parent.horizontalCenter\n'
+            '        y: body.height+14\n'
+            '        width: notchNavRow.implicitWidth+12; height: 44; radius: 22\n'
+            '        color: "#e60c0c0e"; border.width: 1; border.color: "#1fffffff"\n'
+            '        opacity: QsSingletons.Flags.islandDashboard && panel.expandedBody && body.height>panel.bodyHeight-4 ? 1:0\n'
+            '        visible: opacity>0.001; enabled: visible\n'
+            '        Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:160}}\n'
+            '        HoverHandler{onHoveredChanged:panel.pointerChanged(hovered)}\n'
+            '        RowLayout {\n'
+            '            id: notchNavRow; anchors.centerIn: parent; spacing: 4\n'
+            '            Repeater {\n'
+            '                model: [\n'
+            '                    {key:"home",page:0,view:"home",icon:"home",label:"Home"},\n'
+            '                    {key:"music",page:3,view:"",icon:"music",label:"Music"},\n'
+            '                    {key:"calendar",page:0,view:"calendar",icon:"calender",label:"Calendar"},\n'
+            '                    {key:"notifications",page:4,view:"",icon:"bell",label:"Notifications"},\n'
+            '                    {key:"tray",page:6,view:"",icon:"inbox",label:"File tray"},\n'
+            '                    {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},\n'
+            '                    {key:"widgets",page:8,view:"",icon:"grid",label:"Widgets"}]\n'
+            '                ShelfButton {\n'
+            '                    required property var modelData\n'
+            '                    readonly property bool here: panel.page===modelData.page && (modelData.page!==0 || (panel.notchView==="stats" ? modelData.view==="home" : panel.notchView===modelData.view))\n'
+            '                    objectName: "notchNav-"+modelData.key\n'
+            '                    implicitHeight: 34; Layout.preferredWidth: here ? implicitWidth : 38\n'
+            '                    flat: true; iconSize: 16; selected: here; selectedColor: "#2effffff"\n'
+            '                    foreground: here ? "white" : "#a6a6ad"\n'
+            '                    icon: "notch/"+modelData.icon+".svg"; text: here ? modelData.label : ""\n'
+            '                    accessibleLabel: modelData.label\n'
+            '                    badge: modelData.key==="tray" && !here ? ShelfState.items.length : 0\n'
+            '                    Behavior on Layout.preferredWidth{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180;easing.type:Easing.OutCubic}}\n'
+            '                    onClicked: panel.notchGo(modelData.page, modelData.view)\n'
+            '                }\n'
+            '            }\n'
+            '        }\n'
+            '    }\n')
+        s = s.replace(old, bar + old)
+        old = 'Region { item: navigation; radius: 18 }'
+        assert s.count(old) == 1, 'mask'
+        s = s.replace(old, old + ' Region { item: notchNav; radius: 22 }')
+        old = 'navigation.visible ? navigation.y+navigation.height:0)'
+        assert s.count(old) == 1, 'player surface'
+        s = s.replace(old, '(navigation.visible ? navigation.y+navigation.height:0), (notchNav.visible ? notchNav.y+notchNav.height:0))')
+        old = '        onViewChanged: panel.notchView = view\n'
+        assert s.count(old) == 1, 'notchHome view'
+        s = s.replace(old, old + '        Connections { target: panel; function onNotchViewRequestChanged() { if (panel.notchViewRequest) view = panel.notchViewRequest } }\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchnav)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

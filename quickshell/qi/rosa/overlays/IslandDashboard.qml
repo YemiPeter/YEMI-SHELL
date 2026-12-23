@@ -30,7 +30,7 @@ PanelWindow {
     id: panel
     readonly property var playerSurface:visible && expandedBody ? ({screen:output.name,screenWidth:output.width,
         x:(output.width-width)/2+body.x,width:body.width,
-        bottom:margins.top+Math.max(body.y+body.height,navigation.visible ? navigation.y+navigation.height:0)}) : null
+        bottom:margins.top+Math.max(body.y+body.height,(navigation.visible ? navigation.y+navigation.height:0), (notchNav.visible ? notchNav.y+notchNav.height:0))}) : null
     onPlayerSurfaceChanged:ShelfState.publishPlayerSurface(output.name,playerSurface)
     QtObject{property string ownerScreen:'';Component.onCompleted:ownerScreen=panel.output.name;Component.onDestruction:if(ownerScreen)ShelfState.publishPlayerSurface(ownerScreen,null)}
     required property var output
@@ -234,7 +234,7 @@ PanelWindow {
         return I18n.tr('Clear')
     }
 
-    mask: Region { item:ShelfState.menuCount>0 ? panel.contentItem:body; radius:ShelfState.menuCount>0 ? 0:panel.attachedNotch ? 0:52; Region { item: navigation; radius: 18 } Region{item:notchWings} }
+    mask: Region { item:ShelfState.menuCount>0 ? panel.contentItem:body; radius:ShelfState.menuCount>0 ? 0:panel.attachedNotch ? 0:52; Region { item: navigation; radius: 18 } Region { item: notchNav; radius: 22 } Region{item:notchWings} }
     Shape{id:notchWings;visible:panel.attachedNotch && panel.geometryExpanded;anchors.top:body.top;anchors.horizontalCenter:body.horizontalCenter;width:visible ? body.width+56:0;height:visible ? 28:0;preferredRendererType:Shape.CurveRenderer
         ShapePath{strokeWidth:-1;fillColor:"black";startX:0;startY:0
             PathQuad{x:29;y:28;controlX:28;controlY:0}
@@ -255,6 +255,7 @@ PanelWindow {
         shown: panel.expanded
         resources: ResourcesState
         onViewChanged: panel.notchView = view
+        Connections { target: panel; function onNotchViewRequestChanged() { if (panel.notchViewRequest) view = panel.notchViewRequest } }
         u: panel.notchScale
         onTypingChanged: panel.notchTyping = typing
         // YEMI-Shell: NotchBar weather (rosa's WeatherState)
@@ -380,6 +381,46 @@ PanelWindow {
                             Image{visible:modelData.startsWith('app:');anchors.centerIn:parent;width:18;height:18;source:visible ? IconResolver.forAppId(modelData.substring(4)):'';fillMode:Image.PreserveAspectFit;sourceSize:Qt.size(36,36)}
                         }
                     }
+                }
+            }
+        }
+    }
+    // YEMI-Shell: NotchBar nav: floating icon bar under the dashboard
+    property string notchViewRequest: ""
+    function notchGo(page, view){ panel.selectPage(page); if(page===0){ panel.notchViewRequest=""; panel.notchViewRequest=view } }
+    Rectangle {
+        id: notchNav; objectName: "notchNav"
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: body.height+14
+        width: notchNavRow.implicitWidth+12; height: 44; radius: 22
+        color: "#e60c0c0e"; border.width: 1; border.color: "#1fffffff"
+        opacity: QsSingletons.Flags.islandDashboard && panel.expandedBody && body.height>panel.bodyHeight-4 ? 1:0
+        visible: opacity>0.001; enabled: visible
+        Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:160}}
+        HoverHandler{onHoveredChanged:panel.pointerChanged(hovered)}
+        RowLayout {
+            id: notchNavRow; anchors.centerIn: parent; spacing: 4
+            Repeater {
+                model: [
+                    {key:"home",page:0,view:"home",icon:"home",label:"Home"},
+                    {key:"music",page:3,view:"",icon:"music",label:"Music"},
+                    {key:"calendar",page:0,view:"calendar",icon:"calender",label:"Calendar"},
+                    {key:"notifications",page:4,view:"",icon:"bell",label:"Notifications"},
+                    {key:"tray",page:6,view:"",icon:"inbox",label:"File tray"},
+                    {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},
+                    {key:"widgets",page:8,view:"",icon:"grid",label:"Widgets"}]
+                ShelfButton {
+                    required property var modelData
+                    readonly property bool here: panel.page===modelData.page && (modelData.page!==0 || (panel.notchView==="stats" ? modelData.view==="home" : panel.notchView===modelData.view))
+                    objectName: "notchNav-"+modelData.key
+                    implicitHeight: 34; Layout.preferredWidth: here ? implicitWidth : 38
+                    flat: true; iconSize: 16; selected: here; selectedColor: "#2effffff"
+                    foreground: here ? "white" : "#a6a6ad"
+                    icon: "notch/"+modelData.icon+".svg"; text: here ? modelData.label : ""
+                    accessibleLabel: modelData.label
+                    badge: modelData.key==="tray" && !here ? ShelfState.items.length : 0
+                    Behavior on Layout.preferredWidth{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180;easing.type:Easing.OutCubic}}
+                    onClicked: panel.notchGo(modelData.page, modelData.view)
                 }
             }
         }

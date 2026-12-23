@@ -463,7 +463,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHHOME ok'; then
     echo "DONE bad=1"; exit 1
 fi
 dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-for want in 'NHJ.scaleFor(IslandConfig.s("shelfWidth"))' 'u: panel.notchScale' 'enabled: panel.expanded && !panel.notchTyping' 'onTypingChanged: panel.notchTyping = typing' 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'NotchBar shape follows' 'NotchBar spring'; do
+for want in 'NHJ.scaleFor(IslandConfig.s("shelfWidth"))' 'u: panel.notchScale' 'enabled: panel.expanded && !panel.notchTyping' 'onTypingChanged: panel.notchTyping = typing' 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'NotchBar shape follows' 'NotchBar spring' 'objectName: "notchNav"' 'Region { item: notchNav; radius: 22 }' 'onNotchViewRequestChanged'; do
     grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 done
 # Regression (2026-12-23): a second `visible:` on rosa's floating buttons made the whole dashboard fail
