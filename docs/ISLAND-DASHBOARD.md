@@ -84,6 +84,11 @@ pill's calendar, Home's dots and Up Next all see the same events. Built one step
 - **C3 Reminders:** a notification when an event's reminder is due (the shell's own notifications).
 - **C4 Edit and delete** an event from the schedule.
 
+## Later (owner, 2026-12-23)
+
+- **Weather card:** tap the weather on Home and the island morphs into its own Weather card. Waiting for the
+  owner's reference before starting.
+
 ## Where it lives
 
 - Switch: `Flags.islandDashboard` (default on). Off keeps rosa's own Home and tabs.
