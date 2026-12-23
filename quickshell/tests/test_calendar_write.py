@@ -83,5 +83,16 @@ class Check(unittest.TestCase):
         self.assertEqual(cw.check(form(calendar="")), "no calendar")
 
 
+
+class Repeat(unittest.TestCase):
+    def test_a_new_event_can_repeat(self):
+        v = cw.build_vevent(form(repeat="weekly"), "u", LAGOS, "x")
+        self.assertIn("RRULE:FREQ=WEEKLY", v)
+        self.assertIn("RRULE:FREQ=DAILY", cw.build_vevent(form(repeat="daily"), "u", LAGOS, "x"))
+        self.assertIn("RRULE:FREQ=MONTHLY", cw.build_vevent(form(repeat="monthly"), "u", LAGOS, "x"))
+        self.assertNotIn("RRULE", cw.build_vevent(form(repeat=""), "u", LAGOS, "x"))
+        self.assertNotIn("RRULE", cw.build_vevent(form(repeat="hourly; DROP"), "u", LAGOS, "x"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -99,7 +99,7 @@ Singleton {
     }
 
     /** Append an event and persist; reassigns `events` so bindings refresh. */
-    function add(dateStr, endDate, time, endTime, text, remind) {
+    function add(dateStr, endDate, time, endTime, text, remind, repeat) {
         var next = root.events.slice();
         next.push({
             id: root.nextId,
@@ -109,7 +109,9 @@ Singleton {
             endTime: endTime || "",
             text: text || "",
             // Minutes before the start for a reminder (-1 none); the island's Calendar card sets it (C2/C3).
-            remind: typeof remind === "number" ? remind : -1
+            remind: typeof remind === "number" ? remind : -1,
+            // "daily", "weekly", "monthly" or "" (once); services/repeats.js lays the dates out (island).
+            repeat: repeat || ""
         });
         root.nextId += 1;
         root.events = next;

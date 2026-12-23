@@ -25,6 +25,7 @@ import Quickshell.Services.UPower
 import Quickshell.Widgets
 import Quickshell.Io
 import "notchhome.js" as NH
+import "../../../services/repeats.js" as RP
 import "../../../services" as QsServices
 import "../../../modules/pill/Singletons" as PillS
 import "../../../singletons" as QsSingletons
@@ -84,7 +85,9 @@ Item {
     function stepMonth(delta) { const m = NH.shiftMonth(viewYear, viewMonth, delta); viewYear = m.year; viewMonth = m.month }
     readonly property var cells: NH.monthGrid(viewYear, viewMonth, todayIso)
     // The shell's own events and the ones from Online Accounts (Google, Microsoft, iCloud...).
-    readonly property var allEvents: PillS.Events.events.concat(QsServices.OnlineCalendars.events)
+    // The island's own repeating events laid out per date (services/repeats.js), as the reminders see them.
+    readonly property var repeatWindow: RP.windowAround(clock.date)
+    readonly property var allEvents: RP.expand(PillS.Events.events, repeatWindow.from, repeatWindow.to).concat(QsServices.OnlineCalendars.events)
     readonly property var eventDays: NH.eventDays(allEvents, cells)
     readonly property color accent: "#c084fc"
 
@@ -105,6 +108,7 @@ Item {
     property var formItem: null          // the schedule item being edited, or null for a new event
     property bool formAllDay: false
     property int formRemind: 15
+    property string formRepeat: ""       // "", "daily", "weekly", "monthly"
     property string formCalendar: ""     // "" = this computer (the shell's own events), else a calendar's uid
     property string formError: ""
     property string formDay: ""
@@ -113,6 +117,7 @@ Item {
         formDay = item ? item.date : (pickedDay || todayIso);
         formAllDay = !!item && item.time === "";
         formRemind = item ? item.remind : 15;
+        formRepeat = item ? (item.repeat || "") : "";
         formCalendar = item ? item.calendarUid : "";
         formError = "";
         formTitle.text = item ? item.title : "";
@@ -131,12 +136,12 @@ Item {
         const end = formAllDay ? "" : NH.parseTime(formEnd.text);
         const item = formItem;
         if (formCalendar === "") {
-            if (item) PillS.Events.update(item.id, { time: time, endTime: end, text: NH.withLink(title, item.link), remind: formRemind });
-            else PillS.Events.add(formDay, "", time, end, title, formRemind);
+            if (item) PillS.Events.update(item.id, { time: time, endTime: end, text: NH.withLink(title, item.link), remind: formRemind, repeat: formRepeat });
+            else PillS.Events.add(formDay, "", time, end, title, formRemind, formRepeat);
         } else {
             QsServices.OnlineCalendars.write({ action: item ? "edit" : "add", calendar: formCalendar, uid: item ? item.uid : "",
                                                title: title, date: formDay, allDay: formAllDay, time: time, endTime: end,
-                                               remind: formRemind });
+                                               remind: formRemind, repeat: item ? "" : formRepeat });
         }
         closeForm();
     }
@@ -1709,7 +1714,7 @@ Item {
                             radius: height / 2
                             color: schedItem.confirming ? "#dc2626" : delHover.hovered ? "#7f1d1d" : root.capsule
                             Glyph { visible: !schedItem.confirming; anchors.centerIn: parent; name: "trash"; size: NH.px(11, root.u); tint: "white" }
-                            Text { id: delText; visible: schedItem.confirming; anchors.centerIn: parent; text: "Delete?"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11, root.u); font.weight: Font.DemiBold }
+                            Text { id: delText; visible: schedItem.confirming; anchors.centerIn: parent; text: modelData.repeat ? "Delete all?" : "Delete?"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11, root.u); font.weight: Font.DemiBold }
                             HoverHandler { id: delHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: { if (schedItem.confirming) { schedItem.confirming = false; root.deleteEvent(modelData) } else schedItem.confirming = true } }
                         }
@@ -1772,6 +1777,22 @@ Item {
                             label: NH.remindLabel(modelData)
                             selected: root.formRemind === modelData
                             onPicked: root.formRemind = modelData
+                        }
+                    }
+                }
+                Text { visible: !root.formItem || root.formCalendar === ""; text: "Repeat"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(10.5, root.u); font.weight: Font.DemiBold }
+                Flow {
+                    visible: !root.formItem || root.formCalendar === ""
+                    width: parent.width
+                    spacing: NH.px(5, root.u)
+                    Repeater {
+                        model: RP.REPEATS
+                        delegate: FormChip {
+                            required property string modelData
+                            objectName: "notchFormRepeat" + (modelData || "never")
+                            label: RP.repeatLabel(modelData)
+                            selected: root.formRepeat === modelData
+                            onPicked: root.formRepeat = modelData
                         }
                     }
                 }

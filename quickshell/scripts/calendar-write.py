@@ -7,7 +7,7 @@ or, through this script, to a calendar from GNOME Online Accounts (Google, iClou
 
   {"action": "add"|"edit"|"delete", "calendar": "<source uid>", "uid": "<event uid, edit/delete>",
    "title": "...", "date": "YYYY-MM-DD", "allDay": true|false, "time": "HH:MM", "endTime": "HH:MM",
-   "remind": minutes before (-1 = none)}
+   "remind": minutes before (-1 = none), "repeat": "" | "daily" | "weekly" | "monthly" (new events)}
 
 Prints {"ok": true, "uid": "..."} or {"ok": false, "error": "..."}. Times are written in UTC (no time zone
 tables needed); an edit keeps everything it does not change (description, attendees, ...), and replaces the
@@ -57,9 +57,14 @@ def alarm_lines(remind):
     return ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Reminder", "TRIGGER;RELATED=START:-PT%dM" % r, "END:VALARM"]
 
 
+REPEAT_RULES = {"daily": "RRULE:FREQ=DAILY", "weekly": "RRULE:FREQ=WEEKLY", "monthly": "RRULE:FREQ=MONTHLY"}
+
+
 def build_vevent(f, uid, zone, stamp):
+    """A new event; `repeat` ("daily", "weekly", "monthly") adds the standard repeat rule (anything else: once)."""
+    rule = [REPEAT_RULES[f["repeat"]]] if f.get("repeat") in REPEAT_RULES else []
     return "\r\n".join(["BEGIN:VEVENT", "UID:" + uid, "DTSTAMP:" + stamp, "SUMMARY:" + escape(f["title"])]
-                       + time_lines(f, zone) + alarm_lines(f.get("remind")) + ["END:VEVENT"]) + "\r\n"
+                       + time_lines(f, zone) + rule + alarm_lines(f.get("remind")) + ["END:VEVENT"]) + "\r\n"
 
 
 def unfold(text):

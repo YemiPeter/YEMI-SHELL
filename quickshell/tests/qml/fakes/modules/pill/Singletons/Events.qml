@@ -7,10 +7,10 @@ Singleton {
     property var events: []
     property int nextId: 100
     function forDate(d) { return events.filter(function(e) { return e.date === d; }); }
-    function add(dateStr, endDate, time, endTime, text, remind) {
+    function add(dateStr, endDate, time, endTime, text, remind, repeat) {
         const next = root.events.slice();
         next.push({ id: root.nextId, date: dateStr, endDate: endDate || "", time: time || "", endTime: endTime || "",
-                    text: text || "", remind: typeof remind === "number" ? remind : -1 });
+                    text: text || "", remind: typeof remind === "number" ? remind : -1, repeat: repeat || "" });
         root.nextId += 1;
         root.events = next;
     }

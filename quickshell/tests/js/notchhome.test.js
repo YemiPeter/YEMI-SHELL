@@ -549,3 +549,13 @@ test("dayTile names the picked day like the reference", () => {
     assert.strictEqual(N.dayTile("2026-12-23").weekday, "Wednesday");
     assert.strictEqual(N.dayTile("nope"), null);
 });
+
+test("daySchedule uses that day's instance of a repeating event and says it repeats", () => {
+    const ev = [{ id: 8, date: "2026-12-16", repeat: "weekly", time: "09:00", endTime: "", text: "Gym", remind: 5 },
+                { id: 8, date: "2026-12-23", repeat: "weekly", time: "09:00", endTime: "", text: "Gym", remind: 5, seriesDate: "2026-12-16" }];
+    const d = N.daySchedule(ev, "2026-12-23");
+    assert.strictEqual(d.length, 1);
+    assert.strictEqual(d[0].date, "2026-12-23");
+    assert.strictEqual(d[0].repeat, "weekly");
+    assert.strictEqual(d[0].editable, true);
+});

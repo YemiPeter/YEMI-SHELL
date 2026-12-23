@@ -23,6 +23,8 @@ mkdir -p "$tmp/qi/yemi"
 cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
 # Fakes of the shell services the left column reads (Players, the pill's Events).
 cp -r "$here/fakes/." "$tmp/" 2>/dev/null || true
+# The island lays out repeating events with the shell's own services/repeats.js.
+cp "$qs_root/services/repeats.js" "$tmp/services/"
 
 # A sample of what scripts/claude-usage-statusline.sh saves (the reference's numbers).
 now="$(date +%s)"
@@ -382,6 +384,20 @@ ShellRoot {
                 if (!added || added.text !== "Dentist" || added.time !== "14:00" || added.endTime !== "15:15" || added.remind !== 30 || added.date !== "2027-03-04")
                     bad.push("added event: " + JSON.stringify(added));
                 if (home.formOpen || home.typing) bad.push("form still open after saving");
+                // Repeat (owner, 2026-12-23): a weekly event shows the next week too, and deletes as a series.
+                home.openForm(null);
+                find(home, "notchFormTitle").text = "Gym class";
+                find(home, "notchFormStart").text = "7";
+                home.formRepeat = "weekly";
+                home.saveForm();
+                var gym = FakePill.Events.events[FakePill.Events.events.length - 1];
+                if (!gym || gym.repeat !== "weekly") bad.push("repeat not saved: " + JSON.stringify(gym));
+                home.pickedDay = "2027-03-11";
+                var g = schedOf(home).filter(function (x) { return x.title === "Gym class"; });
+                if (g.length !== 1 || g[0].date !== "2027-03-11") bad.push("weekly event not on the next week: " + JSON.stringify(g));
+                home.deleteEvent(g[0]);
+                if (FakePill.Events.events.some(function (e) { return e.text === "Gym class"; })) bad.push("series not deleted");
+                home.pickedDay = "2027-03-04";
                 FakeSvc.OnlineCalendars.calendars = [{ name: "Work", colour: "#33b679", backend: "caldav", uid: "cal1", writable: true },
                                                      { name: "Holidays", colour: "#888", backend: "caldav", uid: "cal2", writable: false }];
                 home.openForm(null);

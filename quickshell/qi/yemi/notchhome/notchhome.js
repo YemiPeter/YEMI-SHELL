@@ -521,7 +521,13 @@ function daySchedule(events, iso) {
     var all = dayEvents(events, iso, 1000);
     var src = events || [];
     var byKey = {};
-    for (var i = 0; i < src.length; i++) if (src[i]) byKey[src[i].id] = src[i];
+    // The entry for this day (a repeating event has one per date, all with the same id).
+    for (var i = 0; i < src.length; i++) {
+        var x = src[i];
+        if (!x || !x.date) continue;
+        var last = x.endDate && x.endDate.length > 0 ? x.endDate : x.date;
+        if (x.date <= iso && iso <= last) byKey[x.id] = x;
+    }
     return all.map(function (e) {
         var ev = byKey[e.id] || {};
         var start = minutesOf(ev.time), end = minutesOf(ev.endTime);
@@ -530,7 +536,8 @@ function daySchedule(events, iso) {
                  // C4: what the edit form needs
                  date: ev.date || iso, time: ev.time || "", endTime: ev.endTime || "",
                  remind: typeof ev.remind === "number" ? ev.remind : -1,
-                 calendarUid: ev.calendarUid || "", uid: ev.uid || "", editable: canEdit(ev) };
+                 calendarUid: ev.calendarUid || "", uid: ev.uid || "", editable: canEdit(ev),
+                 repeat: ev.repeat || "" };
     });
 }
 

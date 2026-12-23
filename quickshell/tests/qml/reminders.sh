@@ -7,7 +7,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/services" "$tmp/modules/pill/Singletons" "$tmp/bin" "$tmp/state/yemi-shell"
-cp "$qs_root/services/Reminders.qml" "$qs_root/services/reminders.js" "$tmp/services/"
+cp "$qs_root/services/Reminders.qml" "$qs_root/services/reminders.js" "$qs_root/services/repeats.js" "$tmp/services/"
 cat > "$tmp/services/OnlineCalendars.qml" <<'QML'
 pragma Singleton
 import QtQuick
@@ -38,7 +38,9 @@ ShellRoot {
         var soon = new Date(Date.now() + 10 * 60000), later = new Date(Date.now() + 3 * 3600000);
         function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) }
         function hm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()) }
+        var lastWeek = new Date(soon.getTime() - 7 * 86400000);
         P.Events.events = [{ id: 1, date: iso(soon), time: hm(soon), endTime: "", text: "Dentist", remind: 15 },
+                           { id: 3, date: iso(lastWeek), time: hm(soon), endTime: "", text: "Weekly sync", remind: 15, repeat: "weekly" },
                            { id: 2, date: iso(soon), time: hm(soon), endTime: "", text: "No reminder", remind: -1 }];
         S.OnlineCalendars.events = [{ id: "c:u:1", date: iso(later), time: hm(later), endTime: "", text: "Later", remind: 15 }];
         S.Reminders.check();
@@ -53,12 +55,13 @@ errors="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError
 sleep 0.5
 bad=0
 n="$(grep -c . "$tmp/sent.log" 2>/dev/null || echo 0)"
-[ "$n" = "1" ] || { echo "expected 1 notification, got $n: $(cat "$tmp/sent.log" 2>/dev/null)"; bad=1; }
+[ "$n" = "2" ] || { echo "expected 2 notifications (one a weekly repeat), got $n: $(cat "$tmp/sent.log" 2>/dev/null)"; bad=1; }
+grep -q "Weekly sync" "$tmp/sent.log" 2>/dev/null || { echo "a repeating event did not remind this week"; bad=1; }
 grep -qE "Dentist In (9|10) min" "$tmp/sent.log" 2>/dev/null || { echo "wrong notification: $(cat "$tmp/sent.log" 2>/dev/null)"; bad=1; }
 [ -s "$tmp/state/yemi-shell/reminders-fired.json" ] || { echo "fired list not saved"; bad=1; }
 run >/dev/null
 sleep 0.5
 n="$(grep -c . "$tmp/sent.log" 2>/dev/null || echo 0)"
-[ "$n" = "1" ] || { echo "a restart repeated the reminder ($n sent)"; bad=1; }
+[ "$n" = "2" ] || { echo "a restart repeated the reminder ($n sent)"; bad=1; }
 echo "DONE bad=$bad"
 [ "$bad" = 0 ]
