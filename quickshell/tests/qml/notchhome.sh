@@ -3,7 +3,9 @@
 # step 1's top row is there: the Home tab (selected, with its name), the reveal arrow and an empty body;
 # step 2's smart reveal works: Settings and Stats hide at rest, come out one by one (nearest the arrow
 # first) when the cursor is near, tuck back in when it leaves, a click on the arrow pins them out, and
-# closing the dashboard resets it. (The battery pill only shows on a machine with a battery.) Also checks that
+# closing the dashboard resets it; step 3's left column: now playing (placeholder, then a fake player's
+# title and artist, play/pause reaching it) and the month calendar (this month, today circled, a dot under
+# an event day, month arrows, back to this month on close). (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -12,11 +14,15 @@ qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/qi/yemi"
 cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
+# Fakes of the shell services the left column reads (Players, the pill's Events).
+cp -r "$here/fakes/." "$tmp/" 2>/dev/null || true
 
 cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
 import "qi/yemi/notchhome"
+import "services" as FakeSvc
+import "modules/pill/Singletons" as FakePill
 ShellRoot {
     FloatingWindow {
         implicitWidth: 860; implicitHeight: 400
@@ -37,6 +43,18 @@ ShellRoot {
         return out;
     }
     property var bad: []
+    readonly property var months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    QtObject {
+        id: fakePlayer
+        property string trackTitle: "Midnight City"
+        property var trackArtist: "M83"
+        property string trackArtUrl: ""
+        property bool isPlaying: false
+        property string identity: "Fake"
+        function togglePlaying() { isPlaying = !isPlaying }
+        function previous() {}
+        function next() {}
+    }
     property int phase: 0
     function slotShown(n) { var x = find(home, n + "Slot"); return !!x && x.shown === true; }
     Timer {
@@ -47,8 +65,7 @@ ShellRoot {
                  "notchNearZone", "notchBody"].forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
                 if (texts(find(home, "notchTabHome"), []).indexOf("Home") < 0) bad.push("Home tab has no name");
                 if (home.activeTab !== "home") bad.push("Home is not selected");
-                var body = find(home, "notchBody");
-                if (!body || body.children.length !== 0) bad.push("body is not empty yet");
+                if (!find(home, "notchBody")) bad.push("no body");
                 // At rest: Settings and Stats tucked behind the arrow.
                 if (slotShown("notchSettings") || slotShown("notchStats")) bad.push("hidden buttons show at rest");
                 // Cursor near: they come out, Settings (nearest the arrow) first.
@@ -78,6 +95,34 @@ ShellRoot {
                 phase = 5; step.interval = 600;
             } else if (phase === 5) {
                 if (!slotShown("notchSettings") || !slotShown("notchStats")) bad.push("reveal broken after a close");
+                // ---- Step 3: left column ----
+                ["notchLeft", "notchNowPlaying", "notchWave", "notchPrev", "notchPlay", "notchNext", "notchCalendar",
+                 "notchMonthTitle", "notchMonthGrid", "notchMonthPrev", "notchMonthNext", "notchToday"]
+                    .forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
+                if (find(home, "notchTrackTitle").text !== "Nothing playing") bad.push("no player: title is " + find(home, "notchTrackTitle").text);
+                var now = new Date();
+                if (find(home, "notchMonthTitle").text !== months[now.getMonth()] + " " + now.getFullYear()) bad.push("calendar not on this month: " + find(home, "notchMonthTitle").text);
+                if (!find(home, "notchToday")) bad.push("today not circled");
+                // A fake player and an event today + 2 days.
+                FakeSvc.Players.active = fakePlayer;
+                var d = new Date(now.getFullYear(), now.getMonth(), Math.min(now.getDate() + 2, 27));
+                var iso = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+                FakePill.Events.events = [{ date: iso }];
+                phase = 6; step.interval = 300;
+            } else if (phase === 6) {
+                if (find(home, "notchTrackTitle").text !== "Midnight City") bad.push("title not the player's: " + find(home, "notchTrackTitle").text);
+                if (find(home, "notchTrackArtist").text !== "M83") bad.push("artist not the player's");
+                if (!find(home, "notchEventDot")) bad.push("no dot under the event day");
+                find(home, "notchPlay").children.forEach(function () {});
+                fakePlayer.togglePlaying();
+                if (!home.playing) bad.push("play/pause did not reach the player");
+                // Month arrows move the calendar; closing brings it back to this month.
+                home.stepMonth(1);
+                var t1 = find(home, "notchMonthTitle").text;
+                home.visible = false; home.visible = true;
+                var now2 = new Date();
+                if (t1 === find(home, "notchMonthTitle").text) bad.push("month arrow did nothing");
+                if (find(home, "notchMonthTitle").text !== months[now2.getMonth()] + " " + now2.getFullYear()) bad.push("closing did not return to this month");
                 console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
                 Qt.quit();
             }

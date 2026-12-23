@@ -80,8 +80,8 @@ has seen and approved the step before it.
 | Step | State |
 |---|---|
 | 1 Frame | done (owner approved, 2026-12-23) |
-| 2 Smart reveal | built and live (2026-12-23); waiting for the owner's review. Settings and Stats hide behind the arrow (Stats does nothing until step 6) |
-| 3 Home left | not started |
+| 2 Smart reveal | done (owner approved, 2026-12-23). Settings and Stats hide behind the arrow (Stats does nothing until step 6) |
+| 3 Home left | built and live (2026-12-23); waiting for the owner's review. Player: the shell's `Players.active`; event dots: the pill's `Events`; the waveform is four animated bars (no cava process) |
 | 4 Home middle | not started |
 | 5 Home right | not started |
 | 6 Stats card | not started |

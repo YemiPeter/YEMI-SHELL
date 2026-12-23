@@ -1,15 +1,21 @@
-// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-2: the top row.
+// YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-3: the top row
+// and the left column (now playing, month calendar).
 //   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
 //   Right: the battery pill and the reveal arrow. Settings (opens the Settings window) and Stats (its
 //          card comes in step 6) hide behind the arrow: they slide out one by one when the cursor
 //          comes near that corner and tuck back in after it leaves; a click on the arrow pins them out.
-// The body below the row is empty until steps 3 to 5 fill it. Rosa's dashboard (IslandDashboard.qml,
+// Body, left column: now playing (the shell's active player, as the pill and media keys pick it) and the
+// month calendar (today circled, a dot under days with an event from the pill's Events). The middle and
+// right columns come in steps 4 and 5. Rosa's dashboard (IslandDashboard.qml,
 // patched by qi/tools/qi-yemi.py) loads this as its page 0 while Flags.islandDashboard is on.
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.UPower
+import Quickshell.Widgets
 import "notchhome.js" as NH
+import "../../../services" as QsServices
+import "../../../modules/pill/Singletons" as PillS
 
 Item {
     id: root
@@ -44,7 +50,20 @@ Item {
         levelSweep.start();
     }
     NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
-    onVisibleChanged: if (!visible) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0 }
+    onVisibleChanged: if (!visible) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0; root.showThisMonth() }
+
+    // ---- Step 3: data for the left column ---------------------------------------------------
+    readonly property var player: QsServices.Players.active
+    readonly property bool playing: !!player && player.isPlaying === true
+    SystemClock { id: clock; precision: SystemClock.Hours }
+    readonly property string todayIso: NH.isoDate(clock.date.getFullYear(), clock.date.getMonth(), clock.date.getDate())
+    property int viewYear: clock.date.getFullYear()
+    property int viewMonth: clock.date.getMonth()
+    function showThisMonth() { viewYear = clock.date.getFullYear(); viewMonth = clock.date.getMonth() }
+    function stepMonth(delta) { const m = NH.shiftMonth(viewYear, viewMonth, delta); viewYear = m.year; viewMonth = m.month }
+    readonly property var cells: NH.monthGrid(viewYear, viewMonth, todayIso)
+    readonly property var eventDays: NH.eventDays(PillS.Events.events, cells)
+    readonly property color accent: "#c084fc"
     Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
@@ -53,13 +72,15 @@ Item {
         property string name
         property color tint: "white"
         property real size: 14
+        // Filled shapes (play, pause, previous, next) instead of an outline.
+        property bool filled: false
         width: size
         height: size
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            strokeColor: glyph.tint
-            strokeWidth: 2
-            fillColor: "transparent"
+            strokeColor: glyph.filled ? "transparent" : glyph.tint
+            strokeWidth: glyph.filled ? 0 : 2
+            fillColor: glyph.filled ? glyph.tint : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
             scale: Qt.size(glyph.size / 24, glyph.size / 24)
@@ -272,13 +293,262 @@ Item {
         }
     }
 
-    // ---- Body: empty until step 3 ------------------------------------------------------------
+    // ---- Body ------------------------------------------------------------------------------
     Item {
+        id: body
         objectName: "notchBody"
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: header.bottom
-        anchors.topMargin: NH.px(14, root.u)
+        anchors.topMargin: NH.px(16, root.u)
         anchors.bottom: parent.bottom
+
+        // Left column: now playing, then the month calendar.
+        Column {
+            id: leftColumn
+            objectName: "notchLeft"
+            anchors.left: parent.left
+            anchors.top: parent.top
+            width: NH.px(262, root.u)
+            spacing: NH.px(14, root.u)
+
+            // Now playing.
+            Item {
+                id: nowPlaying
+                objectName: "notchNowPlaying"
+                width: parent.width
+                height: NH.px(96, root.u)
+
+                ClippingRectangle {
+                    id: art
+                    width: NH.px(46, root.u)
+                    height: width
+                    radius: NH.px(10, root.u)
+                    color: "#2a1f3d"
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "#e05fa8" }
+                            GradientStop { position: 1; color: "#8b5cf6" }
+                        }
+                    }
+                    Image {
+                        anchors.fill: parent
+                        source: root.player && root.player.trackArtUrl ? root.player.trackArtUrl : ""
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        sourceSize: Qt.size(NH.px(92, root.u), NH.px(92, root.u))
+                        visible: status === Image.Ready
+                    }
+                    Rectangle {
+                        anchors.centerIn: parent
+                        visible: !(root.player && root.player.trackArtUrl)
+                        width: NH.px(14, root.u); height: width; radius: width / 2
+                        color: "#f5f5f5"
+                    }
+                }
+
+                Column {
+                    anchors.left: art.right
+                    anchors.leftMargin: NH.px(12, root.u)
+                    anchors.right: wave.left
+                    anchors.rightMargin: NH.px(8, root.u)
+                    anchors.verticalCenter: art.verticalCenter
+                    spacing: NH.px(2, root.u)
+                    Text {
+                        objectName: "notchTrackTitle"
+                        width: parent.width
+                        text: NH.trackTitle(root.player)
+                        color: "white"
+                        elide: Text.ElideRight
+                        font.family: root.font
+                        font.pixelSize: NH.px(14, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                    Text {
+                        objectName: "notchTrackArtist"
+                        width: parent.width
+                        text: NH.trackArtist(root.player)
+                        visible: text !== ""
+                        color: root.iconGrey
+                        elide: Text.ElideRight
+                        font.family: root.font
+                        font.pixelSize: NH.px(11.5, root.u)
+                    }
+                }
+
+                // A small waveform: four bars that move only while music plays and the page is shown.
+                Row {
+                    id: wave
+                    objectName: "notchWave"
+                    anchors.right: parent.right
+                    anchors.verticalCenter: art.verticalCenter
+                    spacing: NH.px(2.5, root.u)
+                    Repeater {
+                        model: [0.55, 1.0, 0.7, 0.85]
+                        delegate: Item {
+                            required property real modelData
+                            required property int index
+                            width: NH.px(3, root.u)
+                            height: NH.px(18, root.u)
+                            Rectangle {
+                                id: bar
+                                anchors.bottom: parent.bottom
+                                width: parent.width
+                                radius: width / 2
+                                color: root.accent
+                                opacity: root.playing ? 1 : 0.45
+                                height: parent.height * (root.playing ? modelData : 0.3)
+                                SequentialAnimation on height {
+                                    running: root.playing && root.visible
+                                    loops: Animation.Infinite
+                                    NumberAnimation { to: bar.parent.height * 0.25; duration: 260 + index * 70; easing.type: Easing.InOutSine }
+                                    NumberAnimation { to: bar.parent.height * modelData; duration: 300 + index * 50; easing.type: Easing.InOutSine }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Previous, play/pause, next.
+                Row {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.bottom: parent.bottom
+                    spacing: NH.px(22, root.u)
+                    Repeater {
+                        model: [
+                            { name: "notchPrev", icon: "previous", big: false },
+                            { name: "notchPlay", icon: root.playing ? "pause" : "play", big: true },
+                            { name: "notchNext", icon: "next", big: false }
+                        ]
+                        delegate: Rectangle {
+                            required property var modelData
+                            objectName: modelData.name
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: modelData.big ? NH.px(34, root.u) : NH.px(26, root.u)
+                            height: width
+                            radius: width / 2
+                            color: modelData.big ? (controlHover.hovered ? "#3a3a3f" : root.selected) : (controlHover.hovered ? root.selected : "transparent")
+                            opacity: root.player ? 1 : 0.4
+                            Glyph {
+                                anchors.centerIn: parent
+                                name: modelData.icon
+                                size: modelData.big ? NH.px(15, root.u) : NH.px(14, root.u)
+                                filled: true
+                            }
+                            HoverHandler { id: controlHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler {
+                                enabled: !!root.player
+                                onTapped: {
+                                    const p = root.player;
+                                    if (modelData.name === "notchPrev") p.previous();
+                                    else if (modelData.name === "notchNext") p.next();
+                                    else p.togglePlaying();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Month calendar.
+            Item {
+                id: calendar
+                objectName: "notchCalendar"
+                width: parent.width
+                height: NH.px(214, root.u)
+
+                Text {
+                    id: monthTitle
+                    objectName: "notchMonthTitle"
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    height: NH.px(24, root.u)
+                    verticalAlignment: Text.AlignVCenter
+                    text: NH.monthTitle(root.viewYear, root.viewMonth)
+                    color: "white"
+                    font.family: root.font
+                    font.pixelSize: NH.px(13.5, root.u)
+                    font.weight: Font.DemiBold
+                }
+                Row {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: monthTitle.verticalCenter
+                    spacing: NH.px(6, root.u)
+                    Repeater {
+                        model: [{ name: "notchMonthPrev", icon: "chevronLeft", step: -1 }, { name: "notchMonthNext", icon: "chevronRight", step: 1 }]
+                        delegate: Rectangle {
+                            required property var modelData
+                            objectName: modelData.name
+                            width: NH.px(22, root.u); height: width; radius: width / 2
+                            color: monthHover.hovered ? root.selected : root.capsule
+                            Glyph { anchors.centerIn: parent; name: modelData.icon; size: NH.px(12, root.u); tint: root.iconGrey }
+                            HoverHandler { id: monthHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: root.stepMonth(modelData.step) }
+                        }
+                    }
+                }
+
+                Grid {
+                    id: grid
+                    objectName: "notchMonthGrid"
+                    anchors.top: monthTitle.bottom
+                    anchors.topMargin: NH.px(6, root.u)
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    columns: 7
+                    readonly property real cellW: width / 7
+                    readonly property real cellH: NH.px(24, root.u)
+
+                    Repeater {
+                        model: NH.WEEKDAYS
+                        delegate: Text {
+                            required property string modelData
+                            width: grid.cellW
+                            height: NH.px(18, root.u)
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: modelData
+                            color: "#6e6e75"
+                            font.family: root.font
+                            font.pixelSize: NH.px(10, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    Repeater {
+                        model: root.cells
+                        delegate: Item {
+                            required property var modelData
+                            objectName: modelData.isToday ? "notchToday" : ""
+                            width: grid.cellW
+                            height: grid.cellH
+                            Rectangle {
+                                anchors.centerIn: parent
+                                width: NH.px(21, root.u); height: width; radius: width / 2
+                                color: "#2f7bf6"
+                                visible: modelData.isToday
+                            }
+                            Text {
+                                anchors.centerIn: parent
+                                text: modelData.day
+                                color: modelData.isToday ? "white" : modelData.inMonth ? "#e8e8ec" : "#4a4a50"
+                                font.family: root.font
+                                font.pixelSize: NH.px(11.5, root.u)
+                                font.weight: modelData.isToday ? Font.Bold : Font.Medium
+                            }
+                            Rectangle {
+                                objectName: root.eventDays[modelData.iso] ? "notchEventDot" : ""
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                anchors.bottom: parent.bottom
+                                anchors.bottomMargin: NH.px(0.5, root.u)
+                                width: NH.px(3.5, root.u); height: width; radius: width / 2
+                                color: "#3b82f6"
+                                visible: !!root.eventDays[modelData.iso] && !modelData.isToday
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
