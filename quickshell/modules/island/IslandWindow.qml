@@ -541,15 +541,11 @@ PanelWindow {
         }
     }
 
-    // A click anywhere outside the island closes the open dashboard. The grab starts a moment after
-    // the dashboard opens (like rosa's): started in the same instant, Hyprland clears it at once.
-    property bool grabReady: false
-    onOpenChanged: { grabReady = false; if (open && dash) grabDelay.restart(); }
-    Timer { id: grabDelay; interval: 250; onTriggered: window.grabReady = window.open && window.dash }
+    // A click anywhere outside the island closes the open dashboard.
     HyprlandFocusGrab {
         id: dashGrab
         windows: [window]
-        active: window.dash && window.open && window.grabReady
-        onCleared: { console.log("[island] dashboard closed by a click outside"); window.open = false; }
+        active: window.dash && window.open
+        onCleared: window.open = false
     }
 }
