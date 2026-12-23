@@ -616,3 +616,13 @@ function dayTemp(w, isToday, currentC, available) {
     if (!w) return "";
     return (isToday && available ? Math.round(Number(currentC) || 0) : w.hi) + "°";
 }
+
+// What the Calendar card draws for a day: { code, isDay, condition }. Today uses the same reading as Home
+// (the weather now: code, day or night, description), so the two never disagree; other days their
+// forecast (daytime picture). null without a forecast. `cond(code)` names a code.
+function dayLook(w, isToday, now, cond) {
+    if (!w) return null;
+    if (isToday && now && now.available)
+        return { code: Number(now.weatherCode), isDay: now.isDay !== false, condition: String(now.description || "") };
+    return { code: w.code, isDay: true, condition: cond ? String(cond(w.code) || "") : "" };
+}

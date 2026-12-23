@@ -1287,6 +1287,12 @@ Item {
         readonly property var forecast: root.weather && root.weather.forecast ? root.weather.forecast : []
         readonly property var dayWx: NH.dayWeather(forecast, day)
         readonly property var wxDays: NH.forecastMap(forecast)
+        // Today reads like Home (the weather now), other days their forecast (owner's find, 2026-12-23).
+        readonly property var condFn: root.weather && typeof root.weather._conditionFor === "function" ? root.weather._conditionFor : null
+        readonly property var look: NH.dayLook(dayWx, day === root.todayIso, root.weather, condFn)
+        function gridLook(iso) {
+            return NH.dayLook(NH.dayWeather(forecast, iso), iso === root.todayIso, root.weather, null);
+        }
 
         Item {
             id: bigMonth
@@ -1389,7 +1395,7 @@ Item {
                             anchors.leftMargin: NH.px(9, root.u)
                             anchors.top: parent.top
                             width: NH.px(13, root.u); height: width
-                            source: visible ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.wxDays[modelData.iso], true)) : ""
+                            source: visible ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.gridLook(modelData.iso).code, calendarBody.gridLook(modelData.iso).isDay)) : ""
                             sourceSize: Qt.size(NH.px(26, root.u), NH.px(26, root.u))
                             fillMode: Image.PreserveAspectFit
                             asynchronous: true
@@ -1496,7 +1502,8 @@ Item {
                 Image {
                     anchors.verticalCenter: parent.verticalCenter
                     width: NH.px(28, root.u); height: width
-                    source: calendarBody.dayWx ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.dayWx.code, true)) : ""
+                    objectName: "notchDayWxArt"
+                    source: calendarBody.look ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.look.code, calendarBody.look.isDay)) : ""
                     sourceSize: Qt.size(NH.px(56, root.u), NH.px(56, root.u))
                     fillMode: Image.PreserveAspectFit
                     asynchronous: true
@@ -1516,7 +1523,7 @@ Item {
                     spacing: NH.px(1, root.u)
                     Text {
                         objectName: "notchDayWeatherText"
-                        text: calendarBody.dayWx && root.weather && typeof root.weather._conditionFor === "function" ? root.weather._conditionFor(calendarBody.dayWx.code) : ""
+                        text: calendarBody.look ? calendarBody.look.condition : ""
                         visible: text !== ""
                         color: "white"
                         font.family: root.font

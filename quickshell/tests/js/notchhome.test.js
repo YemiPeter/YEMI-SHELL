@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -518,4 +518,22 @@ test("dayTemp: today shows the temperature now (like Home), other days their hig
     assert.strictEqual(N.dayTemp(w, false, 27.6, true), "31°");
     assert.strictEqual(N.dayTemp(w, true, 27.6, false), "31°", "no current reading: the high");
     assert.strictEqual(N.dayTemp(null, true, 27.6, true), "");
+});
+
+// Owner's find (2026-12-23): today on the Calendar card showed the day's summary while Home showed now.
+test("dayLook: today matches Home (the reading now); other days their forecast", () => {
+    const now = { available: true, weatherCode: 2, isDay: false, description: "Partly cloudy" };
+    const rainDay = { code: 61, hi: 28, lo: 19 };
+    const cond = c => ({ 61: "Light rain", 2: "Partly cloudy" })[c] || "";
+    const today = N.dayLook(rainDay, true, now, cond);
+    assert.strictEqual(today.code, 2);
+    assert.strictEqual(today.isDay, false);
+    assert.strictEqual(today.condition, "Partly cloudy");
+    const other = N.dayLook(rainDay, false, now, cond);
+    assert.strictEqual(other.code, 61);
+    assert.strictEqual(other.isDay, true);
+    assert.strictEqual(other.condition, "Light rain");
+    const offline = N.dayLook(rainDay, true, { available: false }, cond);
+    assert.strictEqual(offline.code, 61, "no reading now: the forecast");
+    assert.strictEqual(N.dayLook(null, true, now, cond), null);
 });

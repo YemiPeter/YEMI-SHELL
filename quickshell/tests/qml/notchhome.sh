@@ -335,6 +335,16 @@ ShellRoot {
                 var wx = find(home, "notchDayWeather");
                 if (!wx.visible || find(home, "notchDayTemp").text !== "28°" || find(home, "notchDayHiLo").text !== "H 28° L 19°")
                     bad.push("picked day's weather: " + find(home, "notchDayTemp").text + " / " + find(home, "notchDayHiLo").text);
+                // Today matches Home: the condition now, not the day's summary (owner's find, 2026-12-23).
+                var t0 = home.todayIso;
+                fakeWeather.forecast = [{ date: t0, code: 61, tempMax: 30, tempMin: 20 }];
+                home.pickedDay = "";
+                if (find(home, "notchDayWeatherText").text !== find(home, "notchCondition").text)
+                    bad.push("today's condition differs from Home: " + find(home, "notchDayWeatherText").text + " vs " + find(home, "notchCondition").text);
+                if (find(home, "notchDayWxArt").source.toString() !== find(home, "notchWeatherArt").source.toString())
+                    bad.push("today's picture differs from Home");
+                if (find(home, "notchDayTemp").text !== find(home, "notchTemp").text) bad.push("today's temperature differs from Home");
+                home.pickedDay = "2027-03-04";
                 fakeWeather.forecast = oldFc;
                 FakePill.Events.events = [{ id: 7, date: "2027-03-04", time: "09:30", endTime: "10:00", text: "Dentist" }];
                 home.pickedDay = "2027-03-04";
