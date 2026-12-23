@@ -7,21 +7,46 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,PAD,size,timeText,remainText,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,idleHint,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
-test("size: the card, plus the output list and the lyrics panel", () => {
-    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: M.CARD_W + 2 * M.PAD, height: M.CARD_H + 2 * M.PAD });
-    const out = M.size(1, true, false, 2);
-    assert.strictEqual(out.height, M.CARD_H + 2 * M.PAD + 2 * M.OUTPUT_ROW);
-    assert.strictEqual(M.size(1, true, false, 9).height, M.CARD_H + 2 * M.PAD + 4 * M.OUTPUT_ROW); // at most 4 rows
-    assert.strictEqual(M.size(1, true, false, 0).height, M.CARD_H + 2 * M.PAD + M.OUTPUT_ROW); // "no outputs" row
+test("size: the card, plus the volume and speakers, or the lyrics panel", () => {
+    const base = M.CARD_H + 2 * M.PAD;
+    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: M.CARD_W + 2 * M.PAD, height: base });
+    assert.strictEqual(M.size(1, true, false, 2).height, base + M.VOLUME_ROW + 2 * M.OUTPUT_ROW);
+    assert.strictEqual(M.size(1, true, false, 9).height, base + M.VOLUME_ROW + 4 * M.OUTPUT_ROW); // 4 shown, the rest scroll
+    assert.strictEqual(M.size(1, true, false, 0).height, base + M.VOLUME_ROW + M.OUTPUT_ROW); // "no speakers" row
     assert.strictEqual(M.size(1, false, true, 0).width, M.CARD_SQ + M.LYRICS_W + 2 * M.PAD);
-    assert.strictEqual(M.size(1, false, true, 0).height, M.CARD_H + 2 * M.PAD); // same height, only wider
-    assert.strictEqual(M.size(1, true, true, 3).height, M.CARD_H + 2 * M.PAD); // lyrics hide the speakers
+    assert.strictEqual(M.size(1, false, true, 0).height, base); // same height, only wider
+    assert.strictEqual(M.size(1, true, true, 3).height, base); // lyrics hide the speakers
     assert.strictEqual(M.size(1.25, false, false, 0).width, Math.round((M.CARD_W + 2 * M.PAD) * 1.25));
     assert.strictEqual(M.size(undefined, false, false, 0).width, M.CARD_W + 2 * M.PAD);
+});
+
+test("speaker rows: one to four", () => {
+    assert.strictEqual(M.outputRows(0), 1);
+    assert.strictEqual(M.outputRows(3), 3);
+    assert.strictEqual(M.outputRows(12), M.MAX_ROWS);
+    assert.strictEqual(M.MAX_ROWS, 4);
+});
+
+test("idle: no player, or a player with no song that is not playing", () => {
+    assert.strictEqual(M.isIdle(false, "Song", true), true);
+    assert.strictEqual(M.isIdle(true, "", false), true);
+    assert.strictEqual(M.isIdle(true, "  ", false), true);
+    assert.strictEqual(M.isIdle(true, "", true), false); // a stream with no title still plays
+    assert.strictEqual(M.isIdle(true, "Song", false), false); // paused is not idle
+    assert.match(M.idleHint("Spotify"), /^Spotify is open/);
+    assert.match(M.idleHint(""), /Spotify or your browser/);
+});
+
+test("title scroll: only the overflow, never rushed", () => {
+    assert.strictEqual(M.scrollDistance(300, 200), 100);
+    assert.strictEqual(M.scrollDistance(150, 200), 0);
+    assert.strictEqual(M.scrollDistance(200.2, 200), 1);
+    assert.strictEqual(M.scrollMs(100), 2500);
+    assert.strictEqual(M.scrollMs(5), 900);
 });
 
 test("times: elapsed, and the minus remaining", () => {
