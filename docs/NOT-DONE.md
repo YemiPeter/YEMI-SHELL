@@ -60,6 +60,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- **Settings > Weather saved a place nothing read (fixed, 2cac0e1):** the field saved rosa's `weatherPlace`, but
+  the island's weather reads `Flags.islandWeatherPlace`, so a typed place never showed. It now saves the island's
+  setting (rosa's copy kept in step). Empty now means automatic (ipinfo.io, every 3 hours).
+- **qi-services.sh now makes one real web request** (ipinfo.io) because the test runs with no place set; its
+  result is not checked, so the test still passes offline. A switch to keep tests offline would be cleaner.
+
 - **Outage I caused, 2026-12-23 (about 1 minute, fixed):** a temporary hover trace added an `onRevealedChanged`
   that NotchHome already had ("Property value set multiple times"), so rosa's island failed to load. I had
   skipped the real-code compile check because the change was "temporary". Restored the committed file and
