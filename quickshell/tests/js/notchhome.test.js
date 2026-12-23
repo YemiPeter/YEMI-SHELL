@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -40,7 +40,7 @@ test("reveal: pinned by the arrow or the cursor near", () => {
 });
 
 test("Settings, Stats and the quick buttons hide behind the arrow, Settings nearest", () => {
-    assert.strictEqual(JSON.stringify(N.HIDDEN), JSON.stringify(["settings", "stats", "wifi", "bluetooth", "sound", "dnd", "lock"]));
+    assert.strictEqual(JSON.stringify(N.HIDDEN), JSON.stringify(["settings", "stats", "calendar", "wifi", "bluetooth", "sound", "dnd", "lock"]));
     for (const id of N.HIDDEN) assert.ok(/^M[\d.]/.test(N.ICONS[id] || ""), "icon for " + id);
 });
 
@@ -372,4 +372,30 @@ test("cityLabel marks an automatic place as a guess", () => {
 
 test("the pin icon exists", () => {
     assert.ok(N.ICONS.mapPin && N.ICONS.mapPin.length > 10);
+});
+
+// ---- C1: the Calendar card (owner, 2026-12-23) ----------------------------------------------------
+test("Calendar is a card: its own size, name and icon, and its button turns into Home", () => {
+    const c = N.viewSize("calendar");
+    assert.ok(c.width >= 800 && c.height >= 400, JSON.stringify(c));
+    assert.strictEqual(N.viewMeta("calendar").name, "Calendar");
+    assert.strictEqual(N.cardFor("calendar"), "calendar");
+    assert.strictEqual(N.slotIcon("calendar", "calendar"), "home");
+    assert.strictEqual(N.slotTarget("calendar", "home"), "calendar");
+    assert.strictEqual(N.slotTarget("calendar", "calendar"), "home");
+});
+
+test("daySchedule lists every event of the day with its id and time range", () => {
+    const ev = [];
+    for (let i = 0; i < 6; i++) ev.push({ id: i + 1, date: "2026-12-26", time: "1" + i + ":00", endTime: "1" + i + ":30", text: "E" + i });
+    ev.push({ id: 9, date: "2026-12-26", time: "", endTime: "", text: "Boxing day" });
+    ev.push({ id: 10, date: "2026-12-26", time: "08:15", endTime: "", text: "Run" });
+    const d = N.daySchedule(ev, "2026-12-26");
+    assert.strictEqual(d.length, 8);
+    assert.strictEqual(d[0].id, 9);
+    assert.strictEqual(d[0].range, "All day");
+    assert.strictEqual(d[1].range, "8:15 AM");
+    assert.strictEqual(d[2].range, "10:00 AM – 10:30 AM");
+    assert.strictEqual(d[2].title, "E0");
+    assert.strictEqual(N.daySchedule([], "2026-12-26").length, 0);
 });

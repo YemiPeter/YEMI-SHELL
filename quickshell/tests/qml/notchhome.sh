@@ -318,6 +318,20 @@ ShellRoot {
                 if (fakeResources.watchers !== 0) bad.push("monitor still watched back on Home");
                 if (find(home, "notchTabName").text !== "Home") bad.push("back on Home the left pill does not say Home");
                 if (find(home, "notchStats").icon !== "stats" || find(home, "notchStatsSlot").staysOut) bad.push("back on Home the button is not Stats again");
+                // ---- C1: the Calendar card ----
+                find(home, "notchCalendarButtonSlot").activated();
+                if (home.view !== "calendar") bad.push("Calendar button did not open the Calendar card");
+                if (!find(home, "notchCalendarBody").visible || find(home, "notchHomeBody").visible) bad.push("Calendar card not swapped in for Home");
+                if (find(home, "notchTabName").text !== "Calendar") bad.push("left pill does not name Calendar");
+                if (find(home, "notchCalendarButton").icon !== "home" || !find(home, "notchCalendarButtonSlot").staysOut) bad.push("Calendar button did not turn into a kept-out Home");
+                if (find(home, "notchScheduleTitle").text !== "Today") bad.push("schedule does not start on today: " + find(home, "notchScheduleTitle").text);
+                FakePill.Events.events = [{ id: 7, date: "2027-03-04", time: "09:30", endTime: "10:00", text: "Dentist" }];
+                home.pickedDay = "2027-03-04";
+                var si = find(home, "notchScheduleItem0");
+                if (!si || texts(si, []).indexOf("Dentist") < 0 || texts(si, []).indexOf("9:30 AM – 10:00 AM") < 0) bad.push("picked day's schedule: " + (si ? JSON.stringify(texts(si, [])) : "none"));
+                home.pickedDay = "";
+                find(home, "notchCalendarButtonSlot").activated();
+                if (home.view !== "home") bad.push("Home button did not leave the Calendar card");
                 // Stats again, then the dashboard closes: back to Home, monitor off, reveal reset.
                 home.view = "stats";
                 home.pinned = true;

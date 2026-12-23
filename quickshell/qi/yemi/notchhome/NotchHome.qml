@@ -376,9 +376,9 @@ Item {
             Item { width: NH.px(6, root.u); height: 1; visible: root.hasBattery }
 
             // Behind the arrow, farthest first in this row (they come out nearest the arrow first:
-            // Settings, Stats, Wi-Fi, Bluetooth, Sound, Do not disturb, Lock; notchhome.js HIDDEN).
+            // Settings, Stats, Calendar, Wi-Fi, Bluetooth, Sound, Do not disturb, Lock; notchhome.js HIDDEN).
             HiddenSlot {
-                order: 6
+                order: 7
                 name: "notchLock"
                 icon: "lock"
                 onActivated: {
@@ -387,15 +387,24 @@ Item {
                 }
             }
             HiddenSlot {
-                order: 5
+                order: 6
                 name: "notchDnd"
                 icon: "dnd"
                 lit: QsSingletons.Flags.dnd === true
                 onActivated: QsSingletons.Flags.dnd = !QsSingletons.Flags.dnd
             }
-            HiddenSlot { order: 4; name: "notchSound"; icon: "sound"; onActivated: root.openSettings("sound") }
-            HiddenSlot { order: 3; name: "notchBluetooth"; icon: "bluetooth"; onActivated: root.openSettings("bluetooth") }
-            HiddenSlot { order: 2; name: "notchWifi"; icon: "wifi"; onActivated: root.openSettings("wifi") }
+            HiddenSlot { order: 5; name: "notchSound"; icon: "sound"; onActivated: root.openSettings("sound") }
+            HiddenSlot { order: 4; name: "notchBluetooth"; icon: "bluetooth"; onActivated: root.openSettings("bluetooth") }
+            HiddenSlot { order: 3; name: "notchWifi"; icon: "wifi"; onActivated: root.openSettings("wifi") }
+
+            // Calendar (C1): the big calendar card; on it this button is Home.
+            HiddenSlot {
+                order: 2
+                name: "notchCalendarButton"
+                icon: NH.slotIcon("calendar", root.view)
+                staysOut: NH.slotStaysOut("calendar", root.view)
+                onActivated: root.view = NH.slotTarget("calendar", root.view)
+            }
 
             // Stats: CPU and memory; the island morphs into its card.
             // On Stats this button is Home (it stays out), and takes the island back.
@@ -607,10 +616,13 @@ Item {
                     height: NH.px(24, root.u)
                     verticalAlignment: Text.AlignVCenter
                     text: NH.monthTitle(root.viewYear, root.viewMonth)
-                    color: "white"
+                    color: titleHover.hovered ? "#c8c8ce" : "white"
                     font.family: root.font
                     font.pixelSize: NH.px(13.5, root.u)
                     font.weight: Font.DemiBold
+                    // C1: the month title opens the big Calendar card.
+                    HoverHandler { id: titleHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: root.view = "calendar" }
                 }
                 Row {
                     anchors.right: parent.right
@@ -1147,6 +1159,226 @@ Item {
                         TapHandler {
                             onTapped: root.timerState === "ringing" ? root.timers.dismiss(root.timer.id) : root.timers.cancel(root.timer.id)
                         }
+                    }
+                }
+            }
+        }
+      }
+
+      // C1 (owner, 2026-12-23): the Calendar card: a big month and the picked day's schedule.
+      Item {
+        id: calendarBody
+        objectName: "notchCalendarBody"
+        anchors.fill: parent
+        visible: root.view === "calendar"
+        readonly property string day: root.pickedDay || root.todayIso
+        readonly property var schedule: NH.daySchedule(PillS.Events.events, day)
+
+        Item {
+            id: bigMonth
+            objectName: "notchBigMonth"
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: NH.px(420, root.u)
+
+            Text {
+                id: bigTitle
+                anchors.left: parent.left
+                anchors.top: parent.top
+                height: NH.px(28, root.u)
+                verticalAlignment: Text.AlignVCenter
+                text: NH.monthTitle(root.viewYear, root.viewMonth)
+                color: "white"
+                font.family: root.font
+                font.pixelSize: NH.px(17, root.u)
+                font.weight: Font.DemiBold
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: bigTitle.verticalCenter
+                spacing: NH.px(6, root.u)
+                Repeater {
+                    model: [{ name: "notchBigPrev", icon: "chevronLeft", step: -1 }, { name: "notchBigNext", icon: "chevronRight", step: 1 }]
+                    delegate: Rectangle {
+                        required property var modelData
+                        objectName: modelData.name
+                        width: NH.px(26, root.u); height: width; radius: width / 2
+                        color: bigArrowHover.hovered ? root.selected : root.capsule
+                        Glyph { anchors.centerIn: parent; name: modelData.icon; size: NH.px(13, root.u); tint: root.iconGrey }
+                        HoverHandler { id: bigArrowHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.stepMonth(modelData.step) }
+                    }
+                }
+            }
+
+            Grid {
+                id: bigGrid
+                anchors.top: bigTitle.bottom
+                anchors.topMargin: NH.px(10, root.u)
+                anchors.left: parent.left
+                anchors.right: parent.right
+                columns: 7
+                readonly property real cellW: width / 7
+                readonly property real cellH: NH.px(40, root.u)
+                Repeater {
+                    model: NH.WEEKDAYS
+                    delegate: Text {
+                        required property string modelData
+                        width: bigGrid.cellW
+                        height: NH.px(22, root.u)
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                        text: modelData
+                        color: "#6e6e75"
+                        font.family: root.font
+                        font.pixelSize: NH.px(11, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Repeater {
+                    model: root.cells
+                    delegate: Item {
+                        required property var modelData
+                        objectName: "notchBigDay" + modelData.iso
+                        readonly property bool isDay: modelData.iso === calendarBody.day
+                        width: bigGrid.cellW
+                        height: bigGrid.cellH
+                        Rectangle {
+                            anchors.centerIn: parent
+                            width: NH.px(32, root.u); height: width; radius: width / 2
+                            color: modelData.isToday ? "#2f7bf6" : bigDayHover.hovered ? root.capsule : "transparent"
+                            border.width: parent.isDay && !modelData.isToday ? NH.px(1.5, root.u) : 0
+                            border.color: "#2f7bf6"
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.day
+                            color: modelData.isToday ? "white" : modelData.inMonth ? "#e8e8ec" : "#4a4a50"
+                            font.family: root.font
+                            font.pixelSize: NH.px(14, root.u)
+                            font.weight: modelData.isToday || parent.isDay ? Font.Bold : Font.Medium
+                        }
+                        Rectangle {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: NH.px(1, root.u)
+                            width: NH.px(4, root.u); height: width; radius: width / 2
+                            color: "#3b82f6"
+                            visible: !!root.eventDays[modelData.iso]
+                        }
+                        HoverHandler { id: bigDayHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            onTapped: {
+                                root.pickedDay = modelData.iso === root.todayIso ? "" : modelData.iso;
+                                // A grey day: the start of the grid is last month, the end is next month.
+                                if (!modelData.inMonth) root.stepMonth(modelData.day > 15 ? -1 : 1);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // The picked day's schedule.
+        Item {
+            id: schedulePane
+            objectName: "notchSchedule"
+            anchors.left: bigMonth.right
+            anchors.leftMargin: NH.px(36, root.u)
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+
+            Text {
+                id: scheduleTitle
+                objectName: "notchScheduleTitle"
+                anchors.left: parent.left
+                anchors.top: parent.top
+                height: NH.px(28, root.u)
+                verticalAlignment: Text.AlignVCenter
+                text: NH.dayTitle(calendarBody.day, root.todayIso)
+                color: "white"
+                font.family: root.font
+                font.pixelSize: NH.px(17, root.u)
+                font.weight: Font.DemiBold
+            }
+            Text {
+                id: scheduleCount
+                anchors.left: parent.left
+                anchors.top: scheduleTitle.bottom
+                text: calendarBody.schedule.length === 0 ? "Nothing scheduled"
+                    : calendarBody.schedule.length === 1 ? "1 event" : calendarBody.schedule.length + " events"
+                color: "#7c7c84"
+                font.family: root.font
+                font.pixelSize: NH.px(11.5, root.u)
+            }
+            ListView {
+                objectName: "notchScheduleList"
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.top: scheduleCount.bottom
+                anchors.topMargin: NH.px(14, root.u)
+                anchors.bottom: parent.bottom
+                clip: true
+                spacing: NH.px(10, root.u)
+                boundsBehavior: Flickable.StopAtBounds
+                model: calendarBody.schedule
+                delegate: Item {
+                    required property var modelData
+                    required property int index
+                    objectName: "notchScheduleItem" + index
+                    width: ListView.view.width
+                    height: NH.px(44, root.u)
+                    Rectangle {
+                        width: NH.px(3, root.u)
+                        height: parent.height
+                        radius: width / 2
+                        color: modelData.colour
+                    }
+                    Column {
+                        anchors.left: parent.left
+                        anchors.leftMargin: NH.px(12, root.u)
+                        anchors.right: schedJoin.visible ? schedJoin.left : parent.right
+                        anchors.rightMargin: NH.px(8, root.u)
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: NH.px(2, root.u)
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: modelData.title
+                            color: "white"
+                            font.family: root.font
+                            font.pixelSize: NH.px(13.5, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: modelData.range
+                            color: "#7c7c84"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11.5, root.u)
+                        }
+                    }
+                    Rectangle {
+                        id: schedJoin
+                        visible: modelData.link !== ""
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        height: NH.px(26, root.u)
+                        width: schedJoinRow.implicitWidth + NH.px(20, root.u)
+                        radius: height / 2
+                        color: schedJoinHover.hovered ? "#22c55e" : "#16a34a"
+                        Row {
+                            id: schedJoinRow
+                            anchors.centerIn: parent
+                            spacing: NH.px(5, root.u)
+                            Glyph { anchors.verticalCenter: parent.verticalCenter; name: "video"; size: NH.px(12, root.u) }
+                            Text { text: "Join"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11.5, root.u); font.weight: Font.DemiBold }
+                        }
+                        HoverHandler { id: schedJoinHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: Qt.openUrlExternally(modelData.link) }
                     }
                 }
             }

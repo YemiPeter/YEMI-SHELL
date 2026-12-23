@@ -29,6 +29,7 @@ var ICONS = {
     sound: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728",
     dnd: "M10.268 21a2 2 0 0 0 3.464 0M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742M2 2l20 20M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05",
     lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
+    calendar: "M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18",
     mapPin: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6z",
     stats: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
 };
@@ -50,7 +51,7 @@ function batteryLabel(available, fraction) {
 // tuck back in the reverse order. Settings, Stats (its card), then the owner's quick buttons
 // (2026-12-23): Wi-Fi, Bluetooth and Sound open the Settings window on that page, Do not disturb
 // toggles the shell's DND, Lock locks the screen.
-var HIDDEN = ["settings", "stats", "wifi", "bluetooth", "sound", "dnd", "lock"];
+var HIDDEN = ["settings", "stats", "calendar", "wifi", "bluetooth", "sound", "dnd", "lock"];
 
 // The Settings window page each quick button opens ("" = its first page).
 var SETTINGS_PAGE = { settings: "", wifi: "wifi", bluetooth: "bluetooth", sound: "sound" };
@@ -354,7 +355,9 @@ function usageView(text, nowSec) {
 // The island morphs between these sizes (at uiScale 1); rosa's dashboard sizes its body from here.
 var VIEWS = {
     home: { width: WIDTH, height: HEIGHT },
-    stats: { width: 560, height: 290 }
+    stats: { width: 560, height: 290 },
+    // C1 (owner, 2026-12-23): the big calendar with the picked day's schedule.
+    calendar: { width: 860, height: 420 }
 };
 
 function normView(v) {
@@ -398,6 +401,7 @@ function sparkPoints(values, w, h) {
 var VIEW_META = {
     home: { icon: "home", name: "Home" },
     stats: { icon: "stats", name: "Stats" },
+    calendar: { icon: "calendar", name: "Calendar" },
     wifi: { icon: "wifi", name: "Wi-Fi" },
     bluetooth: { icon: "bluetooth", name: "Bluetooth" },
     sound: { icon: "sound", name: "Sound" }
@@ -452,7 +456,7 @@ function dayEvents(events, iso, max) {
     var out = [];
     for (var j = 0; j < list.length && out.length < limit; j++) {
         var ev = list[j], start = minutesOf(ev.time);
-        out.push({ title: eventTitle(ev.text), when: start < 0 ? "All day" : clock12(start), link: meetingLink(ev.text),
+        out.push({ id: ev.id, title: eventTitle(ev.text), when: start < 0 ? "All day" : clock12(start), link: meetingLink(ev.text),
                    colour: EVENT_COLOURS[out.length % EVENT_COLOURS.length] });
     }
     return out;
@@ -489,4 +493,20 @@ function cityLabel(city, typed) {
     var c = String(city || "");
     if (!typed) return c ? c + " (auto)" : "";
     return c || String(typed);
+}
+
+// ---- C1: the Calendar card's schedule (owner, 2026-12-23) -----------------------------------------
+// Every event on one "YYYY-MM-DD" day, all-day first, then by start: { id, title, range, link, colour }
+// with range "All day", "8:15 AM" or "10:00 AM – 10:30 AM".
+function daySchedule(events, iso) {
+    var all = dayEvents(events, iso, 1000);
+    var src = events || [];
+    var byKey = {};
+    for (var i = 0; i < src.length; i++) if (src[i]) byKey[src[i].id] = src[i];
+    return all.map(function (e) {
+        var ev = byKey[e.id] || {};
+        var start = minutesOf(ev.time), end = minutesOf(ev.endTime);
+        var range = start < 0 ? "All day" : end >= 0 ? clock12(start) + " – " + clock12(end) : clock12(start);
+        return { id: e.id, title: e.title, range: range, link: e.link, colour: e.colour };
+    });
 }
