@@ -420,3 +420,13 @@ test("viewSize scales every card together", () => {
     assert.strictEqual(N.viewSize("stats", 0.75).width, Math.round(s1.width * 0.75));
     assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify(N.viewSize("home", 1)));
 });
+
+// ---- Online Accounts: a synced event keeps its calendar's colour (owner, 2026-12-23) ---------------
+test("events from Online Accounts keep their calendar's colour everywhere", () => {
+    const ev = [{ id: "g:1", date: "2026-12-26", time: "09:00", endTime: "", text: "Google thing", colour: "#33b679" },
+                { id: 5, date: "2026-12-26", time: "10:00", endTime: "", text: "Local thing" }];
+    assert.strictEqual(N.dayEvents(ev, "2026-12-26")[0].colour, "#33b679");
+    assert.strictEqual(N.daySchedule(ev, "2026-12-26")[0].colour, "#33b679");
+    assert.strictEqual(N.upNext(ev, "2026-12-26", 0)[0].colour, "#33b679");
+    assert.ok(N.dayEvents(ev, "2026-12-26")[1].colour.startsWith("#"), "a local event still gets a colour");
+});

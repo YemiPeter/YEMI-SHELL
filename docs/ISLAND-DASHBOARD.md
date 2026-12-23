@@ -72,6 +72,11 @@ pill's calendar, Home's dots and Up Next all see the same events. Built one step
 
 - **C1 The big view:** a large month grid (dots on days with events, today in blue) and the picked day's
   schedule beside it (time, title, colour bar, Join for meeting links). Tap a day to see its schedule.
+- **Online Accounts (owner, 2026-12-23, done):** Google, Microsoft, iCloud (CalDAV), Nextcloud... signed in by
+  the owner in the system's Online Accounts window (the Accounts button on the Calendar card). Evolution Data
+  Server keeps them in sync; `scripts/calendar-sync.py` reads them (read only, about a second) every 5 minutes
+  and when the dashboard opens (`services/OnlineCalendars.qml`). Their events show on Home, Up Next and the
+  Calendar card in each calendar's own colour, beside the shell's local events.
 - **C2 Add events:** a "+" on the schedule opens a small form: title, the picked day (or a span of days),
   all day or a start and end time, and a reminder (none, at the time, 5, 15, 30 or 60 minutes before).
 - **C3 Reminders:** a notification when an event's reminder is due (the shell's own notifications).

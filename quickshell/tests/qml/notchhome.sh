@@ -329,6 +329,14 @@ ShellRoot {
                 home.pickedDay = "2027-03-04";
                 var si = find(home, "notchScheduleItem0");
                 if (!si || texts(si, []).indexOf("Dentist") < 0 || texts(si, []).indexOf("9:30 AM – 10:00 AM") < 0) bad.push("picked day's schedule: " + (si ? JSON.stringify(texts(si, [])) : "none"));
+                // Online Accounts: their events show with the calendar's colour; Accounts opens the sign-in window.
+                FakeSvc.OnlineCalendars.events = [{ id: "g:1", date: "2027-03-04", time: "08:00", endTime: "", text: "Google standup", colour: "#33b679", calendar: "Work" }];
+                var g0 = find(home, "notchScheduleItem0");
+                if (!g0 || texts(g0, []).indexOf("Google standup") < 0) bad.push("synced event not in the schedule: " + (g0 ? JSON.stringify(texts(g0, [])) : "none"));
+                if (!find(home, "notchScheduleItem1")) bad.push("local event lost when a synced one arrived");
+                if (!find(home, "notchAccounts")) bad.push("no Accounts button on the Calendar card");
+                FakeSvc.OnlineCalendars.openAccounts();
+                FakeSvc.OnlineCalendars.events = [];
                 home.pickedDay = "";
                 find(home, "notchCalendarButtonSlot").activated();
                 if (home.view !== "home") bad.push("Home button did not leave the Calendar card");
@@ -341,7 +349,9 @@ ShellRoot {
                 if (home.view !== "home") bad.push("closing did not return to Home");
                 if (fakeResources.watchers !== 0) bad.push("monitor watched after closing");
                 if (home.pinned) bad.push("closing (shown) did not reset the reveal");
+                var before = FakeSvc.OnlineCalendars.refreshes;
                 home.shown = true;
+                if (FakeSvc.OnlineCalendars.refreshes !== before + 1) bad.push("opening did not refresh Online Accounts");
                 console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
                 Qt.quit();
             }

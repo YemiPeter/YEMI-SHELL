@@ -260,7 +260,7 @@ function upNext(events, todayIso, nowMin, max) {
         var ev = list[j];
         var shown = ev.date < todayIso ? Object.assign({}, ev, { date: todayIso }) : ev;
         out.push({ title: eventTitle(ev.text), when: whenLabel(shown, todayIso, nowMin), link: meetingLink(ev.text),
-                   colour: EVENT_COLOURS[out.length % EVENT_COLOURS.length] });
+                   colour: ev.colour || EVENT_COLOURS[out.length % EVENT_COLOURS.length] });
     }
     return out;
 }
@@ -473,7 +473,7 @@ function dayEvents(events, iso, max) {
     for (var j = 0; j < list.length && out.length < limit; j++) {
         var ev = list[j], start = minutesOf(ev.time);
         out.push({ id: ev.id, title: eventTitle(ev.text), when: start < 0 ? "All day" : clock12(start), link: meetingLink(ev.text),
-                   colour: EVENT_COLOURS[out.length % EVENT_COLOURS.length] });
+                   colour: ev.colour || EVENT_COLOURS[out.length % EVENT_COLOURS.length] });
     }
     return out;
 }

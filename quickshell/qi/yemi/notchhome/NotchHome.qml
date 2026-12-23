@@ -70,6 +70,8 @@ Item {
     }
     NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
     onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; held = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.editingPlace = false; root.view = "home" }
+    // Opening the dashboard re-reads Online Accounts (they sync on their own; this picks up the latest).
+    onShownChanged: if (shown) QsServices.OnlineCalendars.refresh()
 
     // ---- Step 3: data for the left column ---------------------------------------------------
     readonly property var player: QsServices.Players.active
@@ -81,7 +83,9 @@ Item {
     function showThisMonth() { viewYear = clock.date.getFullYear(); viewMonth = clock.date.getMonth() }
     function stepMonth(delta) { const m = NH.shiftMonth(viewYear, viewMonth, delta); viewYear = m.year; viewMonth = m.month }
     readonly property var cells: NH.monthGrid(viewYear, viewMonth, todayIso)
-    readonly property var eventDays: NH.eventDays(PillS.Events.events, cells)
+    // The shell's own events and the ones from Online Accounts (Google, Microsoft, iCloud...).
+    readonly property var allEvents: PillS.Events.events.concat(QsServices.OnlineCalendars.events)
+    readonly property var eventDays: NH.eventDays(allEvents, cells)
     readonly property color accent: "#c084fc"
 
     // ---- Step 4: data for the middle column -------------------------------------------------
@@ -99,10 +103,10 @@ Item {
     function savePlace(text) { QsSingletons.Flags.islandWeatherPlace = NH.cleanPlace(text); editingPlace = false }
     readonly property var today: weather && weather.forecast && weather.forecast.length ? weather.forecast[0] : null
     readonly property int nowMinutes: clock.date.getHours() * 60 + clock.date.getMinutes()
-    readonly property var upcoming: NH.upNext(PillS.Events.events, todayIso, nowMinutes, 3)
+    readonly property var upcoming: NH.upNext(allEvents, todayIso, nowMinutes, 3)
     // Polish: a tapped calendar day shows its own events in Up Next; tap it again (or today) to go back.
     property string pickedDay: ""
-    readonly property var dayList: pickedDay ? NH.dayEvents(PillS.Events.events, pickedDay, 3) : upcoming
+    readonly property var dayList: pickedDay ? NH.dayEvents(allEvents, pickedDay, 3) : upcoming
 
     // ---- Step 5: data for the right column --------------------------------------------------
     // Rosa's Timers (start, soonest, left, progress, toggle, cancel, dismiss), handed in by rosa's dashboard.
@@ -1172,7 +1176,7 @@ Item {
         anchors.fill: parent
         visible: root.view === "calendar"
         readonly property string day: root.pickedDay || root.todayIso
-        readonly property var schedule: NH.daySchedule(PillS.Events.events, day)
+        readonly property var schedule: NH.daySchedule(root.allEvents, day)
 
         Item {
             id: bigMonth
@@ -1302,6 +1306,33 @@ Item {
                 font.family: root.font
                 font.pixelSize: NH.px(15, root.u)
                 font.weight: Font.DemiBold
+            }
+            // Online Accounts (owner, 2026-12-23): sign in to Google, Microsoft, iCloud (CalDAV)... there,
+            // and their calendars show here. Opens the system's own sign-in window; the dashboard closes.
+            Rectangle {
+                objectName: "notchAccounts"
+                anchors.right: parent.right
+                anchors.verticalCenter: scheduleTitle.verticalCenter
+                height: NH.px(26, root.u)
+                width: accountsRow.implicitWidth + NH.px(22, root.u)
+                radius: height / 2
+                color: accountsHover.hovered ? root.selected : root.capsule
+                Row {
+                    id: accountsRow
+                    anchors.centerIn: parent
+                    spacing: NH.px(6, root.u)
+                    Glyph { anchors.verticalCenter: parent.verticalCenter; name: "calendar"; size: NH.px(12, root.u); tint: accountsHover.hovered ? "white" : root.iconGrey }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "Accounts"
+                        color: "white"
+                        font.family: root.font
+                        font.pixelSize: NH.px(11.5, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                HoverHandler { id: accountsHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: { QsServices.OnlineCalendars.openAccounts(); root.settingsRequested() } }
             }
             Text {
                 id: scheduleCount
