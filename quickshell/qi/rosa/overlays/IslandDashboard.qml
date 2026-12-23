@@ -45,7 +45,9 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     // YEMI-Shell: Esc closes the open dashboard (backup for a tap outside); it takes the keyboard while open
     WlrLayershell.keyboardFocus: panel.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
-    Shortcut { sequences: ["Escape"]; enabled: panel.expanded; context: Qt.WindowShortcut; onActivated: panel.dismissed() }
+    // YEMI-Shell: NotchBar typing: Esc goes to NotchHome's text box while one is open
+    property bool notchTyping: false
+    Shortcut { sequences: ["Escape"]; enabled: panel.expanded && !panel.notchTyping; context: Qt.WindowShortcut; onActivated: panel.dismissed() }
 
     // YEMI-Shell: Inter, the open lookalike of Apple's SF fonts (not bundled)
     QtObject { id: sfText; readonly property string name: "Inter" }
@@ -251,6 +253,7 @@ PanelWindow {
         shown: panel.expanded
         resources: ResourcesState
         onViewChanged: panel.notchView = view
+        onTypingChanged: panel.notchTyping = typing
         // YEMI-Shell: NotchBar weather (rosa's WeatherState)
         weather: WeatherState
         // YEMI-Shell: NotchBar timer (rosa's Timers)

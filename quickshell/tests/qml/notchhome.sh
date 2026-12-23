@@ -212,7 +212,10 @@ ShellRoot {
                 if (find(home, "notchWeatherLine").text.indexOf("(auto)") >= 0) bad.push("typed place still says (auto)");
                 home.startPlaceEdit();
                 if (inp.text !== "Port Harcourt") bad.push("editor does not start from the saved place");
+                if (!home.typing) bad.push("typing not reported while the place box is open (Esc would close the dashboard)");
+                if (!find(home, "notchPlaceClose") || !find(home, "notchPlaceClose").visible) bad.push("no close (✕) on the place box");
                 home.editingPlace = false;
+                if (home.typing) bad.push("typing still reported after closing the box");
                 if (FakeS.Flags.islandWeatherPlace !== "Port Harcourt") bad.push("cancel changed the place");
                 home.startPlaceEdit(); inp.text = ""; inp.accepted();
                 if (FakeS.Flags.islandWeatherPlace !== "") bad.push("clearing did not go back to automatic");
@@ -340,7 +343,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHHOME ok'; then
     echo "DONE bad=1"; exit 1
 fi
 dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-for want in 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'NotchBar shape follows' 'NotchBar spring'; do
+for want in 'enabled: panel.expanded && !panel.notchTyping' 'onTypingChanged: panel.notchTyping = typing' 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'NotchBar shape follows' 'NotchBar spring'; do
     grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 done
 # Regression (2026-12-23): a second `visible:` on rosa's floating buttons made the whole dashboard fail

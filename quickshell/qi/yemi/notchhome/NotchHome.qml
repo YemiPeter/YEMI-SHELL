@@ -93,6 +93,8 @@ Item {
     // The place typed by the owner ("" = automatic, from the internet connection); edited from the place line.
     readonly property string typedPlace: String(QsSingletons.Flags.islandWeatherPlace || "")
     property bool editingPlace: false
+    // A text box is open: rosa's dashboard lets Esc through to it instead of closing (qi-yemi rosanotchtyping).
+    readonly property bool typing: editingPlace
     function startPlaceEdit() { placeInput.text = typedPlace; editingPlace = true; placeInput.forceActiveFocus(); placeInput.selectAll() }
     function savePlace(text) { QsSingletons.Flags.islandWeatherPlace = NH.cleanPlace(text); editingPlace = false }
     readonly property var today: weather && weather.forecast && weather.forecast.length ? weather.forecast[0] : null
@@ -792,7 +794,7 @@ Item {
                             objectName: "notchPlaceInput"
                             anchors.fill: parent
                             anchors.leftMargin: NH.px(10, root.u)
-                            anchors.rightMargin: NH.px(10, root.u)
+                            anchors.rightMargin: NH.px(26, root.u)
                             verticalAlignment: TextInput.AlignVCenter
                             clip: true
                             selectByMouse: true
@@ -801,6 +803,18 @@ Item {
                             font.pixelSize: NH.px(11.5, root.u)
                             onAccepted: root.savePlace(text)
                             Keys.onEscapePressed: event => { event.accepted = true; root.editingPlace = false }
+                        }
+                        // The fallback close (owner, 2026-12-23): cancels like Esc.
+                        Rectangle {
+                            objectName: "notchPlaceClose"
+                            anchors.right: parent.right
+                            anchors.rightMargin: NH.px(4, root.u)
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: NH.px(18, root.u); height: width; radius: width / 2
+                            color: placeCloseHover.hovered ? root.selected : "transparent"
+                            Glyph { anchors.centerIn: parent; name: "x"; size: NH.px(11, root.u); tint: placeCloseHover.hovered ? "white" : root.iconGrey }
+                            HoverHandler { id: placeCloseHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: root.editingPlace = false }
                         }
                         Text {
                             anchors.left: placeInput.left

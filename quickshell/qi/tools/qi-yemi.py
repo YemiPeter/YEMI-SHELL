@@ -754,6 +754,23 @@ def weatherauto(s):
 
 patch('services/WeatherState.qml', weatherauto)
 
+def rosanotchtyping(s):
+    # Owner, 2026-12-23: Esc while typing in NotchHome (the weather place) closes the text box, not the
+    # whole dashboard. NotchHome says when it is typing; the dashboard's Esc shortcut stands aside then.
+    if 'YEMI-Shell: NotchBar typing' not in s:
+        old = '    Shortcut { sequences: ["Escape"]; enabled: panel.expanded; context: Qt.WindowShortcut; onActivated: panel.dismissed() }\n'
+        assert s.count(old) == 1, 'Esc shortcut'
+        s = s.replace(old,
+            '    // YEMI-Shell: NotchBar typing: Esc goes to NotchHome\'s text box while one is open\n'
+            '    property bool notchTyping: false\n'
+            '    Shortcut { sequences: ["Escape"]; enabled: panel.expanded && !panel.notchTyping; context: Qt.WindowShortcut; onActivated: panel.dismissed() }\n')
+        old = '        onViewChanged: panel.notchView = view\n'
+        assert s.count(old) == 1, 'notchHome onViewChanged'
+        s = s.replace(old, old + '        onTypingChanged: panel.notchTyping = typing\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchtyping)
+
 def weatherpage(s):
     # The Settings window's Weather field saved rosa's own place, which the island's weather does not read
     # (it reads Flags.islandWeatherPlace). It now shows and saves that one (rosa's copy kept in step for
