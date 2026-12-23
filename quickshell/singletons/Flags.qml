@@ -90,7 +90,6 @@ Singleton {
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
-    property alias islandDashboard: adapter.islandDashboard
     property alias backdropEffects: adapter.backdropEffects
     property alias backdropDim: adapter.backdropDim
     property alias backdropVignette: adapter.backdropVignette
@@ -267,9 +266,6 @@ Singleton {
             // Which island the island and Mac styles show: "island" (the first island, with the
             // media card) or "rosa" (rosa's island). The old value "notch" means "island".
             property string islandKind: "island"
-            // The first island opens as the new dashboard (docs/ISLAND-DASHBOARD.md, built step by
-            // step) instead of its tabbed view.
-            property bool islandDashboard: false
     property bool backdropEffects: true
     property real backdropDim: 0.20
     property real backdropVignette: 0.35

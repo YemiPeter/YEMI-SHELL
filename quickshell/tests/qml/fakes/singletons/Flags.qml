@@ -7,8 +7,6 @@ Singleton {
     property bool dnd: false
     property string barStyle: "island"
     property bool islandGlass: true
-    property string islandKind: "island"
-    property bool islandDashboard: false
     property string islandDockMode: "autohide"
     property bool islandDockMagnify: true
     property var islandDockPinned: []
