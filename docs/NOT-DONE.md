@@ -60,6 +60,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- **Widgets to-do (owner, 2026-12-23):** rosa's expanded island media view and the old Home music widget
+  (`ShelfHome`) both hold the music card but were never checked on screen. Leave them for the new widgets
+  work, not the music card. Also decided: no full Lyrics page (removed); the card's star waits on the
+  owner's choice (Spotify like through the Web API, or remove it).
 - **Lyrics never came in the Quickintosh style (fixed 2026-12-23):** the island's lyrics service
   (`modules/island/services/Lyrics.qml`) only fetched while the island bar style runs
   (`IslandState.live`), so both media cards (Quickintosh's and the NotchBar music card) showed none.
