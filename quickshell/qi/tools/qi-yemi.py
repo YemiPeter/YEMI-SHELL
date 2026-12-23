@@ -607,7 +607,8 @@ def rosanotchhome(s):
         n = s.count('IslandConfig.s("shelfExpandedTabs")')
         assert n >= 2, 'shelfExpandedTabs %d' % n
         s = s.replace('IslandConfig.s("shelfExpandedTabs")', '(IslandConfig.s("shelfExpandedTabs") && !' + DASH + ')')
-        one('        id:navigation\n', '        id:navigation\n        visible: !' + DASH + ' // YEMI-Shell: NotchBar home has its own top row\n', 'navigation')
+        one('        visible:opacity>0.001;enabled:panel.expandedBody && ShelfNavigation.shown\n',
+            '        visible:opacity>0.001 && !' + DASH + ';enabled:panel.expandedBody && ShelfNavigation.shown // YEMI-Shell: NotchBar home has its own top row\n', 'navigation')
         one('            anchors.margins: 22\n            opacity: panel.expandedBody ? 1 : 0\n',
             '            anchors.margins: ' + DASH + ' ? 16:22\n            opacity: panel.expandedBody ? 1 : 0\n', 'content margins')
         one('sourceComponent:[overview,', 'sourceComponent:[(' + DASH + ' ? notchHome:overview),', 'page 0 component')

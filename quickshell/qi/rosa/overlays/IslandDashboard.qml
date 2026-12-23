@@ -339,12 +339,11 @@ PanelWindow {
 
     Item {
         id:navigation
-        visible: !QsSingletons.Flags.islandDashboard // YEMI-Shell: NotchBar home has its own top row
         anchors.horizontalCenter:parent.horizontalCenter
         y:body.height+18
         implicitWidth:ShelfNavigation.shown ? navigationGroups.implicitWidth:0;implicitHeight:ShelfNavigation.shown ? 40:0
         opacity:ShelfNavigation.shown && panel.expandedBody && body.height>panel.bodyHeight-4 ? 1:0
-        visible:opacity>0.001;enabled:panel.expandedBody && ShelfNavigation.shown
+        visible:opacity>0.001 && !QsSingletons.Flags.islandDashboard;enabled:panel.expandedBody && ShelfNavigation.shown // YEMI-Shell: NotchBar home has its own top row
         Behavior on opacity{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:120}}
         HoverHandler{onHoveredChanged:panel.pointerChanged(hovered)}
         RowLayout{id:navigationGroups;anchors.centerIn:parent;spacing:8
