@@ -90,8 +90,11 @@ pill's calendar, Home's dots and Up Next all see the same events. Built one step
   repeating events out per date for the island and the reminders; synced ones get an RRULE.
 - **Snooze 5 min** on reminder notifications (`services/Reminders.qml`), kept across restarts.
 - **Meeting heads-up on the resting island:** from 5 min before to 10 min after a meeting with a link, rosa's
-  left badge shows a green camera with a ring toward the start (tap: join), and a flash card with the title,
-  "in 5 min" and Join appears once (`qi-yemi.py` rosameeting*).
+  left badge shows a green camera with a ring toward the start (tap: join), and once the island flashes a
+  compact strip with the camera, the title and "in 5 min" (`qi-yemi.py` rosameeting*). Tested live on
+  2026-12-23 with a throwaway event in the local calendar: the reminder notification with Snooze 5 min, the
+  badge and the flash all showed; the event was deleted afterwards. Snooze was not pressed live (tested with
+  a fake notifier).
 
 ## Later (owner, 2026-12-23)
 
