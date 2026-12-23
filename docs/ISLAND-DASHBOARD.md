@@ -79,7 +79,7 @@ has seen and approved the step before it.
 
 | Step | State |
 |---|---|
-| 1 Frame | in progress |
+| 1 Frame | built and live (2026-12-23); waiting for the owner's review |
 | 2 Smart reveal | not started |
 | 3 Home left | not started |
 | 4 Home middle | not started |

@@ -61,4 +61,8 @@ dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
 for want in 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'attachedNotch:QsSingletons.Flags.islandDashboard ||'; do
     grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 done
+# Regression (2026-12-23): a second `visible:` on rosa's floating buttons made the whole dashboard fail
+# to load ("Property value set multiple times"), which took the Mac style down. One binding only.
+nav="$(awk '/id:navigation$/{f=1} f&&/HoverHandler/{exit} f' "$dash" | grep -c 'visible:' || true)"
+[ "$nav" = "1" ] || { echo "rosa's navigation item sets visible $nav times (must be 1)"; echo "DONE bad=1"; exit 1; }
 echo "DONE bad=0"
