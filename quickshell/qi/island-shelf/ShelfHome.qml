@@ -9,6 +9,7 @@ import qs.qi.services
 import qs.qi.components
 import qs.qi.rosa.services
 import qs.qi.ui.topbar.notch.dashboard
+import "../yemi/notchmusic" as NotchMusic
 Flickable {
  id:root;objectName:"shelf-home";clip:true;contentWidth:width;contentHeight:height;boundsBehavior:Flickable.StopAtBounds
  // A single captured card follows the editor drag; no duplicate live widget.
@@ -80,7 +81,7 @@ Flickable {
      }
      onLoaded:if(ShelfState.editing)closePreviewPopups()
      Connections{target:ShelfState;function onEditingChanged(){if(ShelfState.editing)preview.closePreviewPopups()}}
-     anchors.fill:parent;anchors.margins:ShelfState.editing ? 12:IslandConfig.s('shelfWidgetCards') ? 14:0;anchors.topMargin:ShelfState.editing ? 28:IslandConfig.s('shelfWidgetCards') ? 14:0;sourceComponent:({iconSettings:iconSettingsWidget,navigation:navigationWidget,batteries:batteriesWidget,translate:translateWidget,media:music,calendar:calendar,weather:weather,focus:focusComponent,notes:notes,performance:stats,files:files,clipboard:clipboardWidget,audio:audioWidget,awake:awakeWidget,storage:storageWidget,camera:cameraWidget,jobs:jobsWidget,queue:queueWidget,selection:selectionWidget,ring:ringWidget,transcribe:transcribeWidget,terminal:terminalWidget,breather:breatherWidget,vault:vaultWidget,calculator:calculatorWidget,developer:developerWidget,teleprompter:teleprompterWidget,keys:keysWidget,openrouter:openrouterWidget,aiStats:aiStatsWidget,plane:planeWidget,stocks:stocksWidget,sales:salesWidget,notifications:notificationsWidget})[slot.modelData] || music}
+     anchors.fill:parent;anchors.margins:ShelfState.editing ? 12:IslandConfig.s('shelfWidgetCards') ? 14:0;anchors.topMargin:ShelfState.editing ? 28:IslandConfig.s('shelfWidgetCards') ? 14:0;sourceComponent:({iconSettings:iconSettingsWidget,navigation:navigationWidget,batteries:batteriesWidget,translate:translateWidget,media:music,calendar:calendar,weather:weather,focus:focusComponent,notes:notes,performance:stats,files:files,clipboard:clipboardWidget,audio:audioWidget,awake:awakeWidget,storage:storageWidget,camera:cameraWidget,jobs:jobsWidget,selection:selectionWidget,ring:ringWidget,transcribe:transcribeWidget,terminal:terminalWidget,breather:breatherWidget,vault:vaultWidget,calculator:calculatorWidget,developer:developerWidget,teleprompter:teleprompterWidget,keys:keysWidget,openrouter:openrouterWidget,aiStats:aiStatsWidget,plane:planeWidget,stocks:stocksWidget,sales:salesWidget,notifications:notificationsWidget})[slot.modelData] || music}
     // Disabled previews also need a hover surface: MouseArea's own enabled
     // property is distinct from its inherited Item input state.
     MouseArea{objectName:'home-preview-shield';visible:ShelfState.editing;anchors.fill:preview;z:15;hoverEnabled:true;acceptedButtons:Qt.AllButtons;preventStealing:true;cursorShape:Qt.ArrowCursor;onWheel:event=>event.accepted=true}
@@ -117,7 +118,6 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:batteriesWidget;BatteriesShelf{}}
  Component{id:translateWidget;TranslateShelf{}}
  Component{id:jobsWidget;JobHistory{}}
- Component{id:queueWidget;QueueShelf{onCloseQueue:root.openPage(3)}}
  Component{id:selectionWidget;SelectionSettings{}}
  Component{id:ringWidget;RingSettings{}}
  Component{id:transcribeWidget;TranscribeShelf{}}
@@ -127,7 +127,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:calculatorWidget;CalculatorShelf{}}
  Component{id:developerWidget;DeveloperTools{}}
  Component{id:teleprompterWidget;Teleprompter{}}
- Component{id:music;ShelfMedia{onOpenLyrics:root.openPage(9);onOpenSources:root.openPage(10)}}
+ Component{id:music;NotchMusic.NotchMusic{onFullLyricsRequested:root.openPage(9)}} // YEMI-Shell: one media player
  Component{id:calendar;ShelfCalendar{detailView:root.detailView;onRequestDetailHeight:height=>root.detailHeightRequested(height)}}
  Component{id:focusComponent;ShelfFocus{}}
  Component{id:notes;ShelfNotes{}}

@@ -123,7 +123,7 @@ Scope {
     ActionRing {}
     DragBasket {}
     TransformWindow {}
-    FloatingMusic {}
+    // YEMI-Shell: one media player (Quickintosh's floating player removed)
     FloatingTray {}
     property var renderPolicy:RenderingState
     readonly property var displayManager:MonitorState

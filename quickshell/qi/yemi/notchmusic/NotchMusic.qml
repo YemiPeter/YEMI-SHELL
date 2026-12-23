@@ -26,6 +26,7 @@ Item {
     property bool lyricsOpen: false
     property string waveTrack: "groove"   // the unplayed part: a fading 2 px groove (owner's pick)
     signal fullLyricsRequested()
+    readonly property Item hero: cover   // rosa's island media view morphs from the cover
     function p(x) { return Math.round(x * u) }
 
     readonly property var outputList: NM.outputs(Pipewire.nodes.values, Pipewire.defaultAudioSink)

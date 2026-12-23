@@ -1031,28 +1031,6 @@ def rosanotchmusicfixed(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusicfixed)
 
-def shelfnoqueue(s):
-    # Owner, 2026-12-23: the "Playing Next" queue does not work here (players give no queue), so the
-    # media card has no queue button and the menus no "Playing Next".
-    if 'YEMI-Shell: no queue' not in s:
-        old = 'ShelfButton{objectName:"player-queue-button";visible:root.showUtilityButtons;'
-        assert s.count(old) == 1, 'queue button'
-        s = s.replace(old, 'ShelfButton{objectName:"player-queue-button";visible:false /* YEMI-Shell: no queue */;')
-        old = "  ShelfMenuItem{symbol:'notch/list.svg';text:I18n.tr('Playing Next');onTriggered:root.openQueue()}\n"
-        assert s.count(old) == 1, 'queue menu'
-        s = s.replace(old, '')
-    return s
-
-patch('island-shelf/ShelfMedia.qml', shelfnoqueue)
-
-def floatingnoqueue(s):
-    if 'YEMI-Shell: no queue' not in s:
-        old = "ShelfMenuItem{text:I18n.tr('Playing Next');onTriggered:root.content='queue'}"
-        assert s.count(old) == 1, 'floating queue menu'
-        s = s.replace(old, "/* YEMI-Shell: no queue (Playing Next removed) */")
-    return s
-
-patch('island-shelf/FloatingMusic.qml', floatingnoqueue)
 
 def rosatapdashboard(s):
     # Owner, 2026-12-23: a tap on the island opens the dashboard even while music plays (it used to
@@ -1065,6 +1043,76 @@ def rosatapdashboard(s):
     return s
 
 patch('rosa/overlays/IslandWindow.qml', rosatapdashboard)
+
+# Owner, 2026-12-23: Quickintosh's media player is removed (ShelfMedia, FloatingMusic, the Playing Next
+# queue and its Spotify bridge); the owner's music card (qi/yemi/notchmusic/) takes every place it had.
+def rmplayerdashboard(s):
+    if 'YEMI-Shell: one media player' not in s:
+        old = '(QsSingletons.Flags.islandDashboard ? notchMusic:media)'
+        assert s.count(old) == 1, 'page list'
+        s = s.replace(old, 'notchMusic /* YEMI-Shell: one media player */')
+        old = '    Component{id:media;ShelfMedia{onOpenLyrics:panel.selectPage(9);onOpenSources:panel.selectPage(10)}}\n'
+        assert s.count(old) == 1, 'media component'
+        s = s.replace(old, '')
+        for a in ('QsSingletons.Flags.islandDashboard && page===3', 'QsSingletons.Flags.islandDashboard && panel.page===3',
+                  'QsSingletons.Flags.islandDashboard && index===3'):
+            s = s.replace(a, a.replace('QsSingletons.Flags.islandDashboard && ', ''))
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rmplayerdashboard)
+
+def rmplayerhome(s):
+    if 'YEMI-Shell: one media player' not in s:
+        s = add_import(s, 'import "../yemi/notchmusic" as NotchMusic')
+        old = ',queue:queueWidget'
+        assert s.count(old) == 1, 'queue widget map'
+        s = s.replace(old, '')
+        old = ' Component{id:queueWidget;QueueShelf{onCloseQueue:root.openPage(3)}}\n'
+        assert s.count(old) == 1, 'queue widget'
+        s = s.replace(old, '')
+        old = ' Component{id:music;ShelfMedia{onOpenLyrics:root.openPage(9);onOpenSources:root.openPage(10)}}\n'
+        assert s.count(old) == 1, 'music widget'
+        s = s.replace(old, ' Component{id:music;NotchMusic.NotchMusic{onFullLyricsRequested:root.openPage(9)}} // YEMI-Shell: one media player\n')
+    return s
+
+patch('island-shelf/ShelfHome.qml', rmplayerhome)
+
+def rmplayercard(s):
+    if 'YEMI-Shell: one media player' not in s:
+        s = add_import(s, 'import "../../../yemi/notchmusic" as NotchMusic')
+        old = ' ShelfMedia{id:player;anchors.fill:parent;demo:root.demo}\n'
+        assert s.count(old) == 1, 'media card'
+        s = s.replace(old, ' NotchMusic.NotchMusic{id:player;anchors.fill:parent} // YEMI-Shell: one media player\n')
+    return s
+
+patch('rosa/overlays/cards/MediaCard.qml', rmplayercard)
+
+def rmplayerroot(s):
+    if 'YEMI-Shell: one media player' not in s:
+        old = '    FloatingMusic {}\n'
+        assert s.count(old) == 1, 'FloatingMusic'
+        s = s.replace(old, '    // YEMI-Shell: one media player (Quickintosh\'s floating player removed)\n')
+    return s
+
+patch('yemi/QuickintoshRoot.qml', rmplayerroot)
+
+def rmplayerbackend(s):
+    if 'YEMI-Shell: one media player' not in s:
+        for old, new in (
+            ('from media_queue import MediaQueue\n', '# YEMI-Shell: one media player (no Playing Next queue, no Spotify bridge)\n'),
+            ('class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations,MediaQueue):',
+             'class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations):'),
+            ("        elif action=='queueWatch':return self.queue_watch(event)\n        elif action=='queueAction':return self.queue_action(event)\n", ''),
+            ('    from spotify_bridge import SpotifyBridge\n    shelf=Shelf();shelf.spotify_bridge=SpotifyBridge(shelf.root);shelf.spotify_bridge.start();',
+             '    shelf=Shelf();'),
+            ("    def spotify_updated():\n        data=shelf.spotify_bridge.queue(getattr(shelf,'queue_watch_bus',''))\n        if data is not None:emit(data)\n    shelf.spotify_bridge.on_update=spotify_updated\n", ''),
+            ("    queue_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='spotify-queue-actions')\n    def reorder(event):\n        try:\n            data=shelf.queue_action(event)\n            if getattr(shelf,'queue_watch_bus','')==event.get('player'):emit(data)\n            emit(dict(type='queueMoveDone',player=event.get('player')))\n        except Exception as error:emit(dict(type='queueMoveDone',player=event.get('player'),error=str(error)))\n", ''),
+            ("            if event.get('action')=='queueAction' and event.get('operation')=='move':\n                emit(dict(type='queueMovePending',player=event.get('player')));queue_executor.submit(reorder,event);continue\n", '')):
+            assert s.count(old) == 1, 'backend: ' + old[:40]
+            s = s.replace(old, new)
+    return s
+
+patch('island-shelf/backend.py', rmplayerbackend)
 
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

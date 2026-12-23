@@ -8,10 +8,10 @@ from file_ops import FileOperations
 from app_ops import AppOperations
 from cleanup_ops import CleanupOperations
 from vault_ops import VaultOperations
-from media_queue import MediaQueue
+# YEMI-Shell: one media player (no Playing Next queue, no Spotify bridge)
 from transcribe_backend import LANGUAGES as TRANSCRIBE_LANGUAGES
 
-class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations,MediaQueue):
+class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations):
     def __init__(self,root=None):
         self.root=Path(root or Path.home()/'.local/state/quickintosh/island-shelf')
         self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
@@ -121,8 +121,6 @@ class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations,Media
                         if isinstance(item,dict) and isinstance(item.get('title'),str) and isinstance(item.get('seconds'),(int,float)) and isinstance(item.get('code'),int):rows.append(item)
                     except ValueError:continue
             return dict(type='jobHistory',items=list(reversed(rows)),seconds=sum(max(0,item['seconds']) for item in rows),completed=sum(item['code']==0 for item in rows),failed=sum(item['code']!=0 for item in rows))
-        elif action=='queueWatch':return self.queue_watch(event)
-        elif action=='queueAction':return self.queue_action(event)
         elif action in ('vaultSelect','vaultList','vaultRead','vaultSave','vaultPoll'):return self.vault(event)
         elif action=='utilityPreferences':
             path=self.root/'utilities.json'
@@ -304,26 +302,12 @@ def main():
     def emit(event):
         line=json.dumps(event,ensure_ascii=False)+'\n'
         with lock:sys.stdout.write(line);sys.stdout.flush()
-    from spotify_bridge import SpotifyBridge
-    shelf=Shelf();shelf.spotify_bridge=SpotifyBridge(shelf.root);shelf.spotify_bridge.start();shelf.defer_previews=True;shelf.preview_pending=set();shelf.preview_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='file-preview');shelf.emit_preview=emit;shelf.emit_event=emit
-    def spotify_updated():
-        data=shelf.spotify_bridge.queue(getattr(shelf,'queue_watch_bus',''))
-        if data is not None:emit(data)
-    shelf.spotify_bridge.on_update=spotify_updated
+    shelf=Shelf();shelf.defer_previews=True;shelf.preview_pending=set();shelf.preview_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='file-preview');shelf.emit_preview=emit;shelf.emit_event=emit
     emit(dict(type='ready',items=shelf.entries(),capabilities=shelf.capabilities()))
-    queue_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix='spotify-queue-actions')
-    def reorder(event):
-        try:
-            data=shelf.queue_action(event)
-            if getattr(shelf,'queue_watch_bus','')==event.get('player'):emit(data)
-            emit(dict(type='queueMoveDone',player=event.get('player')))
-        except Exception as error:emit(dict(type='queueMoveDone',player=event.get('player'),error=str(error)))
     for line in sys.stdin:
         busy=False
         try:
             event=json.loads(line)
-            if event.get('action')=='queueAction' and event.get('operation')=='move':
-                emit(dict(type='queueMovePending',player=event.get('player')));queue_executor.submit(reorder,event);continue
             busy=event.get('action') in ('transform','archive','unzip','folder','rename')
             if busy:emit(dict(type='busy',value=True))
             response=shelf.handle(event)

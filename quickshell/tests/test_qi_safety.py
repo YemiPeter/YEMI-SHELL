@@ -57,7 +57,6 @@ class QiSafety(unittest.TestCase):
         "services/BatteryHealthState.qml": "setChargeLimit() only when the user sets a limit; pkexec asks for the password",
         "services/WorkspaceOverviewState.qml": "focuses a workspace when the user clicks it",
         "island-shelf/WorkspaceIndicators.qml": "focuses a workspace when the user clicks it",
-        "island-shelf/FloatingMusic.qml": "places its own window when the user opens it",
         "island-shelf/FloatingTray.qml": "places its own window when the user opens it",
         "island-shelf/TransformWindow.qml": "places its own window when the user opens it",
         "island-shelf/ensure_ring_shortcut.py": "never run: ShelfState's call is removed (test below)",
