@@ -195,6 +195,8 @@ PanelWindow {
         if(!presentationWanted || seeking || dashboardRequested)return
         pointerLeave.stop()
         if(dashboardCover)dashboardCover=false
+        // YEMI-Shell: meeting tap: the meeting flash joins the meeting
+        if(hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
         if(wideKind===""){toggleDashboardFromPointer();return}
         force.stop()
@@ -1842,6 +1844,7 @@ PanelWindow {
                 }
                 onTapped: {
                     if(handledPress)return
+                    if(win.hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
                     if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}
                     if (win.wide) {
                         if (VoiceCalls.incoming) VoiceCalls.dismissIncoming();

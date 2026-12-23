@@ -858,7 +858,24 @@ def rosameetingdata(s):
         s = s.replace(old, "if(kind==='meeting' && name==='open'){const m=QsSvc.Reminders.meeting;if(m)Qt.openUrlExternally(m.link);return;}" + old)
     return s
 
+def rosameetingtap(s):
+    # Owner, 2026-12-23: a tap on the meeting flash strip joins the meeting too (not only the badge).
+    if 'YEMI-Shell: meeting tap' not in s:
+        old = '''        if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}'''
+        assert s.count(old) == 1, 'expandCompactActivity tray'
+        s = s.replace(old, '''        // YEMI-Shell: meeting tap: the meeting flash joins the meeting
+        if(hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
+''' + old)
+        old = '''                    if(handledPress)return
+                    if(win.hub.kind==="tray"){'''
+        assert s.count(old) == 1, 'onTapped tray'
+        s = s.replace(old, '''                    if(handledPress)return
+                    if(win.hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
+                    if(win.hub.kind==="tray"){''')
+    return s
+
 patch('rosa/overlays/Island.qml', rosameetingisland)
+patch('rosa/overlays/IslandWindow.qml', rosameetingtap)
 patch('rosa/overlays/IslandWindow.qml', rosameetingwindow)
 patch('island-shelf/ActivityData.qml', rosameetingdata)
 

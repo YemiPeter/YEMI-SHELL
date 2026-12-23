@@ -479,4 +479,8 @@ grep -qF 'namespace = "quickintosh-island-dashboard"' "$qs_root/../hypr/modules/
 nh="$qs_root/qi/yemi/notchhome/NotchHome.qml"
 grep -qF 'onCursorNearChanged: nearHoverChanged()' "$nh" && ! grep -qF 'onHoveredChanged: root.nearHoverChanged()' "$nh" \
     || { echo "NotchHome: the reveal is not driven by cursorNear"; echo "DONE bad=1"; exit 1; }
+# Meeting heads-up on rosa's resting island (2026-12-23): badge, flash, and taps that join.
+iw="$qs_root/qi/rosa/overlays/IslandWindow.qml"
+[ "$(grep -c 'hub.kind==="meeting" && QsSvc.Reminders.meeting!==null' "$iw")" = 2 ] && grep -qF 'return "meeting";' "$qs_root/qi/rosa/overlays/Island.qml" \
+    || { echo "rosa island: meeting heads-up patches missing (qi-yemi.py rosameeting*)"; echo "DONE bad=1"; exit 1; }
 echo "DONE bad=0"
