@@ -582,3 +582,30 @@ function withLink(title, link) {
     var t = String(title || "").trim();
     return link && t.indexOf(link) < 0 ? t + " " + link : t;
 }
+
+// ---- Weather on the Calendar card (owner, 2026-12-23: calendar and weather together) --------------
+// The weather service's forecast (7 days: { date, code, tempMax, tempMin }) for one day -> { code, hi, lo },
+// or null when that day has none.
+function dayWeather(forecast, iso) {
+    var f = forecast || [];
+    for (var i = 0; i < f.length; i++) {
+        var d = f[i];
+        if (d && d.date === iso && isFinite(Number(d.code)) && d.code !== undefined)
+            return { code: Number(d.code), hi: Math.round(Number(d.tempMax)), lo: Math.round(Number(d.tempMin)) };
+    }
+    return null;
+}
+
+// { "YYYY-MM-DD": code } for every forecast day (the small pictures in the month grid).
+function forecastMap(forecast) {
+    var m = {};
+    var f = forecast || [];
+    for (var i = 0; i < f.length; i++) if (f[i] && f[i].date && f[i].code !== undefined) m[f[i].date] = Number(f[i].code);
+    return m;
+}
+
+// "31° / 16° · Clear sky" (the condition left out when unknown); "" without a forecast.
+function dayWeatherLine(w, condition) {
+    if (!w) return "";
+    return w.hi + "° / " + w.lo + "°" + (condition ? " · " + condition : "");
+}

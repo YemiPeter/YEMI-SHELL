@@ -326,6 +326,15 @@ ShellRoot {
                 if (find(home, "notchTabName").text !== "Calendar") bad.push("left pill does not name Calendar");
                 if (find(home, "notchCalendarButton").icon !== "home" || !find(home, "notchCalendarButtonSlot").staysOut) bad.push("Calendar button did not turn into a kept-out Home");
                 if (find(home, "notchScheduleTitle").text !== "Today") bad.push("schedule does not start on today: " + find(home, "notchScheduleTitle").text);
+                // Weather on the Calendar card: the picked day's forecast, none for a day without one.
+                var oldFc = fakeWeather.forecast;
+                fakeWeather.forecast = [{ date: "2027-03-04", code: 61, tempMax: 28.2, tempMin: 19 }];
+                home.pickedDay = "2027-03-05";
+                if (find(home, "notchDayWeather").visible) bad.push("weather shown for a day with no forecast");
+                home.pickedDay = "2027-03-04";
+                var wx = find(home, "notchDayWeather");
+                if (!wx.visible || find(home, "notchDayWeatherText").text.indexOf("28° / 19°") !== 0) bad.push("picked day's weather: " + find(home, "notchDayWeatherText").text);
+                fakeWeather.forecast = oldFc;
                 FakePill.Events.events = [{ id: 7, date: "2027-03-04", time: "09:30", endTime: "10:00", text: "Dentist" }];
                 home.pickedDay = "2027-03-04";
                 var si = find(home, "notchScheduleItem0");

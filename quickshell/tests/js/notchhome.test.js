@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -483,4 +483,31 @@ test("daySchedule carries what the edit form needs", () => {
     assert.strictEqual(d[1].editable, false);
     assert.strictEqual(d[1].uid, "u");
     assert.strictEqual(d[1].calendarUid, "c");
+});
+
+// ---- Weather on the Calendar card (owner, 2026-12-23) ----------------------------------------------
+const FC = [{ date: "2026-12-23", code: 0, tempMax: 31.4, tempMin: 16.2 }, { date: "2026-12-24", code: 61, tempMax: 28, tempMin: 19 }];
+
+test("dayWeather finds the picked day's forecast, or nothing", () => {
+    const w = N.dayWeather(FC, "2026-12-24");
+    assert.strictEqual(w.code, 61);
+    assert.strictEqual(w.hi, 28);
+    assert.strictEqual(w.lo, 19);
+    assert.strictEqual(N.dayWeather(FC, "2026-12-30"), null);
+    assert.strictEqual(N.dayWeather(undefined, "2026-12-24"), null);
+    assert.strictEqual(N.dayWeather([{ date: "2026-12-24" }], "2026-12-24"), null);
+});
+
+test("forecastMap gives each forecast day its code, for the month grid", () => {
+    const m = N.forecastMap(FC);
+    assert.strictEqual(m["2026-12-23"], 0);
+    assert.strictEqual(m["2026-12-24"], 61);
+    assert.strictEqual(m["2026-12-25"], undefined);
+    assert.strictEqual(JSON.stringify(N.forecastMap(null)), "{}");
+});
+
+test("dayWeatherLine reads like the reference", () => {
+    assert.strictEqual(N.dayWeatherLine(N.dayWeather(FC, "2026-12-23"), "Clear sky"), "31° / 16° · Clear sky");
+    assert.strictEqual(N.dayWeatherLine(N.dayWeather(FC, "2026-12-23"), ""), "31° / 16°");
+    assert.strictEqual(N.dayWeatherLine(null, "x"), "");
 });

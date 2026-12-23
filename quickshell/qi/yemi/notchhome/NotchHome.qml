@@ -1282,6 +1282,11 @@ Item {
         visible: root.view === "calendar"
         readonly property string day: root.pickedDay || root.todayIso
         readonly property var schedule: NH.daySchedule(root.allEvents, day)
+        // Weather on the Calendar card (owner, 2026-12-23): the picked day's forecast, and the forecast days
+        // marked in the grid (the weather service gives 7 days).
+        readonly property var forecast: root.weather && root.weather.forecast ? root.weather.forecast : []
+        readonly property var dayWx: NH.dayWeather(forecast, day)
+        readonly property var wxDays: NH.forecastMap(forecast)
 
         Item {
             id: bigMonth
@@ -1376,6 +1381,20 @@ Item {
                             color: "#3b82f6"
                             visible: !!root.eventDays[modelData.iso]
                         }
+                        Image {
+                            objectName: calendarBody.wxDays[modelData.iso] !== undefined ? "notchDayWx" + modelData.iso : ""
+                            visible: calendarBody.wxDays[modelData.iso] !== undefined
+                            // hugs the date's top-right, clear of today's circle
+                            anchors.left: parent.horizontalCenter
+                            anchors.leftMargin: NH.px(9, root.u)
+                            anchors.top: parent.top
+                            width: NH.px(13, root.u); height: width
+                            source: visible ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.wxDays[modelData.iso], true)) : ""
+                            sourceSize: Qt.size(NH.px(26, root.u), NH.px(26, root.u))
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            opacity: modelData.inMonth ? 1 : 0.5
+                        }
                         HoverHandler { id: bigDayHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler {
                             onTapped: {
@@ -1464,10 +1483,37 @@ Item {
                 FormChip { objectName: "notchFormCancel"; label: "Cancel"; height: NH.px(26, root.u); onPicked: root.closeForm() }
                 FormChip { objectName: "notchFormSave"; label: root.formItem ? "Save" : "Add"; selected: true; height: NH.px(26, root.u); onPicked: root.saveForm() }
             }
+            Row {
+                id: dayWeatherRow
+                objectName: "notchDayWeather"
+                visible: !!calendarBody.dayWx
+                anchors.left: parent.left
+                anchors.top: scheduleTitle.bottom
+                anchors.topMargin: NH.px(2, root.u)
+                height: visible ? NH.px(20, root.u) : 0
+                spacing: NH.px(6, root.u)
+                Image {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: NH.px(18, root.u); height: width
+                    source: calendarBody.dayWx ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.dayWx.code, true)) : ""
+                    sourceSize: Qt.size(NH.px(36, root.u), NH.px(36, root.u))
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                }
+                Text {
+                    objectName: "notchDayWeatherText"
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: NH.dayWeatherLine(calendarBody.dayWx, calendarBody.dayWx && root.weather && typeof root.weather._conditionFor === "function" ? root.weather._conditionFor(calendarBody.dayWx.code) : "")
+                    color: "#c8c8ce"
+                    font.family: root.font
+                    font.pixelSize: NH.px(11.5, root.u)
+                    font.weight: Font.Medium
+                }
+            }
             Text {
                 id: scheduleCount
                 anchors.left: parent.left
-                anchors.top: scheduleTitle.bottom
+                anchors.top: dayWeatherRow.visible ? dayWeatherRow.bottom : scheduleTitle.bottom
                 objectName: "notchFormError"
                 color: root.formOpen && root.formError ? "#f87171" : "#7c7c84"
                 text: root.formOpen ? (root.formError || (root.formItem ? "Edit event" : "New event"))
