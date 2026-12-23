@@ -125,8 +125,8 @@ PanelWindow {
         }
     }
 
-    // YEMI-Shell: NotchBar home: the dashboard is a notch fused to the top edge
-    readonly property bool attachedNotch:QsSingletons.Flags.islandDashboard || ((output.name===Quickshell.screens[0]?.name ? IslandConfig.s("surfaceMode"):IslandConfig.s("externalSurfaceMode"))==="notch")
+    // YEMI-Shell: NotchBar shape follows rosa's notch / island setting (surfaceMode)
+    readonly property bool attachedNotch:((output.name===Quickshell.screens[0]?.name ? IslandConfig.s("surfaceMode"):IslandConfig.s("externalSurfaceMode"))==="notch")
     property real capsuleTop: 3
     property real capsuleWidth: 92
     property real capsuleHeight: 26
@@ -269,8 +269,9 @@ PanelWindow {
         color: QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"
-        Behavior on width { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:IslandConfig.s("shelfAnimationMs"); easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:IslandConfig.s("shelfAnimationMs"); easing.type: Easing.OutCubic } }
+        // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease
+        Behavior on width { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:(QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? 380:260):IslandConfig.s("shelfAnimationMs")); easing.type: QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; easing.overshoot: 0.7 } }
+        Behavior on height { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:(QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? 380:260):IslandConfig.s("shelfAnimationMs")); easing.type: QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; easing.overshoot: 0.7 } }
         
         Rectangle{anchors.fill:parent;anchors.margins:-body.border.width;visible:IslandConfig.s("shelfMaterial")==="dynamic" && RenderingState.glassEnabled && !ShelfState.lowBatteryMaterial;gradient:Gradient{GradientStop{position:0;color:"#ff000000"}GradientStop{position:.48;color:"#ee000000"}GradientStop{position:.938;color:"#1d000000"}GradientStop{position:1;color:"#1d000000"}}}
         ShelfArtworkTint{id:queueTint;objectName:'queue-art-tint';source:MprisState.expandedArtUrl}

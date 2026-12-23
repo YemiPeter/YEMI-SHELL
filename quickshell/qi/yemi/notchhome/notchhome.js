@@ -4,8 +4,8 @@
 
 // The open Home page at uiScale 1 (the NotchBar reference: about 46% of the screen wide and 41% tall;
 // this is that on 1920x1080, a little shorter).
-var WIDTH = 860;
-var HEIGHT = 400;
+var WIDTH = 800;
+var HEIGHT = 368;
 var HEADER = 30;
 
 // Lucide icons (ISC licence), lucide-react 0.525.0, 24x24 outline paths.
@@ -344,7 +344,7 @@ function usageView(text, nowSec) {
 // ---- Step 6: views (Home, Stats) and their sizes -------------------------------------------------
 // The island morphs between these sizes (at uiScale 1); rosa's dashboard sizes its body from here.
 var VIEWS = {
-    home: { width: 860, height: 400 },
+    home: { width: WIDTH, height: HEIGHT },
     stats: { width: 560, height: 290 }
 };
 
@@ -421,4 +421,46 @@ function slotTarget(id, view) {
 // The slot that is the way back Home stays out whatever the reveal does.
 function slotStaysOut(id, view) {
     return !!cardFor(id) && view === id;
+}
+
+// ---- Polish: tap a calendar day to see its events in Up Next (owner, 2026-12-23) ------------------
+var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// The events on one "YYYY-MM-DD" day (multi-day events count on each of their days): all-day ones
+// first, then by start time, at most `max` (3 by default). Each is { title, when, link, colour }, like
+// upNext, with `when` the time alone ("All day", "9:30 AM").
+function dayEvents(events, iso, max) {
+    var limit = max || 3;
+    var list = [];
+    var src = events || [];
+    for (var i = 0; i < src.length; i++) {
+        var e = src[i];
+        if (!e || !e.date) continue;
+        var last = e.endDate && e.endDate.length > 0 ? e.endDate : e.date;
+        if (e.date <= iso && iso <= last) list.push(e);
+    }
+    list.sort(function (a, b) { return minutesOf(a.time) - minutesOf(b.time); });
+    var out = [];
+    for (var j = 0; j < list.length && out.length < limit; j++) {
+        var ev = list[j], start = minutesOf(ev.time);
+        out.push({ title: eventTitle(ev.text), when: start < 0 ? "All day" : clock12(start), link: meetingLink(ev.text),
+                   colour: EVENT_COLOURS[out.length % EVENT_COLOURS.length] });
+    }
+    return out;
+}
+
+// The Up Next heading for a picked day: "Today", "Tomorrow", "Yesterday" or "Sat, Dec 26".
+function dayTitle(iso, todayIso) {
+    var d = dayDiff(todayIso, iso);
+    if (d === 0) return "Today";
+    if (d === 1) return "Tomorrow";
+    if (d === -1) return "Yesterday";
+    var p = iso.split("-");
+    var date = new Date(+p[0], +p[1] - 1, +p[2]);
+    return WEEKDAY_SHORT[date.getDay()] + ", " + MONTH_SHORT[date.getMonth()] + " " + date.getDate();
+}
+
+// The day picked after a tap on `iso`: tapping the picked day again, or today, goes back to Up Next ("").
+function pickDay(picked, iso, todayIso) {
+    return iso === picked || iso === todayIso ? "" : iso;
 }

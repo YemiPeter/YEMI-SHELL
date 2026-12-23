@@ -67,7 +67,7 @@ Item {
         levelSweep.start();
     }
     NumberAnimation { id: levelSweep; target: root; property: "revealLevel"; duration: NH.sweepMs() }
-    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0; root.showThisMonth(); root.view = "home" }
+    onActiveChanged: if (!active) { leaveDelay.stop(); levelSweep.stop(); pinned = false; near = false; revealLevel = 0; root.showThisMonth(); root.pickedDay = ""; root.view = "home" }
 
     // ---- Step 3: data for the left column ---------------------------------------------------
     readonly property var player: QsServices.Players.active
@@ -91,6 +91,9 @@ Item {
     readonly property var today: weather && weather.forecast && weather.forecast.length ? weather.forecast[0] : null
     readonly property int nowMinutes: clock.date.getHours() * 60 + clock.date.getMinutes()
     readonly property var upcoming: NH.upNext(PillS.Events.events, todayIso, nowMinutes, 3)
+    // Polish: a tapped calendar day shows its own events in Up Next; tap it again (or today) to go back.
+    property string pickedDay: ""
+    readonly property var dayList: pickedDay ? NH.dayEvents(PillS.Events.events, pickedDay, 3) : upcoming
 
     // ---- Step 5: data for the right column --------------------------------------------------
     // Rosa's Timers (start, soonest, left, progress, toggle, cancel, dismiss), handed in by rosa's dashboard.
@@ -413,7 +416,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: header.bottom
-        anchors.topMargin: NH.px(16, root.u)
+        anchors.topMargin: NH.px(14, root.u)
         anchors.bottom: parent.bottom
 
       // Home (steps 3-5).
@@ -429,19 +432,19 @@ Item {
             objectName: "notchLeft"
             anchors.left: parent.left
             anchors.top: parent.top
-            width: NH.px(262, root.u)
-            spacing: NH.px(14, root.u)
+            width: NH.px(250, root.u)
+            spacing: NH.px(12, root.u)
 
             // Now playing.
             Item {
                 id: nowPlaying
                 objectName: "notchNowPlaying"
                 width: parent.width
-                height: NH.px(96, root.u)
+                height: NH.px(84, root.u)
 
                 ClippingRectangle {
                     id: art
-                    width: NH.px(46, root.u)
+                    width: NH.px(50, root.u)
                     height: width
                     radius: NH.px(10, root.u)
                     color: "#2a1f3d"
@@ -576,7 +579,7 @@ Item {
                 id: calendar
                 objectName: "notchCalendar"
                 width: parent.width
-                height: NH.px(214, root.u)
+                height: NH.px(196, root.u)
 
                 Text {
                     id: monthTitle
@@ -645,8 +648,15 @@ Item {
                             Rectangle {
                                 anchors.centerIn: parent
                                 width: NH.px(21, root.u); height: width; radius: width / 2
-                                color: "#2f7bf6"
-                                visible: modelData.isToday
+                                color: modelData.isToday ? "#2f7bf6" : dayHover.hovered ? root.capsule : "transparent"
+                                border.width: modelData.iso === root.pickedDay ? NH.px(1.5, root.u) : 0
+                                border.color: "#2f7bf6"
+                                objectName: modelData.iso === root.pickedDay ? "notchPickedDay" : ""
+                            }
+                            HoverHandler { id: dayHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler {
+                                objectName: "notchDayTap" + modelData.iso
+                                onTapped: root.pickedDay = NH.pickDay(root.pickedDay, modelData.iso, root.todayIso)
                             }
                             Text {
                                 anchors.centerIn: parent
@@ -676,9 +686,9 @@ Item {
             id: middleColumn
             objectName: "notchMiddle"
             anchors.left: leftColumn.right
-            anchors.leftMargin: NH.px(30, root.u)
+            anchors.leftMargin: NH.px(28, root.u)
             anchors.top: parent.top
-            width: NH.px(250, root.u)
+            width: NH.px(232, root.u)
             spacing: NH.px(18, root.u)
 
             // Weather.
@@ -749,7 +759,8 @@ Item {
                     spacing: NH.px(6, root.u)
                     Glyph { anchors.verticalCenter: parent.verticalCenter; name: "calendarDays"; size: NH.px(13, root.u); tint: root.iconGrey }
                     Text {
-                        text: "Up Next"
+                        objectName: "notchUpNextTitle"
+                        text: root.pickedDay ? NH.dayTitle(root.pickedDay, root.todayIso) : "Up Next"
                         color: "#e8e8ec"
                         font.family: root.font
                         font.pixelSize: NH.px(12.5, root.u)
@@ -758,14 +769,14 @@ Item {
                 }
                 Text {
                     objectName: "notchNothingNext"
-                    visible: root.upcoming.length === 0
-                    text: "Nothing coming up"
+                    visible: root.dayList.length === 0
+                    text: root.pickedDay ? "Nothing on this day" : "Nothing coming up"
                     color: "#7c7c84"
                     font.family: root.font
                     font.pixelSize: NH.px(11.5, root.u)
                 }
                 Repeater {
-                    model: root.upcoming
+                    model: root.dayList
                     delegate: Item {
                         required property var modelData
                         required property int index
@@ -839,7 +850,7 @@ Item {
             id: rightColumn
             objectName: "notchRight"
             anchors.left: middleColumn.right
-            anchors.leftMargin: NH.px(30, root.u)
+            anchors.leftMargin: NH.px(28, root.u)
             anchors.right: parent.right
             anchors.top: parent.top
             spacing: NH.px(10, root.u)
@@ -878,11 +889,11 @@ Item {
                 }
                 Row {
                     visible: root.usage.available
-                    spacing: NH.px(10, root.u)
+                    spacing: NH.px(12, root.u)
                     Item {
                         id: ring
                         objectName: "notchClaudeRing"
-                        width: NH.px(44, root.u)
+                        width: NH.px(64, root.u)
                         height: width
                         readonly property real pct: root.usage.session >= 0 ? root.usage.session : 0
                         Shape {
@@ -890,17 +901,17 @@ Item {
                             preferredRendererType: Shape.CurveRenderer
                             ShapePath {
                                 strokeColor: root.capsule
-                                strokeWidth: NH.px(4, root.u)
+                                strokeWidth: NH.px(5, root.u)
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
-                                PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.width / 2 - NH.px(3, root.u); radiusY: radiusX; startAngle: -90; sweepAngle: 360 }
+                                PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.width / 2 - NH.px(3.5, root.u); radiusY: radiusX; startAngle: -90; sweepAngle: 360 }
                             }
                             ShapePath {
                                 strokeColor: root.claudeOrange
-                                strokeWidth: NH.px(4, root.u)
+                                strokeWidth: NH.px(5, root.u)
                                 fillColor: "transparent"
                                 capStyle: ShapePath.RoundCap
-                                PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.width / 2 - NH.px(3, root.u); radiusY: radiusX; startAngle: -90; sweepAngle: 360 * ring.pct / 100 }
+                                PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.width / 2 - NH.px(3.5, root.u); radiusY: radiusX; startAngle: -90; sweepAngle: 360 * ring.pct / 100 }
                             }
                         }
                         Text {
@@ -909,7 +920,7 @@ Item {
                             text: root.usage.session >= 0 ? root.usage.session + "%" : "--"
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(11, root.u)
+                            font.pixelSize: NH.px(15, root.u)
                             font.weight: Font.DemiBold
                         }
                     }
@@ -920,7 +931,7 @@ Item {
                             text: "Session"
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(12, root.u)
+                            font.pixelSize: NH.px(13.5, root.u)
                             font.weight: Font.DemiBold
                         }
                         Text {
@@ -928,7 +939,7 @@ Item {
                             text: root.usage.sessionLeft || ""
                             color: "#7c7c84"
                             font.family: root.font
-                            font.pixelSize: NH.px(10.5, root.u)
+                            font.pixelSize: NH.px(11.5, root.u)
                         }
                     }
                 }
@@ -938,7 +949,7 @@ Item {
                     text: "Weekly " + root.usage.weekly + "%"
                     color: "#7c7c84"
                     font.family: root.font
-                    font.pixelSize: NH.px(10.5, root.u)
+                    font.pixelSize: NH.px(11.5, root.u)
                 }
             }
 

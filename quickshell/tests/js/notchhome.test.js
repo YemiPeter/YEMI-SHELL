@@ -7,12 +7,12 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay};", C);
 const N = C.N;
 
-test("Home is 860 x 400 with a 30 px top row", () => {
-    assert.strictEqual(N.WIDTH, 860);
-    assert.strictEqual(N.HEIGHT, 400);
+test("Home is 800 x 368 with a 30 px top row", () => {
+    assert.strictEqual(N.WIDTH, 800);
+    assert.strictEqual(N.HEIGHT, 368);
     assert.strictEqual(N.HEADER, 30);
 });
 
@@ -240,8 +240,8 @@ test("Claude usage: a window that has reset reads 0; nothing saved reads unavail
 });
 
 test("views: Home is the big card, Stats a smaller one; unknown views fall back to Home", () => {
-    assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify({ width: 860, height: 400 }));
-    assert.ok(N.viewSize("stats").width < 860 && N.viewSize("stats").height < 400);
+    assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify({ width: 800, height: 368 }));
+    assert.ok(N.viewSize("stats").width < 800 && N.viewSize("stats").height < 368);
     assert.strictEqual(N.normView("nope"), "home");
     assert.strictEqual(JSON.stringify(N.viewSize(undefined)), JSON.stringify(N.viewSize("home")));
 });
@@ -292,4 +292,44 @@ test("action buttons never turn into Home and never change the card", () => {
         assert.strictEqual(N.slotTarget(id, "home"), "");
         assert.strictEqual(N.slotStaysOut(id, id), false);
     }
+});
+
+// ---- Polish: tap a calendar day to see its events in Up Next --------------------------------------
+test("dayEvents lists the events on one day, timed ones in order, all-day first", () => {
+    const ev = [
+        { date: "2026-12-26", time: "15:00", endTime: "16:00", text: "Gym" },
+        { date: "2026-12-26", time: "09:30", endTime: "10:00", text: "Standup https://meet.google.com/abc" },
+        { date: "2026-12-26", time: "", endTime: "", text: "Boxing day" },
+        { date: "2026-12-27", time: "10:00", endTime: "", text: "Other day" },
+        { date: "2026-12-24", endDate: "2026-12-28", time: "", endTime: "", text: "Holiday" },
+    ];
+    const d = N.dayEvents(ev, "2026-12-26", 5);
+    assert.strictEqual(JSON.stringify(d.map(e => e.title)), JSON.stringify(["Boxing day", "Holiday", "Standup", "Gym"]));
+    assert.strictEqual(JSON.stringify(d.map(e => e.when)), JSON.stringify(["All day", "All day", "9:30 AM", "3:00 PM"]));
+    assert.strictEqual(d[2].link, "https://meet.google.com/abc");
+    assert.strictEqual(N.dayEvents(ev, "2026-12-26", 2).length, 2);
+    assert.strictEqual(N.dayEvents(ev, "2026-12-30").length, 0);
+    assert.strictEqual(N.dayEvents(undefined, "2026-12-26").length, 0);
+    assert.notStrictEqual(d[0].colour, d[1].colour);
+});
+
+test("dayTitle names the picked day", () => {
+    assert.strictEqual(N.dayTitle("2026-12-23", "2026-12-23"), "Today");
+    assert.strictEqual(N.dayTitle("2026-12-24", "2026-12-23"), "Tomorrow");
+    assert.strictEqual(N.dayTitle("2026-12-22", "2026-12-23"), "Yesterday");
+    assert.strictEqual(N.dayTitle("2026-12-26", "2026-12-23"), "Sat, Dec 26");
+    assert.strictEqual(N.dayTitle("2027-01-05", "2026-12-23"), "Tue, Jan 5");
+});
+
+test("pickDay: tap a day to pick it, tap it again (or today) to go back to Up Next", () => {
+    assert.strictEqual(N.pickDay("", "2026-12-26", "2026-12-23"), "2026-12-26");
+    assert.strictEqual(N.pickDay("2026-12-26", "2026-12-26", "2026-12-23"), "");
+    assert.strictEqual(N.pickDay("2026-12-26", "2026-12-28", "2026-12-23"), "2026-12-28");
+    assert.strictEqual(N.pickDay("2026-12-26", "2026-12-23", "2026-12-23"), "");
+});
+
+test("Home is compact: smaller than before and still roomy enough for three columns", () => {
+    const h = N.viewSize("home");
+    assert.ok(h.width <= 820 && h.width >= 760, "width " + h.width);
+    assert.ok(h.height <= 380 && h.height >= 350, "height " + h.height);
 });

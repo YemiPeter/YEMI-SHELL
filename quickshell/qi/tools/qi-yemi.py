@@ -691,5 +691,39 @@ def rosanotchmorph(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmorph)
 
+def rosanotchisland(s):
+    # Polish (owner, 2026-12-23): the dashboard follows rosa's notch / island setting (Settings > Island,
+    # surfaceMode) like the resting island does, instead of always being a notch: in island mode it
+    # floats under the top edge with all corners round; in notch mode it is fused to the edge.
+    if 'YEMI-Shell: NotchBar shape follows' not in s:
+        old = ('    // YEMI-Shell: NotchBar home: the dashboard is a notch fused to the top edge\n'
+               '    readonly property bool attachedNotch:' + DASH + ' || (')
+        assert s.count(old) == 1, 'forced notch'
+        s = s.replace(old, '    // YEMI-Shell: NotchBar shape follows rosa\'s notch / island setting (surfaceMode)\n'
+                           '    readonly property bool attachedNotch:(')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchisland)
+
+def rosanotcheasing(s):
+    # Polish, smoother morph (owner, 2026-12-23): with the NotchBar home the island opens with a soft
+    # spring (a little past its size, then settles, like a Dynamic Island) and closes with a plain ease
+    # back into the resting island. Rosa's own timing stays for the classic shelf.
+    if 'YEMI-Shell: NotchBar spring' not in s:
+        for prop in ('width', 'height'):
+            old = ('        Behavior on %s { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:'
+                   'IslandConfig.s("shelfAnimationMs"); easing.type: Easing.OutCubic } }\n' % prop)
+            assert s.count(old) == 1, 'behavior ' + prop
+            new = ('        Behavior on %s { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:'
+                   '(' + DASH + ' ? (panel.geometryExpanded ? 380:260):IslandConfig.s("shelfAnimationMs")); '
+                   'easing.type: ' + DASH + ' ? (panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; '
+                   'easing.overshoot: 0.7 } }\n') % prop
+            if prop == 'width':
+                new = '        // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease\n' + new
+            s = s.replace(old, new)
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotcheasing)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

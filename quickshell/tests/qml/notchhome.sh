@@ -37,7 +37,7 @@ import "modules/pill/Singletons" as FakePill
 import "singletons" as FakeS
 ShellRoot {
     FloatingWindow {
-        implicitWidth: 860; implicitHeight: 400
+        implicitWidth: 800; implicitHeight: 368
         NotchHome { id: home; anchors.fill: parent }
     }
     function find(item, name) {
@@ -211,6 +211,19 @@ ShellRoot {
                 if (!j0 || !j0.visible) bad.push("no Join on the meeting");
                 if (j1 && j1.visible) bad.push("Join on an event without a link");
                 if (find(home, "notchNothingNext").visible) bad.push("'Nothing coming up' shown with events");
+                // ---- Polish: a picked calendar day shows its own events ----
+                var n2 = new Date(), soon2 = new Date(n2.getTime() + 4 * 60000), later2 = new Date(n2.getTime() + 3 * 3600000);
+                function iso2(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+                var empty = new Date(n2.getTime() + 9 * 86400000);
+                home.pickedDay = iso2(empty);
+                if (find(home, "notchUpNextTitle").text === "Up Next") bad.push("picked day did not rename Up Next");
+                if (find(home, "notchNothingNext").text !== "Nothing on this day" || !find(home, "notchNothingNext").visible) bad.push("empty picked day: " + find(home, "notchNothingNext").text);
+                if (!find(home, "notchPickedDay")) bad.push("picked day not marked on the calendar");
+                home.pickedDay = iso2(later2);
+                if (iso2(later2) !== iso2(n2) && texts(find(home, "notchEvent0"), []).indexOf("Gym") < 0) bad.push("picked day does not list its event");
+                home.pickedDay = "";
+                if (find(home, "notchUpNextTitle").text !== "Up Next") bad.push("unpicked day is not Up Next again");
+                if (find(home, "notchClaudeRing").width < 60) bad.push("Claude ring still small: " + find(home, "notchClaudeRing").width);
                 // ---- Step 5: right column (timer) ----
                 if (!find(home, "notchRight")) bad.push("missing notchRight");
                 home.timers = fakeTimers;
@@ -280,7 +293,9 @@ ShellRoot {
                 // Stats again, then the dashboard closes: back to Home, monitor off, reveal reset.
                 home.view = "stats";
                 home.pinned = true;
+                home.pickedDay = "2026-01-01";
                 home.shown = false;
+                if (home.pickedDay !== "") bad.push("closing did not clear the picked day");
                 if (home.view !== "home") bad.push("closing did not return to Home");
                 if (fakeResources.watchers !== 0) bad.push("monitor watched after closing");
                 if (home.pinned) bad.push("closing (shown) did not reset the reveal");
@@ -300,7 +315,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHHOME ok'; then
     echo "DONE bad=1"; exit 1
 fi
 dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-for want in 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'attachedNotch:QsSingletons.Flags.islandDashboard ||'; do
+for want in 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'NotchBar shape follows' 'NotchBar spring'; do
     grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 done
 # Regression (2026-12-23): a second `visible:` on rosa's floating buttons made the whole dashboard fail
