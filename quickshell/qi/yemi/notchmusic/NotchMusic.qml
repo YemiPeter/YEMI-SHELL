@@ -87,7 +87,7 @@ Item {
         ClippingRectangle {
             id: cover
             objectName: "notchMusicCover"
-            width: root.p(50); height: width; radius: root.p(11)
+            width: root.p(46); height: width; radius: root.p(10)
             color: "#1c1c1f"
             Image {
                 id: coverArt
@@ -162,7 +162,7 @@ Item {
         Item {
             id: progress
             anchors.left: parent.left; anchors.right: parent.right
-            anchors.top: cover.bottom; anchors.topMargin: root.p(13)
+            anchors.top: cover.bottom; anchors.topMargin: root.p(10)
             height: root.p(16)
             Text {
                 id: elapsed
@@ -204,8 +204,8 @@ Item {
         Item {
             id: controls
             anchors.left: parent.left; anchors.right: parent.right
-            anchors.top: progress.bottom; anchors.topMargin: root.p(8)
-            height: root.p(40)
+            anchors.top: progress.bottom; anchors.topMargin: root.p(6)
+            height: root.p(38)
             ShelfButton {
                 objectName: "notchMusicStar"
                 visible: !root.lyricsOpen
@@ -226,7 +226,7 @@ Item {
                 height: parent.height
                 spacing: root.lyricsOpen ? root.p(6) : root.p(16)
                 playing: root.playing
-                buttonWidth: root.p(44)
+                buttonWidth: root.p(42)
             }
             ShelfButton {
                 objectName: "notchMusicOutput"

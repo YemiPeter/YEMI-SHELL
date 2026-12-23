@@ -1018,5 +1018,18 @@ def rosanotchmusicradius(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusicradius)
 
+def rosanotchmusicfixed(s):
+    # Owner, 2026-12-23: the music card is exactly the Quickintosh player's size (420 x 162); it does not
+    # follow the Dashboard width setting (at 640 it shrank the card to about 77%).
+    if 'YEMI-Shell: NotchBar music fixed size' not in s:
+        old = '        onFullLyricsRequested: panel.selectPage(9)\n        u: panel.notchScale\n'
+        assert s.count(old) == 1, 'notchMusic u'
+        s = s.replace(old, '        onFullLyricsRequested: panel.selectPage(9)\n'
+                           '        // YEMI-Shell: NotchBar music fixed size: always the Quickintosh player\'s size\n'
+                           '        u: 1\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchmusicfixed)
+
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
