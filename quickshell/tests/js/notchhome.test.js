@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView};", C);
 const N = C.N;
 
 test("Home is 860 x 400 with a 30 px top row", () => {
@@ -187,4 +187,39 @@ test("countdown text", () => {
     assert.strictEqual(N.countdown(0), "00:00");
     assert.strictEqual(N.countdown(3725), "1:02:05");
     assert.strictEqual(N.countdown(-5), "00:00");
+});
+
+test("Claude usage: reset times as epoch seconds, milliseconds or ISO", () => {
+    assert.strictEqual(N.epochOf(1798000000), 1798000000);
+    assert.strictEqual(N.epochOf(1798000000000), 1798000000);
+    assert.strictEqual(N.epochOf("2026-12-23T12:00:00Z"), Date.parse("2026-12-23T12:00:00Z") / 1000);
+    assert.ok(isNaN(N.epochOf("")));
+});
+
+test("Claude usage: time left like the reference", () => {
+    assert.strictEqual(N.leftLabel(2 * 3600 + 24 * 60 + 5), "2h 24m left");
+    assert.strictEqual(N.leftLabel(35 * 60), "35m left");
+    assert.strictEqual(N.leftLabel(20), "<1m left");
+});
+
+test("Claude usage: the reference's 58% session, 2h 24m left, weekly 31%", () => {
+    const now = 1798000000;
+    const v = N.usageView(JSON.stringify({ rate_limits: {
+        five_hour: { used_percentage: 57.6, resets_at: now + 2 * 3600 + 24 * 60 + 30 },
+        seven_day: { used_percentage: 31.2, resets_at: now + 3 * 86400 } } }), now);
+    assert.strictEqual(v.available, true);
+    assert.strictEqual(v.session, 58);
+    assert.strictEqual(v.sessionLeft, "2h 24m left");
+    assert.strictEqual(v.weekly, 31);
+});
+
+test("Claude usage: a window that has reset reads 0; nothing saved reads unavailable", () => {
+    const now = 1798000000;
+    const v = N.usageView(JSON.stringify({ five_hour: { used_percentage: 90, resets_at: now - 10 } }), now);
+    assert.strictEqual(v.session, 0);
+    assert.strictEqual(v.sessionLeft, "window reset");
+    assert.strictEqual(v.weekly, -1);
+    assert.strictEqual(N.usageView("", now).available, false);
+    assert.strictEqual(N.usageView("not json", now).available, false);
+    assert.strictEqual(N.usageView("{}", now).available, false);
 });

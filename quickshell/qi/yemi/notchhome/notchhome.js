@@ -280,3 +280,49 @@ function countdown(seconds) {
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
     return h > 0 ? h + ":" + pad2(m) + ":" + pad2(sec) : pad2(m) + ":" + pad2(sec);
 }
+
+// ---- Step 5: the Claude usage glance ---------------------------------------------------------------
+// Claude Code hands its usage limits to a status-line script (rate_limits.five_hour / seven_day:
+// used_percentage, resets_at); scripts/claude-usage-statusline.sh saves them to
+// ~/.cache/yemi-shell/claude-usage.json, which the ring reads. resets_at may be epoch seconds or an
+// ISO date.
+function epochOf(v) {
+    if (v === null || v === undefined || v === "") return NaN;
+    if (typeof v === "number") return v > 1e12 ? v / 1000 : v;
+    var n = Number(v);
+    if (isFinite(n)) return n > 1e12 ? n / 1000 : n;
+    var t = Date.parse(String(v));
+    return isFinite(t) ? t / 1000 : NaN;
+}
+
+// "2h 24m left", "35m left", "<1m left".
+function leftLabel(seconds) {
+    var s = Math.max(0, Math.floor(seconds));
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+    if (h > 0) return h + "h " + m + "m left";
+    if (m > 0) return m + "m left";
+    return "<1m left";
+}
+
+function pctOf(win, nowSec) {
+    if (!win) return -1;
+    var p = Number(win.used_percentage);
+    if (!isFinite(p)) return -1;
+    var r = epochOf(win.resets_at);
+    // A window that has reset since the numbers were saved starts again at 0.
+    if (isFinite(r) && r <= nowSec) return 0;
+    return Math.max(0, Math.min(100, Math.round(p)));
+}
+
+// What the ring shows from the saved file's text: { available, session, sessionLeft, weekly } with
+// percentages 0..100 (-1 = unknown).
+function usageView(text, nowSec) {
+    var d;
+    try { d = JSON.parse(String(text || "")); } catch (e) { return { available: false }; }
+    var rl = d && (d.rate_limits || d);
+    if (!rl || (!rl.five_hour && !rl.seven_day)) return { available: false };
+    var session = pctOf(rl.five_hour, nowSec), weekly = pctOf(rl.seven_day, nowSec);
+    var r = rl.five_hour ? epochOf(rl.five_hour.resets_at) : NaN;
+    var left = isFinite(r) && r > nowSec ? leftLabel(r - nowSec) : (rl.five_hour ? "window reset" : "");
+    return { available: session >= 0 || weekly >= 0, session: session, sessionLeft: left, weekly: weekly };
+}

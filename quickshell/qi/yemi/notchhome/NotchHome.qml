@@ -1,6 +1,6 @@
 // YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-5: the top row,
 // the left column (now playing, month calendar), the middle column (weather, Up Next) and the right column
-// (timer).
+// (Claude usage ring, timer).
 //   Left:  the tab row on a slightly lighter capsule; the selected tab (Home) shows its name in a pill.
 //   Right: the battery pill and the reveal arrow. Settings (opens the Settings window) and Stats (its
 //          card comes in step 6) hide behind the arrow: they slide out one by one when the cursor
@@ -11,13 +11,16 @@
 // pictures) and Up Next (the pill's Events: the next three, a Join button for a meeting link). The
 // Right column: the timer (rosa's Timers, handed in as `timers`, so a timer started here also counts down
 // in rosa's resting island): 5m / 15m / 25m chips, then the countdown with pause and cancel, then
-// "Time's up" with Dismiss. Rosa's dashboard (IslandDashboard.qml,
+// "Time's up" with Dismiss. Above it, the Claude usage ring: the 5-hour session % and time left and the
+// weekly %, read from the file scripts/claude-usage-statusline.sh saves when Claude Code runs it as its
+// status line (no network, no credentials). Rosa's dashboard (IslandDashboard.qml,
 // patched by qi/tools/qi-yemi.py) loads this as its page 0 while Flags.islandDashboard is on.
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Widgets
+import Quickshell.Io
 import "notchhome.js" as NH
 import "../../../services" as QsServices
 import "../../../modules/pill/Singletons" as PillS
@@ -87,6 +90,19 @@ Item {
     readonly property string timerState: NH.timerState(timer)
     // Timers.now ticks only while a timer runs; reading it keeps the countdown live.
     readonly property real timerLeft: timers && timer ? (timers.now, timers.left(timer)) : 0
+
+    // ---- Step 5: the Claude usage ring --------------------------------------------------------
+    property string usageFile: (Quickshell.env("XDG_CACHE_HOME") || (Quickshell.env("HOME") + "/.cache")) + "/yemi-shell/claude-usage.json"
+    FileView {
+        id: usageReader
+        path: root.usageFile
+        watchChanges: true
+        blockLoading: false
+        printErrors: false
+        onFileChanged: reload()
+    }
+    readonly property var usage: (clock.date, NH.usageView(usageReader.loaded ? usageReader.text() : "", Date.now() / 1000))
+    readonly property color claudeOrange: "#d97757"
     Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
 
@@ -746,6 +762,104 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             spacing: NH.px(10, root.u)
+
+            // Claude usage: the session ring, session time left, weekly %.
+            Column {
+                objectName: "notchClaude"
+                width: parent.width
+                spacing: NH.px(8, root.u)
+                bottomPadding: NH.px(8, root.u)
+                Row {
+                    spacing: NH.px(6, root.u)
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "\u273B"
+                        color: root.claudeOrange
+                        font.pixelSize: NH.px(13, root.u)
+                    }
+                    Text {
+                        text: "Claude"
+                        color: "#e8e8ec"
+                        font.family: root.font
+                        font.pixelSize: NH.px(12.5, root.u)
+                        font.weight: Font.DemiBold
+                    }
+                }
+                Text {
+                    objectName: "notchClaudeEmpty"
+                    visible: !root.usage.available
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                    text: "No usage data yet"
+                    color: "#7c7c84"
+                    font.family: root.font
+                    font.pixelSize: NH.px(11, root.u)
+                }
+                Row {
+                    visible: root.usage.available
+                    spacing: NH.px(10, root.u)
+                    Item {
+                        id: ring
+                        objectName: "notchClaudeRing"
+                        width: NH.px(44, root.u)
+                        height: width
+                        readonly property real pct: root.usage.session >= 0 ? root.usage.session : 0
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeColor: root.capsule
+                                strokeWidth: NH.px(4, root.u)
+                                fillColor: "transparent"
+                                capStyle: ShapePath.RoundCap
+                                PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.width / 2 - NH.px(3, root.u); radiusY: radiusX; startAngle: -90; sweepAngle: 360 }
+                            }
+                            ShapePath {
+                                strokeColor: root.claudeOrange
+                                strokeWidth: NH.px(4, root.u)
+                                fillColor: "transparent"
+                                capStyle: ShapePath.RoundCap
+                                PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.width / 2 - NH.px(3, root.u); radiusY: radiusX; startAngle: -90; sweepAngle: 360 * ring.pct / 100 }
+                            }
+                        }
+                        Text {
+                            objectName: "notchClaudePct"
+                            anchors.centerIn: parent
+                            text: root.usage.session >= 0 ? root.usage.session + "%" : "--"
+                            color: "white"
+                            font.family: root.font
+                            font.pixelSize: NH.px(11, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                    }
+                    Column {
+                        anchors.verticalCenter: ring.verticalCenter
+                        spacing: NH.px(1, root.u)
+                        Text {
+                            text: "Session"
+                            color: "white"
+                            font.family: root.font
+                            font.pixelSize: NH.px(12, root.u)
+                            font.weight: Font.DemiBold
+                        }
+                        Text {
+                            objectName: "notchClaudeLeft"
+                            text: root.usage.sessionLeft || ""
+                            color: "#7c7c84"
+                            font.family: root.font
+                            font.pixelSize: NH.px(10.5, root.u)
+                        }
+                    }
+                }
+                Text {
+                    objectName: "notchClaudeWeekly"
+                    visible: root.usage.available && root.usage.weekly >= 0
+                    text: "Weekly " + root.usage.weekly + "%"
+                    color: "#7c7c84"
+                    font.family: root.font
+                    font.pixelSize: NH.px(10.5, root.u)
+                }
+            }
 
             Row {
                 spacing: NH.px(6, root.u)

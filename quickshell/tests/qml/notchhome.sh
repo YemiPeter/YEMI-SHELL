@@ -8,7 +8,8 @@
 # an event day, month arrows, back to this month on close); step 4's middle column: weather (none, then a
 # fake: temperature, condition, place and high/low, picture) and Up Next (nothing, then a meeting in 4
 # minutes with a Join button and a later event without one); step 5's timer: chips at rest, a running
-# countdown with Pause, Resume when paused, "Time's up" with Dismiss, chips again after. (The battery pill only shows on a machine with a battery.) Also checks that
+# countdown with Pause, Resume when paused, "Time's up" with Dismiss, chips again after; the Claude usage
+# ring (no data, then the reference's 58% / 2h 24m left / weekly 31% from a saved file). (The battery pill only shows on a machine with a battery.) Also checks that
 # rosa's dashboard is patched to use it.
 #   bash quickshell/tests/qml/notchhome.sh        exit 0 = pass
 set -u
@@ -20,6 +21,10 @@ cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
 # Fakes of the shell services the left column reads (Players, the pill's Events).
 cp -r "$here/fakes/." "$tmp/" 2>/dev/null || true
 
+# A sample of what scripts/claude-usage-statusline.sh saves (the reference's numbers).
+now="$(date +%s)"
+printf '{"rate_limits":{"five_hour":{"used_percentage":57.6,"resets_at":%s},"seven_day":{"used_percentage":31.2,"resets_at":%s}},"saved_at":%s}' \
+    "$((now + 2*3600 + 24*60 + 30))" "$((now + 3*86400))" "$now" > "$tmp/claude-usage.json"
 cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
@@ -209,6 +214,19 @@ ShellRoot {
                 phase = 13;
             } else if (phase === 13) {
                 if (!find(home, "notchTimerChips").visible) bad.push("chips not back after dismiss");
+                // ---- Step 5: Claude usage ring ----
+                if (!find(home, "notchClaude")) bad.push("missing notchClaude");
+                home.usageFile = Qt.resolvedUrl("claude-usage-missing.json").toString().replace("file://", "");
+                phase = 14; step.interval = 400;
+            } else if (phase === 14) {
+                if (!find(home, "notchClaudeEmpty").visible) bad.push("no data but 'No usage data yet' hidden");
+                home.usageFile = Qt.resolvedUrl("claude-usage.json").toString().replace("file://", "");
+                phase = 15; step.interval = 600;
+            } else if (phase === 15) {
+                if (find(home, "notchClaudeEmpty").visible) bad.push("'No usage data yet' shown with data");
+                if (find(home, "notchClaudePct").text !== "58%") bad.push("ring shows " + find(home, "notchClaudePct").text);
+                if (!/^2h 2[34]m left$/.test(find(home, "notchClaudeLeft").text)) bad.push("time left " + find(home, "notchClaudeLeft").text);
+                if (find(home, "notchClaudeWeekly").text !== "Weekly 31%") bad.push("weekly " + find(home, "notchClaudeWeekly").text);
                 console.log("RESULT NOTCHHOME " + (bad.length ? "bad " + bad.join("; ") : "ok"));
                 Qt.quit();
             }
