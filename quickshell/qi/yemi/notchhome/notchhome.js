@@ -356,12 +356,21 @@ function usageView(text, nowSec) {
 
 // ---- Step 6: views (Home, Stats) and their sizes -------------------------------------------------
 // The island morphs between these sizes (at uiScale 1); rosa's dashboard sizes its body from here.
+// Home in the island's one design (layout A, owner 2026-12-24): six lifted cards. Their content sits
+// CARD_PAD inside, the cards CARD_GAP apart; the left and middle columns' card widths, the music and
+// weather cards' height and the month grid's row height. Home grows HOME_GROW taller than before so the
+// padding fits without squeezing anything.
+var CARD_PAD = 10, CARD_GAP = 10;
+var HOME_COLS = { left: 260, middle: 244 };
+var HOME_ROWS = { top: 120, cell: 19 };
+var HOME_GROW = 34;
+
 var VIEWS = {
-    home: { width: WIDTH, height: HEIGHT },
+    home: { width: WIDTH, height: HEIGHT + HOME_GROW },
     // the owner's mix (2026-12-24), a little bigger than Home (owner): about a tenth wider, an eighth taller
     stats: { width: 880, height: 416 },
     // C1 (owner, 2026-12-23): the calendar with the picked day's schedule, the size of Home.
-    calendar: { width: WIDTH, height: HEIGHT },
+    calendar: { width: WIDTH, height: HEIGHT + HOME_GROW },
     // the widget strip (owner, 2026-12-24): one row of 150-high cards; its width follows the cards
     // (notchwidgets.js layout(), handed in as `widgetsWidth`)
     // `margin`: rosa's page margins (22 a side) stay the same at every scale; only the cards scale, so
@@ -371,6 +380,13 @@ var VIEWS = {
 
 function normView(v) {
     return VIEWS[v] ? v : "home";
+}
+
+// The views already redesigned in the island's one design (the Widget Strip's, docs/ISLAND-TODO.md): rosa's
+// dashboard turns grey with smaller corners behind them. Each card joins as it is redesigned.
+var LIFT_VIEWS = ["widgets", "home"];
+function liftView(v) {
+    return LIFT_VIEWS.indexOf(v) >= 0;
 }
 
 // A card's size at `scale` (1 by default; scaleFor() gives the owner's setting).

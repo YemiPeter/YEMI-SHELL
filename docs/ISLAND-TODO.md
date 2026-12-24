@@ -17,13 +17,14 @@ in `docs/ISLAND-DASHBOARD.md`, "Widget strip"), so the island looks like one thi
    the main thing big in the middle, pills or one round key at the bottom.
 5. **The owner's colours:** the accent comes from the wallpaper.
 
-Code to reuse: `qi/yemi/notchwidgets/` (`WidgetStrip.qml`, `notchwidgets.js squircle()`), the grey island
+Code to reuse: `qi/yemi/notchwidgets/LiftCard.qml` (one lifted card), `notchwidgets.js squircle()`,
+`notchhome.js liftView()` (add a view there to give it the grey island and smaller corners), the grey island
 and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 ## 1. Redesign what is already the owner's (into the Widget Strip design)
 
 - [x] Widget Strip (the design itself)
-- [ ] Home
+- [x] Home (layout A, 2026-12-24: six lifted cards, the grey island; Home and Calendar 34 px taller)
 - [ ] Stats
 - [ ] Calendar
 - [ ] Music

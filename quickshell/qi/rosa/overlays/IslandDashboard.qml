@@ -280,17 +280,17 @@ PanelWindow {
         // YEMI-Shell: NotchBar music corners: the Quickintosh player's 32 on the Music page
         // YEMI-Shell: widget strip corners
         radius: panel.page===3 ? Math.min(32,height/2)
-              : QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? Math.min(30,height/2)
+              : QsSingletons.Flags.islandDashboard && panel.page===0 && NHJ.liftView(panel.notchView) ? Math.min(30,height/2)
               : Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
         // YEMI-Shell: widget strip grey
-        color: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? "#ff17181b"
+        color: QsSingletons.Flags.islandDashboard && panel.page===0 && NHJ.liftView(panel.notchView) ? "#ff17181b"
              : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"
         Behavior on color { ColorAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0 : 220 } }
-        Rectangle { anchors.fill: parent; radius: body.radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? 1 : 0
+        Rectangle { anchors.fill: parent; radius: body.radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && panel.page===0 && NHJ.liftView(panel.notchView) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 220 } }
             gradient: Gradient { GradientStop { position: 0; color: "#0dffffff" } GradientStop { position: 1; color: "#00ffffff" } } }
         // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease

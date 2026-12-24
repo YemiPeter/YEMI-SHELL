@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook,dayTile};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook,dayTile,liftView,LIFT_VIEWS,CARD_PAD,CARD_GAP,HOME_COLS,HOME_ROWS,HOME_GROW};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -240,7 +240,8 @@ test("Claude usage: a window that has reset reads 0; nothing saved reads unavail
 });
 
 test("views: Stats a little bigger than Home (owner, 2026-12-24); unknown views fall back to Home", () => {
-    assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify({ width: 800, height: 368 }));
+    // Home grows 34 px for its lifted cards' padding (layout A, owner 2026-12-24)
+    assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify({ width: 800, height: 402 }));
     assert.strictEqual(JSON.stringify(N.viewSize("stats")), JSON.stringify({ width: 880, height: 416 }));
     assert.strictEqual(N.normView("nope"), "home");
     assert.strictEqual(JSON.stringify(N.viewSize(undefined)), JSON.stringify(N.viewSize("home")));
@@ -254,7 +255,7 @@ test("views: the widget strip is one row of cards; its width follows the cards",
     assert.strictEqual(JSON.stringify(N.viewSize("widgets", 0.77, 1000)), JSON.stringify({ width: 780, height: 160 }));
     assert.ok(N.viewSize("widgets", 0.77).height - 44 >= Math.round(150 * 0.77));
     // the width only applies to the strip
-    assert.strictEqual(JSON.stringify(N.viewSize("home", 1, 640)), JSON.stringify({ width: 800, height: 368 }));
+    assert.strictEqual(JSON.stringify(N.viewSize("home", 1, 640)), JSON.stringify({ width: 800, height: 402 }));
 });
 
 test("memory and percent labels like the reference", () => {
@@ -342,7 +343,8 @@ test("pickDay: tap a day to pick it, tap it again (or today) to go back to Up Ne
 test("Home is compact: smaller than before and still roomy enough for three columns", () => {
     const h = N.viewSize("home");
     assert.ok(h.width <= 820 && h.width >= 760, "width " + h.width);
-    assert.ok(h.height <= 380 && h.height >= 350, "height " + h.height);
+    // 34 px taller since its lifted cards (layout A, owner 2026-12-24)
+    assert.ok(h.height <= 410 && h.height >= 350, "height " + h.height);
 });
 
 // ---- Fix (owner, 2026-12-23): the arrow opens and closes; no pinning --------------------------------
@@ -426,7 +428,7 @@ test("scaleFor: the default width keeps the approved size; the slider's ends shr
 test("viewSize scales every card together", () => {
     const h = N.viewSize("home", 1.25), c = N.viewSize("calendar", 1.25), s1 = N.viewSize("stats", 1);
     assert.strictEqual(h.width, 1000);
-    assert.strictEqual(h.height, 460);
+    assert.strictEqual(h.height, 503);
     assert.strictEqual(JSON.stringify(c), JSON.stringify(h));
     assert.strictEqual(N.viewSize("stats", 0.75).width, Math.round(s1.width * 0.75));
     assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify(N.viewSize("home", 1)));
@@ -569,4 +571,18 @@ test("daySchedule uses that day's instance of a repeating event and says it repe
     assert.strictEqual(d[0].date, "2026-12-23");
     assert.strictEqual(d[0].repeat, "weekly");
     assert.strictEqual(d[0].editable, true);
+});
+
+test("Home in the island's one design: six lifted cards that fit", () => {
+    assert.strictEqual(N.liftView("home"), true);
+    assert.strictEqual(N.liftView("widgets"), true);
+    assert.strictEqual(N.liftView("stats"), false);      // not redesigned yet
+    assert.strictEqual(N.liftView(undefined), false);
+    // the body below the top row holds the music card, a gap and the month card with its six rows
+    const body = N.viewSize("home").height - 44 - N.HEADER - 14;
+    const month = body - N.HOME_ROWS.top - N.CARD_GAP - 2 * N.CARD_PAD;
+    assert.ok(month >= 24 + 6 + 18 + 6 * N.HOME_ROWS.cell, "month grid fits: " + month);
+    // the three columns and two gaps fit in the width, leaving the right column room
+    const right = 800 - 44 - N.HOME_COLS.left - N.HOME_COLS.middle - 2 * N.CARD_GAP;
+    assert.ok(right - 2 * N.CARD_PAD >= 190, "right column " + right);
 });

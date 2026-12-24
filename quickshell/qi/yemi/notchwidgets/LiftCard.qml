@@ -1,0 +1,50 @@
+// YEMI-Shell: one lifted card in the island's single design (the Widget Strip design, owner 2026-12-24;
+// docs/ISLAND-TODO.md): a rectangle with rounded corners, lit from the top (lighter top, darker bottom),
+// a faint glow along its top edge and a soft shadow all round it, a little deeper below. Put it behind a
+// card's content; `u` is the island's scale.
+import QtQuick
+import QtQuick.Shapes
+import QtQuick.Effects
+import "notchwidgets.js" as W
+
+Item {
+    id: card
+    property real u: 1
+    property real radius: W.CARD_R * u
+    property color topColor: "#393a41"
+    property color bottomColor: "#24252a"
+    property bool lifted: false        // dragged or pressed: a deeper shadow
+
+    RectangularShadow {
+        anchors.fill: parent
+        radius: card.radius
+        offset.y: (card.lifted ? 10 : 4) * card.u
+        blur: (card.lifted ? 26 : 16) * card.u
+        spread: 1
+        color: "#e6000000"
+    }
+    Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+            strokeWidth: -1
+            fillGradient: LinearGradient {
+                x1: 0; y1: 0; x2: 0; y2: card.height
+                GradientStop { position: 0; color: card.topColor }
+                GradientStop { position: 1; color: card.bottomColor }
+            }
+            PathSvg { path: W.squircle(card.width, card.height, card.radius) }
+        }
+        ShapePath {
+            fillColor: "transparent"
+            strokeWidth: 1
+            strokeGradient: LinearGradient {
+                x1: 0; y1: 0; x2: 0; y2: card.height
+                GradientStop { position: 0; color: "#12ffffff" }
+                GradientStop { position: 0.5; color: "#05ffffff" }
+                GradientStop { position: 1; color: "#00ffffff" }
+            }
+            PathSvg { path: W.squircle(card.width, card.height, card.radius) }
+        }
+    }
+}

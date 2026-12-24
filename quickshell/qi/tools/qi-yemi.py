@@ -1887,6 +1887,13 @@ def rosawidgetcorners(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosawidgetcorners)
 
+def rosaliftviews(s):
+    # The grey island and smaller corners follow every view redesigned in the one design, not just the
+    # widget strip (notchhome.js liftView; owner 2026-12-24: "the entire island should be one design").
+    return s.replace('panel.page===0 && panel.notchView==="widgets"', 'panel.page===0 && NHJ.liftView(panel.notchView)')
+
+patch('rosa/overlays/IslandDashboard.qml', rosaliftviews)
+
 def rosabridgewidgets(s):
     old = 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })'
     if s.count(old) == 1:

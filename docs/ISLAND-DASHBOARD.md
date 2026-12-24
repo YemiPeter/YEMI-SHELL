@@ -215,3 +215,11 @@ later (black or not is decided then).
   grid (page 8) is now labelled Command Center in the main row.
 - Test: `tests/qml/notchwidgets.sh`; logic: `tests/js/notchwidgets.test.js`.
 
+## Home in the one design (owner, 2026-12-24, layout A)
+Home keeps its three columns, but every part sits on its own lifted card (`qi/yemi/notchwidgets/LiftCard.qml`):
+Music and the month on the left, Weather and Up Next in the middle, Claude and the Timer on the right; the
+cards 10 px apart, their content 10 px inside (`notchhome.js` CARD_PAD, CARD_GAP, HOME_COLS, HOME_ROWS). The
+top row's pills are raised with a small shadow. The island is grey with smaller corners behind Home, as behind
+the widget strip (`notchhome.js liftView`, patch `rosaliftviews`). Home (and Calendar, kept the same size)
+grew 34 px so the padding fits; the month rows are 19 px.
+

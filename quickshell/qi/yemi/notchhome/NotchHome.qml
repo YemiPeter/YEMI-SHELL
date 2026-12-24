@@ -20,6 +20,7 @@
 // patched by qi/tools/qi-yemi.py) loads this as its page 0 while Flags.islandDashboard is on.
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Services.UPower
 import Quickshell.Widgets
@@ -30,6 +31,7 @@ import "../../../services" as QsServices
 import "../../../modules/pill/Singletons" as PillS
 import "../../../singletons" as QsSingletons
 import "../notchstats" as NotchStats
+import "../notchwidgets" as NotchWidgets
 
 Item {
     id: root
@@ -48,8 +50,10 @@ Item {
     property bool shown: true
     readonly property bool active: visible && shown
 
-    readonly property color capsule: "#141416"
-    readonly property color selected: "#2a2a2e"
+    // the top row's pills are raised (the island's one design, owner 2026-12-24): lighter than the grey
+    // island, each with a small shadow
+    readonly property color capsule: "#2b2c32"
+    readonly property color selected: "#3d3e45"
     readonly property color iconGrey: "#9b9ba1"
     readonly property string font: "Inter"
 
@@ -310,6 +314,7 @@ Item {
         radius: height / 2
         color: hover.hovered || lit ? root.selected : root.capsule
         Behavior on color { ColorAnimation { duration: 140 } }
+        RectangularShadow { anchors.fill: parent; z: -1; radius: height / 2; offset.y: NH.px(2, root.u); blur: NH.px(8, root.u); color: "#b3000000" }
         Glyph {
             anchors.centerIn: parent
             name: button.icon
@@ -369,6 +374,7 @@ Item {
             width: tabRow.implicitWidth + 2 * NH.px(3, root.u)
             radius: height / 2
             color: root.capsule
+            RectangularShadow { anchors.fill: parent; z: -1; radius: height / 2; offset.y: NH.px(2, root.u); blur: NH.px(8, root.u); color: "#b3000000" }
 
             Row {
                 id: tabRow
@@ -435,6 +441,7 @@ Item {
                 width: batteryRow.implicitWidth + 2 * NH.px(11, root.u)
                 radius: height / 2
                 color: root.capsule
+                RectangularShadow { anchors.fill: parent; z: -1; radius: height / 2; offset.y: NH.px(2, root.u); blur: NH.px(8, root.u); color: "#b3000000" }
                 Row {
                     id: batteryRow
                     anchors.centerIn: parent
@@ -562,21 +569,44 @@ Item {
         anchors.fill: parent
         visible: root.view === "home"
 
+        // Layout A (owner, 2026-12-24): Home in the island's one design (the Widget Strip's): every part
+        // on its own lifted card, 10 px apart, its content 10 px inside (notchhome.js HOME_CARDS).
+        readonly property real pad: NH.px(NH.CARD_PAD, root.u)
+        readonly property real gap: NH.px(NH.CARD_GAP, root.u)
+        readonly property real colL: NH.px(NH.HOME_COLS.left, root.u)
+        readonly property real colM: NH.px(NH.HOME_COLS.middle, root.u)
+        readonly property real topH: NH.px(NH.HOME_ROWS.top, root.u)      // music and weather cards
+        readonly property real halfH: (height - gap) / 2                    // the Claude and timer cards
+        Item {
+            id: homeCards
+            objectName: "notchHomeCards"
+            anchors.fill: parent
+            NotchWidgets.LiftCard { objectName: "notchCardMusic"; u: root.u; x: 0; y: 0; width: homeBody.colL; height: homeBody.topH }
+            NotchWidgets.LiftCard { objectName: "notchCardMonth"; u: root.u; x: 0; y: homeBody.topH + homeBody.gap; width: homeBody.colL; height: homeBody.height - y }
+            NotchWidgets.LiftCard { objectName: "notchCardWeather"; u: root.u; x: homeBody.colL + homeBody.gap; y: 0; width: homeBody.colM; height: homeBody.topH }
+            NotchWidgets.LiftCard { objectName: "notchCardUpNext"; u: root.u; x: homeBody.colL + homeBody.gap; y: homeBody.topH + homeBody.gap; width: homeBody.colM; height: homeBody.height - y }
+            NotchWidgets.LiftCard { objectName: "notchCardClaude"; u: root.u; x: homeBody.colL + homeBody.colM + 2 * homeBody.gap; y: 0; width: homeBody.width - x; height: homeBody.halfH }
+            NotchWidgets.LiftCard { objectName: "notchCardTimer"; u: root.u; x: homeBody.colL + homeBody.colM + 2 * homeBody.gap; y: homeBody.halfH + homeBody.gap; width: homeBody.width - x; height: homeBody.halfH }
+        }
+
         // Left column: now playing, then the month calendar.
         Column {
             id: leftColumn
             objectName: "notchLeft"
             anchors.left: parent.left
+            anchors.leftMargin: homeBody.pad
             anchors.top: parent.top
-            width: NH.px(250, root.u)
-            spacing: NH.px(12, root.u)
+            anchors.topMargin: homeBody.pad
+            width: homeBody.colL - 2 * homeBody.pad
+            // the calendar starts inside the month card
+            spacing: homeBody.gap + 2 * homeBody.pad
 
             // Now playing.
             Item {
                 id: nowPlaying
                 objectName: "notchNowPlaying"
                 width: parent.width
-                height: NH.px(84, root.u)
+                height: homeBody.topH - 2 * homeBody.pad
 
                 ClippingRectangle {
                     id: art
@@ -715,7 +745,7 @@ Item {
                 id: calendar
                 objectName: "notchCalendar"
                 width: parent.width
-                height: NH.px(196, root.u)
+                height: homeBody.height - homeBody.topH - homeBody.gap - 2 * homeBody.pad
 
                 Text {
                     id: monthTitle
@@ -760,7 +790,7 @@ Item {
                     anchors.right: parent.right
                     columns: 7
                     readonly property real cellW: width / 7
-                    readonly property real cellH: NH.px(24, root.u)
+                    readonly property real cellH: NH.px(NH.HOME_ROWS.cell, root.u)
 
                     Repeater {
                         model: NH.WEEKDAYS
@@ -825,13 +855,16 @@ Item {
             id: middleColumn
             objectName: "notchMiddle"
             anchors.left: leftColumn.right
-            anchors.leftMargin: NH.px(28, root.u)
+            anchors.leftMargin: 2 * homeBody.pad + homeBody.gap
             anchors.top: parent.top
-            width: NH.px(232, root.u)
-            spacing: NH.px(18, root.u)
+            anchors.topMargin: homeBody.pad
+            width: homeBody.colM - 2 * homeBody.pad
+            // Up Next starts inside its own card
+            spacing: Math.max(NH.px(6, root.u), homeBody.topH + homeBody.gap - weatherCol.height)
 
             // Weather.
             Column {
+                id: weatherCol
                 objectName: "notchWeather"
                 width: parent.width
                 spacing: NH.px(2, root.u)
@@ -1050,9 +1083,11 @@ Item {
             id: rightColumn
             objectName: "notchRight"
             anchors.left: middleColumn.right
-            anchors.leftMargin: NH.px(28, root.u)
+            anchors.leftMargin: 2 * homeBody.pad + homeBody.gap
             anchors.right: parent.right
+            anchors.rightMargin: homeBody.pad
             anchors.top: parent.top
+            anchors.topMargin: homeBody.pad
             spacing: NH.px(10, root.u)
 
             // Claude usage: the session ring, session time left, weekly %.
@@ -1060,7 +1095,8 @@ Item {
                 objectName: "notchClaude"
                 width: parent.width
                 spacing: NH.px(8, root.u)
-                bottomPadding: NH.px(8, root.u)
+                // fills the Claude card, so the timer starts inside its own card
+                height: homeBody.halfH + homeBody.gap - rightColumn.spacing
                 Row {
                     spacing: NH.px(6, root.u)
                     Text {
