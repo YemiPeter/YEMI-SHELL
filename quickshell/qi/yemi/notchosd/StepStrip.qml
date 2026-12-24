@@ -112,7 +112,8 @@ Item {
                     color: slot.on ? strip.lit : Qt.alpha(strip.cream, 0.13)
                     opacity: strip.muted && slot.on ? 0.35 : 1
                     transformOrigin: Item.Bottom
-                    Behavior on color { ColorAnimation { duration: 110 } }
+                    // lights at once (so the bounce is already in colour), fades when it goes dark
+                    Behavior on color { enabled: !slot.on; ColorAnimation { duration: 140 } }
                     // the bounce: the newest step springs (or dips), the lit ones behind it ripple a little
                     SequentialAnimation {
                         id: bounce
