@@ -37,10 +37,10 @@ function title(ev) {
 function status(ev) {
     if (!ev) return ""
     switch (ev.kind) {
-    case "switched": return ev.from ? "Switched from " + ev.from : "Connected"
+    case "switched": return ev.from ? "from " + ev.from : "Connected"
     case "disconnected": return "Disconnected"
-    case "noInternet": return "Connected · no internet"
-    case "portal": return "Sign in to use it"
+    case "noInternet": return "No internet"
+    case "portal": return "Sign in needed"
     case "weak": return "Weak signal"
     case "vpnOn": return ev.name || "Connected"
     case "vpnOff": return "Tunnel down"
@@ -64,18 +64,16 @@ function speed(mbps) {
     return mbps >= 1000 ? (mbps / 1000) + " Gb/s" : mbps + " Mb/s"
 }
 
-// The right-hand detail: text, or a button ({button: "Settings" | "Open"}), or "" for nothing.
+// The right-hand detail, kept short (owner, 2026-12-24: "too long"): text, or a round key
+// ({button: "settings" | "open"}), or "" for nothing. The glyph's arcs already show the signal.
 function detail(ev, todayBytes) {
     if (!ev) return ""
     switch (ev.kind) {
-    case "connected":
-        if (ev.metered) return bytes(todayBytes) + " today"
-        return ev.signal > 0 ? signalWord(ev.signal) + (ev.band ? " · " + ev.band : "") : ""
-    case "switched": return ev.metered ? bytes(todayBytes) + " today" : ev.signal > 0 ? signalWord(ev.signal) : ""
+    case "connected": return ev.metered ? bytes(todayBytes) : (ev.band || "")
+    case "switched": return ev.metered ? bytes(todayBytes) : ""
     case "cable": return speed(ev.speed)
-    case "weak": return "Move closer"
-    case "noInternet": return { button: "Settings" }
-    case "portal": return { button: "Open" }
+    case "noInternet": return { button: "settings" }
+    case "portal": return { button: "open" }
     }
     return ""
 }
@@ -100,11 +98,11 @@ function arcs(ev) {
 // Stays on the island until fixed (no internet, sign-in needed).
 function holds(kind) { return kind === "noInternet" || kind === "portal" }
 
+// The strip's width: the longer of the two lines, plus the detail, between 190 and 250 (owner: never long).
+var MIN_W = 190, MAX_W = 250
 function stripWidth(ev, todayBytes) {
     var d = detail(ev, todayBytes)
-    var w = 236
-    if (typeof d === "object" && d) w = 312
-    else if (d) w = 236 + Math.min(110, 6 * String(d).length)
-    var t = Math.max(title(ev).length, status(ev).length)
-    return Math.max(w, 120 + 6.4 * t + (typeof d === "string" && d ? 6 * d.length : 0))
+    var text = Math.max(title(ev).length * 6.6, status(ev).length * 5.6)
+    var right = typeof d === "object" && d ? 34 : d ? String(d).length * 6 + 12 : 0
+    return Math.round(Math.max(MIN_W, Math.min(MAX_W, 74 + text + right)))
 }

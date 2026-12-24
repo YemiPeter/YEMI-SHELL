@@ -36,16 +36,16 @@ ShellRoot {
             E.moved("Home", "", false, "");
             E.take({ connectivity: "full", wifi: wifi(85), metered: false, wired: null });
             if (find(strip, "notchNetName").text !== "Home" || find(strip, "notchNetStatus").text !== "Connected") bad.push("connected strip");
-            if (find(strip, "notchNetDetailText").text !== "Strong · 5 GHz") bad.push("detail " + find(strip, "notchNetDetailText").text);
+            if (find(strip, "notchNetDetailText").text !== "5 GHz") bad.push("detail " + find(strip, "notchNetDetailText").text);
             E.moved("MTN 4G", "Home", false, "");
-            if (find(strip, "notchNetStatus").text !== "Switched from Home") bad.push("switched " + find(strip, "notchNetStatus").text);
+            if (find(strip, "notchNetStatus").text !== "from Home") bad.push("switched " + find(strip, "notchNetStatus").text);
             E.take({ connectivity: "limited", wifi: wifi(85), metered: false, wired: null });
-            if (!E.holding || find(strip, "notchNetStatus").text !== "Connected · no internet" || !find(strip, "notchNetKey").visible) bad.push("no internet not held with Settings");
+            if (!E.holding || find(strip, "notchNetStatus").text !== "No internet" || !find(strip, "notchNetKey").visible) bad.push("no internet not held with Settings");
             E.take({ connectivity: "limited", wifi: wifi(85), metered: false, wired: null });   // still: no second event
             E.take({ connectivity: "full", wifi: wifi(85), metered: false, wired: null });      // back
             if (E.holding) bad.push("still holding after the internet came back");
             E.take({ connectivity: "portal", wifi: wifi(70), metered: false, wired: null });
-            if (find(strip, "notchNetKey").children[0].text !== "Open") bad.push("sign-in has no Open key");
+            if (!find(strip, "notchNetKey").visible || find(strip, "notchNetKey").word !== "open") bad.push("sign-in has no open key");
             E.take({ connectivity: "full", wifi: wifi(20), metered: false, wired: null });      // back, and weak
             E.take({ connectivity: "full", wifi: wifi(22), metered: false, wired: null });      // weak again: no repeat
             E.moved("", "MTN 4G", false, "");
@@ -57,7 +57,7 @@ ShellRoot {
             if (got.join(",") !== want) bad.push("events " + got.join(",") + " (want " + want + ")");
             // the pretend hook
             E.fake("connected", "MTN hotspot", "", 60, "2.4 GHz", 1);
-            if (find(strip, "notchNetDetailText").text.indexOf("today") < 0) bad.push("metered link shows no data today");
+            if (!/B$/.test(find(strip, "notchNetDetailText").text)) bad.push("metered link shows no data used: " + find(strip, "notchNetDetailText").text);
             console.log("RESULT NOTCHWIFI " + (bad.length ? "bad " + bad.join("; ") : "ok"));
             Qt.quit();
         }

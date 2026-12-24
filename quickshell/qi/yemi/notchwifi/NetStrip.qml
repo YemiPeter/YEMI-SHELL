@@ -1,8 +1,8 @@
 // YEMI-Shell: the island's Wi-Fi strip (owner's picks, 2026-12-24: W1, W3-W10, the Bluetooth strip's style).
 // Every network event in one slim strip: the owner's pill Wi-Fi glyph with arcs lit by signal (a cable,
 // phone or shield icon for cable, hotspot and VPN), the name and a status line on the left, the detail on
-// the right: signal and band, today's data on a metered link, the cable speed, "Move closer", or a key:
-// Settings (no internet) / Open (sign-in page). Warnings in amber, a lost network in quiet grey. As it
+// the right, kept short: the band, today's data on a metered link, the cable speed, or a round key:
+// settings (no internet) / open (sign-in page). Never wider than 250 (notchwifi.js MAX_W). Warnings in amber, a lost network in quiet grey. As it
 // appears the glyph slides in. Reads services/NetEvents.qml; rosa's pill shows it for "net" flashes and
 // while a problem holds (patch rosanetstrip in qi/tools/qi-yemi.py).
 import QtQuick
@@ -93,31 +93,34 @@ Item {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             visible: typeof strip.det === "string" && strip.det !== ""
             text: visible ? strip.det : ""
-            color: strip.ev && strip.ev.kind === "weak" ? strip.amber : "#8e8e93"
+            color: "#8e8e93"
             font.family: QsSingletons.Theme.font; font.pixelSize: 11
         }
-        Rectangle {   // Settings (no internet) or Open (sign-in page)
+        Rectangle {   // a round key: settings (no internet) or open (sign-in page)
             id: key
             objectName: "notchNetKey"
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             visible: !!strip.det && typeof strip.det === "object"
             readonly property string word: visible ? strip.det.button : ""
-            width: keyText.implicitWidth + 20; height: 24; radius: 12
-            color: word === "Open" ? strip.accent : keyHover.hovered ? "#34343a" : "#26262a"
+            width: 24; height: 24; radius: 12
+            color: word === "open" ? strip.accent : keyHover.hovered ? "#34343a" : "#26262a"
+            scale: keyHover.hovered ? 1.08 : 1
+            Behavior on scale { NumberAnimation { duration: 120 } }
             Text {
-                id: keyText
                 anchors.centerIn: parent
-                text: key.word
-                color: key.word === "Open" ? "white" : strip.cream
-                font.family: QsSingletons.Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
+                text: key.word === "open" ? "󰏌" : "󰒓"
+                font.family: "Material Design Icons"; font.pixelSize: 14
+                color: key.word === "open" ? "white" : strip.cream
             }
             HoverHandler { id: keyHover; cursorShape: Qt.PointingHandCursor }
             TapHandler {
                 onTapped: {
-                    if (key.word === "Open") Quickshell.execDetached(["xdg-open", "http://neverssl.com"]);
+                    if (key.word === "open") Quickshell.execDetached(["xdg-open", "http://neverssl.com"]);
                     else Quickshell.execDetached(["env", "XDG_CURRENT_DESKTOP=GNOME", "gnome-control-center", "wifi"]);
                 }
             }
+            Accessible.role: Accessible.Button
+            Accessible.name: key.word === "open" ? "Open the sign-in page" : "Wi-Fi settings"
         }
     }
 }
