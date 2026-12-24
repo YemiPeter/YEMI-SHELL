@@ -9,6 +9,7 @@ import "cards"
 import "../reusables"
 import qs.qi.rosa.services
 import "../../yemi/notchosd" as NotchOsd
+import "../../yemi/notchpower" as NotchPower
 
 Item {
     id: body
@@ -215,7 +216,7 @@ Item {
             case "jarvis": return jarvisCard;
             case "bt":     return btCard;
             case "peri":   return periCard;
-            case "power":  return powerCard;
+            case "low":    return lowCard; // YEMI-Shell: power: the low card
             case "net":    return netCard;
             case "vpn":    return vpnCard;
             case "print":  return printCard;
@@ -279,7 +280,7 @@ Item {
         id: periCard
         PeriCard { demo: body.demo; glyph: body.glyph; headline: body.headline }
     }
-    Component { id: powerCard;  PowerCard  { tint: body.tint; demo: body.demo } }
+    Component { id: lowCard;    NotchPower.LowCard {} }
     Component { id: netCard;    NetCard    { tint: body.tint; headline: body.headline } }
     Component { id: vpnCard;    VpnCard    { tint: body.tint } }
     Component { id: printCard;  PrintCard  { tint: body.tint; demo: body.demo } }

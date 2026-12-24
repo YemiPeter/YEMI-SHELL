@@ -83,6 +83,8 @@ ShellRoot {
     readonly property var statsHistory: QsServices.StatsHistory
     // Songs played lately (the music card's idle face), remembered from start.
     readonly property var recentMusic: QsServices.RecentMusic
+    // The island's battery warnings (20, 10, 5 %) watch from start.
+    readonly property var powerAlerts: QsServices.PowerAlerts
 
     // Every `qs ipc call` entry point lives in Ipc.qml.
     Ipc {

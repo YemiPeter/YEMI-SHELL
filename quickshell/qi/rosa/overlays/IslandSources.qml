@@ -8,6 +8,7 @@ import qs.qi.services as NativeCapture
 import "../design"
 import "../reusables"
 import qs.qi.rosa.services
+import qs.services as QsSvc
 
 Scope {
     id: src
@@ -87,7 +88,6 @@ Scope {
 
     Component.onCompleted: {
         clipPrime.restart();
-        src.lastPower = Power.plugged ? 1 : 0;
         if (src.printWatch)
             Printing.watch();
         const s = Pipewire.defaultAudioSink;
@@ -200,34 +200,21 @@ Scope {
         function onCriticalChanged() { if (Peripherals.critical) src.periFlash(); }
     }
 
-    property int lastPower: -1
-    property bool warnedLow: false
-
+    // YEMI-Shell: power: plugging in, unplugging, full and the low warnings come from PowerAlerts
     Connections {
-        target: Power
-
-        function onPluggedChanged() {
-            const was = src.lastPower;
-            src.lastPower = Power.plugged ? 1 : 0;
-            if (was < 0 || was === src.lastPower || !Power.present)
-                return;
-            if (Power.plugged) {
-                src.warnedLow = false;
-                src.hub.poured(Power.fraction);
-            }
-            src.hub.flash("power", Power.plugged ? "󰂄" : Power.glyph,
-                          Power.percent + "%", Power.fraction);
+        target: QsSvc.PowerAlerts
+        function onPlugChanged(plugged) {
+            const pw = QsSvc.PowerAlerts;
+            if (plugged) src.hub.poured(pw.pct / 100);
+            src.hub.flash("power", "", pw.pct + "%", pw.pct / 100, true);
         }
-
-        function onLowChanged() {
-            if (!Power.low) {
-                src.warnedLow = false;
-                return;
-            }
-            if (src.warnedLow)
-                return;
-            src.warnedLow = true;
-            src.hub.flash("power", "󰂃", Power.percent + "%", Power.fraction);
+        function onFullyCharged() {
+            const pw = QsSvc.PowerAlerts;
+            src.hub.flash("power", "", pw.pct + "%", 1, true);
+        }
+        function onWarn(step) {
+            const pw = QsSvc.PowerAlerts;
+            src.hub.flash("low", "", pw.pct + "%", pw.pct / 100, true);
         }
     }
 

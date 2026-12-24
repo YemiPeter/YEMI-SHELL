@@ -1308,3 +1308,123 @@ def rosapillcloseclean(s):
     return s
 
 patch('rosa/overlays/IslandPill.qml', rosapillcloseclean)
+
+
+# Owner, 2026-12-24: the island's power displays (qi/yemi/notchpower/, services/PowerAlerts.qml). Plugging
+# in, unplugging and full: the split notch in the small pill (the percentage left of the camera, the owner's
+# bar battery on the right, its charging animation). Low battery: a card on the bigger island at 20, 10 and
+# 5 %, louder each time, held at 5 % until plugged in. Rosa's own power look (the activity layer's power
+# card, its one-off 15 % warning, PowerCard.qml) goes.
+def rosapoweractivity(s):
+    old = "'jarvis','osd' /* YEMI-Shell: osd strip */]"
+    if 'YEMI-Shell: power' not in s:
+        assert s.count(old) == 1, 'supported'
+        s = s.replace(old, "'jarvis','osd' /* YEMI-Shell: osd strip */,'power','low' /* YEMI-Shell: power */]")
+    return s
+
+patch('island-shelf/ActivityData.qml', rosapoweractivity)
+
+def rosapowerwindow(s):
+    if 'YEMI-Shell: power' not in s:
+        old = '        || win.hub.kind === "power"\n'
+        assert s.count(old) == 1, 'bigEvent power'
+        s = s.replace(old, '        || win.hub.kind === "low" // YEMI-Shell: power: only the low card goes big\n')
+        old = 'win.hub.pinned || win.forced'
+        assert s.count(old) == 1, 'wide hold'
+        s = s.replace(old, 'win.hub.pinned || (win.hub.kind === "low" && QsSvc.PowerAlerts.critical) || win.forced')
+        old = 'win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : '
+        assert s.count(old) == 1, 'wide width'
+        s = s.replace(old, old + 'win.wideKind === "low" ? 330 : ')
+        old = '              : win.wideKind === "osd" ? 58\n'
+        assert s.count(old) == 1, 'wide height'
+        s = s.replace(old, old + '              : win.wideKind === "low" ? 68\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosapowerwindow)
+
+def rosapowerbody(s):
+    s = add_import(s, 'import "../../yemi/notchpower" as NotchPower')
+    if 'YEMI-Shell: power' not in s:
+        old = '            case "power":  return powerCard;\n'
+        assert s.count(old) == 1, 'power case'
+        s = s.replace(old, '            case "low":    return lowCard; // YEMI-Shell: power: the low card\n')
+        old = '    Component { id: powerCard;  PowerCard  { tint: body.tint; demo: body.demo } }\n'
+        assert s.count(old) == 1, 'power component'
+        s = s.replace(old, '    Component { id: lowCard;    NotchPower.LowCard {} }\n')
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosapowerbody)
+
+def rosapowerpill(s):
+    s = add_import(s, 'import "../../yemi/notchpower" as NotchPower')
+    if 'YEMI-Shell: power strip' not in s:
+        old = '        if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip\'s width\n            return 196;\n'
+        assert s.count(old) == 1, 'eventW'
+        s = s.replace(old, old + '        if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch\'s width\n            return 200;\n')
+        old = 'visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02'
+        assert s.count(old) == 1, 'middle'
+        s = s.replace(old, 'visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && powerStrip.opacity < 0.02')
+        old = '        Item {   // YEMI-Shell: osd smooth: the island reveals the strip as it widens\n'
+        assert s.count(old) == 1, 'osd wrapper'
+        s = s.replace(old,
+            '        Item {   // YEMI-Shell: power strip: the split notch, revealed as the island widens\n'
+            '            anchors.fill: parent\n'
+            '            clip: true\n'
+            '            visible: powerStrip.opacity > 0.01\n'
+            '            NotchPower.PowerStrip {\n'
+            '                id: powerStrip\n'
+            '                anchors.centerIn: parent\n'
+            '                width: 202; height: parent.height\n'
+            '                active: pill.flashKind === "power"\n'
+            '                opacity: active && pill.width > 140 ? 1 : 0\n'
+            '                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }\n'
+            '            }\n'
+            '        }\n\n' + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosapowerpill)
+
+def rosapowersources(s):
+    s = add_import(s, 'import qs.services as QsSvc')
+    if 'YEMI-Shell: power' not in s:
+        a = s.index('    property int lastPower: -1\n')
+        b = s.index('        function onLowChanged() {', a)
+        b = s.index('\n    }\n', b) + len('\n    }\n')
+        s = s[:a] + (
+            '    // YEMI-Shell: power: plugging in, unplugging, full and the low warnings come from PowerAlerts\n'
+            '    Connections {\n'
+            '        target: QsSvc.PowerAlerts\n'
+            '        function onPlugChanged(plugged) {\n'
+            '            const pw = QsSvc.PowerAlerts;\n'
+            '            if (plugged) src.hub.poured(pw.pct / 100);\n'
+            '            src.hub.flash("power", "", pw.pct + "%", pw.pct / 100, true);\n'
+            '        }\n'
+            '        function onFullyCharged() {\n'
+            '            const pw = QsSvc.PowerAlerts;\n'
+            '            src.hub.flash("power", "", pw.pct + "%", 1, true);\n'
+            '        }\n'
+            '        function onWarn(step) {\n'
+            '            const pw = QsSvc.PowerAlerts;\n'
+            '            src.hub.flash("low", "", pw.pct + "%", pw.pct / 100, true);\n'
+            '        }\n'
+            '    }\n') + s[b:]
+    s = s.replace('        src.lastPower = Power.plugged ? 1 : 0;\n', '')
+    return s
+
+patch('rosa/overlays/IslandSources.qml', rosapowersources)
+
+def rosapowerisland(s):
+    if 'YEMI-Shell: power' not in s:
+        old = '        if (Jarvis.active)\n            return "jarvis";\n'
+        assert s.count(old) == 1, 'kind'
+        s = s.replace(old, '        if (QsSvc.PowerAlerts.critical) // YEMI-Shell: power: 5 % holds the low card\n            return "low";\n' + old)
+        old = '        interval: root.flashKind === "notif" ? SettingsPreferences.notifications.duration : IslandConfig.s("dwellMs")\n'
+        assert s.count(old) == 1, 'flashLife'
+        s = s.replace(old, '        interval: root.flashKind === "notif" ? SettingsPreferences.notifications.duration : root.flashKind === "low" ? QsSvc.PowerAlerts.lowMs : IslandConfig.s("dwellMs")\n')
+    return s
+
+patch('rosa/overlays/Island.qml', rosapowerisland)
+
+if os.path.exists(os.path.join(QI, 'rosa/overlays/cards/PowerCard.qml')):
+    os.remove(os.path.join(QI, 'rosa/overlays/cards/PowerCard.qml'))
+    print('removed rosa/overlays/cards/PowerCard.qml')

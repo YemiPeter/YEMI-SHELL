@@ -238,7 +238,7 @@ PanelWindow {
         win.hub.kind === "notif" || win.hub.kind === "alarm"
         || win.hub.kind === "remind"
         || win.hub.kind === "bt" || win.hub.kind === "peri"
-        || win.hub.kind === "power"
+        || win.hub.kind === "low" // YEMI-Shell: power: only the low card goes big
         || win.hub.kind === "net" || win.hub.kind === "vpn"
         || (win.hub.kind === "clip" && win.hub.clipImage !== "")
         || win.hub.kind === "shot"
@@ -352,7 +352,7 @@ PanelWindow {
     readonly property bool wide:
         !(VoiceCalls.incoming && !VoiceCalls.showIncoming) &&
         win.wideKind !== "" && !win.seeking && !win.dashboardCover
-        && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide"))) || win.hub.pinned || win.forced || win.hub.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
+        && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide"))) || win.hub.pinned || (win.hub.kind === "low" && QsSvc.PowerAlerts.critical) || win.forced || win.hub.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
             || win.big
             || win.ringing
             || win.jarvis
@@ -570,6 +570,7 @@ PanelWindow {
         epsilon: 0.25
         target: pill.newEvent ? (win.wideKind==="notif" ? Math.max(88,body.want+24):64):win.big ? IslandConfig.s("mediaBigHeight")
               : win.wideKind === "osd" ? 58
+              : win.wideKind === "low" ? 68
               : win.wideKind === "voice" ? Math.max(88, body.want + 20)
               : win.wideKind === "shot" ? Math.max(100, body.want + 24)
               : win.wideKind === "media" ? IslandConfig.s("mediaHeight")
@@ -586,7 +587,7 @@ PanelWindow {
         response: win.bigMotion ? 0.32 : 0.28
         damping: win.bigMotion ? 1.0 : 0.74
         epsilon: 0.25
-        target: pill.newEvent ? 320:win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
+        target: pill.newEvent ? 320:win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
         Component.onCompleted: wideSpan.land()
     }
 
