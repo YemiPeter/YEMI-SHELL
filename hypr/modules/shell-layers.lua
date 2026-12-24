@@ -65,3 +65,10 @@ hl.layer_rule({
     match   = { namespace = "quickintosh-island-dashboard" },
     no_anim = true,
 })
+
+-- The side volume / brightness pill (owner, 2026-12-24) slides in on its own; no compositor pop-in.
+hl.layer_rule({
+    name    = "yemi-side-pill-anim",
+    match   = { namespace = "yemi-side-pill" },
+    no_anim = true,
+})

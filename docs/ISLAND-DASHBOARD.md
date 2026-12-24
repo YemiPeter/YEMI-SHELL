@@ -171,3 +171,15 @@ Live readings: `scripts/stats-probe.py live`, running only while the card shows.
 `services/StatsHistory.qml` runs `stats-probe.py record` once a minute from start (24 hours kept in
 `~/.local/state/yemi-shell/stats-history.json`). Later: ping, power mode switch, quitting an app from the
 card, a heat warning on the closed island.
+
+## Volume and brightness (owner, 2026-12-24)
+Two displays, picked by where the change came from (`qi/yemi/notchosd/`, `services/VolumeOrigin.qml`):
+- **D, the 16-step strip:** a change from the keys or a device morphs the island into a slim strip (340 x
+  58): the speaker, sun or mic, 16 steps lighting in the wallpaper's colour (the owner's pill colours),
+  the percentage in cream; past 100% the steps darken and the number turns the boost colour; muted dims.
+  It replaces rosa's water card.
+- **E, the side pill:** a change made on the island itself (the music card's volume line and mute) brings
+  out a tall pill at the right edge of the screen instead, filling from the bottom; gone 1.4 s after.
+  The island marks its own touches (`VolumeOrigin.island(channel)`); rosa's Feedback asks
+  `fromIsland(channel)` (within 0.7 s). Later: a setting to choose the display; brightness changes on the
+  island (no island control sets brightness yet).

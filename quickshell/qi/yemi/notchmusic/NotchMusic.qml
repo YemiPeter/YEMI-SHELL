@@ -336,7 +336,7 @@ Item {
                     foreground: "#d0d0d4"
                     enabled: volumeRow.ready
                     accessibleLabel: volumeRow.muted ? "Unmute" : "Mute"
-                    onClicked: volumeRow.sink.audio.muted = !volumeRow.sink.audio.muted
+                    onClicked: { QsServices.VolumeOrigin.island("sink"); volumeRow.sink.audio.muted = !volumeRow.sink.audio.muted }
                 }
                 ShelfSlider {
                     id: volumeSlider
@@ -348,7 +348,8 @@ Item {
                     enabled: volumeRow.ready
                     value: volumeRow.level
                     opacity: volumeRow.muted ? 0.45 : 1
-                    onMoved: { volumeRow.sink.audio.volume = value; if (volumeRow.muted && value > 0) volumeRow.sink.audio.muted = false }
+                    // marked as the island's own change: the side pill shows it, not the island strip
+                    onMoved: { QsServices.VolumeOrigin.island("sink"); volumeRow.sink.audio.volume = value; if (volumeRow.muted && value > 0) volumeRow.sink.audio.muted = false }
                     Accessible.name: "Volume"
                 }
                 Text {

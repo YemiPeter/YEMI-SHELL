@@ -93,6 +93,7 @@ bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ 
 bash quickshell/tests/qml/idle-life.sh                  # the resting island's idle life: clock, date, eyes, timer, charge, glances
 bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two processes: a re-read never writes back
 bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style Home (docs/ISLAND-DASHBOARD.md): top row parts load
+bash quickshell/tests/qml/notchosd.sh                  # island volume/brightness: 16-step strip from keys, side pill from the island
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

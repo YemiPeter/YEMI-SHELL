@@ -1133,3 +1133,53 @@ def rmlyricslibrary(s):
     return s.replace("  {key:'lyrics',title:I18n.tr('Lyrics'),icon:'lyrics',page:9},\n", '')
 
 patch('island-shelf/WidgetLibrary.qml', rmlyricslibrary)
+
+
+# Owner, 2026-12-24: the island's volume and brightness displays (qi/yemi/notchosd/). A change from the
+# keys or a device morphs the island into D, a slim strip of 16 steps (in place of rosa's water card); a
+# change made on the island itself brings out E, the side pill at the screen's edge (services/VolumeOrigin).
+def rosaosdstrip(s):
+    s = add_import(s, 'import "../../yemi/notchosd" as NotchOsd')
+    old = '    Component { id: osdCard;    OsdCard    { tint: body.tint; glyph: body.glyph } }\n'
+    if 'YEMI-Shell: osd strip' not in s:
+        assert s.count(old) == 1, 'osd card'
+        s = s.replace(old, '    Component { id: osdCard;    NotchOsd.StepStrip { tint: body.tint; glyph: body.glyph } } // YEMI-Shell: osd strip (D)\n')
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosaosdstrip)
+
+def rosaosdsize(s):
+    if 'YEMI-Shell: osd strip size' not in s:
+        old = 'win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth"))'
+        assert s.count(old) == 1, 'wide width'
+        s = s.replace(old, 'win.wideKind === "osd" ? 340 /* YEMI-Shell: osd strip size */ : ' + old)
+        old = '              : win.wideKind === "voice" ? Math.max(88, body.want + 20)\n'
+        assert s.count(old) == 1, 'wide height'
+        s = s.replace(old, '              : win.wideKind === "osd" ? 58\n' + old)
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosaosdsize)
+
+def rosaosdorigin(s):
+    s = add_import(s, 'import "../../../services" as QsSvc')
+    if 'YEMI-Shell: osd origin' not in s:
+        old = '    function flash(icon, value, withBar, label, isFlat, channel) {\n'
+        assert s.count(old) == 1, 'flash'
+        s = s.replace(old, old +
+            '        // YEMI-Shell: osd origin: a change made on the island brings out the side pill instead\n'
+            '        if (QsSvc.VolumeOrigin.fromIsland(channel === undefined ? "sink" : channel)) {\n'
+            '            QsSvc.VolumeOrigin.side(channel === undefined ? "sink" : channel, value, isFlat === true); return }\n')
+    return s
+
+patch('rosa/services/Feedback.qml', rosaosdorigin)
+
+def rosasidepill(s):
+    s = add_import(s, 'import "yemi/notchosd" as NotchOsd')
+    if 'YEMI-Shell: side pill' not in s:
+        old = '    LazyLoader {\n        id: islandLoader\n'
+        assert s.count(old) == 1, 'island loader'
+        s = s.replace(old, '    // YEMI-Shell: side pill (E): changes made on the island show at the screen edge\n'
+                           '    NotchOsd.SidePill { enabled: root.osdActive }\n' + old)
+    return s
+
+patch('RosaIntegration.qml', rosasidepill)

@@ -8,6 +8,7 @@ import "../design"
 import "cards"
 import "../reusables"
 import qs.qi.rosa.services
+import "../../yemi/notchosd" as NotchOsd
 
 Item {
     id: body
@@ -230,7 +231,7 @@ Item {
     Component{id:newEventCard;ActivitySurface{activity:eventData.value;presentation:'expanded';property real wantH:implicitHeight;onAction:(name,value)=>{if(name==='reply' && body.notifLive){body.notifLive.sendInlineReply(value);body.notifReply(false);body.notifDone()}else if(name==='editing')body.notifReply(value==='true');else if(name==='dismiss' && body.kind==='notif'){body.notifReply(false);body.notifDone()}else eventData.action(name)};onActivate:{if(body.kind==='tray')eventData.action('open');if(body.kind==='notif' && body.notifLive){for(const action of body.notifLive.actions || [])if(action.identifier==='default'){action.invoke();body.notifDone();break}}}}}
     Component { id:voiceCard; VoiceView { expanded:true } }
     Component { id: mediaCard;  MediaCard  { tint: body.tint; demo: body.demo; big: body.big } }
-    Component { id: osdCard;    OsdCard    { tint: body.tint; glyph: body.glyph } }
+    Component { id: osdCard;    NotchOsd.StepStrip { tint: body.tint; glyph: body.glyph } } // YEMI-Shell: osd strip (D)
     Component { id: timerCard;  TimerCard  { tint: body.tint; demo: body.demo } }
     Component { id: alarmCard;  AlarmCard  {} }
     Component { id: remindCard; RemindCard { tint: body.tint } }

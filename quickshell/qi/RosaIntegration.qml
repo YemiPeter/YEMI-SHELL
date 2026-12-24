@@ -7,6 +7,7 @@ import qs.qi.ui.topbar.statusarea.notifcenter as NativeNotifications
 import qs.qi.rosa.overlays as Rosa
 import qs.qi.rosa.panels as RosaPanels
 import qs.qi.rosa.services as RosaServices
+import "yemi/notchosd" as NotchOsd
 
 Scope {
     id: root
@@ -34,6 +35,8 @@ Scope {
         function onSettingsRequested() { root.openSettings() }
     }
     Binding { target: RosaServices.IslandBus; property: "locked"; value: root.locked }
+    // YEMI-Shell: side pill (E): changes made on the island show at the screen edge
+    NotchOsd.SidePill { enabled: root.osdActive }
     LazyLoader {
         id: islandLoader
         active: root.enabled && RosaServices.IslandConfig.s("enabled")
