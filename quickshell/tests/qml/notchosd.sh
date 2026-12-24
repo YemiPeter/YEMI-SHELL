@@ -73,7 +73,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHOSD ok'; then
     echo "DONE bad=1"; exit 1
 fi
 grep -qF 'NotchOsd.StepStrip' "$qs_root/qi/rosa/overlays/IslandBody.qml" \
-  && grep -qF 'win.wideKind === "osd" ? 340' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF 'win.wideKind === "osd" ? 240' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'objectName: "islandPillSteps"' "$qs_root/qi/rosa/overlays/IslandPill.qml" && ! grep -qE 'id: (fill|waveMark|miniMeter)$' "$qs_root/qi/rosa/overlays/IslandPill.qml" \
   && [ ! -e "$qs_root/qi/rosa/overlays/cards/OsdCard.qml" ] && [ ! -e "$qs_root/qi/rosa/overlays/IslandWave.qml" ] \
   && grep -qF "'jarvis','osd' /* YEMI-Shell: osd strip */" "$qs_root/qi/island-shelf/ActivityData.qml" \

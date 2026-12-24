@@ -40,3 +40,18 @@ function fromIsland(markedAt, markedChannel, channel, now) {
     var same = kindOf(markedChannel) === kindOf(channel)
     return same && now - markedAt >= 0 && now - markedAt < ORIGIN_MS
 }
+
+// The brightness sun (SunGlyph.qml): how it looks at a level 0..1. Brighter: a bigger, solid core, long
+// strong rays and a warm glow; dimmer: a smaller, fainter core and short faint rays, no glow.
+function sunLook(level) {
+    var l = Math.max(0, Math.min(1, +level || 0))
+    return {
+        core: 0.34 + 0.12 * l,            // the disc, as a share of the icon
+        coreAlpha: 0.45 + 0.55 * l,
+        rayFrom: 0.27 + 0.05 * l,         // where the rays start, from the centre
+        rayLen: 0.04 + 0.13 * l,          // how long they are (inside the icon at full)
+        rays: l < 0.03 ? 0 : 0.25 + 0.75 * l,
+        glow: 0.5 * l * l,                // the warm glow behind it
+        glowSize: 0.9 + 0.45 * l
+    }
+}

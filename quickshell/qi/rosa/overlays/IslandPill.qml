@@ -182,7 +182,7 @@ Item {
         if (!pill.flashing)
             return 0;
         if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip's width
-            return 300;
+            return 196;
         let w;
         if (pill.deskFlash) {
             w = pill.desksW + 20 + pill.deskNumW;
@@ -306,7 +306,7 @@ Item {
 
         NotchOsd.StepStrip {
             objectName: "islandPillSteps"
-            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
+            anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 11
             opacity: pill.osdFlash ? 1 : 0
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: 180 } }

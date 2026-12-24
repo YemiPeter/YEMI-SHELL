@@ -586,7 +586,7 @@ PanelWindow {
         response: win.bigMotion ? 0.32 : 0.28
         damping: win.bigMotion ? 1.0 : 0.74
         epsilon: 0.25
-        target: pill.newEvent ? 320:win.wideKind === "osd" ? 340 /* YEMI-Shell: osd strip size */ : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
+        target: pill.newEvent ? 320:win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
         Component.onCompleted: wideSpan.land()
     }
 

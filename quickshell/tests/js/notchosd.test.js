@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchosd/notchosd.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.O={STEPS,ORIGIN_MS,steps,pct,kindOf,icon,label,fromIsland};", C);
+vm.runInNewContext(src + "\nthis.O={STEPS,ORIGIN_MS,steps,pct,kindOf,icon,label,fromIsland,sunLook};", C);
 const O = C.O;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -43,4 +43,16 @@ test("a change is the island's only just after the island touched the same level
     assert.strictEqual(O.fromIsland(1000, "light", "brightness", 1100), true);
     assert.strictEqual(O.fromIsland(0, "sink", "sink", 5), false);
     assert.strictEqual(O.fromIsland(2000, "sink", "sink", 1000), false);
+});
+
+test("the sun shines brighter as the screen does", () => {
+    const lo = O.sunLook(0.1), mid = O.sunLook(0.5), hi = O.sunLook(1);
+    for (const k of ["core", "coreAlpha", "rayLen", "rays", "glow", "glowSize"]) {
+        assert.ok(lo[k] < mid[k] && mid[k] < hi[k], k + " grows with the level");
+    }
+    assert.strictEqual(O.sunLook(0).rays, 0);         // at the bottom, no rays at all
+    assert.strictEqual(O.sunLook(0).glow, 0);
+    assert.strictEqual(O.sunLook(1).coreAlpha, 1);
+    assert.deepStrictEqual(J(O.sunLook(5)), J(O.sunLook(1)));
+    assert.ok(O.sunLook(1).rayFrom + O.sunLook(1).rayLen <= 0.5, "the rays stay inside the icon");
 });

@@ -1152,7 +1152,7 @@ def rosaosdsize(s):
     if 'YEMI-Shell: osd strip size' not in s:
         old = 'win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth"))'
         assert s.count(old) == 1, 'wide width'
-        s = s.replace(old, 'win.wideKind === "osd" ? 340 /* YEMI-Shell: osd strip size */ : ' + old)
+        s = s.replace(old, 'win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : ' + old)
         old = '              : win.wideKind === "voice" ? Math.max(88, body.want + 20)\n'
         assert s.count(old) == 1, 'wide height'
         s = s.replace(old, '              : win.wideKind === "osd" ? 58\n' + old)
@@ -1194,7 +1194,7 @@ def rosapillstrip(s):
         assert s.count(old) == 1, 'eventW'
         s = s.replace(old, '        if (!pill.flashing)\n            return 0;\n'
                            '        if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip\'s width\n'
-                           '            return 300;\n        let w;\n')
+                           '            return 196;\n        let w;\n')
         old = '            readonly property bool on: pill.osdFlash && pill.flashFraction >= 0\n'
         assert s.count(old) == 1, 'water fill'
         s = s.replace(old, '            readonly property bool on: false // YEMI-Shell: pill step strip replaces the water\n')
@@ -1205,7 +1205,7 @@ def rosapillstrip(s):
         assert s.count(old) == 1, 'middle item'
         s = s.replace(old, '        NotchOsd.StepStrip {\n'
                            '            objectName: "islandPillSteps"\n'
-                           '            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12\n'
+                           '            anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 11\n'
                            '            opacity: pill.osdFlash ? 1 : 0\n'
                            '            visible: opacity > 0.01\n'
                            '            Behavior on opacity { NumberAnimation { duration: 180 } }\n'

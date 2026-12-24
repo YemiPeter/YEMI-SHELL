@@ -42,7 +42,17 @@ Item {
             color: pill.level > 0.88 && !pill.muted ? "#1a0d08" : pill.cream
             font.pixelSize: 11; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
         }
+        SunGlyph {   // brightness: the sun shines brighter the higher it goes
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 12
+            width: 20; height: 20
+            visible: O.kindOf(pill.channel) === "light"
+            level: pill.value
+            tint: pill.level > 0.12 ? "#1a0d08" : pill.cream
+            glow: "#fff3c4"
+        }
         ShelfIcon {
+            visible: O.kindOf(pill.channel) !== "light"
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom; anchors.bottomMargin: 14
             size: 17
