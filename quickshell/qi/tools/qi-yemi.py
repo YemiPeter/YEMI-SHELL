@@ -1298,3 +1298,13 @@ def rosapillsmooth(s):
     return s
 
 patch('rosa/overlays/IslandPill.qml', rosapillsmooth)
+
+# Owner, 2026-12-24 (recording): as the strip closed, rosa's own pill content (its flash mark and bars)
+# played an exit for a few frames in the middle. It stays hidden until the strip has faded out.
+def rosapillcloseclean(s):
+    old = '            id: middle\n            visible:pill.kind !== "voice" && !pill.osdFlash\n'
+    if s.count(old) == 1:
+        s = s.replace(old, '            id: middle\n            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 // YEMI-Shell: osd close clean\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosapillcloseclean)

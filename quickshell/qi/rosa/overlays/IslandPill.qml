@@ -320,7 +320,7 @@ Item {
 
         Item {
             id: middle
-            visible:pill.kind !== "voice" && !pill.osdFlash
+            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 // YEMI-Shell: osd close clean
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             width: pill.coreW
