@@ -759,6 +759,7 @@ PanelWindow {
         win.hub.hold(win.modelData.name, false);
     }
 
+    readonly property bool powerQuiet: win.hub.kind === "power" || win.hub.kind === "low"
     readonly property real edgeAlpha:
         Math.min(1, IslandConfig.s("borderAlpha") / 100
                     + (win.hearing ? 0.10 + 0.85 * win.beat : 0)
@@ -1568,7 +1569,7 @@ PanelWindow {
             spread: -1 + 3 * win.beat + 3 * voice.value
             offset.y: 2 + 4 * morph.value
             color: Colors.alpha(win.tint, Math.min(0.9, aura.power))
-            visible: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("glow") && aura.power > 0.005 && !win.hub.voiceSide && !pill.compactMedia
+            visible: win.wideKind!=="media" && !win.droppyCompact && !win.powerQuiet && IslandConfig.s("glow") && aura.power > 0.005 && !win.hub.voiceSide && !pill.compactMedia
             opacity: birth.value
 
             Behavior on color { ColorAnimation { duration: Motion.slow } }
@@ -1589,7 +1590,7 @@ PanelWindow {
             border.width: 1.5
             border.color: Colors.alpha(win.tint, 0.9)
             opacity: 0
-            visible: win.wideKind!=="media" && !win.droppyCompact && (opacity > 0.01)
+            visible: win.wideKind!=="media" && !win.droppyCompact && !win.powerQuiet && (opacity > 0.01)
 
             ParallelAnimation {
                 id: ringRun
@@ -1695,7 +1696,7 @@ PanelWindow {
             hoverColor: win.bodyColor
             hoverAlpha: IslandConfig.s("fill") / 100
             strokeColor: win.tint
-            strokeAlpha: win.droppyCompact ? 0 : win.edgeAlpha
+            strokeAlpha: win.droppyCompact || win.powerQuiet ? 0 : win.edgeAlpha // YEMI-Shell: power no edge
         }
 
         Item {
@@ -1736,7 +1737,7 @@ PanelWindow {
                 topLeftRadius:win.attachedNotch ? 0:radius
                 topRightRadius:win.attachedNotch ? 0:radius
                 border.width: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
-                border.color: Colors.alpha(win.tint, win.edgeAlpha)
+                border.color: Colors.alpha(win.tint, win.powerQuiet ? 0 : win.edgeAlpha)
 
                 Behavior on color { ColorAnimation { duration: Motion.base } }
                 Behavior on border.color { ColorAnimation { duration: Motion.base } }

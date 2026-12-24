@@ -1107,8 +1107,6 @@ def rmplayerbackend(s):
 
 patch('island-shelf/backend.py', rmplayerbackend)
 
-if fails:
-    print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
 
 
 # Owner, 2026-12-23: no full Lyrics page; the music card's own lyrics panel is enough. The expand key,
@@ -1438,3 +1436,31 @@ def rosapowerlowclean(s):
     return s
 
 patch('rosa/overlays/IslandPill.qml', rosapowerlowclean)
+
+# Owner, 2026-12-24: no border line around the island for power (rosa drew its edge, and a ring flashing
+# out on plug-in, in green while charging). The power strip and the low card show on plain black.
+def rosapowernoedge(s):
+    if 'YEMI-Shell: power no edge' not in s:
+        old = '            strokeAlpha: win.droppyCompact ? 0 : win.edgeAlpha\n'
+        assert s.count(old) == 1, 'stroke'
+        s = s.replace(old, '            strokeAlpha: win.droppyCompact || win.powerQuiet ? 0 : win.edgeAlpha // YEMI-Shell: power no edge\n')
+        old = '                border.color: Colors.alpha(win.tint, win.edgeAlpha)\n'
+        assert s.count(old) == 1, 'edge'
+        s = s.replace(old, '                border.color: Colors.alpha(win.tint, win.powerQuiet ? 0 : win.edgeAlpha)\n')
+        old = ('            border.color: Colors.alpha(win.tint, 0.9)\n            opacity: 0\n'
+               '            visible: win.wideKind!=="media" && !win.droppyCompact && (opacity > 0.01)\n')
+        assert s.count(old) == 1, 'ring'
+        s = s.replace(old, old.replace('!win.droppyCompact && (opacity', '!win.droppyCompact && !win.powerQuiet && (opacity'))
+        old = 'visible: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("glow") && aura.power > 0.005'
+        assert s.count(old) == 1, 'aura'
+        s = s.replace(old, 'visible: win.wideKind!=="media" && !win.droppyCompact && !win.powerQuiet && IslandConfig.s("glow") && aura.power > 0.005')
+        old = '    readonly property real edgeAlpha:\n'
+        assert s.count(old) == 1, 'edgeAlpha'
+        s = s.replace(old, '    readonly property bool powerQuiet: win.hub.kind === "power" || win.hub.kind === "low"\n' + old)
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosapowernoedge)
+
+# (kept last, so every change above is checked)
+if fails:
+    print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
