@@ -5,6 +5,7 @@ pragma Singleton
 // brings out the side pill at the screen's edge (E) through side(). Logic: qi/yemi/notchosd/notchosd.js.
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../qi/yemi/notchosd/notchosd.js" as O
 
 Singleton {
@@ -20,6 +21,13 @@ Singleton {
     property real sideValue: 0
     property bool sideMuted: false
     property int sidePulse: 0
+    // `qs ipc call volumeOrigin mark sink` (or light): the next change counts as the island's. For checks
+    // of the side pill from a script, the way the island's own controls mark their changes.
+    IpcHandler {
+        target: "volumeOrigin"
+        function mark(channel: string): void { root.island(channel) }
+    }
+
     function side(channel, value, muted) {
         root.sideChannel = channel || "sink";
         root.sideValue = value;

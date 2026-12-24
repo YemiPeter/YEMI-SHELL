@@ -1260,3 +1260,41 @@ for _old in ('rosa/overlays/cards/OsdCard.qml', 'rosa/overlays/IslandWave.qml', 
     if os.path.exists(os.path.join(QI, _old)):
         os.remove(os.path.join(QI, _old))
         print('removed', _old)
+
+# Owner, 2026-12-24 ("let the move be smooth"; a 60 fps recording showed the island jumping to full width
+# in ~0.1 s with the steps squeezed while it grew): a calmer spring for the volume strip, and the strip
+# keeps its own size, centred and clipped, fading in once the island has room for it.
+def rosaosdsmooth(s):
+    old = 'response: win.hub.kind === "osd" ? 0.16 : pillWidth.target > pillWidth.value'
+    if s.count(old) == 1:
+        s = s.replace(old, 'response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosaosdsmooth)
+
+def rosapillsmooth(s):
+    old = ('        NotchOsd.StepStrip {\n'
+           '            objectName: "islandPillSteps"\n'
+           '            anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 11\n'
+           '            opacity: pill.osdFlash ? 1 : 0\n'
+           '            visible: opacity > 0.01\n'
+           '            Behavior on opacity { NumberAnimation { duration: 180 } }\n'
+           '        }\n')
+    if s.count(old) == 1:
+        s = s.replace(old,
+           '        Item {   // YEMI-Shell: osd smooth: the island reveals the strip as it widens\n'
+           '            anchors.fill: parent\n'
+           '            clip: true\n'
+           '            visible: steps.opacity > 0.01\n'
+           '            NotchOsd.StepStrip {\n'
+           '                id: steps\n'
+           '                objectName: "islandPillSteps"\n'
+           '                anchors.centerIn: parent\n'
+           '                width: 198; height: parent.height\n'
+           '                opacity: pill.osdFlash && pill.width > 150 ? 1 : 0\n'
+           '                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }\n'
+           '            }\n'
+           '        }\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosapillsmooth)

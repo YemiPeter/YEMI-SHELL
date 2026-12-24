@@ -539,7 +539,7 @@ PanelWindow {
     MorphSpring {
         id: pillWidth
         springBack: true
-        response: win.hub.kind === "osd" ? 0.16 : pillWidth.target > pillWidth.value
+        response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
         damping: Motion.isleWidthDamping
         target: hiddenEventReveal.blank ? IslandConfig.s("pillMin"):pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)

@@ -304,12 +304,18 @@ Item {
             }
         }
 
-        NotchOsd.StepStrip {
-            objectName: "islandPillSteps"
-            anchors.fill: parent; anchors.leftMargin: 11; anchors.rightMargin: 11
-            opacity: pill.osdFlash ? 1 : 0
-            visible: opacity > 0.01
-            Behavior on opacity { NumberAnimation { duration: 180 } }
+        Item {   // YEMI-Shell: osd smooth: the island reveals the strip as it widens
+            anchors.fill: parent
+            clip: true
+            visible: steps.opacity > 0.01
+            NotchOsd.StepStrip {
+                id: steps
+                objectName: "islandPillSteps"
+                anchors.centerIn: parent
+                width: 198; height: parent.height
+                opacity: pill.osdFlash && pill.width > 150 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            }
         }
 
         Item {
