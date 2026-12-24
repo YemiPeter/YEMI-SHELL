@@ -104,5 +104,5 @@ function stripWidth(ev, todayBytes) {
     var d = detail(ev, todayBytes)
     var text = Math.max(title(ev).length * 6.6, status(ev).length * 5.6)
     var right = typeof d === "object" && d ? 34 : d ? String(d).length * 6 + 12 : 0
-    return Math.round(Math.max(MIN_W, Math.min(MAX_W, 74 + text + right)))
+    return Math.round(Math.max(MIN_W, Math.min(MAX_W, 84 + text + right)))
 }

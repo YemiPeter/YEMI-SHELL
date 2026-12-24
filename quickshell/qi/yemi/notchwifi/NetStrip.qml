@@ -63,7 +63,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             Text {
                 objectName: "notchNetName"
-                width: Math.min(implicitWidth, strip.width - right.width - 64)
+                width: Math.min(implicitWidth, strip.width - right.width - 52)
                 elide: Text.ElideRight
                 text: W.title(strip.ev)
                 color: W.quiet(strip.ev) ? "#8e8e93" : strip.cream
@@ -71,7 +71,7 @@ Item {
             }
             Text {
                 objectName: "notchNetStatus"
-                width: Math.min(implicitWidth, strip.width - right.width - 64)
+                width: Math.min(implicitWidth, strip.width - right.width - 52)
                 elide: Text.ElideRight
                 text: W.status(strip.ev)
                 color: W.warn(strip.ev) ? strip.amber : W.quiet(strip.ev) ? "#6b6b70" : "#8e8e93"
