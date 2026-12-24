@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook,dayTile,liftView,LIFT_VIEWS,CARD_PAD,CARD_GAP,HOME_COLS,HOME_ROWS,HOME_GROW};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook,dayTile,liftView,LIFT_VIEWS,CARD_PAD,CARD_GAP,HOME_COLS,HOME_ROWS,HOME_GROW,FRAME_NUDGE};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -427,8 +427,10 @@ test("scaleFor: the default width keeps the approved size; the slider's ends shr
 
 test("viewSize scales every card together", () => {
     const h = N.viewSize("home", 1.25), c = N.viewSize("calendar", 1.25), s1 = N.viewSize("stats", 1);
-    assert.strictEqual(h.width, 1000);
-    assert.strictEqual(h.height, 503);
+    // only the content scales; rosa's 44 px of page margins stay (owner's find, 2026-12-24)
+    assert.strictEqual(h.width, Math.round(756 * 1.25 + 44));
+    assert.strictEqual(h.height, Math.round(358 * 1.25 + 44));
+    assert.ok(N.viewSize("home", 0.77).height - 44 >= Math.floor(358 * 0.77));
     assert.strictEqual(JSON.stringify(c), JSON.stringify(h));
     assert.strictEqual(N.viewSize("stats", 0.75).width, Math.round(s1.width * 0.75));
     assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify(N.viewSize("home", 1)));
@@ -578,6 +580,7 @@ test("Home in the island's one design: six lifted cards that fit", () => {
     assert.strictEqual(N.liftView("widgets"), true);
     assert.strictEqual(N.liftView("stats"), false);      // not redesigned yet
     assert.strictEqual(N.liftView(undefined), false);
+    assert.strictEqual(N.FRAME_NUDGE, 6);   // 22 px above and below the page, as at the sides
     // the body below the top row holds the music card, a gap and the month card with its six rows
     const body = N.viewSize("home").height - 44 - N.HEADER - 14;
     const month = body - N.HOME_ROWS.top - N.CARD_GAP - 2 * N.CARD_PAD;

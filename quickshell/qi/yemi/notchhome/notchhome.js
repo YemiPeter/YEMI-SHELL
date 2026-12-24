@@ -361,16 +361,19 @@ function usageView(text, nowSec) {
 // weather cards' height and the month grid's row height. Home grows HOME_GROW taller than before so the
 // padding fits without squeezing anything.
 var CARD_PAD = 10, CARD_GAP = 10;
+// rosa's page frame sits 16 px in, the island's size leaves 22: the page moves down the difference
+var FRAME_NUDGE = (44 - 2 * 16) / 2;
 var HOME_COLS = { left: 260, middle: 244 };
 var HOME_ROWS = { top: 120, cell: 19 };
 var HOME_GROW = 34;
 
 var VIEWS = {
-    home: { width: WIDTH, height: HEIGHT + HOME_GROW },
+    // `margin` as on the widget strip: rosa's 22 px page margins do not scale, so the cards always fit
+    home: { width: WIDTH, height: HEIGHT + HOME_GROW, margin: 44 },
     // the owner's mix (2026-12-24), a little bigger than Home (owner): about a tenth wider, an eighth taller
     stats: { width: 880, height: 416 },
     // C1 (owner, 2026-12-23): the calendar with the picked day's schedule, the size of Home.
-    calendar: { width: WIDTH, height: HEIGHT + HOME_GROW },
+    calendar: { width: WIDTH, height: HEIGHT + HOME_GROW, margin: 44 },
     // the widget strip (owner, 2026-12-24): one row of 150-high cards; its width follows the cards
     // (notchwidgets.js layout(), handed in as `widgetsWidth`)
     // `margin`: rosa's page margins (22 a side) stay the same at every scale; only the cards scale, so

@@ -70,7 +70,6 @@ Item {
 
     // ---- the row ---------------------------------------------------------------------------------
     readonly property real shadowRoom: 20 * u   // the cards' shadows reach past the row
-    readonly property real frameNudge: (W.PAD * 2 - 2 * 16) / 2   // 6: see the row's y
     Flickable {
         id: flick
         anchors.fill: parent
@@ -89,9 +88,8 @@ Item {
 
         Row {
             id: row
-            // rosa's page frame starts 16 px down, but the island leaves 22 a side round the cards:
-            // 6 more keeps the cards 22 px from every edge, top as bottom (owner, 2026-12-24)
-            x: strip.shadowRoom; y: strip.shadowRoom + strip.frameNudge
+            // (NotchHome moves the whole page down to even the space above and below)
+            x: strip.shadowRoom; y: strip.shadowRoom
             height: flick.height - 2 * strip.shadowRoom
             spacing: W.GAP * strip.u
 

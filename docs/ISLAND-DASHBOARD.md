@@ -221,5 +221,7 @@ Music and the month on the left, Weather and Up Next in the middle, Claude and t
 cards 10 px apart, their content 10 px inside (`notchhome.js` CARD_PAD, CARD_GAP, HOME_COLS, HOME_ROWS). The
 top row's pills are raised with a small shadow. The island is grey with smaller corners behind Home, as behind
 the widget strip (`notchhome.js liftView`, patch `rosaliftviews`). Home (and Calendar, kept the same size)
-grew 34 px so the padding fits; the month rows are 19 px.
+grew 34 px so the padding fits; the month rows are 19 px. Like the strip, only the content scales with the
+Dashboard width setting (the 44 px of page margins stay), and the whole page sits 6 px lower in rosa's frame
+(`notchhome.js FRAME_NUDGE`) so every view has 22 px above and below, as at the sides.
 

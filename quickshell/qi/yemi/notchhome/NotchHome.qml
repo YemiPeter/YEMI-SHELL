@@ -42,6 +42,10 @@ Item {
     signal pageRequested(int page)
 
     property real u: 1
+    // Rosa's page frame starts 16 px down, but the island leaves 22 a side round this page: 6 more keeps
+    // every view (Home, Stats, Calendar, the widget strip) 22 px from the top and the bottom alike (owner,
+    // 2026-12-24: "the top padding is smaller than the bottom").
+    transform: Translate { y: NH.FRAME_NUDGE }
     readonly property real rowH: NH.px(NH.HEADER, u)
     // Which card the island shows: "home" or "stats" (step 6). Rosa's dashboard follows it to morph.
     property string view: "home"
