@@ -7,18 +7,36 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchosd/notchosd.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.O={STEPS,ORIGIN_MS,steps,pct,kindOf,icon,label,fromIsland,sunLook};", C);
+vm.runInNewContext(src + "\nthis.O={STEPS,STEP_MIN,STEP_MAX,stepHeight,pctSize,bouncePeak,rippleDelay,ORIGIN_MS,steps,pct,kindOf,icon,label,fromIsland,sunLook};", C);
 const O = C.O;
 const J = v => JSON.parse(JSON.stringify(v));
 
-test("16 steps, boost past 100%", () => {
-    assert.strictEqual(O.STEPS, 16);
+test("14 rising steps, boost past 100%", () => {
+    assert.strictEqual(O.STEPS, 14);
     assert.deepStrictEqual(J(O.steps(0)), { lit: 0, boost: false });
-    assert.deepStrictEqual(J(O.steps(0.625)), { lit: 10, boost: false });
-    assert.deepStrictEqual(J(O.steps(1)), { lit: 16, boost: false });
-    assert.deepStrictEqual(J(O.steps(1.3)), { lit: 16, boost: true });
+    assert.deepStrictEqual(J(O.steps(0.5)), { lit: 7, boost: false });
+    assert.deepStrictEqual(J(O.steps(1)), { lit: 14, boost: false });
+    assert.deepStrictEqual(J(O.steps(1.3)), { lit: 14, boost: true });
     assert.deepStrictEqual(J(O.steps(-1)), { lit: 0, boost: false });
     assert.strictEqual(O.pct(0.634), "63%");
+    assert.strictEqual(O.stepHeight(0), O.STEP_MIN);
+    assert.strictEqual(O.stepHeight(13), O.STEP_MAX);
+    for (let i = 1; i < 14; i++) assert.ok(O.stepHeight(i) >= O.stepHeight(i - 1), "rising at " + i);
+    assert.strictEqual(O.pctSize(0), 10);
+    assert.strictEqual(O.pctSize(1), 17);
+    assert.strictEqual(O.pctSize(1.4), 17);
+    assert.ok(O.pctSize(0.2) < O.pctSize(0.8));
+});
+
+test("the bounce: the newest step springs, a short ripple behind it", () => {
+    assert.strictEqual(O.bouncePeak(7, 6, 1), 1.45);
+    assert.strictEqual(O.bouncePeak(7, 6, -1), 0.8);
+    assert.ok(O.bouncePeak(7, 5, 1) > O.bouncePeak(7, 4, 1) && O.bouncePeak(7, 4, 1) > 1);
+    assert.strictEqual(O.bouncePeak(7, 2, 1), 1);       // far behind: still
+    assert.strictEqual(O.bouncePeak(7, 9, 1), 1);       // unlit: still
+    assert.strictEqual(O.bouncePeak(0, 0, 1), 1);
+    assert.strictEqual(O.rippleDelay(7, 6), 0);
+    assert.strictEqual(O.rippleDelay(7, 4), 56);
 });
 
 test("icons and words by channel", () => {

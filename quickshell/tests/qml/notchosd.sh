@@ -41,7 +41,7 @@ ShellRoot {
             if (find(strip, "notchOsdValue").text !== "63%") bad.push("strip shows " + find(strip, "notchOsdValue").text);
             var lit = 0, steps = find(strip, "notchOsdSteps");
             for (var i = 0; i < steps.children.length; i++) if (steps.children[i].on) lit++;
-            if (lit !== 10) bad.push("lit steps " + lit);
+            if (lit !== 9) bad.push("lit steps " + lit);   // 63 % of 14
             // a change made on the island: the side pill, the island strip left alone
             V.island("sink");
             pulse = Feedback.pulse; side = V.sidePulse;
