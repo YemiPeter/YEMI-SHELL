@@ -105,6 +105,16 @@ function fan(list) {
     return { rpm: f.rpm, frac: f.max > 0 ? clamp01(f.rpm / f.max) : null, max: f.max || null }
 }
 
+// The cached minute (services/StatsCache.qml keeps it across opens): only samples within maxAge seconds of
+// the newest one, so a gap while the card was closed does not join old and new into one line.
+function freshLive(buf, maxAge) {
+    var list = buf || []
+    if (!list.length) return []
+    var newest = list[list.length - 1].t || 0
+    var age = maxAge > 0 ? maxAge : 90
+    return list.filter(function (x) { return x && (x.t || 0) >= newest - age })
+}
+
 function pushLive(buf, sample) {
     var next = (buf || []).concat([sample])
     return next.length > LIVE_N ? next.slice(next.length - LIVE_N) : next

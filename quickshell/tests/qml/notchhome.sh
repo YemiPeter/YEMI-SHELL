@@ -327,6 +327,14 @@ ShellRoot {
                 if (card.graphMetric !== "cpu" || texts(find(home, "notchGraphFooter"), []).join(" | ").indexOf("firefox  9.5%") < 0) bad.push("CPU ring did not show the CPU graph and apps: " + texts(find(home, "notchGraphFooter"), []).join(" | "));
                 find(home, "notchRingCpu").tapped();
                 if (card.graphMetric !== "net") bad.push("second tap did not go back to the network");
+                // closing and opening again: the cached reading shows at once, dimmed until a fresh one
+                home.view = "home";
+                home.view = "stats";
+                if (card.fresh) bad.push("reopened card claims a fresh reading before any came");
+                if (texts(find(home, "notchRingCpu"), []).join(" | ").indexOf("12%") < 0) bad.push("reopened card lost the cached CPU reading");
+                card.take(JSON.stringify({ cpu: { pct: 40, cores: [40], ghz: 2, temp: 50, top: [] }, mem: { total: 10, apps: 5, cache: 1, free: 4, swapTotal: 0, swapUsed: 0, top: [] },
+                    disk: { total: 10, used: 5, read: 0, write: 0 }, gpu: null, net: { down: 0, up: 0, iface: "" }, temps: [], fans: [], battery: null, uptime: 60, load: [0, 0, 0] }));
+                if (!card.fresh || texts(find(home, "notchRingCpu"), []).join(" | ").indexOf("40%") < 0) bad.push("fresh reading not shown");
                 // the hour view with no history yet says so
                 card.range = "1h";
                 if (!find(home, "notchGraphEmpty").visible) bad.push("empty hour shows no note");

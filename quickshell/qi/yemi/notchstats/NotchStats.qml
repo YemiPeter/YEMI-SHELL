@@ -4,8 +4,8 @@
 // memory ring (or the chips) shows that instead, over the last minute, hour or 24 hours, with the
 // busiest apps. Bottom right: tiles for temperature, fan, battery, uptime, load and swap. Readings turn
 // amber, then red, when they run high (notchstats.js LIMITS).
-// Live readings come from scripts/stats-probe.py, running only while the card shows; the hour and day
-// come from services/StatsHistory.qml (a point a minute, always).
+// Live readings come from scripts/stats-probe.py, running only while the card shows, into a cache
+// (services/StatsCache.qml) the card opens onto; the hour and day come from services/StatsHistory.qml.
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
@@ -22,21 +22,23 @@ Item {
     function p(x) { return Math.round(x * u) }
 
     // ---- readings ------------------------------------------------------------------------------------
-    property var now: null              // the probe's last line
-    property var live: []               // the last minute, for the 1m graph
+    // From the cache (services/StatsCache.qml), so the card opens straight onto the last readings (kept
+    // while it is closed and across restarts) and the probe only refreshes them. Until the first fresh
+    // reading of this opening lands, the numbers are shown a little dimmed.
+    readonly property var cache: QsServices.StatsCache
+    readonly property var now: cache.now                       // the probe's last line
+    readonly property var live: S.freshLive(cache.live, 90)    // the last minute, for the 1m graph
+    property bool fresh: false
     property string graphMetric: "net"  // "net", "cpu" or "mem"
     property string range: "1m"
-    property bool probeEnabled: true    // tests feed `now` themselves
+    property bool probeEnabled: true    // tests feed readings themselves
 
-    function take(line) {
-        let d;
-        try { d = JSON.parse(line) } catch (e) { return }
-        root.now = d;
-        const memPct = d.mem && d.mem.total ? 100 * d.mem.apps / d.mem.total : 0;
-        root.live = S.pushLive(root.live, { cpu: d.cpu ? d.cpu.pct : 0, mem: memPct,
-                                            down: d.net ? d.net.down : 0, up: d.net ? d.net.up : 0 });
+    function take(line) { if (root.cache.take(line)) root.fresh = true }
+    onShownChanged: {
+        if (shown) { fresh = false; return }
+        graphMetric = "net"; range = "1m";
+        cache.save();
     }
-    onShownChanged: if (!shown) { graphMetric = "net"; range = "1m" }
 
     Process {
         id: probe
@@ -193,6 +195,8 @@ Item {
     // Top row: the four rings.
     Row {
         id: rings
+        opacity: root.fresh ? 1 : 0.7   // cached numbers, a little dimmed until the fresh reading
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         width: parent.width; height: root.topH
         spacing: root.gap
         readonly property real cellW: (width - 3 * spacing) / 4
@@ -284,6 +288,8 @@ Item {
     // Bottom left: the graph.
     Panel {
         id: graphCard
+        opacity: root.fresh ? 1 : 0.7   // cached numbers, a little dimmed until the fresh reading
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         objectName: "notchStatsGraph"
         anchors.left: parent.left; anchors.top: rings.bottom; anchors.topMargin: root.gap; anchors.bottom: parent.bottom
         width: Math.round((parent.width - root.gap) * 0.52)
@@ -407,6 +413,8 @@ Item {
     // Bottom right: the tiles.
     Grid {
         id: tiles
+        opacity: root.fresh ? 1 : 0.7   // cached numbers, a little dimmed until the fresh reading
+        Behavior on opacity { NumberAnimation { duration: 300 } }
         anchors.left: graphCard.right; anchors.leftMargin: root.gap; anchors.right: parent.right
         anchors.top: graphCard.top; anchors.bottom: parent.bottom
         columns: 3; spacing: root.p(8)

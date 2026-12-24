@@ -25,3 +25,4 @@ singleton Reminders Reminders.qml
 singleton StatsHistory StatsHistory.qml
 singleton RecentMusic RecentMusic.qml
 singleton VolumeOrigin VolumeOrigin.qml
+singleton StatsCache StatsCache.qml

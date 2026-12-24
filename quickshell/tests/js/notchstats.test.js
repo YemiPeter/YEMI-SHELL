@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchstats/notchstats.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.S={COLOURS,LIMITS,LIVE_N,DAY_BUCKETS,level,batteryLevel,colour,bytes,pair,rate,pct,memSplit,uptimeText,minutesText,batteryLine,temps,fan,pushLive,bucket,series,niceMax,graphPoints,gpuView};", C);
+vm.runInNewContext(src + "\nthis.S={COLOURS,LIMITS,LIVE_N,DAY_BUCKETS,level,batteryLevel,colour,bytes,pair,rate,pct,memSplit,uptimeText,minutesText,batteryLine,temps,fan,pushLive,freshLive,bucket,series,niceMax,graphPoints,gpuView};", C);
 const S = C.S;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -109,4 +109,12 @@ test("GPU ring: busy %, or its clock", () => {
     assert.deepStrictEqual(J(S.gpuView({ kind: "busy", pct: 14 })), { pct: 14, value: "14%", detail: "Busy" });
     assert.deepStrictEqual(J(S.gpuView({ kind: "clock", pct: 27, mhz: 300, maxMhz: 1100 })), { pct: 27, value: "300", detail: "MHz of 1100" });
     assert.strictEqual(S.gpuView(null).value, "--");
+});
+
+test("cached minute: drops samples from before a gap", () => {
+    const buf = [{ t: 100, cpu: 1 }, { t: 110, cpu: 2 }, { t: 700, cpu: 3 }, { t: 702, cpu: 4 }];
+    assert.deepStrictEqual(J(S.freshLive(buf, 90)).map(x => x.cpu), [3, 4]);
+    assert.deepStrictEqual(J(S.freshLive(buf.slice(0, 2), 90)).map(x => x.cpu), [1, 2]);
+    assert.deepStrictEqual(J(S.freshLive([], 90)), []);
+    assert.deepStrictEqual(J(S.freshLive(null, 90)), []);
 });

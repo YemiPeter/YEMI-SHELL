@@ -24,6 +24,7 @@ import time
 
 HISTORY = os.path.expanduser("~/.local/state/yemi-shell/stats-history.json")
 KEEP_S = 24 * 3600
+FIRST_S = 0.35             # the first live reading, after this long
 MIN_GAP_S = 20             # closer runs are ignored (a point needs a real span)
 MAX_GAP_S = 10 * 60          # a longer gap (asleep, shell off) starts the deltas afresh
 VIRTUAL_NET = re.compile(r"^(lo|veth|docker|br-|virbr|vnet|tun|tap|wg|tailscale|zt)")
@@ -295,8 +296,11 @@ def live(interval):
     tick = 0
     top_cpu, top_mem = [], []
     temps, fans = sensors()
+    first = True
     while True:
-        time.sleep(interval)
+        # the first reading comes quickly (the card opens onto the cache and refreshes it at once)
+        time.sleep(min(interval, FIRST_S) if first else interval)
+        first = False
         t1 = time.monotonic()
         span = max(0.1, t1 - t0)
         cpu1 = parse_cpu(read("/proc/stat"))
