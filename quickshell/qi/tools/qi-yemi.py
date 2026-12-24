@@ -1461,6 +1461,23 @@ def rosapowernoedge(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosapowernoedge)
 
+# Owner, 2026-12-24 (recording after the edge fix): rosa still drew a green charge line round the island
+# (its "rim", the battery level along the outline) and coloured its trails and borders green for power.
+# Power and low take rosa's neutral outline colour, and the rim leaves power out.
+def rosapowerneutral(s):
+    if 'YEMI-Shell: power neutral' not in s:
+        old = ('        case "power":  return win.hub.charging ? Colors.good\n'
+               '                            : (win.hub.batteryPct <= 15 ? Colors.bad\n'
+               '                                                     : Colors.accent);\n')
+        assert s.count(old) == 1, 'power tint'
+        s = s.replace(old, '        case "power":\n        case "low":    return Colors.outline; // YEMI-Shell: power neutral\n')
+        old = '        case "peri":\n        case "power":\n            return win.hub.flashFraction;\n'
+        assert s.count(old) == 1, 'rim'
+        s = s.replace(old, '        case "peri":\n            return win.hub.flashFraction;\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosapowerneutral)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

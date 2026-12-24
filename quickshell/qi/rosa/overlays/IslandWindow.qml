@@ -454,9 +454,8 @@ PanelWindow {
         case "desk":   return Colors.accentAlt;
         case "peri":   return Peripherals.critical ? Colors.bad
                                                    : Colors.warn;
-        case "power":  return win.hub.charging ? Colors.good
-                            : (win.hub.batteryPct <= 15 ? Colors.bad
-                                                     : Colors.accent);
+        case "power":
+        case "low":    return Colors.outline; // YEMI-Shell: power neutral
         case "bt":     return win.hub.btOn ? Colors.good : Colors.fgDim;
         case "vpn":    return Vpn.up ? Colors.good : Colors.fgDim;
         case "net":    return Network.online ? Colors.accentAlt
@@ -655,7 +654,6 @@ PanelWindow {
             return Media.hasPosition ? Media.progress : -1;
         switch (win.hub.kind) {
         case "peri":
-        case "power":
             return win.hub.flashFraction;
         case "timer":
             return Timers.soonest ? Timers.progress(Timers.soonest) : -1;
