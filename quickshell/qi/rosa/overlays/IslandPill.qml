@@ -185,7 +185,7 @@ Item {
         if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip's width
             return 196;
         if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch's width
-            return 200;
+            return 140;
         let w;
         if (pill.deskFlash) {
             w = pill.desksW + 20 + pill.deskNumW;
@@ -314,9 +314,9 @@ Item {
             NotchPower.PowerStrip {
                 id: powerStrip
                 anchors.centerIn: parent
-                width: 202; height: parent.height
+                width: 142; height: parent.height
                 active: pill.flashKind === "power"
-                opacity: active && pill.width > 140 ? 1 : 0
+                opacity: active && pill.width > 110 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
             }
         }

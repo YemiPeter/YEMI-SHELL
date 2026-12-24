@@ -1358,7 +1358,7 @@ def rosapowerpill(s):
     if 'YEMI-Shell: power strip' not in s:
         old = '        if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip\'s width\n            return 196;\n'
         assert s.count(old) == 1, 'eventW'
-        s = s.replace(old, old + '        if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch\'s width\n            return 200;\n')
+        s = s.replace(old, old + '        if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch\'s width\n            return 140;\n')
         old = 'visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02'
         assert s.count(old) == 1, 'middle'
         s = s.replace(old, 'visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && powerStrip.opacity < 0.02')
@@ -1372,9 +1372,9 @@ def rosapowerpill(s):
             '            NotchPower.PowerStrip {\n'
             '                id: powerStrip\n'
             '                anchors.centerIn: parent\n'
-            '                width: 202; height: parent.height\n'
+            '                width: 142; height: parent.height\n'
             '                active: pill.flashKind === "power"\n'
-            '                opacity: active && pill.width > 140 ? 1 : 0\n'
+            '                opacity: active && pill.width > 110 ? 1 : 0\n'
             '                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }\n'
             '            }\n'
             '        }\n\n' + old)
