@@ -11,6 +11,7 @@
 // player), so the cards read the same data as Home.
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -34,8 +35,8 @@ Item {
     readonly property color accent: QsSingletons.Theme.vermLit
     readonly property color ink: "#111111"   // on the accent
     readonly property color dim: "#8e8e93"
-    readonly property color cardBg: "#16171a"
-    readonly property color line: "#232429"
+    readonly property color cardTop: "#34353c"      // look C: lit from the top
+    readonly property color cardBottom: "#1a1b1f"
     readonly property color well: "#1f2024"
     readonly property color off: "#2a2b30"
     readonly property string font: QsSingletons.Theme.font
@@ -67,11 +68,13 @@ Item {
         type: d.type, percentage: d.percentage, model: d.model, isLaptopBattery: d.isLaptopBattery })), 3)
 
     // ---- the row ---------------------------------------------------------------------------------
+    readonly property real shadowRoom: 20 * u   // the cards' shadows reach past the row
     Flickable {
         id: flick
         anchors.fill: parent
+        anchors.margins: -strip.shadowRoom
         clip: true
-        contentWidth: row.width
+        contentWidth: row.width + 2 * strip.shadowRoom
         contentHeight: height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
@@ -84,7 +87,8 @@ Item {
 
         Row {
             id: row
-            height: parent.height
+            x: strip.shadowRoom; y: strip.shadowRoom
+            height: flick.height - 2 * strip.shadowRoom
             spacing: W.GAP * strip.u
 
             Repeater {
@@ -102,17 +106,48 @@ Item {
                     z: drag.active ? 10 : 0
 
                     // the card at scale 1, scaled to the island
-                    Rectangle {
+                    Item {
                         id: face
                         width: slot.meta.width
                         height: W.CARD_H
                         scale: strip.u
                         transformOrigin: Item.TopLeft
-                        radius: 20
-                        color: strip.cardBg
-                        border.width: 1
-                        border.color: strip.line
                         transform: Translate { x: drag.active ? drag.translation.x / strip.u : 0 }
+
+                        // look C (owner, 2026-12-24): the card pops out of the island: a soft shadow under
+                        // it, a squircle lit from the top (lighter top, darker bottom) and a faint rim of
+                        // light along its top edge
+                        RectangularShadow {
+                            anchors.fill: parent
+                            radius: W.CARD_R + 2
+                            offset.y: drag.active ? 14 : 8
+                            blur: drag.active ? 28 : 20
+                            color: "#d9000000"
+                        }
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeWidth: -1
+                                fillGradient: LinearGradient {
+                                    x1: 0; y1: 0; x2: 0; y2: W.CARD_H
+                                    GradientStop { position: 0; color: strip.cardTop }
+                                    GradientStop { position: 1; color: strip.cardBottom }
+                                }
+                                PathSvg { path: W.squircle(slot.meta.width, W.CARD_H, W.CARD_R) }
+                            }
+                            ShapePath {
+                                fillColor: "transparent"
+                                strokeWidth: 1
+                                strokeGradient: LinearGradient {
+                                    x1: 0; y1: 0; x2: 0; y2: W.CARD_H
+                                    GradientStop { position: 0; color: "#2effffff" }
+                                    GradientStop { position: 0.45; color: "#08ffffff" }
+                                    GradientStop { position: 1; color: "#00ffffff" }
+                                }
+                                PathSvg { path: W.squircle(slot.meta.width, W.CARD_H, W.CARD_R) }
+                            }
+                        }
 
                         // wiggle while editing
                         rotation: 0
@@ -157,7 +192,7 @@ Item {
                         Rectangle {
                             objectName: "widgetRemove-" + slot.modelData
                             visible: strip.editing
-                            x: 6; y: 6; width: 22; height: 22; radius: 11
+                            x: -7; y: -7; width: 22; height: 22; radius: 11
                             color: removeHover.hovered ? "#ef4444" : "#3a3a40"
                             Text { anchors.centerIn: parent; text: "−"; color: strip.cream; font.pixelSize: 15; font.weight: Font.Bold }
                             HoverHandler { id: removeHover; cursorShape: Qt.PointingHandCursor }
@@ -236,6 +271,7 @@ Item {
         property bool filled: true
         signal pressed()
         width: 28; height: 28; radius: 14
+        RectangularShadow { anchors.fill: parent; z: -1; radius: 14; offset.y: 3; blur: 9; color: "#b3000000"; visible: parent.filled }
         color: filled ? strip.accent : (kh.hovered ? "#34343a" : strip.off)
         scale: kh.hovered ? 1.08 : 1
         Behavior on scale { NumberAnimation { duration: 120 } }
@@ -250,6 +286,7 @@ Item {
         Item {
             readonly property var p: strip.home ? strip.home.player : null
             readonly property bool playing: !!p && p.isPlaying === true
+            RectangularShadow { x: 16; y: 16; width: 58; height: 58; radius: 14; offset.y: 4; blur: 12; color: "#cc000000" }
             Rectangle {
                 id: art
                 x: 16; y: 16; width: 58; height: 58; radius: 14
@@ -445,9 +482,12 @@ Item {
                 objectName: "widgetAwakeSwitch"
                 anchors.right: parent.right; anchors.rightMargin: 14; y: 106
                 width: 50; height: 28; radius: 14
-                color: parent.on ? strip.accent : strip.off
+                color: parent.on ? strip.accent : "#202126"
+                border.width: 1; border.color: parent.on ? "transparent" : "#14000000"
                 Behavior on color { ColorAnimation { duration: 160 } }
+                RectangularShadow { x: knob.x; y: knob.y; width: 22; height: 22; radius: 11; offset.y: 2; blur: 6; color: "#b3000000" }
                 Rectangle {
+                    id: knob
                     x: parent.parent.on ? parent.width - width - 3 : 3; y: 3; width: 22; height: 22; radius: 11
                     color: parent.parent.on ? strip.ink : strip.cream
                     Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutBack; easing.overshoot: 1.6 } }

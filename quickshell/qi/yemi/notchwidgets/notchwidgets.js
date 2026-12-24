@@ -22,6 +22,7 @@ var ORDER = ["music", "weather", "calendar", "timer", "storage", "awake", "camer
 var DEFAULT = ["music", "weather", "calendar", "timer", "storage", "awake", "camera", "devices"];
 
 var CARD_H = 150;
+var CARD_R = 24;       // the squircle's corner size (look C, owner 2026-12-24)
 var GAP = 10;
 var PAD = 22;          // rosa's page margin on each side
 var MAX_W = 1000;      // the island never grows wider: more cards scroll sideways
@@ -198,4 +199,18 @@ function clipLine(text, kind) {
     if (t.length >= 16 && !/\s/.test(t) && !/^https?:\/\//.test(t) && /[A-Za-z]/.test(t) && /\d/.test(t) && /[^A-Za-z0-9]/.test(t))
         return "••••••";
     return t;
+}
+
+// ---- The card's shape (look C, owner 2026-12-24: "they pop out of the background") ------------------
+// A squircle: continuous corners like an app icon. Each corner is one cubic that starts further along
+// the edge than a circle of radius r would (1.28 r) and pulls in tight (0.18 r), so the curve eases
+// into the straight edge instead of meeting it at a kink. An SVG path for a w x h card.
+function squircle(w, h, r) {
+    var R = Math.max(0, Math.min(r, w / 2 / 1.28, h / 2 / 1.28));
+    var k = 1.28 * R, c = 0.18 * R;
+    function n(v) { return Math.round(v * 100) / 100; }
+    return "M " + n(k) + " 0 L " + n(w - k) + " 0 C " + n(w - c) + " 0 " + n(w) + " " + n(c) + " " + n(w) + " " + n(k) +
+           " L " + n(w) + " " + n(h - k) + " C " + n(w) + " " + n(h - c) + " " + n(w - c) + " " + n(h) + " " + n(w - k) + " " + n(h) +
+           " L " + n(k) + " " + n(h) + " C " + n(c) + " " + n(h) + " 0 " + n(h - c) + " 0 " + n(h - k) +
+           " L 0 " + n(k) + " C 0 " + n(c) + " " + n(c) + " 0 " + n(k) + " 0 Z";
 }

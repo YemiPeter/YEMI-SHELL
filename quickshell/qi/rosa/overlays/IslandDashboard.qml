@@ -281,9 +281,15 @@ PanelWindow {
         radius: panel.page===3 ? Math.min(32,height/2):Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
-        color: QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
+        // YEMI-Shell: widget strip grey
+        color: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? "#ff1c1d21"
+             : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"
+        Behavior on color { ColorAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0 : 220 } }
+        Rectangle { anchors.fill: parent; radius: body.radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 220 } }
+            gradient: Gradient { GradientStop { position: 0; color: "#0dffffff" } GradientStop { position: 1; color: "#00ffffff" } } }
         // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease
         Behavior on width { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:(QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? 380:260):IslandConfig.s("shelfAnimationMs")); easing.type: QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; easing.overshoot: 0.7 } }
         Behavior on height { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:(QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? 380:260):IslandConfig.s("shelfAnimationMs")); easing.type: QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; easing.overshoot: 0.7 } }

@@ -192,6 +192,13 @@ same-height cards on the island (`qi/yemi/notchwidgets/WidgetStrip.qml`, a Notch
 top-left, one accent icon top-right (the wallpaper's colour), the main thing big in the middle and a row
 of pills or one round key at the bottom.
 
+Look C (owner, 2026-12-24, "they pop out of the background"): each card is a squircle (continuous
+corners, `notchwidgets.js squircle()`) lit from the top (#34353c to #1a1b1f) with a faint rim of light
+along its top edge and a soft shadow under it; the cover, the round keys and the switch knob have their own
+small shadows. The island turns grey (#1c1d21, a little light from the top) while the strip shows, so the
+shadows read; black comes back for every other card. The owner plans a final polish of the whole island
+later (black or not is decided then).
+
 - Cards: Music, Weather, Calendar (five days around today and the next event), Focus timer (rosa's
   Timers, 25 minutes), Storage (`df /`), Stay awake (KeepAwake), Camera (opens rosa's camera page),
   Devices (UPower batteries other than the laptop's), Clipboard (secrets shown as dots), Notes.

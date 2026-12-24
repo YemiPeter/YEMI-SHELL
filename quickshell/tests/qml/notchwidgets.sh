@@ -23,7 +23,8 @@ import "qi/yemi/notchwidgets/notchwidgets.js" as W
 ShellRoot {
     FloatingWindow {
         implicitWidth: 1000; implicitHeight: 194
-        color: "black"
+        color: "#1c1d21"   // the island while the strip shows
+        Rectangle { id: shotArea; anchors.fill: parent; color: "#1c1d21" }
         Item {
             id: pad; anchors.fill: parent; anchors.margins: 22
             NW.WidgetStrip { id: strip; anchors.fill: parent }
@@ -55,13 +56,13 @@ ShellRoot {
                 if (find(strip, "widgetRemove-music").visible) bad.push("remove shows at rest");
                 if (find(strip, "widgetAddCard").visible) bad.push("add card shows at rest");
                 if (S.layout.width !== W.MAX_W) bad.push("width " + S.layout.width);
-                if (Quickshell.env("SHOT")) strip.grabToImage(r => r.saveToFile(Quickshell.env("SHOT")));
+                if (Quickshell.env("SHOT")) shotArea.parent.grabToImage(r => r.saveToFile(Quickshell.env("SHOT")));
                 S.toggleEdit();
                 break;
             case 1:
                 if (!find(strip, "widgetRemove-music").visible) bad.push("no remove while editing");
                 if (!find(strip, "widgetAddCard").visible) bad.push("no add card while editing");
-                if (Quickshell.env("SHOT")) strip.grabToImage(r => r.saveToFile(Quickshell.env("SHOT").replace(".png", "-edit.png")));
+                if (Quickshell.env("SHOT")) shotArea.parent.grabToImage(r => r.saveToFile(Quickshell.env("SHOT").replace(".png", "-edit.png")));
                 S.remove("camera"); S.remove("devices"); S.remove("storage"); S.remove("awake");
                 S.move(0, 3);
                 break;
@@ -75,7 +76,7 @@ ShellRoot {
                 if (S.editing) bad.push("still editing while adding");
                 if (find(strip, "widgetCard-weather") && find(strip, "widgetCard-weather").visible) bad.push("a card on the strip offered to add");
                 if (!find(strip, "widgetAdd-notes")) bad.push("notes not offered");
-                if (Quickshell.env("SHOT")) strip.grabToImage(r => r.saveToFile(Quickshell.env("SHOT").replace(".png", "-add.png")));
+                if (Quickshell.env("SHOT")) shotArea.parent.grabToImage(r => r.saveToFile(Quickshell.env("SHOT").replace(".png", "-add.png")));
                 S.add("notes");
                 break;
             case 4:
@@ -105,6 +106,7 @@ grep -qF 'YEMI-Shell: widget strip tab row' "$d" \
   && grep -qF '{key:"widgets",page:8,view:"",icon:"grid",label:"Command Center"}' "$d" \
   && [ "$(grep -c 'QsSvc.WidgetStrip.layout.width' "$d")" -eq 4 ] \
   && grep -qF 'onPageRequested: page => panel.selectPage(page)' "$d" \
+  && grep -qF 'YEMI-Shell: widget strip grey' "$d" \
   && grep -qF 'widgets: "widgets"' "$qs_root/qi/yemi/RosaBridge.qml" \
   || { echo "rosa is not patched for the widget strip (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchwidgets" || { echo "FAIL notchwidgets"; exit 1; }

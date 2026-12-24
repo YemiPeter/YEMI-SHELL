@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchwidgets/notchwidgets.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.W={CATALOG,ORDER,DEFAULT,CARD_H,GAP,PAD,MAX_W,MIN_W,normalize,remove,add,move,available,rowWidth,viewWidth,layout,ADD_W,viewHeight,dropIndex,weekLine,monthShort,storageLine,pills,parseDf,mmss,devices,clipLine};", C);
+vm.runInNewContext(src + "\nthis.W={CATALOG,ORDER,DEFAULT,CARD_H,GAP,PAD,MAX_W,MIN_W,normalize,remove,add,move,available,rowWidth,viewWidth,layout,ADD_W,viewHeight,dropIndex,weekLine,monthShort,storageLine,pills,parseDf,mmss,devices,clipLine,squircle,CARD_R};", C);
 const W = C.W;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -130,4 +130,17 @@ test("clipboard lines never show a secret", () => {
     assert.strictEqual(W.clipLine("Xk9#mP2$vL8@qR4!", "text"), "••••••");
     assert.strictEqual(W.clipLine("https://example.com/a?b=1&c=2x", "link"), "https://example.com/a?b=1&c=2x");
     assert.strictEqual(W.clipLine("git merge --ff-only main", "text"), "git merge --ff-only main");
+});
+
+test("the card's squircle outline", () => {
+    const p = W.squircle(190, 150, 24);
+    assert.ok(p.startsWith("M 30.72 0 L 159.28 0 C 185.68 0 190 4.32 190 30.72"), p);
+    assert.ok(p.endsWith("Z"));
+    // four corners, four edges
+    assert.strictEqual((p.match(/ C /g) || []).length, 4);
+    assert.strictEqual((p.match(/ L /g) || []).length, 4);
+    // a corner never runs past the middle of a small card
+    const q = W.squircle(40, 30, 24);
+    assert.ok(q.startsWith("M 15 0 L 25 0"), q);
+    assert.strictEqual(W.CARD_R, 24);
 });
