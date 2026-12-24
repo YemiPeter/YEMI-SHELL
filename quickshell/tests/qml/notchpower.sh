@@ -42,13 +42,15 @@ ShellRoot {
         onTriggered: {
             var A = QsServices.PowerAlerts;
             if (phase === 0) {
+                strip.active = true;                             // the strip already up (the unplug)
                 A.fake(64, 0);
                 if (A.step !== 0 || A.critical) bad.push("64% warns");
                 A.fake(64, 1);                                   // plugged in
-                strip.active = true;
+                strip.active = true;                             // (already showing: the pill must still pour)
                 if (find(strip, "notchPowerPct").text !== "64%") bad.push("strip shows " + find(strip, "notchPowerPct").text);
                 if (!find(strip, "notchPowerBattery").expanded) bad.push("plugging in did not pour the liquid pill");
-                A.fake(100, 1);                                  // full
+                A.fake(100, 1);                                  // full: the still battery, no pour
+                if (find(strip, "notchPowerBattery").expanded) bad.push("full played the plug-in pour");
                 A.fake(18, 0);                                   // unplugged, low: 20 %
                 A.fake(16, 0);                                   // still the 20 % step: no second warning
                 if (find(card, "notchLowSub").text.indexOf("plug in soon") < 0) bad.push("20% card says " + find(card, "notchLowSub").text);

@@ -337,7 +337,7 @@ Item {
 
         Item {
             id: middle
-            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && powerStrip.opacity < 0.02 // YEMI-Shell: osd close clean
+            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && powerStrip.opacity < 0.02 // YEMI-Shell: osd close clean
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             width: pill.coreW

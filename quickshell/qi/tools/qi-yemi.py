@@ -1428,3 +1428,13 @@ patch('rosa/overlays/Island.qml', rosapowerisland)
 if os.path.exists(os.path.join(QI, 'rosa/overlays/cards/PowerCard.qml')):
     os.remove(os.path.join(QI, 'rosa/overlays/cards/PowerCard.qml'))
     print('removed rosa/overlays/cards/PowerCard.qml')
+
+# Owner, 2026-12-24 (recording): as a low card ended, rosa's pill content (its bell mark) flashed in the
+# middle for a moment. It stays hidden for "low" flashes too.
+def rosapowerlowclean(s):
+    old = '&& pill.flashKind !== "power" && powerStrip.opacity < 0.02'
+    if s.count(old) == 1 and 'pill.flashKind !== "low"' not in s:
+        s = s.replace(old, '&& pill.flashKind !== "power" && pill.flashKind !== "low" && powerStrip.opacity < 0.02')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosapowerlowclean)

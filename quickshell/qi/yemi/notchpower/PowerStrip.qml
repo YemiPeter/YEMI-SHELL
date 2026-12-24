@@ -17,7 +17,12 @@ Item {
     readonly property string tone: P.batteryTone(pw.pct, pw.plugged)
     property bool justPlugged: false
 
-    onActiveChanged: if (active && pw.plugged && pw.charging) { justPlugged = true; settle.restart() }
+    // the liquid pill plays on the plug-in itself (the strip may still be showing from the last event)
+    Connections {
+        target: strip.pw
+        function onPlugChanged(plugged) { strip.justPlugged = plugged && !strip.pw.full; if (strip.justPlugged) settle.restart() }
+        function onFullyCharged() { strip.justPlugged = false }
+    }
     Timer { id: settle; interval: 1500; onTriggered: strip.justPlugged = false }
 
     Text {
