@@ -1,0 +1,123 @@
+// YEMI-Shell: the island's Wi-Fi strip (owner's picks, 2026-12-24: W1, W3-W10, the Bluetooth strip's style).
+// Every network event in one slim strip: the owner's pill Wi-Fi glyph with arcs lit by signal (a cable,
+// phone or shield icon for cable, hotspot and VPN), the name and a status line on the left, the detail on
+// the right: signal and band, today's data on a metered link, the cable speed, "Move closer", or a key:
+// Settings (no internet) / Open (sign-in page). Warnings in amber, a lost network in quiet grey. As it
+// appears the glyph slides in. Reads services/NetEvents.qml; rosa's pill shows it for "net" flashes and
+// while a problem holds (patch rosanetstrip in qi/tools/qi-yemi.py).
+import QtQuick
+import Quickshell
+import "../../../services" as QsServices
+import "../../../singletons" as QsSingletons
+import "../../../modules/pill" as Pill
+import "notchwifi.js" as W
+
+Item {
+    id: strip
+    objectName: "notchNetStrip"
+    property bool active: false
+    readonly property var ev: QsServices.NetEvents.last
+    readonly property real today: QsServices.StatsHistory.today.rx + QsServices.StatsHistory.today.tx
+    readonly property var det: W.detail(ev, today)
+    readonly property string glyph: W.icon(ev)
+    readonly property color cream: QsSingletons.Theme.cream
+    readonly property color accent: QsSingletons.Theme.vermLit
+    readonly property color amber: "#f59e0b"
+
+    property real slide: 0
+    onActiveChanged: if (active) { slide = 1; slideIn.restart() }
+    NumberAnimation { id: slideIn; target: strip; property: "slide"; from: 1; to: 0; duration: 380; easing.type: Easing.OutBack; easing.overshoot: 1.6 }
+
+    Row {
+        anchors.left: parent.left; anchors.leftMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 10
+        Item {
+            id: icon
+            objectName: "notchNetIcon"
+            width: 20; height: 20
+            anchors.verticalCenter: parent.verticalCenter
+            transform: Translate { x: -14 * strip.slide }
+            opacity: 1 - strip.slide
+            Pill.WifiGlyph {
+                anchors.fill: parent
+                visible: strip.glyph === "wifi"
+                level: W.arcs(strip.ev)
+                on: !W.quiet(strip.ev)
+            }
+            Text {
+                anchors.centerIn: parent
+                visible: strip.glyph !== "wifi"
+                text: strip.glyph
+                font.family: "Material Design Icons"; font.pixelSize: 17
+                color: W.quiet(strip.ev) ? "#6b6b70" : strip.ev && strip.ev.kind === "vpnOn" ? "#2dd4bf" : strip.accent
+            }
+            Rectangle {   // the "!" when the internet does not get through
+                visible: !!strip.ev && (strip.ev.kind === "noInternet" || strip.ev.kind === "portal")
+                anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.margins: -4
+                width: 11; height: 11; radius: 5.5; color: strip.amber
+                Text { anchors.centerIn: parent; text: "!"; color: "black"; font.pixelSize: 8; font.weight: Font.Bold }
+            }
+        }
+        Column {
+            anchors.verticalCenter: parent.verticalCenter
+            Text {
+                objectName: "notchNetName"
+                width: Math.min(implicitWidth, strip.width - right.width - 64)
+                elide: Text.ElideRight
+                text: W.title(strip.ev)
+                color: W.quiet(strip.ev) ? "#8e8e93" : strip.cream
+                font.family: QsSingletons.Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold
+            }
+            Text {
+                objectName: "notchNetStatus"
+                width: Math.min(implicitWidth, strip.width - right.width - 64)
+                elide: Text.ElideRight
+                text: W.status(strip.ev)
+                color: W.warn(strip.ev) ? strip.amber : W.quiet(strip.ev) ? "#6b6b70" : "#8e8e93"
+                font.family: QsSingletons.Theme.font; font.pixelSize: 10
+            }
+        }
+    }
+
+    Item {
+        id: right
+        objectName: "notchNetDetail"
+        anchors.right: parent.right; anchors.rightMargin: 4
+        anchors.verticalCenter: parent.verticalCenter
+        width: key.visible ? key.width : label.visible ? label.implicitWidth : 0
+        height: 24
+        Text {
+            id: label
+            objectName: "notchNetDetailText"
+            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            visible: typeof strip.det === "string" && strip.det !== ""
+            text: visible ? strip.det : ""
+            color: strip.ev && strip.ev.kind === "weak" ? strip.amber : "#8e8e93"
+            font.family: QsSingletons.Theme.font; font.pixelSize: 11
+        }
+        Rectangle {   // Settings (no internet) or Open (sign-in page)
+            id: key
+            objectName: "notchNetKey"
+            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            visible: !!strip.det && typeof strip.det === "object"
+            readonly property string word: visible ? strip.det.button : ""
+            width: keyText.implicitWidth + 20; height: 24; radius: 12
+            color: word === "Open" ? strip.accent : keyHover.hovered ? "#34343a" : "#26262a"
+            Text {
+                id: keyText
+                anchors.centerIn: parent
+                text: key.word
+                color: key.word === "Open" ? "white" : strip.cream
+                font.family: QsSingletons.Theme.font; font.pixelSize: 11; font.weight: Font.DemiBold
+            }
+            HoverHandler { id: keyHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler {
+                onTapped: {
+                    if (key.word === "Open") Quickshell.execDetached(["xdg-open", "http://neverssl.com"]);
+                    else Quickshell.execDetached(["env", "XDG_CURRENT_DESKTOP=GNOME", "gnome-control-center", "wifi"]);
+                }
+            }
+        }
+    }
+}

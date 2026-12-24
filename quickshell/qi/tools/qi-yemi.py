@@ -1597,6 +1597,126 @@ if os.path.exists(os.path.join(QI, 'rosa/overlays/cards/BtCard.qml')):
     os.remove(os.path.join(QI, 'rosa/overlays/cards/BtCard.qml'))
     print('removed rosa/overlays/cards/BtCard.qml')
 
+
+# Owner, 2026-12-24: the island's Wi-Fi strip (qi/yemi/notchwifi/, services/NetEvents.qml, scripts/net-probe.py):
+# joined / switched / lost, a cable, VPN on and off, no internet, a sign-in page, a weak signal, a metered link,
+# all in one slim strip in the small pill (no wide card, no coloured border); no internet and sign-in stay
+# until fixed. Rosa's Wi-Fi and VPN cards (NetCard.qml, VpnCard.qml), their activity-layer versions and its own
+# flashes go; its network watch now feeds NetEvents.
+def rosanetactivity(s):
+    old = "'bt' /* YEMI-Shell: bt */]"
+    if 'YEMI-Shell: net' not in s:
+        assert s.count(old) == 1, 'supported'
+        s = s.replace(old, "'bt' /* YEMI-Shell: bt */,'net','vpn' /* YEMI-Shell: net */]")
+    return s
+
+patch('island-shelf/ActivityData.qml', rosanetactivity)
+
+def rosanetwindow(s):
+    if 'YEMI-Shell: net' not in s:
+        old = '        || win.hub.kind === "net" || win.hub.kind === "vpn"\n        || (win.hub.kind === "clip"'
+        assert s.count(old) == 1, 'bigEvent net'
+        s = s.replace(old, '        // YEMI-Shell: net: the Wi-Fi strip stays small\n        || (win.hub.kind === "clip"')
+        old = ('        case "vpn":    return Vpn.up ? Colors.good : Colors.fgDim;\n'
+               '        case "net":    return Network.online ? Colors.accentAlt\n'
+               '                                                : Colors.fgDim;\n')
+        assert s.count(old) == 1, 'net tint'
+        s = s.replace(old, '        case "vpn":\n        case "net":    return Colors.outline;\n')
+        old = ' || win.hub.kind === "bt"'
+        assert s.count(old) == 1, 'quiet'
+        s = s.replace(old, ' || win.hub.kind === "bt" || win.hub.kind === "net" || win.hub.kind === "vpn"')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosanetwindow)
+
+def rosanetbody(s):
+    if 'YEMI-Shell: net' not in s:
+        old = '            case "net":    return netCard;\n            case "vpn":    return vpnCard;\n'
+        assert s.count(old) == 1, 'net case'
+        s = s.replace(old, '            // YEMI-Shell: net: no Wi-Fi or VPN card (the strip in the small pill)\n')
+        old = ('    Component { id: netCard;    NetCard    { tint: body.tint; headline: body.headline } }\n'
+               '    Component { id: vpnCard;    VpnCard    { tint: body.tint } }\n')
+        assert s.count(old) == 1, 'net components'
+        s = s.replace(old, '')
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosanetbody)
+
+def rosanetsources(s):
+    if 'YEMI-Shell: net' not in s:
+        a = s.index('    function netMoved() {')
+        b = s.index('\n    }\n', a) + len('\n    }\n')
+        s = s[:a] + (
+            '    // YEMI-Shell: net: the change goes to NetEvents (it adds the internet check, signal, band...);\n'
+            '    // the island shows its strip whenever NetEvents speaks\n'
+            '    function netMoved() {\n'
+            '        const now = Network.wired ? "\\u0001" + Network.wiredName\n'
+            '                  : Network.connected ? Network.ssid : "";\n'
+            '        if (now === src.lastSsid)\n'
+            '            return;\n'
+            '        const was = src.lastSsid;\n'
+            '        src.lastSsid = now;\n'
+            '        if (!Network.primed)\n'
+            '            return;\n'
+            '        QsSvc.NetEvents.moved(Network.wired ? "" : now, was.charAt(0) === "\\u0001" ? "" : was,\n'
+            '                              Network.wired, Network.wiredName);\n'
+            '    }\n'
+            '    Connections {\n'
+            '        target: QsSvc.NetEvents\n'
+            '        function onChanged() {\n'
+            '            const e = QsSvc.NetEvents.last;\n'
+            '            src.hub.flash("net", "", e ? e.name : "", -1, true);\n'
+            '        }\n'
+            '    }\n') + s[b:]
+        old = s[s.index('            src.hub.flash("vpn", Vpn.up ? '):]
+        old = old[:old.index('-1);\n') + len('-1);\n')]
+        s = s.replace(old, '            QsSvc.NetEvents.vpn(Vpn.up, Vpn.iface); // YEMI-Shell: net: the VPN in the Wi-Fi strip\n')
+    return s
+
+patch('rosa/overlays/IslandSources.qml', rosanetsources)
+
+def rosanetpill(s):
+    s = add_import(s, 'import "../../yemi/notchwifi" as NotchWifi')
+    s = add_import(s, 'import "../../yemi/notchwifi/notchwifi.js" as NotchWifiJs')
+    if 'YEMI-Shell: net strip' not in s:
+        old = '    readonly property real eventW: {\n        if (!pill.flashing)\n            return 0;\n'
+        assert s.count(old) == 1, 'eventW'
+        s = s.replace(old,
+            '    // YEMI-Shell: net strip: no internet / sign-in stays on the resting island until fixed\n'
+            '    readonly property bool netHeld: QsSvcBt.NetEvents.holding && pill.flashKind === "" && (pill.kind === "clock" || pill.kind === "")\n'
+            '    readonly property real netW: NotchWifiJs.stripWidth(QsSvcBt.NetEvents.last, QsSvcBt.StatsHistory.today.rx + QsSvcBt.StatsHistory.today.tx)\n'
+            '    readonly property real eventW: {\n'
+            '        if (pill.netHeld)\n            return pill.netW - 24;\n'
+            '        if (!pill.flashing)\n            return 0;\n'
+            '        if (pill.flashKind === "net")\n            return pill.netW - 24;\n')
+        old = ' && pill.flashKind !== "bt" && btStrip.opacity < 0.02'
+        assert s.count(old) == 1, 'middle'
+        s = s.replace(old, old + ' && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02')
+        old = '        Item {   // YEMI-Shell: bt strip: the device strip, revealed as the island widens\n'
+        assert s.count(old) == 1, 'bt wrapper'
+        s = s.replace(old,
+            '        Item {   // YEMI-Shell: net strip: the Wi-Fi strip, revealed as the island widens\n'
+            '            anchors.fill: parent\n'
+            '            clip: true\n'
+            '            visible: netStrip.opacity > 0.01\n'
+            '            NotchWifi.NetStrip {\n'
+            '                id: netStrip\n'
+            '                anchors.centerIn: parent\n'
+            '                width: pill.netW - 22; height: parent.height\n'
+            '                active: pill.flashKind === "net" || pill.netHeld\n'
+            '                opacity: active && pill.width > 160 ? 1 : 0\n'
+            '                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }\n'
+            '            }\n'
+            '        }\n\n' + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosanetpill)
+
+for _old in ('rosa/overlays/cards/NetCard.qml', 'rosa/overlays/cards/VpnCard.qml'):
+    if os.path.exists(os.path.join(QI, _old)):
+        os.remove(os.path.join(QI, _old))
+        print('removed', _old)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

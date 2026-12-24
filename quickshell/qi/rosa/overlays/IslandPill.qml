@@ -16,6 +16,8 @@ import "../../yemi/notchpower" as NotchPower
 import "../../yemi/notchbt" as NotchBt
 import "../../yemi/notchbt/notchbt.js" as NotchBtJs
 import qs.services as QsSvcBt
+import "../../yemi/notchwifi" as NotchWifi
+import "../../yemi/notchwifi/notchwifi.js" as NotchWifiJs
 
 Item {
     id: pill
@@ -182,9 +184,16 @@ Item {
     readonly property real stackW:
         pill.hasStack ? Math.round(pill.inner * 0.86) : 0
 
+    // YEMI-Shell: net strip: no internet / sign-in stays on the resting island until fixed
+    readonly property bool netHeld: QsSvcBt.NetEvents.holding && pill.flashKind === "" && (pill.kind === "clock" || pill.kind === "")
+    readonly property real netW: NotchWifiJs.stripWidth(QsSvcBt.NetEvents.last, QsSvcBt.StatsHistory.today.rx + QsSvcBt.StatsHistory.today.tx)
     readonly property real eventW: {
+        if (pill.netHeld)
+            return pill.netW - 24;
         if (!pill.flashing)
             return 0;
+        if (pill.flashKind === "net")
+            return pill.netW - 24;
         if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip's width
             return 196;
         if (pill.flashKind === "bt") // YEMI-Shell: bt strip: the device strip's width
@@ -312,6 +321,20 @@ Item {
             }
         }
 
+        Item {   // YEMI-Shell: net strip: the Wi-Fi strip, revealed as the island widens
+            anchors.fill: parent
+            clip: true
+            visible: netStrip.opacity > 0.01
+            NotchWifi.NetStrip {
+                id: netStrip
+                anchors.centerIn: parent
+                width: pill.netW - 22; height: parent.height
+                active: pill.flashKind === "net" || pill.netHeld
+                opacity: active && pill.width > 160 ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            }
+        }
+
         Item {   // YEMI-Shell: bt strip: the device strip, revealed as the island widens
             anchors.fill: parent
             clip: true
@@ -356,7 +379,7 @@ Item {
 
         Item {
             id: middle
-            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && powerStrip.opacity < 0.02 && pill.flashKind !== "bt" && btStrip.opacity < 0.02 // YEMI-Shell: osd close clean
+            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && powerStrip.opacity < 0.02 && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             width: pill.coreW

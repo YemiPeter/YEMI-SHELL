@@ -96,6 +96,7 @@ bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style H
 bash quickshell/tests/qml/notchosd.sh                  # island volume/brightness: 16-step strip from keys, side pill from the island
 bash quickshell/tests/qml/notchpower.sh                # island power: split notch with the bar battery, low warnings at 20/10/5 %
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
+bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

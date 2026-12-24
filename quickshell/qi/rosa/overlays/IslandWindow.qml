@@ -239,7 +239,7 @@ PanelWindow {
         || win.hub.kind === "remind"
         || win.hub.kind === "peri" // YEMI-Shell: bt: the Bluetooth strip stays small
         || win.hub.kind === "low" // YEMI-Shell: power: only the low card goes big
-        || win.hub.kind === "net" || win.hub.kind === "vpn"
+        // YEMI-Shell: net: the Wi-Fi strip stays small
         || (win.hub.kind === "clip" && win.hub.clipImage !== "")
         || win.hub.kind === "shot"
         || (win.hub.kind === "cmd" && win.hub.cmd.big)
@@ -457,9 +457,8 @@ PanelWindow {
         case "power":
         case "low":    return Colors.outline; // YEMI-Shell: power neutral
         case "bt":     return Colors.outline;
-        case "vpn":    return Vpn.up ? Colors.good : Colors.fgDim;
-        case "net":    return Network.online ? Colors.accentAlt
-                                                : Colors.fgDim;
+        case "vpn":
+        case "net":    return Colors.outline;
         case "print":  return Colors.accentAlt;
         case "focus":  return Dnd.active ? Qt.rgba(0.37, 0.36, 0.90, 1)
                                          : Colors.fgDim;
@@ -757,7 +756,7 @@ PanelWindow {
         win.hub.hold(win.modelData.name, false);
     }
 
-    readonly property bool powerQuiet: win.hub.kind === "power" || win.hub.kind === "low" || win.hub.kind === "bt"
+    readonly property bool powerQuiet: win.hub.kind === "power" || win.hub.kind === "low" || win.hub.kind === "bt" || win.hub.kind === "net" || win.hub.kind === "vpn"
     readonly property real edgeAlpha:
         Math.min(1, IslandConfig.s("borderAlpha") / 100
                     + (win.hearing ? 0.10 + 0.85 * win.beat : 0)

@@ -87,6 +87,8 @@ ShellRoot {
     readonly property var powerAlerts: QsServices.PowerAlerts
     // The island's Bluetooth strip: which device came or went.
     readonly property var btEvents: QsServices.BtEvents
+    // The island's Wi-Fi strip: network events and the internet check.
+    readonly property var netEvents: QsServices.NetEvents
 
     // Every `qs ipc call` entry point lives in Ipc.qml.
     Ipc {

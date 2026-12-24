@@ -217,8 +217,7 @@ Item {
             // YEMI-Shell: bt: no Bluetooth card (the strip in the small pill)
             case "peri":   return periCard;
             case "low":    return lowCard; // YEMI-Shell: power: the low card
-            case "net":    return netCard;
-            case "vpn":    return vpnCard;
+            // YEMI-Shell: net: no Wi-Fi or VPN card (the strip in the small pill)
             case "print":  return printCard;
             case "clip":   return clipCard;
             case "cmd":    return cmdCard;
@@ -277,8 +276,6 @@ Item {
         PeriCard { demo: body.demo; glyph: body.glyph; headline: body.headline }
     }
     Component { id: lowCard;    NotchPower.LowCard {} }
-    Component { id: netCard;    NetCard    { tint: body.tint; headline: body.headline } }
-    Component { id: vpnCard;    VpnCard    { tint: body.tint } }
     Component { id: printCard;  PrintCard  { tint: body.tint; demo: body.demo } }
     Component {
         id: cmdCard

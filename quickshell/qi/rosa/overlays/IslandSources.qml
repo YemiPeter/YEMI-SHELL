@@ -242,6 +242,8 @@ Scope {
         function onWiredNameChanged() { src.netMoved(); }
     }
 
+    // YEMI-Shell: net: the change goes to NetEvents (it adds the internet check, signal, band...);
+    // the island shows its strip whenever NetEvents speaks
     function netMoved() {
         const now = Network.wired ? "\u0001" + Network.wiredName
                   : Network.connected ? Network.ssid : "";
@@ -251,13 +253,15 @@ Scope {
         src.lastSsid = now;
         if (!Network.primed)
             return;
-        if (Network.wired)
-            src.hub.flash("net", Network.glyph, Network.wiredName !== ""
-                          ? Network.wiredName : I18n.t("isle.net.cable"), -1);
-        else if (now !== "")
-            src.hub.flash("net", Network.glyph, now, -1);
-        else if (was !== "")
-            src.hub.flash("net", "󰤮", I18n.t("isle.net.gone"), -1);
+        QsSvc.NetEvents.moved(Network.wired ? "" : now, was.charAt(0) === "\u0001" ? "" : was,
+                              Network.wired, Network.wiredName);
+    }
+    Connections {
+        target: QsSvc.NetEvents
+        function onChanged() {
+            const e = QsSvc.NetEvents.last;
+            src.hub.flash("net", "", e ? e.name : "", -1, true);
+        }
     }
 
     property int lastVpn: -1
@@ -269,10 +273,7 @@ Scope {
             src.lastVpn = Vpn.up ? 1 : 0;
             if (was < 0)
                 return;
-            src.hub.flash("vpn", Vpn.up ? "󰦝" : "󰦞",
-                          Vpn.up ? (Vpn.iface !== "" ? Vpn.iface
-                                                     : I18n.t("isle.vpn.on"))
-                                 : I18n.t("isle.vpn.off"), -1);
+            QsSvc.NetEvents.vpn(Vpn.up, Vpn.iface); // YEMI-Shell: net: the VPN in the Wi-Fi strip
         }
     }
 

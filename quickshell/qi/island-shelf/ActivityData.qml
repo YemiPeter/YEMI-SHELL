@@ -13,7 +13,7 @@ QtObject {
  property var demo:({})
  property var context:({})
  property var notification:({})
- readonly property bool supported:!!kind && !['clock','voice','media','sys','shot','gta','jarvis','osd' /* YEMI-Shell: osd strip */,'power','low' /* YEMI-Shell: power */,'bt' /* YEMI-Shell: bt */].includes(kind)
+ readonly property bool supported:!!kind && !['clock','voice','media','sys','shot','gta','jarvis','osd' /* YEMI-Shell: osd strip */,'power','low' /* YEMI-Shell: power */,'bt' /* YEMI-Shell: bt */,'net','vpn' /* YEMI-Shell: net */].includes(kind)
  readonly property var value:{
   const title=label || ({clip:I18n.tr('Clipboard'),keys:I18n.tr('Keyboard'),desk:I18n.tr('Workspace'),route:I18n.tr('Audio output'),focus:I18n.tr('Focus'),print:I18n.tr('Printing'),remind:I18n.tr('Reminder'),weather:I18n.tr('Weather'),launch:I18n.tr('Opening application'),cmd:I18n.tr('Command'),peri:I18n.tr('Device')}[kind] || I18n.tr('Activity'));
   const d={kind:kind,title:title,label:title,color:'#f5f5f7',fraction:fraction,icon:({timer:'clock',alarm:'bell',record:'video',bt:'bluetooth',peri:'battery',net:'wifi',vpn:'vpn',print:'file-text',clip:'clipboard',keys:'command',desk:'laptop',route:'headphones',focus:'moon',cmd:'terminal',task:'terminal',download:'download',remind:'bell',weather:'cloud',done:'check',fail:'x'}[kind] || 'bell')};
