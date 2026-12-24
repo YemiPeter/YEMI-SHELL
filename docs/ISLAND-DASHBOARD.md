@@ -193,9 +193,9 @@ top-left, one accent icon top-right (the wallpaper's colour), the main thing big
 of pills or one round key at the bottom.
 
 Look C (owner, 2026-12-24, "they pop out of the background"): each card is a rectangle with rounded
-corners (20, eased a little into the edges: `notchwidgets.js squircle()`; bigger corners read as an oval) lit from the top (#34353c to #1a1b1f) with a faint rim of light
-along its top edge and a soft shadow under it; the cover, the round keys and the switch knob have their own
-small shadows. The island turns grey (#1c1d21, a little light from the top) while the strip shows, so the
+corners (20, eased a little into the edges: `notchwidgets.js squircle()`; bigger corners read as an oval) lit from the top (#34353c to #1a1b1f) with a faint glow of light
+along its top edge and a soft shadow all round it (a little deeper below); the cover, the round keys and the switch knob have their own
+small shadows. The island turns grey (#17181b, a little light from the top) with smaller corners (30) while the strip shows, so the
 shadows read; black comes back for every other card. The owner plans a final polish of the whole island
 later (black or not is decided then).
 

@@ -115,17 +115,17 @@ Item {
                         transformOrigin: Item.TopLeft
                         transform: Translate { x: drag.active ? drag.translation.x / strip.u : 0 }
 
-                        // look C (owner, 2026-12-24): the card pops out of the island: a squircle lit from
-                        // the top and a soft shadow under it. The shadow is a plain rounded box, so it is
-                        // tucked in behind the card (its corners would show past the squircle's); no
-                        // bright line along the top (it read as a flat top).
+                        // look C (owner, 2026-12-24): the card pops out of the island: lit from the top,
+                        // with a soft shadow round it; no bright line along the top (it read as flat).
+                        // the shadow spreads all round the card (owner, 2026-12-24: "no shadow on top"),
+                        // a little deeper below; its corners match the card's
                         RectangularShadow {
                             anchors.fill: parent
-                            anchors.leftMargin: 8; anchors.rightMargin: 8; anchors.topMargin: 8
                             radius: W.CARD_R
-                            offset.y: drag.active ? 16 : 11
-                            blur: drag.active ? 28 : 20
-                            color: "#d9000000"
+                            offset.y: drag.active ? 10 : 4
+                            blur: drag.active ? 26 : 16
+                            spread: 1
+                            color: "#e6000000"
                         }
                         Shape {
                             anchors.fill: parent

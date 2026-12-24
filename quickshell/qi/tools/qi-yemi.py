@@ -1873,6 +1873,20 @@ def rosawidgetgrey(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosawidgetgrey)
 
+def rosawidgetcorners(s):
+    # The island behind the widget strip is a rectangle with rounded corners, like its cards, not a pill
+    # (owner, 2026-12-24: "the main card itself is too round").
+    old = '        radius: panel.page===3 ? Math.min(32,height/2):Math.min(52,height/2)\n'
+    if 'YEMI-Shell: widget strip corners' not in s:
+        assert s.count(old) == 1, 'body radius'
+        s = s.replace(old, '        // YEMI-Shell: widget strip corners\n'
+                           '        radius: panel.page===3 ? Math.min(32,height/2)\n'
+                           '              : QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? Math.min(30,height/2)\n'
+                           '              : Math.min(52,height/2)\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosawidgetcorners)
+
 def rosabridgewidgets(s):
     old = 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })'
     if s.count(old) == 1:

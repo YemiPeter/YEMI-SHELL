@@ -278,7 +278,10 @@ PanelWindow {
         width: panel.geometryExpanded ? panel.targetWidth : Math.min(parent.width, panel.capsuleWidth)
         height: panel.geometryExpanded ? panel.bodyHeight : panel.capsuleHeight
         // YEMI-Shell: NotchBar music corners: the Quickintosh player's 32 on the Music page
-        radius: panel.page===3 ? Math.min(32,height/2):Math.min(52,height/2)
+        // YEMI-Shell: widget strip corners
+        radius: panel.page===3 ? Math.min(32,height/2)
+              : QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? Math.min(30,height/2)
+              : Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
         // YEMI-Shell: widget strip grey

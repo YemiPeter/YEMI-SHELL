@@ -107,6 +107,7 @@ grep -qF 'YEMI-Shell: widget strip tab row' "$d" \
   && [ "$(grep -c 'QsSvc.WidgetStrip.layout.width' "$d")" -eq 4 ] \
   && grep -qF 'onPageRequested: page => panel.selectPage(page)' "$d" \
   && grep -qF 'YEMI-Shell: widget strip grey' "$d" \
+  && grep -qF 'YEMI-Shell: widget strip corners' "$d" \
   && grep -qF 'widgets: "widgets"' "$qs_root/qi/yemi/RosaBridge.qml" \
   || { echo "rosa is not patched for the widget strip (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchwidgets" || { echo "FAIL notchwidgets"; exit 1; }
