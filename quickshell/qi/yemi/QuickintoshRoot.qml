@@ -47,6 +47,12 @@ Scope {
         active: QsSingletons.Flags.islandKind !== "rosa"
         FirstIsland.FirstIsland { inMenuBar: true; ownLive: true }
     }
+    // YEMI-Shell: island keys and `qs ipc call island open|close ...` drive rosa's island here too
+    // (yemi/RosaBridge: Home, Stats, Calendar, Music...), as they do in the island bar style.
+    LazyLoader {
+        active: QsSingletons.Flags.islandKind === "rosa"
+        RosaBridge { integration: rosaIsland }
+    }
     property bool bootReady:false
     property bool startupCovered:true
     onStartupCoveredChanged: if (!startupCovered) Startup.Gate.pending = false

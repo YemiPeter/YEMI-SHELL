@@ -50,6 +50,12 @@ Scope {
         active: QsSingletons.Flags.islandKind !== "rosa"
         FirstIsland.FirstIsland { inMenuBar: true; ownLive: true }
     }
+    // YEMI-Shell: island keys and `qs ipc call island open|close ...` drive rosa's island here too
+    // (yemi/RosaBridge: Home, Stats, Calendar, Music...), as they do in the island bar style.
+    LazyLoader {
+        active: QsSingletons.Flags.islandKind === "rosa"
+        RosaBridge { integration: rosaIsland }
+    }
 ''', s, flags=re.M, what="ShellRoot")
 # audio-share router off
 s = sub(r'    Timer \{ id: retryAudio;[^\n]*\n    Process \{\n        id: shareRouter\n(?:.*\n)*?    \}\n',
