@@ -246,6 +246,14 @@ test("views: Stats a little bigger than Home (owner, 2026-12-24); unknown views 
     assert.strictEqual(JSON.stringify(N.viewSize(undefined)), JSON.stringify(N.viewSize("home")));
 });
 
+test("views: the widget strip is one row of cards; its width follows the cards", () => {
+    assert.strictEqual(JSON.stringify(N.viewSize("widgets")), JSON.stringify({ width: 1000, height: 194 }));
+    assert.strictEqual(JSON.stringify(N.viewSize("widgets", 1, 640)), JSON.stringify({ width: 640, height: 194 }));
+    assert.strictEqual(JSON.stringify(N.viewSize("widgets", 1.25, 640)), JSON.stringify({ width: 800, height: 243 }));
+    // the width only applies to the strip
+    assert.strictEqual(JSON.stringify(N.viewSize("home", 1, 640)), JSON.stringify({ width: 800, height: 368 }));
+});
+
 test("memory and percent labels like the reference", () => {
     assert.strictEqual(N.memLabel(4.9 * 1073741824, 15.2 * 1073741824), "4.9 / 15 GB");
     assert.strictEqual(N.memLabel(1, 0), "--");

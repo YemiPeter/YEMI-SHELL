@@ -97,6 +97,7 @@ bash quickshell/tests/qml/notchosd.sh                  # island volume/brightnes
 bash quickshell/tests/qml/notchpower.sh                # island power: split notch with the bar battery, low warnings at 20/10/5 %
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
 bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
+bash quickshell/tests/qml/notchwidgets.sh              # island widget strip: default cards, edit (remove, move), add, saved list, own tab row
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

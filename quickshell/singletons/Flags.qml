@@ -87,6 +87,7 @@ Singleton {
     property alias islandDockMode: adapter.islandDockMode
     property alias islandDockMagnify: adapter.islandDockMagnify
     property alias islandDockPinned: adapter.islandDockPinned
+    property alias islandWidgets: adapter.islandWidgets
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
@@ -262,6 +263,8 @@ Singleton {
             property string islandDockMode: "autohide"
             property bool islandDockMagnify: true
             property var islandDockPinned: []
+            // the island widget strip's cards, in order (services/WidgetStrip.qml); null = the default set
+            property var islandWidgets: null
             property bool islandLyrics: true
             property string islandWeatherPlace: ""
             // Which island the island and Mac styles show: "island" (the first island, with the

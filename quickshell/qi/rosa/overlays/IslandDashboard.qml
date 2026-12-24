@@ -24,6 +24,7 @@ import "../../../singletons" as QsSingletons
 import "../../yemi/notchhome" as NotchHome
 import "../../yemi/notchhome/notchhome.js" as NHJ
 import "../../yemi/notchmusic" as NotchMusic
+import "../../../services" as QsSvc
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -136,7 +137,7 @@ PanelWindow {
     readonly property bool expandedBody: expanded && entered
     property bool expanded: false
     property bool geometryExpanded:false
-    readonly property real targetWidth:page===3 ? Math.min(width,panel.musicWidth):QsSingletons.Flags.islandDashboard && page===0 ? Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale).width):Math.min(width,page===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):pageWidth)
+    readonly property real targetWidth:page===3 ? Math.min(width,panel.musicWidth):QsSingletons.Flags.islandDashboard && page===0 ? Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).width):Math.min(width,page===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):pageWidth)
     readonly property bool geometryReady:Math.abs(body.width-targetWidth)<1 && Math.abs(body.height-bodyHeight)<1
     readonly property bool collapsed:!expanded && !geometryExpanded && Math.abs(body.width-Math.min(width,capsuleWidth))<1 && Math.abs(body.height-capsuleHeight)<1
     signal collapseFinished()
@@ -168,7 +169,7 @@ PanelWindow {
 
     readonly property int audioBodyHeight:Math.min(340,78+Math.max(1,Pipewire.nodes.values.filter(n=>n.isStream && n.audio).length)*46)
     readonly property int detailBodyHeight:Math.min(output.height-120,({calendar:calendarPreferredHeight,calculator:452,keys:440,openrouter:340,aiStats:800,plane:440,stocks:440,sales:380,iconSettings:520,navigation:520,batteries:260,translate:260,ring:430,jobs:320,queue:540,developer:320,vault:360,terminal:320,teleprompter:330,transcribe:300,breather:340})[detailWidget] || IslandConfig.s("shelfHeight"))
-    readonly property int bodyHeight: panel.page===3 ? panel.musicHeight:QsSingletons.Flags.islandDashboard && panel.page===0 ? NHJ.viewSize(panel.notchView,panel.notchScale).height:panel.page===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):panel.page===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[panel.page] || IslandConfig.s("shelfHeight")
+    readonly property int bodyHeight: panel.page===3 ? panel.musicHeight:QsSingletons.Flags.islandDashboard && panel.page===0 ? NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).height:panel.page===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):panel.page===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[panel.page] || IslandConfig.s("shelfHeight")
     readonly property var notices: {
         const entries = []
         for (const list of [NotifService.appGroupsList, NotifService.systemGroupsList])
@@ -177,8 +178,8 @@ PanelWindow {
         return entries
     }
     property int pendingPage: 0
-    function pageBodyWidth(index){if(index===3)return Math.min(width,panel.musicWidth);if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale).width);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:1000,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
-    function pageBodyHeight(index){if(index===3)return panel.musicHeight;if(QsSingletons.Flags.islandDashboard && index===0)return NHJ.viewSize(panel.notchView,panel.notchScale).height;return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
+    function pageBodyWidth(index){if(index===3)return Math.min(width,panel.musicWidth);if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).width);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:1000,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
+    function pageBodyHeight(index){if(index===3)return panel.musicHeight;if(QsSingletons.Flags.islandDashboard && index===0)return NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).height;return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
     property var visitedPages:({0:true})
     property int prewarmCursor:0
     readonly property var prewarmPages:[2,5,11,13]
@@ -265,7 +266,9 @@ PanelWindow {
         // YEMI-Shell: NotchBar weather (rosa's WeatherState)
         weather: WeatherState
         // YEMI-Shell: NotchBar timer (rosa's Timers)
-        timers: Timers } }
+        timers: Timers
+        // YEMI-Shell: widget strip: a card opens its rosa page
+        onPageRequested: page => panel.selectPage(page) } }
     ShelfRoundedSurface {
         id: body
         smoothTopCorners:!panel.attachedNotch
@@ -416,26 +419,38 @@ PanelWindow {
         RowLayout {
             id: notchNavRow; anchors.centerIn: parent; spacing: 4
             Repeater {
-                model: [
+                // YEMI-Shell: widget strip tab row: the strip has its own row (owner, 2026-12-24)
+                model: panel.notchView==="widgets" && panel.page===0 ? [
                     {key:"home",page:0,view:"home",icon:"home",label:"Home"},
+                    {key:"strip",page:0,view:"widgets",icon:"layout",label:"Widgets"},
+                    {key:"music",page:3,view:"",icon:"music",label:"Music"},
+                    {key:"calendar",page:0,view:"calendar",icon:"calender",label:"Calendar"},
+                    {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},
+                    {key:"edit",page:-1,view:"",icon:"edit-2",label:"Edit",action:"edit"},
+                    {key:"add",page:-1,view:"",icon:"plus",label:"Add",action:"add"}] : [
+                    {key:"home",page:0,view:"home",icon:"home",label:"Home"},
+                    {key:"strip",page:0,view:"widgets",icon:"layout",label:"Widgets"},
                     {key:"music",page:3,view:"",icon:"music",label:"Music"},
                     {key:"calendar",page:0,view:"calendar",icon:"calender",label:"Calendar"},
                     {key:"notifications",page:4,view:"",icon:"bell",label:"Notifications"},
                     {key:"tray",page:6,view:"",icon:"inbox",label:"File tray"},
                     {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},
-                    {key:"widgets",page:8,view:"",icon:"grid",label:"Widgets"}]
+                    {key:"widgets",page:8,view:"",icon:"grid",label:"Command Center"}]
                 ShelfButton {
                     required property var modelData
-                    readonly property bool here: panel.page===modelData.page && (modelData.page!==0 || (panel.notchView==="stats" ? modelData.view==="home" : panel.notchView===modelData.view))
+                    readonly property bool here: modelData.action ? (modelData.action==="edit" ? QsSvc.WidgetStrip.editing : QsSvc.WidgetStrip.adding)
+                        : panel.page===modelData.page && (modelData.page!==0 || (panel.notchView==="stats" ? modelData.view==="home" : panel.notchView===modelData.view))
                     objectName: "notchNav-"+modelData.key
                     implicitHeight: 34; Layout.preferredWidth: here ? implicitWidth : 38
                     flat: true; iconSize: 16; selected: here; selectedColor: "#2effffff"
                     foreground: here ? "white" : "#a6a6ad"
-                    icon: "notch/"+modelData.icon+".svg"; text: here ? modelData.label : ""
+                    icon: "notch/"+modelData.icon+".svg"; text: here ? (modelData.action==="edit" ? "Done" : modelData.label) : ""
                     accessibleLabel: modelData.label
                     badge: modelData.key==="tray" && !here ? ShelfState.items.length : 0
                     Behavior on Layout.preferredWidth{NumberAnimation{duration:SettingsPreferences.accessibility.reduceMotion ? 0:180;easing.type:Easing.OutCubic}}
-                    onClicked: panel.notchGo(modelData.page, modelData.view)
+                    onClicked: modelData.action==="edit" ? QsSvc.WidgetStrip.toggleEdit()
+                             : modelData.action==="add" ? QsSvc.WidgetStrip.toggleAdd()
+                             : panel.notchGo(modelData.page, modelData.view)
                 }
             }
         }

@@ -29,3 +29,4 @@ singleton StatsCache StatsCache.qml
 singleton PowerAlerts PowerAlerts.qml
 singleton BtEvents BtEvents.qml
 singleton NetEvents NetEvents.qml
+singleton WidgetStrip WidgetStrip.qml

@@ -59,6 +59,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Widget strip, 2026-12-24.** Built (docs/ISLAND-DASHBOARD.md, "Widget strip"). Open: the Command
+  Center (rosa's widget grid, page 8) is to be switched to the owner's design later (owner: "leave that
+  for now"); more cards to come in the same card language (Notifications, Audio, Files). Found while
+  building: a list read back from flags.json is list-like, not a JS Array (`Array.isArray` is false), and
+  quick successive writes can be undone by the file re-reading an older write; `services/WidgetStrip.qml`
+  keeps its own copy and saves it again.
 
 - **Music card finished (owner, 2026-12-23):** eases open and shut (speakers, lyrics), long titles scroll on
   hover, a volume line plus every speaker (more than four scroll), an idle face. Not seen on screen by me:

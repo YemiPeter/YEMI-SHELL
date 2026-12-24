@@ -1791,6 +1791,75 @@ for _old in ('island-shelf/HomeEditor.qml', 'island-shelf/ShelfStats.qml', 'rosa
         os.remove(os.path.join(QI, _old))
         print('removed', _old)
 
+def rosawidgetstrip(s):
+    # The widget strip (owner, 2026-12-24: Toppnotch's card layout): a NotchHome view ("widgets") whose
+    # width follows its cards, with its own tab row in the icon bar under the island: Home, Widgets,
+    # Music, Calendar, Clipboard, then Edit and Add (services/WidgetStrip.qml). Rosa's widget grid
+    # (page 8) is the Command Center in the main row.
+    s = add_import(s, 'import "../../../services" as QsSvc')
+    old = 'NHJ.viewSize(panel.notchView,panel.notchScale)'
+    if s.count(old):
+        s = s.replace(old, 'NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width)')
+    old = '        timers: Timers } }\n'
+    if 'onPageRequested: page => panel.selectPage(page)' not in s:
+        assert s.count(old) == 1, 'notchHome component'
+        s = s.replace(old, '        timers: Timers\n'
+                           '        // YEMI-Shell: widget strip: a card opens its rosa page\n'
+                           '        onPageRequested: page => panel.selectPage(page) } }\n')
+    if 'YEMI-Shell: widget strip tab row' not in s:
+        old = ('                model: [\n'
+               '                    {key:"home",page:0,view:"home",icon:"home",label:"Home"},\n'
+               '                    {key:"music",page:3,view:"",icon:"music",label:"Music"},\n'
+               '                    {key:"calendar",page:0,view:"calendar",icon:"calender",label:"Calendar"},\n'
+               '                    {key:"notifications",page:4,view:"",icon:"bell",label:"Notifications"},\n'
+               '                    {key:"tray",page:6,view:"",icon:"inbox",label:"File tray"},\n'
+               '                    {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},\n'
+               '                    {key:"widgets",page:8,view:"",icon:"grid",label:"Widgets"}]\n')
+        assert s.count(old) == 1, 'nav model'
+        s = s.replace(old,
+               '                // YEMI-Shell: widget strip tab row: the strip has its own row (owner, 2026-12-24)\n'
+               '                model: panel.notchView==="widgets" && panel.page===0 ? [\n'
+               '                    {key:"home",page:0,view:"home",icon:"home",label:"Home"},\n'
+               '                    {key:"strip",page:0,view:"widgets",icon:"layout",label:"Widgets"},\n'
+               '                    {key:"music",page:3,view:"",icon:"music",label:"Music"},\n'
+               '                    {key:"calendar",page:0,view:"calendar",icon:"calender",label:"Calendar"},\n'
+               '                    {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},\n'
+               '                    {key:"edit",page:-1,view:"",icon:"edit-2",label:"Edit",action:"edit"},\n'
+               '                    {key:"add",page:-1,view:"",icon:"plus",label:"Add",action:"add"}] : [\n'
+               '                    {key:"home",page:0,view:"home",icon:"home",label:"Home"},\n'
+               '                    {key:"strip",page:0,view:"widgets",icon:"layout",label:"Widgets"},\n'
+               '                    {key:"music",page:3,view:"",icon:"music",label:"Music"},\n'
+               '                    {key:"calendar",page:0,view:"calendar",icon:"calender",label:"Calendar"},\n'
+               '                    {key:"notifications",page:4,view:"",icon:"bell",label:"Notifications"},\n'
+               '                    {key:"tray",page:6,view:"",icon:"inbox",label:"File tray"},\n'
+               '                    {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},\n'
+               '                    {key:"widgets",page:8,view:"",icon:"grid",label:"Command Center"}]\n')
+        old = '                    readonly property bool here: panel.page===modelData.page && (modelData.page!==0 || (panel.notchView==="stats" ? modelData.view==="home" : panel.notchView===modelData.view))\n'
+        assert s.count(old) == 1, 'nav here'
+        s = s.replace(old,
+               '                    readonly property bool here: modelData.action ? (modelData.action==="edit" ? QsSvc.WidgetStrip.editing : QsSvc.WidgetStrip.adding)\n'
+               '                        : panel.page===modelData.page && (modelData.page!==0 || (panel.notchView==="stats" ? modelData.view==="home" : panel.notchView===modelData.view))\n')
+        old = '                    icon: "notch/"+modelData.icon+".svg"; text: here ? modelData.label : ""\n'
+        assert s.count(old) == 1, 'nav text'
+        s = s.replace(old, '                    icon: "notch/"+modelData.icon+".svg"; text: here ? (modelData.action==="edit" ? "Done" : modelData.label) : ""\n')
+        old = '                    onClicked: panel.notchGo(modelData.page, modelData.view)\n'
+        assert s.count(old) == 1, 'nav click'
+        s = s.replace(old,
+               '                    onClicked: modelData.action==="edit" ? QsSvc.WidgetStrip.toggleEdit()\n'
+               '                             : modelData.action==="add" ? QsSvc.WidgetStrip.toggleAdd()\n'
+               '                             : panel.notchGo(modelData.page, modelData.view)\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosawidgetstrip)
+
+def rosabridgewidgets(s):
+    old = 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })'
+    if s.count(old) == 1:
+        s = s.replace(old, 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar", widgets: "widgets" })')
+    return s
+
+patch('yemi/RosaBridge.qml', rosabridgewidgets)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

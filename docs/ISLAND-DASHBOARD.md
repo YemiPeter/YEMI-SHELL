@@ -183,3 +183,25 @@ Two displays, picked by where the change came from (`qi/yemi/notchosd/`, `servic
   The island marks its own touches (`VolumeOrigin.island(channel)`); rosa's Feedback asks
   `fromIsland(channel)` (within 0.7 s). Later: a setting to choose the display; brightness changes on the
   island (no island control sets brightness yet).
+
+## Widget strip (owner, 2026-12-24)
+
+Toppnotch's card layout, picked by the owner as "the pattern for all my cards": one long row of
+same-height cards on the island (`qi/yemi/notchwidgets/WidgetStrip.qml`, a NotchHome view called
+`widgets`). Every card is 150 high with corners of 20, a dark card on the black island, a small grey title
+top-left, one accent icon top-right (the wallpaper's colour), the main thing big in the middle and a row
+of pills or one round key at the bottom.
+
+- Cards: Music, Weather, Calendar (five days around today and the next event), Focus timer (rosa's
+  Timers, 25 minutes), Storage (`df /`), Stay awake (KeepAwake), Camera (opens rosa's camera page),
+  Devices (UPower batteries other than the laptop's), Clipboard (secrets shown as dots), Notes.
+- The list is `Flags.islandWidgets` (`services/WidgetStrip.qml`); default: Music, Weather, Calendar,
+  Focus timer, Storage, Stay awake, Camera, Devices. More than fit (1000 px) scroll sideways; the island's
+  width follows the cards (`notchwidgets.js layout()`, handed to `notchhome.js viewSize`).
+- Its own tab row under the island (rosa's `notchNav` while the strip shows): Home, Widgets, Music,
+  Calendar, Clipboard, Edit, Add. Edit: the cards wiggle, "-" removes one, dragging one sideways moves it,
+  "Add widget" at the end. Add: the cards not on the strip, each with a "+".
+- Open it from the main tab row (Widgets, beside Home) or `qs ipc call island open widgets`. Rosa's widget
+  grid (page 8) is now labelled Command Center in the main row.
+- Test: `tests/qml/notchwidgets.sh`; logic: `tests/js/notchwidgets.test.js`.
+

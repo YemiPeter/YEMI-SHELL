@@ -24,7 +24,7 @@ Scope {
     function pageFor(tab) { return pages.hasOwnProperty(tab) ? pages[tab] : 0 }
 
     // The owner's NotchBar cards (Flags.islandDashboard): Home, Stats and Calendar are views of page 0.
-    readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })
+    readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar", widgets: "widgets" })
 
     function open(tab) {
         if (tab === "settings") { SettingsLauncher.open("island"); return }

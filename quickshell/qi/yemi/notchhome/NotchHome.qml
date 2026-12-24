@@ -36,6 +36,8 @@ Item {
 
     // The Settings window took over: rosa closes the dashboard.
     signal settingsRequested()
+    // A rosa page from the widget strip's cards (3 music, 5 camera, 7 clipboard, 14 storage...).
+    signal pageRequested(int page)
 
     property real u: 1
     readonly property real rowH: NH.px(NH.HEADER, u)
@@ -355,6 +357,8 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: root.rowH
+        // the widget strip has no top row: its own tab row is under the island (rosa's notchNav)
+        visible: root.view !== "widgets"
 
         // Tabs (left). Only Home for now; more come with later steps.
         Rectangle {
@@ -547,8 +551,8 @@ Item {
         objectName: "notchBody"
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: header.bottom
-        anchors.topMargin: NH.px(14, root.u)
+        anchors.top: root.view === "widgets" ? parent.top : header.bottom
+        anchors.topMargin: root.view === "widgets" ? 0 : NH.px(14, root.u)
         anchors.bottom: parent.bottom
 
       // Home (steps 3-5).
@@ -1823,6 +1827,23 @@ Item {
             shown: root.statsShown
             u: root.u
             family: root.font
+        }
+      }
+
+      // The widget strip (owner, 2026-12-24: Toppnotch's card layout): one row of cards.
+      Loader {
+        objectName: "notchWidgetsBody"
+        anchors.fill: parent
+        active: root.view === "widgets"
+        visible: active
+        // by URL, so Home loads without the strip's services (its tests use fakes)
+        source: Qt.resolvedUrl("../notchwidgets/WidgetStrip.qml")
+        onLoaded: {
+            item.home = root;
+            item.u = Qt.binding(() => root.u);
+            item.active = Qt.binding(() => root.active && root.view === "widgets");
+            item.pageRequested.connect(page => root.pageRequested(page));
+            item.viewRequested.connect(v => { root.view = v });
         }
       }
     }

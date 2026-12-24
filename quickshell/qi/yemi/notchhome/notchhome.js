@@ -361,7 +361,10 @@ var VIEWS = {
     // the owner's mix (2026-12-24), a little bigger than Home (owner): about a tenth wider, an eighth taller
     stats: { width: 880, height: 416 },
     // C1 (owner, 2026-12-23): the calendar with the picked day's schedule, the size of Home.
-    calendar: { width: WIDTH, height: HEIGHT }
+    calendar: { width: WIDTH, height: HEIGHT },
+    // the widget strip (owner, 2026-12-24): one row of 150-high cards; its width follows the cards
+    // (notchwidgets.js layout(), handed in as `widgetsWidth`)
+    widgets: { width: 1000, height: 194 }
 };
 
 function normView(v) {
@@ -369,9 +372,10 @@ function normView(v) {
 }
 
 // A card's size at `scale` (1 by default; scaleFor() gives the owner's setting).
-function viewSize(v, scale) {
+function viewSize(v, scale, widgetsWidth) {
     var b = VIEWS[normView(v)], k = scale > 0 ? scale : 1;
-    return { width: Math.round(b.width * k), height: Math.round(b.height * k) };
+    var w = normView(v) === "widgets" && widgetsWidth > 0 ? widgetsWidth : b.width;
+    return { width: Math.round(w * k), height: Math.round(b.height * k) };
 }
 
 // ---- Size from Settings > Island > Dashboard width (owner, 2026-12-23) ----------------------------
@@ -422,6 +426,7 @@ var VIEW_META = {
     home: { icon: "home", name: "Home" },
     stats: { icon: "stats", name: "Stats" },
     calendar: { icon: "calendar", name: "Calendar" },
+    widgets: { icon: "home", name: "Widgets" },
     wifi: { icon: "wifi", name: "Wi-Fi" },
     bluetooth: { icon: "bluetooth", name: "Bluetooth" },
     sound: { icon: "sound", name: "Sound" }
