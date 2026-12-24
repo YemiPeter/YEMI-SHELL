@@ -1213,3 +1213,15 @@ def rosapillstrip(s):
     return s
 
 patch('rosa/overlays/IslandPill.qml', rosapillstrip)
+
+# Owner, 2026-12-24 (seen in a recording): rosa's activity layer drew volume and brightness as its own
+# green icon-bar-number pill over everything, so the 16-step strip never showed. Volume and brightness
+# ("osd") leave that layer; the pill and the wide card draw the strip.
+def rosaosdnoactivity(s):
+    old = "readonly property bool supported:!!kind && !['clock','voice','media','sys','shot','gta','jarvis'].includes(kind)"
+    if 'YEMI-Shell: osd strip' not in s:
+        assert s.count(old) == 1, 'supported'
+        s = s.replace(old, "readonly property bool supported:!!kind && !['clock','voice','media','sys','shot','gta','jarvis','osd' /* YEMI-Shell: osd strip */].includes(kind)")
+    return s
+
+patch('island-shelf/ActivityData.qml', rosaosdnoactivity)
