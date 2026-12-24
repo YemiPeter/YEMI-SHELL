@@ -1,5 +1,7 @@
 # Island dashboard (the owner's plan, 2026-12-23)
 
+The list of what is left on the island, and the one design every card follows: `docs/ISLAND-TODO.md`.
+
 **Rosa's island** (Quickintosh's, `quickshell/qi/rosa/`) gets a new Home: click the island and it **morphs**
 (one shape, like the owner's pill) into a wide dashboard modelled on the NotchBar reference. (The first
 island, latto's `modules/island/`, gets a different design later; step 1 was first built there by mistake

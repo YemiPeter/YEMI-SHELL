@@ -1,0 +1,73 @@
+# Island dashboard: what is left (owner's list, 2026-12-24)
+
+The owner's working list for rosa's island (the Quickintosh-style dashboard island). Work goes one item at
+a time: a preview first, the owner's OK, then the build, a live recording, and a tick here. When one item
+is done, the next one is proposed from this list.
+
+## The one design for the whole island
+
+Every card and pop-up on the island follows the **Widget Strip design** (look C, owner 2026-12-24; details
+in `docs/ISLAND-DASHBOARD.md`, "Widget strip"), so the island looks like one thing, not a mix:
+
+1. **Raised, not flat:** each card is lit from the top (lighter top, darker bottom) with a soft shadow all
+   round it, a little deeper below.
+2. **Rectangles with rounded corners, never ovals:** 20 on a card, 30 on the island behind it.
+3. **One calm stage:** a darker grey island (#17181b) with the same space on every side (22 px).
+4. **One card language:** the same card height, a small grey title top-left, one accent icon top-right,
+   the main thing big in the middle, pills or one round key at the bottom.
+5. **The owner's colours:** the accent comes from the wallpaper.
+
+Code to reuse: `qi/yemi/notchwidgets/` (`WidgetStrip.qml`, `notchwidgets.js squircle()`), the grey island
+and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
+
+## 1. Redesign what is already the owner's (into the Widget Strip design)
+
+- [x] Widget Strip (the design itself)
+- [ ] Home
+- [ ] Stats
+- [ ] Calendar
+- [ ] Music
+- [ ] Pop-ups: volume and brightness, power (charging, full, low), Bluetooth, Wi-Fi
+
+## 2. Rosa's dashboard pages not replaced yet
+
+- [ ] **Extensions** (replaces rosa's Command Center): Droppy's design, a sliding row of big app icons
+      (reference: `docs/island-reference/phase2/video-droppy-sheet.jpg`, the grid button). The owner
+      gives the list of extensions.
+- [ ] Weather forecast (waiting for the owner's reference)
+- [ ] Notifications list
+- [ ] Camera mirror
+- [ ] File tray
+- [ ] Clipboard history
+- [ ] Sound sources (volume per app, output device)
+- [ ] Live activities list
+- [ ] Stay awake page (the strip has a card)
+- [ ] Storage page (the strip has a card)
+- [ ] Widget detail pages (what rosa opens when one of its widgets is tapped)
+
+## 3. Rosa's pop-ups on the island not redesigned yet
+
+- [ ] Notifications (a message arriving: reply, open, dismiss)
+- [ ] Calls (incoming, ongoing)
+- [ ] Timer, alarm and reminder
+- [ ] Screenshot taken
+- [ ] Screen recording
+- [ ] Print job sent / done
+- [ ] Clipboard "copied" (text, image, files)
+- [ ] Command finished (a long terminal command)
+- [ ] Device battery low (mouse, keyboard; rosa's card is buggy)
+- [ ] Weather alert ("rain soon")
+- [ ] Caps lock and keyboard layout
+- [ ] Workspace switch
+- [ ] Audio output changed (headphones, speakers)
+- [ ] Do not disturb on / off
+
+## 4. Left over from earlier work
+
+- [ ] Music: long titles scroll; more than 4 speakers; switch between players; tiny music view in the
+      closed notch; word-by-word karaoke lyrics
+- [ ] Stats: ping; power mode switch; quit an app from the card; heat warning on the closed island
+- [ ] Volume: a setting to choose the display; brightness controls on the island
+- [ ] From the references: live activities in the closed notch (music bars, timer, "meeting in 4m"); a
+      full Claude card; a devices card
+- [ ] Settings switches the owner said "later" to: the music look (3D / clay / glass), the volume display

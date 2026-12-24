@@ -59,6 +59,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Island to-do list, 2026-12-24:** the owner's list of what is left on the island is `docs/ISLAND-TODO.md`.
 - **Widget strip, 2026-12-24.** Built (docs/ISLAND-DASHBOARD.md, "Widget strip"). Open: the Command
   Center (rosa's widget grid, page 8) is to be switched to the owner's design later (owner: "leave that
   for now"); more cards to come in the same card language (Notifications, Audio, Files). Found while
