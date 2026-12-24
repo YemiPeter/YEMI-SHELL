@@ -364,7 +364,9 @@ var VIEWS = {
     calendar: { width: WIDTH, height: HEIGHT },
     // the widget strip (owner, 2026-12-24): one row of 150-high cards; its width follows the cards
     // (notchwidgets.js layout(), handed in as `widgetsWidth`)
-    widgets: { width: 1000, height: 194 }
+    // `margin`: rosa's page margins (22 a side) stay the same at every scale; only the cards scale, so
+    // a smaller island never cuts the cards' tops (owner, 2026-12-24: "the tops are flat")
+    widgets: { width: 1000, height: 194, margin: 44 }
 };
 
 function normView(v) {
@@ -375,7 +377,8 @@ function normView(v) {
 function viewSize(v, scale, widgetsWidth) {
     var b = VIEWS[normView(v)], k = scale > 0 ? scale : 1;
     var w = normView(v) === "widgets" && widgetsWidth > 0 ? widgetsWidth : b.width;
-    return { width: Math.round(w * k), height: Math.round(b.height * k) };
+    var m = b.margin || 0;
+    return { width: Math.round((w - m) * k + m), height: Math.round((b.height - m) * k + m) };
 }
 
 // ---- Size from Settings > Island > Dashboard width (owner, 2026-12-23) ----------------------------

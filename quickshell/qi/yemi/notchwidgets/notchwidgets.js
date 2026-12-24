@@ -22,7 +22,7 @@ var ORDER = ["music", "weather", "calendar", "timer", "storage", "awake", "camer
 var DEFAULT = ["music", "weather", "calendar", "timer", "storage", "awake", "camera", "devices"];
 
 var CARD_H = 150;
-var CARD_R = 30;       // the squircle's corner size (look C, owner 2026-12-24; softer after "the top is flat")
+var CARD_R = 20;       // the corner size: a rectangle with rounded corners, not an oval (owner, 2026-12-24)
 var GAP = 10;
 var PAD = 22;          // rosa's page margin on each side
 var MAX_W = 1000;      // the island never grows wider: more cards scroll sideways
@@ -202,13 +202,13 @@ function clipLine(text, kind) {
 }
 
 // ---- The card's shape (look C, owner 2026-12-24: "they pop out of the background") ------------------
-// A squircle: continuous corners like an app icon. Each corner is one cubic that starts further along
-// the edge than a circle of radius r would (1.5 r) and pulls in tight (0.12 r), so the curve eases
-// into the straight edge instead of meeting it at a kink (tighter numbers read as a flat top with small
-// corners: owner, 2026-12-24). An SVG path for a w x h card.
+// A rounded rectangle with smooth corners: each corner is one cubic that starts a little further along
+// the edge than a circle of radius r would (1.15 r) so it eases into the straight edge without a kink,
+// and stays close to a plain rounded corner (owner, 2026-12-24: "a rectangle with rounded borders",
+// bigger, rounder corners read as an oval). An SVG path for a w x h card.
 function squircle(w, h, r) {
-    var R = Math.max(0, Math.min(r, w / 2 / 1.5, h / 2 / 1.5));
-    var k = 1.5 * R, c = 0.12 * R;
+    var R = Math.max(0, Math.min(r, w / 2 / 1.15, h / 2 / 1.15));
+    var k = 1.15 * R, c = 0.3 * R;
     function n(v) { return Math.round(v * 100) / 100; }
     return "M " + n(k) + " 0 L " + n(w - k) + " 0 C " + n(w - c) + " 0 " + n(w) + " " + n(c) + " " + n(w) + " " + n(k) +
            " L " + n(w) + " " + n(h - k) + " C " + n(w) + " " + n(h - c) + " " + n(w - c) + " " + n(h) + " " + n(w - k) + " " + n(h) +

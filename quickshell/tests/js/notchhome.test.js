@@ -249,7 +249,10 @@ test("views: Stats a little bigger than Home (owner, 2026-12-24); unknown views 
 test("views: the widget strip is one row of cards; its width follows the cards", () => {
     assert.strictEqual(JSON.stringify(N.viewSize("widgets")), JSON.stringify({ width: 1000, height: 194 }));
     assert.strictEqual(JSON.stringify(N.viewSize("widgets", 1, 640)), JSON.stringify({ width: 640, height: 194 }));
-    assert.strictEqual(JSON.stringify(N.viewSize("widgets", 1.25, 640)), JSON.stringify({ width: 800, height: 243 }));
+    // only the cards scale; rosa's 22 px page margins stay, so the cards always fit
+    assert.strictEqual(JSON.stringify(N.viewSize("widgets", 1.25, 640)), JSON.stringify({ width: 789, height: 232 }));
+    assert.strictEqual(JSON.stringify(N.viewSize("widgets", 0.77, 1000)), JSON.stringify({ width: 780, height: 160 }));
+    assert.ok(N.viewSize("widgets", 0.77).height - 44 >= Math.round(150 * 0.77));
     // the width only applies to the strip
     assert.strictEqual(JSON.stringify(N.viewSize("home", 1, 640)), JSON.stringify({ width: 800, height: 368 }));
 });

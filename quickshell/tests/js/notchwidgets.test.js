@@ -133,14 +133,14 @@ test("clipboard lines never show a secret", () => {
 });
 
 test("the card's squircle outline", () => {
-    const p = W.squircle(190, 150, 30);
-    assert.ok(p.startsWith("M 45 0 L 145 0 C 186.4 0 190 3.6 190 45"), p);
+    const p = W.squircle(190, 150, 20);
+    assert.ok(p.startsWith("M 23 0 L 167 0 C 184 0 190 6 190 23"), p);
     assert.ok(p.endsWith("Z"));
     // four corners, four edges
     assert.strictEqual((p.match(/ C /g) || []).length, 4);
     assert.strictEqual((p.match(/ L /g) || []).length, 4);
     // a corner never runs past the middle of a small card
-    const q = W.squircle(40, 30, 30);
+    const q = W.squircle(40, 30, 20);
     assert.ok(q.startsWith("M 15 0 L 25 0"), q);
-    assert.strictEqual(W.CARD_R, 30);
+    assert.strictEqual(W.CARD_R, 20);
 });
