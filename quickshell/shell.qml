@@ -81,6 +81,8 @@ ShellRoot {
     readonly property var reminders: QsServices.Reminders
     // Stats card history (CPU, memory, network a minute, 24 hours kept) records from start.
     readonly property var statsHistory: QsServices.StatsHistory
+    // Songs played lately (the music card's idle face), remembered from start.
+    readonly property var recentMusic: QsServices.RecentMusic
 
     // Every `qs ipc call` entry point lives in Ipc.qml.
     Ipc {
