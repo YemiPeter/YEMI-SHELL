@@ -358,7 +358,8 @@ function usageView(text, nowSec) {
 // The island morphs between these sizes (at uiScale 1); rosa's dashboard sizes its body from here.
 var VIEWS = {
     home: { width: WIDTH, height: HEIGHT },
-    stats: { width: WIDTH, height: HEIGHT },   // the owner's mix: same size as Home (2026-12-24)
+    // the owner's mix (2026-12-24), a little bigger than Home (owner): about a tenth wider, an eighth taller
+    stats: { width: 880, height: 416 },
     // C1 (owner, 2026-12-23): the calendar with the picked day's schedule, the size of Home.
     calendar: { width: WIDTH, height: HEIGHT }
 };
