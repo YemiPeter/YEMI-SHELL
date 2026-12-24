@@ -32,6 +32,7 @@ import "../../../modules/pill/Singletons" as PillS
 import "../../../singletons" as QsSingletons
 import "../notchstats" as NotchStats
 import "../notchwidgets" as NotchWidgets
+import "../islandstyle.js" as ST
 
 Item {
     id: root
@@ -56,8 +57,8 @@ Item {
 
     // the top row's pills are raised (the island's one design, owner 2026-12-24): lighter than the grey
     // island, each with a small shadow
-    readonly property color capsule: "#2b2c32"
-    readonly property color selected: "#3d3e45"
+    readonly property color capsule: ST.C.pill
+    readonly property color selected: ST.C.pillHover
     readonly property color iconGrey: "#9b9ba1"
     readonly property string font: "Inter"
 
@@ -100,7 +101,8 @@ Item {
     readonly property var repeatWindow: RP.windowAround(clock.date)
     readonly property var allEvents: RP.expand(PillS.Events.events, repeatWindow.from, repeatWindow.to).concat(QsServices.OnlineCalendars.events)
     readonly property var eventDays: NH.eventDays(allEvents, cells)
-    readonly property color accent: "#c084fc"
+    // the wallpaper's colour, as everywhere on the island (docs/ISLAND-TODO.md); text on it is ST.C.ink
+    readonly property color accent: QsSingletons.Theme.vermLit
 
     // ---- Step 4: data for the middle column -------------------------------------------------
     // Rosa's dashboard hands in its weather service (tempC, description, weatherCode, isDay, city,
@@ -255,13 +257,13 @@ Item {
         height: NH.px(24, root.u)
         width: chipRow.implicitWidth + NH.px(18, root.u)
         radius: height / 2
-        color: selected ? "#2f7bf6" : chipHov.hovered ? root.selected : root.capsule
+        color: selected ? root.accent : chipHov.hovered ? root.selected : root.capsule
         Row {
             id: chipRow
             anchors.centerIn: parent
             spacing: NH.px(5, root.u)
             Rectangle { visible: chip.dot.a > 0; anchors.verticalCenter: parent.verticalCenter; width: NH.px(7, root.u); height: width; radius: width / 2; color: chip.dot }
-            Text { text: chip.label; color: "white"; font.family: root.font; font.pixelSize: NH.px(11, root.u); font.weight: Font.DemiBold }
+            Text { text: chip.label; color: chip.selected ? ST.C.ink : "white"; font.family: root.font; font.pixelSize: NH.px(ST.T.sm, root.u); font.weight: Font.DemiBold }
         }
         HoverHandler { id: chipHov; cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: chip.picked() }
@@ -278,7 +280,7 @@ Item {
         radius: height / 2
         color: root.capsule
         border.width: fieldInput.activeFocus ? 1 : 0
-        border.color: "#2f7bf6"
+        border.color: root.accent
         TextInput {
             id: fieldInput
             anchors.fill: parent
@@ -289,7 +291,7 @@ Item {
             selectByMouse: true
             color: "white"
             font.family: root.font
-            font.pixelSize: NH.px(12, root.u)
+            font.pixelSize: NH.px(ST.T.md, root.u)
             onAccepted: field.submitted()
             Keys.onEscapePressed: event => { event.accepted = true; root.closeForm() }
         }
@@ -300,7 +302,7 @@ Item {
             text: field.placeholder
             color: "#6e6e75"
             font.family: root.font
-            font.pixelSize: NH.px(12, root.u)
+            font.pixelSize: NH.px(ST.T.md, root.u)
         }
     }
 
@@ -409,7 +411,7 @@ Item {
                             text: cardTab.meta.name
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(12.5, root.u)
+                            font.pixelSize: NH.px(ST.T.lg, root.u)
                             font.weight: Font.DemiBold
                         }
                     }
@@ -487,7 +489,7 @@ Item {
                         text: NH.batteryLabel(root.hasBattery, root.hasBattery ? root.battery.percentage : 0)
                         color: "white"
                         font.family: root.font
-                        font.pixelSize: NH.px(12, root.u)
+                        font.pixelSize: NH.px(ST.T.md, root.u)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -655,7 +657,7 @@ Item {
                         color: "white"
                         elide: Text.ElideRight
                         font.family: root.font
-                        font.pixelSize: NH.px(14, root.u)
+                        font.pixelSize: NH.px(ST.T.lg, root.u)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -666,7 +668,7 @@ Item {
                         color: root.iconGrey
                         elide: Text.ElideRight
                         font.family: root.font
-                        font.pixelSize: NH.px(11.5, root.u)
+                        font.pixelSize: NH.px(ST.T.md, root.u)
                     }
                 }
 
@@ -761,7 +763,7 @@ Item {
                     text: NH.monthTitle(root.viewYear, root.viewMonth)
                     color: titleHover.hovered ? "#c8c8ce" : "white"
                     font.family: root.font
-                    font.pixelSize: NH.px(13.5, root.u)
+                    font.pixelSize: NH.px(ST.T.lg, root.u)
                     font.weight: Font.DemiBold
                     // C1: the month title opens the big Calendar card.
                     HoverHandler { id: titleHover; cursorShape: Qt.PointingHandCursor }
@@ -807,7 +809,7 @@ Item {
                             text: modelData
                             color: "#6e6e75"
                             font.family: root.font
-                            font.pixelSize: NH.px(10, root.u)
+                            font.pixelSize: NH.px(ST.T.xs, root.u)
                             font.weight: Font.DemiBold
                         }
                     }
@@ -821,9 +823,9 @@ Item {
                             Rectangle {
                                 anchors.centerIn: parent
                                 width: NH.px(21, root.u); height: width; radius: width / 2
-                                color: modelData.isToday ? "#2f7bf6" : dayHover.hovered ? root.capsule : "transparent"
+                                color: modelData.isToday ? root.accent : dayHover.hovered ? root.capsule : "transparent"
                                 border.width: modelData.iso === root.pickedDay ? NH.px(1.5, root.u) : 0
-                                border.color: "#2f7bf6"
+                                border.color: root.accent
                                 objectName: modelData.iso === root.pickedDay ? "notchPickedDay" : ""
                             }
                             HoverHandler { id: dayHover; cursorShape: Qt.PointingHandCursor }
@@ -834,9 +836,9 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: modelData.day
-                                color: modelData.isToday ? "white" : modelData.inMonth ? "#e8e8ec" : "#4a4a50"
+                                color: modelData.isToday ? ST.C.ink : modelData.inMonth ? ST.C.text : ST.C.textOff
                                 font.family: root.font
-                                font.pixelSize: NH.px(11.5, root.u)
+                                font.pixelSize: NH.px(ST.T.md, root.u)
                                 font.weight: modelData.isToday ? Font.Bold : Font.Medium
                             }
                             Rectangle {
@@ -845,7 +847,7 @@ Item {
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: NH.px(0.5, root.u)
                                 width: NH.px(3.5, root.u); height: width; radius: width / 2
-                                color: "#3b82f6"
+                                color: root.accent
                                 visible: !!root.eventDays[modelData.iso] && !modelData.isToday
                             }
                         }
@@ -879,7 +881,7 @@ Item {
                         text: "Weather"
                         color: "#e8e8ec"
                         font.family: root.font
-                        font.pixelSize: NH.px(12.5, root.u)
+                        font.pixelSize: NH.px(ST.T.lg, root.u)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -902,7 +904,7 @@ Item {
                         text: NH.tempLabel(root.weather ? root.weather.tempC : 0, !!root.weather && root.weather.available === true)
                         color: "white"
                         font.family: root.font
-                        font.pixelSize: NH.px(30, root.u)
+                        font.pixelSize: NH.px(ST.T.d2, root.u)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -911,7 +913,7 @@ Item {
                     text: root.weather && root.weather.available ? String(root.weather.description || "") : "Weather unavailable"
                     color: "white"
                     font.family: root.font
-                    font.pixelSize: NH.px(13, root.u)
+                    font.pixelSize: NH.px(ST.T.lg, root.u)
                     font.weight: Font.DemiBold
                 }
                 // The place (owner, 2026-12-23): a guessed one says "(auto)"; tap to type the real one.
@@ -934,7 +936,7 @@ Item {
                                                  root.today ? root.today.tempMax : null, root.today ? root.today.tempMin : null) || "Set location"
                             color: placeHover.hovered ? "#c8c8ce" : "#7c7c84"
                             font.family: root.font
-                            font.pixelSize: NH.px(11, root.u)
+                            font.pixelSize: NH.px(ST.T.sm, root.u)
                         }
                         HoverHandler { id: placeHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: root.startPlaceEdit() }
@@ -946,7 +948,7 @@ Item {
                         radius: height / 2
                         color: root.capsule
                         border.width: 1
-                        border.color: "#2f7bf6"
+                        border.color: root.accent
                         TextInput {
                             id: placeInput
                             objectName: "notchPlaceInput"
@@ -958,7 +960,7 @@ Item {
                             selectByMouse: true
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(11.5, root.u)
+                            font.pixelSize: NH.px(ST.T.md, root.u)
                             onAccepted: root.savePlace(text)
                             Keys.onEscapePressed: event => { event.accepted = true; root.editingPlace = false }
                         }
@@ -981,7 +983,7 @@ Item {
                             text: "City, or empty for automatic"
                             color: "#6e6e75"
                             font.family: root.font
-                            font.pixelSize: NH.px(11.5, root.u)
+                            font.pixelSize: NH.px(ST.T.md, root.u)
                         }
                     }
                 }
@@ -1000,7 +1002,7 @@ Item {
                         text: root.pickedDay ? NH.dayTitle(root.pickedDay, root.todayIso) : "Up Next"
                         color: "#e8e8ec"
                         font.family: root.font
-                        font.pixelSize: NH.px(12.5, root.u)
+                        font.pixelSize: NH.px(ST.T.lg, root.u)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -1010,7 +1012,7 @@ Item {
                     text: root.pickedDay ? "Nothing on this day" : "Nothing coming up"
                     color: "#7c7c84"
                     font.family: root.font
-                    font.pixelSize: NH.px(11.5, root.u)
+                    font.pixelSize: NH.px(ST.T.md, root.u)
                 }
                 Repeater {
                     model: root.dayList
@@ -1039,7 +1041,7 @@ Item {
                                 text: modelData.title
                                 color: "white"
                                 font.family: root.font
-                                font.pixelSize: NH.px(12.5, root.u)
+                                font.pixelSize: NH.px(ST.T.lg, root.u)
                                 font.weight: Font.DemiBold
                             }
                             Text {
@@ -1048,7 +1050,7 @@ Item {
                                 text: modelData.when
                                 color: "#7c7c84"
                                 font.family: root.font
-                                font.pixelSize: NH.px(10.5, root.u)
+                                font.pixelSize: NH.px(ST.T.sm, root.u)
                             }
                         }
                         Rectangle {
@@ -1070,7 +1072,7 @@ Item {
                                     text: "Join"
                                     color: "white"
                                     font.family: root.font
-                                    font.pixelSize: NH.px(11.5, root.u)
+                                    font.pixelSize: NH.px(ST.T.md, root.u)
                                     font.weight: Font.DemiBold
                                 }
                             }
@@ -1107,13 +1109,13 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: "\u273B"
                         color: root.claudeOrange
-                        font.pixelSize: NH.px(13, root.u)
+                        font.pixelSize: NH.px(ST.T.lg, root.u)
                     }
                     Text {
                         text: "Claude"
                         color: "#e8e8ec"
                         font.family: root.font
-                        font.pixelSize: NH.px(12.5, root.u)
+                        font.pixelSize: NH.px(ST.T.lg, root.u)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -1125,7 +1127,7 @@ Item {
                     text: "No usage data yet"
                     color: "#7c7c84"
                     font.family: root.font
-                    font.pixelSize: NH.px(11, root.u)
+                    font.pixelSize: NH.px(ST.T.sm, root.u)
                 }
                 Row {
                     visible: root.usage.available
@@ -1160,7 +1162,7 @@ Item {
                             text: root.usage.session >= 0 ? root.usage.session + "%" : "--"
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(15, root.u)
+                            font.pixelSize: NH.px(ST.T.xl, root.u)
                             font.weight: Font.DemiBold
                         }
                     }
@@ -1171,7 +1173,7 @@ Item {
                             text: "Session"
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(13.5, root.u)
+                            font.pixelSize: NH.px(ST.T.lg, root.u)
                             font.weight: Font.DemiBold
                         }
                         Text {
@@ -1179,7 +1181,7 @@ Item {
                             text: root.usage.sessionLeft || ""
                             color: "#7c7c84"
                             font.family: root.font
-                            font.pixelSize: NH.px(11.5, root.u)
+                            font.pixelSize: NH.px(ST.T.md, root.u)
                         }
                     }
                 }
@@ -1189,7 +1191,7 @@ Item {
                     text: "Weekly " + root.usage.weekly + "%"
                     color: "#7c7c84"
                     font.family: root.font
-                    font.pixelSize: NH.px(11.5, root.u)
+                    font.pixelSize: NH.px(ST.T.md, root.u)
                 }
             }
 
@@ -1200,7 +1202,7 @@ Item {
                     text: "Timer"
                     color: "#e8e8ec"
                     font.family: root.font
-                    font.pixelSize: NH.px(12.5, root.u)
+                    font.pixelSize: NH.px(ST.T.lg, root.u)
                     font.weight: Font.DemiBold
                 }
             }
@@ -1226,7 +1228,7 @@ Item {
                             text: NH.chipLabel(modelData)
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(11.5, root.u)
+                            font.pixelSize: NH.px(ST.T.md, root.u)
                             font.weight: Font.DemiBold
                         }
                         HoverHandler { id: chipHover; cursorShape: Qt.PointingHandCursor }
@@ -1249,7 +1251,7 @@ Item {
                     text: root.timerState === "ringing" ? "Time's up" : NH.countdown(root.timerLeft)
                     color: root.timerState === "ringing" ? "#fb923c" : "white"
                     font.family: root.font
-                    font.pixelSize: NH.px(root.timerState === "ringing" ? 18 : 24, root.u)
+                    font.pixelSize: NH.px(root.timerState === "ringing" ? ST.T.xl : ST.T.d1, root.u)
                     font.weight: Font.DemiBold
                     font.features: { "tnum": 1 }
                 }
@@ -1281,7 +1283,7 @@ Item {
                             text: root.timerState === "paused" ? "Resume" : "Pause"
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(11.5, root.u)
+                            font.pixelSize: NH.px(ST.T.md, root.u)
                             font.weight: Font.DemiBold
                         }
                         HoverHandler { id: toggleHover; cursorShape: Qt.PointingHandCursor }
@@ -1301,7 +1303,7 @@ Item {
                             text: "Dismiss"
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(11.5, root.u)
+                            font.pixelSize: NH.px(ST.T.md, root.u)
                             font.weight: Font.DemiBold
                         }
                         HoverHandler { id: stopHover; cursorShape: Qt.PointingHandCursor }
@@ -1351,7 +1353,7 @@ Item {
                 text: NH.monthTitle(root.viewYear, root.viewMonth)
                 color: "white"
                 font.family: root.font
-                font.pixelSize: NH.px(15, root.u)
+                font.pixelSize: NH.px(ST.T.xl, root.u)
                 font.weight: Font.DemiBold
             }
             Row {
@@ -1392,7 +1394,7 @@ Item {
                         text: modelData
                         color: "#6e6e75"
                         font.family: root.font
-                        font.pixelSize: NH.px(11, root.u)
+                        font.pixelSize: NH.px(ST.T.sm, root.u)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -1407,16 +1409,16 @@ Item {
                         Rectangle {
                             anchors.centerIn: parent
                             width: NH.px(28, root.u); height: width; radius: width / 2
-                            color: modelData.isToday ? "#2f7bf6" : bigDayHover.hovered ? root.capsule : "transparent"
+                            color: modelData.isToday ? root.accent : bigDayHover.hovered ? root.capsule : "transparent"
                             border.width: parent.isDay && !modelData.isToday ? NH.px(1.5, root.u) : 0
-                            border.color: "#2f7bf6"
+                            border.color: root.accent
                         }
                         Text {
                             anchors.centerIn: parent
                             text: modelData.day
-                            color: modelData.isToday ? "white" : modelData.inMonth ? "#e8e8ec" : "#4a4a50"
+                            color: modelData.isToday ? ST.C.ink : modelData.inMonth ? ST.C.text : ST.C.textOff
                             font.family: root.font
-                            font.pixelSize: NH.px(13, root.u)
+                            font.pixelSize: NH.px(ST.T.lg, root.u)
                             font.weight: modelData.isToday || parent.isDay ? Font.Bold : Font.Medium
                         }
                         Rectangle {
@@ -1424,7 +1426,7 @@ Item {
                             anchors.bottom: parent.bottom
                             anchors.bottomMargin: NH.px(1, root.u)
                             width: NH.px(4, root.u); height: width; radius: width / 2
-                            color: "#3b82f6"
+                            color: root.accent
                             visible: !!root.eventDays[modelData.iso]
                         }
                         Image {
@@ -1474,7 +1476,7 @@ Item {
                 text: NH.dayTitle(calendarBody.day, root.todayIso)
                 color: "white"
                 font.family: root.font
-                font.pixelSize: NH.px(15, root.u)
+                font.pixelSize: NH.px(ST.T.xl, root.u)
                 font.weight: Font.DemiBold
             }
             // Online Accounts (owner, 2026-12-23): sign in to Google, Microsoft, iCloud (CalDAV)... there,
@@ -1487,8 +1489,8 @@ Item {
                 anchors.verticalCenter: scheduleTitle.verticalCenter
                 visible: !root.formOpen
                 width: NH.px(26, root.u); height: width; radius: width / 2
-                color: addHover.hovered ? "#2f7bf6" : root.capsule
-                Glyph { anchors.centerIn: parent; name: "plus"; size: NH.px(13, root.u); tint: "white" }
+                color: addHover.hovered ? root.accent : root.capsule
+                Glyph { anchors.centerIn: parent; name: "plus"; size: NH.px(13, root.u); tint: addHover.hovered ? ST.C.ink : "white" }
                 HoverHandler { id: addHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: root.openForm(null) }
             }
@@ -1512,7 +1514,7 @@ Item {
                         text: "Accounts"
                         color: "white"
                         font.family: root.font
-                        font.pixelSize: NH.px(11.5, root.u)
+                        font.pixelSize: NH.px(ST.T.md, root.u)
                         font.weight: Font.DemiBold
                     }
                 }
@@ -1555,7 +1557,7 @@ Item {
                                      root.weather ? root.weather.tempC : 0, !!root.weather && root.weather.available === true)
                     color: "white"
                     font.family: root.font
-                    font.pixelSize: NH.px(24, root.u)
+                    font.pixelSize: NH.px(ST.T.d1, root.u)
                     font.weight: Font.DemiBold
                 }
                 Column {
@@ -1567,7 +1569,7 @@ Item {
                         visible: text !== ""
                         color: "white"
                         font.family: root.font
-                        font.pixelSize: NH.px(12, root.u)
+                        font.pixelSize: NH.px(ST.T.md, root.u)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -1575,7 +1577,7 @@ Item {
                         text: calendarBody.dayWx ? NH.weatherLine("", calendarBody.dayWx.hi, calendarBody.dayWx.lo) : ""
                         color: "#7c7c84"
                         font.family: root.font
-                        font.pixelSize: NH.px(10.5, root.u)
+                        font.pixelSize: NH.px(ST.T.sm, root.u)
                     }
                 }
             }
@@ -1590,7 +1592,7 @@ Item {
                     : calendarBody.schedule.length === 0 ? "Nothing scheduled"
                     : calendarBody.schedule.length === 1 ? "1 event" : calendarBody.schedule.length + " events"
                 font.family: root.font
-                font.pixelSize: NH.px(11.5, root.u)
+                font.pixelSize: NH.px(ST.T.md, root.u)
             }
             // The day tile (owner's reference, 2026-12-23): the picked day at the far right of the schedule.
             Rectangle {
@@ -1618,7 +1620,7 @@ Item {
                         text: dayTileCard.t ? dayTileCard.t.month : ""
                         color: "#d4a84b"
                         font.family: root.font
-                        font.pixelSize: NH.px(11.5, root.u)
+                        font.pixelSize: NH.px(ST.T.md, root.u)
                         font.weight: Font.DemiBold
                     }
                     Text {
@@ -1626,7 +1628,7 @@ Item {
                         text: dayTileCard.t ? dayTileCard.t.year : ""
                         color: "#6e6e75"
                         font.family: root.font
-                        font.pixelSize: NH.px(9.5, root.u)
+                        font.pixelSize: NH.px(ST.T.xs, root.u)
                     }
                 }
                 Text {
@@ -1636,7 +1638,7 @@ Item {
                     text: dayTileCard.t ? dayTileCard.t.day : ""
                     color: "white"
                     font.family: root.font
-                    font.pixelSize: NH.px(40, root.u)
+                    font.pixelSize: NH.px(ST.T.d3, root.u)
                     font.weight: Font.Bold
                 }
                 Text {
@@ -1647,7 +1649,7 @@ Item {
                     text: dayTileCard.t ? dayTileCard.t.weekday : ""
                     color: "#8a8a92"
                     font.family: root.font
-                    font.pixelSize: NH.px(11, root.u)
+                    font.pixelSize: NH.px(ST.T.sm, root.u)
                     font.weight: Font.Medium
                 }
             }
@@ -1693,7 +1695,7 @@ Item {
                             text: modelData.title
                             color: "white"
                             font.family: root.font
-                            font.pixelSize: NH.px(13.5, root.u)
+                            font.pixelSize: NH.px(ST.T.lg, root.u)
                             font.weight: Font.DemiBold
                         }
                         Text {
@@ -1702,7 +1704,7 @@ Item {
                             text: modelData.range
                             color: "#7c7c84"
                             font.family: root.font
-                            font.pixelSize: NH.px(11.5, root.u)
+                            font.pixelSize: NH.px(ST.T.md, root.u)
                         }
                     }
                     Rectangle {
@@ -1721,7 +1723,7 @@ Item {
                             anchors.centerIn: parent
                             spacing: NH.px(5, root.u)
                             Glyph { anchors.verticalCenter: parent.verticalCenter; name: "video"; size: NH.px(12, root.u) }
-                            Text { visible: !dayTileCard.visible; text: "Join"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11.5, root.u); font.weight: Font.DemiBold }
+                            Text { visible: !dayTileCard.visible; text: "Join"; color: "white"; font.family: root.font; font.pixelSize: NH.px(ST.T.md, root.u); font.weight: Font.DemiBold }
                         }
                         HoverHandler { id: schedJoinHover; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: Qt.openUrlExternally(modelData.link) }
@@ -1749,7 +1751,7 @@ Item {
                             radius: height / 2
                             color: schedItem.confirming ? "#dc2626" : delHover.hovered ? "#7f1d1d" : root.capsule
                             Glyph { visible: !schedItem.confirming; anchors.centerIn: parent; name: "trash"; size: NH.px(11, root.u); tint: "white" }
-                            Text { id: delText; visible: schedItem.confirming; anchors.centerIn: parent; text: modelData.repeat ? "Delete all?" : "Delete?"; color: "white"; font.family: root.font; font.pixelSize: NH.px(11, root.u); font.weight: Font.DemiBold }
+                            Text { id: delText; visible: schedItem.confirming; anchors.centerIn: parent; text: modelData.repeat ? "Delete all?" : "Delete?"; color: "white"; font.family: root.font; font.pixelSize: NH.px(ST.T.sm, root.u); font.weight: Font.DemiBold }
                             HoverHandler { id: delHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: { if (schedItem.confirming) { schedItem.confirming = false; root.deleteEvent(modelData) } else schedItem.confirming = true } }
                         }
@@ -1762,7 +1764,7 @@ Item {
                         text: "Repeats · edit it in its calendar"
                         color: "#6e6e75"
                         font.family: root.font
-                        font.pixelSize: NH.px(10.5, root.u)
+                        font.pixelSize: NH.px(ST.T.sm, root.u)
                     }
                 }
             }
@@ -1797,10 +1799,10 @@ Item {
                     spacing: NH.px(6, root.u)
                     FormChip { objectName: "notchFormAllDay"; label: "All day"; selected: root.formAllDay; anchors.verticalCenter: parent.verticalCenter; onPicked: root.formAllDay = !root.formAllDay }
                     FormField { id: formStart; objectName: "notchFormStart"; visible: !root.formAllDay; width: NH.px(84, root.u); placeholder: "9:30"; onSubmitted: root.saveForm(); input.KeyNavigation.tab: formEnd.input }
-                    Text { visible: !root.formAllDay; anchors.verticalCenter: parent.verticalCenter; text: "–"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(12, root.u) }
+                    Text { visible: !root.formAllDay; anchors.verticalCenter: parent.verticalCenter; text: "–"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(ST.T.md, root.u) }
                     FormField { id: formEnd; objectName: "notchFormEnd"; visible: !root.formAllDay; width: NH.px(84, root.u); placeholder: "10:30"; onSubmitted: root.saveForm(); input.KeyNavigation.tab: formTitle.input }
                 }
-                Text { text: "Reminder"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(10.5, root.u); font.weight: Font.DemiBold }
+                Text { text: "Reminder"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(ST.T.sm, root.u); font.weight: Font.DemiBold }
                 Flow {
                     width: parent.width
                     spacing: NH.px(5, root.u)
@@ -1815,7 +1817,7 @@ Item {
                         }
                     }
                 }
-                Text { visible: !root.formItem || root.formCalendar === ""; text: "Repeat"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(10.5, root.u); font.weight: Font.DemiBold }
+                Text { visible: !root.formItem || root.formCalendar === ""; text: "Repeat"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(ST.T.sm, root.u); font.weight: Font.DemiBold }
                 Flow {
                     visible: !root.formItem || root.formCalendar === ""
                     width: parent.width
@@ -1831,7 +1833,7 @@ Item {
                         }
                     }
                 }
-                Text { visible: !root.formItem; text: "Calendar"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(10.5, root.u); font.weight: Font.DemiBold }
+                Text { visible: !root.formItem; text: "Calendar"; color: "#7c7c84"; font.family: root.font; font.pixelSize: NH.px(ST.T.sm, root.u); font.weight: Font.DemiBold }
                 Flow {
                     visible: !root.formItem
                     width: parent.width

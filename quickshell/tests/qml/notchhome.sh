@@ -24,6 +24,8 @@ cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
 cp -r "$qs_root/qi/yemi/notchstats" "$tmp/qi/yemi/notchstats"
 # Home's lifted cards (the island's one design)
 cp -r "$qs_root/qi/yemi/notchwidgets" "$tmp/qi/yemi/notchwidgets"
+# the island's shared style (colours, corners, spacing, text sizes)
+cp "$qs_root/qi/yemi/islandstyle.js" "$tmp/qi/yemi/"
 # Fakes of the shell services the left column reads (Players, the pill's Events).
 cp -r "$here/fakes/." "$tmp/" 2>/dev/null || true
 # The island lays out repeating events with the shell's own services/repeats.js.

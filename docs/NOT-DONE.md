@@ -59,6 +59,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Island design audit, 2026-12-24 (fixed in part):** shared values now in `qi/yemi/islandstyle.js` (tested);
+  the strip and Home read them (cards, keys, pills, text scale: Home 15 sizes and the strip 14 now on one
+  8-step scale); Home's accent is the wallpaper's (today was fixed blue, the accent fixed purple). Still
+  hard-coded: about 40 greys inside Home's columns, all of Music (42) and Stats (10), the pop-ups; they move
+  to the shared values as each card is redesigned.
 - **Island to-do list, 2026-12-24:** the owner's list of what is left on the island is `docs/ISLAND-TODO.md`.
 - **Widget strip, 2026-12-24.** Built (docs/ISLAND-DASHBOARD.md, "Widget strip"). Open: the Command
   Center (rosa's widget grid, page 8) is to be switched to the owner's design later (owner: "leave that

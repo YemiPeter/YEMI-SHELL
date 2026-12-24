@@ -21,6 +21,7 @@ import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "../notchhome/notchhome.js" as NH
 import "notchwidgets.js" as W
+import "../islandstyle.js" as ST
 
 Item {
     id: strip
@@ -34,14 +35,13 @@ Item {
 
     readonly property color cream: QsSingletons.Theme.cream
     readonly property color accent: QsSingletons.Theme.vermLit
-    readonly property color ink: "#111111"   // on the accent
-    readonly property color dim: "#8e8e93"
-    readonly property color cardTop: "#393a41"      // look C: lit from the top, the bottom still
-    readonly property color cardBottom: "#24252a"   // lighter than the island so the edge reads
-    readonly property color well: "#1f2024"
-    readonly property color off: "#2a2b30"
+    // the island's shared colours (qi/yemi/islandstyle.js)
+    readonly property color ink: ST.C.ink
+    readonly property color dim: ST.C.textDim
+    readonly property color well: ST.C.well
+    readonly property color off: ST.C.track
     readonly property string font: QsSingletons.Theme.font
-    readonly property string mdi: "Material Design Icons"
+    readonly property string mdi: ST.ICON_FONT
     readonly property bool reduce: SettingsPreferences.accessibility.reduceMotion
 
     readonly property bool editing: QsServices.WidgetStrip.editing
@@ -120,38 +120,7 @@ Item {
                         // with a soft shadow round it; no bright line along the top (it read as flat).
                         // the shadow spreads all round the card (owner, 2026-12-24: "no shadow on top"),
                         // a little deeper below; its corners match the card's
-                        RectangularShadow {
-                            anchors.fill: parent
-                            radius: W.CARD_R
-                            offset.y: drag.active ? 10 : 4
-                            blur: drag.active ? 26 : 16
-                            spread: 1
-                            color: "#e6000000"
-                        }
-                        Shape {
-                            anchors.fill: parent
-                            preferredRendererType: Shape.CurveRenderer
-                            ShapePath {
-                                strokeWidth: -1
-                                fillGradient: LinearGradient {
-                                    x1: 0; y1: 0; x2: 0; y2: W.CARD_H
-                                    GradientStop { position: 0; color: strip.cardTop }
-                                    GradientStop { position: 1; color: strip.cardBottom }
-                                }
-                                PathSvg { path: W.squircle(slot.meta.width, W.CARD_H, W.CARD_R) }
-                            }
-                            ShapePath {
-                                fillColor: "transparent"
-                                strokeWidth: 1
-                                strokeGradient: LinearGradient {
-                                    x1: 0; y1: 0; x2: 0; y2: W.CARD_H
-                                    GradientStop { position: 0; color: "#12ffffff" }
-                                    GradientStop { position: 0.5; color: "#05ffffff" }
-                                    GradientStop { position: 1; color: "#00ffffff" }
-                                }
-                                PathSvg { path: W.squircle(slot.meta.width, W.CARD_H, W.CARD_R) }
-                            }
-                        }
+                        LiftCard { anchors.fill: parent; lifted: drag.active }
 
                         // wiggle while editing
                         rotation: 0
@@ -170,7 +139,7 @@ Item {
                             text: slot.modelData === "weather" ? strip.place() : slot.meta.title
                             width: parent.width - 52; elide: Text.ElideRight
                             color: strip.dim
-                            font.family: strip.font; font.pixelSize: 11; font.weight: Font.DemiBold
+                            font.family: strip.font; font.pixelSize: ST.T.sm; font.weight: Font.DemiBold
                         }
                         Text {
                             visible: ["music", "calendar", "timer", "awake"].indexOf(slot.modelData) < 0
@@ -198,7 +167,7 @@ Item {
                             visible: strip.editing
                             x: -7; y: -7; width: 22; height: 22; radius: 11
                             color: removeHover.hovered ? "#ef4444" : "#3a3a40"
-                            Text { anchors.centerIn: parent; text: "−"; color: strip.cream; font.pixelSize: 15; font.weight: Font.Bold }
+                            Text { anchors.centerIn: parent; text: "−"; color: strip.cream; font.pixelSize: ST.T.xl; font.weight: Font.Bold }
                             HoverHandler { id: removeHover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: QsServices.WidgetStrip.remove(slot.modelData) }
                             Accessible.role: Accessible.Button
@@ -211,7 +180,7 @@ Item {
                             anchors.centerIn: parent
                             width: 44; height: 44; radius: 22
                             color: strip.accent
-                            Text { anchors.centerIn: parent; text: "+"; color: strip.ink; font.pixelSize: 26; font.weight: Font.DemiBold }
+                            Text { anchors.centerIn: parent; text: "+"; color: strip.ink; font.pixelSize: ST.T.d1; font.weight: Font.DemiBold }
                         }
                     }
 
@@ -243,8 +212,8 @@ Item {
                 Column {
                     anchors.centerIn: parent
                     spacing: 6 * strip.u
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "+"; color: strip.accent; font.pixelSize: 30 * strip.u }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Add widget"; color: strip.dim; font.family: strip.font; font.pixelSize: 11 * strip.u }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "+"; color: strip.accent; font.pixelSize: ST.T.d2 * strip.u }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Add widget"; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm * strip.u }
                 }
                 HoverHandler { id: addHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: QsServices.WidgetStrip.toggleAdd() }
@@ -255,7 +224,7 @@ Item {
                 visible: strip.adding && QsServices.WidgetStrip.addable.length === 0
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Every widget is on the strip"
-                color: strip.dim; font.family: strip.font; font.pixelSize: 13 * strip.u
+                color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.lg * strip.u
             }
         }
     }
@@ -270,19 +239,7 @@ Item {
         enabled: !strip.editing && !strip.adding
     }
     component Pointer: HoverHandler { cursorShape: Qt.PointingHandCursor; enabled: !strip.editing && !strip.adding }
-    component Key: Rectangle {
-        property string glyph: ""
-        property bool filled: true
-        signal pressed()
-        width: 28; height: 28; radius: 14
-        RectangularShadow { anchors.fill: parent; z: -1; radius: 14; offset.y: 3; blur: 9; color: "#b3000000"; visible: parent.filled }
-        color: filled ? strip.accent : (kh.hovered ? "#34343a" : strip.off)
-        scale: kh.hovered ? 1.08 : 1
-        Behavior on scale { NumberAnimation { duration: 120 } }
-        Text { anchors.centerIn: parent; text: parent.glyph; font.family: strip.mdi; font.pixelSize: 16; color: parent.filled ? strip.ink : strip.cream }
-        HoverHandler { id: kh; cursorShape: Qt.PointingHandCursor; enabled: !strip.editing && !strip.adding }
-        TapHandler { enabled: !strip.editing && !strip.adding; onTapped: parent.pressed() }
-    }
+    component Key: RaisedKey { active: !strip.editing && !strip.adding; accent: strip.accent }
 
     // ---- the cards -------------------------------------------------------------------------------
     Component {
@@ -291,7 +248,7 @@ Item {
             id: musicItem
             readonly property var p: strip.home ? strip.home.player : null
             readonly property bool playing: !!p && p.isPlaying === true
-            RectangularShadow { x: 16; y: 16; width: 58; height: 58; radius: 14; offset.y: 4; blur: 12; color: "#cc000000" }
+            RectangularShadow { x: 16; y: 16; width: 58; height: 58; radius: 14; offset.y: 4; blur: 12; color: ST.C.shadowSoft }
             ClippingRectangle {
                 id: art
                 x: 16; y: 16; width: 58; height: 58; radius: 14
@@ -309,8 +266,8 @@ Item {
             Column {
                 x: 86; y: 22; spacing: 2
                 width: parent.width - 100
-                Text { width: parent.width; elide: Text.ElideRight; text: NH.trackTitle(parent.parent.p); color: strip.cream; font.family: strip.font; font.pixelSize: 16; font.weight: Font.DemiBold }
-                Text { width: parent.width; elide: Text.ElideRight; text: NH.trackArtist(parent.parent.p); color: strip.dim; font.family: strip.font; font.pixelSize: 12 }
+                Text { width: parent.width; elide: Text.ElideRight; text: NH.trackTitle(parent.parent.p); color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.xl; font.weight: Font.DemiBold }
+                Text { width: parent.width; elide: Text.ElideRight; text: NH.trackArtist(parent.parent.p); color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.md }
             }
             // little level bars that dance while playing
             Row {
@@ -365,13 +322,13 @@ Item {
             readonly property var w: strip.home ? strip.home.weather : null
             readonly property bool ok: !!w && w.available === true
             readonly property var today: strip.home ? strip.home.today : null
-            Text { x: 16; y: 34; text: NH.tempLabel(parent.w ? parent.w.tempC : 0, parent.ok); color: strip.cream; font.family: strip.font; font.pixelSize: 44; font.weight: Font.DemiBold }
+            Text { x: 16; y: 34; text: NH.tempLabel(parent.w ? parent.w.tempC : 0, parent.ok); color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.d3; font.weight: Font.DemiBold }
             Image { anchors.right: parent.right; anchors.rightMargin: 14; y: 40; width: 40; height: 40; sourceSize: Qt.size(80, 80); source: strip.home ? strip.home.weatherArt : ""; visible: parent.ok }
             Text {
                 x: 16; y: 114; width: parent.width - 32; elide: Text.ElideRight
                 text: !parent.ok ? "Weather unavailable"
                     : String(parent.w.description || "") + (parent.today ? " · " + NH.weatherLine("", parent.today.tempMax, parent.today.tempMin) : "")
-                color: strip.dim; font.family: strip.font; font.pixelSize: 11
+                color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm
             }
             Pointer {} Tap { onTapped: strip.pageRequested(1) }
         }
@@ -381,15 +338,15 @@ Item {
         id: calendarCard
         Item {
             readonly property var next: strip.home && strip.home.upcoming && strip.home.upcoming.length ? strip.home.upcoming[0] : null
-            Text { x: 16; y: 16; text: W.monthShort(clock.date); color: strip.cream; font.family: strip.font; font.pixelSize: 24; font.weight: Font.Bold }
+            Text { x: 16; y: 16; text: W.monthShort(clock.date); color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.d1; font.weight: Font.Bold }
             Row {
                 anchors.right: parent.right; anchors.rightMargin: 16; y: 12; spacing: 14
                 Repeater {
                     model: W.weekLine(clock.date)
                     Column {
                         required property var modelData
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.letter; color: strip.dim; font.family: strip.font; font.pixelSize: 9 }
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.day; color: modelData.today ? strip.accent : strip.cream; font.family: strip.font; font.pixelSize: 15; font.weight: Font.DemiBold }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.letter; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.xs }
+                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.day; color: modelData.today ? strip.accent : strip.cream; font.family: strip.font; font.pixelSize: ST.T.xl; font.weight: Font.DemiBold }
                     }
                 }
             }
@@ -398,8 +355,8 @@ Item {
                 Rectangle { x: 10; y: 12; width: 3; height: 40; radius: 1.5; color: parent.parent.next ? parent.parent.next.colour : strip.off }
                 Column {
                     x: 22; y: 12; spacing: 3; width: parent.width - 32
-                    Text { width: parent.width; elide: Text.ElideRight; text: parent.parent.parent.next ? parent.parent.parent.next.title : "Nothing coming up"; color: strip.cream; font.family: strip.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-                    Text { width: parent.width; elide: Text.ElideRight; text: parent.parent.parent.next ? parent.parent.parent.next.when : "Your day is free"; color: strip.dim; font.family: strip.font; font.pixelSize: 11 }
+                    Text { width: parent.width; elide: Text.ElideRight; text: parent.parent.parent.next ? parent.parent.parent.next.title : "Nothing coming up"; color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.lg; font.weight: Font.DemiBold }
+                    Text { width: parent.width; elide: Text.ElideRight; text: parent.parent.parent.next ? parent.parent.parent.next.when : "Your day is free"; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm }
                 }
             }
             Pointer {} Tap { onTapped: strip.viewRequested("calendar") }
@@ -414,7 +371,7 @@ Item {
             readonly property string state: strip.home ? strip.home.timerState : "idle"
             readonly property bool idle: !t || state === "idle"
             readonly property real progress: timers && t ? (timers.now, timers.progress(t)) : 0
-            Text { x: 16; y: 13; text: parent.state === "ringing" ? "Time's up" : "Focus timer"; color: strip.dim; font.family: strip.font; font.pixelSize: 11; font.weight: Font.DemiBold }
+            Text { x: 16; y: 13; text: parent.state === "ringing" ? "Time's up" : "Focus timer"; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm; font.weight: Font.DemiBold }
             Shape {
                 id: ring
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -432,7 +389,7 @@ Item {
             Text {
                 anchors.centerIn: ring
                 text: parent.idle ? "25:00" : W.mmss(strip.home ? strip.home.timerLeft : 0)
-                color: strip.cream; font.family: strip.font; font.pixelSize: 17; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+                color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.xl; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
             }
             Key {
                 objectName: "widgetTimerKey"
@@ -461,8 +418,8 @@ Item {
             readonly property var s: strip.disk ? W.storageLine(strip.disk.used, strip.disk.total) : { big: "--", small: "" }
             Row {
                 x: 16; y: 36; spacing: 6
-                Text { id: big; text: parent.parent.s.big; color: strip.cream; font.family: strip.font; font.pixelSize: 40; font.weight: Font.DemiBold }
-                Text { anchors.baseline: big.baseline; text: parent.parent.s.small; color: strip.dim; font.family: strip.font; font.pixelSize: 11 }
+                Text { id: big; text: parent.parent.s.big; color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.d3; font.weight: Font.DemiBold }
+                Text { anchors.baseline: big.baseline; text: parent.parent.s.small; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm }
             }
             Row {
                 x: 16; y: 108; spacing: 4
@@ -483,9 +440,9 @@ Item {
         id: awakeCard
         Item {
             readonly property bool on: KeepAwake.enabled
-            Text { x: 16; y: 13; text: "Stay awake"; color: strip.dim; font.family: strip.font; font.pixelSize: 11; font.weight: Font.DemiBold }
+            Text { x: 16; y: 13; text: "Stay awake"; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm; font.weight: Font.DemiBold }
             Text { x: 16; y: 40; text: "󰅶"; font.family: strip.mdi; font.pixelSize: 34; color: parent.on ? strip.accent : strip.cream }
-            Text { x: 16; y: 110; text: parent.on ? "On" : "Off"; color: strip.cream; font.family: strip.font; font.pixelSize: 16; font.weight: Font.DemiBold }
+            Text { x: 16; y: 110; text: parent.on ? "On" : "Off"; color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.xl; font.weight: Font.DemiBold }
             Rectangle {
                 objectName: "widgetAwakeSwitch"
                 anchors.right: parent.right; anchors.rightMargin: 14; y: 106
@@ -493,7 +450,7 @@ Item {
                 color: parent.on ? strip.accent : "#202126"
                 border.width: 1; border.color: parent.on ? "transparent" : "#14000000"
                 Behavior on color { ColorAnimation { duration: 160 } }
-                RectangularShadow { x: knob.x; y: knob.y; width: 22; height: 22; radius: 11; offset.y: 2; blur: 6; color: "#b3000000" }
+                RectangularShadow { x: knob.x; y: knob.y; width: 22; height: 22; radius: 11; offset.y: 2; blur: 6; color: ST.C.shadowSoft }
                 Rectangle {
                     id: knob
                     x: parent.parent.on ? parent.width - width - 3 : 3; y: 3; width: 22; height: 22; radius: 11
@@ -520,7 +477,7 @@ Item {
                 Column {
                     anchors.centerIn: parent; spacing: 4
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: "󰄀"; font.family: strip.mdi; font.pixelSize: 24; color: strip.cream; opacity: 0.8 }
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Tap to look"; color: strip.dim; font.family: strip.font; font.pixelSize: 11 }
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Tap to look"; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm }
                 }
             }
             Pointer {} Tap { onTapped: strip.pageRequested(5) }
@@ -539,7 +496,7 @@ Item {
                         required property var modelData
                         spacing: 8
                         Text { text: modelData.icon; font.family: strip.mdi; font.pixelSize: 16; color: strip.cream; width: 18 }
-                        Text { text: modelData.name; color: strip.cream; font.family: strip.font; font.pixelSize: 12; width: 82; elide: Text.ElideRight }
+                        Text { text: modelData.name; color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.md; width: 82; elide: Text.ElideRight }
                         Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             width: 62; height: 8; radius: 4; color: strip.off
@@ -551,8 +508,8 @@ Item {
             Column {
                 visible: strip.deviceList.length === 0
                 x: 16; y: 46; spacing: 4
-                Text { text: "No devices"; color: strip.cream; font.family: strip.font; font.pixelSize: 14; font.weight: Font.DemiBold }
-                Text { text: "Mice, keyboards and buds\nwith a battery show here"; color: strip.dim; font.family: strip.font; font.pixelSize: 11 }
+                Text { text: "No devices"; color: strip.cream; font.family: strip.font; font.pixelSize: ST.T.lg; font.weight: Font.DemiBold }
+                Text { text: "Mice, keyboards and buds\nwith a battery show here"; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.sm }
             }
         }
     }
@@ -572,12 +529,12 @@ Item {
                         Text {
                             x: 10; anchors.verticalCenter: parent.verticalCenter; width: 172; elide: Text.ElideRight
                             text: W.clipLine(modelData.text, modelData.kind || modelData.type)
-                            color: index ? strip.dim : strip.cream; font.family: strip.font; font.pixelSize: 11
+                            color: index ? strip.dim : strip.cream; font.family: strip.font; font.pixelSize: ST.T.sm
                         }
                     }
                 }
             }
-            Text { visible: parent.clips.length === 0; x: 16; y: 50; text: "Nothing copied yet"; color: strip.dim; font.family: strip.font; font.pixelSize: 12 }
+            Text { visible: parent.clips.length === 0; x: 16; y: 50; text: "Nothing copied yet"; color: strip.dim; font.family: strip.font; font.pixelSize: ST.T.md }
             Pointer {} Tap { onTapped: strip.pageRequested(7) }
         }
     }
@@ -591,7 +548,7 @@ Item {
                 wrapMode: Text.Wrap; elide: Text.ElideRight; maximumLineCount: 5
                 text: parent.note ? String(parent.note.text) : "No notes yet"
                 color: parent.note ? strip.cream : strip.dim
-                font.family: strip.font; font.pixelSize: 12; lineHeight: 1.25
+                font.family: strip.font; font.pixelSize: ST.T.md; lineHeight: 1.25
             }
         }
     }

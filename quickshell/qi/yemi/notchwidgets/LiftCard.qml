@@ -6,22 +6,23 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
 import "notchwidgets.js" as W
+import "../islandstyle.js" as ST
 
 Item {
     id: card
     property real u: 1
-    property real radius: W.CARD_R * u
-    property color topColor: "#393a41"
-    property color bottomColor: "#24252a"
+    property real radius: ST.R.card * u
+    property color topColor: ST.C.cardTop
+    property color bottomColor: ST.C.cardBottom
     property bool lifted: false        // dragged or pressed: a deeper shadow
 
     RectangularShadow {
         anchors.fill: parent
         radius: card.radius
-        offset.y: (card.lifted ? 10 : 4) * card.u
-        blur: (card.lifted ? 26 : 16) * card.u
+        offset.y: (card.lifted ? ST.SHADOW.lifted.y : ST.SHADOW.card.y) * card.u
+        blur: (card.lifted ? ST.SHADOW.lifted.blur : ST.SHADOW.card.blur) * card.u
         spread: 1
-        color: "#e6000000"
+        color: ST.C.shadow
     }
     Shape {
         anchors.fill: parent

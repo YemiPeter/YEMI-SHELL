@@ -17,7 +17,8 @@ in `docs/ISLAND-DASHBOARD.md`, "Widget strip"), so the island looks like one thi
    the main thing big in the middle, pills or one round key at the bottom.
 5. **The owner's colours:** the accent comes from the wallpaper.
 
-Code to reuse: `qi/yemi/notchwidgets/LiftCard.qml` (one lifted card), `notchwidgets.js squircle()`,
+Shared values (colours, corners, spacing, shadows, the text-size scale): `qi/yemi/islandstyle.js`; read them,
+do not hard-code. Code to reuse: `qi/yemi/notchwidgets/LiftCard.qml` (one lifted card), `RaisedKey.qml` (a round key), `notchwidgets.js squircle()`,
 `notchhome.js liftView()` (add a view there to give it the grey island and smaller corners), the grey island
 and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
