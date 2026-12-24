@@ -13,8 +13,11 @@ var VOLUME_ROW = 34     // the volume line above the speakers
 var MAX_ROWS = 4        // speakers shown at once; more scroll
 var PAD = 22            // rosa's page padding on each side (IslandDashboard: body - 44)
 
-function size(u, outputsOpen, lyricsOpen, outputCount) {
+var IDLE_EXTRA = 50     // the idle card is taller: the record, the controls, and the songs played lately
+
+function size(u, outputsOpen, lyricsOpen, outputCount, idle) {
     var k = u > 0 ? u : 1
+    if (idle) return { width: Math.round((CARD_W + 2 * PAD) * k), height: Math.round((CARD_H + IDLE_EXTRA + 2 * PAD) * k) }
     // Lyrics and the speaker list never show together: the lyrics squeeze the card and hide its output key.
     var w = (lyricsOpen ? CARD_SQ + LYRICS_W : CARD_W) + 2 * PAD
     var extra = outputsOpen && !lyricsOpen ? VOLUME_ROW + outputRows(outputCount) * OUTPUT_ROW : 0
@@ -72,3 +75,23 @@ function lineOpacity(index, current) {
 }
 
 var RADIUS = 32         // the corners, as the Quickintosh player (rosa's own rule rounds up to 52)
+
+// Looks for the idle card's record and keys (owner, 2026-12-24: 3D now; clay or glass to pick later).
+// key: the round keys (top and bottom of the face, the rim light, the shadow); main: the play key;
+// record: the record's face; halo: how strong the breathing ring gets.
+var LOOKS = {
+    depth: { key: { top: "#3a3a40", bottom: "#1b1b1f", rim: "#55ffffff", shadow: "#a0000000", ink: "#f2f2f5" },
+             main: { top: "#ffffff", bottom: "#c9c9cf", rim: "#ffffffff", shadow: "#b0000000", ink: "#141416" },
+             record: { top: "#26262b", bottom: "#0c0c0e", groove: "#2c2c31", sheen: "#22ffffff" },
+             shadowY: 3, halo: 0.32, radius: 0.5 },
+    clay:  { key: { top: "#4a4a56", bottom: "#33333d", rim: "#40ffffff", shadow: "#80000000", ink: "#f5f5ff" },
+             main: { top: "#f0eefe", bottom: "#cfcaf2", rim: "#ffffffff", shadow: "#90000000", ink: "#2b2650" },
+             record: { top: "#3a3a46", bottom: "#24242c", groove: "#44444f", sheen: "#30ffffff" },
+             shadowY: 5, halo: 0.26, radius: 0.5 },
+    glass: { key: { top: "#26ffffff", bottom: "#0dffffff", rim: "#4dffffff", shadow: "#40000000", ink: "#ffffff" },
+             main: { top: "#59ffffff", bottom: "#26ffffff", rim: "#80ffffff", shadow: "#50000000", ink: "#ffffff" },
+             record: { top: "#1fffffff", bottom: "#08ffffff", groove: "#26ffffff", sheen: "#33ffffff" },
+             shadowY: 2, halo: 0.4, radius: 0.5 }
+}
+
+function look(name) { return LOOKS[name] || LOOKS.depth }

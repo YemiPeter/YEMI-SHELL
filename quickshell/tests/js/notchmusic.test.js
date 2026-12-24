@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={IDLE_EXTRA,LOOKS,look,RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -94,4 +94,20 @@ test("lyrics fade around the line being sung", () => {
 test("the card is exactly the Quickintosh player: 420 x 162, corners 32", () => {
     assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: 420, height: 162 });
     assert.strictEqual(M.RADIUS, 32);
+});
+
+test("idle: a taller card whatever else was open", () => {
+    const base = M.CARD_H + 2 * M.PAD;
+    assert.deepStrictEqual(J(M.size(1, false, false, 0, true)), { width: M.CARD_W + 2 * M.PAD, height: base + M.IDLE_EXTRA });
+    assert.strictEqual(M.size(1, true, true, 3, true).height, base + M.IDLE_EXTRA);
+});
+
+test("looks: 3D by default, clay and glass ready", () => {
+    for (const n of ["depth", "clay", "glass"]) {
+        const l = M.look(n);
+        for (const k of ["key", "main", "record"]) assert.ok(l[k] && l[k].top && l[k].bottom, n + " " + k);
+        assert.ok(l.shadowY >= 0 && l.halo > 0);
+    }
+    assert.strictEqual(M.look("nope"), M.LOOKS.depth);
+    assert.strictEqual(M.look(undefined), M.LOOKS.depth);
 });

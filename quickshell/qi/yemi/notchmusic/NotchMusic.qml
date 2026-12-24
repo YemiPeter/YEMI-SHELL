@@ -35,11 +35,60 @@ Item {
     function p(x) { return Math.round(x * u) }
 
     readonly property var outputList: NM.outputs(Pipewire.nodes.values, Pipewire.defaultAudioSink)
-    readonly property var wantSize: NM.size(u, outputsOpen, lyricsOpen, outputList.length)
+    readonly property var wantSize: NM.size(u, outputsOpen, lyricsOpen, outputList.length, idle)
+    // The idle card's look: "depth" (3D, now), "clay" or "glass" (notchmusic.js LOOKS; a setting later).
+    property string look: "depth"
+    readonly property var lk: NM.look(look)
     onShownChanged: if (!shown) { outputsOpen = false; lyricsOpen = false }
     onLyricsOpenChanged: if (lyricsOpen) outputsOpen = false
 
     PwObjectTracker { objects: root.outputsOpen ? root.outputList : [] }
+
+    // A raised round key for the idle card: a face lit from above, a rim light, a shadow under it; it
+    // sinks a little when pressed. `main` is the bright play key. Colours from the look (notchmusic.js).
+    component Key3D: Item {
+        id: key
+        property real d: root.p(32)
+        property string icon
+        property string label
+        property bool main: false
+        signal activated()
+        readonly property var c: main ? root.lk.main : root.lk.key
+        readonly property bool down: keyTap.pressed
+        width: d; height: d + root.p(root.lk.shadowY)
+        opacity: enabled ? 1 : 0.38
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        Rectangle {   // the shadow under it
+            x: 0; y: root.p(root.lk.shadowY)
+            width: key.d; height: key.d; radius: width / 2
+            color: key.c.shadow
+        }
+        Rectangle {   // the face
+            id: keyFace
+            width: key.d; height: key.d; radius: width * root.lk.radius
+            y: key.down ? root.p(root.lk.shadowY) * 0.7 : 0
+            Behavior on y { NumberAnimation { duration: 90 } }
+            scale: keyHover.hovered && key.enabled && !key.down ? 1.05 : 1
+            Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            gradient: Gradient {
+                GradientStop { position: 0; color: key.down ? key.c.bottom : key.c.top }
+                GradientStop { position: 1; color: key.down ? key.c.top : key.c.bottom }
+            }
+            border.width: 1; border.color: "#14ffffff"
+            Rectangle {   // the rim light along the top
+                anchors.fill: parent; anchors.margins: 1
+                radius: width / 2
+                gradient: Gradient {
+                    GradientStop { position: 0; color: Qt.alpha(key.c.rim, 0.35) }
+                    GradientStop { position: 0.35; color: "transparent" }
+                }
+            }
+            ShelfIcon { anchors.centerIn: parent; size: Math.round(key.d * 0.42); icon: key.icon; color: key.c.ink }
+        }
+        HoverHandler { id: keyHover; enabled: key.enabled; cursorShape: Qt.PointingHandCursor }
+        TapHandler { id: keyTap; enabled: key.enabled; onTapped: key.activated() }
+        Accessible.role: Accessible.Button; Accessible.name: key.label
+    }
 
     // ---- the player ---------------------------------------------------------------------------------
     readonly property bool playing: MprisState.isPlaying
@@ -72,7 +121,8 @@ Item {
         objectName: "notchMusicCard"
         anchors.left: parent.left; anchors.top: parent.top
         width: root.lyricsOpen ? root.p(NM.CARD_SQ) - root.p(14) : parent.width
-        height: root.p(NM.CARD_H) + outputsBox.height
+        height: root.p(NM.CARD_H) + outputsBox.height + (root.idle ? root.p(NM.IDLE_EXTRA) : 0)
+        Behavior on height { NumberAnimation { duration: root.easeMs; easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: root.easeMs; easing.type: Easing.OutCubic } }
 
         // the playing face fades out for the idle face
@@ -373,60 +423,79 @@ Item {
         } // face
 
         // ---- nothing playing (owner, 2026-12-24) ------------------------------------------------------------
-        // The dark record with its breathing halo (the owner's favourite). With songs remembered: the last
-        // one's cover sits in the record like a label, "Last played" and the song beside it with one play
-        // key (it starts that song again; no previous / next while nothing plays), and the songs before it
-        // under that, a tap plays one. Nothing remembered: the record and "Nothing playing", centred.
+        // A raised, 3D face (the look can turn clay or glass later: `look`). The dark record with its
+        // breathing halo (the owner's favourite) holds the last song's cover as its label; beside it "Last
+        // played", the song, and raised previous / play-pause / next keys (play carries on a paused player,
+        // or starts the last song again). Under them the songs before it; a tap plays one. Nothing
+        // remembered yet: the record, "Nothing playing" and the keys, centred.
         Item {
             id: idleFace
             objectName: "notchMusicIdle"
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-            height: root.p(NM.CARD_H)
+            height: root.p(NM.CARD_H + NM.IDLE_EXTRA)
             opacity: root.idle ? 1 : 0
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration: root.easeMs } }
             readonly property var last: QsServices.RecentMusic.last
-            readonly property var before: QsServices.RecentMusic.list.slice(1, 3)
+            readonly property var before: QsServices.RecentMusic.list.slice(1, 4)
             readonly property bool remembered: !!last
 
-            // the record: on the left with songs, centred above the title without
+            // the record
             Item {
                 id: disc
                 objectName: "notchMusicRecord"
-                width: root.p(idleFace.remembered ? 92 : 64); height: width
-                x: idleFace.remembered ? root.p(8) : (idleFace.width - width) / 2
-                y: idleFace.remembered ? (idleFace.height - height) / 2 : root.p(10)
+                width: root.p(idleFace.remembered ? 96 : 64); height: width
+                x: idleFace.remembered ? root.p(6) : (idleFace.width - width) / 2
+                y: root.p(idleFace.remembered ? 10 : 6)
                 Rectangle {   // the breathing halo
                     anchors.centerIn: parent
-                    width: parent.width + root.p(10); height: width; radius: width / 2
+                    width: parent.width + root.p(12); height: width; radius: width / 2
                     color: "transparent"; border.width: root.p(2); border.color: root.accent
                     opacity: 0.12
                     SequentialAnimation on opacity {
                         running: root.idle && root.watching && root.easeMs > 0
                         loops: Animation.Infinite
-                        NumberAnimation { to: 0.32; duration: 1800; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: root.lk.halo; duration: 1800; easing.type: Easing.InOutSine }
                         NumberAnimation { to: 0.08; duration: 1800; easing.type: Easing.InOutSine }
                     }
                 }
-                Rectangle {   // the record and its grooves
+                Rectangle {   // its shadow on the card
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: root.p(root.lk.shadowY * 2)
+                    width: parent.width; height: width; radius: width / 2
+                    color: "#000000"; opacity: 0.7
+                }
+                Rectangle {   // the face: lit from above
                     anchors.fill: parent
                     radius: width / 2
-                    color: "#161618"
-                    border.width: 1; border.color: "#2a2a2e"
-                    Repeater {
-                        model: [0.84, 0.7]
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: root.lk.record.top }
+                        GradientStop { position: 1; color: root.lk.record.bottom }
+                    }
+                    border.width: 1; border.color: "#1affffff"
+                    Repeater {   // the grooves
+                        model: [0.9, 0.78, 0.66]
                         Rectangle {
                             required property real modelData
                             anchors.centerIn: parent
                             width: disc.width * modelData; height: width; radius: width / 2
-                            color: "transparent"; border.width: 1; border.color: "#232327"
+                            color: "transparent"; border.width: 1; border.color: root.lk.record.groove
+                        }
+                    }
+                    Rectangle {   // the sheen across the top
+                        anchors.fill: parent; anchors.margins: 1
+                        radius: width / 2
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: root.lk.record.sheen }
+                            GradientStop { position: 0.5; color: "transparent" }
                         }
                     }
                 }
                 ClippingRectangle {   // the label: the last song's cover, else a note
                     anchors.centerIn: parent
-                    width: disc.width * 0.46; height: width; radius: width / 2
-                    color: "#26262a"
+                    width: disc.width * 0.44; height: width; radius: width / 2
+                    color: "#2a2a30"
+                    border.width: 1; border.color: "#26ffffff"
                     Image {
                         id: labelArt
                         anchors.fill: parent
@@ -435,133 +504,135 @@ Item {
                         fillMode: Image.PreserveAspectCrop
                         asynchronous: true
                     }
-                    ShelfIcon { anchors.centerIn: parent; visible: labelArt.status !== Image.Ready; size: root.p(14); icon: "notch/music.svg"; color: "#8e8e93" }
+                    ShelfIcon { anchors.centerIn: parent; visible: labelArt.status !== Image.Ready; size: root.p(14); icon: "notch/music.svg"; color: "#9a9aa0" }
                 }
                 Rectangle {   // the spindle
                     anchors.centerIn: parent
-                    width: root.p(5); height: width; radius: width / 2; color: "#0b0b0c"
+                    width: root.p(6); height: width; radius: width / 2
+                    color: "#0b0b0c"; border.width: 1; border.color: "#33ffffff"
                 }
                 HoverHandler { enabled: !!idleFace.last && !!idleFace.last.uri; cursorShape: Qt.PointingHandCursor }
                 TapHandler { enabled: !!idleFace.last && !!idleFace.last.uri; onTapped: QsServices.RecentMusic.play(idleFace.last) }
             }
 
-            // nothing remembered: the title centred under the record
-            Text {
-                objectName: "notchMusicIdleEmpty"
-                visible: !idleFace.remembered
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: disc.bottom; anchors.topMargin: root.p(14)
-                text: "Nothing playing"
-                color: "white"
-                font.family: ShelfStyle.displayFamily; font.pixelSize: root.p(15); font.weight: Font.DemiBold
+            // the song beside the record (or "Nothing playing" under it)
+            Column {
+                id: songText
+                x: idleFace.remembered ? disc.x + disc.width + root.p(22) : 0
+                width: idleFace.width - x
+                y: idleFace.remembered ? root.p(8) : disc.y + disc.height + root.p(10)
+                spacing: root.p(1)
+                Text {
+                    visible: idleFace.remembered
+                    text: "Last played"
+                    color: "#8e8e93"; font.family: ShelfStyle.textFamily; font.pixelSize: root.p(10.5); font.weight: Font.DemiBold
+                }
+                Text {
+                    objectName: "notchMusicIdleTitle"
+                    width: parent.width
+                    horizontalAlignment: idleFace.remembered ? Text.AlignLeft : Text.AlignHCenter
+                    text: idleFace.remembered ? idleFace.last.title : "Nothing playing"
+                    color: "white"; elide: Text.ElideRight; textFormat: Text.PlainText
+                    font.family: ShelfStyle.displayFamily; font.pixelSize: root.p(15); font.weight: Font.DemiBold
+                }
+                Text {
+                    width: parent.width
+                    visible: idleFace.remembered && text !== ""
+                    text: RecentMusicJs.subline(idleFace.last)
+                    color: "#9a9aa0"; elide: Text.ElideRight; textFormat: Text.PlainText
+                    font.family: ShelfStyle.textFamily; font.pixelSize: root.p(12)
+                }
             }
 
-            // with songs: the last one and its play key, then the ones before it
-            Item {
-                id: songs
-                visible: idleFace.remembered
-                anchors.left: disc.right; anchors.leftMargin: root.p(20)
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                height: lastRow.height + (recentRow.visible ? recentRow.height + root.p(10) : 0)
-
-                Item {
-                    id: lastRow
-                    objectName: "notchMusicLastPlayed"
-                    width: parent.width; height: root.p(52)
-                    Column {
-                        anchors.left: parent.left; anchors.right: resumeKey.left; anchors.rightMargin: root.p(10)
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: root.p(1)
-                        Text {
-                            text: "Last played"
-                            color: "#8e8e93"; font.family: ShelfStyle.textFamily; font.pixelSize: root.p(10.5); font.weight: Font.DemiBold
-                        }
-                        Text {
-                            objectName: "notchMusicIdleTitle"
-                            width: parent.width
-                            text: idleFace.last ? idleFace.last.title : ""
-                            color: "white"; elide: Text.ElideRight; textFormat: Text.PlainText
-                            font.family: ShelfStyle.displayFamily; font.pixelSize: root.p(15); font.weight: Font.DemiBold
-                        }
-                        Text {
-                            width: parent.width
-                            visible: text !== ""
-                            text: RecentMusicJs.subline(idleFace.last)
-                            color: "#9a9aa0"; elide: Text.ElideRight; textFormat: Text.PlainText
-                            font.family: ShelfStyle.textFamily; font.pixelSize: root.p(12)
-                        }
-                    }
-                    // one play key: the last song again (a paused player just carries on)
-                    ShelfButton {
-                        id: resumeKey
-                        objectName: "notchMusicResume"
-                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                        implicitWidth: root.p(36); implicitHeight: root.p(36); iconSize: root.p(15); radius: width / 2
-                        icon: "notch/play.svg"; foreground: "#1c1c1f"; selected: true; selectedColor: "white"
-                        enabled: MprisState.canTogglePlaying || (!!idleFace.last && !!idleFace.last.uri)
-                        opacity: enabled ? 1 : 0.35
-                        accessibleLabel: "Play the last song"
-                        onClicked: {
-                            if (MprisState.canTogglePlaying) MprisState.togglePlaying();
-                            else QsServices.RecentMusic.play(idleFace.last);
-                        }
+            // previous / play-pause / next, raised
+            Row {
+                id: idleKeys
+                objectName: "notchMusicIdleControls"
+                x: idleFace.remembered ? songText.x : (idleFace.width - width) / 2
+                y: idleFace.remembered ? root.p(64) : songText.y + songText.height + root.p(10)
+                spacing: root.p(12)
+                Key3D {
+                    objectName: "notchMusicIdlePrevious"
+                    anchors.verticalCenter: parent.verticalCenter
+                    d: root.p(32); icon: "notch/skip-back.svg"; label: "Previous track"
+                    enabled: MprisState.canGoPrevious
+                    onActivated: MprisState.previous()
+                }
+                Key3D {
+                    objectName: "notchMusicResume"
+                    anchors.verticalCenter: parent.verticalCenter
+                    d: root.p(40); main: true
+                    icon: root.playing ? "notch/pause.svg" : "notch/play.svg"
+                    label: root.playing ? "Pause" : "Play"
+                    enabled: MprisState.canTogglePlaying || (!!idleFace.last && !!idleFace.last.uri)
+                    onActivated: {
+                        if (MprisState.canTogglePlaying) MprisState.togglePlaying();
+                        else QsServices.RecentMusic.play(idleFace.last);
                     }
                 }
+                Key3D {
+                    objectName: "notchMusicIdleNext"
+                    anchors.verticalCenter: parent.verticalCenter
+                    d: root.p(32); icon: "notch/skip-forward.svg"; label: "Next track"
+                    enabled: MprisState.canGoNext
+                    onActivated: MprisState.next()
+                }
+            }
 
-                // the songs before it
-                Row {
-                    id: recentRow
-                    objectName: "notchMusicRecent"
-                    visible: idleFace.before.length > 0
-                    anchors.top: lastRow.bottom; anchors.topMargin: root.p(10)
-                    width: parent.width
-                    spacing: root.p(8)
-                    readonly property real chipW: (width - spacing) / 2
-                    Repeater {
-                        model: idleFace.before
-                        Rectangle {
-                            required property var modelData
-                            required property int index
-                            objectName: "notchMusicRecent" + index
-                            width: recentRow.chipW; height: root.p(38); radius: root.p(12)
-                            color: chipHover.hovered && modelData.uri ? "#26262a" : "#1a1a1d"
-                            Behavior on color { ColorAnimation { duration: 120 } }
-                            ClippingRectangle {
-                                id: chipCover
-                                anchors.left: parent.left; anchors.leftMargin: root.p(5); anchors.verticalCenter: parent.verticalCenter
-                                width: root.p(28); height: width; radius: root.p(7)
-                                color: "#2a2a2e"
-                                Image {
-                                    id: chipArt
-                                    anchors.fill: parent
-                                    source: modelData.art || ""
-                                    sourceSize: Qt.size(80, 80)
-                                    fillMode: Image.PreserveAspectCrop
-                                    asynchronous: true
-                                }
-                                ShelfIcon { anchors.centerIn: parent; visible: chipArt.status !== Image.Ready; size: root.p(12); icon: "notch/music.svg"; color: "#8e8e93" }
-                            }
-                            Column {
-                                anchors.left: chipCover.right; anchors.leftMargin: root.p(8)
-                                anchors.right: parent.right; anchors.rightMargin: root.p(8)
-                                anchors.verticalCenter: parent.verticalCenter
-                                Text {
-                                    width: parent.width
-                                    text: modelData.title
-                                    color: "white"; elide: Text.ElideRight; textFormat: Text.PlainText
-                                    font.family: ShelfStyle.textFamily; font.pixelSize: root.p(11.5); font.weight: Font.DemiBold
-                                }
-                                Text {
-                                    width: parent.width
-                                    text: modelData.artist || modelData.player || ""
-                                    color: "#8e8e93"; elide: Text.ElideRight; textFormat: Text.PlainText
-                                    font.family: ShelfStyle.textFamily; font.pixelSize: root.p(10.5)
-                                }
-                            }
-                            HoverHandler { id: chipHover; enabled: !!modelData.uri; cursorShape: Qt.PointingHandCursor }
-                            TapHandler { enabled: !!modelData.uri; onTapped: QsServices.RecentMusic.play(modelData) }
+            // the songs before it
+            Row {
+                id: recentRow
+                objectName: "notchMusicRecent"
+                visible: idleFace.remembered && idleFace.before.length > 0
+                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                spacing: root.p(8)
+                readonly property real chipW: (width - 2 * spacing) / 3
+                Repeater {
+                    model: idleFace.before
+                    Rectangle {
+                        required property var modelData
+                        required property int index
+                        objectName: "notchMusicRecent" + index
+                        width: recentRow.chipW; height: root.p(40); radius: root.p(13)
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: chipHover.hovered && modelData.uri ? "#2c2c31" : "#202024" }
+                            GradientStop { position: 1; color: chipHover.hovered && modelData.uri ? "#1e1e22" : "#151518" }
                         }
+                        border.width: 1; border.color: "#12ffffff"
+                        ClippingRectangle {
+                            id: chipCover
+                            anchors.left: parent.left; anchors.leftMargin: root.p(6); anchors.verticalCenter: parent.verticalCenter
+                            width: root.p(28); height: width; radius: root.p(7)
+                            color: "#2a2a2e"
+                            Image {
+                                id: chipArt
+                                anchors.fill: parent
+                                source: modelData.art || ""
+                                sourceSize: Qt.size(80, 80)
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                            }
+                            ShelfIcon { anchors.centerIn: parent; visible: chipArt.status !== Image.Ready; size: root.p(12); icon: "notch/music.svg"; color: "#8e8e93" }
+                        }
+                        Column {
+                            anchors.left: chipCover.right; anchors.leftMargin: root.p(8)
+                            anchors.right: parent.right; anchors.rightMargin: root.p(8)
+                            anchors.verticalCenter: parent.verticalCenter
+                            Text {
+                                width: parent.width
+                                text: modelData.title
+                                color: "white"; elide: Text.ElideRight; textFormat: Text.PlainText
+                                font.family: ShelfStyle.textFamily; font.pixelSize: root.p(11.5); font.weight: Font.DemiBold
+                            }
+                            Text {
+                                width: parent.width
+                                text: modelData.artist || modelData.player || ""
+                                color: "#8e8e93"; elide: Text.ElideRight; textFormat: Text.PlainText
+                                font.family: ShelfStyle.textFamily; font.pixelSize: root.p(10.5)
+                            }
+                        }
+                        HoverHandler { id: chipHover; enabled: !!modelData.uri; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { enabled: !!modelData.uri; onTapped: QsServices.RecentMusic.play(modelData) }
                     }
                 }
             }
