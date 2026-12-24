@@ -21,6 +21,7 @@ qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/qi/yemi"
 cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
+cp -r "$qs_root/qi/yemi/notchstats" "$tmp/qi/yemi/notchstats"
 # Fakes of the shell services the left column reads (Players, the pill's Events).
 cp -r "$here/fakes/." "$tmp/" 2>/dev/null || true
 # The island lays out repeating events with the shell's own services/repeats.js.
@@ -298,17 +299,38 @@ ShellRoot {
                 if (find(home, "notchClaudeWeekly").text !== "Weekly 31%") bad.push("weekly " + find(home, "notchClaudeWeekly").text);
                 // ---- Step 6: Stats card ----
                 home.resources = fakeResources;
-                if (fakeResources.watchers !== 0) bad.push("monitor watched on Home");
+                find(home, "notchStatsCard").probeEnabled = false;   // the test feeds the readings
+                if (find(home, "notchStatsCard").shown) bad.push("stats card reads the machine on Home");
                 if (home.view !== "home") bad.push("not on Home");
                 find(home, "notchStatsSlot").activated();
                 phase = 16; step.interval = 300;
             } else if (phase === 16) {
                 if (home.view !== "stats") bad.push("Stats button did not open Stats");
                 if (!find(home, "notchStatsBody").visible || find(home, "notchHomeBody").visible) bad.push("Stats card not swapped in for Home");
-                if (fakeResources.watchers !== 1) bad.push("monitor not watched while Stats shows: " + fakeResources.watchers);
-                if (find(home, "notchCpuValue").text !== "12%") bad.push("cpu " + find(home, "notchCpuValue").text);
-                if (find(home, "notchMemoryValue").text !== "32%") bad.push("memory " + find(home, "notchMemoryValue").text);
-                if (find(home, "notchMemoryDetail").text !== "4.9 / 15 GB") bad.push("memory detail " + find(home, "notchMemoryDetail").text);
+                const card = find(home, "notchStatsCard");
+                if (!card.shown) bad.push("stats card not reading while it shows");
+                card.take(JSON.stringify({ cpu: { pct: 12.4, cores: [10, 95, 30, 20], ghz: 2.1, temp: 52, top: [{ name: "firefox", pct: 9.5 }] },
+                    mem: { total: 16 * 1073741824, apps: 8 * 1073741824, cache: 4 * 1073741824, free: 4 * 1073741824, swapTotal: 8 * 1073741824, swapUsed: 0, top: [] },
+                    disk: { total: 500 * 1073741824, used: 480 * 1073741824, read: 0, write: 2048 },
+                    gpu: { kind: "clock", pct: 27, mhz: 300, maxMhz: 1100 }, net: { down: 2516582, up: 1024, iface: "wlan0" },
+                    temps: [{ chip: "coretemp", label: "Package id 0", c: 52 }], fans: [{ rpm: 2200, max: 5800 }],
+                    battery: { pct: 8, status: "Discharging", minutes: 20, health: 73 }, uptime: 7955, load: [1.5, 1.2, 1.0] }));
+                if (texts(find(home, "notchRingCpu"), []).join(" | ").indexOf("12%") < 0) bad.push("cpu ring " + texts(find(home, "notchRingCpu"), []).join(" | "));
+                if (texts(find(home, "notchRingMem"), []).join(" | ").indexOf("50%") < 0 || texts(find(home, "notchRingMem"), []).join(" | ").indexOf("8.0 / 16.0 GB") < 0) bad.push("memory ring " + texts(find(home, "notchRingMem"), []).join(" | "));
+                if (find(home, "notchRingDisk").ringTint.toString() !== "#e24b4a") bad.push("a 96% full disk is not red: " + find(home, "notchRingDisk").ringTint);
+                if (find(home, "notchCoreBars").children.length < 4) bad.push("no bar per core");
+                if (texts(find(home, "notchTileBattery"), []).join(" | ").indexOf("20 min left") < 0) bad.push("battery tile " + texts(find(home, "notchTileBattery"), []).join(" | "));
+                if (texts(find(home, "notchTileUptime"), []).join(" | ").indexOf("2h 12m") < 0) bad.push("uptime tile " + texts(find(home, "notchTileUptime"), []).join(" | "));
+                if (texts(find(home, "notchStatsGraph"), []).join(" | ").indexOf("↓ 2.4 MB/s") < 0) bad.push("network speed " + texts(find(home, "notchStatsGraph"), []).join(" | "));
+                // a tap on the CPU ring shows the CPU graph with the busiest apps; again, back to the network
+                find(home, "notchRingCpu").tapped();
+                if (card.graphMetric !== "cpu" || texts(find(home, "notchGraphFooter"), []).join(" | ").indexOf("firefox  9.5%") < 0) bad.push("CPU ring did not show the CPU graph and apps: " + texts(find(home, "notchGraphFooter"), []).join(" | "));
+                find(home, "notchRingCpu").tapped();
+                if (card.graphMetric !== "net") bad.push("second tap did not go back to the network");
+                // the hour view with no history yet says so
+                card.range = "1h";
+                if (!find(home, "notchGraphEmpty").visible) bad.push("empty hour shows no note");
+                card.range = "1m";
                 // The left pill names Stats; the Stats button became Home and stays out.
                 if (find(home, "notchTabName").text !== "Stats") bad.push("left pill does not name Stats");
                 if (find(home, "notchStats").icon !== "home") bad.push("Stats button did not turn into Home");
@@ -316,9 +338,9 @@ ShellRoot {
                 // Tapping it goes back Home (then Stats again for the checks below).
                 find(home, "notchStatsSlot").activated();
                 if (home.view !== "home") bad.push("Home button did not go back Home");
-                // Home tab goes back; the monitor stops.
+                // Home tab goes back; the card stops reading.
                 home.view = "home";
-                if (fakeResources.watchers !== 0) bad.push("monitor still watched back on Home");
+                if (find(home, "notchStatsCard").shown) bad.push("stats card still reading back on Home");
                 if (find(home, "notchTabName").text !== "Home") bad.push("back on Home the left pill does not say Home");
                 if (find(home, "notchStats").icon !== "stats" || find(home, "notchStatsSlot").staysOut) bad.push("back on Home the button is not Stats again");
                 // ---- C1: the Calendar card ----

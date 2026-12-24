@@ -8,6 +8,8 @@ Singleton {
     property bool scanning: false
     property var active: null
     property string ssid: "Not Connected"
+    property bool connected: false
+    property int signalStrength: 0
     property var saved: []
     signal connectionFailed(string reason)
     property string lastConnect: ""

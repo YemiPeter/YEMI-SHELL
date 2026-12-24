@@ -8,3 +8,4 @@ singleton Network 1.0 Network.qml
 singleton SystemUsage 1.0 SystemUsage.qml
 singleton TimerService 1.0 TimerService.qml
 singleton OnlineCalendars 1.0 OnlineCalendars.qml
+singleton StatsHistory 1.0 StatsHistory.qml

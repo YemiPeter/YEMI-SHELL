@@ -1,6 +1,6 @@
 // YEMI-Shell: rosa's island Home in the NotchBar design (docs/ISLAND-DASHBOARD.md), steps 1-6: the top row,
 // the left column (now playing, month calendar), the middle column (weather, Up Next) and the right column
-// (Claude usage ring, timer); and the Stats card (step 6: CPU and memory) the island morphs into.
+// (Claude usage ring, timer); and the Stats card (qi/yemi/notchstats/: rings, a graph, tiles) the island morphs into.
 // `view` ("home" or "stats") is this page's; rosa's dashboard sizes its body from it (notchhome.js VIEWS)
 // and passes `shown` (the dashboard is open): closing it resets the view, the reveal and the calendar.
 //   Left:  one pill on a slightly lighter capsule naming the card shown (Home, Stats...).
@@ -29,6 +29,7 @@ import "../../../services/repeats.js" as RP
 import "../../../services" as QsServices
 import "../../../modules/pill/Singletons" as PillS
 import "../../../singletons" as QsSingletons
+import "../notchstats" as NotchStats
 
 Item {
     id: root
@@ -180,12 +181,12 @@ Item {
     readonly property var usage: (clock.date, NH.usageView(usageReader.loaded ? usageReader.text() : "", Date.now() / 1000))
     readonly property color claudeOrange: "#d97757"
 
-    // ---- Step 6: data for the Stats card ----------------------------------------------------
-    // Quickintosh's ResourcesState (over the shell's SystemUsage), handed in by rosa's dashboard. It is
-    // watched only while the Stats card is showing, so nothing samples CPU or memory at rest.
+    // ---- the Stats card ------------------------------------------------------------------------
+    // The owner's mix (2026-12-24): qi/yemi/notchstats/NotchStats.qml reads the machine itself
+    // (scripts/stats-probe.py) only while it shows. `resources` is still handed in by rosa's dashboard
+    // but no longer watched.
     property var resources: null
     readonly property bool statsShown: active && view === "stats"
-    property bool watching: false
 
     // Opens the Settings window, on a page for the quick buttons (notchhome.js SETTINGS_PAGE); the
     // dashboard closes as the window takes over.
@@ -196,16 +197,6 @@ Item {
                                             : ["bash", Quickshell.shellDir + "/scripts/open-settings.sh", page]);
         root.settingsRequested();
     }
-    onStatsShownChanged: root.syncWatch()
-    onResourcesChanged: root.syncWatch()
-    Component.onDestruction: if (watching && resources) resources.watch(false)
-    function syncWatch() {
-        const want = statsShown && !!resources;
-        if (want === watching) return;
-        watching = want;
-        if (resources) resources.watch(want);
-    }
-    readonly property var usageNow: resources ? resources.usage : null
     Timer { id: leaveDelay; interval: NH.HIDE_DELAY; onTriggered: root.near = false }
     // The zone sits behind the buttons, so a button sliding under a still cursor takes the hover from it
     // (owner's bug, 2026-12-23: the buttons went out and in on their own). The cursor on the zone or on
@@ -520,7 +511,7 @@ Item {
                 onActivated: root.view = NH.slotTarget("calendar", root.view)
             }
 
-            // Stats: CPU and memory; the island morphs into its card.
+            // Stats: rings, a graph and tiles (qi/yemi/notchstats/); the island morphs into its card.
             // On Stats this button is Home (it stays out), and takes the island back.
             HiddenSlot {
                 order: 1
@@ -1820,113 +1811,18 @@ Item {
         }
       }
 
-      // Stats (step 6): CPU and memory.
-      Row {
+      // Stats: the owner's mix of rings, a graph and tiles (qi/yemi/notchstats/).
+      Item {
         id: statsBody
         objectName: "notchStatsBody"
         anchors.fill: parent
         visible: root.view === "stats"
-        spacing: NH.px(14, root.u)
-
-        component StatCard: Rectangle {
-            id: card
-            property string title
-            property string value
-            property string detail
-            default property alias graph: graphSlot.data
-            width: (statsBody.width - statsBody.spacing) / 2
-            height: statsBody.height
-            radius: NH.px(18, root.u)
-            color: "#0e0e10"
-            border.width: 1
-            border.color: "#1c1c20"
-            Column {
-                anchors.fill: parent
-                anchors.margins: NH.px(16, root.u)
-                spacing: NH.px(4, root.u)
-                Text {
-                    text: card.title
-                    color: "#7c7c84"
-                    font.family: root.font
-                    font.pixelSize: NH.px(11, root.u)
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: NH.px(1, root.u)
-                }
-                Text {
-                    objectName: card.objectName + "Value"
-                    text: card.value
-                    color: "white"
-                    font.family: root.font
-                    font.pixelSize: NH.px(30, root.u)
-                    font.weight: Font.DemiBold
-                    font.features: { "tnum": 1 }
-                }
-                Text {
-                    objectName: card.objectName + "Detail"
-                    text: card.detail
-                    visible: text !== ""
-                    color: "#9b9ba1"
-                    font.family: root.font
-                    font.pixelSize: NH.px(11.5, root.u)
-                }
-            }
-            Item {
-                id: graphSlot
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.margins: NH.px(16, root.u)
-                height: NH.px(56, root.u)
-            }
-        }
-
-        StatCard {
-            objectName: "notchCpu"
-            title: "CPU"
-            value: root.usageNow ? NH.pctLabel(root.usageNow.cpuPerc) : "--"
-            detail: root.usageNow && root.usageNow.cpuTemp > 0 ? Math.round(root.usageNow.cpuTemp) + "°C" : ""
-            // CPU over the last minute.
-            Shape {
-                id: spark
-                anchors.fill: parent
-                preferredRendererType: Shape.CurveRenderer
-                readonly property var pts: NH.sparkPoints(root.usageNow ? root.usageNow.cpuUsageHistory : [], width, height)
-                visible: pts.length > 1
-                ShapePath {
-                    strokeColor: root.accent
-                    strokeWidth: NH.px(2, root.u)
-                    fillColor: "transparent"
-                    joinStyle: ShapePath.RoundJoin
-                    capStyle: ShapePath.RoundCap
-                    startX: spark.pts.length ? spark.pts[0].x : 0
-                    startY: spark.pts.length ? spark.pts[0].y : 0
-                    PathPolyline { path: spark.pts.map(p => Qt.point(p.x, p.y)) }
-                }
-            }
-        }
-
-        StatCard {
-            objectName: "notchMemory"
-            title: "MEMORY"
-            value: root.usageNow ? NH.pctLabel(root.usageNow.memPerc) : "--"
-            detail: root.usageNow ? NH.memLabel(root.usageNow.memUsed, root.usageNow.memTotal) : ""
-            // Used memory as a bar.
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                height: NH.px(8, root.u)
-                radius: height / 2
-                color: root.capsule
-                Rectangle {
-                    objectName: "notchMemoryBar"
-                    height: parent.height
-                    radius: height / 2
-                    color: "#60a5fa"
-                    width: parent.width * (root.usageNow ? Math.max(0, Math.min(1, root.usageNow.memPerc)) : 0)
-                    Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-                }
-            }
+        NotchStats.NotchStats {
+            id: statsCard
+            anchors.fill: parent
+            shown: root.statsShown
+            u: root.u
+            family: root.font
         }
       }
     }

@@ -239,9 +239,9 @@ test("Claude usage: a window that has reset reads 0; nothing saved reads unavail
     assert.strictEqual(N.usageView("{}", now).available, false);
 });
 
-test("views: Home is the big card, Stats a smaller one; unknown views fall back to Home", () => {
+test("views: Home and Stats are the same size (owner, 2026-12-24); unknown views fall back to Home", () => {
     assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify({ width: 800, height: 368 }));
-    assert.ok(N.viewSize("stats").width < 800 && N.viewSize("stats").height < 368);
+    assert.strictEqual(JSON.stringify(N.viewSize("stats")), JSON.stringify(N.viewSize("home")));
     assert.strictEqual(N.normView("nope"), "home");
     assert.strictEqual(JSON.stringify(N.viewSize(undefined)), JSON.stringify(N.viewSize("home")));
 });

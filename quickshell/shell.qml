@@ -79,6 +79,8 @@ ShellRoot {
     readonly property var firstRun: QsServices.FirstRunExperience
     // Calendar reminders (island Calendar card, C3) run from start, dashboard open or not.
     readonly property var reminders: QsServices.Reminders
+    // Stats card history (CPU, memory, network a minute, 24 hours kept) records from start.
+    readonly property var statsHistory: QsServices.StatsHistory
 
     // Every `qs ipc call` entry point lives in Ipc.qml.
     Ipc {

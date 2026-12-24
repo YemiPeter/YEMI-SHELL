@@ -22,3 +22,4 @@ singleton FirstRunExperience FirstRunExperience.qml
 singleton CavaService CavaService.qml
 singleton OnlineCalendars OnlineCalendars.qml
 singleton Reminders Reminders.qml
+singleton StatsHistory StatsHistory.qml

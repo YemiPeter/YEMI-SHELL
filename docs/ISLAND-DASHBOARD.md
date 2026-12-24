@@ -158,3 +158,16 @@ Polish (the fancier layout)
 | C2 Calendar: add events | done (2026-12-23): "+" on the Calendar card; title, all day or start/end (typed freely: 9, 930, 2pm), reminder (none, at time, 5/15/30 min, 1 hour), and where: this computer or a synced calendar that takes writes (`scripts/calendar-write.py`, through Evolution Data Server) |
 | C3 Calendar: reminders | done (2026-12-23): `services/Reminders.qml` (started from shell.qml) checks every 20 s, own events and synced ones (their own alarms), notifies once (kept in `reminders-fired.json`); late by up to 10 min still fires |
 | C4 Calendar: edit and delete | done (2026-12-23): pencil and bin on hover; delete asks once; a repeating synced event is not changed from the island (it says so) |
+
+## Stats card, the owner's mix (2026-12-24)
+One card, the size of Home (`qi/yemi/notchstats/`). Top: four rings, CPU (GHz, temperature, a bar per
+core), memory (used of total, cache, a split bar: programs, cache, free), GPU (busy % when the driver tells;
+on this Intel UHD only its clock, since live use needs root) and disk (used of total, read plus write
+speed). Bottom left: one graph, the network by default (down, up, today's total, Wi-Fi); a tap on the CPU
+or memory ring, or the chips, shows that instead with the three busiest apps; 1 minute, 1 hour or 24 hours.
+Bottom right: tiles for temperature (CPU, SSD, board), fan (RPM of its top speed), battery (time left or
+to full), uptime, load and swap. Readings turn amber, then red, past `notchstats.js` LIMITS.
+Live readings: `scripts/stats-probe.py live`, running only while the card shows. History:
+`services/StatsHistory.qml` runs `stats-probe.py record` once a minute from start (24 hours kept in
+`~/.local/state/yemi-shell/stats-history.json`). Later: ping, power mode switch, quitting an app from the
+card, a heat warning on the closed island.
