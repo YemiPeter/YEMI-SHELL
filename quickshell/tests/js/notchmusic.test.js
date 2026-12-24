@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,idleHint,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -37,8 +37,6 @@ test("idle: no player, or a player with no song that is not playing", () => {
     assert.strictEqual(M.isIdle(true, "  ", false), true);
     assert.strictEqual(M.isIdle(true, "", true), false); // a stream with no title still plays
     assert.strictEqual(M.isIdle(true, "Song", false), false); // paused is not idle
-    assert.match(M.idleHint("Spotify"), /^Spotify is open/);
-    assert.match(M.idleHint(""), /Spotify or your browser/);
 });
 
 test("title scroll: only the overflow, never rushed", () => {

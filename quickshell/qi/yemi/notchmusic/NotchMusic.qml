@@ -6,7 +6,7 @@
 // lyrics key squeezes the card (title cut, output hidden) and slides a see-through panel in on the right:
 // one big line in the middle, the ones around it fading, close at the top right. Everything opens and
 // closes with an ease, as Droppy does. A long title scrolls while the pointer is on it. With nothing
-// playing the card shows a quiet idle face instead.
+// playing the card shows a quiet idle face instead: "Nothing playing" and previous, play, next.
 // Not taken from the reference (owner): the player badge on the cover, the camera.
 import QtQuick
 import QtQuick.Controls
@@ -424,11 +424,13 @@ Item {
                     color: "white"; elide: Text.ElideRight
                     font.family: ShelfStyle.displayFamily; font.pixelSize: root.p(17); font.weight: Font.DemiBold
                 }
-                Text {
-                    width: parent.width
-                    text: NM.idleHint(MprisState.identity)
-                    color: "#9a9aa0"; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
-                    font.family: ShelfStyle.textFamily; font.pixelSize: root.p(12)
+                // previous / play / next, so a paused player can be started again from here
+                MediaTransport {
+                    objectName: "notchMusicIdleControls"
+                    height: root.p(34)
+                    spacing: root.p(12)
+                    playing: root.playing
+                    buttonWidth: root.p(38)
                 }
             }
         }

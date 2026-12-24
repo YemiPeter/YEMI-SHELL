@@ -28,11 +28,6 @@ function outputRows(count) { return Math.max(1, Math.min(MAX_ROWS, count || 0)) 
 // Nothing to show: no player, or a player with no song that is not playing.
 function isIdle(hasPlayer, title, playing) { return !hasPlayer || (!String(title || "").trim() && !playing) }
 
-function idleHint(identity) {
-    var who = String(identity || "").trim()
-    return who ? who + " is open. Play something to see it here." : "Play music in Spotify or your browser to see it here."
-}
-
 // The title scroll: how far a long title moves, and how long that takes (about 40 px a second, never rushed).
 function scrollDistance(textWidth, boxWidth) { return Math.max(0, Math.ceil((textWidth || 0) - (boxWidth || 0))) }
 function scrollMs(distance) { return Math.max(900, Math.round((distance || 0) * 25)) }
