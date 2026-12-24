@@ -185,6 +185,7 @@ PanelWindow {
     Timer{interval:250;running:panel.prewarmCursor<panel.prewarmPages.length;repeat:true;onTriggered:{const next=Object.assign({},panel.visitedPages);next[panel.prewarmPages[panel.prewarmCursor++]]=true;panel.visitedPages=next}}
     function selectPage(index) {
         if(index<0 || index>14)return;
+        if(index===2){notchGo(0,"stats");return} // YEMI-Shell: one Stats
         if(!visitedPages[index]){const next=Object.assign({},visitedPages);next[index]=true;visitedPages=next}
         pendingPage=index;page=index;
     }
@@ -353,7 +354,7 @@ PanelWindow {
                             active:!!panel.visitedPages[index]
                             visible:panel.page===index
                             enabled:visible && panel.expandedBody
-                            sourceComponent:[(QsSingletons.Flags.islandDashboard ? notchHome:overview),forecast,performance,notchMusic /* YEMI-Shell: one media player */,notifications,cameraFull,tray,clipboard,library,lyrics,audioApps,activities,awake,widgetDetail,storage][index]
+                            sourceComponent:[notchHome /* YEMI-Shell: one Home */,forecast,performance,notchMusic /* YEMI-Shell: one media player */,notifications,cameraFull,tray,clipboard,library,lyrics,audioApps,activities,awake,widgetDetail,storage][index]
                         }
                     }
                 }
@@ -449,7 +450,6 @@ PanelWindow {
         const current=Math.max(0,pages.indexOf(panel.page));panel.selectPage(pages[(current+(delta<0 ? 1:pages.length-1))%pages.length])
     }
     WheelHandler{parent:body;acceptedDevices:PointerDevice.TouchPad;onWheel:event=>{if(Math.abs(event.angleDelta.x)>Math.abs(event.angleDelta.y)){panel.navigationSwipe(event.angleDelta.x);event.accepted=true}else event.accepted=false}}
-    Component {id:overview;HomeEditor{onOpenPage:page=>panel.selectPage(page)}}
     Component{id:storage;StorageShelf{}}
     Component {id:tray;FileTray{}}
     Component {id:clipboard;ClipboardShelf{}}
@@ -460,7 +460,7 @@ PanelWindow {
     Component {id:awake;StayAwakeShelf{}}
     Component {id:activities;ActivitiesShelf{hub:panel.hub;onOpenPage:page=>panel.selectPage(page)}}
 
-    Component{id:performance;ShelfStats{}}
+    Component{id:performance;Item{}} // YEMI-Shell: one Stats (the owner's card; selectPage(2) opens it)
 
     function clockText(seconds) {
         const value = Math.max(0, Math.floor(seconds))

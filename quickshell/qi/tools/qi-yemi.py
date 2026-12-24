@@ -1717,6 +1717,80 @@ for _old in ('rosa/overlays/cards/NetCard.qml', 'rosa/overlays/cards/VpnCard.qml
         os.remove(os.path.join(QI, _old))
         print('removed', _old)
 
+
+# Owner, 2026-12-24 ("the card I created, remove rosa's own so I don't have a duplicate"): the owner's
+# Home, Stats and Calendar cards are the only ones. Quickintosh's old Home (HomeEditor) and performance page
+# (ShelfStats) and rosa's system-rings, processes and calendar panels go; whatever asked for them opens the
+# owner's cards on the NotchBar dashboard instead.
+def onlyownerdashboard(s):
+    if 'YEMI-Shell: one Home' not in s:
+        old = '(QsSingletons.Flags.islandDashboard ? notchHome:overview)'
+        assert s.count(old) == 1, 'page list'
+        s = s.replace(old, 'notchHome /* YEMI-Shell: one Home */')
+        old = '    Component {id:overview;HomeEditor{onOpenPage:page=>panel.selectPage(page)}}\n'
+        assert s.count(old) == 1, 'overview'
+        s = s.replace(old, '')
+        old = '    Component{id:performance;ShelfStats{}}\n'
+        assert s.count(old) == 1, 'performance'
+        s = s.replace(old, '    Component{id:performance;Item{}} // YEMI-Shell: one Stats (the owner\'s card; selectPage(2) opens it)\n')
+        old = '    function selectPage(index) {\n        if(index<0 || index>14)return;\n'
+        assert s.count(old) == 1, 'selectPage'
+        s = s.replace(old, '    function selectPage(index) {\n        if(index<0 || index>14)return;\n'
+                           '        if(index===2){notchGo(0,"stats");return} // YEMI-Shell: one Stats\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', onlyownerdashboard)
+
+def onlyownershelfhome(s):
+    old = ' Component{id:stats;ShelfStats{}}\n'
+    if s.count(old) == 1:
+        s = s.replace(old, ' Component{id:stats;Item{}} // YEMI-Shell: one Stats (the owner\'s card)\n')
+    return s
+
+patch('island-shelf/ShelfHome.qml', onlyownershelfhome)
+
+def onlyownerpanels(s):
+    if 'YEMI-Shell: one Stats and Calendar' not in s:
+        old = ('        var loader = ({system:systemPanel,processes:processesPanel,calendar:calendarPanel,timers:timerPanel})[name]\n')
+        assert s.count(old) == 1, 'openPanel'
+        s = s.replace(old,
+            '        // YEMI-Shell: one Stats and Calendar: the owner\'s cards on the NotchBar dashboard\n'
+            '        if (name === "system" || name === "processes" || name === "calendar") {\n'
+            '            if (root.locked) return false\n'
+            '            ShelfState.yemiViewRequest = ""\n'
+            '            ShelfState.yemiViewRequest = name === "calendar" ? "calendar" : "stats"\n'
+            '            ShelfState.reveal(0)\n'
+            '            return true\n'
+            '        }\n'
+            '        var loader = ({timers:timerPanel})[name]\n')
+        old = '        for (var loader of [systemPanel, processesPanel, calendarPanel, timerPanel])\n'
+        assert s.count(old) == 1, 'closeAuxiliary'
+        s = s.replace(old, '        for (var loader of [timerPanel])\n')
+        a = s.index('    Timer {\n        id: systemPanelCloseDelay\n')
+        b = s.index('    LazyLoader { id:timerPanel;')
+        s = s[:a] + s[b:]
+        old = ('        function onSysOpen() {\n'
+               '            if (systemPanel.active && systemPanel.item && systemPanel.item.shown) {\n'
+               '                systemPanel.item.close()\n'
+               '            } else {\n'
+               '                root.openPanel("system")\n'
+               '            }\n'
+               '        }\n')
+        assert s.count(old) == 1, 'sysOpen'
+        s = s.replace(old, '        function onSysOpen() { root.openPanel("system") }\n')
+        old = '        function onCalendarAt(ms) { root.openPanel("calendar");Qt.callLater(function(){if(calendarPanel.item)calendarPanel.item.select(new Date(ms))}) }\n'
+        assert s.count(old) == 1, 'calendarAt'
+        s = s.replace(old, '        function onCalendarAt(ms) { root.openPanel("calendar") }\n')
+    return s
+
+patch('RosaIntegration.qml', onlyownerpanels)
+
+for _old in ('island-shelf/HomeEditor.qml', 'island-shelf/ShelfStats.qml', 'rosa/panels/SysRings.qml',
+             'rosa/panels/Procs.qml', 'rosa/panels/Calendar.qml'):
+    if os.path.exists(os.path.join(QI, _old)):
+        os.remove(os.path.join(QI, _old))
+        print('removed', _old)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

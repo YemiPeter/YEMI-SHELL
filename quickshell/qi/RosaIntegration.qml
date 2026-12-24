@@ -43,11 +43,19 @@ Scope {
         Rosa.Island {}
     }
     function closeAuxiliary(except) {
-        for (var loader of [systemPanel, processesPanel, calendarPanel, timerPanel])
+        for (var loader of [timerPanel])
             if (loader !== except) loader.active = false
     }
     function openPanel(name) {
-        var loader = ({system:systemPanel,processes:processesPanel,calendar:calendarPanel,timers:timerPanel})[name]
+        // YEMI-Shell: one Stats and Calendar: the owner's cards on the NotchBar dashboard
+        if (name === "system" || name === "processes" || name === "calendar") {
+            if (root.locked) return false
+            ShelfState.yemiViewRequest = ""
+            ShelfState.yemiViewRequest = name === "calendar" ? "calendar" : "stats"
+            ShelfState.reveal(0)
+            return true
+        }
+        var loader = ({timers:timerPanel})[name]
         if (!loader || root.locked) return false
         closeAuxiliary(loader)
         settingsOpening()
@@ -55,35 +63,13 @@ Scope {
         Qt.callLater(function(){if(loader.item) loader.item.shown = true})
         return true
     }
-    Timer {
-        id: systemPanelCloseDelay
-        interval: 800
-        onTriggered: if(systemPanel.item && !systemPanel.item.shown) systemPanel.active=false
-    }
-    LazyLoader {
-        id:systemPanel; active:false
-        RosaPanels.SysRings {
-            onShownChanged: {
-                if(shown) systemPanelCloseDelay.stop()
-                else systemPanelCloseDelay.restart()
-            }
-        }
-    }
-    LazyLoader { id:processesPanel; active:false; RosaPanels.Procs { onShownChanged: { if(!shown) processesPanel.active=false } } }
-    LazyLoader { id:calendarPanel; active:false; RosaPanels.Calendar { onShownChanged: { if(!shown) calendarPanel.active=false } } }
     LazyLoader { id:timerPanel; active:false; RosaPanels.TimerPanel { onShownChanged: { if(!shown) timerPanel.active=false } } }
     Connections {
         target: RosaServices.IslandBus
         function onScreenshotSaved(path){if(islandLoader.item)islandLoader.item.shot(path)}
-        function onSysOpen() {
-            if (systemPanel.active && systemPanel.item && systemPanel.item.shown) {
-                systemPanel.item.close()
-            } else {
-                root.openPanel("system")
-            }
-        }
+        function onSysOpen() { root.openPanel("system") }
         function onProcsOpen() { root.openPanel("processes") }
-        function onCalendarAt(ms) { root.openPanel("calendar");Qt.callLater(function(){if(calendarPanel.item)calendarPanel.item.select(new Date(ms))}) }
+        function onCalendarAt(ms) { root.openPanel("calendar") }
     }
     Process {
         running: root.enabled && !root.locked && !!islandLoader.item && RosaServices.IslandConfig.on("shot")

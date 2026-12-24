@@ -493,13 +493,18 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHHOME ok'; then
     echo "DONE bad=1"; exit 1
 fi
 dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-for want in 'NHJ.scaleFor(IslandConfig.s("shelfWidth"))' 'u: panel.notchScale' 'enabled: panel.expanded && !panel.notchTyping' 'onTypingChanged: panel.notchTyping = typing' 'NotchHome.NotchHome' 'QsSingletons.Flags.islandDashboard ? notchHome:overview' 'NotchBar shape follows' 'NotchBar spring' 'objectName: "notchNav"' 'Region { item: notchNav; radius: 22 }' 'onNotchViewRequestChanged' 'notchMusic /* YEMI-Shell: one media player */' 'NotchMusic.NotchMusic' 'NotchBar music fixed size'; do
+for want in 'NHJ.scaleFor(IslandConfig.s("shelfWidth"))' 'u: panel.notchScale' 'enabled: panel.expanded && !panel.notchTyping' 'onTypingChanged: panel.notchTyping = typing' 'NotchHome.NotchHome' 'notchHome /* YEMI-Shell: one Home */' 'if(index===2){notchGo(0,"stats");return}' 'NotchBar shape follows' 'NotchBar spring' 'objectName: "notchNav"' 'Region { item: notchNav; radius: 22 }' 'onNotchViewRequestChanged' 'notchMusic /* YEMI-Shell: one media player */' 'NotchMusic.NotchMusic' 'NotchBar music fixed size'; do
     grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 done
 grep -qF 'wideKind==="" || wideKind==="media"){toggleDashboardFromPointer()' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && [ ! -e "$qs_root/qi/island-shelf/ShelfMedia.qml" ] && [ ! -e "$qs_root/qi/island-shelf/FloatingMusic.qml" ] && [ ! -e "$qs_root/qi/island-shelf/QueueShelf.qml" ] \
   && ! grep -rqwE "ShelfMedia|FloatingMusic|QueueShelf" --include=*.qml "$qs_root/qi" \
   || { echo "rosa: tap-to-dashboard patch missing, or Quickintosh's media player is back (qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
+# One Home, Stats and Calendar (owner, 2026-12-24): rosa's and Quickintosh's duplicates stay gone.
+for gone in qi/island-shelf/HomeEditor.qml qi/island-shelf/ShelfStats.qml qi/rosa/panels/SysRings.qml qi/rosa/panels/Procs.qml qi/rosa/panels/Calendar.qml; do
+    [ ! -e "$qs_root/$gone" ] || { echo "duplicate is back: $gone (qi-yemi.py onlyowner*)"; echo "DONE bad=1"; exit 1; }
+done
+grep -qF 'YEMI-Shell: one Stats and Calendar' "$qs_root/qi/RosaIntegration.qml" || { echo "rosa panels not routed to the owner's cards"; echo "DONE bad=1"; exit 1; }
 # Regression (2026-12-23): a second `visible:` on rosa's floating buttons made the whole dashboard fail
 # to load ("Property value set multiple times"), which took the Mac style down. One binding only.
 nav="$(awk '/id:navigation$/{f=1} f&&/HoverHandler/{exit} f' "$dash" | grep -c 'visible:' || true)"

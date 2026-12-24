@@ -131,7 +131,7 @@ onPositionChanged:e=>{if(pressed){const change=Math.round((mapToGlobal(e.x,e.y).
  Component{id:calendar;ShelfCalendar{detailView:root.detailView;onRequestDetailHeight:height=>root.detailHeightRequested(height)}}
  Component{id:focusComponent;ShelfFocus{}}
  Component{id:notes;ShelfNotes{}}
- Component{id:stats;ShelfStats{}}
+ Component{id:stats;Item{}} // YEMI-Shell: one Stats (the owner's card)
  Component{id:files;HomeUtility{kind:'files';onActivated:root.openPage(6)}}
  Component{id:clipboardWidget;HomeUtility{kind:'clipboard';onActivated:root.openPage(7)}}
  Component{id:audioWidget;AudioShelf{}}
