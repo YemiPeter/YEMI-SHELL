@@ -11,6 +11,7 @@ import "../design"
 import "../reusables"
 import qs.qi.rosa.services
 import qs.qi.services as Native
+import "../../yemi/notchosd" as NotchOsd
 
 Item {
     id: pill
@@ -180,6 +181,8 @@ Item {
     readonly property real eventW: {
         if (!pill.flashing)
             return 0;
+        if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip's width
+            return 300;
         let w;
         if (pill.deskFlash) {
             w = pill.desksW + 20 + pill.deskNumW;
@@ -265,7 +268,7 @@ Item {
 
             readonly property real frac:
                 Math.max(0, Math.min(1, pill.flashFraction))
-            readonly property bool on: pill.osdFlash && pill.flashFraction >= 0
+            readonly property bool on: false // YEMI-Shell: pill step strip replaces the water
 
             x: -(pill.maxWidth - pill.width) / 2
             width: pill.maxWidth
@@ -368,9 +371,17 @@ Item {
             }
         }
 
+        NotchOsd.StepStrip {
+            objectName: "islandPillSteps"
+            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
+            opacity: pill.osdFlash ? 1 : 0
+            visible: opacity > 0.01
+            Behavior on opacity { NumberAnimation { duration: 180 } }
+        }
+
         Item {
             id: middle
-            visible:pill.kind !== "voice"
+            visible:pill.kind !== "voice" && !pill.osdFlash
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             width: pill.coreW

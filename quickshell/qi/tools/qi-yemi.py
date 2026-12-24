@@ -1183,3 +1183,33 @@ def rosasidepill(s):
     return s
 
 patch('RosaIntegration.qml', rosasidepill)
+
+# Owner, 2026-12-24: volume and brightness key presses flash rosa's resting pill (not the wide card), which
+# drew its own water fill, sound-wave mark and rolling percentage. The pill now widens into the 16-step
+# strip (D) instead, muted included.
+def rosapillstrip(s):
+    s = add_import(s, 'import "../../yemi/notchosd" as NotchOsd')
+    if 'YEMI-Shell: pill step strip' not in s:
+        old = '        if (!pill.flashing)\n            return 0;\n        let w;\n'
+        assert s.count(old) == 1, 'eventW'
+        s = s.replace(old, '        if (!pill.flashing)\n            return 0;\n'
+                           '        if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip\'s width\n'
+                           '            return 300;\n        let w;\n')
+        old = '            readonly property bool on: pill.osdFlash && pill.flashFraction >= 0\n'
+        assert s.count(old) == 1, 'water fill'
+        s = s.replace(old, '            readonly property bool on: false // YEMI-Shell: pill step strip replaces the water\n')
+        old = '            id: middle\n            visible:pill.kind !== "voice"\n'
+        assert s.count(old) == 1, 'middle'
+        s = s.replace(old, '            id: middle\n            visible:pill.kind !== "voice" && !pill.osdFlash\n')
+        old = '        Item {\n            id: middle\n'
+        assert s.count(old) == 1, 'middle item'
+        s = s.replace(old, '        NotchOsd.StepStrip {\n'
+                           '            objectName: "islandPillSteps"\n'
+                           '            anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12\n'
+                           '            opacity: pill.osdFlash ? 1 : 0\n'
+                           '            visible: opacity > 0.01\n'
+                           '            Behavior on opacity { NumberAnimation { duration: 180 } }\n'
+                           '        }\n\n' + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosapillstrip)
