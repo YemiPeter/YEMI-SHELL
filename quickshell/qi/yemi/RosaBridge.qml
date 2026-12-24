@@ -1,12 +1,14 @@
 // YEMI-written. In rosa mode (Flags.islandKind "rosa"), the island keys and IPC (Ipc.qml routes
 // them to the island's IslandState) drive rosa's island instead of the hidden notch:
 //  - a tab opens rosa's dashboard on the matching shelf page, the same tab again closes it;
-//  - calendar opens rosa's calendar panel, settings opens the Settings window on Dynamic Island;
+//  - with the NotchBar dashboard on, overview / stats / calendar open the owner's Home, Stats and
+//    Calendar cards; otherwise calendar opens rosa's calendar panel; settings opens the Settings window;
 //  - `qs ipc call island close` closes the dashboard.
 import QtQuick
 import Quickshell
 import qs.qi.services
 import "../../modules/island/services" as IslandSvc
+import "../../singletons" as QsSingletons
 
 Scope {
     id: root
@@ -21,8 +23,18 @@ Scope {
 
     function pageFor(tab) { return pages.hasOwnProperty(tab) ? pages[tab] : 0 }
 
+    // The owner's NotchBar cards (Flags.islandDashboard): Home, Stats and Calendar are views of page 0.
+    readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })
+
     function open(tab) {
         if (tab === "settings") { SettingsLauncher.open("island"); return }
+        if (QsSingletons.Flags.islandDashboard && views.hasOwnProperty(tab || "overview")) {
+            ShelfState.yemiViewRequest = "";
+            ShelfState.yemiViewRequest = views[tab || "overview"];
+            ShelfState.reveal(0);
+            openTab = tab || "overview";
+            return;
+        }
         if (tab === "calendar") { if (integration) integration.openPanel("calendar"); return }
         ShelfState.reveal(pageFor(tab))
         openTab = tab || "overview"

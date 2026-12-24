@@ -1478,6 +1478,28 @@ def rosapowerneutral(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosapowerneutral)
 
+# Owner, 2026-12-24 ("test everything and video"): `qs ipc call island open stats` (and calendar, and the
+# keys routed to them) open the owner's Stats and Calendar cards on the NotchBar dashboard, not
+# Quickintosh's old performance page and rosa's calendar panel (yemi/RosaBridge sends the view).
+def shelfviewrequest(s):
+    if 'yemiViewRequest' not in s:
+        old = ' property bool yemiDashboardOpen:false\n'
+        assert s.count(old) == 1, 'yemiDashboardOpen'
+        s = s.replace(old, old + ' // YEMI-Shell: a NotchBar card to show ("home", "stats", "calendar"), from yemi/RosaBridge\n property string yemiViewRequest:""\n')
+    return s
+
+patch('services/ShelfState.qml', shelfviewrequest)
+
+def rosaviewrequest(s):
+    if 'onYemiViewRequestChanged' not in s:
+        old = '    Connections{target:ShelfState;function onReveal(page){panel.selectPage(page)}'
+        assert s.count(old) == 1, 'reveal'
+        s = s.replace(old, '    // YEMI-Shell: a NotchBar card asked for by yemi/RosaBridge (ipc island open stats / calendar)\n'
+                           '    Connections{target:ShelfState;function onYemiViewRequestChanged(){if(ShelfState.yemiViewRequest)panel.notchGo(0,ShelfState.yemiViewRequest)}}\n' + old)
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaviewrequest)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

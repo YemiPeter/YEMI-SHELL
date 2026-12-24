@@ -216,6 +216,8 @@ PanelWindow {
             }
         }
     }
+    // YEMI-Shell: a NotchBar card asked for by yemi/RosaBridge (ipc island open stats / calendar)
+    Connections{target:ShelfState;function onYemiViewRequestChanged(){if(ShelfState.yemiViewRequest)panel.notchGo(0,ShelfState.yemiViewRequest)}}
     Connections{target:ShelfState;function onReveal(page){panel.selectPage(page)}function onDetailRequested(key){panel.detailWidget=key;panel.selectPage(13)}}
     DropArea{anchors.fill:parent;keys:['text/uri-list'];onEntered:{panel.pointerChanged(true);panel.selectPage(6)}
     onExited:panel.pointerChanged(false)

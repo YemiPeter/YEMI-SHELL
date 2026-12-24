@@ -343,6 +343,8 @@ Singleton {
  signal developerResult(string text,string error)
  // YEMI-Shell: whether the rosa dashboard is open (set by IslandWindow; read by yemi/RosaBridge)
  property bool yemiDashboardOpen:false
+ // YEMI-Shell: a NotchBar card to show ("home", "stats", "calendar"), from yemi/RosaBridge
+ property string yemiViewRequest:""
  signal closeRequested()
  signal reveal(int page)
  function send(event){if(['applicationData','uninstall'].includes(event.action)){if(appJob.running){if(appPendingEvent?.action!=='uninstall')appPendingEvent=event}else{appJobEvent=event;appJob.running=true}return}if(event.action==='archive' || event.action==='unzip')event=Object.assign({},event,{action:'transform',operation:event.action==='archive' ? 'zip':'unzip'});if(event.action==='transform'){if(transformJob.running)return;jobEvent=event;jobCancelled=false;notice='';noticeError=false;transformJob.running=true;return}if(ready)worker.write(JSON.stringify(event)+'\n');else pending=pending.concat([event])}
