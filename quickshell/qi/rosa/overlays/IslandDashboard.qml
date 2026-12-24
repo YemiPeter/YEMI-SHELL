@@ -282,7 +282,7 @@ PanelWindow {
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
         // YEMI-Shell: widget strip grey
-        color: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? "#ff1c1d21"
+        color: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? "#ff17181b"
              : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"

@@ -15,6 +15,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+import Quickshell.Widgets
 import qs.qi.services
 import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
@@ -35,8 +36,8 @@ Item {
     readonly property color accent: QsSingletons.Theme.vermLit
     readonly property color ink: "#111111"   // on the accent
     readonly property color dim: "#8e8e93"
-    readonly property color cardTop: "#34353c"      // look C: lit from the top
-    readonly property color cardBottom: "#1a1b1f"
+    readonly property color cardTop: "#393a41"      // look C: lit from the top, the bottom still
+    readonly property color cardBottom: "#24252a"   // lighter than the island so the edge reads
     readonly property color well: "#1f2024"
     readonly property color off: "#2a2b30"
     readonly property string font: QsSingletons.Theme.font
@@ -114,13 +115,15 @@ Item {
                         transformOrigin: Item.TopLeft
                         transform: Translate { x: drag.active ? drag.translation.x / strip.u : 0 }
 
-                        // look C (owner, 2026-12-24): the card pops out of the island: a soft shadow under
-                        // it, a squircle lit from the top (lighter top, darker bottom) and a faint rim of
-                        // light along its top edge
+                        // look C (owner, 2026-12-24): the card pops out of the island: a squircle lit from
+                        // the top and a soft shadow under it. The shadow is a plain rounded box, so it is
+                        // tucked in behind the card (its corners would show past the squircle's); no
+                        // bright line along the top (it read as a flat top).
                         RectangularShadow {
                             anchors.fill: parent
-                            radius: W.CARD_R + 2
-                            offset.y: drag.active ? 14 : 8
+                            anchors.leftMargin: 8; anchors.rightMargin: 8; anchors.topMargin: 8
+                            radius: W.CARD_R
+                            offset.y: drag.active ? 16 : 11
                             blur: drag.active ? 28 : 20
                             color: "#d9000000"
                         }
@@ -141,8 +144,8 @@ Item {
                                 strokeWidth: 1
                                 strokeGradient: LinearGradient {
                                     x1: 0; y1: 0; x2: 0; y2: W.CARD_H
-                                    GradientStop { position: 0; color: "#2effffff" }
-                                    GradientStop { position: 0.45; color: "#08ffffff" }
+                                    GradientStop { position: 0; color: "#12ffffff" }
+                                    GradientStop { position: 0.5; color: "#05ffffff" }
                                     GradientStop { position: 1; color: "#00ffffff" }
                                 }
                                 PathSvg { path: W.squircle(slot.meta.width, W.CARD_H, W.CARD_R) }
@@ -284,19 +287,23 @@ Item {
     Component {
         id: musicCard
         Item {
+            id: musicItem
             readonly property var p: strip.home ? strip.home.player : null
             readonly property bool playing: !!p && p.isPlaying === true
             RectangularShadow { x: 16; y: 16; width: 58; height: 58; radius: 14; offset.y: 4; blur: 12; color: "#cc000000" }
-            Rectangle {
+            ClippingRectangle {
                 id: art
                 x: 16; y: 16; width: 58; height: 58; radius: 14
-                clip: true
-                gradient: Gradient {
-                    GradientStop { position: 0; color: Qt.darker(strip.accent, 1.1) }
-                    GradientStop { position: 1; color: Qt.darker(strip.accent, 2.6) }
+                color: Qt.darker(strip.accent, 2)
+                Rectangle {
+                    anchors.fill: parent
+                    gradient: Gradient {
+                        GradientStop { position: 0; color: Qt.darker(strip.accent, 1.1) }
+                        GradientStop { position: 1; color: Qt.darker(strip.accent, 2.6) }
+                    }
                 }
                 Text { anchors.centerIn: parent; visible: cover.status !== Image.Ready; text: "󰝚"; font.family: strip.mdi; font.pixelSize: 26; color: strip.cream }
-                Image { id: cover; anchors.fill: parent; source: parent.parent.p && parent.parent.p.trackArtUrl ? parent.parent.p.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: status === Image.Ready }
+                Image { id: cover; anchors.fill: parent; source: musicItem.p && musicItem.p.trackArtUrl ? musicItem.p.trackArtUrl : ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; visible: status === Image.Ready }
             }
             Column {
                 x: 86; y: 22; spacing: 2

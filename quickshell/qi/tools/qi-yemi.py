@@ -1854,13 +1854,13 @@ patch('rosa/overlays/IslandDashboard.qml', rosawidgetstrip)
 
 def rosawidgetgrey(s):
     # The widget strip on a grey island (owner, 2026-12-24, look C: the deep-pop cards' shadows need a
-    # grey ground; the black comes back with the final polish): grey while the strip shows, a faint light
+    # grey ground; the black comes back with the final polish): grey (#17181b) while the strip shows, a faint light
     # from the top, and back to black for every other card.
     if 'YEMI-Shell: widget strip grey' not in s:
         old = '        color: QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black"'
         assert s.count(old) == 1, 'body colour'
         s = s.replace(old, '        // YEMI-Shell: widget strip grey\n'
-                           '        color: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? "#ff1c1d21"\n'
+                           '        color: QsSingletons.Flags.islandDashboard && panel.page===0 && panel.notchView==="widgets" ? "#ff17181b"\n'
                            '             : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black"')
         old = '        border.color: "#12ffffff"\n'
         assert s.count(old) == 1, 'body border'
