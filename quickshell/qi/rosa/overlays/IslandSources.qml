@@ -167,23 +167,13 @@ Scope {
         return /(incoming|входящ\S*)\s+(\S+\s+)?(call|звонок|вызов)|calling you|звонит вам/i.test(t);
     }
 
-    property int lastBt: -1
-
+    // YEMI-Shell: bt: a device connecting or leaving comes from BtEvents (it knows which one)
     Connections {
-        target: Bt
-        function onConnectedCountChanged() {
-            const was = src.lastBt;
-            src.lastBt = Bt.connectedCount;
-            if (was < 0)
-                return;
-            if (Bt.connectedCount > was) {
-                const d = Bt.primary;
-                src.hub.btOn = true;
-                src.hub.flash("bt", Bt.icon(d), Bt.label(d), -1);
-            } else if (Bt.connectedCount < was) {
-                src.hub.btOn = false;
-                src.hub.flash("bt", "󰂲", I18n.t("isle.bt.gone"), -1);
-            }
+        target: QsSvc.BtEvents
+        function onChanged(on) {
+            src.hub.btOn = on;
+            const d = QsSvc.BtEvents.last;
+            src.hub.flash("bt", "", d ? d.name : "", -1, true);
         }
     }
 

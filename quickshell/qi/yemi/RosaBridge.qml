@@ -6,7 +6,6 @@
 //  - `qs ipc call island close` closes the dashboard.
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import qs.qi.services
 import "../../modules/island/services" as IslandSvc
 import "../../singletons" as QsSingletons
@@ -61,12 +60,8 @@ Scope {
         function onYemiDashboardOpenChanged() { if (!ShelfState.yemiDashboardOpen) root.openTab = "" }
     }
 
-    // `qs ipc call island open <tab>` / `close` when the first island's own handler is off (the Mac style
-    // with rosa: IslandState.live is false there), so the same commands work in both styles.
-    IpcHandler {
-        target: "island"
-        enabled: !IslandSvc.IslandState.live
-        function open(tab: string): void { root.open(tab) }
-        function close(): void { root.close() }
-    }
+    // `qs ipc call island open <tab>` / `close` (IslandState's handler) also answer while this bridge runs,
+    // in the Mac style with rosa too, where the first island is not live: one handler, never two.
+    Component.onCompleted: IslandSvc.IslandState.bridged = true
+    Component.onDestruction: IslandSvc.IslandState.bridged = false
 }

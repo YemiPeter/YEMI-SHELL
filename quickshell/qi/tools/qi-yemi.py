@@ -1500,6 +1500,103 @@ def rosaviewrequest(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaviewrequest)
 
+
+# Owner, 2026-12-24: the island's Bluetooth strip (qi/yemi/notchbt/, services/BtEvents.qml). A device
+# connecting or leaving shows the slim strip in the small pill: its icon, name and "Connected" /
+# "Disconnected", the owner's bar battery and the % (Left, Right, Case for earbuds that report them). No
+# wide card, no green border. Rosa's Bluetooth card (BtCard.qml), its activity-layer version and its own
+# connect watcher go.
+def rosabtactivity(s):
+    old = "'power','low' /* YEMI-Shell: power */]"
+    if 'YEMI-Shell: bt' not in s:
+        assert s.count(old) == 1, 'supported'
+        s = s.replace(old, "'power','low' /* YEMI-Shell: power */,'bt' /* YEMI-Shell: bt */]")
+    return s
+
+patch('island-shelf/ActivityData.qml', rosabtactivity)
+
+def rosabtwindow(s):
+    if 'YEMI-Shell: bt' not in s:
+        old = '        || win.hub.kind === "bt" || win.hub.kind === "peri"\n'
+        assert s.count(old) == 1, 'bigEvent bt'
+        s = s.replace(old, '        || win.hub.kind === "peri" // YEMI-Shell: bt: the Bluetooth strip stays small\n')
+        old = '        case "bt":     return win.hub.btOn ? Colors.good : Colors.fgDim;\n'
+        assert s.count(old) == 1, 'bt tint'
+        s = s.replace(old, '        case "bt":     return Colors.outline;\n')
+        old = 'readonly property bool powerQuiet: win.hub.kind === "power" || win.hub.kind === "low"'
+        assert s.count(old) == 1, 'quiet'
+        s = s.replace(old, old + ' || win.hub.kind === "bt"')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosabtwindow)
+
+def rosabtbody(s):
+    if 'YEMI-Shell: bt' not in s:
+        old = '            case "bt":     return btCard;\n'
+        assert s.count(old) == 1, 'bt case'
+        s = s.replace(old, '            // YEMI-Shell: bt: no Bluetooth card (the strip in the small pill)\n')
+        old = ('    Component {\n        id: btCard\n'
+               '        BtCard { tint: body.tint; demo: body.demo; glyph: body.glyph; headline: body.headline }\n    }\n')
+        assert s.count(old) == 1, 'bt component'
+        s = s.replace(old, '')
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosabtbody)
+
+def rosabtsources(s):
+    if 'YEMI-Shell: bt' not in s:
+        a = s.index('    property int lastBt: -1\n')
+        b = s.index('    function periFlash() {', a)
+        s = s[:a] + (
+            '    // YEMI-Shell: bt: a device connecting or leaving comes from BtEvents (it knows which one)\n'
+            '    Connections {\n'
+            '        target: QsSvc.BtEvents\n'
+            '        function onChanged(on) {\n'
+            '            src.hub.btOn = on;\n'
+            '            const d = QsSvc.BtEvents.last;\n'
+            '            src.hub.flash("bt", "", d ? d.name : "", -1, true);\n'
+            '        }\n'
+            '    }\n\n') + s[b:]
+    return s
+
+patch('rosa/overlays/IslandSources.qml', rosabtsources)
+
+def rosabtpill(s):
+    s = add_import(s, 'import "../../yemi/notchbt" as NotchBt')
+    s = add_import(s, 'import "../../yemi/notchbt/notchbt.js" as NotchBtJs')
+    s = add_import(s, 'import qs.services as QsSvcBt')
+    if 'YEMI-Shell: bt strip' not in s:
+        old = '        if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch\'s width\n'
+        assert s.count(old) == 1, 'eventW'
+        s = s.replace(old, '        if (pill.flashKind === "bt") // YEMI-Shell: bt strip: the device strip\'s width\n'
+                           '            return NotchBtJs.stripWidth(QsSvcBt.BtEvents.last) - 24;\n' + old)
+        old = '&& pill.flashKind !== "low" && powerStrip.opacity < 0.02'
+        assert s.count(old) == 1, 'middle'
+        s = s.replace(old, old + ' && pill.flashKind !== "bt" && btStrip.opacity < 0.02')
+        old = '        Item {   // YEMI-Shell: power strip: the split notch, revealed as the island widens\n'
+        assert s.count(old) == 1, 'power wrapper'
+        s = s.replace(old,
+            '        Item {   // YEMI-Shell: bt strip: the device strip, revealed as the island widens\n'
+            '            anchors.fill: parent\n'
+            '            clip: true\n'
+            '            visible: btStrip.opacity > 0.01\n'
+            '            NotchBt.BtStrip {\n'
+            '                id: btStrip\n'
+            '                anchors.centerIn: parent\n'
+            '                width: NotchBtJs.stripWidth(QsSvcBt.BtEvents.last) - 22; height: parent.height\n'
+            '                active: pill.flashKind === "bt"\n'
+            '                opacity: active && pill.width > 160 ? 1 : 0\n'
+            '                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }\n'
+            '            }\n'
+            '        }\n\n' + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosabtpill)
+
+if os.path.exists(os.path.join(QI, 'rosa/overlays/cards/BtCard.qml')):
+    os.remove(os.path.join(QI, 'rosa/overlays/cards/BtCard.qml'))
+    print('removed rosa/overlays/cards/BtCard.qml')
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

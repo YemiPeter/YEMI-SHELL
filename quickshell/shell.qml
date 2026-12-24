@@ -85,6 +85,8 @@ ShellRoot {
     readonly property var recentMusic: QsServices.RecentMusic
     // The island's battery warnings (20, 10, 5 %) watch from start.
     readonly property var powerAlerts: QsServices.PowerAlerts
+    // The island's Bluetooth strip: which device came or went.
+    readonly property var btEvents: QsServices.BtEvents
 
     // Every `qs ipc call` entry point lives in Ipc.qml.
     Ipc {

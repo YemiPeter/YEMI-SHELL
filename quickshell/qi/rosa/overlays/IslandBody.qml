@@ -214,7 +214,7 @@ Item {
             case "voice":  return voiceCard;
             case "call":   return callCard;
             case "jarvis": return jarvisCard;
-            case "bt":     return btCard;
+            // YEMI-Shell: bt: no Bluetooth card (the strip in the small pill)
             case "peri":   return periCard;
             case "low":    return lowCard; // YEMI-Shell: power: the low card
             case "net":    return netCard;
@@ -271,10 +271,6 @@ Item {
     Component {
         id: clipCard
         ClipCard { tint: body.tint; clipImage: body.clipImage; clipText: body.clipText }
-    }
-    Component {
-        id: btCard
-        BtCard { tint: body.tint; demo: body.demo; glyph: body.glyph; headline: body.headline }
     }
     Component {
         id: periCard

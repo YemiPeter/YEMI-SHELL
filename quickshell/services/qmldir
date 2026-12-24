@@ -27,3 +27,4 @@ singleton RecentMusic RecentMusic.qml
 singleton VolumeOrigin VolumeOrigin.qml
 singleton StatsCache StatsCache.qml
 singleton PowerAlerts PowerAlerts.qml
+singleton BtEvents BtEvents.qml

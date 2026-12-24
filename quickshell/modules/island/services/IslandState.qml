@@ -37,9 +37,11 @@ QtObject {
         holds = Math.max(0, holds - 1);
     }
 
+    // Set by qi/yemi/RosaBridge while it runs (rosa's island answers these too, in either bar style).
+    property bool bridged: false
     property IpcHandler ipc: IpcHandler {
         target: "island"
-        enabled: root.live
+        enabled: root.live || root.bridged
 
         function open(tab: string): void { root.openRequested(tab); }
         function close(): void { root.closeRequested(); }
