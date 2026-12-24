@@ -1225,3 +1225,38 @@ def rosaosdnoactivity(s):
     return s
 
 patch('island-shelf/ActivityData.qml', rosaosdnoactivity)
+
+# Owner, 2026-12-24: strip rosa's old volume bar. The 16-step strip (qi/yemi/notchosd/) is the only volume
+# and brightness display now: the pill's water fill, sound-wave mark, mic meter and rolling percentage
+# go, and with them the files only they used (the water card OsdCard, IslandWave, IslandMeter).
+def drop_block(s, head):
+    i = s.find(head)
+    if i < 0:
+        return s
+    depth, j = 0, i
+    while j < len(s):
+        if s[j] == '{':
+            depth += 1
+        elif s[j] == '}':
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    end = s.find('\n', j) + 1
+    if s[i - 2:i] == '\n\n':      # take the blank line before it too
+        i -= 1
+    return s[:i] + s[end:]
+
+def rosaoldosd(s):
+    s = s.replace('    Connections {\n        target: Feedback\n        function onPulseChanged() { waveMark.ripple(); }\n    }\n\n', '')
+    s = drop_block(s, '        Item {\n            id: fill\n')
+    s = drop_block(s, '                    IslandWave {\n                        id: waveMark\n')
+    s = drop_block(s, '                IslandMeter {\n                    id: miniMeter\n')
+    s = drop_block(s, '                RollText {\n                    anchors.verticalCenter: parent.verticalCenter\n                    visible: pill.osdFlash && pill.flashFraction >= 0\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosaoldosd)
+for _old in ('rosa/overlays/cards/OsdCard.qml', 'rosa/overlays/IslandWave.qml', 'rosa/overlays/IslandMeter.qml'):
+    if os.path.exists(os.path.join(QI, _old)):
+        os.remove(os.path.join(QI, _old))
+        print('removed', _old)

@@ -254,76 +254,9 @@ Item {
             sweep.restart();
     }
 
-    Connections {
-        target: Feedback
-        function onPulseChanged() { waveMark.ripple(); }
-    }
-
     Item {
         visible:!pill.newEvent
         anchors.fill: parent
-
-        Item {
-            id: fill
-
-            readonly property real frac:
-                Math.max(0, Math.min(1, pill.flashFraction))
-            readonly property bool on: false // YEMI-Shell: pill step strip replaces the water
-
-            x: -(pill.maxWidth - pill.width) / 2
-            width: pill.maxWidth
-            height: pill.height
-            anchors.verticalCenter: parent.verticalCenter
-
-            opacity: fill.on ? 1 : 0
-            visible: opacity > 0.01
-            Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-
-            MorphSpring {
-                id: front
-                springBack: true
-                response: 0.72
-                damping: 0.9
-                epsilon: 0.2
-                target: fill.frac * fill.width
-            }
-
-            property real slosh: 0
-            FrameAnimation {
-                running: fill.visible
-                onTriggered: {
-                    const want = Math.min(4.5, Math.abs(front.velocity) / 110);
-                    const k = want > fill.slosh ? 1 - Math.exp(-frameTime * 5) : 1 - Math.exp(-frameTime * 1.6);
-                    fill.slosh += (want - fill.slosh) * k;
-                }
-            }
-
-            property real phase: 0
-            NumberAnimation on phase {
-                running: fill.visible
-                loops: Animation.Infinite
-                paused: running && Stage.gaming
-                from: 0; to: Math.PI * 2
-                duration: 2800
-            }
-
-            readonly property real amp: 0.9 + fill.slosh
-            Water {
-                anchors.fill: parent
-                axis: 1
-                level: Math.max(0, front.value)
-                phase1: fill.phase
-                amp1: fill.amp
-                waves1: 0.85
-                nearColor: pill.tint
-                nearAlpha: 0.42
-                farColor: pill.tint
-                farAlpha: 0.16
-                crestColor: Qt.lighter(pill.tint, 1.35)
-                crestAlpha: 0.9
-                crestWidth: 1.6
-            }
-        }
 
         Rectangle {
             id: sweep
@@ -573,20 +506,6 @@ Item {
                             font.pixelSize: Math.max(9, Math.round(parent.height * 0.52))
                             font.weight: Font.Bold
                         }
-                    }
-
-                    IslandWave {
-                        id: waveMark
-
-                        anchors.centerIn: parent
-                        visible: pill.osdFlash
-                        size: pill.inner
-                        tint: pill.tint
-                        live: pill.osdFlash
-                        channel: Feedback.channel
-                        muted: Feedback.flat
-                        way: Feedback.way
-                        level: Feedback.value
                     }
 
                     Rectangle {
@@ -927,34 +846,6 @@ Item {
                             easing.bezierCurve: Motion.isleContent
                         }
                     }
-                }
-
-                IslandMeter {
-                    id: miniMeter
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.hasMeter && Feedback.channel === "source"
-                    width: visible ? pill.meterW : 0
-                    height: 8
-                    value: pill.flashFraction
-                    tint: pill.tint
-                    live: Feedback.channel === "source" && !Feedback.flat
-                          ? MicLevel.level : -1
-
-                    Connections {
-                        target: Feedback
-                        function onPulseChanged() { miniMeter.kick(); }
-                    }
-                }
-
-                RollText {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.osdFlash && pill.flashFraction >= 0
-                    text: visible ? Feedback.percent(pill.flashFraction) : ""
-                    color: Colors.fg
-                    family: Fonts.mono
-                    pixelSize: 12
-                    weight: Font.DemiBold
-                    rollDuration: 260
                 }
 
                 Item {

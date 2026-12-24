@@ -74,7 +74,9 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHOSD ok'; then
 fi
 grep -qF 'NotchOsd.StepStrip' "$qs_root/qi/rosa/overlays/IslandBody.qml" \
   && grep -qF 'win.wideKind === "osd" ? 340' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF 'objectName: "islandPillSteps"' "$qs_root/qi/rosa/overlays/IslandPill.qml" && grep -qF 'readonly property bool on: false // YEMI-Shell: pill step strip' "$qs_root/qi/rosa/overlays/IslandPill.qml" \
+  && grep -qF 'objectName: "islandPillSteps"' "$qs_root/qi/rosa/overlays/IslandPill.qml" && ! grep -qE 'id: (fill|waveMark|miniMeter)$' "$qs_root/qi/rosa/overlays/IslandPill.qml" \
+  && [ ! -e "$qs_root/qi/rosa/overlays/cards/OsdCard.qml" ] && [ ! -e "$qs_root/qi/rosa/overlays/IslandWave.qml" ] \
+  && grep -qF "'jarvis','osd' /* YEMI-Shell: osd strip */" "$qs_root/qi/island-shelf/ActivityData.qml" \
   && grep -qF 'QsSvc.VolumeOrigin.fromIsland' "$qs_root/qi/rosa/services/Feedback.qml" \
   && grep -qF 'NotchOsd.SidePill { enabled: root.osdActive }' "$qs_root/qi/RosaIntegration.qml" \
   && grep -qF 'QsServices.VolumeOrigin.island("sink")' "$qs_root/qi/yemi/notchmusic/NotchMusic.qml" \
