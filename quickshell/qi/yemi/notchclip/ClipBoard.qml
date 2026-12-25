@@ -75,7 +75,8 @@ Item {
         y: (X.PIN_H + X.GAP) * board.u - 6 * board.u
         width: parent.width + X.GAP * board.u; height: parent.height - y
         topMargin: 6 * board.u; bottomMargin: 6 * board.u    // room for the lifted tiles' shadows
-        cellWidth: (X.TILE_W + X.GAP) * board.u; cellHeight: (X.TILE_H + X.GAP) * board.u
+        // six to a row whatever the page's exact width (rounding once left room for only five)
+        cellWidth: Math.floor(width / X.COLS); cellHeight: (X.TILE_H + X.GAP) * board.u
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         model: board.tiles
@@ -87,9 +88,11 @@ Item {
             NW.LiftCard {
                 id: tile
                 u: board.u
-                width: X.TILE_W * board.u; height: X.TILE_H * board.u
+                width: grid.cellWidth - X.GAP * board.u; height: X.TILE_H * board.u
                 lifted: th.hovered
-                ClipFace { anchors.fill: parent; anchors.margins: 6 * board.u; item: cell.modelData; u: board.u }
+                ClipFace { anchors.fill: parent; anchors.margins: 6 * board.u; item: cell.modelData; u: board.u
+                           // text tiles keep the bottom line for where it came from
+                           anchors.bottomMargin: X.kind(cell.modelData) === "text" ? 18 * board.u : 6 * board.u }
                 // the text tiles say where they came from (a swatch or picture fills its tile)
                 Text { visible: X.kind(cell.modelData) === "text"; x: 6 * board.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 4 * board.u
                        text: X.from(cell.modelData, board.page ? board.page.now : Date.now()); color: ST.C.textFaint; font.pixelSize: ST.T.xs * board.u }
