@@ -12,6 +12,7 @@ Singleton {
     property bool islandDockMagnify: true
     property var islandDockPinned: []
     property string islandCalendarLook: "clean"
+    property var islandExtensions: null
     property bool islandLyrics: true
     property string islandWeatherPlace: ""
 }

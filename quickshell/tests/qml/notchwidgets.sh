@@ -103,7 +103,7 @@ fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
 grep -qF 'YEMI-Shell: widget strip tab row' "$d" \
   && grep -qF '{key:"edit",page:-1,view:"",icon:"edit-2",label:"Edit",action:"edit"}' "$d" \
-  && grep -qF '{key:"widgets",page:8,view:"",icon:"grid",label:"Command Center"}' "$d" \
+  && grep -qF '{key:"widgets",page:8,view:"",icon:"grid",label:"Extensions"}' "$d" \
   && [ "$(grep -c 'QsSvc.WidgetStrip.layout.width' "$d")" -eq 4 ] \
   && grep -qF 'onPageRequested: page => panel.selectPage(page)' "$d" \
   && grep -qF 'YEMI-Shell: widget strip grey' "$d" \

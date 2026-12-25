@@ -59,6 +59,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Island Extensions page, 2026-12-25 (new):** replaces rosa's Command Center (page 8). Not done yet:
+  reordering the icons on the island (the order can only be set in `Flags.islandExtensions`); Screen record,
+  Colour picker and Text grab hand over to the Quickintosh capture tool (`CaptureState`), which only works
+  while that layer is running (it is in the owner's setup); the calculator needs `qalc` (installed here, not
+  in the installer manifest yet).
 - **Island design audit, 2026-12-24 (fixed in part):** shared values now in `qi/yemi/islandstyle.js` (tested);
   the strip and Home read them (cards, keys, pills, text scale: Home 15 sizes and the strip 14 now on one
   8-step scale); Home's accent is the wallpaper's (today was fixed blue, the accent fixed purple). Still

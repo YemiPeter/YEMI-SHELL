@@ -1981,6 +1981,43 @@ def rosabridgewidgets(s):
 
 patch('yemi/RosaBridge.qml', rosabridgewidgets)
 
+def rosaextensions(s):
+    # The Extensions page (owner, 2026-12-25) in place of rosa's Command Center (page 8, WidgetLibrary): a
+    # sliding row of big 3D app icons in the Droppy style, each opening a small tool (qi/yemi/extensions).
+    # The page takes the row's size, sits on the grey island like every redesigned page, and its tab is
+    # called Extensions.
+    s = add_import(s, 'import "../../yemi/extensions" as Ext')
+    if 'YEMI-Shell: Extensions page' not in s:
+        old = 'Component {id:library;WidgetLibrary{onOpenPage:page=>panel.selectPage(page);onOpenWidget:key=>{panel.detailWidget=key;panel.selectPage(13)}}}'
+        assert s.count(old) == 1, 'library component'
+        s = s.replace(old,
+            'Component {id:library; /* YEMI-Shell: Extensions page */ Ext.Extensions{\n'
+            '        u:1\n'
+            '        onWantSizeChanged:{panel.extWidth=wantSize.width;panel.extHeight=wantSize.height}\n'
+            '        Component.onCompleted:{panel.extWidth=wantSize.width;panel.extHeight=wantSize.height}\n'
+            '        onOpenPage:page=>panel.selectPage(page)\n'
+            '        onCloseIsland:ShelfState.closeRequested()\n'
+            '        onAction:key=>{ShelfState.closeRequested();if(key==="emoji")EmojiState.toggle(true);else if(key==="settings")SettingsLauncher.open("")}\n'
+            '    }}')
+        old = '    property int musicWidth: 444\n'
+        assert s.count(old) == 1, 'musicWidth'
+        s = s.replace(old, old + '    property int extWidth: 688   // YEMI-Shell: Extensions page size (extensions.js size)\n    property int extHeight: 140\n')
+        assert s.count('8:1000,') == 2, '8:1000'
+        s = s.replace('8:1000,', '8:panel.extWidth,')
+        for old, new in (('panel.page===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310)', 'panel.page===8 ? panel.extHeight'),
+                         ('index===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310)', 'index===8 ? panel.extHeight')):
+            assert s.count(old) == 1, old
+            s = s.replace(old, new)
+        old = '(panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3)'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '(panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8)')
+        old = '{key:"widgets",page:8,view:"",icon:"grid",label:"Command Center"}'
+        assert s.count(old) == 1, 'label'
+        s = s.replace(old, '{key:"widgets",page:8,view:"",icon:"grid",label:"Extensions"}')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaextensions)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

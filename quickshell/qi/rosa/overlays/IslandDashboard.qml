@@ -25,6 +25,7 @@ import "../../yemi/notchhome" as NotchHome
 import "../../yemi/notchhome/notchhome.js" as NHJ
 import "../../yemi/notchmusic" as NotchMusic
 import "../../../services" as QsSvc
+import "../../yemi/extensions" as Ext
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -158,7 +159,7 @@ PanelWindow {
     property bool entered: false
     Component.onCompleted: Qt.callLater(() => entered = true)
     signal pointerChanged(bool inside)
-    readonly property int pageWidth:({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:1000,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(panel.detailWidget) ? 620:380)})[page] || IslandConfig.s("shelfWidth")
+    readonly property int pageWidth:({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:panel.extWidth,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(panel.detailWidget) ? 620:380)})[page] || IslandConfig.s("shelfWidth")
     property var hub:null
     property int calendarPreferredHeight:300
     property string detailWidget:"calendar"
@@ -169,7 +170,7 @@ PanelWindow {
 
     readonly property int audioBodyHeight:Math.min(340,78+Math.max(1,Pipewire.nodes.values.filter(n=>n.isStream && n.audio).length)*46)
     readonly property int detailBodyHeight:Math.min(output.height-120,({calendar:calendarPreferredHeight,calculator:452,keys:440,openrouter:340,aiStats:800,plane:440,stocks:440,sales:380,iconSettings:520,navigation:520,batteries:260,translate:260,ring:430,jobs:320,queue:540,developer:320,vault:360,terminal:320,teleprompter:330,transcribe:300,breather:340})[detailWidget] || IslandConfig.s("shelfHeight"))
-    readonly property int bodyHeight: panel.page===3 ? panel.musicHeight:QsSingletons.Flags.islandDashboard && panel.page===0 ? NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).height:panel.page===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):panel.page===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[panel.page] || IslandConfig.s("shelfHeight")
+    readonly property int bodyHeight: panel.page===3 ? panel.musicHeight:QsSingletons.Flags.islandDashboard && panel.page===0 ? NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).height:panel.page===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):panel.page===8 ? panel.extHeight:({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[panel.page] || IslandConfig.s("shelfHeight")
     readonly property var notices: {
         const entries = []
         for (const list of [NotifService.appGroupsList, NotifService.systemGroupsList])
@@ -178,8 +179,8 @@ PanelWindow {
         return entries
     }
     property int pendingPage: 0
-    function pageBodyWidth(index){if(index===3)return Math.min(width,panel.musicWidth);if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).width);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:1000,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
-    function pageBodyHeight(index){if(index===3)return panel.musicHeight;if(QsSingletons.Flags.islandDashboard && index===0)return NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).height;return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? Math.min(output.height-80,ShelfState.editing ? 440:310):({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
+    function pageBodyWidth(index){if(index===3)return Math.min(width,panel.musicWidth);if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).width);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:560,2:540,3:460,4:480,5:480,6:720,7:1000,8:panel.extWidth,9:620,10:440,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
+    function pageBodyHeight(index){if(index===3)return panel.musicHeight;if(QsSingletons.Flags.islandDashboard && index===0)return NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).height;return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? panel.extHeight:({13:panel.detailBodyHeight,14:460,1:336,4:460,5:300,6:260,7:300,9:330,10:panel.audioBodyHeight,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
     property var visitedPages:({0:true})
     property int prewarmCursor:0
     readonly property var prewarmPages:[2,5,11,13]
@@ -241,7 +242,7 @@ PanelWindow {
 
     mask: Region { item:ShelfState.menuCount>0 ? panel.contentItem:body; radius:ShelfState.menuCount>0 ? 0:panel.attachedNotch ? 0:52; Region { item: navigation; radius: 18 } Region { item: notchNav; radius: 22 } Region{item:notchWings} }
     Shape{id:notchWings;visible:panel.attachedNotch && panel.geometryExpanded;anchors.top:body.top;anchors.horizontalCenter:body.horizontalCenter;width:visible ? body.width+56:0;height:visible ? 28:0;preferredRendererType:Shape.CurveRenderer
-        ShapePath{strokeWidth:-1;fillColor:Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */;startX:0;startY:0
+        ShapePath{strokeWidth:-1;fillColor:Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */;startX:0;startY:0
             PathQuad{x:29;y:28;controlX:28;controlY:0}
             PathLine{x:29;y:0}
             PathLine{x:0;y:0}
@@ -280,17 +281,17 @@ PanelWindow {
         // YEMI-Shell: NotchBar music corners: the Quickintosh player's 32 on the Music page
         // YEMI-Shell: widget strip corners
         radius: panel.page===3 ? Math.min(32,height/2)
-              : QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? Math.min(30,height/2)
+              : QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8) ? Math.min(30,height/2)
               : Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
         // YEMI-Shell: widget strip grey
-        color: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? "#ff17181b"
+        color: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8) ? "#ff17181b"
              : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"
         Behavior on color { ColorAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0 : 220 } }
-        Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? 1 : 0
+        Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 220 } }
             gradient: Gradient { GradientStop { position: 0; color: "#0dffffff" } GradientStop { position: 1; color: "#00ffffff" } } }
         // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease
@@ -406,6 +407,8 @@ PanelWindow {
     property string notchViewRequest: ""
     // YEMI-Shell: NotchBar music: the Droppy-style card on the Music page
     property int musicWidth: 444
+    property int extWidth: 688   // YEMI-Shell: Extensions page size (extensions.js size)
+    property int extHeight: 140
     property int musicHeight: 194
     Component { id: notchMusic; NotchMusic.NotchMusic {
         shown: panel.expanded && panel.page===3
@@ -444,7 +447,7 @@ PanelWindow {
                     {key:"notifications",page:4,view:"",icon:"bell",label:"Notifications"},
                     {key:"tray",page:6,view:"",icon:"inbox",label:"File tray"},
                     {key:"clipboard",page:7,view:"",icon:"clipboard",label:"Clipboard"},
-                    {key:"widgets",page:8,view:"",icon:"grid",label:"Command Center"}]
+                    {key:"widgets",page:8,view:"",icon:"grid",label:"Extensions"}]
                 ShelfButton {
                     required property var modelData
                     readonly property bool here: modelData.action ? (modelData.action==="edit" ? QsSvc.WidgetStrip.editing : QsSvc.WidgetStrip.adding)
@@ -477,7 +480,14 @@ PanelWindow {
     Component{id:storage;StorageShelf{}}
     Component {id:tray;FileTray{}}
     Component {id:clipboard;ClipboardShelf{}}
-    Component {id:library;WidgetLibrary{onOpenPage:page=>panel.selectPage(page);onOpenWidget:key=>{panel.detailWidget=key;panel.selectPage(13)}}}
+    Component {id:library; /* YEMI-Shell: Extensions page */ Ext.Extensions{
+        u:1
+        onWantSizeChanged:{panel.extWidth=wantSize.width;panel.extHeight=wantSize.height}
+        Component.onCompleted:{panel.extWidth=wantSize.width;panel.extHeight=wantSize.height}
+        onOpenPage:page=>panel.selectPage(page)
+        onCloseIsland:ShelfState.closeRequested()
+        onAction:key=>{ShelfState.closeRequested();if(key==="emoji")EmojiState.toggle(true);else if(key==="settings")SettingsLauncher.open("")}
+    }}
     Component{id:widgetDetail;ShelfHome{detailView:true;slots:[panel.detailWidget];onDetailHeightRequested:height=>panel.calendarPreferredHeight=height;onOpenPage:page=>panel.selectPage(page)}}
     Component {id:lyrics;Item{}} // YEMI-Shell: no full Lyrics page
     Component {id:audioApps;AudioShelf{}}
