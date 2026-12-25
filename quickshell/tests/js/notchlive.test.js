@@ -56,6 +56,9 @@ test("what each says and which keys it has", () => {
     assert.deepStrictEqual(J(L.find(list, "rec").keys), ["stop"]);
     assert.strictEqual(L.find(list, "meeting").link, "https://meet.example/x");
     assert.strictEqual(L.find(list, "tray").big, "2 files");
+    const awake = L.find(list, "awake");
+    assert.deepStrictEqual(J(awake.keys), ["off", "open"]);   // Open: the full Stay awake page
+    assert.strictEqual(awake.page, 12);
     assert.strictEqual(L.find(list, "app-a1").big, "30%");
     for (const a of list) for (const k of a.keys) assert.ok(L.KEYS[k], a.kind + " key " + k);
 });

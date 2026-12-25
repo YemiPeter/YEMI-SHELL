@@ -15,7 +15,7 @@ var CATALOG = {
     pomodoro:  { title: "Pomodoro",      icon: "target",    kind: "tool",   tint: ["#ff922b", "#d9480f"] },
     timer:     { title: "Timer",         icon: "clock",     kind: "tool",   tint: ["#ffd43b", "#e67700"] },
     stopwatch: { title: "Stopwatch",     icon: "watch",     kind: "tool",   tint: ["#38d9a9", "#087f5b"] },
-    awake:     { title: "Stay awake",    icon: "coffee",    kind: "tool",   tint: ["#c0a080", "#7c5a3c"] },
+    awake:     { title: "Stay awake",    icon: "coffee",    kind: "page",   page: 12, tint: ["#c0a080", "#7c5a3c"] },   // the full Stay awake page (owner, 2026-12-25: one main card)
     calc:      { title: "Calculator",    icon: "calculator",   kind: "tool",   tint: ["#8a8d96", "#43464e"] },
     notes:     { title: "Notes",         icon: "edit-3",    kind: "tool",   tint: ["#ffe066", "#f08c00"] },
     clipboard: { title: "Clipboard",     icon: "clipboard", kind: "page",   page: 7, tint: ["#748ffc", "#3b5bdb"] },
@@ -80,12 +80,7 @@ function stopwatch(ms) {
 }
 
 var TIMER_PRESETS = [1, 5, 10, 15, 25, 60];     // minutes
-var AWAKE_PRESETS = [30, 60, 120, -1];          // minutes; -1 until turned off
-function awakeLabel(min) { return min < 0 ? "Always" : min < 60 ? min + " min" : (min / 60) + " h"; }
-function awakeState(on, minutesLeft) {
-    if (!on) return "Off";
-    return minutesLeft > 0 ? "On · " + minutesLeft + " min left" : "On · until you turn it off";
-}
+
 
 // Night light warmth steps (kelvin), warm to mild.
 var WARMTH = [{ k: 2500, label: "Warm" }, { k: 3500, label: "Soft" }, { k: 4500, label: "Mild" }];

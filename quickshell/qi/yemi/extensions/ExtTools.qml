@@ -1,6 +1,6 @@
 // YEMI-Shell: the small tools behind the Extensions icons (owner, 2026-12-25), each on the lifted card under
 // the row: a big readout on the left (the time, the colour, the answer), its keys and choices on the right.
-// They drive the shell's own services (capture, pomodoro, timer, stopwatch, keep awake, notes, night light,
+// They drive the shell's own services (capture, pomodoro, timer, stopwatch, notes, night light,
 // Do Not Disturb); the calculator asks qalc. Words and sums in extensions.js.
 import QtQuick
 import QtQuick.Controls
@@ -23,7 +23,7 @@ Item {
     Loader {
         anchors.fill: parent
         sourceComponent: ({ record: record, color: colorTool, text: textTool, pomodoro: pomodoro, timer: timer,
-                            stopwatch: stopwatch, awake: awake, calc: calc, notes: notes, night: night, dnd: dnd })[tools.key] || null
+                            stopwatch: stopwatch, calc: calc, notes: notes, night: night, dnd: dnd })[tools.key] || null
     }
 
     // ── shared pieces ─────────────────────────────────────────────
@@ -153,22 +153,6 @@ Item {
         Key { objectName: "extStopwatchKey"; size: 56 * tools.u
               glyph: StopwatchState.running ? "\u{f03e4}" : "\u{f040a}"
               onPressed: StopwatchState.toggle() }
-    } }
-
-    // ── Stay awake ────────────────────────────────────────────────
-    Component { id: awake; Pane {
-        objectName: "extTool-awake"
-        ColumnLayout { Layout.fillWidth: true; spacing: 6 * tools.u
-            Sub { text: X.awakeState(KeepAwake.enabled, KeepAwake.remainingMinutes); color: KeepAwake.enabled ? ST.C.text : ST.C.textDim
-                  font.pixelSize: ST.T.lg * tools.u }
-            Flow { Layout.fillWidth: true; spacing: 8 * tools.u
-                Repeater { model: X.AWAKE_PRESETS
-                    Pill { required property int modelData; text: X.awakeLabel(modelData)
-                           onPressed: KeepAwake.start(modelData) } }
-            }
-        }
-        Key { objectName: "extAwakeKey"; size: 56 * tools.u; filled: KeepAwake.enabled; glyph: "\u{f0176}"   // coffee
-              onPressed: KeepAwake.enabled ? KeepAwake.stop() : KeepAwake.start(-1) }
     } }
 
     // ── Calculator ────────────────────────────────────────────────

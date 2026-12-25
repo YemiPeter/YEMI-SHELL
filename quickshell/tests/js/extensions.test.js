@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/extensions/extensions.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,HEAD_H,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,AWAKE_PRESETS,awakeLabel,awakeState,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine};", C);
+vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,HEAD_H,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine};", C);
 const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -67,13 +67,10 @@ test("clocks", () => {
     assert.strictEqual(X.stopwatch(0), "0:00.0");
 });
 
-test("stay awake and night light words", () => {
-    assert.strictEqual(X.awakeLabel(30), "30 min");
-    assert.strictEqual(X.awakeLabel(120), "2 h");
-    assert.strictEqual(X.awakeLabel(-1), "Always");
-    assert.strictEqual(X.awakeState(false, 0), "Off");
-    assert.strictEqual(X.awakeState(true, 42), "On · 42 min left");
-    assert.strictEqual(X.awakeState(true, 0), "On · until you turn it off");
+test("stay awake opens the full Stay awake page; night light words", () => {
+    assert.strictEqual(X.isTool("awake"), false);
+    assert.strictEqual(X.CATALOG.awake.kind, "page");
+    assert.strictEqual(X.CATALOG.awake.page, 12);
     assert.strictEqual(X.nearestWarmth(2600), 0);
     assert.strictEqual(X.nearestWarmth(3400), 1);
     assert.strictEqual(X.nearestWarmth(6500), 2);

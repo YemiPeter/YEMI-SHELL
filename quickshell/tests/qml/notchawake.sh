@@ -4,7 +4,8 @@
 # real computer's sleep is never touched, and a throwaway state folder. Look A (ruler, the default) off and on;
 # the ruler and quick times pick a time; while on, a new time restarts it; B (dial) and C (cup) show the same
 # state; the cup drains with the time. The keep-awake switch (qi/services/KeepAwake.qml) counts today's time
-# and turns and keeps them in awake-today.json. Checks that rosa's page 12 is this page (patch rosaawake).
+# and turns and keeps them in awake-today.json. Every Stay awake card (Widget Strip, Extensions, Live
+# activities) opens this page. Checks that rosa's page 12 is this page (patch rosaawake).
 # SHOT=<dir> saves pictures there.
 #   bash quickshell/tests/qml/notchawake.sh        exit 0 = pass
 set -u
@@ -100,4 +101,10 @@ grep -q '"sessions"' "$tmp/state/yemi-shell/awake-today.json" 2>/dev/null || { e
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
 grep -qF 'YEMI-Shell: Stay awake page' "$d" && [ "$(grep -c 'panel.page===12' "$d")" -ge 3 ] \
   || { echo "rosa is not patched for the Stay awake page (run qi/tools/qi-yemi.py)"; fail=1; }
+# every Stay awake card opens this page: the strip's card (its switch still toggles), Extensions, Live activities
+grep -qF 'Pointer {} Tap { onTapped: strip.pageRequested(12) }' "$qs_root/qi/yemi/notchwidgets/WidgetStrip.qml" \
+  && grep -qF 'objectName: "widgetAwakeToggle"' "$qs_root/qi/yemi/notchwidgets/WidgetStrip.qml" \
+  && grep -qF 'kind: "page",   page: 12' "$qs_root/qi/yemi/extensions/extensions.js" \
+  && grep -qF 'case "awake:open"' "$qs_root/qi/yemi/notchlive/NotchLive.qml" \
+  || { echo "a Stay awake card does not open the Stay awake page"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchawake" || { echo "FAIL notchawake"; exit 1; }

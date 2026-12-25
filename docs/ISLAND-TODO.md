@@ -39,7 +39,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 - [x] **Extensions** (replaces rosa's Command Center, 2026-12-25): Droppy's sliding row of big 3D app
       icons (`qi/yemi/extensions/`). The owner's list: Screen record, Colour picker, Text grab, Pomodoro,
-      Timer, Stopwatch, Stay awake, Calculator, Notes, Clipboard, Emoji, Night light, Do not disturb,
+      Timer, Stopwatch, Stay awake (opens the Stay awake page), Calculator, Notes, Clipboard, Emoji, Night light, Do not disturb,
       Settings. A tool opens on its own (the row steps away): a header with a back key, the tool's icon and
       name, over its lifted card; back returns to the row (owner, 2026-12-25).
       Left: no way yet to reorder the icons on the island (the order is saved in `Flags.islandExtensions`).
@@ -99,6 +99,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       Start / Stop. B "dial": a dial you turn (one turn is two hours), - and + by five minutes. C "cup": a coffee
       cup that empties as the time runs out, and Today (how long it stayed awake today, counted by
       qi/services/KeepAwake.qml in ~/.local/state/yemi-shell/awake-today.json). While on, a new time restarts it.
+      The one main Stay awake card (owner): the Widget Strip's card (its switch still toggles), the Extensions icon
+      and Live activities' Open all open it.
       `Flags.islandAwakeLook`.
 - [ ] A switch for the Stay awake look (A, B or C) (owner: later, with the other look switches).
 - [ ] Widget detail pages (what rosa opens when one of its widgets is tapped)

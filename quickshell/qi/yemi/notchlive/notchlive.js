@@ -95,7 +95,7 @@ function build(src) {
         out.push(item("app", "app-" + a.id, a.title || "Activity", p >= 0 ? Math.round(p * 100) + "%" : "", a.subtitle || "", p, a.widget ? ["open"] : [], { widget: a.widget || "" }));
     });
     if (s.awake && s.awake.on)
-        out.push(item("awake", "awake", "Stay awake", s.awake.minutesLeft > 0 ? s.awake.minutesLeft + " min" : "On", s.awake.minutesLeft > 0 ? "Screen stays on" : "Until you turn it off", -1, ["off"]));
+        out.push(item("awake", "awake", "Stay awake", s.awake.minutesLeft > 0 ? s.awake.minutesLeft + " min" : "On", s.awake.minutesLeft > 0 ? "Screen stays on" : "Until you turn it off", -1, ["off", "open"], { page: 12 }));
     if (s.night && s.night.on)
         out.push(item("night", "night", "Night light", (s.night.temp || 0) + " K", "Warmer screen", -1, ["off"]));
     if (s.dnd)

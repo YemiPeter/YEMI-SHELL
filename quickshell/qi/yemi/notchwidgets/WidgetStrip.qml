@@ -30,7 +30,7 @@ Item {
     property var home: null              // NotchHome (weather, upcoming, timers, player...)
     property real u: 1
     property bool active: true
-    signal pageRequested(int page)       // a rosa page: 3 music, 5 camera, 7 clipboard, 14 storage
+    signal pageRequested(int page)       // a rosa page: 3 music, 5 camera, 7 clipboard, 12 stay awake, 14 storage
     signal viewRequested(string view)    // a NotchHome card: "calendar"
 
     readonly property color cream: QsSingletons.Theme.cream
@@ -457,8 +457,11 @@ Item {
                     color: parent.parent.on ? strip.ink : strip.cream
                     Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutBack; easing.overshoot: 1.6 } }
                 }
+                // the switch turns it on or off by itself (it takes the tap, so the card does not open too)
+                TapHandler { objectName: "widgetAwakeToggle"; enabled: !strip.editing && !strip.adding; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: KeepAwake.toggle() }
             }
-            Pointer {} Tap { onTapped: KeepAwake.toggle() }
+            // the card opens the full Stay awake page (owner, 2026-12-25: every Stay awake card opens the one main card)
+            Pointer {} Tap { onTapped: strip.pageRequested(12) }
             Accessible.role: Accessible.CheckBox
             Accessible.name: "Stay awake"
             Accessible.checked: on

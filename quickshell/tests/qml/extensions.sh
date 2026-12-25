@@ -46,7 +46,7 @@ ShellRoot {
     }
     property var bad: []
     property int step: 0
-    readonly property var tools: ["record", "color", "text", "pomodoro", "timer", "stopwatch", "awake", "calc", "notes", "night", "dnd"]
+    readonly property var tools: ["record", "color", "text", "pomodoro", "timer", "stopwatch", "calc", "notes", "night", "dnd"]
     readonly property var tested: ["stopwatch", "dnd", "notes", "timer"]
     // one thing per tick, so a picture is never taken half-way through a change
     property var steps: [
@@ -81,7 +81,8 @@ ShellRoot {
             if (ext.wantSize.height !== X.size("", 1).height) bad.push("height after back " + ext.wantSize.height);
             ext.choose("clipboard");
         },
-        () => { if (root.asked !== 7) bad.push("clipboard page " + root.asked); QsS.Flags.dnd = false; ext.choose("dnd"); },
+        () => { if (root.asked !== 7) bad.push("clipboard page " + root.asked); ext.choose("awake"); },
+        () => { if (root.asked !== 12) bad.push("stay awake page " + root.asked); QsS.Flags.dnd = false; ext.choose("dnd"); },
         () => find(ext, "extDndKey").pressed(),
         () => { if (QsS.Flags.dnd !== true) bad.push("dnd not on"); snap("tool-dnd"); },
         () => { QsS.Flags.dnd = false; ext.choose("notes"); },
