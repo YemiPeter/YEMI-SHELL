@@ -2038,6 +2038,25 @@ def rosaweather(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaweather)
 
+def rosalowtap(s):
+    # Owner, 2026-12-25: a tap on the island while the low battery card shows (held at 5 %, or the 10 % card)
+    # opens Home, not the battery card again; only the Saver key itself changes the power mode. The 5 % card
+    # steps aside for a minute (PowerAlerts.hideAwhile) so Home is not covered.
+    if 'YEMI-Shell: low battery tap' not in s:
+        old = '        if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}\n'
+        assert s.count(old) == 1, 'expand tray'
+        s = s.replace(old, old + '        if(hub.kind==="low"){openHomeFromLow();return} // YEMI-Shell: low battery tap\n')
+        old = '    function collapseActivity(){'
+        assert s.count(old) == 1, 'collapseActivity'
+        s = s.replace(old, '    function openHomeFromLow(){QsSvc.PowerAlerts.hideAwhile();collapseActivity();dashboardRequested=true;NativeSettings.ShelfState.reveal(0)}\n' + old)
+        old = '                onTapped: {\n                    if(handledPress)return\n'
+        assert s.count(old) == 1, 'onTapped'
+        s = s.replace(old, '                onTapped: (eventPoint, button) => {\n                    if(handledPress)return\n'
+                           '                    if(win.hub.kind==="low"){if(!QsSvc.PowerAlerts.overSaver(eventPoint.scenePosition))win.openHomeFromLow();return} // YEMI-Shell: low battery tap\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosalowtap)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

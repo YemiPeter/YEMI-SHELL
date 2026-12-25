@@ -32,6 +32,14 @@ function lowText(step, timeLeftSec) {
     return { title: "Battery low", sub: (left ? left + " · " : "") + "plug in soon", saver: false, stays: false }
 }
 
+// The safety net (owner, 2026-12-25): when a warning offering the Saver key (10 % and 5 %) is ignored for
+// AUTO_SAVER_MS, power saver turns on by itself; never while plugged in, when it is already on, or once the
+// owner tapped Saver (on or off) in this discharge: their choice wins.
+var AUTO_SAVER_MS = 30000
+function autoSaver(step, plugged, saving, chose) {
+    return (step === 10 || step === 5) && !plugged && !saving && !chose
+}
+
 // How long a warning stays (ms); 5 % stays until plugged in (0).
 function lowLife(step) { return step === 5 ? 0 : step === 10 ? 6000 : 4000 }
 

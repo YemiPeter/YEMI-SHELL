@@ -136,6 +136,7 @@ PanelWindow {
     // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)
     Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }
     property bool dashboardCover:false
+    function openHomeFromLow(){QsSvc.PowerAlerts.hideAwhile();collapseActivity();dashboardRequested=true;NativeSettings.ShelfState.reveal(0)}
     function collapseActivity(){force.stop();windupHold.stop();win.forced=false;win.hub.mediaBig=false;win.hub.voicePeek=false;win.hub.pinned=false;win.hushed=true;win.opened=false}
     onDashboardRequestedChanged:{
         if(dashboardRequested && !IslandConfig.s("dashboardEnabled")){dashboardRequested=false;return}
@@ -198,6 +199,7 @@ PanelWindow {
         // YEMI-Shell: meeting tap: the meeting flash joins the meeting
         if(hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
+        if(hub.kind==="low"){openHomeFromLow();return} // YEMI-Shell: low battery tap
         // YEMI-Shell: tap opens the dashboard, also while music plays
         if(wideKind==="" || wideKind==="media"){toggleDashboardFromPointer();return}
         force.stop()
@@ -1848,8 +1850,9 @@ PanelWindow {
                     handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
                     if(handledPress)win.expandCompactActivity()
                 }
-                onTapped: {
+                onTapped: (eventPoint, button) => {
                     if(handledPress)return
+                    if(win.hub.kind==="low"){if(!QsSvc.PowerAlerts.overSaver(eventPoint.scenePosition))win.openHomeFromLow();return} // YEMI-Shell: low battery tap
                     if(win.hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
                     if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}
                     if (win.wide) {

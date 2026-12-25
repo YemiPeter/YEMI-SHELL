@@ -100,6 +100,7 @@ bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joi
 bash quickshell/tests/qml/notchwidgets.sh              # island widget strip: default cards, edit (remove, move), add, saved list, own tab row
 bash quickshell/tests/qml/extensions.sh                # island Extensions: 14 icons, tools open under the row, stopwatch, timer, notes, DND, clipboard page
 bash quickshell/tests/qml/notchweather.sh              # island Weather (layout C): now, hours, four tiles, the week, rain streaks, no-data dashes
+bash quickshell/tests/qml/powersaver.sh                # low battery safety net (pretend battery, never the real mode), Saver tap check, tap opens Home
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

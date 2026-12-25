@@ -44,16 +44,23 @@ Singleton {
     function check() {
         if (!root.ready) return;
         if (root.step === 0) { if (root.plugged) root.warned = 0; return }
-        if (P.shouldWarn(root.warned, root.step)) { root.warned = root.step; root.warn(root.step) }
+        if (P.shouldWarn(root.warned, root.step)) {
+            root.warned = root.step; root.warn(root.step)
+            if (P.lowText(root.step, 0).saver) autoTimer.restart()   // the safety net starts counting
+        }
     }
     onStepChanged: root.check()
     onPluggedChanged: {
-        if (root.plugged) { root.warned = 0; root.hidden = false; hideTimer.stop() }
+        if (root.plugged) { root.warned = 0; root.hidden = false; hideTimer.stop(); root.chose = false; autoTimer.stop() }
         if (root.ready && root.present) root.plugChanged(root.plugged);
     }
     onFullChanged: if (root.ready && root.full) root.fullyCharged()
 
     function hideAwhile() { root.hidden = true; hideTimer.restart() }
+    // Is a tap (scene position) on the low card's Saver key? The card sets saverHit while it shows; the
+    // island asks before opening Home on a tap (patch rosalowtap).
+    property var saverHit: null
+    function overSaver(p) { return typeof root.saverHit === "function" && root.saverHit(p) === true }
     Timer { id: hideTimer; interval: 60000; onTriggered: root.hidden = false }
 
     // Power saver, from the low card.
@@ -61,7 +68,23 @@ Singleton {
     // whoever changed it (owner, 2026-12-25: the key gave no sign, so it looked as if nothing happened).
     // Tapping it again goes back to balanced.
     readonly property bool saving: UP.PowerProfiles.profile === UP.PowerProfile.PowerSaver
+    property bool chose: false      // the owner tapped Saver in this discharge (the safety net then stays out)
+    property int autoMs: P.AUTO_SAVER_MS   // the safety net's wait (tests shorten it)
+    property bool autoWould: false  // with a pretend battery: the safety net would have turned power saver on
+    // The safety net: a 10 % or 5 % warning left alone for 30 s turns power saver on (notchpower.js autoSaver).
+    Timer {
+        id: autoTimer
+        interval: root.autoMs
+        onTriggered: {
+            if (!P.autoSaver(root.step, root.plugged, root.saving, root.chose)) return
+            // a pretend battery (tests, demos) never changes the real power mode: it only says it would
+            if (root.fakePct >= 0) { root.autoWould = true; console.info("[PowerAlerts] Saver ignored for " + (interval / 1000) + " s (pretend battery): would turn power saver on"); return }
+            console.info("[PowerAlerts] Saver ignored for " + (interval / 1000) + " s at " + root.pct + " %: power saver on")
+            UP.PowerProfiles.profile = UP.PowerProfile.PowerSaver
+        }
+    }
     function saver() {
+        root.chose = true; autoTimer.stop()
         var on = !root.saving
         console.info("[PowerAlerts] Saver tapped: power saver " + (on ? "on" : "off"))
         UP.PowerProfiles.profile = on ? UP.PowerProfile.PowerSaver : UP.PowerProfile.Balanced
@@ -69,12 +92,12 @@ Singleton {
 
     // Pretend battery, for checks (tests and the ipc below): pct 0..100, plugged 0 or 1.
     function fake(pct, plugged) { root.fakePct = Math.max(0, Math.min(100, pct)); root.fakePlugged = plugged ? 1 : 0 }
-    function real() { root.fakePct = -1; root.fakePlugged = -1; root.warned = 0; root.hidden = false }
+    function real() { root.fakePct = -1; root.fakePlugged = -1; root.warned = 0; root.hidden = false; root.chose = false; root.autoWould = false; autoTimer.stop() }
 
     IpcHandler {
         target: "powerAlerts"
         function fake(pct: int, plugged: int): void { root.fake(pct, plugged) }
         function real(): void { root.real() }
-        function state(): string { return JSON.stringify({ pct: root.pct, plugged: root.plugged, full: root.full, step: root.step, warned: root.warned, critical: root.critical, saving: root.saving }) }
+        function state(): string { return JSON.stringify({ pct: root.pct, plugged: root.plugged, full: root.full, step: root.step, warned: root.warned, critical: root.critical, saving: root.saving, chose: root.chose, safetyNet: autoTimer.running, autoWould: root.autoWould }) }
     }
 }

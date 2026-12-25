@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchpower/notchpower.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.P={STEPS,lowStep,shouldWarn,minutesText,lowText,lowLife,batteryTone};", C);
+vm.runInNewContext(src + "\nthis.P={STEPS,lowStep,shouldWarn,minutesText,lowText,lowLife,batteryTone,AUTO_SAVER_MS,autoSaver};", C);
 const P = C.P;
 
 test("warning steps: 20, 10, 5; none plugged in or without a battery", () => {
@@ -55,4 +55,15 @@ test("the owner's bar battery colours", () => {
     assert.strictEqual(P.batteryTone(64, false), "cream");
     assert.strictEqual(P.batteryTone(25, false), "amber");
     assert.strictEqual(P.batteryTone(15, false), "red");
+});
+
+test("the safety net: an ignored 10 % or 5 % warning turns power saver on after 30 s", () => {
+    assert.strictEqual(P.AUTO_SAVER_MS, 30000);
+    assert.strictEqual(P.autoSaver(10, false, false, false), true);
+    assert.strictEqual(P.autoSaver(5, false, false, false), true);
+    assert.strictEqual(P.autoSaver(20, false, false, false), false);   // no Saver key at 20 %
+    assert.strictEqual(P.autoSaver(0, false, false, false), false);
+    assert.strictEqual(P.autoSaver(10, true, false, false), false);    // plugged in
+    assert.strictEqual(P.autoSaver(10, false, true, false), false);    // already on
+    assert.strictEqual(P.autoSaver(5, false, false, true), false);     // the owner chose
 });

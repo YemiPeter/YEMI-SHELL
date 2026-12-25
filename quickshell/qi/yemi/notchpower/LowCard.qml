@@ -1,7 +1,8 @@
 // YEMI-Shell: D, the low battery card (owner's design, 2026-12-24), stepping up like E: at 20 % a calm
 // amber card with the time left, at 10 % red with the minutes left and a Saver key (power saver mode),
 // at 5 % "Battery critical · save your work" with the battery pulsing, held on the island until the
-// laptop is plugged in (a tap hides it for a minute). The battery is the owner's bar battery.
+// laptop is plugged in (a tap on the island opens Home and hides it for a minute; the 10 %/5 % warning
+// left alone for 30 s turns power saver on, services/PowerAlerts.qml). The battery is the owner's bar battery.
 // Rosa's bigger card shows it for the "low" kind (patch rosapowerlow in qi/tools/qi-yemi.py).
 import QtQuick
 import QtQuick.Effects
@@ -86,9 +87,13 @@ Item {
         RectangularShadow { anchors.fill: parent; z: -1; radius: height / 2; offset.y: 2; blur: 8; color: "#b3000000" }
         onClicked: card.pw.saver()
     }
-    // at 5 % the card stays; a tap hides it for a minute
-    TapHandler {
-        enabled: card.step === 5
-        onTapped: card.pw.hideAwhile()
+    // A tap anywhere else on the island opens Home (and hides the 5 % card for a minute): the island asks
+    // here whether the tap was on the Saver key first (patch rosalowtap in qi/tools/qi-yemi.py).
+    function hitsSaver(p) {
+        if (!saverKey.visible) return false
+        var q = saverKey.mapFromItem(null, p.x, p.y)
+        return q.x >= 0 && q.y >= 0 && q.x <= saverKey.width && q.y <= saverKey.height
     }
+    Component.onCompleted: card.pw.saverHit = card.hitsSaver
+    Component.onDestruction: if (card.pw.saverHit === card.hitsSaver) card.pw.saverHit = null
 }
