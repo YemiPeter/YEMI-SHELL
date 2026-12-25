@@ -1352,9 +1352,12 @@ Item {
             NotchWidgets.LiftCard { objectName: "notchCardPlan"; u: root.u; x: calendarBody.rightX; y: root.formOpen ? 0 : calendarBody.tileH + calendarBody.gap; width: parent.width - x; height: parent.height - y }
         }
 
-        Item {
+        // The month card: four looks the owner switches with its look button (MonthCard.qml)
+        MonthCard {
             id: bigMonth
             objectName: "notchBigMonth"
+            home: root
+            u: root.u
             anchors.left: parent.left
             anchors.leftMargin: calendarBody.pad
             anchors.top: parent.top
@@ -1362,117 +1365,6 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: calendarBody.pad
             width: calendarBody.monthW - 2 * calendarBody.pad
-
-            Text {
-                id: bigTitle
-                anchors.left: parent.left
-                anchors.top: parent.top
-                height: NH.px(24, root.u)
-                verticalAlignment: Text.AlignVCenter
-                text: NH.monthTitle(root.viewYear, root.viewMonth)
-                color: "white"
-                font.family: root.font
-                font.pixelSize: NH.px(ST.T.xl, root.u)
-                font.weight: Font.DemiBold
-            }
-            Row {
-                anchors.right: parent.right
-                anchors.verticalCenter: bigTitle.verticalCenter
-                spacing: NH.px(6, root.u)
-                Repeater {
-                    model: [{ name: "notchBigPrev", icon: "chevronLeft", step: -1 }, { name: "notchBigNext", icon: "chevronRight", step: 1 }]
-                    delegate: Rectangle {
-                        required property var modelData
-                        objectName: modelData.name
-                        width: NH.px(24, root.u); height: width; radius: width / 2
-                        color: bigArrowHover.hovered ? root.selected : root.capsule
-                        Glyph { anchors.centerIn: parent; name: modelData.icon; size: NH.px(13, root.u); tint: root.iconGrey }
-                        HoverHandler { id: bigArrowHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: root.stepMonth(modelData.step) }
-                    }
-                }
-            }
-
-            Grid {
-                id: bigGrid
-                anchors.top: bigTitle.bottom
-                anchors.topMargin: NH.px(6, root.u)
-                anchors.left: parent.left
-                anchors.right: parent.right
-                columns: 7
-                readonly property real cellW: width / 7
-                readonly property real cellH: NH.px(34, root.u)
-                Repeater {
-                    model: NH.WEEKDAYS
-                    delegate: Text {
-                        required property string modelData
-                        width: bigGrid.cellW
-                        height: NH.px(20, root.u)
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                        text: modelData
-                        color: "#6e6e75"
-                        font.family: root.font
-                        font.pixelSize: NH.px(ST.T.sm, root.u)
-                        font.weight: Font.DemiBold
-                    }
-                }
-                Repeater {
-                    model: root.cells
-                    delegate: Item {
-                        required property var modelData
-                        objectName: "notchBigDay" + modelData.iso
-                        readonly property bool isDay: modelData.iso === calendarBody.day
-                        width: bigGrid.cellW
-                        height: bigGrid.cellH
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: NH.px(28, root.u); height: width; radius: width / 2
-                            color: modelData.isToday ? root.accent : bigDayHover.hovered ? root.capsule : "transparent"
-                            border.width: parent.isDay && !modelData.isToday ? NH.px(1.5, root.u) : 0
-                            border.color: root.accent
-                        }
-                        Text {
-                            anchors.centerIn: parent
-                            text: modelData.day
-                            color: modelData.isToday ? ST.C.ink : modelData.inMonth ? ST.C.text : ST.C.textOff
-                            font.family: root.font
-                            font.pixelSize: NH.px(ST.T.lg, root.u)
-                            font.weight: modelData.isToday || parent.isDay ? Font.Bold : Font.Medium
-                        }
-                        Rectangle {
-                            anchors.horizontalCenter: parent.horizontalCenter
-                            anchors.bottom: parent.bottom
-                            anchors.bottomMargin: NH.px(1, root.u)
-                            width: NH.px(4, root.u); height: width; radius: width / 2
-                            color: root.accent
-                            visible: !!root.eventDays[modelData.iso]
-                        }
-                        Image {
-                            objectName: calendarBody.wxDays[modelData.iso] !== undefined ? "notchDayWx" + modelData.iso : ""
-                            visible: calendarBody.wxDays[modelData.iso] !== undefined
-                            // hugs the date's top-right, clear of today's circle
-                            anchors.left: parent.horizontalCenter
-                            anchors.leftMargin: NH.px(9, root.u)
-                            anchors.top: parent.top
-                            width: NH.px(13, root.u); height: width
-                            source: visible ? Qt.resolvedUrl("../../island-shelf/icons/weather/" + NH.weatherIcon(calendarBody.gridLook(modelData.iso).code, calendarBody.gridLook(modelData.iso).isDay)) : ""
-                            sourceSize: Qt.size(NH.px(26, root.u), NH.px(26, root.u))
-                            fillMode: Image.PreserveAspectFit
-                            asynchronous: true
-                            opacity: modelData.inMonth ? 1 : 0.5
-                        }
-                        HoverHandler { id: bigDayHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler {
-                            onTapped: {
-                                root.pickedDay = modelData.iso === root.todayIso ? "" : modelData.iso;
-                                // A grey day: the start of the grid is last month, the end is next month.
-                                if (!modelData.inMonth) root.stepMonth(modelData.day > 15 ? -1 : 1);
-                            }
-                        }
-                    }
-                }
-            }
         }
 
         // The picked day's schedule.

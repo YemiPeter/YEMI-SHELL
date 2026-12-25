@@ -675,3 +675,105 @@ function dayTile(iso) {
     if (d.getMonth() !== +m[2] - 1) return null;
     return { month: MONTHS[d.getMonth()], year: m[1], day: String(d.getDate()), weekday: WEEKDAY_NAMES[d.getDay()] };
 }
+
+// ---- The Calendar's month card: four looks the owner switches between (2026-12-25) ------------------
+// "clean" (a Monday-first month with week numbers), "busy" (each day filled by how many events it has),
+// "weeks" (the month as weeks, one open with its days) and "agenda" (the next days as a timeline).
+// The choice is Flags.islandCalendarLook; the look button on the card steps to the next.
+var CAL_LOOKS = ["clean", "busy", "weeks", "agenda"];
+var CAL_LOOK_NAMES = { clean: "Month", busy: "Busy", weeks: "Weeks", agenda: "Agenda" };
+function normLook(l) {
+    return CAL_LOOKS.indexOf(l) >= 0 ? l : "clean";
+}
+function nextLook(l) {
+    return CAL_LOOKS[(CAL_LOOKS.indexOf(normLook(l)) + 1) % CAL_LOOKS.length];
+}
+
+// ISO week number (weeks start on Monday; week 1 holds the year's first Thursday).
+function isoWeek(year, month, day) {
+    var d = new Date(Date.UTC(year, month, day));
+    var dow = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dow);
+    var y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil(((d - y0) / 86400000 + 1) / 7);
+}
+
+function isoOf(d) {
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+}
+
+// Six Monday-first weeks covering the month: [{ week, days: [{ day, iso, inMonth, isToday, weekend }] }].
+function mondayRows(year, month, todayIso) {
+    var first = new Date(year, month, 1);
+    var lead = (first.getDay() + 6) % 7;            // days before the 1st, counting from Monday
+    var rows = [];
+    for (var r = 0; r < 6; r++) {
+        var days = [];
+        for (var c = 0; c < 7; c++) {
+            var d = new Date(year, month, 1 - lead + r * 7 + c);
+            var iso = isoOf(d);
+            days.push({ day: d.getDate(), iso: iso, inMonth: d.getMonth() === ((month % 12) + 12) % 12,
+                        isToday: iso === todayIso, weekend: c >= 5 });
+        }
+        var m = new Date(year, month, 1 - lead + r * 7);
+        rows.push({ week: isoWeek(m.getFullYear(), m.getMonth(), m.getDate()), days: days });
+    }
+    return rows;
+}
+
+// How many events fall on each day of `isos` (an event spanning days counts on each): { iso: n }.
+function dayCounts(events, isos) {
+    var out = {};
+    for (var i = 0; i < isos.length; i++) out[isos[i]] = 0;
+    (events || []).forEach(function (e) {
+        if (!e || !e.date) return;
+        var last = e.endDate && e.endDate.length > 0 ? e.endDate : e.date;
+        for (var j = 0; j < isos.length; j++)
+            if (e.date <= isos[j] && isos[j] <= last) out[isos[j]]++;
+    });
+    return out;
+}
+
+// How strongly a busy-look day is filled: 0 free, 1 one event, 2 two, 3 three or more.
+function busyLevel(n) {
+    var v = Number(n) || 0;
+    return v <= 0 ? 0 : v >= 3 ? 3 : v;
+}
+
+// The weeks of the month for the weeks look: [{ week, label ("Dec 28 – Jan 3"), count, isThis, days }].
+// `counts` from dayCounts over the rows' days. Weeks wholly in the next month are left out.
+function monthWeeks(rows, counts) {
+    var out = [];
+    for (var r = 0; r < rows.length; r++) {
+        var d = rows[r].days;
+        if (!d.some(function (x) { return x.inMonth; })) continue;
+        var a = d[0].iso.split("-"), b = d[6].iso.split("-");
+        var label = MONTH_SHORT[+a[1] - 1] + " " + (+a[2]) + " – " + (a[1] === b[1] ? "" : MONTH_SHORT[+b[1] - 1] + " ") + (+b[2]);
+        var n = 0, now = false;
+        for (var c = 0; c < 7; c++) { n += counts[d[c].iso] || 0; if (d[c].isToday) now = true; }
+        out.push({ week: rows[r].week, label: label, count: n, isThis: now, days: d });
+    }
+    return out;
+}
+
+// Which week is open in the weeks look: the one holding the picked day, else today, else the first.
+function openWeek(weeks, pickedIso, todayIso) {
+    var want = pickedIso || todayIso;
+    for (var i = 0; i < weeks.length; i++)
+        if (weeks[i].days.some(function (x) { return x.iso === want; })) return i;
+    return 0;
+}
+
+var DOW_SHORT = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+
+// The agenda look: `n` days from `fromIso`, each { iso, dow, day, isToday, items } (items as dayEvents).
+function agendaDays(events, fromIso, todayIso, n) {
+    var p = fromIso.split("-"), out = [];
+    for (var i = 0; i < (n || 7); i++) {
+        var d = new Date(+p[0], +p[1] - 1, +p[2] + i);
+        var iso = isoOf(d);
+        out.push({ iso: iso, dow: DOW_SHORT[d.getDay()], day: d.getDate(), isToday: iso === todayIso,
+                   items: dayEvents(events, iso, 3) });
+    }
+    return out;
+}

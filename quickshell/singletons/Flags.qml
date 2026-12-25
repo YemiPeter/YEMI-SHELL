@@ -88,6 +88,7 @@ Singleton {
     property alias islandDockMagnify: adapter.islandDockMagnify
     property alias islandDockPinned: adapter.islandDockPinned
     property alias islandWidgets: adapter.islandWidgets
+    property alias islandCalendarLook: adapter.islandCalendarLook
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
@@ -265,6 +266,8 @@ Singleton {
             property var islandDockPinned: []
             // the island widget strip's cards, in order (services/WidgetStrip.qml); null = the default set
             property var islandWidgets: null
+            // the Calendar card's month look: clean / busy / weeks / agenda (notchhome.js CAL_LOOKS)
+            property string islandCalendarLook: "clean"
             property bool islandLyrics: true
             property string islandWeatherPlace: ""
             // Which island the island and Mac styles show: "island" (the first island, with the

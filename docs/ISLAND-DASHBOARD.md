@@ -237,3 +237,15 @@ month and year, the big day, the weekday; the day's weather on the right); under
 + and Accounts, the events). The add / edit event form takes the whole right column (the date card steps
 aside). `notchhome.js CAL_CARDS`; Calendar joins the grey island (`LIFT_VIEWS`).
 
+### The month card's four looks (owner, 2026-12-25: "use four of them so I can change them when I want")
+`MonthCard.qml`, picked with the look button in its header (it steps Month → Busy → Weeks → Agenda) and kept in
+`Flags.islandCalendarLook`:
+- **Month** (`clean`): Monday first, ISO week numbers, quieter weekends, this week softly marked, event dots.
+- **Busy**: each day a tile filled by how many events it has (one, two, three or more).
+- **Weeks**: the month as weeks; the picked (or this) week open with its days and event dots, the others
+  folded to "Week 50 · Dec 7 – 13 · 3 events"; a tap on a folded week opens it.
+- **Agenda**: the next seven days from today, each with its events or "Free".
+A tap on a day in any look picks it for the date and plan cards. The forecast icons on the old grid's days
+are gone (the date card shows the picked day's weather). Logic: `notchhome.js` (`mondayRows`, `dayCounts`,
+`busyLevel`, `monthWeeks`, `openWeek`, `agendaDays`), tested in `tests/js/notchcalendar.test.js`.
+
