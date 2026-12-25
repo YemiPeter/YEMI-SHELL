@@ -15,13 +15,24 @@ var PAD = 22            // rosa's page padding on each side (IslandDashboard: bo
 
 var IDLE_EXTRA = 50     // the idle card is taller: the record, the controls, and the songs played lately
 
+// Layout B (owner, 2026-12-25, the island's one design): a square artwork card beside the player card,
+// both lifted on the grey island. IN: the player's content sits this far inside its card. ART: the
+// artwork card's side (the player card's height). CTRL_W: the player's content width beside the art.
+var IN = 12;
+var GAP = 10;
+var ART = CARD_H + 2 * IN;
+var CTRL_W = 300;
+
 function size(u, outputsOpen, lyricsOpen, outputCount, idle) {
     var k = u > 0 ? u : 1
-    if (idle) return { width: Math.round((CARD_W + 2 * PAD) * k), height: Math.round((CARD_H + IDLE_EXTRA + 2 * PAD) * k) }
-    // Lyrics and the speaker list never show together: the lyrics squeeze the card and hide its output key.
-    var w = (lyricsOpen ? CARD_SQ + LYRICS_W : CARD_W) + 2 * PAD
+    var card = CARD_H + 2 * IN
+    // nothing playing: the record on one card (no artwork card)
+    if (idle) return { width: Math.round((CARD_W + 2 * IN + 2 * PAD) * k), height: Math.round((card + IDLE_EXTRA + 2 * PAD) * k) }
+    // Lyrics and the speaker list never show together: the lyrics squeeze the player and the artwork card
+    // steps aside for them.
+    var w = (lyricsOpen ? CARD_SQ + 2 * IN + LYRICS_W : ART + GAP + CTRL_W + 2 * IN) + 2 * PAD
     var extra = outputsOpen && !lyricsOpen ? VOLUME_ROW + outputRows(outputCount) * OUTPUT_ROW : 0
-    var h = CARD_H + extra + 2 * PAD
+    var h = card + extra + 2 * PAD
     return { width: Math.round(w * k), height: Math.round(h * k) }
 }
 

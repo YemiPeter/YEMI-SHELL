@@ -9,6 +9,7 @@
 // playing the idle face shows the last song played and the ones before it (a tap plays one again).
 // Not taken from the reference (owner): the player badge on the cover, the camera.
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
@@ -19,6 +20,8 @@ import qs.qi.services
 import qs.qi.rosa.services
 import "../../island-shelf"
 import "notchmusic.js" as NM
+import "../notchwidgets" as NotchWidgets
+import "../islandstyle.js" as ST
 import "../../../modules/island/components" as Isl
 import "../../../services" as QsServices
 import "../../../services/recentmusic.js" as RecentMusicJs
@@ -31,7 +34,11 @@ Item {
     property bool outputsOpen: false
     property bool lyricsOpen: false
     property string waveTrack: "groove"   // the unplayed part: a fading 2 px groove (owner's pick)
-    readonly property Item hero: cover   // rosa's island media view morphs from the cover
+    readonly property Item hero: artShown ? bigCover : cover   // rosa's island media view morphs from the cover
+    // Layout B (owner, 2026-12-25): the artwork on its own square card beside the player card; it steps
+    // aside for the lyrics and while nothing plays (the record has the one card).
+    readonly property bool artShown: !idle && !lyricsOpen
+    readonly property real inPad: p(NM.IN)
     function p(x) { return Math.round(x * u) }
 
     readonly property var outputList: NM.outputs(Pipewire.nodes.values, Pipewire.defaultAudioSink)
@@ -115,12 +122,52 @@ Item {
     property bool idle: NM.isIdle(MprisState.hasPlayer, title, playing)
     onIdleChanged: if (idle) { outputsOpen = false; lyricsOpen = false }
 
+    // ---- the artwork card and the player's card (lifted, the island's one design) ----------------------
+    NotchWidgets.LiftCard {
+        id: artCard
+        objectName: "notchMusicArtCard"
+        u: root.u
+        width: root.p(NM.ART); height: width
+        opacity: root.artShown ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: root.easeMs } }
+        RectangularShadow {
+            anchors.fill: bigCover; radius: bigCover.radius
+            offset.y: root.p(4); blur: root.p(14); color: ST.C.shadowSoft
+        }
+        ClippingRectangle {
+            id: bigCover
+            objectName: "notchMusicBigCover"
+            anchors.fill: parent; anchors.margins: root.p(10)
+            radius: root.p(14)
+            color: "#1c1c1f"
+            Image {
+                id: bigArt
+                anchors.fill: parent
+                source: root.art
+                sourceSize: Qt.size(320, 320)
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true; mipmap: true
+            }
+            ShelfIcon { anchors.centerIn: parent; visible: bigArt.status !== Image.Ready; size: root.p(40); icon: "notch/music.svg"; color: "#8e8e93" }
+        }
+    }
+    NotchWidgets.LiftCard {
+        id: playerCard
+        objectName: "notchMusicPlayerCard"
+        u: root.u
+        x: root.artShown ? artCard.width + root.p(NM.GAP) : 0
+        width: root.lyricsOpen ? card.width + 2 * root.inPad : root.width - x
+        height: card.height + 2 * root.inPad
+        Behavior on x { NumberAnimation { duration: root.easeMs; easing.type: Easing.OutCubic } }
+    }
+
     // ---- the card -----------------------------------------------------------------------------------
     Item {
         id: card
         objectName: "notchMusicCard"
-        anchors.left: parent.left; anchors.top: parent.top
-        width: root.lyricsOpen ? root.p(NM.CARD_SQ) - root.p(14) : parent.width
+        x: playerCard.x + root.inPad; y: root.inPad
+        width: root.lyricsOpen ? root.p(NM.CARD_SQ) - root.p(14) : root.width - x - root.inPad
         height: root.p(NM.CARD_H) + outputsBox.height + (root.idle ? root.p(NM.IDLE_EXTRA) : 0)
         Behavior on height { NumberAnimation { duration: root.easeMs; easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: root.easeMs; easing.type: Easing.OutCubic } }
@@ -137,7 +184,9 @@ Item {
         ClippingRectangle {
             id: cover
             objectName: "notchMusicCover"
-            width: root.p(46); height: width; radius: root.p(10)
+            // the big artwork card shows the cover; this small one is back while the lyrics are open
+            width: root.artShown ? 0 : root.p(46); height: root.p(46); radius: root.p(10)
+            visible: width > 0
             color: "#1c1c1f"
             Image {
                 id: coverArt
@@ -151,7 +200,7 @@ Item {
             ShelfIcon { anchors.centerIn: parent; visible: coverArt.status !== Image.Ready; size: root.p(24); icon: "notch/music.svg"; color: "#8e8e93" }
         }
         Column {
-            anchors.left: cover.right; anchors.leftMargin: root.p(12)
+            anchors.left: cover.right; anchors.leftMargin: root.artShown ? 0 : root.p(12)
             anchors.right: root.lyricsOpen ? parent.right : meter.left; anchors.rightMargin: root.p(8)
             anchors.verticalCenter: cover.verticalCenter
             spacing: root.p(3)
@@ -641,10 +690,10 @@ Item {
     }
 
     // ---- the lyrics, on the right ---------------------------------------------------------------------
-    Rectangle {   // the divider
-        visible: lyricsPanel.opacity > 0.01
+    Rectangle {   // the divider (unused since layout B: the lyrics are their own card)
+        visible: false
         opacity: lyricsPanel.opacity
-        x: card.width + root.p(6)
+        x: playerCard.x + playerCard.width + root.p(4)
         anchors.verticalCenter: lyricsPanel.verticalCenter
         width: 1; height: lyricsPanel.height * 0.62
         color: "#33ffffff"
@@ -652,12 +701,12 @@ Item {
     Rectangle {
         id: lyricsPanel
         objectName: "notchMusicLyrics"
-        x: card.width + root.p(14)
-        width: root.p(NM.LYRICS_W) - root.p(2)
-        y: 0; height: root.p(NM.CARD_H)
-        radius: root.p(18)
-        color: "#cc26262a"
-        border.width: 1; border.color: "#14ffffff"
+        x: playerCard.x + playerCard.width + root.p(NM.GAP)
+        width: root.width - x
+        y: 0; height: playerCard.height
+        radius: root.p(ST.R.card)
+        color: "transparent"
+        NotchWidgets.LiftCard { anchors.fill: parent; z: -1; u: root.u }
         opacity: root.lyricsOpen ? 1 : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: root.easeMs } }

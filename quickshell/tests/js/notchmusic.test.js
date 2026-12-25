@@ -7,21 +7,24 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={IDLE_EXTRA,LOOKS,look,RADIUS,CARD_W,CARD_H,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={IDLE_EXTRA,LOOKS,look,RADIUS,CARD_W,CARD_H,IN,GAP,ART,CTRL_W,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
-test("size: the card, plus the volume and speakers, or the lyrics panel", () => {
-    const base = M.CARD_H + 2 * M.PAD;
-    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: M.CARD_W + 2 * M.PAD, height: base });
+test("size: the artwork card and the player card, plus the speakers, or the lyrics", () => {
+    const card = M.CARD_H + 2 * M.IN, base = card + 2 * M.PAD;
+    const wide = M.ART + M.GAP + M.CTRL_W + 2 * M.IN + 2 * M.PAD;
+    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: wide, height: base });
+    assert.strictEqual(M.ART, card);                                   // the artwork is square, as tall as the player
     assert.strictEqual(M.size(1, true, false, 2).height, base + M.VOLUME_ROW + 2 * M.OUTPUT_ROW);
     assert.strictEqual(M.size(1, true, false, 9).height, base + M.VOLUME_ROW + 4 * M.OUTPUT_ROW); // 4 shown, the rest scroll
     assert.strictEqual(M.size(1, true, false, 0).height, base + M.VOLUME_ROW + M.OUTPUT_ROW); // "no speakers" row
-    assert.strictEqual(M.size(1, false, true, 0).width, M.CARD_SQ + M.LYRICS_W + 2 * M.PAD);
-    assert.strictEqual(M.size(1, false, true, 0).height, base); // same height, only wider
+    // the lyrics: the artwork steps aside, the player squeezes beside the lyrics panel
+    assert.strictEqual(M.size(1, false, true, 0).width, M.CARD_SQ + 2 * M.IN + M.LYRICS_W + 2 * M.PAD);
+    assert.strictEqual(M.size(1, false, true, 0).height, base);
     assert.strictEqual(M.size(1, true, true, 3).height, base); // lyrics hide the speakers
-    assert.strictEqual(M.size(1.25, false, false, 0).width, Math.round((M.CARD_W + 2 * M.PAD) * 1.25));
-    assert.strictEqual(M.size(undefined, false, false, 0).width, M.CARD_W + 2 * M.PAD);
+    assert.strictEqual(M.size(1.25, false, false, 0).width, Math.round(wide * 1.25));
+    assert.strictEqual(M.size(undefined, false, false, 0).width, wide);
 });
 
 test("speaker rows: one to four", () => {
@@ -91,14 +94,15 @@ test("lyrics fade around the line being sung", () => {
     assert.strictEqual(M.lineOpacity(1, -1), 0.35);
 });
 
-test("the card is exactly the Quickintosh player: 420 x 162, corners 32", () => {
-    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: 420, height: 162 });
+test("layout B: about 520 x 186 on the island (owner, 2026-12-25), corners 32", () => {
+    assert.deepStrictEqual(J(M.size(1, false, false, 0)), { width: 520, height: 186 });
     assert.strictEqual(M.RADIUS, 32);
 });
 
 test("idle: a taller card whatever else was open", () => {
-    const base = M.CARD_H + 2 * M.PAD;
-    assert.deepStrictEqual(J(M.size(1, false, false, 0, true)), { width: M.CARD_W + 2 * M.PAD, height: base + M.IDLE_EXTRA });
+    // the record on one lifted card: the content plus its inner margin, on the island
+    const base = M.CARD_H + 2 * M.IN + 2 * M.PAD;
+    assert.deepStrictEqual(J(M.size(1, false, false, 0, true)), { width: M.CARD_W + 2 * M.IN + 2 * M.PAD, height: base + M.IDLE_EXTRA });
     assert.strictEqual(M.size(1, true, true, 3, true).height, base + M.IDLE_EXTRA);
 });
 

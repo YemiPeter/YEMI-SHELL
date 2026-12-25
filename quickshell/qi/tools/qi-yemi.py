@@ -1894,6 +1894,16 @@ def rosaliftviews(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaliftviews)
 
+def rosamusiclift(s):
+    # The Music page (rosa's page 3) in the one design too: the grey island behind its artwork and player
+    # cards (owner, 2026-12-25, music layout B).
+    old = 'panel.page===0 && NHJ.liftView(panel.notchView)'
+    if 'NHJ.liftView(panel.notchView) || panel.page===3' not in s:
+        s = s.replace(old, '(panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3)')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosamusiclift)
+
 def rosabridgewidgets(s):
     old = 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })'
     if s.count(old) == 1:
