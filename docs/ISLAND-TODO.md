@@ -40,7 +40,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [x] **Extensions** (replaces rosa's Command Center, 2026-12-25): Droppy's sliding row of big 3D app
       icons (`qi/yemi/extensions/`). The owner's list: Screen record, Colour picker, Text grab, Pomodoro,
       Timer, Stopwatch, Stay awake, Calculator, Notes, Clipboard, Emoji, Night light, Do not disturb,
-      Settings. A tool opens on a lifted card under the row; tap its icon again to close it.
+      Settings. A tool opens on its own (the row steps away): a header with a back key, the tool's icon and
+      name, over its lifted card; back returns to the row (owner, 2026-12-25).
       Left: no way yet to reorder the icons on the island (the order is saved in `Flags.islandExtensions`).
 - [ ] Weather forecast (waiting for the owner's reference)
 - [ ] Notifications list

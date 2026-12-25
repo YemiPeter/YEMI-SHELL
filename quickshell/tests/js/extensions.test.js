@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/extensions/extensions.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,AWAKE_PRESETS,awakeLabel,awakeState,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine};", C);
+vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,HEAD_H,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,AWAKE_PRESETS,awakeLabel,awakeState,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine};", C);
 const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -20,14 +20,18 @@ test("the owner's list: 1 to 17 without Screenshot, Wallpaper and Widgets", () =
         assert.ok(["tool", "page", "action"].includes(it.kind), k);
     }
     assert.strictEqual(X.CATALOG.clipboard.page, 7);
+    // every icon has a picture in ShelfIcon (an unknown name draws a blank document)
+    const icon = fs.readFileSync(path.join(__dirname, "../../qi/island-shelf/ShelfIcon.qml"), "utf8");
+    const pictures = JSON.parse(icon.match(/generated:\((\{.*?\})\)/)[1]);
+    for (const k of X.ORDER) assert.ok(pictures[X.CATALOG[k].icon], k + " icon " + X.CATALOG[k].icon);
     assert.deepStrictEqual(J(Object.keys(X.CATALOG).sort()), J(X.ORDER.slice().sort()));
 });
 
-test("size: the row alone, or the row with a tool's card", () => {
+test("size: the row alone, or a tool on its own with its header", () => {
     const rest = X.size("", 1), open = X.size("timer", 1);
     assert.strictEqual(rest.width, X.VISIBLE * X.CELL + X.MARGIN);
     assert.strictEqual(rest.height, X.CELL_H + X.MARGIN);
-    assert.strictEqual(open.height, X.CELL_H + X.GAP + X.TOOL_H + X.MARGIN);
+    assert.strictEqual(open.height, X.HEAD_H + X.GAP + X.TOOL_H + X.MARGIN);
     assert.strictEqual(open.width, rest.width);
     assert.strictEqual(X.size("clipboard", 1).height, rest.height);  // a page, not a tool
     assert.strictEqual(X.size("nope", 1).height, rest.height);

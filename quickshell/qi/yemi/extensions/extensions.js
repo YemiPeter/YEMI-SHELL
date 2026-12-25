@@ -6,7 +6,8 @@
 // (tests/js/extensions.test.js).
 
 // kind "tool": opens its small tool under the row; "page": opens an island page; "action": does it now.
-// tint: the icon's colour, lit from the top (top, bottom). icon: rosa's notch icon set.
+// tint: the icon's colour, lit from the top (top, bottom). icon: a name ShelfIcon has a picture for
+// (island-shelf/ShelfIcon.qml `generated`; anything else draws a blank document).
 var CATALOG = {
     record:    { title: "Screen record", icon: "video",     kind: "tool",   tint: ["#ff6b6b", "#c92a3a"] },
     color:     { title: "Colour picker", icon: "droplet",   kind: "tool",   tint: ["#f783ac", "#9c36b5"] },
@@ -15,12 +16,12 @@ var CATALOG = {
     timer:     { title: "Timer",         icon: "clock",     kind: "tool",   tint: ["#ffd43b", "#e67700"] },
     stopwatch: { title: "Stopwatch",     icon: "watch",     kind: "tool",   tint: ["#38d9a9", "#087f5b"] },
     awake:     { title: "Stay awake",    icon: "coffee",    kind: "tool",   tint: ["#c0a080", "#7c5a3c"] },
-    calc:      { title: "Calculator",    icon: "percent",   kind: "tool",   tint: ["#8a8d96", "#43464e"] },
+    calc:      { title: "Calculator",    icon: "calculator",   kind: "tool",   tint: ["#8a8d96", "#43464e"] },
     notes:     { title: "Notes",         icon: "edit-3",    kind: "tool",   tint: ["#ffe066", "#f08c00"] },
     clipboard: { title: "Clipboard",     icon: "clipboard", kind: "page",   page: 7, tint: ["#748ffc", "#3b5bdb"] },
-    emoji:     { title: "Emoji",         icon: "smile",     kind: "action", tint: ["#ffd43b", "#f59f00"] },
+    emoji:     { title: "Emoji",         icon: "emoji-face",     kind: "action", tint: ["#ffd43b", "#f59f00"] },
     night:     { title: "Night light",   icon: "moon",      kind: "tool",   tint: ["#7950f2", "#3b1f9e"] },
-    dnd:       { title: "Do not disturb", icon: "bell-off", kind: "tool",   tint: ["#9775fa", "#5f3dc4"] },
+    dnd:       { title: "Do not disturb", icon: "bell", kind: "tool",   tint: ["#9775fa", "#5f3dc4"] },
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
 var ORDER = ["record", "color", "text", "pomodoro", "timer", "stopwatch", "awake",
@@ -33,15 +34,17 @@ var CELL = 92;
 var CELL_H = 96;
 var VISIBLE = 7;          // icons shown at once; the rest slide in
 var MARGIN = 44;          // rosa's page padding (22 each side)
+var HEAD_H = 36;          // the open tool's header: back key, its icon, its name
 var TOOL_H = 150;         // the open tool's lifted card
 var GAP = 10;
 
-// The page's body: the row alone, or the row with the open tool's card under it (tap the icon again to
-// close it).
+// The page's body: the row of icons, or (a tool open) the tool on its own: a header with the back key,
+// its icon and name, and its lifted card (owner, 2026-12-25: "let them have their own card ... and a back
+// button").
 function size(openKey, scale) {
     var k = scale > 0 ? scale : 1;
     var w = VISIBLE * CELL + MARGIN;
-    var h = isTool(openKey) ? CELL_H + GAP + TOOL_H + MARGIN : CELL_H + MARGIN;
+    var h = isTool(openKey) ? HEAD_H + GAP + TOOL_H + MARGIN : CELL_H + MARGIN;
     return { width: Math.round(w * k), height: Math.round(h * k) };
 }
 

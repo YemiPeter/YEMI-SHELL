@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The island's Extensions page (qi/yemi/extensions/Extensions.qml; owner, 2026-12-25, in place of rosa's
-# Command Center): it loads against the real shell, shows the 14 icons in order, a tool icon opens its
-# card under the row and grows the page, tapping it again closes it, every tool loads, the stopwatch and
+# Command Center): it loads against the real shell, shows the 14 icons in order, a tool icon opens the
+# tool on its own (header with a back key, its card; the row steps away), back returns to the row, every tool loads, the stopwatch and
 # timer run, notes are kept (in a throwaway home), Do Not Disturb flips Flags.dnd (in a throwaway state
 # folder), and Clipboard asks for its page. Checks that rosa's page 8 is the Extensions page (patch
 # rosaextensions). SHOT=<dir> saves a picture of the row and of each tool there.
@@ -58,9 +58,14 @@ ShellRoot {
             if (ext.wantSize.height !== X.size("", 1).height) bad.push("rest height " + ext.wantSize.height);
         },
         () => snap("row"),
+        () => { var r = find(ext, "extRow"); r.contentX = r.contentWidth - r.width; },
+        () => snap("row-end"),
+        () => { find(ext, "extRow").contentX = 0; },
         () => ext.choose("stopwatch"),
         () => {
             if (!find(ext, "extToolCard").visible) bad.push("stopwatch card hidden");
+            if (!find(ext, "extHead").visible) bad.push("no back header");
+            if (find(ext, "extHeadTitle").text !== "Stopwatch") bad.push("header " + find(ext, "extHeadTitle").text);
             if (ext.wantSize.height !== X.size("stopwatch", 1).height) bad.push("tool height " + ext.wantSize.height);
             StopwatchState.reset(); StopwatchState.start();
         },
@@ -69,8 +74,13 @@ ShellRoot {
             if (!find(ext, "extTool-stopwatch")) bad.push("stopwatch tool missing");
             snap("tool-stopwatch");
         },
-        () => { StopwatchState.stop(); StopwatchState.reset(); ext.choose("stopwatch"); },
-        () => { if (ext.openKey !== "") bad.push("tap again did not close"); ext.choose("clipboard"); },
+        () => { if (find(ext, "extRowView").visible) bad.push("row still shows under a tool"); StopwatchState.stop(); StopwatchState.reset(); find(ext, "extBack").pressed(); },
+        () => {
+            if (ext.openKey !== "") bad.push("back did not close");
+            if (!find(ext, "extRowView").visible) bad.push("row not back");
+            if (ext.wantSize.height !== X.size("", 1).height) bad.push("height after back " + ext.wantSize.height);
+            ext.choose("clipboard");
+        },
         () => { if (root.asked !== 7) bad.push("clipboard page " + root.asked); QsS.Flags.dnd = false; ext.choose("dnd"); },
         () => find(ext, "extDndKey").pressed(),
         () => { if (QsS.Flags.dnd !== true) bad.push("dnd not on"); snap("tool-dnd"); },

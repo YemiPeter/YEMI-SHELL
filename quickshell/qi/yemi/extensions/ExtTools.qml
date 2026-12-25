@@ -60,7 +60,6 @@ Item {
     Component { id: record; Pane {
         objectName: "extTool-record"
         ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
-            Title { text: CaptureState.recording ? "Recording" : "Screen record" }
             Big { text: CaptureState.recording ? CaptureState.recordTime : "0:00"; color: CaptureState.recording ? ST.C.bad : ST.C.text }
             Sub { text: CaptureState.recording ? "Tap stop to save it to your Videos" : "Pick an area or a screen, then it records" }
         }
@@ -76,7 +75,6 @@ Item {
             color: CaptureState.pickedColor || ST.C.well; border.width: 1; border.color: "#26ffffff"
             Sub { anchors.centerIn: parent; visible: !CaptureState.pickedColor; text: "None yet" } }
         ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
-            Title { text: "Colour picker" }
             Big { text: CaptureState.pickedColor ? String(CaptureState.pickedColor).toUpperCase() : "No colour yet"; font.pixelSize: (CaptureState.pickedColor ? ST.T.d2 : ST.T.d1) * tools.u }
             Sub { text: CaptureState.pickedColor ? "Copied. Tap the code to copy it again" : "Click any pixel on screen to copy its colour" }
             TapHandler { onTapped: tools.copy(CaptureState.pickedColor) }
@@ -91,7 +89,6 @@ Item {
         id: textPane
         readonly property string last: CaptureState.textHistory.length ? CaptureState.textHistory[0] : ""
         ColumnLayout { Layout.fillWidth: true; Layout.fillHeight: true; spacing: 6 * tools.u
-            Title { text: "Text grab" }
             Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: ST.R.well * tools.u; color: ST.C.well
                 Text { anchors.fill: parent; anchors.margins: 10 * tools.u
                        text: textPane.last || "Select part of the screen and its words are copied."
@@ -111,7 +108,6 @@ Item {
     Component { id: pomodoro; Pane {
         objectName: "extTool-pomodoro"
         ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
-            Title { text: "Pomodoro" }
             Big { objectName: "extPomodoroTime"; text: X.clock(PomodoroState.remainingMs) }
             Sub { text: X.pomodoroLine(PomodoroState.phase, PomodoroState.cyclesCompleted, PomodoroState.running || !PomodoroState.t.pomodoroRunning) }
         }
@@ -129,7 +125,7 @@ Item {
         readonly property bool set: TimerState.running || TimerState.firing || TimerState.remainingAtPauseMs > 0
         ColumnLayout { Layout.fillWidth: true; spacing: 6 * tools.u
             RowLayout { spacing: 10 * tools.u
-                Big { objectName: "extTimerTime"; text: TimerState.firing ? "Done" : X.clock(TimerState.remainingMs); font.pixelSize: ST.T.d2 * tools.u }
+                Big { objectName: "extTimerTime"; Layout.fillWidth: false; text: TimerState.firing ? "Done" : X.clock(TimerState.remainingMs); font.pixelSize: ST.T.d2 * tools.u }
                 Sub { text: TimerState.firing ? "Time is up" : TimerState.running ? "Running" : timerPane.set ? "Paused" : "Pick a time" }
             }
             Flow { Layout.fillWidth: true; spacing: 8 * tools.u
@@ -150,7 +146,6 @@ Item {
     Component { id: stopwatch; Pane {
         objectName: "extTool-stopwatch"
         ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
-            Title { text: "Stopwatch" }
             Big { objectName: "extStopwatchTime"; text: X.stopwatch(StopwatchState.elapsedMs) }
             Sub { text: StopwatchState.running ? "Running" : StopwatchState.elapsedMs > 0 ? "Stopped" : "Ready" }
         }
@@ -164,7 +159,6 @@ Item {
     Component { id: awake; Pane {
         objectName: "extTool-awake"
         ColumnLayout { Layout.fillWidth: true; spacing: 6 * tools.u
-            Title { text: "Stay awake" }
             Sub { text: X.awakeState(KeepAwake.enabled, KeepAwake.remainingMinutes); color: KeepAwake.enabled ? ST.C.text : ST.C.textDim
                   font.pixelSize: ST.T.lg * tools.u }
             Flow { Layout.fillWidth: true; spacing: 8 * tools.u
@@ -224,7 +218,6 @@ Item {
     Component { id: night; Pane {
         objectName: "extTool-night"
         ColumnLayout { Layout.fillWidth: true; spacing: 6 * tools.u
-            Title { text: "Night light" }
             Sub { text: NightShift.enabled ? "On · " + NightShift.temperature + " K" : "Off"; color: NightShift.enabled ? ST.C.text : ST.C.textDim; font.pixelSize: ST.T.lg * tools.u }
             Row { spacing: 8 * tools.u
                 Repeater { model: X.WARMTH
@@ -243,7 +236,6 @@ Item {
         id: dndPane
         readonly property bool on: QsSingletons.Flags.dnd === true
         ColumnLayout { Layout.fillWidth: true; spacing: 4 * tools.u
-            Title { text: "Do not disturb" }
             Sub { text: dndPane.on ? "On · notifications stay quiet" : "Off · notifications pop up"; color: dndPane.on ? ST.C.text : ST.C.textDim; font.pixelSize: ST.T.lg * tools.u }
         }
         Key { objectName: "extDndKey"; size: 56 * tools.u; filled: dndPane.on; glyph: dndPane.on ? "\u{f009b}" : "\u{f009a}"   // bell-off / bell
