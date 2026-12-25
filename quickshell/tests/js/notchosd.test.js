@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchosd/notchosd.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.O={STEPS,STEP_MIN,STEP_MAX,stepHeight,pctSize,bouncePeak,rippleDelay,ORIGIN_MS,steps,pct,kindOf,icon,label,fromIsland,sunLook};", C);
+vm.runInNewContext(src + "\nthis.O={STEPS,STEP_MIN,STEP_MAX,stepHeight,pctSize,bouncePeak,rippleDelay,ORIGIN_MS,steps,pct,kindOf,icon,label,fromIsland,sunLook,glyph,GLYPHS};", C);
 const O = C.O;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -73,4 +73,13 @@ test("the sun shines brighter as the screen does", () => {
     assert.strictEqual(O.sunLook(1).coreAlpha, 1);
     assert.deepStrictEqual(J(O.sunLook(5)), J(O.sunLook(1)));
     assert.ok(O.sunLook(1).rayFrom + O.sunLook(1).rayLen <= 0.5, "the rays stay inside the icon");
+});
+
+test("the raised key's glyph follows the icon", () => {
+    assert.strictEqual(O.glyph("sink", 0.8, false), "\u{f057e}");
+    assert.strictEqual(O.glyph("sink", 0.3, false), "\u{f057f}");
+    assert.strictEqual(O.glyph("sink", 0.8, true), "\u{f0581}");
+    assert.strictEqual(O.glyph("source", 0.5, false), "\u{f036c}");
+    assert.strictEqual(O.glyph("source", 0.5, true), "\u{f036d}");
+    assert.strictEqual(O.glyph("brightness", 0.5, false), "");   // brightness draws its own sun
 });

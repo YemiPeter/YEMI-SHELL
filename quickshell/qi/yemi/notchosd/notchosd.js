@@ -46,6 +46,16 @@ function icon(channel, v, muted) {
     return v < 0.5 ? "notch/volume-1.svg" : "notch/volume-2.svg"
 }
 
+// The same icon as a glyph of the icon font, for the raised key (pop-ups look A, 2026-12-25): the key is
+// filled with the accent and the glyph drawn in ink (an svg tinted dark disappears).
+var GLYPHS = {
+    "notch/mic-off.svg": "\u{f036d}", "notch/mic.svg": "\u{f036c}",
+    "notch/volume-x.svg": "\u{f0581}", "notch/volume-1.svg": "\u{f057f}", "notch/volume-2.svg": "\u{f057e}"
+};
+function glyph(channel, v, muted) {
+    return GLYPHS[icon(channel, v, muted)] || "";
+}
+
 function label(channel, muted) {
     var k = kindOf(channel)
     if (muted) return k === "mic" ? "Microphone off" : "Muted"

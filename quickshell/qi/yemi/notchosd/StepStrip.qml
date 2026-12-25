@@ -50,12 +50,13 @@ Item {
         size: 24
         filled: !strip.muted
         tint: strip.lit
-        ShelfIcon {
+        Text {
+            objectName: "notchOsdGlyph"
             anchors.centerIn: parent
             visible: !strip.light
-            size: 14
-            icon: O.icon(strip.channel, strip.value, strip.muted)
-            color: strip.muted ? Qt.alpha(strip.cream, 0.45) : icon.ink
+            text: O.glyph(strip.channel, strip.value, strip.muted)
+            color: strip.muted ? Qt.alpha(strip.cream, 0.55) : icon.ink
+            font.family: "Material Design Icons"; font.pixelSize: 15
         }
         // brightness: a sun that shines brighter the higher it goes
         SunGlyph {
