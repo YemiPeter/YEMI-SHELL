@@ -249,3 +249,10 @@ A tap on a day in any look picks it for the date and plan cards. The forecast ic
 are gone (the date card shows the picked day's weather). Logic: `notchhome.js` (`mondayRows`, `dayCounts`,
 `busyLevel`, `monthWeeks`, `openWeek`, `agendaDays`), tested in `tests/js/notchcalendar.test.js`.
 
+## Music in the one design (owner, 2026-12-25, layout B)
+A square artwork card (the cover large) beside the player's card (title, lyrics key, the wavy line, the keys,
+the speaker key and list), both lifted on the grey island (patch `rosamusiclift`: rosa's page 3). The keys are
+raised (`notchwidgets/RaisedKey.qml`); play is filled with the album's colour, like the wavy line. The lyrics
+open as their own lifted card and the artwork card steps aside for them; nothing playing: the halo record on
+one card. Sizes in `notchmusic.js` (IN, GAP, ART, CTRL_W): about 520 x 186 playing.
+

@@ -329,13 +329,37 @@ Item {
             anchors.left: parent.left; anchors.right: parent.right
             anchors.top: progress.bottom; anchors.topMargin: root.p(6)
             height: root.p(38)
-            MediaTransport {
+            // raised round keys (the island's one design): previous / play-pause (filled, the wallpaper's
+            // colour) / next
+            Row {
+                objectName: "notchMusicTransport"
                 anchors.centerIn: parent
-                height: parent.height
-                spacing: root.lyricsOpen ? root.p(6) : root.p(16)
+                spacing: root.lyricsOpen ? root.p(10) : root.p(18)
                 Behavior on spacing { NumberAnimation { duration: root.easeMs; easing.type: Easing.OutCubic } }
-                playing: root.playing
-                buttonWidth: root.p(42)
+                NotchWidgets.RaisedKey {
+                    objectName: "notchMusicPrev"
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: root.p(32); filled: false; glyph: "\u{f04ae}"
+                    active: MprisState.canGoPrevious; opacity: active ? 1 : 0.45
+                    onPressed: MprisState.previous()
+                    Accessible.name: "Previous"
+                }
+                NotchWidgets.RaisedKey {
+                    objectName: "notchMusicPlay"
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: root.p(40); accent: root.accent; glyph: root.playing ? "\u{f03e4}" : "\u{f040a}"
+                    active: MprisState.canTogglePlaying
+                    onPressed: MprisState.togglePlaying()
+                    Accessible.name: root.playing ? "Pause" : "Play"
+                }
+                NotchWidgets.RaisedKey {
+                    objectName: "notchMusicNext"
+                    anchors.verticalCenter: parent.verticalCenter
+                    size: root.p(32); filled: false; glyph: "\u{f04ad}"
+                    active: MprisState.canGoNext; opacity: active ? 1 : 0.45
+                    onPressed: MprisState.next()
+                    Accessible.name: "Next"
+                }
             }
             ShelfButton {
                 objectName: "notchMusicOutput"

@@ -28,7 +28,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [x] Home (layout A, 2026-12-24: six lifted cards, the grey island; Home and Calendar 34 px taller)
 - [x] Stats (layout A, 2026-12-25: every tile a lifted card, the grey island, margins fixed when scaled)
 - [x] Calendar (layout B, 2026-12-25: the month, a date card with the day's weather, the day's plan)
-- [ ] Music
+- [x] Music (layout B, 2026-12-25: a big artwork card beside the player card, raised keys, grey island)
 - [ ] Pop-ups: volume and brightness, power (charging, full, low), Bluetooth, Wi-Fi
 
 ## 2. Rosa's dashboard pages not replaced yet
