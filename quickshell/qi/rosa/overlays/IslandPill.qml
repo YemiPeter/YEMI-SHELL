@@ -198,8 +198,8 @@ Item {
             return 196;
         if (pill.flashKind === "bt") // YEMI-Shell: bt strip: the device strip's width
             return NotchBtJs.stripWidth(QsSvcBt.BtEvents.last) - 24;
-        if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch's width
-            return 140;
+        if (pill.flashKind === "power") // YEMI-Shell: power strip room
+            return 172;
         let w;
         if (pill.deskFlash) {
             w = pill.desksW + 20 + pill.deskNumW;
@@ -356,7 +356,7 @@ Item {
             NotchPower.PowerStrip {
                 id: powerStrip
                 anchors.centerIn: parent
-                width: 142; height: parent.height
+                width: 174; height: parent.height
                 active: pill.flashKind === "power"
                 opacity: active && pill.width > 110 ? 1 : 0
                 Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }

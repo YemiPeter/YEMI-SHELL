@@ -1922,6 +1922,33 @@ def rosapopgrey(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosapopgrey)
 
+def rosapopheight(s):
+    # The pop-ups' notch grows to 40 px tall while they show (owner, 2026-12-25: "the cards aren't fitted";
+    # the raised keys and lifted pills need room above and below); the resting island keeps its own height.
+    old = '        readonly property int pillH: IslandConfig.s("pillHeight")\n'
+    if 'YEMI-Shell: pop-ups taller' not in s:
+        assert s.count(old) == 1, 'pillH'
+        s = s.replace(old,
+            '        // YEMI-Shell: pop-ups taller\n'
+            '        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : IslandConfig.s("pillHeight")\n'
+            '        Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosapopheight)
+
+def rosapowerroom(s):
+    # The charging strip has room for its bolt key, the percentage and the charge pill (2026-12-25).
+    if 'YEMI-Shell: power strip room' not in s:
+        old = '        if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch\'s width\n            return 140;\n'
+        assert s.count(old) == 1, 'power eventW'
+        s = s.replace(old, '        if (pill.flashKind === "power") // YEMI-Shell: power strip room\n            return 172;\n')
+        old = '                width: 142; height: parent.height\n                active: pill.flashKind === "power"\n'
+        assert s.count(old) == 1, 'power strip width'
+        s = s.replace(old, '                width: 174; height: parent.height\n                active: pill.flashKind === "power"\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosapowerroom)
+
 def rosabridgewidgets(s):
     old = 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })'
     if s.count(old) == 1:

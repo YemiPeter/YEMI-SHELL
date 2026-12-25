@@ -84,7 +84,9 @@ Item {
         NW.LiftCard {
             parent: right.parent
             visible: right.visible
-            x: right.x - 8; y: right.y - 4; width: right.width + 16; height: right.height + 8
+            // inside the strip with room around it: never taller than the keys
+            x: right.x - 8; width: right.width + 16
+            height: 26; y: right.y + (right.height - height) / 2
             z: -1
             radius: height / 2
         }

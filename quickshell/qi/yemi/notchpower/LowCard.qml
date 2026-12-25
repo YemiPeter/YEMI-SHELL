@@ -4,6 +4,7 @@
 // laptop is plugged in (a tap hides it for a minute). The battery is the owner's bar battery.
 // Rosa's bigger card shows it for the "low" kind (patch rosapowerlow in qi/tools/qi-yemi.py).
 import QtQuick
+import QtQuick.Effects
 import "../../island-shelf"
 import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
@@ -78,6 +79,8 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         text: "Saver"
         accessibleLabel: "Turn on power saver"
+        // raised like the island's other keys (2026-12-25)
+        RectangularShadow { anchors.fill: parent; z: -1; radius: height / 2; offset.y: 2; blur: 8; color: "#b3000000" }
         onClicked: card.pw.saver()
     }
     // at 5 % the card stays; a tap hides it for a minute

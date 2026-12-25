@@ -44,10 +44,12 @@ function diff(before, after) {
 }
 
 // The strip's width: wider for earbud parts, a little for a battery.
+// PILL_ROOM: the lifted pill behind the battery reading needs room on each side (2026-12-25).
+var PILL_ROOM = 16
 function stripWidth(i) {
     if (!i) return 250
-    if (i.parts && i.parts.length) return 200 + 76 * i.parts.length
-    return i.battery >= 0 ? 280 : 236
+    if (i.parts && i.parts.length) return 200 + 76 * i.parts.length + PILL_ROOM
+    return i.battery >= 0 ? 280 + PILL_ROOM : 236
 }
 
 function pct(v) { return Math.round(Math.max(0, Math.min(1, +v || 0)) * 100) + "%" }

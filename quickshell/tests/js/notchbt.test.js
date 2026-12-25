@@ -39,8 +39,8 @@ test("which devices came and went", () => {
 
 test("strip width and battery colours", () => {
     assert.strictEqual(B.stripWidth(B.info("A", "x", "", false, 0)), 236);
-    assert.strictEqual(B.stripWidth(B.info("A", "x", "", true, 0.5)), 280);
-    assert.strictEqual(B.stripWidth(B.info("A", "x", "", true, 0.5, B.parseParts("L:1,R:1,Case:1"))), 428);
+    assert.strictEqual(B.stripWidth(B.info("A", "x", "", true, 0.5)), 296);   // the battery pill's room
+    assert.strictEqual(B.stripWidth(B.info("A", "x", "", true, 0.5, B.parseParts("L:1,R:1,Case:1"))), 444);
     assert.strictEqual(B.pct(0.824), "82%");
     assert.strictEqual(B.tone(0.15), "red");
     assert.strictEqual(B.tone(0.2), "amber");

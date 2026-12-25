@@ -97,7 +97,7 @@ Item {
             visible: typeof strip.det === "string" && strip.det !== ""
             text: visible ? strip.det : ""
             // a lifted pill behind the detail (pop-ups look A)
-            NW.LiftCard { anchors.fill: parent; anchors.margins: -5; anchors.leftMargin: -8; anchors.rightMargin: -8; z: -1; radius: height / 2 }
+            NW.LiftCard { anchors.centerIn: parent; width: parent.width + 16; height: 24; z: -1; radius: height / 2 }
             color: "#8e8e93"
             font.family: QsSingletons.Theme.font; font.pixelSize: 11
         }

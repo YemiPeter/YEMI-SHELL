@@ -1396,7 +1396,9 @@ PanelWindow {
             onPressed:win.toggleDashboardFromPointer()
         }
 
-        readonly property int pillH: IslandConfig.s("pillHeight")
+        // YEMI-Shell: pop-ups taller
+        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : IslandConfig.s("pillHeight")
+        Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize
         readonly property int headGap:win.hub.leftKind === "voice" ? Math.min(6,stage.gapPx) : stage.gapPx
