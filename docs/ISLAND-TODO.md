@@ -26,7 +26,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 - [x] Widget Strip (the design itself)
 - [x] Home (layout A, 2026-12-24: six lifted cards, the grey island; Home and Calendar 34 px taller)
-- [ ] Stats
+- [x] Stats (layout A, 2026-12-25: every tile a lifted card, the grey island, margins fixed when scaled)
 - [ ] Calendar
 - [ ] Music
 - [ ] Pop-ups: volume and brightness, power (charging, full, low), Bluetooth, Wi-Fi

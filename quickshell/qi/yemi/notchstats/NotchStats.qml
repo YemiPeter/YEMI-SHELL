@@ -12,6 +12,8 @@ import Quickshell
 import Quickshell.Io
 import "../../../services" as QsServices
 import "notchstats.js" as S
+import "../notchwidgets" as NotchWidgets
+import "../islandstyle.js" as ST
 
 Item {
     id: root
@@ -58,7 +60,7 @@ Item {
 
     readonly property color panel: "#0e0e10"
     readonly property color edge: "#1c1c20"
-    readonly property color dim: "#8e8e93"
+    readonly property color dim: ST.C.textDim
 
     // ---- pieces ----------------------------------------------------------------------------------------
     component Ring: Item {
@@ -98,10 +100,12 @@ Item {
         }
     }
 
+    // every tile in the island's one design (owner, 2026-12-24, layout A): a lifted card
     component Panel: Rectangle {
-        radius: root.p(18)
-        color: root.panel
-        border.width: 1; border.color: root.edge
+        radius: root.p(ST.R.card)
+        color: "transparent"
+        border.width: 0; border.color: "transparent"
+        NotchWidgets.LiftCard { anchors.fill: parent; z: -1; u: root.u }
     }
 
     component Caption: Text {
@@ -127,7 +131,9 @@ Item {
         property bool selected: false
         default property alias extra: extraSlot.data
         signal tapped()
-        border.color: selected ? Qt.alpha(ringItem.tint, 0.55) : root.edge
+        // the ring the graph shows: a thin outline in its colour
+        border.width: selected ? 1 : 0
+        border.color: selected ? Qt.alpha(ringItem.tint, 0.55) : "transparent"
         Behavior on border.color { ColorAnimation { duration: 200 } }
         Ring { id: ringItem; anchors.left: parent.left; anchors.leftMargin: root.p(10); anchors.verticalCenter: parent.verticalCenter
                frac: cell.ringFrac; tint: cell.ringTint; value: cell.ringValue; unit: cell.ringUnit }
@@ -177,7 +183,7 @@ Item {
         property bool on: false
         signal picked()
         height: root.p(22); width: chipText.implicitWidth + root.p(16); radius: height / 2
-        color: on ? "#2c2c30" : chipHover.hovered ? "#1d1d20" : "transparent"
+        color: on ? ST.C.pillHover : chipHover.hovered ? ST.C.pill : "transparent"
         Behavior on color { ColorAnimation { duration: 140 } }
         Text {
             id: chipText; anchors.centerIn: parent
@@ -189,7 +195,7 @@ Item {
     }
 
     // ---- layout ----------------------------------------------------------------------------------------
-    readonly property real gap: p(12)
+    readonly property real gap: p(ST.S.gap)
     readonly property real topH: Math.round(height * 0.4)
 
     // Top row: the four rings.
@@ -327,7 +333,7 @@ Item {
             readonly property var upPts: root.graphMetric === "net" ? S.graphPoints(graphCard.values.up, width, height, graphCard.scaleMax) : []
             Repeater {   // faint guide lines at a quarter, a half and three quarters
                 model: [0.25, 0.5, 0.75]
-                Rectangle { required property real modelData; width: plot.width; height: 1; y: Math.round(plot.height * modelData); color: "#17171a" }
+                Rectangle { required property real modelData; width: plot.width; height: 1; y: Math.round(plot.height * modelData); color: "#0fffffff" }
             }
             Shape {
                 anchors.fill: parent

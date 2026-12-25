@@ -225,3 +225,9 @@ grew 34 px so the padding fits; the month rows are 19 px. Like the strip, only t
 Dashboard width setting (the 44 px of page margins stay), and the whole page sits 6 px lower in rosa's frame
 (`notchhome.js FRAME_NUDGE`) so every view has 22 px above and below, as at the sides.
 
+## Stats in the one design (owner, 2026-12-25, layout A)
+Same layout (four ring cards, the graph, six tiles); every tile is a lifted card (`NotchStats.qml` Panel uses
+`LiftCard`), the shared gap and corners, raised chips; the ring the graph shows keeps a thin outline in its
+colour. Stats joins the grey island (`notchhome.js LIFT_VIEWS`), and like Home its 44 px of margins stay fixed
+when the island is scaled.
+

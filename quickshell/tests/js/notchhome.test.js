@@ -432,7 +432,7 @@ test("viewSize scales every card together", () => {
     assert.strictEqual(h.height, Math.round(358 * 1.25 + 44));
     assert.ok(N.viewSize("home", 0.77).height - 44 >= Math.floor(358 * 0.77));
     assert.strictEqual(JSON.stringify(c), JSON.stringify(h));
-    assert.strictEqual(N.viewSize("stats", 0.75).width, Math.round(s1.width * 0.75));
+    assert.strictEqual(N.viewSize("stats", 0.75).width, Math.round((s1.width - 44) * 0.75 + 44));
     assert.strictEqual(JSON.stringify(N.viewSize("home")), JSON.stringify(N.viewSize("home", 1)));
 });
 
@@ -578,7 +578,8 @@ test("daySchedule uses that day's instance of a repeating event and says it repe
 test("Home in the island's one design: six lifted cards that fit", () => {
     assert.strictEqual(N.liftView("home"), true);
     assert.strictEqual(N.liftView("widgets"), true);
-    assert.strictEqual(N.liftView("stats"), false);      // not redesigned yet
+    assert.strictEqual(N.liftView("stats"), true);       // redesigned (layout A, 2026-12-25)
+    assert.strictEqual(N.liftView("calendar"), false);   // not redesigned yet
     assert.strictEqual(N.liftView(undefined), false);
     assert.strictEqual(N.FRAME_NUDGE, 6);   // 22 px above and below the page, as at the sides
     // the body below the top row holds the music card, a gap and the month card with its six rows

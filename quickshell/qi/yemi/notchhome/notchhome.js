@@ -371,7 +371,7 @@ var VIEWS = {
     // `margin` as on the widget strip: rosa's 22 px page margins do not scale, so the cards always fit
     home: { width: WIDTH, height: HEIGHT + HOME_GROW, margin: 44 },
     // the owner's mix (2026-12-24), a little bigger than Home (owner): about a tenth wider, an eighth taller
-    stats: { width: 880, height: 416 },
+    stats: { width: 880, height: 416, margin: 44 },   // margins fixed, as Home (2026-12-25)
     // C1 (owner, 2026-12-23): the calendar with the picked day's schedule, the size of Home.
     calendar: { width: WIDTH, height: HEIGHT + HOME_GROW, margin: 44 },
     // the widget strip (owner, 2026-12-24): one row of 150-high cards; its width follows the cards
@@ -387,7 +387,7 @@ function normView(v) {
 
 // The views already redesigned in the island's one design (the Widget Strip's, docs/ISLAND-TODO.md): rosa's
 // dashboard turns grey with smaller corners behind them. Each card joins as it is redesigned.
-var LIFT_VIEWS = ["widgets", "home"];
+var LIFT_VIEWS = ["widgets", "home", "stats"];
 function liftView(v) {
     return LIFT_VIEWS.indexOf(v) >= 0;
 }
