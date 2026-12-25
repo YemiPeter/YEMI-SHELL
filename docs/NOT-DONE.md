@@ -59,6 +59,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Storage page, 2026-12-25 (new):** rosa's cleanup panel had "Add project…" (pick a project folder to review
+  its build outputs) and "Enable weekly cleanup"; the island's Clean up panel leaves both out for now. Its
+  uninstall confirm leaves out rosa's "Also move personal data to Trash" choice (personal data is always kept).
+  Moving to Trash and uninstalling are not pressed by the test (they change the owner's files and apps).
 - **Camera mirror, 2026-12-25 (new):** the test keeps the real camera off on purpose (it would switch on the
   owner's webcam), so the live picture, the mirror flip and Snapshot saving to ~/Pictures are not tested by
   machine. rosa's page set `mirrored: true` on VideoOutput, which Qt 6 does not have; the island flips the

@@ -2119,6 +2119,27 @@ def rosacamera(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosacamera)
 
+def rosastorage(s):
+    # Storage (owner, 2026-12-25) in place of rosa's (page 14, StorageShelf): the disk, the biggest folders and
+    # rosa's cleanup, previews and apps tools as tiles (qi/yemi/notchstorage), on the grey island like every
+    # redesigned page, at its own size (rosa gave page 14 no width; it took the shelf width).
+    s = add_import(s, 'import "../../yemi/notchstorage" as NotchStorage')
+    if 'YEMI-Shell: Storage page' not in s:
+        old = '    Component{id:storage;StorageShelf{}}'
+        assert s.count(old) == 1, 'storage component'
+        s = s.replace(old, '    Component{id:storage; /* YEMI-Shell: Storage page */ NotchStorage.NotchStorage{u:1}}')
+        assert s.count('12:500,') == 2, '12:500'
+        s = s.replace('12:500,', '12:500,14:800,')
+        assert s.count('14:460') == 2, '14:460'
+        s = s.replace('14:460', '14:300')
+        # (other pages add themselves to the same list; any order)
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===14')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosastorage)
+
 def rosanotifications(s):
     # The Notifications page (owner, 2026-12-25, layout B) in place of rosa's list (page 4, NotificationShelf):
     # apps down the left, the chosen app's notifications on a big lifted card (qi/yemi/notchnotif), on the grey

@@ -91,7 +91,10 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       `Flags.islandLiveLook`.
 - [ ] A switch for the Live activities look (B or C) (owner: later, with the other look switches).
 - [ ] Stay awake page (the strip has a card)
-- [ ] Storage page (the strip has a card)
+- [x] **Storage** (2026-12-25, replaces rosa's page 14; `qi/yemi/notchstorage/`): a disk card (used, free of
+      total, rosa's dotted bar, warm when nearly full), the biggest folders (measured with du, read only; a tap
+      opens the folder), and tiles for rosa's Clean up review (caches and logs to Trash), Previews (clear) and
+      Apps (list, uninstall after a confirm). Opened from the Widget Strip's storage card.
 - [ ] Widget detail pages (what rosa opens when one of its widgets is tapped)
 
 ## 3. Rosa's pop-ups on the island not redesigned yet
