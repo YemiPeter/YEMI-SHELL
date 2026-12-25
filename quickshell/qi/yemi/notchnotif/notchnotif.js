@@ -106,3 +106,50 @@ function buttons(actions) {
 
 // A swipe this far (px) dismisses a row.
 function swipeDismiss(dx, width) { return Math.abs(dx) > Math.max(58, width * 0.3); }
+
+// ── Layout C: a card stack per app on a sliding row (owner, 2026-12-25) ──
+// Folded: each app is one stack (its newest card on top, up to two peeking behind, down-right). Tapping a
+// stack spreads that app's cards out across the row while the other stacks slide away; Back folds it again.
+var HEAD_H = 30;           // the header: title, count, pills
+var STACK_TOP = 40;        // where the row starts under the header
+var CARD_W = 230;
+var CARD_HC = 196;         // a card's height in the row
+var ROW_GAP = 12;          // between stacks, and between spread cards
+var PEEK = { x: 10, y: 6, scale: 0.04, opacity: 0.6 };
+var MAX_PEEK = 2;
+var SLIDE = 560;           // how far the other stacks slide away as one spreads
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+// A stack's place on the folded row (room for its peeking cards).
+function stackX(i) { return i * (CARD_W + PEEK.x * MAX_PEEK + ROW_GAP); }
+function spreadX(j) { return j * (CARD_W + ROW_GAP); }
+
+// Where card j of app i sits. open: the index of the spread app (-1 none); e: 0 folded .. 1 spread.
+// Returns { x, y, scale, opacity, z, shown, front } (front: shows its words; a peeking card is a plain card).
+function cardPos(i, j, open, e) {
+    var spreadHere = open === i;
+    var t = spreadHere ? e : 0;
+    var peek = Math.min(j, MAX_PEEK);
+    var fx = stackX(i) + peek * PEEK.x, fy = peek * PEEK.y;
+    var x = spreadHere ? lerp(fx, spreadX(j), t) : fx + (open >= 0 ? SLIDE * e : 0);
+    var y = lerp(fy, 0, t);
+    var foldedShown = j <= MAX_PEEK;
+    return {
+        x: x, y: y,
+        scale: lerp(1 - peek * PEEK.scale, 1, t),
+        opacity: (open >= 0 && !spreadHere ? 1 - e : 1) * (j === 0 ? 1 : lerp(PEEK.opacity, 1, t)),
+        z: 100 - j,
+        shown: spreadHere ? (foldedShown || e > 0.01) : foldedShown,
+        front: j === 0 || t > 0.3
+    };
+}
+
+// How wide the row's content is: the folded stacks, or the spread app's cards.
+function rowWidth(counts, open, e) {
+    var n = (counts || []).length;
+    if (!n) return 0;
+    var folded = stackX(n - 1) + CARD_W + PEEK.x * MAX_PEEK;
+    if (open < 0) return folded;
+    var spread = spreadX(Math.max(1, counts[open]) - 1) + CARD_W;
+    return lerp(folded, spread, e);
+}

@@ -3,7 +3,8 @@
 # against the real shell with sample notifications (plain objects, no notification server), lists the apps
 # newest first with their counts, shows the newest app's notifications on the right with the newest open,
 # switches app on a tap, opens another row on a tap, shows "No notifications" when empty, and the Do not
-# disturb pill and the shell's Flags.dnd follow each other (NotchBridge). Checks that rosa's page 4 is this
+# disturb pill and the shell's Flags.dnd follow each other (NotchBridge). Layout C (stacks): one stack per app
+# with "+N", a tap spreads it (title, live cards in a row, the others gone), Back folds it. Checks that rosa's page 4 is this
 # page (patch rosanotifications). SHOT=<dir> saves pictures there.
 #   bash quickshell/tests/qml/notchnotif.sh        exit 0 = pass
 set -u
@@ -56,24 +57,50 @@ ShellRoot {
     property var steps: [
         () => {
             if (JSON.stringify(page.list.map(g => g.app)) !== JSON.stringify(["Calendar", "Discord", "System", "Mail"])) bad.push("order " + page.list.map(g => g.app));
-            if (page.app !== "Calendar") bad.push("first app " + page.app);
+            if (page.appsLook.app !== "Calendar") bad.push("first app " + page.appsLook.app);
             if (N.total(page.list) !== 7) bad.push("total " + N.total(page.list));
             if (!find(page, "notifApp-Discord")) bad.push("no Discord row");
-            page.chosen = "Discord";
+            page.appsLook.chosen = "Discord";
         },
         () => {
             if (find(page, "notifMainTitle").text !== "Discord") bad.push("title " + find(page, "notifMainTitle").text);
-            if (page.items.length !== 3) bad.push("items " + page.items.length);
+            if (page.appsLook.items.length !== 3) bad.push("items " + page.appsLook.items.length);
             if (!find(page, "notifRow-2")) bad.push("no third row");
             if (!find(page, "notifReply") || !find(page, "notifReply").visible) bad.push("no reply box on the open row");
         },
         () => snap("notif-apps"),
-        () => { page.openIndex = 2; },
+        () => { page.appsLook.openIndex = 2; },
         () => { if (!find(page, "notifRow-2") || find(page, "notifRow-2").height <= find(page, "notifRow-1").height) bad.push("row 2 did not open"); snap("notif-open"); },
         () => { QsS.Flags.dnd = false; },
         () => { if (NotifService.dndEnabled) bad.push("dnd: shell off, island on"); QsS.Flags.dnd = true; },
         () => { if (!NotifService.dndEnabled) bad.push("dnd: shell on did not reach the island"); NotifService.dndEnabled = false; },
-        () => { if (QsS.Flags.dnd !== false) bad.push("dnd: island off did not reach the shell"); page.appGroups = []; page.systemGroups = []; },
+        () => { if (QsS.Flags.dnd !== false) bad.push("dnd: island off did not reach the shell"); page.lookOverride = "stacks"; },
+        // layout C: stacks
+        () => {
+            var st = page.stacksLook.item;
+            if (!st || page.appsLook.visible) { bad.push("stacks look did not load"); return; }
+            var top = find(st, "notifCard-Discord-0");
+            if (!top || top.more !== 2) bad.push("Discord stack top +N " + (top ? top.more : "none"));
+            if (find(st, "notifCard-Discord-1").front) bad.push("a peeking card shows its words");
+            if (top && top.live) bad.push("a folded card is live");
+        },
+        () => snap("notif-stacks"),
+        () => page.stacksLook.item.openStack("Discord"),
+        () => {
+            var st = page.stacksLook.item;
+            if (find(st, "notifStacksTitle").text !== "Discord") bad.push("spread title " + find(st, "notifStacksTitle").text);
+            var c2 = find(st, "notifCard-Discord-2");
+            if (!c2 || !c2.live || !c2.front || Math.abs(c2.x - N.spreadX(2)) > 1) bad.push("third Discord card not spread " + (c2 ? c2.x : "none"));
+            var other = find(st, "notifCard-Mail-0");
+            if (other && other.visible) bad.push("other stacks still show");
+        },
+        () => snap("notif-stacks-open"),
+        () => find(page.stacksLook.item, "notifStacksBack").pressed(),
+        () => {},
+        () => { var st = page.stacksLook.item; if (st.openApp !== "" || find(st, "notifStacksTitle").text !== "Notifications") bad.push("back did not fold"); },
+        () => { page.appGroups = []; page.systemGroups = []; },
+        () => { if (!find(page.stacksLook.item, "notifStacksDnd")) bad.push("stacks empty"); snap("notif-stacks-empty"); },
+        () => { page.lookOverride = "apps"; },
         () => { if (page.list.length !== 0 || !find(page, "notifMain")) bad.push("not empty"); snap("notif-empty"); }
     ]
     Timer {

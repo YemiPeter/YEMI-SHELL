@@ -53,8 +53,10 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       the left with their counts (newest first), Do not disturb and Clear all under them; the chosen app's
       notifications on a lifted card (the newest open with its message, picture, reply box, Open and its
       buttons; tap another to open it; swipe or X to dismiss; Open app, Clear).
-- [ ] Notifications layout C, chosen in Settings (owner, 2026-12-25): a card stack per app on a sliding row;
-      tapping a stack spreads it out wide. Preview first. Then the Settings switch (B or C), B the default.
+- [x] Notifications layout C, "stacks" (2026-12-25, `NotifStacks.qml`): a card stack per app on a sliding row
+      (newest card on top, two peeking, "+N"); a tap spreads it out wide, the others slide away; Back folds.
+      Chosen by `Flags.islandNotifLook` ("apps" = B, the default; "stacks" = C).
+- [ ] Settings switch for the Notifications look (B or C) (owner: later).
 - [ ] Camera mirror
 - [ ] File tray
 - [ ] Clipboard history

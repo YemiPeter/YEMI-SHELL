@@ -90,6 +90,7 @@ Singleton {
     property alias islandWidgets: adapter.islandWidgets
     property alias islandCalendarLook: adapter.islandCalendarLook
     property alias islandExtensions: adapter.islandExtensions
+    property alias islandNotifLook: adapter.islandNotifLook
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
@@ -270,6 +271,7 @@ Singleton {
             // the Calendar card's month look: clean / busy / weeks / agenda (notchhome.js CAL_LOOKS)
             property string islandCalendarLook: "clean"
             property var islandExtensions: null
+            property string islandNotifLook: "apps"
             property bool islandLyrics: true
             property string islandWeatherPlace: ""
             // Which island the island and Mac styles show: "island" (the first island, with the
