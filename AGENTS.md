@@ -104,6 +104,7 @@ bash quickshell/tests/qml/powersaver.sh                # low battery safety net 
 bash quickshell/tests/qml/notchnotif.sh                # island Notifications: B (apps, open a row, empty), C (stacks spread and fold), one Do Not Disturb
 bash quickshell/tests/qml/notchtray.sh                 # island File tray: real backend in a throwaway home, B default, pick, pin, A and C looks, remove
 bash quickshell/tests/qml/notchsound.sh                # island Sound sources: real Pipewire, read-only; B default, apps, mics, boost, A and C looks
+bash quickshell/tests/qml/notchclip.sh                 # island Clipboard: board (pinned + tiles) by default, filters, search, Copied, the row look
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

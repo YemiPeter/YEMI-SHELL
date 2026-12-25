@@ -2121,6 +2121,24 @@ def rosanotifications(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotifications)
 
+def rosaclipboard(s):
+    # The Clipboard page (owner, 2026-12-25; layout C "board" by default, A "row" to choose) in place of rosa's
+    # clipboard (page 7, ClipboardShelf): qi/yemi/notchclip, on the grey island like every redesigned page,
+    # at the Weather page's size (rosa's page was 1000 wide).
+    s = add_import(s, 'import "../../yemi/notchclip" as NotchClip')
+    if 'YEMI-Shell: Clipboard page' not in s:
+        old = '    Component {id:clipboard;ClipboardShelf{}}'
+        assert s.count(old) == 1, 'clipboard component'
+        s = s.replace(old, '    Component {id:clipboard; /* YEMI-Shell: Clipboard page */ NotchClip.NotchClip{u:1}}')
+        assert len(re.findall(r'(?<![0-9])7:1000,', s)) == 2, '7:1000'
+        s = re.sub(r'(?<![0-9])7:1000,', '7:800,', s)
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===7')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaclipboard)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
