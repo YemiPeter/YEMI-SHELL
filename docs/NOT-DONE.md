@@ -59,6 +59,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Going live can leave the old code running, 2026-12-25 (found):** `qs -p shell.qml kill` stops the shell,
+  but `yemi-shell.service` relaunched it about 3 s later, before `git merge --ff-only` had finished, so the
+  live shell kept the pre-merge code (the old File tray showed) and `start-shell.sh` saw it running and did
+  nothing; the kill also left a crash report. Safe order: merge first, then `systemctl --user restart
+  yemi-shell.service`, then check `qs list` shows a launch time after the merge.
 - **File tray, 2026-12-25 (new):** rosa's "Share with KDE Connect" opened a nearby-devices picker; the island's
   File tray sends rosa's plain share action instead (the backend's LocalSend/KDE Connect path), so the picker
   is not shown. "Show in folder" now asks the desktop's file manager (org.freedesktop.FileManager1) instead of
