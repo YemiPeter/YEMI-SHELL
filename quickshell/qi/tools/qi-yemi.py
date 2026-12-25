@@ -2078,6 +2078,27 @@ def rosatray(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosatray)
 
+def rosasound(s):
+    # Sound sources (owner, 2026-12-25) in place of rosa's (page 10, AudioShelf): every app's volume plus where
+    # the sound goes, three looks with B (devices + apps) shown by default (qi/yemi/notchsound), on the grey
+    # island like every redesigned page, at its own size. Opened from the Sound icon in the Extensions row.
+    s = add_import(s, 'import "../../yemi/notchsound" as NotchSound')
+    if 'YEMI-Shell: Sound sources page' not in s:
+        old = '    Component {id:audioApps;AudioShelf{}}'
+        assert s.count(old) == 1, 'audio component'
+        s = s.replace(old, '    Component {id:audioApps; /* YEMI-Shell: Sound sources page */ NotchSound.NotchSound{u:1}}')
+        assert s.count('10:440,') == 2, '10:440'
+        s = s.replace('10:440,', '10:800,')
+        assert s.count('10:panel.audioBodyHeight,') == 2, '10:height'
+        s = s.replace('10:panel.audioBodyHeight,', '10:300,')
+        # (the Notifications and File tray patches add pages to the same list; any order)
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===10')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosasound)
+
 def rosanotifications(s):
     # The Notifications page (owner, 2026-12-25, layout B) in place of rosa's list (page 4, NotificationShelf):
     # apps down the left, the chosen app's notifications on a big lifted card (qi/yemi/notchnotif), on the grey

@@ -98,11 +98,12 @@ bash quickshell/tests/qml/notchpower.sh                # island power: split not
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
 bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
 bash quickshell/tests/qml/notchwidgets.sh              # island widget strip: default cards, edit (remove, move), add, saved list, own tab row
-bash quickshell/tests/qml/extensions.sh                # island Extensions: 14 icons, tools open under the row, stopwatch, timer, notes, DND, clipboard page
+bash quickshell/tests/qml/extensions.sh                # island Extensions: 15 icons, tools open under the row, stopwatch, timer, notes, DND, clipboard page
 bash quickshell/tests/qml/notchweather.sh              # island Weather (layout C): now, hours, four tiles, the week, rain streaks, no-data dashes
 bash quickshell/tests/qml/powersaver.sh                # low battery safety net (pretend battery, never the real mode), Saver tap check, tap opens Home
 bash quickshell/tests/qml/notchnotif.sh                # island Notifications: B (apps, open a row, empty), C (stacks spread and fold), one Do Not Disturb
 bash quickshell/tests/qml/notchtray.sh                 # island File tray: real backend in a throwaway home, B default, pick, pin, A and C looks, remove
+bash quickshell/tests/qml/notchsound.sh                # island Sound sources: real Pipewire, read-only; B default, apps, mics, boost, A and C looks
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

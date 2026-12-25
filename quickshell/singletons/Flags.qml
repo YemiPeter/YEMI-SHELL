@@ -92,6 +92,7 @@ Singleton {
     property alias islandExtensions: adapter.islandExtensions
     property alias islandNotifLook: adapter.islandNotifLook
     property alias islandTrayLook: adapter.islandTrayLook
+    property alias islandSoundLook: adapter.islandSoundLook
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
@@ -274,6 +275,7 @@ Singleton {
             property var islandExtensions: null
             property string islandNotifLook: "apps"
             property string islandTrayLook: "big"
+            property string islandSoundLook: "devices"
             property bool islandLyrics: true
             property string islandWeatherPlace: ""
             // Which island the island and Mac styles show: "island" (the first island, with the

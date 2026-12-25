@@ -65,10 +65,16 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       `Flags.islandTrayLook` (`big` / `shelf` / `list`).
 - [ ] **Settings: switch the File tray look** (owner, 2026-12-25: "we'll put a way to switch between them in
       settings later; put it in the to-do so we won't forget"): a choice of Big file (B) / File shelf (A) /
-      File list (C) in Settings that sets `Flags.islandTrayLook`. Same kind of switch for the other cards
+      File list (C) in Settings that sets `Flags.islandTrayLook`.
+- [ ] **Settings: switch the Sound sources look** (owner, 2026-12-25: "add a button just like the rest
+      later"): Devices + apps (B) / Mixing desk (A) / App list (C), setting `Flags.islandSoundLook`. Same kind of switch for the other cards
       with looks (Calendar month looks, Notifications B/C, music look).
 - [ ] Clipboard history
-- [ ] Sound sources (volume per app, output device)
+- [x] **Sound sources** (2026-12-25, replaces rosa's page 10; `qi/yemi/notchsound/`): every app's volume and
+      mute, apps using a mic, rosa's 200 % boost and reset, plus where the sound goes and the all-sound volume.
+      Three looks, all built: B "devices" (default) device card + app rows; A "desk" a mixing desk of fader
+      cards; C "list" app rows that fill like bars + Output, Microphone, Boost, Reset tiles. The look is
+      `Flags.islandSoundLook`. Opened from the new Sound icon in the Extensions row.
 - [ ] Live activities list
 - [ ] Stay awake page (the strip has a card)
 - [ ] Storage page (the strip has a card)

@@ -19,13 +19,14 @@ var CATALOG = {
     calc:      { title: "Calculator",    icon: "calculator",   kind: "tool",   tint: ["#8a8d96", "#43464e"] },
     notes:     { title: "Notes",         icon: "edit-3",    kind: "tool",   tint: ["#ffe066", "#f08c00"] },
     clipboard: { title: "Clipboard",     icon: "clipboard", kind: "page",   page: 7, tint: ["#748ffc", "#3b5bdb"] },
+    sound:     { title: "Sound",         icon: "volume-2",  kind: "page",   page: 10, tint: ["#63e6be", "#0c8599"] },   // Sound sources (2026-12-25)
     emoji:     { title: "Emoji",         icon: "emoji-face",     kind: "action", tint: ["#ffd43b", "#f59f00"] },
     night:     { title: "Night light",   icon: "moon",      kind: "tool",   tint: ["#7950f2", "#3b1f9e"] },
     dnd:       { title: "Do not disturb", icon: "bell", kind: "tool",   tint: ["#9775fa", "#5f3dc4"] },
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
 var ORDER = ["record", "color", "text", "pomodoro", "timer", "stopwatch", "awake",
-             "calc", "notes", "clipboard", "emoji", "night", "dnd", "settings"];
+             "calc", "notes", "clipboard", "sound", "emoji", "night", "dnd", "settings"];
 
 // Sizes on the island (scale 1). CELL: one icon with its name; ICON: the app icon's side.
 var ICON = 60;
