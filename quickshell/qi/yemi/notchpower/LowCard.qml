@@ -66,7 +66,7 @@ Item {
         Text {
             objectName: "notchLowSub"
             width: parent.width
-            text: card.pw.saving ? card.words.sub + " · power saver on" : card.words.sub
+            text: card.words.sub   // the lit Saver key says when power saver is on
             color: "#8e8e93"; elide: Text.ElideRight
             font.family: QsSingletons.Theme.font; font.pixelSize: 12
         }
