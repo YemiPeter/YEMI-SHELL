@@ -2099,6 +2099,26 @@ def rosasound(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosasound)
 
+def rosacamera(s):
+    # Camera mirror (owner, 2026-12-25, layout A) in place of rosa's (page 5, ShelfCamera): one lifted card,
+    # the camera off until "Open camera", then the picture with Mirror, Light, Snapshot and Stop keys
+    # (qi/yemi/notchcamera), on the grey island like every redesigned page.
+    s = add_import(s, 'import "../../yemi/notchcamera" as NotchCamera')
+    if 'YEMI-Shell: Camera mirror page' not in s:
+        old = '    Component{id:cameraFull;ShelfCamera{}}'
+        assert s.count(old) == 1, 'camera component'
+        s = s.replace(old, '    Component{id:cameraFull; /* YEMI-Shell: Camera mirror page */ NotchCamera.NotchCamera{u:1}}')
+        # page 5 only, not 15 ("15:480")
+        assert len(re.findall(r'(?<![0-9])5:480,', s)) == 2, '5:480'
+        s = re.sub(r'(?<![0-9])5:480,', '5:520,', s)
+        # (other pages add themselves to the same list; any order)
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===5')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosacamera)
+
 def rosanotifications(s):
     # The Notifications page (owner, 2026-12-25, layout B) in place of rosa's list (page 4, NotificationShelf):
     # apps down the left, the chosen app's notifications on a big lifted card (qi/yemi/notchnotif), on the grey

@@ -59,6 +59,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Camera mirror, 2026-12-25 (new):** the test keeps the real camera off on purpose (it would switch on the
+  owner's webcam), so the live picture, the mirror flip and Snapshot saving to ~/Pictures are not tested by
+  machine. rosa's page set `mirrored: true` on VideoOutput, which Qt 6 does not have; the island flips the
+  picture with a Scale instead.
 - **Sound sources, 2026-12-25 (new):** rosa's page had no way in from the island's tab row, so the Extensions
   row gained a 15th icon, "Sound", that opens it (the owner's list was 14; easy to drop). Bluetooth headphones'
   battery is not shown on the device card yet. The test only reads the real Pipewire (no volume, mute or device

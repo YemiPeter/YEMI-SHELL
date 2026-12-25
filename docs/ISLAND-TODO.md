@@ -57,7 +57,10 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       (newest card on top, two peeking, "+N"); a tap spreads it out wide, the others slide away; Back folds.
       Chosen by `Flags.islandNotifLook` ("apps" = B, the default; "stacks" = C).
 - [ ] Settings switch for the Notifications look (B or C) (owner: later).
-- [ ] Camera mirror
+- [x] **Camera mirror** (layout A, 2026-12-25, replaces rosa's page 5; `qi/yemi/notchcamera/`): one lifted card;
+      the camera stays off until "Open camera" and goes off on Stop or when the island closes; a green
+      "Camera on" dot while live; keys Mirror (mirrored / true view), Light (a ring light round the picture),
+      Snapshot (saved to Pictures) and Stop. Opened from the Widget Strip's camera card.
 - [x] **File tray** (2026-12-25, replaces rosa's tray page 6; `qi/yemi/notchtray/`): three looks, all built:
       B "big" (default) the chosen file big with Open/Look/Copy/Share/ZIP/Remove keys and every file as a
       tile; A "shelf" a row of lifted file cards with pills; C "list" a file list, the chosen file's keys and a
@@ -69,7 +72,6 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [ ] **Settings: switch the Sound sources look** (owner, 2026-12-25: "add a button just like the rest
       later"): Devices + apps (B) / Mixing desk (A) / App list (C), setting `Flags.islandSoundLook`. Same kind of switch for the other cards
       with looks (Calendar month looks, Notifications B/C, music look).
-- [ ] Clipboard history
 - [x] **Sound sources** (2026-12-25, replaces rosa's page 10; `qi/yemi/notchsound/`): every app's volume and
       mute, apps using a mic, rosa's 200 % boost and reset, plus where the sound goes and the all-sound volume.
       Three looks, all built: B "devices" (default) device card + app rows; A "desk" a mixing desk of fader

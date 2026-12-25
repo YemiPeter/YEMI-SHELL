@@ -31,6 +31,7 @@ import "../../yemi/notchnotif" as NotchNotif
 import "../../yemi/notchtray" as NotchTray
 import "../../yemi/notchsound" as NotchSound
 import "../../yemi/notchclip" as NotchClip
+import "../../yemi/notchcamera" as NotchCamera
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -164,7 +165,7 @@ PanelWindow {
     property bool entered: false
     Component.onCompleted: Qt.callLater(() => entered = true)
     signal pointerChanged(bool inside)
-    readonly property int pageWidth:({1:800,2:540,3:460,4:800,5:480,6:800,7:800,8:panel.extWidth,9:620,10:800,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(panel.detailWidget) ? 620:380)})[page] || IslandConfig.s("shelfWidth")
+    readonly property int pageWidth:({1:800,2:540,3:460,4:800,5:520,6:800,7:800,8:panel.extWidth,9:620,10:800,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(panel.detailWidget) ? 620:380)})[page] || IslandConfig.s("shelfWidth")
     property var hub:null
     property int calendarPreferredHeight:300
     property string detailWidget:"calendar"
@@ -184,7 +185,7 @@ PanelWindow {
         return entries
     }
     property int pendingPage: 0
-    function pageBodyWidth(index){if(index===3)return Math.min(width,panel.musicWidth);if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).width);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:800,2:540,3:460,4:800,5:480,6:800,7:800,8:panel.extWidth,9:620,10:800,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
+    function pageBodyWidth(index){if(index===3)return Math.min(width,panel.musicWidth);if(QsSingletons.Flags.islandDashboard && index===0)return Math.min(width,NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).width);return Math.min(width,index===0 && IslandConfig.s("shelfAdaptiveWidth") ? Math.min(IslandConfig.s("shelfWidth"),Math.max(380,[1,2,3,4].filter(i=>IslandConfig.s("shelfSlot"+i)!=="none").length*380)):({1:800,2:540,3:460,4:800,5:520,6:800,7:800,8:panel.extWidth,9:620,10:800,11:580,12:500,13:(["iconSettings","navigation","batteries","translate","calendar","calculator","developer","teleprompter","vault","breather","terminal","transcribe","ring","selection","jobs","keys","openrouter","aiStats","plane","stocks","sales"].includes(detailWidget) ? 620:380)})[index] || IslandConfig.s("shelfWidth"))}
     function pageBodyHeight(index){if(index===3)return panel.musicHeight;if(QsSingletons.Flags.islandDashboard && index===0)return NHJ.viewSize(panel.notchView,panel.notchScale,QsSvc.WidgetStrip.layout.width).height;return index===0 ? IslandConfig.s("shelfHeight")+(ShelfState.editing ? 118:28):index===8 ? panel.extHeight:({13:panel.detailBodyHeight,14:460,1:300,4:300,5:300,6:300,7:300,9:330,10:300,11:300,12:216})[index] || IslandConfig.s("shelfHeight")}
     property var visitedPages:({0:true})
     property int prewarmCursor:0
@@ -247,7 +248,7 @@ PanelWindow {
 
     mask: Region { item:ShelfState.menuCount>0 ? panel.contentItem:body; radius:ShelfState.menuCount>0 ? 0:panel.attachedNotch ? 0:52; Region { item: navigation; radius: 18 } Region { item: notchNav; radius: 22 } Region{item:notchWings} }
     Shape{id:notchWings;visible:panel.attachedNotch && panel.geometryExpanded;anchors.top:body.top;anchors.horizontalCenter:body.horizontalCenter;width:visible ? body.width+56:0;height:visible ? 28:0;preferredRendererType:Shape.CurveRenderer
-        ShapePath{strokeWidth:-1;fillColor:Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */;startX:0;startY:0
+        ShapePath{strokeWidth:-1;fillColor:Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */;startX:0;startY:0
             PathQuad{x:29;y:28;controlX:28;controlY:0}
             PathLine{x:29;y:0}
             PathLine{x:0;y:0}
@@ -286,17 +287,17 @@ PanelWindow {
         // YEMI-Shell: NotchBar music corners: the Quickintosh player's 32 on the Music page
         // YEMI-Shell: widget strip corners
         radius: panel.page===3 ? Math.min(32,height/2)
-              : QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? Math.min(30,height/2)
+              : QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? Math.min(30,height/2)
               : Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
         // YEMI-Shell: widget strip grey
-        color: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#ff17181b"
+        color: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#ff17181b"
              : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"
         Behavior on color { ColorAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0 : 220 } }
-        Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? 1 : 0
+        Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 220 } }
             gradient: Gradient { GradientStop { position: 0; color: "#0dffffff" } GradientStop { position: 1; color: "#00ffffff" } } }
         // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease
@@ -534,5 +535,5 @@ PanelWindow {
 
     Component{id:forecast; /* YEMI-Shell: Weather page */ NotchWeather.NotchWeather{u:1}}
 
-    Component{id:cameraFull;ShelfCamera{}}
+    Component{id:cameraFull; /* YEMI-Shell: Camera mirror page */ NotchCamera.NotchCamera{u:1}}
 }

@@ -105,6 +105,7 @@ bash quickshell/tests/qml/notchnotif.sh                # island Notifications: B
 bash quickshell/tests/qml/notchtray.sh                 # island File tray: real backend in a throwaway home, B default, pick, pin, A and C looks, remove
 bash quickshell/tests/qml/notchsound.sh                # island Sound sources: real Pipewire, read-only; B default, apps, mics, boost, A and C looks
 bash quickshell/tests/qml/notchclip.sh                 # island Clipboard: board (pinned + tiles) by default, filters, search, Copied, the row look
+bash quickshell/tests/qml/notchcamera.sh               # island Camera mirror: real camera kept off; closed, open, keys, Stop, hiding turns it off
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it
