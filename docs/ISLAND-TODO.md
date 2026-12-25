@@ -85,6 +85,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 ## 4. Left over from earlier work
 
+- [ ] **Revisit (owner, 2026-12-25): low battery card tap.** A tap on the island away from the Saver key hid
+      the card, but Home showed about 3 s later. Test again: one tap, does Home open at once? (Safety net and
+      Saver key are done and confirmed; details in `docs/NOT-DONE.md`.)
 - [ ] Music: long titles scroll; more than 4 speakers; switch between players; tiny music view in the
       closed notch; word-by-word karaoke lyrics
 - [ ] Stats: ping; power mode switch; quit an app from the card; heat warning on the closed island
