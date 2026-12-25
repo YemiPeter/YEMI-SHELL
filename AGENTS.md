@@ -102,6 +102,7 @@ bash quickshell/tests/qml/extensions.sh                # island Extensions: 14 i
 bash quickshell/tests/qml/notchweather.sh              # island Weather (layout C): now, hours, four tiles, the week, rain streaks, no-data dashes
 bash quickshell/tests/qml/powersaver.sh                # low battery safety net (pretend battery, never the real mode), Saver tap check, tap opens Home
 bash quickshell/tests/qml/notchnotif.sh                # island Notifications: B (apps, open a row, empty), C (stacks spread and fold), one Do Not Disturb
+bash quickshell/tests/qml/notchtray.sh                 # island File tray: real backend in a throwaway home, B default, pick, pin, A and C looks, remove
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

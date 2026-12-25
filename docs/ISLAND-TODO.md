@@ -58,7 +58,15 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       Chosen by `Flags.islandNotifLook` ("apps" = B, the default; "stacks" = C).
 - [ ] Settings switch for the Notifications look (B or C) (owner: later).
 - [ ] Camera mirror
-- [ ] File tray
+- [x] **File tray** (2026-12-25, replaces rosa's tray page 6; `qi/yemi/notchtray/`): three looks, all built:
+      B "big" (default) the chosen file big with Open/Look/Copy/Share/ZIP/Remove keys and every file as a
+      tile; A "shelf" a row of lifted file cards with pills; C "list" a file list, the chosen file's keys and a
+      drop well. Every file keeps rosa's tap, drag out, drop on folder and right-click menu. The look is
+      `Flags.islandTrayLook` (`big` / `shelf` / `list`).
+- [ ] **Settings: switch the File tray look** (owner, 2026-12-25: "we'll put a way to switch between them in
+      settings later; put it in the to-do so we won't forget"): a choice of Big file (B) / File shelf (A) /
+      File list (C) in Settings that sets `Flags.islandTrayLook`. Same kind of switch for the other cards
+      with looks (Calendar month looks, Notifications B/C, music look).
 - [ ] Clipboard history
 - [ ] Sound sources (volume per app, output device)
 - [ ] Live activities list

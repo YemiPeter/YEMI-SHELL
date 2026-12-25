@@ -14,6 +14,7 @@ Singleton {
     property string islandCalendarLook: "clean"
     property var islandExtensions: null
     property string islandNotifLook: "apps"
+    property string islandTrayLook: "big"
     property bool islandLyrics: true
     property string islandWeatherPlace: ""
 }

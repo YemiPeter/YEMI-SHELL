@@ -2057,6 +2057,26 @@ def rosalowtap(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosalowtap)
 
+def rosatray(s):
+    # The File tray (owner, 2026-12-25) in place of rosa's (page 6, FileTray): rosa's tray in the island's one
+    # design, three looks with B (the chosen file big) shown by default (qi/yemi/notchtray), on the grey island
+    # like every redesigned page, at its own size.
+    s = add_import(s, 'import "../../yemi/notchtray" as NotchTray')
+    if 'YEMI-Shell: File tray page' not in s:
+        old = '    Component {id:tray;FileTray{}}'
+        assert s.count(old) == 1, 'tray component'
+        s = s.replace(old, '    Component {id:tray; /* YEMI-Shell: File tray page */ NotchTray.NotchTray{u:1}}')
+        assert s.count('6:720,') == 2, '6:720'
+        s = s.replace('6:720,', '6:800,')
+        assert s.count('6:260,') == 2, '6:260'
+        s = s.replace('6:260,', '6:300,')
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===6')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosatray)
+
 def rosanotifications(s):
     # The Notifications page (owner, 2026-12-25, layout B) in place of rosa's list (page 4, NotificationShelf):
     # apps down the left, the chosen app's notifications on a big lifted card (qi/yemi/notchnotif), on the grey

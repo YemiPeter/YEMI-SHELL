@@ -59,6 +59,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **File tray, 2026-12-25 (new):** rosa's "Share with KDE Connect" opened a nearby-devices picker; the island's
+  File tray sends rosa's plain share action instead (the backend's LocalSend/KDE Connect path), so the picker
+  is not shown. "Show in folder" now asks the desktop's file manager (org.freedesktop.FileManager1) instead of
+  rosa's `quickintosh-finder`, which is not installed. The `zip` tool is not installed either; the tray's ZIP
+  key does not need it (the backend uses Python's zipfile).
 - **powersaver.sh failed on main, 2026-12-25 (fixed):** it printed "safety net false with power saver false".
   The test started before PowerAlerts was ready (the service waits 3 s after start before it warns), so the
   pretend 10 % warning came too late to be checked; it only passed while the laptop was already in power
