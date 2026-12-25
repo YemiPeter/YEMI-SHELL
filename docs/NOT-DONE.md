@@ -68,10 +68,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   shell's service (tested from a terminal and from a `systemd-run --user` unit), and power-profiles-daemon's
   state file shows power saver was set at 08:15 that morning. The key now sets and reads the mode over D-Bus
   (`Quickshell.Services.UPower` PowerProfiles): it lights up "Saver on" with a tick once the mode is really
-  power saver, and a second tap goes back to balanced. Safety net (owner, same day): a 10 % or 5 % warning
+  power saver, and a second tap goes back to balanced. Confirmed live 16:43:21: the owner's tap reached the
+  key (log `[PowerAlerts] Saver tapped: power saver off`) and the mode changed. Safety net (owner, same day): a 10 % or 5 % warning
   left alone for 30 s turns power saver on (not when plugged in, already on, or the owner tapped Saver; a
   pretend battery never changes the real mode). A tap on the island while the low card shows opens Home
-  (patch `rosalowtap`). The "would turn it on" path was only exercised in Node: the test machine is already in
+  (patch `rosalowtap`). In the live test the battery card went away at once but Home showed about 3 s later
+  (recording frames); unclear whether that was the island's own animation or a second tap. The "would turn it on" path was only exercised in Node: the test machine is already in
   power saver. Not proven: that
   every tap reaches the key (no way to click the live island without moving the owner's cursor).
 - **Two Do Not Disturb switches, 2026-12-25 (fixed):** rosa's island silences pop-ups by Quickintosh's
