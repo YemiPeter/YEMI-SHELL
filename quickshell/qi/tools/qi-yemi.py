@@ -1949,6 +1949,26 @@ def rosapowerroom(s):
 
 patch('rosa/overlays/IslandPill.qml', rosapowerroom)
 
+def rosanotchmergedash(s):
+    # Notch mode (owner, 2026-12-25: "the notch is supposed to merge with the top of the screen"): the grey
+    # island's light layer keeps square top corners like the body, and rosa's wings (the flares into the
+    # screen edge) take the island's own colour instead of black.
+    old = 'Rectangle { anchors.fill: parent; radius: body.radius; visible: opacity > 0.01;'
+    if s.count(old) == 1:
+        s = s.replace(old, 'Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01;')
+    old = '        ShapePath{strokeWidth:-1;fillColor:"black";startX:0;startY:0\n            PathQuad{x:29;y:28;controlX:28;controlY:0}'
+    if s.count(old) == 1:
+        s = s.replace(old, '        ShapePath{strokeWidth:-1;fillColor:body.color /* YEMI-Shell: notch merge */;startX:0;startY:0\n            PathQuad{x:29;y:28;controlX:28;controlY:0}')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotchmergedash)
+
+def rosanotchmergepop(s):
+    # No coloured outline round any pop-up (volume too), so the notch stays one piece with the screen top.
+    return s.replace('win.powerQuiet ? 0 : win.edgeAlpha', 'win.liftPop ? 0 : win.edgeAlpha')
+
+patch('rosa/overlays/IslandWindow.qml', rosanotchmergepop)
+
 def rosabridgewidgets(s):
     old = 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })'
     if s.count(old) == 1:

@@ -241,7 +241,7 @@ PanelWindow {
 
     mask: Region { item:ShelfState.menuCount>0 ? panel.contentItem:body; radius:ShelfState.menuCount>0 ? 0:panel.attachedNotch ? 0:52; Region { item: navigation; radius: 18 } Region { item: notchNav; radius: 22 } Region{item:notchWings} }
     Shape{id:notchWings;visible:panel.attachedNotch && panel.geometryExpanded;anchors.top:body.top;anchors.horizontalCenter:body.horizontalCenter;width:visible ? body.width+56:0;height:visible ? 28:0;preferredRendererType:Shape.CurveRenderer
-        ShapePath{strokeWidth:-1;fillColor:"black";startX:0;startY:0
+        ShapePath{strokeWidth:-1;fillColor:body.color /* YEMI-Shell: notch merge */;startX:0;startY:0
             PathQuad{x:29;y:28;controlX:28;controlY:0}
             PathLine{x:29;y:0}
             PathLine{x:0;y:0}
@@ -290,7 +290,7 @@ PanelWindow {
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"
         Behavior on color { ColorAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0 : 220 } }
-        Rectangle { anchors.fill: parent; radius: body.radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? 1 : 0
+        Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 220 } }
             gradient: Gradient { GradientStop { position: 0; color: "#0dffffff" } GradientStop { position: 1; color: "#00ffffff" } } }
         // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease

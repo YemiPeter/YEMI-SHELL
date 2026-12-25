@@ -1698,7 +1698,7 @@ PanelWindow {
             hoverColor: win.bodyColor
             hoverAlpha: IslandConfig.s("fill") / 100
             strokeColor: win.tint
-            strokeAlpha: win.droppyCompact || win.powerQuiet ? 0 : win.edgeAlpha // YEMI-Shell: power no edge
+            strokeAlpha: win.droppyCompact || win.liftPop ? 0 : win.edgeAlpha // YEMI-Shell: power no edge
         }
 
         Item {
@@ -1739,7 +1739,7 @@ PanelWindow {
                 topLeftRadius:win.attachedNotch ? 0:radius
                 topRightRadius:win.attachedNotch ? 0:radius
                 border.width: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
-                border.color: Colors.alpha(win.tint, win.powerQuiet ? 0 : win.edgeAlpha)
+                border.color: Colors.alpha(win.tint, win.liftPop ? 0 : win.edgeAlpha)
 
                 Behavior on color { ColorAnimation { duration: Motion.base } }
                 Behavior on border.color { ColorAnimation { duration: Motion.base } }
