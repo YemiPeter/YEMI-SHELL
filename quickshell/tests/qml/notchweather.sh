@@ -3,7 +3,8 @@
 # against the real shell with sample weather put into rosa's WeatherState (no network), shows the temperature,
 # the next hours, the four tiles (feels like, humidity with the dew point, wind in words, the next sun event)
 # and the seven days; rain shows falling streaks, a clear sky none; no weather shows dashes, not errors.
-# Checks that rosa's page 1 is this page (patch rosaweather). SHOT=<dir> saves a picture per sky there
+# Checks that rosa's page 1 is this page (patch rosaweather) and that Home's weather card, Calendar's day
+# weather and the strip's weather card open it. SHOT=<dir> saves a picture per sky there
 # (drawn with OpenGL so rosa's moving skies show; FRAMES=<dir> also saves 60 frames of rain).
 #   bash quickshell/tests/qml/notchweather.sh        exit 0 = pass
 set -u
@@ -121,4 +122,11 @@ fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
 grep -qF 'YEMI-Shell: Weather page' "$d" && grep -qF '|| panel.page===8 || panel.page===1)' "$d" \
   || { echo "rosa is not patched for the Weather page (run qi/tools/qi-yemi.py)"; fail=1; }
+# every weather spot opens this page: the strip's weather card, Home's weather card, Calendar's day weather
+h="$qs_root/qi/yemi/notchhome/NotchHome.qml"
+grep -qF 'TapHandler { objectName: "notchWeatherOpen"; enabled: !root.editingPlace; onTapped: root.pageRequested(1) }' "$h" \
+  && grep -qF 'TapHandler { objectName: "notchDayWeatherOpen"; onTapped: root.pageRequested(1) }' "$h" \
+  && grep -qF 'TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.startPlaceEdit() }' "$h" \
+  && grep -qF 'strip.pageRequested(1)' "$qs_root/qi/yemi/notchwidgets/WidgetStrip.qml" \
+  || { echo "a weather spot does not open the Weather page"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchweather" || { echo "FAIL notchweather"; exit 1; }

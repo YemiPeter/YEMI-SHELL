@@ -47,7 +47,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       card with rosa's moving sky (sun glare, drifting clouds, fog, snow, stars; the island draws its own
       falling rain), the next 4 hours; four tiles (feels like, humidity with the dew point, wind in words,
       the next sunrise or sunset); the week as a list with cold-to-warm bars on one scale. Opens from the
-      Widget Strip's weather card.
+      Widget Strip's weather card, Home's weather card and the weather on Calendar's date card (the city
+      line on Home still changes the place).
 - [ ] Notifications list
 - [ ] Camera mirror
 - [ ] File tray

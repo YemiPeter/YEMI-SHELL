@@ -589,7 +589,11 @@ Item {
             anchors.fill: parent
             NotchWidgets.LiftCard { objectName: "notchCardMusic"; u: root.u; x: 0; y: 0; width: homeBody.colL; height: homeBody.topH }
             NotchWidgets.LiftCard { objectName: "notchCardMonth"; u: root.u; x: 0; y: homeBody.topH + homeBody.gap; width: homeBody.colL; height: homeBody.height - y }
-            NotchWidgets.LiftCard { objectName: "notchCardWeather"; u: root.u; x: homeBody.colL + homeBody.gap; y: 0; width: homeBody.colM; height: homeBody.topH }
+            NotchWidgets.LiftCard { objectName: "notchCardWeather"; u: root.u; x: homeBody.colL + homeBody.gap; y: 0; width: homeBody.colM; height: homeBody.topH
+                // the card opens the Weather page (owner, 2026-12-25); the city line keeps its own tap (change place)
+                HoverHandler { enabled: !root.editingPlace; cursorShape: Qt.PointingHandCursor }
+                TapHandler { objectName: "notchWeatherOpen"; enabled: !root.editingPlace; onTapped: root.pageRequested(1) }
+            }
             NotchWidgets.LiftCard { objectName: "notchCardUpNext"; u: root.u; x: homeBody.colL + homeBody.gap; y: homeBody.topH + homeBody.gap; width: homeBody.colM; height: homeBody.height - y }
             NotchWidgets.LiftCard { objectName: "notchCardClaude"; u: root.u; x: homeBody.colL + homeBody.colM + 2 * homeBody.gap; y: 0; width: homeBody.width - x; height: homeBody.halfH }
             NotchWidgets.LiftCard { objectName: "notchCardTimer"; u: root.u; x: homeBody.colL + homeBody.colM + 2 * homeBody.gap; y: homeBody.halfH + homeBody.gap; width: homeBody.width - x; height: homeBody.halfH }
@@ -939,7 +943,8 @@ Item {
                             font.pixelSize: NH.px(ST.T.sm, root.u)
                         }
                         HoverHandler { id: placeHover; cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: root.startPlaceEdit() }
+                        // takes the tap for itself, so the card under it does not open the Weather page too
+                        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.startPlaceEdit() }
                     }
                     Rectangle {
                         objectName: "notchPlaceEditor"
@@ -1451,6 +1456,9 @@ Item {
             Row {
                 id: dayWeatherRow
                 objectName: "notchDayWeather"
+                // the day's weather opens the Weather page (owner, 2026-12-25)
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                TapHandler { objectName: "notchDayWeatherOpen"; onTapped: root.pageRequested(1) }
                 visible: !!calendarBody.dayWx && !root.formOpen
                 // the day's weather on the right of the date card
                 anchors.right: parent.right
