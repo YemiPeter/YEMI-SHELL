@@ -2159,6 +2159,24 @@ def rosaclipboard(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaclipboard)
 
+def rosalive(s):
+    # The Live activities page (owner, 2026-12-25; layout B "list" by default, C "hero" to choose) in place of
+    # rosa's list (page 11, ActivitiesShelf): qi/yemi/notchlive, on the grey island like every redesigned page,
+    # at the Weather page's size.
+    s = add_import(s, 'import "../../yemi/notchlive" as NotchLive')
+    if 'YEMI-Shell: Live activities page' not in s:
+        old = '    Component {id:activities;ActivitiesShelf{hub:panel.hub;onOpenPage:page=>panel.selectPage(page)}}'
+        assert s.count(old) == 1, 'activities component'
+        s = s.replace(old, '    Component {id:activities; /* YEMI-Shell: Live activities page */ NotchLive.NotchLive{u:1;hub:panel.hub;onOpenPage:page=>panel.selectPage(page)}}')
+        assert len(re.findall(r'(?<![0-9])11:580,', s)) == 2, '11:580'
+        s = re.sub(r'(?<![0-9])11:580,', '11:800,', s)
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===11')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosalive)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

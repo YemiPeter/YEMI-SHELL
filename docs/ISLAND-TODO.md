@@ -83,7 +83,13 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       cards with Copy, pin, favourite, remove. A tap copies and marks the clip "Copied". Clear all (tap twice:
       "Tap again to clear") empties the whole history, pinned clips too. `Flags.islandClipLook`.
 - [ ] A button to switch the Clipboard look (board or row) (owner: later).
-- [ ] Live activities list
+- [x] **Live activities** (2026-12-25, replaces rosa's page 11; `qi/yemi/notchlive/`): what runs now from the
+      shell's services (recording, timer, focus, stopwatch, music, the next meeting, downloads, other apps,
+      stay awake, night light, Do not disturb, the file tray), most urgent first, each with its own keys.
+      Layout B "list" (default): slim rows; a tap opens a row into a full card that grows from it, Back folds.
+      Layout C "hero": one big card, small cards beside it; a tap on a small card makes it the big one.
+      `Flags.islandLiveLook`.
+- [ ] A switch for the Live activities look (B or C) (owner: later, with the other look switches).
 - [ ] Stay awake page (the strip has a card)
 - [ ] Storage page (the strip has a card)
 - [ ] Widget detail pages (what rosa opens when one of its widgets is tapped)

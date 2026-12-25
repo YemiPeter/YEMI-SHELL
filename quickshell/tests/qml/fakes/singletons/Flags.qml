@@ -17,6 +17,7 @@ Singleton {
     property string islandTrayLook: "big"
     property string islandSoundLook: "devices"
     property string islandClipLook: "board"
+    property string islandLiveLook: "list"
     property bool islandLyrics: true
     property string islandWeatherPlace: ""
 }
