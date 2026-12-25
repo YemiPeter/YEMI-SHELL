@@ -2198,6 +2198,25 @@ def rosalive(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosalive)
 
+def rosaawake(s):
+    # The Stay awake page (owner, 2026-12-25; look A "ruler" by default, B "dial" and C "cup" to choose) in place
+    # of rosa's (page 12, StayAwakeShelf): qi/yemi/notchawake, on the grey island, at the Weather page's size.
+    s = add_import(s, 'import "../../yemi/notchawake" as NotchAwake')
+    if 'YEMI-Shell: Stay awake page' not in s:
+        old = '    Component {id:awake;StayAwakeShelf{}}'
+        assert s.count(old) == 1, 'awake component'
+        s = s.replace(old, '    Component {id:awake; /* YEMI-Shell: Stay awake page */ NotchAwake.NotchAwake{u:1}}')
+        assert len(re.findall(r'(?<![0-9])12:500', s)) == 2, '12:500'
+        s = re.sub(r'(?<![0-9])12:500', '12:800', s)
+        assert len(re.findall(r'(?<![0-9])12:216', s)) == 2, '12:216'
+        s = re.sub(r'(?<![0-9])12:216', '12:300', s)
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===12')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaawake)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

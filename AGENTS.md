@@ -108,6 +108,7 @@ bash quickshell/tests/qml/notchclip.sh                 # island Clipboard: board
 bash quickshell/tests/qml/notchcamera.sh               # island Camera mirror: real camera kept off; closed, open, keys, Stop, hiding turns it off
 bash quickshell/tests/qml/notchstorage.sh              # island Storage: throwaway home, disk numbers, folders by size, Clean up and Apps panels open
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
+bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)
 ```
 
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it

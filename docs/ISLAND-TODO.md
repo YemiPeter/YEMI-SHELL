@@ -90,11 +90,17 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       Layout C "hero": one big card, small cards beside it; a tap on a small card makes it the big one.
       `Flags.islandLiveLook`.
 - [ ] A switch for the Live activities look (B or C) (owner: later, with the other look switches).
-- [ ] Stay awake page (the strip has a card)
 - [x] **Storage** (2026-12-25, replaces rosa's page 14; `qi/yemi/notchstorage/`): a disk card (used, free of
       total, rosa's dotted bar, warm when nearly full), the biggest folders (measured with du, read only; a tap
       opens the folder), and tiles for rosa's Clean up review (caches and logs to Trash), Previews (clear) and
       Apps (list, uninstall after a confirm). Opened from the Widget Strip's storage card.
+- [x] **Stay awake** (2026-12-25, replaces rosa's page 12; `qi/yemi/notchawake/`), on the shell's one keep-awake
+      switch (the bar's coffee cup too). Look A "ruler" (default): the countdown and rosa's drag ruler, quick times,
+      Start / Stop. B "dial": a dial you turn (one turn is two hours), - and + by five minutes. C "cup": a coffee
+      cup that empties as the time runs out, and Today (how long it stayed awake today, counted by
+      qi/services/KeepAwake.qml in ~/.local/state/yemi-shell/awake-today.json). While on, a new time restarts it.
+      `Flags.islandAwakeLook`.
+- [ ] A switch for the Stay awake look (A, B or C) (owner: later, with the other look switches).
 - [ ] Widget detail pages (what rosa opens when one of its widgets is tapped)
 
 ## 3. Rosa's pop-ups on the island not redesigned yet
