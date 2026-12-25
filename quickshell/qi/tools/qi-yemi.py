@@ -2018,6 +2018,26 @@ def rosaextensions(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaextensions)
 
+def rosaweather(s):
+    # The Weather page (owner, 2026-12-25, layout C) in place of rosa's forecast (page 1, ShelfForecast): a
+    # "now" card with rosa's moving sky, four detail tiles and the week list (qi/yemi/notchweather), on the
+    # grey island like every redesigned page, at its own size.
+    s = add_import(s, 'import "../../yemi/notchweather" as NotchWeather')
+    if 'YEMI-Shell: Weather page' not in s:
+        old = '    Component{id:forecast;ShelfForecast{}}'
+        assert s.count(old) == 1, 'forecast component'
+        s = s.replace(old, '    Component{id:forecast; /* YEMI-Shell: Weather page */ NotchWeather.NotchWeather{u:1}}')
+        assert s.count('1:560,') == 2, '1:560'
+        s = s.replace('1:560,', '1:800,')
+        assert s.count('1:336,') == 2, '1:336'
+        s = s.replace('1:336,', '1:300,')
+        old = '|| panel.page===3 || panel.page===8)'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===3 || panel.page===8 || panel.page===1)')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaweather)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
