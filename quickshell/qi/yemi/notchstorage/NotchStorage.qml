@@ -98,12 +98,12 @@ Item {
         Item { x: 12 * store.u; y: 12 * store.u; width: parent.width - 24 * store.u; height: parent.height - 24 * store.u
             Dim { text: "Biggest folders" }
             Column {
-                y: 22 * store.u; width: parent.width; spacing: 2 * store.u
+                y: 20 * store.u; width: parent.width; spacing: 1 * store.u   // seven rows fit
                 Repeater {
                     model: store.folders
                     Item {
                         required property var modelData
-                        width: parent.width; height: 30 * store.u
+                        width: parent.width; height: 29 * store.u
                         Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.glyph; font.family: ST.ICON_FONT; font.pixelSize: 15 * store.u; color: "#adb5bd" }
                         T { x: 24 * store.u; y: 2 * store.u; text: modelData.name }
                         T { anchors.right: parent.right; y: 2 * store.u; text: D.bytes(modelData.size); color: ST.C.textDim }
