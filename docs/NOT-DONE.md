@@ -59,10 +59,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
-- **powersaver.sh fails on main, 2026-12-25 (new, not fixed):** `bash quickshell/tests/qml/powersaver.sh` prints
-  "RESULT POWERSAVER safety net false with power saver false" and fails, on a clean copy of main too (not caused
-  by the Notifications page). The machine was in power saver at the time; the test seems to depend on the real
-  power mode.
+- **powersaver.sh failed on main, 2026-12-25 (fixed):** it printed "safety net false with power saver false".
+  The test started before PowerAlerts was ready (the service waits 3 s after start before it warns), so the
+  pretend 10 % warning came too late to be checked; it only passed while the laptop was already in power
+  saver. The test now waits for `ready`.
 - **Low battery Saver key gave no sign, 2026-12-25 (fixed):** the key ran `powerprofilesctl set power-saver`
   and nothing on the card changed, so the owner saw "nothing happens". The command itself works from the
   shell's service (tested from a terminal and from a `systemd-run --user` unit), and power-profiles-daemon's

@@ -26,7 +26,7 @@ ShellRoot {
         interval: 900; running: true; repeat: true
         onTriggered: {
             var s = step++;
-            if (s === 0) { pa.autoMs = 400; pa.real(); return }          // (the real mode arrives over D-Bus meanwhile)
+            if (s === 0) { if (!pa.ready) { step--; return } pa.autoMs = 400; pa.real(); return }   // the service reacts only once ready (3 s); the real mode arrives over D-Bus meanwhile
             if (s === 1) { realBefore = pa.saving; pa.fake(9, 0); return } // 10 % warning, nobody taps
             if (s === 2) {
                 // already in power saver: nothing to do; else it would turn it on
