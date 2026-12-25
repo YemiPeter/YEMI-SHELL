@@ -2,6 +2,8 @@
 //  - Notifications: the shell's one notification server (pill Singletons/Notifs)
 //    hands each kept notification to their NotifService and the notch, as their
 //    shell.qml / TopBar.qml do with their own server (never a second server).
+//  - One Do Not Disturb: rosa's island silences pop-ups by NotifService.dndEnabled, the shell's keys
+//    (Home, Extensions, the bar) flip Flags.dnd; each follows the other (owner's find, 2026-12-25).
 //  - Keys and IPC (Ipc.qml routes them to the island's IslandState) and the
 //    media card's collapse button open or close the notch.
 import QtQuick
@@ -10,6 +12,7 @@ import qs.qi.services
 import qs.qi.ui.topbar.statusarea.notifcenter
 import "../../modules/pill/Singletons" as PillS
 import "../../modules/island/services" as IslandSvc
+import "../../singletons" as QsSingletons
 
 Scope {
     id: root
@@ -27,6 +30,21 @@ Scope {
                 NotchState.notifyIncoming(notification.appName, notification.summary, notification.appIcon)
         }
     }
+
+    // One Do Not Disturb (see the top): either switch turned on or off turns the other the same way.
+    Connections {
+        target: root.enabled ? QsSingletons.Flags : null
+        function onDndChanged() { if (NotifService.dndEnabled !== (QsSingletons.Flags.dnd === true)) NotifService.dndEnabled = QsSingletons.Flags.dnd === true }
+    }
+    Connections {
+        target: root.enabled ? NotifService : null
+        function onDndEnabledChanged() { if ((QsSingletons.Flags.dnd === true) !== NotifService.dndEnabled) QsSingletons.Flags.dnd = NotifService.dndEnabled }
+    }
+    // At start the shell's saved switch wins: NotifService restores its own when ShellConfig is ready, so
+    // this runs after that too.
+    function keepShellDnd() { if (root.enabled && QsSingletons.Flags.dnd === true) NotifService.dndEnabled = true }
+    Component.onCompleted: keepShellDnd()
+    Connections { target: ShellConfig; function onReadyChanged() { Qt.callLater(root.keepShellDnd) } }
 
     Connections {
         target: root.enabled && root.keys ? IslandSvc.IslandState : null

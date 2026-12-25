@@ -49,7 +49,12 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       the next sunrise or sunset); the week as a list with cold-to-warm bars on one scale. Opens from the
       Widget Strip's weather card, Home's weather card and the weather on Calendar's date card (the city
       line on Home still changes the place).
-- [ ] Notifications list
+- [x] **Notifications** (layout B, 2026-12-25, replaces rosa's list page 4; `qi/yemi/notchnotif/`): apps down
+      the left with their counts (newest first), Do not disturb and Clear all under them; the chosen app's
+      notifications on a lifted card (the newest open with its message, picture, reply box, Open and its
+      buttons; tap another to open it; swipe or X to dismiss; Open app, Clear).
+- [ ] Notifications layout C, chosen in Settings (owner, 2026-12-25): a card stack per app on a sliding row;
+      tapping a stack spreads it out wide. Preview first. Then the Settings switch (B or C), B the default.
 - [ ] Camera mirror
 - [ ] File tray
 - [ ] Clipboard history

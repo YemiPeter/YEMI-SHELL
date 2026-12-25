@@ -59,6 +59,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **powersaver.sh fails on main, 2026-12-25 (new, not fixed):** `bash quickshell/tests/qml/powersaver.sh` prints
+  "RESULT POWERSAVER safety net false with power saver false" and fails, on a clean copy of main too (not caused
+  by the Notifications page). The machine was in power saver at the time; the test seems to depend on the real
+  power mode.
 - **Low battery Saver key gave no sign, 2026-12-25 (fixed):** the key ran `powerprofilesctl set power-saver`
   and nothing on the card changed, so the owner saw "nothing happens". The command itself works from the
   shell's service (tested from a terminal and from a `systemd-run --user` unit), and power-profiles-daemon's
@@ -70,6 +74,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   (patch `rosalowtap`). The "would turn it on" path was only exercised in Node: the test machine is already in
   power saver. Not proven: that
   every tap reaches the key (no way to click the live island without moving the owner's cursor).
+- **Two Do Not Disturb switches, 2026-12-25 (fixed):** rosa's island silences pop-ups by Quickintosh's
+  `NotifService.dndEnabled`, while the Do not disturb keys on the island's Home and Extensions (and the bar)
+  flip the shell's `Flags.dnd`, so those keys did not silence island pop-ups. `qi/yemi/NotchBridge.qml` now keeps
+  the two the same (tested in `tests/qml/notchnotif.sh`).
 - **Weather rain picture missing, 2026-12-25 (new):** rosa's weather sky (`qi/ui/widgets/types/WeatherAtmosphere.qml`)
   loads `qi/assets/weather-backgrounds/rain.webp` behind its rain drops, but that folder is not in the repo or the
   live config, so rain and storm skies show only faint drops. (The island's Weather page now draws its own

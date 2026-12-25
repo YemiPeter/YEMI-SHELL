@@ -120,7 +120,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHWEATHER ok'; then
     fail=1
 fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-grep -qF 'YEMI-Shell: Weather page' "$d" && grep -qF '|| panel.page===8 || panel.page===1)' "$d" \
+grep -qF 'YEMI-Shell: Weather page' "$d" && grep -qF '|| panel.page===8 || panel.page===1' "$d" \
   || { echo "rosa is not patched for the Weather page (run qi/tools/qi-yemi.py)"; fail=1; }
 # every weather spot opens this page: the strip's weather card, Home's weather card, Calendar's day weather
 h="$qs_root/qi/yemi/notchhome/NotchHome.qml"

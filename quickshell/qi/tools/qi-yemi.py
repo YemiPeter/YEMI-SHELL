@@ -2057,6 +2057,27 @@ def rosalowtap(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosalowtap)
 
+def rosanotifications(s):
+    # The Notifications page (owner, 2026-12-25, layout B) in place of rosa's list (page 4, NotificationShelf):
+    # apps down the left, the chosen app's notifications on a big lifted card (qi/yemi/notchnotif), on the grey
+    # island like every redesigned page, at the Weather page's size.
+    s = add_import(s, 'import "../../yemi/notchnotif" as NotchNotif')
+    if 'YEMI-Shell: Notifications page' not in s:
+        old = '    Component{id:notifications;NotificationShelf{notices:panel.notices}}'
+        assert s.count(old) == 1, 'notifications component'
+        s = s.replace(old, '    Component{id:notifications; /* YEMI-Shell: Notifications page */ NotchNotif.NotchNotif{u:1}}')
+        # page 4 only, not 14 ("14:460" holds "4:460")
+        assert len(re.findall(r'(?<![0-9])4:480,', s)) == 2, '4:480'
+        s = re.sub(r'(?<![0-9])4:480,', '4:800,', s)
+        assert len(re.findall(r'(?<![0-9])4:460,', s)) == 2, '4:460'
+        s = re.sub(r'(?<![0-9])4:460,', '4:300,', s)
+        old = '|| panel.page===8 || panel.page===1)'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===4)')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanotifications)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
