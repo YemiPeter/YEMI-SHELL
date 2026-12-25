@@ -94,6 +94,6 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHTRAY ok'; then
     fail=1
 fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-grep -qF 'YEMI-Shell: File tray page' "$d" && grep -qF '|| panel.page===1 || panel.page===6' "$d" \
+grep -qF 'YEMI-Shell: File tray page' "$d" && grep -qE '\|\| panel\.page===8 \|\| panel\.page===1( \|\| panel\.page===[0-9]+)* \|\| panel\.page===6[ )]' "$d" \
   || { echo "rosa is not patched for the File tray (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchtray" || { echo "FAIL notchtray"; exit 1; }

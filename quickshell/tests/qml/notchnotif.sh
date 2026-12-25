@@ -123,6 +123,6 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHNOTIF ok'; then
     fail=1
 fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-grep -qF 'YEMI-Shell: Notifications page' "$d" && grep -qF '|| panel.page===1 || panel.page===4)' "$d" \
+grep -qF 'YEMI-Shell: Notifications page' "$d" && grep -qE '\|\| panel\.page===8 \|\| panel\.page===1( \|\| panel\.page===[0-9]+)* \|\| panel\.page===4[ )]' "$d" \
   || { echo "rosa is not patched for the Notifications page (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchnotif" || { echo "FAIL notchnotif"; exit 1; }

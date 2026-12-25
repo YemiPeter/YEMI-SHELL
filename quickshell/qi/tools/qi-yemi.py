@@ -2070,6 +2070,7 @@ def rosatray(s):
         s = s.replace('6:720,', '6:800,')
         assert s.count('6:260,') == 2, '6:260'
         s = s.replace('6:260,', '6:300,')
+        # (the Notifications patch adds page 4 to the same list; either may run first)
         old = '|| panel.page===8 || panel.page===1'
         assert s.count(old) >= 3, 'lift'
         s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===6')
@@ -2091,9 +2092,10 @@ def rosanotifications(s):
         s = re.sub(r'(?<![0-9])4:480,', '4:800,', s)
         assert len(re.findall(r'(?<![0-9])4:460,', s)) == 2, '4:460'
         s = re.sub(r'(?<![0-9])4:460,', '4:300,', s)
-        old = '|| panel.page===8 || panel.page===1)'
+        # (the File tray patch adds page 6 to the same list; either may run first)
+        old = '|| panel.page===8 || panel.page===1'
         assert s.count(old) >= 3, 'lift'
-        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===4)')
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===4')
     return s
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotifications)
