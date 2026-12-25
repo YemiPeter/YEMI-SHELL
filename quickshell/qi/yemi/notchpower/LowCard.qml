@@ -66,7 +66,7 @@ Item {
         Text {
             objectName: "notchLowSub"
             width: parent.width
-            text: card.words.sub
+            text: card.pw.saving ? card.words.sub + " · power saver on" : card.words.sub
             color: "#8e8e93"; elide: Text.ElideRight
             font.family: QsSingletons.Theme.font; font.pixelSize: 12
         }
@@ -77,8 +77,11 @@ Item {
         visible: card.words.saver
         anchors.right: parent.right; anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter
-        text: "Saver"
-        accessibleLabel: "Turn on power saver"
+        // lit with a tick while power saver is on (the real mode, read back over D-Bus); a tap turns it off
+        text: card.pw.saving ? "\u2713 Saver on" : "Saver"
+        selected: card.pw.saving
+        selectedColor: "#ff2f9e44"
+        accessibleLabel: card.pw.saving ? "Power saver is on; turn it off" : "Turn on power saver"
         // raised like the island's other keys (2026-12-25)
         RectangularShadow { anchors.fill: parent; z: -1; radius: height / 2; offset.y: 2; blur: 8; color: "#b3000000" }
         onClicked: card.pw.saver()

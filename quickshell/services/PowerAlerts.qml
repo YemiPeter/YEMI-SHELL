@@ -10,6 +10,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
+import Quickshell.Services.UPower as UP   // power-profiles-daemon over D-Bus (UP.PowerProfiles)
 import "../qi/yemi/notchpower/notchpower.js" as P
 
 Singleton {
@@ -56,7 +57,15 @@ Singleton {
     Timer { id: hideTimer; interval: 60000; onTriggered: root.hidden = false }
 
     // Power saver, from the low card.
-    function saver() { Quickshell.execDetached(["powerprofilesctl", "set", "power-saver"]) }
+    // Power saver (the low card's Saver key). Set and read over D-Bus, so the key shows the real mode at once,
+    // whoever changed it (owner, 2026-12-25: the key gave no sign, so it looked as if nothing happened).
+    // Tapping it again goes back to balanced.
+    readonly property bool saving: UP.PowerProfiles.profile === UP.PowerProfile.PowerSaver
+    function saver() {
+        var on = !root.saving
+        console.info("[PowerAlerts] Saver tapped: power saver " + (on ? "on" : "off"))
+        UP.PowerProfiles.profile = on ? UP.PowerProfile.PowerSaver : UP.PowerProfile.Balanced
+    }
 
     // Pretend battery, for checks (tests and the ipc below): pct 0..100, plugged 0 or 1.
     function fake(pct, plugged) { root.fakePct = Math.max(0, Math.min(100, pct)); root.fakePlugged = plugged ? 1 : 0 }
@@ -66,6 +75,6 @@ Singleton {
         target: "powerAlerts"
         function fake(pct: int, plugged: int): void { root.fake(pct, plugged) }
         function real(): void { root.real() }
-        function state(): string { return JSON.stringify({ pct: root.pct, plugged: root.plugged, full: root.full, step: root.step, warned: root.warned, critical: root.critical }) }
+        function state(): string { return JSON.stringify({ pct: root.pct, plugged: root.plugged, full: root.full, step: root.step, warned: root.warned, critical: root.critical, saving: root.saving }) }
     }
 }

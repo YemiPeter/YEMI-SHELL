@@ -59,6 +59,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Low battery Saver key gave no sign, 2026-12-25 (fixed):** the key ran `powerprofilesctl set power-saver`
+  and nothing on the card changed, so the owner saw "nothing happens". The command itself works from the
+  shell's service (tested from a terminal and from a `systemd-run --user` unit), and power-profiles-daemon's
+  state file shows power saver was set at 08:15 that morning. The key now sets and reads the mode over D-Bus
+  (`Quickshell.Services.UPower` PowerProfiles): it lights up "Saver on" with a tick once the mode is really
+  power saver, the line under the title says so, and a second tap goes back to balanced. Not proven: that
+  every tap reaches the key (no way to click the live island without moving the owner's cursor).
 - **Weather rain picture missing, 2026-12-25 (new):** rosa's weather sky (`qi/ui/widgets/types/WeatherAtmosphere.qml`)
   loads `qi/assets/weather-backgrounds/rain.webp` behind its rain drops, but that folder is not in the repo or the
   live config, so rain and storm skies show only faint drops. (The island's Weather page now draws its own
