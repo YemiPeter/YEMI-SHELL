@@ -241,7 +241,7 @@ PanelWindow {
 
     mask: Region { item:ShelfState.menuCount>0 ? panel.contentItem:body; radius:ShelfState.menuCount>0 ? 0:panel.attachedNotch ? 0:52; Region { item: navigation; radius: 18 } Region { item: notchNav; radius: 22 } Region{item:notchWings} }
     Shape{id:notchWings;visible:panel.attachedNotch && panel.geometryExpanded;anchors.top:body.top;anchors.horizontalCenter:body.horizontalCenter;width:visible ? body.width+56:0;height:visible ? 28:0;preferredRendererType:Shape.CurveRenderer
-        ShapePath{strokeWidth:-1;fillColor:body.color /* YEMI-Shell: notch merge */;startX:0;startY:0
+        ShapePath{strokeWidth:-1;fillColor:Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */;startX:0;startY:0
             PathQuad{x:29;y:28;controlX:28;controlY:0}
             PathLine{x:29;y:0}
             PathLine{x:0;y:0}

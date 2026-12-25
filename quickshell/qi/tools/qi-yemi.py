@@ -1959,6 +1959,10 @@ def rosanotchmergedash(s):
     old = '        ShapePath{strokeWidth:-1;fillColor:"black";startX:0;startY:0\n            PathQuad{x:29;y:28;controlX:28;controlY:0}'
     if s.count(old) == 1:
         s = s.replace(old, '        ShapePath{strokeWidth:-1;fillColor:body.color /* YEMI-Shell: notch merge */;startX:0;startY:0\n            PathQuad{x:29;y:28;controlX:28;controlY:0}')
+    # the wings match the island's top edge, which carries the grey island's faint light layer
+    old = 'fillColor:body.color /* YEMI-Shell: notch merge */'
+    if s.count(old) == 1:
+        s = s.replace(old, 'fillColor:Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */')
     return s
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmergedash)
