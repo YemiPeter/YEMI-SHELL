@@ -114,5 +114,14 @@ function from(item, nowMs) {
     return what + " · " + age(item ? item.added : 0, nowMs);
 }
 
+// Clear all: every clip's path (all of them: pinned, favourites, whatever the filter shows), each once.
+function allPaths(items) {
+    var out = [];
+    (items || []).forEach(function (x) { if (x && x.path && out.indexOf(x.path) < 0) out.push(x.path); });
+    return out;
+}
+// How long Clear all waits for its second tap (ms).
+var CLEAR_ARM_MS = 3000;
+
 // How long the "Copied" mark stays on a clip (ms).
 var COPIED_MS = 1400;

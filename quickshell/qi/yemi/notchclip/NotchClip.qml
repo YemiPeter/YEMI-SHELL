@@ -3,7 +3,8 @@
 // chosen by Flags.islandClipLook (a switch button later; "board" the default):
 //   "board" layout C: your pinned clips on a wide card, the rest as a board of small tiles
 //   "row"   layout A: a sliding row of lifted cards
-// A tap copies a clip (it says "Copied" for a moment); pin, favourite and remove are on each clip. Clips and
+// A tap copies a clip (it says "Copied" for a moment); pin, favourite and remove are on each clip; Clear all
+// (tap twice) empties the whole history. Clips and
 // actions are rosa's (ShelfState.clips, island-shelf/backend.py). Logic in notchclip.js.
 import QtQuick
 import QtQuick.Controls.Basic
@@ -35,6 +36,17 @@ Item {
     function pin(item) { ShelfState.send({ action: "pinClip", path: item.path }) }
     function favourite(item) { ShelfState.send({ action: "favoriteClip", path: item.path }) }
     function remove(item) { ShelfState.send({ action: "removeClip", path: item.path }) }
+    // Clear all (owner, 2026-12-25: "a general clear button that clears everything"): every clip in the history,
+    // pinned ones too, whatever the filter. It deletes them for good, so the first tap only arms it: the pill
+    // asks "Tap again to clear" for a few seconds, and a second tap clears.
+    property bool clearArmed: false
+    Timer { id: disarm; interval: X.CLEAR_ARM_MS; onTriggered: root.clearArmed = false }
+    function clearAll() {
+        if (!clearArmed) { clearArmed = true; disarm.restart(); return }
+        clearArmed = false; disarm.stop()
+        var paths = X.allPaths(clips)
+        for (var i = 0; i < paths.length; i++) ShelfState.send({ action: "removeClip", path: paths[i] })
+    }
     Timer { id: copiedOff; interval: X.COPIED_MS; onTriggered: root.copiedPath = "" }
     Timer { interval: 30000; repeat: true; running: root.visible; onTriggered: root.now = Date.now() }
     onVisibleChanged: if (visible) { now = Date.now(); ShelfState.send({ action: "clipboard" }) }
@@ -67,6 +79,23 @@ Item {
         }
     }
     Rectangle {
+        id: clearPill
+        objectName: "clipClearAll"
+        visible: root.clips.length > 0
+        anchors.right: searchBox.left; anchors.rightMargin: 8 * root.u
+        height: X.HEAD_H * root.u; radius: height / 2
+        width: clearText.implicitWidth + 24 * root.u
+        color: root.clearArmed ? ST.C.bad : (ch.hovered ? ST.C.pillHover : ST.C.pill)
+        Behavior on width { NumberAnimation { duration: 140 } }
+        RectangularShadow { anchors.fill: parent; z: -1; radius: clearPill.radius; offset.y: ST.SHADOW.pill.y; blur: ST.SHADOW.pill.blur; color: ST.C.shadowSoft }
+        T { id: clearText; anchors.centerIn: parent; text: root.clearArmed ? "Tap again to clear" : "Clear all"; font.weight: Font.DemiBold
+            color: root.clearArmed ? "white" : ST.C.text }
+        HoverHandler { id: ch; cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: root.clearAll() }
+        Accessible.role: Accessible.Button; Accessible.name: root.clearArmed ? "Tap again to clear the whole clipboard history" : "Clear all"
+    }
+    Rectangle {
+        id: searchBox
         anchors.right: parent.right
         width: 180 * root.u; height: X.HEAD_H * root.u; radius: height / 2; color: ST.C.well
         Text { x: 9 * root.u; anchors.verticalCenter: parent.verticalCenter; text: "\u{f0349}"; font.family: ST.ICON_FONT; font.pixelSize: 14 * root.u; color: ST.C.textFaint }

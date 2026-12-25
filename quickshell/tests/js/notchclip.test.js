@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchclip/notchclip.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.X={LOOKS,look,WIDTH,HEIGHT,MARGIN,GAP,HEAD_H,PIN_H,COLS,TILE_H,TILE_W,INNER_W,size,FILTERS,kind,filter,pinned,unpinned,host,linkPath,ink,highlight,age,line,from};", C);
+vm.runInNewContext(src + "\nthis.X={LOOKS,look,WIDTH,HEIGHT,MARGIN,GAP,HEAD_H,PIN_H,COLS,TILE_H,TILE_W,INNER_W,size,FILTERS,kind,filter,pinned,unpinned,host,linkPath,ink,highlight,age,line,from,allPaths,CLEAR_ARM_MS};", C);
 const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -79,4 +79,11 @@ test("age, the one line and where it came from", () => {
     assert.strictEqual(X.line({ kind: "text", text: "  first\nsecond" }), "first");
     assert.strictEqual(X.from({ kind: "text", text: "hi", sourceApp: "Discord", added: now / 1000 - 60 }, now), "Discord · 1m");
     assert.strictEqual(X.from({ kind: "color", text: "#fff", added: now / 1000 }, now), "Colour · now");
+});
+
+test("clear all: every clip once, pinned and favourites too", () => {
+    const items = [{ path: "/a", pinned: true }, { path: "/b", favorite: true }, { path: "/c" }, { path: "/a" }, { path: "" }, null];
+    assert.deepStrictEqual(J(X.allPaths(items)), ["/a", "/b", "/c"]);
+    assert.deepStrictEqual(J(X.allPaths(null)), []);
+    assert.ok(X.CLEAR_ARM_MS >= 2000 && X.CLEAR_ARM_MS <= 5000);
 });

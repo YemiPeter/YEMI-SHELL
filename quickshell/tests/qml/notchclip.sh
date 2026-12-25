@@ -2,7 +2,7 @@
 # The island's Clipboard page (qi/yemi/notchclip/NotchClip.qml; owner, 2026-12-25): it loads against the real
 # shell with sample clips (no clipboard history read), shows the board (layout C, the default): the pinned
 # clip on the wide card, the others as tiles; filters and search narrow it; a copy marks the clip "Copied";
-# the row (layout A) shows every clip as a card; nothing matching says so. Checks that rosa's page 7 is this
+# the row (layout A) shows every clip as a card; nothing matching says so; Clear all needs two taps. Checks that rosa's page 7 is this
 # page (patch rosaclipboard). SHOT=<dir> saves pictures there.
 #   bash quickshell/tests/qml/notchclip.sh        exit 0 = pass
 set -u
@@ -73,7 +73,12 @@ ShellRoot {
         () => snap("clip-row"),
         () => { page.query = "nothing like this"; },
         () => { if (page.shown.length !== 0) bad.push("no-match"); snap("clip-empty"); },
-        () => { page.query = ""; page.lookOverride = ""; }
+        () => { page.query = ""; page.lookOverride = ""; },
+        // Clear all: the first tap only arms it (these sample paths are not in the real history, so the
+        // backend refuses them; nothing real is removed)
+        () => { if (!find(page, "clipClearAll") || !find(page, "clipClearAll").visible) bad.push("no Clear all"); page.clearAll(); },
+        () => { if (!page.clearArmed) bad.push("first tap did not arm"); snap("clip-clear-armed"); },
+        () => { page.clearAll(); if (page.clearArmed) bad.push("second tap left it armed"); }
     ]
     Timer {
         interval: 500; running: true; repeat: true

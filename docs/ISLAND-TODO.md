@@ -78,7 +78,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [x] **Clipboard** (2026-12-25, replaces rosa's clipboard page 7; `qi/yemi/notchclip/`): filters (all, favourites,
       colours, links, pictures, code, text) and search; layout C "board" (the default): pinned clips on a wide
       card, the rest as a board of small tiles (hover: pin, favourite, remove); layout A "row": a sliding row of
-      cards with Copy, pin, favourite, remove. A tap copies and marks the clip "Copied". `Flags.islandClipLook`.
+      cards with Copy, pin, favourite, remove. A tap copies and marks the clip "Copied". Clear all (tap twice:
+      "Tap again to clear") empties the whole history, pinned clips too. `Flags.islandClipLook`.
 - [ ] A button to switch the Clipboard look (board or row) (owner: later).
 - [ ] Live activities list
 - [ ] Stay awake page (the strip has a card)
