@@ -16,6 +16,10 @@ in `docs/ISLAND-DASHBOARD.md`, "Widget strip"), so the island looks like one thi
 4. **One card language:** the same card height, a small grey title top-left, one accent icon top-right,
    the main thing big in the middle, pills or one round key at the bottom.
 5. **The owner's colours:** the accent comes from the wallpaper.
+6. **Notch mode merges with the screen top** (owner, 2026-12-25): with rosa's surface mode "notch", nothing
+   on the island may round its top corners or draw an outline at the top; rosa's wings (the flares into the
+   screen edge) take the island's own colour (patches `rosanotchmergedash`, `rosanotchmergepop`). Check new
+   cards in notch mode too, not only as a floating capsule.
 
 Shared values (colours, corners, spacing, shadows, the text-size scale): `qi/yemi/islandstyle.js`; read them,
 do not hard-code. Code to reuse: `qi/yemi/notchwidgets/LiftCard.qml` (one lifted card), `RaisedKey.qml` (a round key), `notchwidgets.js squircle()`,
