@@ -256,3 +256,10 @@ raised (`notchwidgets/RaisedKey.qml`); play is filled with the album's colour, l
 open as their own lifted card and the artwork card steps aside for them; nothing playing: the halo record on
 one card. Sizes in `notchmusic.js` (IN, GAP, ART, CTRL_W): about 520 x 186 playing.
 
+## Pop-ups in the one design (owner, 2026-12-25, look A "grey strip")
+While volume / brightness, charging, low battery, Bluetooth, Wi-Fi or VPN show, the notch turns the island's
+grey (fading from black as it grows; patch `rosapopgrey`, `IslandWindow.liftPop`). Their icons sit on raised
+round keys (`notchwidgets/IconKey.qml`): filled with the wallpaper's colour for volume and Bluetooth, teal for
+charging, a grey key for Wi-Fi (its arcs keep the colour) and for the low-battery badge; muted and a device
+leaving get the grey key. The Bluetooth battery and the Wi-Fi detail sit on small lifted pills.
+

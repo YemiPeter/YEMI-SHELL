@@ -8,6 +8,7 @@ import "../../island-shelf"
 import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "notchpower.js" as P
+import "../notchwidgets" as NW
 
 Item {
     id: card
@@ -25,7 +26,9 @@ Item {
         anchors.left: parent.left; anchors.leftMargin: 4
         anchors.verticalCenter: parent.verticalCenter
         width: 40; height: 40; radius: 20
-        color: Qt.alpha(card.hue, 0.16)
+        // a raised grey key (pop-ups look A); the battery inside keeps its warning colour
+        color: "transparent"
+        NW.IconKey { anchors.fill: parent; size: 40; filled: false; z: -1 }
         SequentialAnimation on opacity {
             running: card.step === 5 && card.visible
             loops: Animation.Infinite

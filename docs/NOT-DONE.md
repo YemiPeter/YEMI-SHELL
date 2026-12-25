@@ -64,6 +64,9 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   8-step scale); Home's accent is the wallpaper's (today was fixed blue, the accent fixed purple). Still
   hard-coded: about 40 greys inside Home's columns, all of Music (42) and Stats (10), the pop-ups; they move
   to the shared values as each card is redesigned.
+- **notchpower.sh depended on the laptop being plugged in (fixed 2026-12-25):** its first pretend event
+  ("unplug") only fires if the real battery was plugged in when the test starts; on battery it failed. It now
+  leaves that first event out of the comparison when it did not happen.
 - **Island to-do list, 2026-12-24:** the owner's list of what is left on the island is `docs/ISLAND-TODO.md`.
 - **Widget strip, 2026-12-24.** Built (docs/ISLAND-DASHBOARD.md, "Widget strip"). Open: the Command
   Center (rosa's widget grid, page 8) is to be switched to the owner's design later (owner: "leave that

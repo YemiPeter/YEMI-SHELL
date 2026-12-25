@@ -1904,6 +1904,24 @@ def rosamusiclift(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosamusiclift)
 
+def rosapopgrey(s):
+    # The pop-ups in the one design (owner, 2026-12-25, look A "grey strip"): while volume / brightness,
+    # power, low battery, Bluetooth, Wi-Fi or VPN show, the notch turns the island's grey (fading from black
+    # as it grows, back to black as it folds); their icons sit on raised keys (qi/yemi/notch*).
+    old = ('    readonly property color bodyColor:\n'
+           '        (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg\n')
+    if 'YEMI-Shell: pop-ups grey' not in s:
+        assert s.count(old) == 1, 'bodyColor'
+        s = s.replace(old,
+            '    // YEMI-Shell: pop-ups grey\n'
+            '    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd"\n'
+            '    property color bodyColor: win.liftPop ? "#ff1c1d21"\n'
+            '        : (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg\n'
+            '    Behavior on bodyColor { ColorAnimation { duration: 220 } }\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosapopgrey)
+
 def rosabridgewidgets(s):
     old = 'readonly property var views: ({ overview: "home", home: "home", stats: "stats", calendar: "calendar" })'
     if s.count(old) == 1:

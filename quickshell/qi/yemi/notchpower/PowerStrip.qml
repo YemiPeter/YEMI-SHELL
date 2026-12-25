@@ -8,6 +8,7 @@ import QtQuick
 import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "notchpower.js" as P
+import "../notchwidgets" as NW
 
 Item {
     id: strip
@@ -25,9 +26,19 @@ Item {
     }
     Timer { id: settle; interval: 1500; onTriggered: strip.justPlugged = false }
 
+    // a bolt on a raised teal key while plugged in (pop-ups look A)
+    NW.IconKey {
+        id: boltKey
+        visible: strip.pw.plugged
+        anchors.left: parent.left; anchors.leftMargin: 2
+        anchors.verticalCenter: parent.verticalCenter
+        size: 22
+        tint: P.TEAL
+        glyph: "\u{f140b}"
+    }
     Text {
         objectName: "notchPowerPct"
-        anchors.left: parent.left; anchors.leftMargin: 6
+        anchors.left: boltKey.visible ? boltKey.right : parent.left; anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         text: strip.pw.pct + "%"
         color: strip.tone === "teal" ? P.TEAL : strip.tone === "red" ? P.RED : strip.tone === "amber" ? P.AMBER

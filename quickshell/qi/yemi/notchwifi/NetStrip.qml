@@ -11,6 +11,7 @@ import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "../../../modules/pill" as Pill
 import "notchwifi.js" as W
+import "../notchwidgets" as NW
 
 Item {
     id: strip
@@ -32,15 +33,17 @@ Item {
         anchors.left: parent.left; anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         spacing: 10
-        Item {
+        // the icon on a raised grey key (pop-ups look A): the arcs keep the wallpaper's colour
+        NW.IconKey {
             id: icon
             objectName: "notchNetIcon"
-            width: 20; height: 20
+            size: 26
+            filled: false
             anchors.verticalCenter: parent.verticalCenter
             transform: Translate { x: -14 * strip.slide }
             opacity: 1 - strip.slide
             Pill.WifiGlyph {
-                anchors.fill: parent
+                anchors.fill: parent; anchors.margins: 4
                 visible: strip.glyph === "wifi"
                 level: W.arcs(strip.ev)
                 on: !W.quiet(strip.ev)
@@ -85,14 +88,16 @@ Item {
         objectName: "notchNetDetail"
         anchors.right: parent.right; anchors.rightMargin: 4
         anchors.verticalCenter: parent.verticalCenter
-        width: key.visible ? key.width : label.visible ? label.implicitWidth : 0
+        width: key.visible ? key.width : label.visible ? label.implicitWidth + 16 : 0
         height: 24
         Text {
             id: label
             objectName: "notchNetDetailText"
-            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            anchors.right: parent.right; anchors.rightMargin: 8; anchors.verticalCenter: parent.verticalCenter
             visible: typeof strip.det === "string" && strip.det !== ""
             text: visible ? strip.det : ""
+            // a lifted pill behind the detail (pop-ups look A)
+            NW.LiftCard { anchors.fill: parent; anchors.margins: -5; anchors.leftMargin: -8; anchors.rightMargin: -8; z: -1; radius: height / 2 }
             color: "#8e8e93"
             font.family: QsSingletons.Theme.font; font.pixelSize: 11
         }

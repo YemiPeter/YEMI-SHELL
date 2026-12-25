@@ -9,6 +9,7 @@ import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "../notchpower" as NotchPower
 import "notchbt.js" as B
+import "../notchwidgets" as NW
 
 Item {
     id: strip
@@ -32,15 +33,23 @@ Item {
         anchors.left: parent.left; anchors.leftMargin: 6
         anchors.verticalCenter: parent.verticalCenter
         spacing: 9
-        Text {
-            objectName: "notchBtIcon"
+        // the device's icon on a raised key (pop-ups look A): filled while connected, grey once it leaves
+        NW.IconKey {
+            id: btKey
             anchors.verticalCenter: parent.verticalCenter
-            text: B.iconFor(strip.dev ? strip.dev.kind : "")
-            font.family: "Material Design Icons"
-            font.pixelSize: 17
-            color: strip.on ? strip.accent : Qt.alpha(strip.cream, 0.35)
+            size: 26
+            filled: strip.on
+            tint: strip.accent
             transform: Translate { x: -14 * strip.slide }
             opacity: 1 - strip.slide
+            Text {
+                objectName: "notchBtIcon"
+                anchors.centerIn: parent
+                text: B.iconFor(strip.dev ? strip.dev.kind : "")
+                font.family: "Material Design Icons"
+                font.pixelSize: 15
+                color: strip.on ? btKey.ink : Qt.alpha(strip.cream, 0.45)
+            }
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
@@ -68,9 +77,17 @@ Item {
         id: right
         objectName: "notchBtBattery"
         visible: strip.on && !!strip.dev && (strip.hasParts || strip.dev.battery >= 0)
-        anchors.right: parent.right; anchors.rightMargin: 4
+        anchors.right: parent.right; anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         spacing: 12
+        // a lifted pill behind the battery reading (pop-ups look A)
+        NW.LiftCard {
+            parent: right.parent
+            visible: right.visible
+            x: right.x - 8; y: right.y - 4; width: right.width + 16; height: right.height + 8
+            z: -1
+            radius: height / 2
+        }
         Repeater {
             // earbud parts, or the one battery
             model: !strip.dev ? [] : strip.hasParts ? strip.dev.parts : [{ tag: "", level: strip.dev.battery }]

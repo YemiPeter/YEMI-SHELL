@@ -426,8 +426,11 @@ PanelWindow {
 
     readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking
 
-    readonly property color bodyColor:
-        (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
+    // YEMI-Shell: pop-ups grey
+    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd"
+    property color bodyColor: win.liftPop ? "#ff1c1d21"
+        : (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
+    Behavior on bodyColor { ColorAnimation { duration: 220 } }
 
     readonly property color tint: {
         if (win.seeking)

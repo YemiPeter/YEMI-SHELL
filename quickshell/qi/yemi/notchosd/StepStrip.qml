@@ -13,6 +13,7 @@ import qs.qi.services
 import "../../island-shelf"
 import "../../../singletons" as QsSingletons
 import "notchosd.js" as O
+import "../notchwidgets" as NW
 
 Item {
     id: strip
@@ -40,25 +41,29 @@ Item {
     Connections { target: Feedback; function onPulseChanged() { if (strip.lastLit === strip.st.lit) strip.kick++ } }
 
     readonly property bool light: O.kindOf(strip.channel) === "light"
-    Item {
+    // the icon on a raised key (the island's one design, pop-ups look A): filled with the wallpaper's
+    // colour, a quiet grey key while muted
+    NW.IconKey {
         id: icon
-        anchors.left: parent.left; anchors.leftMargin: 4
+        anchors.left: parent.left; anchors.leftMargin: 2
         anchors.verticalCenter: parent.verticalCenter
-        width: 17; height: 17
+        size: 24
+        filled: !strip.muted
+        tint: strip.lit
         ShelfIcon {
             anchors.centerIn: parent
             visible: !strip.light
-            size: 16
+            size: 14
             icon: O.icon(strip.channel, strip.value, strip.muted)
-            color: strip.muted ? Qt.alpha(strip.cream, 0.45) : strip.cream
+            color: strip.muted ? Qt.alpha(strip.cream, 0.45) : icon.ink
         }
         // brightness: a sun that shines brighter the higher it goes
         SunGlyph {
             objectName: "notchOsdSun"
-            anchors.fill: parent
+            anchors.fill: parent; anchors.margins: 4
             visible: strip.light
             level: strip.value
-            tint: strip.cream
+            tint: icon.ink
             glow: "#ffc46b"   // a warm sun, whatever the theme
         }
     }

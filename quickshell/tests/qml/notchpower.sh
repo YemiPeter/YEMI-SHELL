@@ -70,7 +70,11 @@ ShellRoot {
                 phase = 1; tick.interval = 200;
             } else {
                 var want = "unplug,plug,full,unplug,warn20,warn10,warn5,plug,unplug,warn20";
-                if (got.join(",") !== want) bad.push("events " + got.join(",") + " (want " + want + ")");
+                // the first "unplug" only happens when the laptop was really plugged in as the test began
+                // (the pretend battery starts unplugged); on battery it is not there, so compare without it
+                var gotS = got.join(","), wantS = want;
+                if (gotS.indexOf("unplug") !== 0 && wantS.indexOf("unplug,") === 0) wantS = wantS.slice("unplug,".length);
+                if (gotS !== wantS) bad.push("events " + gotS + " (want " + wantS + ")");
                 console.log("RESULT NOTCHPOWER " + (bad.length ? "bad " + bad.join("; ") : "ok"));
                 Qt.quit();
             }
