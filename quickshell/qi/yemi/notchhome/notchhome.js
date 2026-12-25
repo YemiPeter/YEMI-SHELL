@@ -366,6 +366,8 @@ var FRAME_NUDGE = (44 - 2 * 16) / 2;
 var HOME_COLS = { left: 260, middle: 244 };
 var HOME_ROWS = { top: 120, cell: 19 };
 var HOME_GROW = 34;
+// The Calendar card (layout B, owner 2026-12-25): the month card's width, the date card's height.
+var CAL_CARDS = { month: 400, tile: 120 };
 
 var VIEWS = {
     // `margin` as on the widget strip: rosa's 22 px page margins do not scale, so the cards always fit
@@ -387,7 +389,7 @@ function normView(v) {
 
 // The views already redesigned in the island's one design (the Widget Strip's, docs/ISLAND-TODO.md): rosa's
 // dashboard turns grey with smaller corners behind them. Each card joins as it is redesigned.
-var LIFT_VIEWS = ["widgets", "home", "stats"];
+var LIFT_VIEWS = ["widgets", "home", "stats", "calendar"];
 function liftView(v) {
     return LIFT_VIEWS.indexOf(v) >= 0;
 }

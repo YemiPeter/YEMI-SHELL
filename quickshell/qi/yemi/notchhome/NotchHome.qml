@@ -1336,13 +1336,32 @@ Item {
             return NH.dayLook(NH.dayWeather(forecast, iso), iso === root.todayIso, root.weather, null);
         }
 
+        // Layout B (owner, 2026-12-25): three lifted cards: the month; the date tile with the day's weather;
+        // the day's plan. The form for a new or edited event takes the whole right column (the date card
+        // steps aside). notchhome.js CAL_CARDS.
+        readonly property real pad: NH.px(NH.CARD_PAD, root.u)
+        readonly property real gap: NH.px(NH.CARD_GAP, root.u)
+        readonly property real monthW: NH.px(NH.CAL_CARDS.month, root.u)
+        readonly property real tileH: root.formOpen ? 0 : NH.px(NH.CAL_CARDS.tile, root.u)
+        readonly property real rightX: monthW + gap
+        Item {
+            objectName: "notchCalendarCards"
+            anchors.fill: parent
+            NotchWidgets.LiftCard { objectName: "notchCardBigMonth"; u: root.u; width: calendarBody.monthW; height: parent.height }
+            NotchWidgets.LiftCard { objectName: "notchCardDate"; u: root.u; visible: !root.formOpen; x: calendarBody.rightX; width: parent.width - x; height: calendarBody.tileH }
+            NotchWidgets.LiftCard { objectName: "notchCardPlan"; u: root.u; x: calendarBody.rightX; y: root.formOpen ? 0 : calendarBody.tileH + calendarBody.gap; width: parent.width - x; height: parent.height - y }
+        }
+
         Item {
             id: bigMonth
             objectName: "notchBigMonth"
             anchors.left: parent.left
+            anchors.leftMargin: calendarBody.pad
             anchors.top: parent.top
+            anchors.topMargin: calendarBody.pad
             anchors.bottom: parent.bottom
-            width: NH.px(390, root.u)
+            anchors.bottomMargin: calendarBody.pad
+            width: calendarBody.monthW - 2 * calendarBody.pad
 
             Text {
                 id: bigTitle
@@ -1461,16 +1480,21 @@ Item {
             id: schedulePane
             objectName: "notchSchedule"
             anchors.left: bigMonth.right
-            anchors.leftMargin: NH.px(32, root.u)
+            anchors.leftMargin: 2 * calendarBody.pad + calendarBody.gap
             anchors.right: parent.right
+            anchors.rightMargin: calendarBody.pad
             anchors.top: parent.top
+            anchors.topMargin: calendarBody.pad
             anchors.bottom: parent.bottom
+            anchors.bottomMargin: calendarBody.pad
 
             Text {
                 id: scheduleTitle
                 objectName: "notchScheduleTitle"
                 anchors.left: parent.left
                 anchors.top: parent.top
+                // inside the plan card, under the date card
+                anchors.topMargin: calendarBody.tileH > 0 ? calendarBody.tileH + calendarBody.gap : 0
                 height: NH.px(24, root.u)
                 verticalAlignment: Text.AlignVCenter
                 text: NH.dayTitle(calendarBody.day, root.todayIso)
@@ -1535,10 +1559,11 @@ Item {
             Row {
                 id: dayWeatherRow
                 objectName: "notchDayWeather"
-                visible: !!calendarBody.dayWx
-                anchors.left: parent.left
-                anchors.top: scheduleTitle.bottom
-                anchors.topMargin: NH.px(4, root.u)
+                visible: !!calendarBody.dayWx && !root.formOpen
+                // the day's weather on the right of the date card
+                anchors.right: parent.right
+                anchors.top: parent.top
+                anchors.topMargin: Math.max(0, (calendarBody.tileH - 2 * calendarBody.pad - height) / 2)
                 height: visible ? NH.px(32, root.u) : 0
                 spacing: NH.px(8, root.u)
                 Image {
@@ -1584,8 +1609,7 @@ Item {
             Text {
                 id: scheduleCount
                 anchors.left: parent.left
-                anchors.top: dayWeatherRow.visible ? dayWeatherRow.bottom : scheduleTitle.bottom
-                anchors.topMargin: dayWeatherRow.visible ? NH.px(4, root.u) : 0
+                anchors.top: scheduleTitle.bottom
                 objectName: "notchFormError"
                 color: root.formOpen && root.formError ? "#f87171" : "#7c7c84"
                 text: root.formOpen ? (root.formError || (root.formItem ? "Edit event" : "New event"))
@@ -1600,65 +1624,61 @@ Item {
                 objectName: "notchDayTile"
                 readonly property var t: NH.dayTile(calendarBody.day)
                 visible: !root.formOpen && !!t
-                anchors.right: parent.right
-                anchors.top: scheduleTitle.bottom
-                anchors.topMargin: NH.px(6, root.u)
+                // the left of the date card (the card itself is drawn behind)
+                anchors.left: parent.left
+                anchors.top: parent.top
                 width: NH.px(96, root.u)
-                height: NH.px(124, root.u)
-                radius: NH.px(16, root.u)
-                color: "#1a1a1e"
-                border.width: 1
-                border.color: "#14ffffff"
+                height: Math.max(0, calendarBody.tileH - 2 * calendarBody.pad)
+                color: "transparent"
+                // month and year on one line, the big day, the weekday: stacked from the left (layout B)
                 Column {
-                    anchors.top: parent.top
-                    anchors.topMargin: NH.px(12, root.u)
-                    anchors.horizontalCenter: parent.horizontalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: NH.px(6, root.u)
+                    anchors.verticalCenter: parent.verticalCenter
                     spacing: 0
-                    Text {
-                        objectName: "notchTileMonth"
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: dayTileCard.t ? dayTileCard.t.month : ""
-                        color: "#d4a84b"
-                        font.family: root.font
-                        font.pixelSize: NH.px(ST.T.md, root.u)
-                        font.weight: Font.DemiBold
+                    Row {
+                        spacing: NH.px(6, root.u)
+                        Text {
+                            objectName: "notchTileMonth"
+                            text: dayTileCard.t ? dayTileCard.t.month : ""
+                            color: "#d4a84b"
+                            font.family: root.font
+                            font.pixelSize: NH.px(ST.T.sm, root.u)
+                            font.weight: Font.Bold
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: NH.px(0.8, root.u)
+                        }
+                        Text {
+                            text: dayTileCard.t ? dayTileCard.t.year : ""
+                            color: "#6e6e75"
+                            font.family: root.font
+                            font.pixelSize: NH.px(ST.T.sm, root.u)
+                        }
                     }
                     Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: dayTileCard.t ? dayTileCard.t.year : ""
-                        color: "#6e6e75"
+                        objectName: "notchTileDay"
+                        text: dayTileCard.t ? dayTileCard.t.day : ""
+                        color: "white"
                         font.family: root.font
-                        font.pixelSize: NH.px(ST.T.xs, root.u)
+                        font.pixelSize: NH.px(ST.T.d3, root.u)
+                        font.weight: Font.Bold
+                        lineHeight: 0.95
                     }
-                }
-                Text {
-                    objectName: "notchTileDay"
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: NH.px(4, root.u)
-                    text: dayTileCard.t ? dayTileCard.t.day : ""
-                    color: "white"
-                    font.family: root.font
-                    font.pixelSize: NH.px(ST.T.d3, root.u)
-                    font.weight: Font.Bold
-                }
-                Text {
-                    objectName: "notchTileWeekday"
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: NH.px(10, root.u)
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: dayTileCard.t ? dayTileCard.t.weekday : ""
-                    color: "#8a8a92"
-                    font.family: root.font
-                    font.pixelSize: NH.px(ST.T.sm, root.u)
-                    font.weight: Font.Medium
+                    Text {
+                        objectName: "notchTileWeekday"
+                        text: dayTileCard.t ? dayTileCard.t.weekday : ""
+                        color: "#8a8a92"
+                        font.family: root.font
+                        font.pixelSize: NH.px(ST.T.sm, root.u)
+                        font.weight: Font.Medium
+                    }
                 }
             }
             ListView {
                 objectName: "notchScheduleList"
                 visible: !root.formOpen
                 anchors.left: parent.left
-                anchors.right: dayTileCard.visible ? dayTileCard.left : parent.right
-                anchors.rightMargin: dayTileCard.visible ? NH.px(12, root.u) : 0
+                anchors.right: parent.right
                 anchors.top: scheduleCount.bottom
                 anchors.topMargin: NH.px(12, root.u)
                 anchors.bottom: parent.bottom

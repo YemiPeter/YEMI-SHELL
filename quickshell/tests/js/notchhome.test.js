@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchhome/notchhome.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook,dayTile,liftView,LIFT_VIEWS,CARD_PAD,CARD_GAP,HOME_COLS,HOME_ROWS,HOME_GROW,FRAME_NUDGE};", C);
+vm.runInNewContext(src + "\nthis.N={px,batteryLabel,ICONS,WIDTH,HEIGHT,HEADER,HIDDEN,HIDE_DELAY,STAGGER,revealed,shownAt,levelFor,sweepMs,settingsPage,isoDate,monthTitle,shiftMonth,monthGrid,eventDays,trackTitle,trackArtist,WEEKDAYS,weatherLine,tempLabel,minutesOf,clock12,meetingLink,eventTitle,whenLabel,upNext,weatherIcon,TIMER_CHIPS,chipLabel,timerState,countdown,epochOf,leftLabel,usageView,VIEWS,normView,viewSize,memLabel,pctLabel,sparkPoints,VIEW_META,viewMeta,cardFor,slotIcon,slotTarget,slotStaysOut,dayEvents,dayTitle,pickDay,arrowTap,cleanPlace,cityLabel,daySchedule,scaleFor,parseTime,REMIND_CHOICES,remindLabel,formError,canEdit,withLink,dayWeather,forecastMap,dayWeatherLine,dayTemp,dayLook,dayTile,liftView,LIFT_VIEWS,CARD_PAD,CARD_GAP,HOME_COLS,HOME_ROWS,HOME_GROW,FRAME_NUDGE,CAL_CARDS};", C);
 const N = C.N;
 
 test("Home is 800 x 368 with a 30 px top row", () => {
@@ -579,7 +579,8 @@ test("Home in the island's one design: six lifted cards that fit", () => {
     assert.strictEqual(N.liftView("home"), true);
     assert.strictEqual(N.liftView("widgets"), true);
     assert.strictEqual(N.liftView("stats"), true);       // redesigned (layout A, 2026-12-25)
-    assert.strictEqual(N.liftView("calendar"), false);   // not redesigned yet
+    assert.strictEqual(N.liftView("calendar"), true);    // redesigned (layout B, 2026-12-25)
+    assert.strictEqual(N.liftView("music"), false);
     assert.strictEqual(N.liftView(undefined), false);
     assert.strictEqual(N.FRAME_NUDGE, 6);   // 22 px above and below the page, as at the sides
     // the body below the top row holds the music card, a gap and the month card with its six rows
@@ -589,4 +590,15 @@ test("Home in the island's one design: six lifted cards that fit", () => {
     // the three columns and two gaps fit in the width, leaving the right column room
     const right = 800 - 44 - N.HOME_COLS.left - N.HOME_COLS.middle - 2 * N.CARD_GAP;
     assert.ok(right - 2 * N.CARD_PAD >= 190, "right column " + right);
+});
+
+test("the Calendar card's three lifted cards fit", () => {
+    const body = N.viewSize("calendar").height - 44 - N.HEADER - 14;
+    // the month: title, day names and six rows of 34
+    assert.ok(body - 2 * N.CARD_PAD >= 24 + 6 + 20 + 6 * 34, "month " + body);
+    // the plan under the date card keeps room for its title, count and two events
+    const plan = body - N.CAL_CARDS.tile - N.CARD_GAP - 2 * N.CARD_PAD;
+    assert.ok(plan >= 24 + 16 + 12 + 2 * 40, "plan " + plan);
+    // the right column keeps room for the date tile and the weather beside it
+    assert.ok(800 - 44 - N.CAL_CARDS.month - N.CARD_GAP - 2 * N.CARD_PAD >= 96 + 180);
 });

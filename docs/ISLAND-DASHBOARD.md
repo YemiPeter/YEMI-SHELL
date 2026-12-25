@@ -231,3 +231,9 @@ Same layout (four ring cards, the graph, six tiles); every tile is a lifted card
 colour. Stats joins the grey island (`notchhome.js LIFT_VIEWS`), and like Home its 44 px of margins stay fixed
 when the island is scaled.
 
+## Calendar in the one design (owner, 2026-12-25, layout B)
+Three lifted cards: the month on the left (400 wide); top right a date card (the day tile from the left:
+month and year, the big day, the weekday; the day's weather on the right); under it the day's plan (title,
++ and Accounts, the events). The add / edit event form takes the whole right column (the date card steps
+aside). `notchhome.js CAL_CARDS`; Calendar joins the grey island (`LIFT_VIEWS`).
+
