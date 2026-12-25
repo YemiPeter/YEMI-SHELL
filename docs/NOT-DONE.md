@@ -59,6 +59,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Weather rain picture missing, 2026-12-25 (new):** rosa's weather sky (`qi/ui/widgets/types/WeatherAtmosphere.qml`)
+  loads `qi/assets/weather-backgrounds/rain.webp` behind its rain drops, but that folder is not in the repo or the
+  live config, so rain and storm skies show only faint drops. Sunny has its glare without a shader file of its own.
+  Found while recording the skies offscreen (they render with `QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl`;
+  the plain offscreen renderer shows no sky effects at all).
 - **Island Extensions page, 2026-12-25 (new):** replaces rosa's Command Center (page 8). Not done yet:
   reordering the icons on the island (the order can only be set in `Flags.islandExtensions`); Screen record,
   Colour picker and Text grab hand over to the Quickintosh capture tool (`CaptureState`), which only works
