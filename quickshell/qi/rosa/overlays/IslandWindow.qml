@@ -429,7 +429,7 @@ PanelWindow {
     readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking
 
     // YEMI-Shell: pop-ups grey
-    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif"
+    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
     property color bodyColor: win.liftPop ? "#ff1c1d21"
         : (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
@@ -571,7 +571,7 @@ PanelWindow {
         response: win.bigMotion ? 0.32 : Motion.isleWidthResponse
         damping: win.bigMotion ? 1.0 : 0.78
         epsilon: 0.25
-        target: pill.newEvent ? (win.wideKind==="notif" ? Math.max(88,body.want+24):64):win.big ? IslandConfig.s("mediaBigHeight")
+        target: pill.newEvent ? Math.max(64, body.want + 24) /* YEMI-Shell: events */ :win.big ? IslandConfig.s("mediaBigHeight")
               : win.wideKind === "osd" ? 58
               : win.wideKind === "low" ? 68
               : win.wideKind === "voice" ? Math.max(88, body.want + 20)
@@ -590,7 +590,7 @@ PanelWindow {
         response: win.bigMotion ? 0.32 : 0.28
         damping: win.bigMotion ? 1.0 : 0.74
         epsilon: 0.25
-        target: pill.newEvent ? 320:win.wideKind === "notif" && body.wantW > 0 ? body.wantW + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
+        target: pill.newEvent ? (body.wantW > 0 ? body.wantW : 320):win.wideKind === "notif" && body.wantW > 0 ? body.wantW + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
         Component.onCompleted: wideSpan.land()
     }
 
@@ -1723,7 +1723,7 @@ PanelWindow {
                                           Motion.isleDozeSize, surface.dot))
 
             readonly property real corner:
-                pill.newEvent ? (win.wide && win.wideKind==="notif" ? Math.min(32,surface.height/2):surface.height/2):win.wideKind==="voice" ? surface.height/2 : Math.min(IslandConfig.s("radius"), surface.height / 2)
+                pill.newEvent ? (win.wide ? Math.min(30,surface.height/2):surface.height/2):win.wideKind==="voice" ? surface.height/2 : Math.min(IslandConfig.s("radius"), surface.height / 2)
 
             property bool isBlob: true
 

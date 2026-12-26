@@ -11,6 +11,7 @@ import qs.qi.rosa.services
 import "../../yemi/notchosd" as NotchOsd
 import "../../yemi/notchpower" as NotchPower
 import "../../yemi/notchnotifpop" as NotchNotifPop
+import "../../yemi/notchevents" as NotchEvents
 
 Item {
     id: body
@@ -232,7 +233,7 @@ Item {
         }
     }
 
-    Component{id:newEventCard;ActivitySurface{activity:eventData.value;presentation:'expanded';property real wantH:implicitHeight;onAction:(name,value)=>{if(name==='reply' && body.notifLive){body.notifLive.sendInlineReply(value);body.notifReply(false);body.notifDone()}else if(name==='editing')body.notifReply(value==='true');else if(name==='dismiss' && body.kind==='notif'){body.notifReply(false);body.notifDone()}else eventData.action(name)};onActivate:{if(body.kind==='tray')eventData.action('open');if(body.kind==='notif' && body.notifLive){for(const action of body.notifLive.actions || [])if(action.identifier==='default'){action.invoke();body.notifDone();break}}}}}
+    Component{id:newEventCard;NotchEvents.NotchEvent{activity:eventData.value;presentation:'expanded';call:body.call; /* YEMI-Shell: events */ onAction:(name,value)=>{if(name==='accept'){body.callAccept();return}if(name==='decline'){body.callDecline();return}if(name==='reply' && body.notifLive){body.notifLive.sendInlineReply(value);body.notifReply(false);body.notifDone()}else if(name==='editing')body.notifReply(value==='true');else if(name==='dismiss' && body.kind==='notif'){body.notifReply(false);body.notifDone()}else eventData.action(name)};onActivate:{if(body.kind==='tray')eventData.action('open');if(body.kind==='notif' && body.notifLive){for(const action of body.notifLive.actions || [])if(action.identifier==='default'){action.invoke();body.notifDone();break}}}}}
     Component { id:voiceCard; VoiceView { expanded:true } }
     Component { id: mediaCard;  MediaCard  { tint: body.tint; demo: body.demo; big: body.big } }
     Component { id: osdCard;    NotchOsd.StepStrip { tint: body.tint; glyph: body.glyph } } // YEMI-Shell: osd strip (D)

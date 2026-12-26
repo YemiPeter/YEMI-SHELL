@@ -2375,6 +2375,48 @@ def rosanotifpopquiet(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosanotifpopquiet)
 
+# The island's other pop-ups in the one design (owner, 2026-12-26: "they're all looking good"): our NotchEvent
+# (qi/yemi/notchevents) in place of rosa's ActivitySurface, as a pill in the notch (copied, caps lock, keyboard
+# layout, workspace, sound output, Do not disturb, print, done / failed) and as a lifted card when the island
+# opens (call with Decline / Accept, timer, alarm, reminder, recording, command, device battery, weather). The
+# notch turns grey for them like the other pop-ups, the card sets the island's size, corners stay rounded
+# rectangles (never an oval).
+def rosaeventspill(s):
+    s = add_import(s, 'import "../../yemi/notchevents" as NotchEvents')
+    old = "    ActivitySurface{id:eventSurface;objectName:'activity-compact';"
+    if s.count(old) == 1:
+        s = s.replace(old, "    NotchEvents.NotchEvent{id:eventSurface;objectName:'activity-compact'; /* YEMI-Shell: events */ ")
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosaeventspill)
+
+def rosaeventsbody(s):
+    s = add_import(s, 'import "../../yemi/notchevents" as NotchEvents')
+    old = "    Component{id:newEventCard;ActivitySurface{activity:eventData.value;presentation:'expanded';property real wantH:implicitHeight;onAction:(name,value)=>{"
+    if s.count(old) == 1:
+        s = s.replace(old, "    Component{id:newEventCard;NotchEvents.NotchEvent{activity:eventData.value;presentation:'expanded';call:body.call; /* YEMI-Shell: events */ onAction:(name,value)=>{if(name==='accept'){body.callAccept();return}if(name==='decline'){body.callDecline();return}")
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosaeventsbody)
+
+def rosaeventswindow(s):
+    if 'YEMI-Shell: events' not in s:
+        old = 'target: pill.newEvent ? (win.wideKind==="notif" ? Math.max(88,body.want+24):64):'
+        assert s.count(old) == 1, 'wideTall'
+        s = s.replace(old, 'target: pill.newEvent ? Math.max(64, body.want + 24) /* YEMI-Shell: events */ :')
+        old = 'target: pill.newEvent ? 320:'
+        assert s.count(old) == 1, 'wideSpan'
+        s = s.replace(old, 'target: pill.newEvent ? (body.wantW > 0 ? body.wantW : 320):')
+        old = '|| win.hub.kind === "notif"\n'
+        assert s.count(old) == 1, 'liftPop'
+        s = s.replace(old, '|| win.hub.kind === "notif" || pill.newEvent\n')
+        old = 'pill.newEvent ? (win.wide && win.wideKind==="notif" ? Math.min(32,surface.height/2):surface.height/2)'
+        assert s.count(old) == 1, 'corner'
+        s = s.replace(old, 'pill.newEvent ? (win.wide ? Math.min(30,surface.height/2):surface.height/2)')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosaeventswindow)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

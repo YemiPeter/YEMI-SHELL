@@ -1,0 +1,86 @@
+.pragma library
+// YEMI-Shell: the island's small pop-ups in the one design (owner, 2026-12-26: "they're all looking good"), in
+// place of rosa's activity drawing (island-shelf/ActivitySurface.qml). Rosa's ActivityData still says what
+// happened (kind, title, label, subtitle, value, fraction, action); this says how it looks:
+//   a pill in the notch for the quick ones (copied, caps lock, keyboard layout, workspace, sound output,
+//   Do not disturb, print, done / failed), and one lifted card with a round icon key, the words and a key for
+//   the ones that need a look or a tap (call, timer, alarm, reminder, recording, command, device battery,
+//   weather, a picture copied).
+// Pure logic, tested in tests/js/notchevents.test.js.
+
+// The colours (the accent is the wallpaper's, passed in).
+var GOOD = "#4ade80", BAD = "#ef4444", WARN = "#ffa94d", SKY = "#4a90e2", MOON = "#a78bfa";
+
+// The icon (rosa's shelf icon names) and colour of each kind.
+function look(kind, act, accent) {
+    var a = act || {};
+    switch (kind) {
+    case "clip":   return { icon: "check", tint: GOOD };
+    case "caps":   return { icon: "", tint: accent, glyph: "⇪" };
+    case "keys":   return { icon: "command", tint: accent };
+    case "desk":   return { icon: "laptop", tint: accent };
+    case "route":  return { icon: "headphones", tint: accent };
+    case "focus":  return { icon: "moon", tint: MOON };
+    case "print":  return { icon: "document", tint: accent };
+    case "done":   return { icon: "check", tint: GOOD };
+    case "fail": case "cmdfail": case "taskfail": return { icon: "close", tint: BAD };
+    case "cmd":    return { icon: "terminal", tint: a.status === "failed" ? BAD : GOOD };
+    case "timer":  return { icon: "clock", tint: WARN };
+    case "alarm":  return { icon: "bell", tint: WARN };
+    case "remind": return { icon: "bell", tint: WARN };
+    case "record": return { icon: "video", tint: BAD };
+    case "call":   return { icon: "phone", tint: GOOD };
+    case "peri":   return { icon: "battery", tint: (a.fraction >= 0 && a.fraction <= 0.2) ? BAD : GOOD };
+    case "weather": return { icon: "cloud", tint: SKY };
+    case "download": return { icon: a.status === "completed" ? "check" : "download", tint: a.status === "failed" ? BAD : GOOD };
+    }
+    return { icon: a.icon || "bell", tint: accent };
+}
+
+// The words of the pill: one short line.
+function pillText(kind, act, dndOn) {
+    var a = act || {}, label = String(a.label || a.title || "");
+    switch (kind) {
+    case "clip":  return "Copied · " + label.replace(/\s+/g, " ").trim();
+    case "caps":  return /off/i.test(label) ? "Caps lock off" : "Caps lock on";
+    case "keys":  return "Keyboard · " + label;
+    case "desk":  return label;
+    case "route": return "Now playing on · " + label;
+    case "focus": return dndOn ? "Do not disturb on" : "Do not disturb off";
+    }
+    return label;
+}
+
+// The card's two lines: the main thing big, what it is under it ("2:14" / "Screen recording", "cargo build" /
+// "Completed", "Rain in 20 min" / "Weather").
+function lines(act) {
+    var a = act || {}, title = String(a.title || ""), label = String(a.label || "");
+    var main = label !== "" && label !== title ? label : title;
+    var sub = a.subtitle ? String(a.subtitle) : (label !== "" && label !== title ? title : "");
+    return { main: main, sub: sub };
+}
+
+// The word on the card's key for rosa's action ("" = no key).
+var WORDS = { pause: "Pause", stop: "Stop", dismiss: "Dismiss", open: "Open" };
+function keyWord(action) { return WORDS[action] || ""; }
+
+// A workspace switch: the numbers round the new one (at least 1..5), the new one lit.
+function deskNumbers(current) {
+    var c = Math.max(1, current | 0), lo = Math.max(1, c - 2), hi = Math.max(5, c + 2);
+    if (hi - lo > 4) lo = hi - 4;
+    var out = [];
+    for (var i = lo; i <= hi; i++) out.push(i);
+    return out;
+}
+
+// A device's charge as 0..1 from rosa's fraction, or -1 when it does not say.
+function charge(act) { var f = act ? Number(act.fraction) : -1; return isFinite(f) && f >= 0 ? Math.min(1, f) : -1; }
+
+// Two letters for a caller with no picture.
+function initials(name) {
+    var w = String(name || "?").trim().split(/\s+/);
+    return (w.length > 1 ? w[0][0] + w[1][0] : w[0].slice(0, 2)).toUpperCase();
+}
+
+var CARD_W = 400;     // the island's width for a card
+var CARD_H = 64;      // a card's height inside the island

@@ -1,0 +1,65 @@
+// The island's small pop-ups (qi/yemi/notchevents/notchevents.js): looks, words, workspace numbers, charge.
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchevents/notchevents.js"), "utf8").replace(".pragma library", "");
+const P = {};
+vm.runInNewContext(src + "\nthis.out = { look, pillText, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
+const X = P.out;
+const J = v => JSON.parse(JSON.stringify(v));
+
+test("look: each kind its icon and colour; the accent otherwise", () => {
+    assert.deepStrictEqual(J(X.look("clip", {}, "#abc")), { icon: "check", tint: X.GOOD });
+    assert.strictEqual(X.look("focus", {}, "#abc").tint, X.MOON);
+    assert.strictEqual(X.look("record", {}, "#abc").tint, X.BAD);
+    assert.strictEqual(X.look("cmd", { status: "failed" }, "#abc").tint, X.BAD);
+    assert.strictEqual(X.look("cmd", { status: "completed" }, "#abc").tint, X.GOOD);
+    assert.strictEqual(X.look("peri", { fraction: 0.12 }, "#abc").tint, X.BAD);
+    assert.strictEqual(X.look("peri", { fraction: 0.8 }, "#abc").tint, X.GOOD);
+    assert.strictEqual(X.look("caps", {}, "#abc").glyph, "⇪");
+    assert.deepStrictEqual(J(X.look("mystery", { icon: "star" }, "#abc")), { icon: "star", tint: "#abc" });
+});
+
+test("pill words", () => {
+    assert.strictEqual(X.pillText("clip", { label: "npm   run\nbuild" }), "Copied · npm run build");
+    assert.strictEqual(X.pillText("caps", { label: "Caps Lock" }), "Caps lock on");
+    assert.strictEqual(X.pillText("caps", { label: "Caps off" }), "Caps lock off");
+    assert.strictEqual(X.pillText("keys", { label: "FR" }), "Keyboard · FR");
+    assert.strictEqual(X.pillText("route", { label: "AirPods Pro" }), "Now playing on · AirPods Pro");
+    assert.strictEqual(X.pillText("focus", {}, true), "Do not disturb on");
+    assert.strictEqual(X.pillText("focus", {}, false), "Do not disturb off");
+    assert.strictEqual(X.pillText("print", { title: "Printing", label: "Sent to printer" }), "Sent to printer");
+});
+
+test("card lines: the main thing big, what it is under it", () => {
+    assert.deepStrictEqual(J(X.lines({ title: "2:14", label: "2:14", subtitle: "Screen Recording" })), { main: "2:14", sub: "Screen Recording" });
+    assert.deepStrictEqual(J(X.lines({ title: "Weather", label: "Rain in 20 min" })), { main: "Rain in 20 min", sub: "Weather" });
+    assert.deepStrictEqual(J(X.lines({ title: "cargo build", label: "cargo build", subtitle: "Completed" })), { main: "cargo build", sub: "Completed" });
+    assert.deepStrictEqual(J(X.lines({ title: "Alarm" })), { main: "Alarm", sub: "" });
+});
+
+test("key words", () => {
+    assert.strictEqual(X.keyWord("pause"), "Pause");
+    assert.strictEqual(X.keyWord("stop"), "Stop");
+    assert.strictEqual(X.keyWord("dismiss"), "Dismiss");
+    assert.strictEqual(X.keyWord(undefined), "");
+});
+
+test("workspace numbers: five round the new one, never below 1", () => {
+    assert.deepStrictEqual(J(X.deskNumbers(1)), [1, 2, 3, 4, 5]);
+    assert.deepStrictEqual(J(X.deskNumbers(3)), [1, 2, 3, 4, 5]);
+    assert.deepStrictEqual(J(X.deskNumbers(7)), [5, 6, 7, 8, 9]);
+    assert.deepStrictEqual(J(X.deskNumbers(0)), [1, 2, 3, 4, 5]);
+});
+
+test("charge and initials", () => {
+    assert.strictEqual(X.charge({ fraction: 0.12 }), 0.12);
+    assert.strictEqual(X.charge({ fraction: -1 }), -1);
+    assert.strictEqual(X.charge({ fraction: 3 }), 1);
+    assert.strictEqual(X.charge(null), -1);
+    assert.strictEqual(X.initials("Ade Bello"), "AB");
+    assert.strictEqual(X.initials("ade"), "AD");
+});

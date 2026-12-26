@@ -122,19 +122,24 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       grows into the card on hover or a tap; C "stack" the card with the others peeking behind, arrows, "2 of 3",
       Clear all. The notch turns the island's grey like the other pop-ups.
 - [ ] Settings switch for the notification pop-up look (drop / glance / stack) (owner: later).
-- [ ] Calls (incoming, ongoing)
-- [ ] Timer, alarm and reminder
+- [x] Calls (incoming, ongoing)
+- [x] Timer, alarm and reminder
 - [ ] Screenshot taken
-- [ ] Screen recording
-- [ ] Print job sent / done
-- [ ] Clipboard "copied" (text, image, files)
-- [ ] Command finished (a long terminal command)
-- [ ] Device battery low (mouse, keyboard; rosa's card is buggy)
-- [ ] Weather alert ("rain soon")
-- [ ] Caps lock and keyboard layout
-- [ ] Workspace switch
-- [ ] Audio output changed (headphones, speakers)
-- [ ] Do not disturb on / off
+- [x] Screen recording
+- [x] Print job sent / done
+- [x] Clipboard "copied" (text, image, files)
+- [x] Command finished (a long terminal command)
+- [x] Device battery low (mouse, keyboard; rosa's card is buggy)
+- [x] Weather alert ("rain soon")
+- [x] Caps lock and keyboard layout
+- [x] Workspace switch
+- [x] Audio output changed (headphones, speakers)
+- [x] Do not disturb on / off
+      (2026-12-26, `qi/yemi/notchevents/`, in place of rosa's ActivitySurface; patch `rosaevents*`): the quick ones are a
+      pill in the grey notch (icon key + words; the workspace switch a row of numbers with the new one lit and named);
+      the others one lifted card (icon key, the main thing big, what it is under it, its key: Pause, Stop, Dismiss,
+      Weather; a call Decline / Accept; a device a charge bar). Left: the screenshot keeps rosa's own card (in grey);
+      "held back" count on Do not disturb off, "+1 min" on the timer and "Switch back" on sound output are not built.
 
 ## 4. Left over from earlier work
 
