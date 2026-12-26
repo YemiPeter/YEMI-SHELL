@@ -186,3 +186,35 @@ function gpuView(g) {
     return { pct: g.pct, value: g.mhz !== null && g.mhz !== undefined ? g.mhz + "" : "--",
              detail: "MHz" + (g.maxMhz ? " of " + g.maxMhz : "") }
 }
+
+// ---- ping, power mode, quit an app (owner, 2026-12-26) --------------------------------------------
+var PING_HOST = "1.1.1.1"      // one small ping every 5 s while the network graph shows; nothing about the user is sent
+var PING_MS = 5000
+// "64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=23.4 ms" -> 23; no reply -> null
+function pingMs(text) {
+    var m = /time[=<]\s*([0-9.]+)\s*ms/.exec(String(text || ""));
+    return m ? Math.max(1, Math.round(+m[1])) : null;
+}
+function pingLine(ms) { return ms === null || ms === undefined ? "no reply" : ms + " ms" }
+function pingLevel(ms) { return ms === null || ms === undefined ? "crit" : ms >= 150 ? "crit" : ms >= 80 ? "warn" : "ok" }
+
+// Power modes, saver first. A tap on the tile moves to the next one (Performance only where the machine has it).
+var POWER_MODES = ["saver", "balanced", "performance"]
+function powerName(mode) { return mode === "saver" ? "Saver" : mode === "performance" ? "Performance" : mode === "balanced" ? "Balanced" : "--" }
+function nextPower(mode, hasPerformance) {
+    var list = hasPerformance ? POWER_MODES : ["saver", "balanced"];
+    var i = list.indexOf(mode);
+    return list[(i + 1) % list.length];
+}
+
+// Busiest apps the card may quit (a tap, then "Quit?" and a second tap). Never the desktop itself, the shell,
+// sound, or the system's own helpers: quitting those would break the session.
+var KEEP = ["quickshell", "qs", ".quickshell-wra", "Hyprland", "niri", "Xwayland", "systemd", "dbus-daemon", "dbus-broker",
+            "pipewire", "pipewire-pulse", "wireplumber", "kwin_wayland", "gnome-shell", "plasmashell", "sddm", "login",
+            "sshd", "polkitd", "xdg-desktop-por", "xdg-document-po", "xdg-permission-", "gvfsd", "at-spi-bus-laun",
+            "kernel", "kthreadd", "Xorg", "greetd", "islandd", "swww-daemon", "hypridle", "hyprlock", "kworker"]
+function canQuit(name) {
+    var n = String(name || "");
+    if (!n || /^kworker|^ksoftirq|^migration|^rcu_|^irq\//.test(n)) return false;
+    return KEEP.indexOf(n) < 0;
+}

@@ -91,6 +91,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   run reads every Claude Code session file of the last two weeks (about 7 s here); later runs reuse a cache in
   ~/.cache/yemi-shell/agent-sessions-cache.json and take about 1.5 s (the busy session's file changes all the time).
   Codex and Gemini have settings folders but are not installed, so they are not listed.
+- **Small leftovers, 2026-12-26 (new):** the Music player switch was checked only with one player open (the pill
+  hides then); two players at once were not tried. Stats' ping sends one small ping to 1.1.1.1 every 5 s while the
+  network graph shows (nothing about the user; Cloudflare sees the address). The quit key quits every process of
+  that name that belongs to the user (`pkill -u $USER -x`), after a second tap; the desktop, shell, sound and
+  system helpers have no key (notchstats.js KEEP). Quitting and the power tile were not tapped for real in tests
+  (they would quit an app or change the real power mode).
 - **AI page agent row, 2026-12-26 (new):** the reader now knows Codex and Gemini too, but only whether they are
   installed or running: their session files are not read, because neither is installed here to check the format.
   The Home Claude card's Claude switch is waiting for Home's edit layout (docs/ISLAND-TODO.md); the card only opens

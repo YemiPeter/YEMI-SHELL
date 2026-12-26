@@ -168,9 +168,12 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [ ] **Revisit (owner, 2026-12-25): low battery card tap.** A tap on the island away from the Saver key hid
       the card, but Home showed about 3 s later. Test again: one tap, does Home open at once? (Safety net and
       Saver key are done and confirmed; details in `docs/NOT-DONE.md`.)
-- [ ] Music: long titles scroll; more than 4 speakers; switch between players; tiny music view in the
-      closed notch; word-by-word karaoke lyrics
-- [ ] Stats: ping; power mode switch; quit an app from the card; heat warning on the closed island
+- [x] Music: long titles scroll (on hover) and more than 4 speakers scroll (both were already built); switch
+      between players (2026-12-26: a pill left of the controls when two or more players are open)
+- [ ] Music: tiny music view in the closed notch; word-by-word karaoke lyrics
+- [x] Stats (2026-12-26): ping in the network footer; a Power tile (tap: Saver, Balanced, Performance) in place
+      of Load (the load is under the uptime); a quit key on each busy app (tap, "Quit?", tap again)
+- [ ] Stats: heat warning on the closed island
 - [ ] Volume: a setting to choose the display; brightness controls on the island
 - [ ] From the references: live activities in the closed notch (music bars, timer, "meeting in 4m"); a
       full Claude card; a devices card

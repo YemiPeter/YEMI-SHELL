@@ -304,6 +304,7 @@ ShellRoot {
                 // ---- Step 6: Stats card ----
                 home.resources = fakeResources;
                 find(home, "notchStatsCard").probeEnabled = false;   // the test feeds the readings
+                find(home, "notchStatsCard").pingEnabled = false;    // and never pings
                 if (find(home, "notchStatsCard").shown) bad.push("stats card reads the machine on Home");
                 if (home.view !== "home") bad.push("not on Home");
                 find(home, "notchStatsSlot").activated();
@@ -313,7 +314,7 @@ ShellRoot {
                 if (!find(home, "notchStatsBody").visible || find(home, "notchHomeBody").visible) bad.push("Stats card not swapped in for Home");
                 const card = find(home, "notchStatsCard");
                 if (!card.shown) bad.push("stats card not reading while it shows");
-                card.take(JSON.stringify({ cpu: { pct: 12.4, cores: [10, 95, 30, 20], ghz: 2.1, temp: 52, top: [{ name: "firefox", pct: 9.5 }] },
+                card.take(JSON.stringify({ cpu: { pct: 12.4, cores: [10, 95, 30, 20], ghz: 2.1, temp: 52, top: [{ name: "firefox", pct: 9.5 }, { name: "quickshell", pct: 4 }] },
                     mem: { total: 16 * 1073741824, apps: 8 * 1073741824, cache: 4 * 1073741824, free: 4 * 1073741824, swapTotal: 8 * 1073741824, swapUsed: 0, top: [] },
                     disk: { total: 500 * 1073741824, used: 480 * 1073741824, read: 0, write: 2048 },
                     gpu: { kind: "clock", pct: 27, mhz: 300, maxMhz: 1100 }, net: { down: 2516582, up: 1024, iface: "wlan0" },
@@ -329,6 +330,17 @@ ShellRoot {
                 // a tap on the CPU ring shows the CPU graph with the busiest apps; again, back to the network
                 find(home, "notchRingCpu").tapped();
                 if (card.graphMetric !== "cpu" || texts(find(home, "notchGraphFooter"), []).join(" | ").indexOf("firefox  9.5%") < 0) bad.push("CPU ring did not show the CPU graph and apps: " + texts(find(home, "notchGraphFooter"), []).join(" | "));
+                // quit keys: an ordinary app has one, the shell never; one tap only asks (never tapped twice here)
+                if (!find(home, "notchQuit-firefox") || !find(home, "notchQuit-firefox").visible) bad.push("no quit key for firefox");
+                if (find(home, "notchQuit-quickshell") && find(home, "notchQuit-quickshell").visible) bad.push("a quit key for the shell");
+                card.quitTap("quickshell");
+                if (card.quitAsk !== "") bad.push("asked to quit the shell");
+                card.quitTap("firefox");
+                if (card.quitAsk !== "firefox" || texts(find(home, "notchQuit-firefox"), []).join("") !== "Quit?") bad.push("first tap did not ask: " + card.quitAsk);
+                card.quitAsk = "";
+                // the power tile names the mode; the load moved under the uptime
+                if (!/POWER \| (Saver|Balanced|Performance) \| Tap to change/.test(texts(find(home, "notchTilePower"), []).join(" | "))) bad.push("power tile " + texts(find(home, "notchTilePower"), []).join(" | "));
+                if (texts(find(home, "notchTileUptime"), []).join(" | ").indexOf("Load 1.50") < 0) bad.push("no load under the uptime");
                 find(home, "notchRingCpu").tapped();
                 if (card.graphMetric !== "net") bad.push("second tap did not go back to the network");
                 // closing and opening again: the cached reading shows at once, dimmed until a fresh one

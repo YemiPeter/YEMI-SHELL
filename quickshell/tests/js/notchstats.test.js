@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchstats/notchstats.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.S={COLOURS,LIMITS,LIVE_N,DAY_BUCKETS,level,batteryLevel,colour,bytes,pair,rate,pct,memSplit,uptimeText,minutesText,batteryLine,temps,fan,pushLive,freshLive,bucket,series,niceMax,graphPoints,gpuView};", C);
+vm.runInNewContext(src + "\nthis.S={COLOURS,LIMITS,LIVE_N,DAY_BUCKETS,level,batteryLevel,colour,bytes,pair,rate,pct,memSplit,uptimeText,minutesText,batteryLine,temps,fan,pushLive,freshLive,bucket,series,niceMax,graphPoints,gpuView,pingMs,pingLine,pingLevel,powerName,nextPower,canQuit};", C);
 const S = C.S;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -117,4 +117,33 @@ test("cached minute: drops samples from before a gap", () => {
     assert.deepStrictEqual(J(S.freshLive(buf.slice(0, 2), 90)).map(x => x.cpu), [1, 2]);
     assert.deepStrictEqual(J(S.freshLive([], 90)), []);
     assert.deepStrictEqual(J(S.freshLive(null, 90)), []);
+});
+
+test("ping: the time from ping's line, levels, no reply", () => {
+    assert.strictEqual(S.pingMs("64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=23.4 ms"), 23);
+    assert.strictEqual(S.pingMs("time<1 ms"), 1);
+    assert.strictEqual(S.pingMs("1 packets transmitted, 0 received, 100% packet loss"), null);
+    assert.strictEqual(S.pingLine(23), "23 ms");
+    assert.strictEqual(S.pingLine(null), "no reply");
+    assert.strictEqual(S.pingLevel(30), "ok");
+    assert.strictEqual(S.pingLevel(90), "warn");
+    assert.strictEqual(S.pingLevel(200), "crit");
+    assert.strictEqual(S.pingLevel(null), "crit");
+});
+
+test("power mode: names, and a tap moves to the next (no Performance where the machine lacks it)", () => {
+    assert.strictEqual(S.powerName("saver"), "Saver");
+    assert.strictEqual(S.powerName("balanced"), "Balanced");
+    assert.strictEqual(S.nextPower("saver", true), "balanced");
+    assert.strictEqual(S.nextPower("balanced", true), "performance");
+    assert.strictEqual(S.nextPower("performance", true), "saver");
+    assert.strictEqual(S.nextPower("balanced", false), "saver");
+    assert.strictEqual(S.nextPower("performance", false), "saver");
+});
+
+test("quit an app: ordinary apps yes, the desktop, shell, sound and kernel threads never", () => {
+    assert.ok(S.canQuit("firefox"));
+    assert.ok(S.canQuit("Web Content"));
+    for (const n of ["quickshell", "Hyprland", "niri", "pipewire", "wireplumber", "systemd", "kworker/3:1", "", null])
+        assert.ok(!S.canQuit(n), n);
 });

@@ -3,13 +3,16 @@
 // disk (with read and write speed). Bottom left: one graph, the network by default; a tap on the CPU or
 // memory ring (or the chips) shows that instead, over the last minute, hour or 24 hours, with the
 // busiest apps. Bottom right: tiles for temperature, fan, battery, uptime, load and swap. Readings turn
-// amber, then red, when they run high (notchstats.js LIMITS).
+// amber, then red, when they run high (notchstats.js LIMITS). Owner, 2026-12-26: the network footer shows a ping;
+// a Power tile shows the power mode and a tap moves to the next; each busy app has a quit key (tap, then
+// "Quit?" and tap again; never the desktop, shell or sound: notchstats.js canQuit).
 // Live readings come from scripts/stats-probe.py, running only while the card shows, into a cache
 // (services/StatsCache.qml) the card opens onto; the hour and day come from services/StatsHistory.qml.
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower as UP
 import "../../../services" as QsServices
 import "notchstats.js" as S
 import "../notchwidgets" as NotchWidgets
@@ -40,6 +43,35 @@ Item {
         if (shown) { fresh = false; return }
         graphMetric = "net"; range = "1m";
         cache.save();
+    }
+
+    // ping: one small ping every few seconds while the network graph shows
+    property var pingMs: null
+    property bool pingEnabled: true     // tests set it off
+    Process {
+        id: pinger
+        command: ["ping", "-n", "-c", "1", "-W", "2", S.PING_HOST]
+        stdout: StdioCollector { onStreamFinished: root.pingMs = S.pingMs(this.text) }
+    }
+    Timer {
+        interval: S.PING_MS; repeat: true; triggeredOnStart: true
+        running: root.shown && root.pingEnabled && root.graphMetric === "net" && QsServices.Network.connected
+        onTriggered: if (!pinger.running) pinger.running = true
+    }
+    // power mode, through power-profiles-daemon
+    readonly property string powerMode: UP.PowerProfiles.profile === UP.PowerProfile.PowerSaver ? "saver"
+                                      : UP.PowerProfiles.profile === UP.PowerProfile.Performance ? "performance" : "balanced"
+    function setPower(mode) {
+        UP.PowerProfiles.profile = mode === "saver" ? UP.PowerProfile.PowerSaver : mode === "performance" ? UP.PowerProfile.Performance : UP.PowerProfile.Balanced
+    }
+    // quit an app: the first tap asks, the second quits every process of that name (the user's own only)
+    property string quitAsk: ""
+    Timer { id: quitReset; interval: 3000; onTriggered: root.quitAsk = "" }
+    function quitTap(name) {
+        if (!S.canQuit(name)) return;
+        if (quitAsk !== name) { quitAsk = name; quitReset.restart(); return }
+        quitAsk = "";
+        Quickshell.execDetached(["pkill", "-u", Quickshell.env("USER") || "", "-x", name]);
     }
 
     Process {
@@ -175,6 +207,10 @@ Item {
             }
             Item { id: tileExtra; width: parent.width; height: childrenRect.height }
         }
+        property bool tappable: false
+        signal tapped()
+        HoverHandler { enabled: tile.tappable; cursorShape: Qt.PointingHandCursor }
+        TapHandler { enabled: tile.tappable; onTapped: tile.tapped() }
     }
 
     component Chip: Rectangle {
@@ -400,6 +436,12 @@ Item {
                 text: "Today " + S.bytes(root.history.today.rx + root.history.today.tx)
             }
             Detail {
+                objectName: "notchPing"
+                visible: root.graphMetric === "net" && QsServices.Network.connected && root.pingEnabled
+                text: "Ping " + S.pingLine(root.pingMs)
+                color: S.pingLevel(root.pingMs) === "ok" ? "#c7c7cc" : S.colour("cpu", S.pingLevel(root.pingMs))
+            }
+            Detail {
                 visible: root.graphMetric === "net" && QsServices.Network.connected
                 width: Math.max(0, footer.width - x)
                 text: QsServices.Network.ssid + (QsServices.Network.signalStrength > 0 ? " · " + QsServices.Network.signalStrength + "%" : "")
@@ -407,10 +449,29 @@ Item {
             }
             Repeater {
                 model: footer.apps
-                Detail {
+                Row {
+                    id: appRow
                     required property var modelData
-                    text: modelData.name + "  " + (root.graphMetric === "cpu" ? modelData.pct + "%" : S.bytes(modelData.bytes))
-                    color: "#c7c7cc"
+                    readonly property bool asking: root.quitAsk === modelData.name
+                    objectName: "notchApp-" + modelData.name
+                    spacing: root.p(4)
+                    Detail {
+                        text: appRow.modelData.name + "  " + (root.graphMetric === "cpu" ? appRow.modelData.pct + "%" : S.bytes(appRow.modelData.bytes))
+                        color: "#c7c7cc"
+                    }
+                    Rectangle {
+                        objectName: "notchQuit-" + appRow.modelData.name
+                        visible: S.canQuit(appRow.modelData.name)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: appRow.asking ? quitText.implicitWidth + root.p(10) : root.p(14); height: root.p(14); radius: height / 2
+                        color: appRow.asking ? "#c0392b" : quitHover.hovered ? "#4a4b52" : "#33343a"
+                        Behavior on width { NumberAnimation { duration: 160 } }
+                        Text { id: quitText; anchors.centerIn: parent; text: appRow.asking ? "Quit?" : "\u00d7"; color: "white"
+                               font.family: root.family; font.pixelSize: root.p(appRow.asking ? 9.5 : 11); font.weight: Font.DemiBold }
+                        HoverHandler { id: quitHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: root.quitTap(appRow.modelData.name) }
+                        Accessible.role: Accessible.Button; Accessible.name: "Quit " + appRow.modelData.name
+                    }
                 }
             }
         }
@@ -467,14 +528,18 @@ Item {
             width: tiles.tileW; height: tiles.tileH
             caption: "UPTIME"
             value: root.now ? S.uptimeText(root.now.uptime) : "--"
-            sub: "Since start"
+            sub: root.now ? "Load " + root.now.load[0].toFixed(2) : "Since start"
         }
+        // the power mode (owner, 2026-12-26: in place of the load tile; the load is under the uptime)
         Tile {
-            objectName: "notchTileLoad"
+            objectName: "notchTilePower"
             width: tiles.tileW; height: tiles.tileH
-            caption: "LOAD"
-            value: root.now ? root.now.load[0].toFixed(2) : "--"
-            sub: root.now ? "5m " + root.now.load[1].toFixed(1) + " · 15m " + root.now.load[2].toFixed(1) : ""
+            caption: "POWER"
+            value: S.powerName(root.powerMode)
+            valueColor: root.powerMode === "saver" ? S.COLOURS.cpu : root.powerMode === "performance" ? "#F0997B" : "white"
+            sub: "Tap to change"
+            tappable: true
+            onTapped: root.setPower(S.nextPower(root.powerMode, UP.PowerProfiles.hasPerformanceProfile))
         }
         Tile {
             objectName: "notchTileSwap"
