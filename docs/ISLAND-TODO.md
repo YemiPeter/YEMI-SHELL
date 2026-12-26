@@ -148,10 +148,15 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       sign in, log in + 4 to 8 digits) shows the code big with Copy code (copied only on the key).
 - [x] **While you were away** (`notchevents/EventMemory.qml`): coming back after 5 minutes idle (the lock screen
       too) with new notifications shows "Welcome back · 9 new" with a pill per app and Open (the Notifications page).
-- [ ] Progress card (apps that send progress update one card live).
-- [ ] Remind me later (15 min, 1 hour, tonight on any notification).
-- [ ] Favourite people (get through Do not disturb; picked in Settings).
-- [ ] System updates (a daily check; Update opens a terminal with the command, never sudo from the island).
+- [x] Progress card: apps that send a progress value (the "value" hint) show a bar on the card that fills as the
+      notification is replaced.
+- [x] Remind me later: the clock key on a card offers 15 min, 1 hour, Tonight (20:00); it comes back on the island
+      then (kept until the shell restarts).
+- [x] Favourite people (`Flags.islandFavourites`): the star on a card adds or removes the sender; their notifications
+      get through Do not disturb with a warm edge. A list to edit in Settings comes with the look switches.
+- [x] System updates: checkupdates (read only) 2 minutes after start and every 6 hours; a new count shows
+      "12 updates ready · linux, mesa, firefox +9"; Update opens kitty, which shows `sudo pacman -Syu` and runs it
+      only after Enter (the owner types the password).
 
 ## 4. Left over from earlier work
 

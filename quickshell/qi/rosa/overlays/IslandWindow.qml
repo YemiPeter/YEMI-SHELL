@@ -248,6 +248,7 @@ PanelWindow {
         || win.hub.kind === "weather"
         || win.hub.kind === "route" // YEMI-Shell: events: route
         || win.hub.kind === "away" // YEMI-Shell: events: away
+        || win.hub.kind === "updates" // YEMI-Shell: events: updates
         || win.ringing
         || win.jarvis
 

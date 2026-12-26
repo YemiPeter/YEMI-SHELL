@@ -35,13 +35,14 @@ ShellRoot {
         { kind: "peri", title: "Device", label: "MX Master 3S", value: "12%", fraction: 0.12 },
         { kind: "weather", title: "Weather", label: "Rain in 20 min" },
         { kind: "route", title: "Audio output", label: "AirPods Pro" },
-        { kind: "away", title: "Activity", label: "9 new while you were away" }
+        { kind: "away", title: "Activity", label: "9 new while you were away" },
+        { kind: "updates", title: "Activity", label: "12 updates ready" }
     ]
     FloatingWindow {
-        implicitWidth: 860; implicitHeight: 720
+        implicitWidth: 860; implicitHeight: 800
         color: "#17181b"
         Rectangle {
-            id: shot; width: 860; height: 720; color: "#17181b"
+            id: shot; width: 860; height: 800; color: "#17181b"
             Column {
                 x: 12; y: 12; spacing: 8
                 Repeater {
@@ -109,7 +110,7 @@ ShellRoot {
         },
         () => {
             NE.EventMemory.awayList = [{ app: "WhatsApp", count: 4 }, { app: "Discord", count: 3 }, { app: "Mail", count: 2 }];
-            NE.EventMemory.held = 3;
+            NE.EventMemory.held = 3; NE.EventMemory.updateLine = "linux, mesa, firefox +9";
             if (find(pill(6), "eventPillText").text !== "Do not disturb off · 3 held back") bad.push("held " + find(pill(6), "eventPillText").text);
             if (find(card(6), "eventSub").text !== "Now playing on" || find(card(6), "eventMain").text !== "AirPods Pro") bad.push("route card");
             if (find(card(6), "eventSwitchBack").visible) bad.push("switch back with nothing to go back to");
@@ -118,6 +119,7 @@ ShellRoot {
             shotPop.copy(); shotPop.edit(); shotPop.openFolder();
             if (find(card(7), "eventMain").text !== "Welcome back · 9 new") bad.push("away main " + find(card(7), "eventMain").text);
             if (!find(card(7), "eventAway").visible || find(card(7), "eventKey").text !== "Open") bad.push("away pills or key");
+            if (find(card(8), "eventKey").text !== "Update" || find(card(8), "eventSub").text !== "linux, mesa, firefox +9") bad.push("updates card");
             if (root.shotDone !== 3) bad.push("shot keys did not close it " + root.shotDone);
             if (!root.ran[0].includes("wl-copy --type image/png") || !root.ran[1].includes("satty") || root.ran[2] !== "xdg-open /home/u/Pictures/Screenshots") bad.push("shot commands " + root.ran.join(" | "));
         },

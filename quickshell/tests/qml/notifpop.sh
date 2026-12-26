@@ -17,6 +17,8 @@ cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
 import "qi/yemi/notchnotifpop" as NP
+import "qi/yemi/notchevents" as NE
+import "singletons" as QsSingletons
 ShellRoot {
     id: root
     FloatingWindow {
@@ -40,6 +42,11 @@ ShellRoot {
         property string sent: ""
         property var actions: []
         function sendInlineReply(t) { sent = t }
+    }
+    property QtObject dl: QtObject {
+        property bool hasInlineReply: false
+        property var hints: ({ value: 64 })
+        property var actions: []
     }
     property QtObject mail: QtObject {
         property bool hasInlineReply: false
@@ -109,6 +116,27 @@ ShellRoot {
             var f = find(pop, "popFront"); f.run = (cmd) => root.ran.push(cmd.join(" ")); var d = root.dones; f.copyCode();
             if (root.ran.join() !== "wl-copy 482913") bad.push("copy code ran " + root.ran.join());
             if (root.dones !== d + 1) bad.push("copy code did not close it");
+        },
+        () => { pop.live = root.dl; pop.notifApp = "Firefox"; pop.notifSummary = "ubuntu-24.04.iso"; pop.notifBody = "64% · 2 min left"; },
+        () => {
+            var bar = find(pop, "popProgress");
+            if (!bar || !bar.visible || Math.abs(bar.children[0].width / bar.width - 0.64) > 0.02) bad.push("progress bar");
+            QsSingletons.Flags.islandFavourites = [];
+            pop.live = root.chat; pop.notifApp = "WhatsApp"; pop.notifSummary = "Mum"; pop.notifBody = "Call me when you're free";
+        },
+        () => { if (shown("popFavEdge")) bad.push("edge before the star"); find(pop, "popStar").pressed(); },
+        () => {
+            if (JSON.stringify(QsSingletons.Flags.islandFavourites) !== '["Mum"]') bad.push("star did not add " + JSON.stringify(QsSingletons.Flags.islandFavourites));
+            if (!shown("popFavEdge")) bad.push("no warm edge for a favourite");
+        },
+        () => snap("pop-favourite"),
+        () => { find(pop, "popLater").pressed(); },
+        () => {
+            if (!shown("popLaterRow") || shown("popReply")) bad.push("later row");
+            var d = root.dones; find(pop, "popLater-1h").pressed();
+            if (NE.EventMemory.pending.length !== 1 || NE.EventMemory.pending[0].entry.summary !== "Mum") bad.push("later not kept");
+            if (root.dones !== d + 1) bad.push("later did not close it");
+            QsSingletons.Flags.islandFavourites = [];
         },
         () => {
             pop.live = root.chat; pop.notifApp = "WhatsApp"; pop.notifSummary = "Tolu"; pop.notifBody = "Are we still on for tonight?"; pop.total = 3;

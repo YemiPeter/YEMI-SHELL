@@ -99,3 +99,22 @@ function findCode(summary, body) {
     var show = digits.length === 6 ? digits.slice(0, 3) + " " + digits.slice(3) : digits;
     return { copy: digits, show: show };
 }
+
+// Progress (owner, 2026-12-26, "progress card"): apps that send a progress value (the "value" hint, 0 to 100:
+// downloads, copies, builds) show a bar that fills as the same notification is replaced. 0..1, or -1 for none.
+function progressOf(hints) {
+    if (!hints || hints.value === undefined || hints.value === null || hints.value === "") return -1;
+    var v = Number(hints.value);
+    return isFinite(v) ? Math.max(0, Math.min(100, v)) / 100 : -1;
+}
+
+// Remind me later (owner, 2026-12-26): when a notification comes back. "15m" and "1h" from now; "tonight" at
+// 20:00 today, or in an hour when it is already past 19:00.
+var LATER = [{ key: "15m", text: "15 min" }, { key: "1h", text: "1 hour" }, { key: "tonight", text: "Tonight" }];
+function laterAt(key, now) {
+    var t = Number(now);
+    if (key === "15m") return t + 15 * 60000;
+    if (key === "1h") return t + 60 * 60000;
+    var d = new Date(t), eight = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 20, 0, 0, 0).getTime();
+    return eight - t >= 60 * 60000 ? eight : t + 60 * 60000;
+}

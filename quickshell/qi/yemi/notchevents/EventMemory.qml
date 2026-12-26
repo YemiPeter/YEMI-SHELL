@@ -8,6 +8,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
+import Quickshell.Io
+import "../../../singletons" as QsSingletons
 import "notchevents.js" as E
 import qs.qi.ui.topbar.statusarea.notifcenter
 import "../../../modules/pill/Singletons" as PillS
@@ -56,6 +58,42 @@ Singleton {
         respectInhibitors: false
         onIsIdleChanged: isIdle ? mem.leave() : mem.arrive()
     }
+
+    // Remind me later: notifications to bring back, [{ entry, at }] (kept until the shell restarts)
+    signal due(var entry)
+    property var pending: []
+    function later(entry, at) { mem.pending = mem.pending.concat([{ entry: entry, at: at }]); }
+    Timer {
+        interval: 15000; repeat: true; running: mem.pending.length > 0
+        onTriggered: {
+            const now = Date.now(), keep = [];
+            for (const p of mem.pending) { if (p.at <= now) mem.due(p.entry); else keep.push(p); }
+            mem.pending = keep;
+        }
+    }
+
+    // Favourite people (Flags.islandFavourites)
+    function isFavourite(app, summary) { return E.isFavourite(QsSingletons.Flags.islandFavourites, app, summary); }
+    function toggleFavourite(name) { QsSingletons.Flags.islandFavourites = E.toggleFavourite(QsSingletons.Flags.islandFavourites, name); }
+
+    // System updates: checkupdates (read only) 2 minutes after start, then every 6 hours; a new count asks for
+    // the card once
+    signal updatesReady(int count)
+    property int updateCount: 0
+    property string updateLine: ""
+    property int shownCount: 0
+    Process {
+        id: check
+        command: ["checkupdates"]
+        stdout: StdioCollector { id: out }
+        onExited: (code) => {
+            const u = E.updates(code === 0 ? out.text : "");
+            mem.updateCount = u.count; mem.updateLine = u.line;
+            if (u.count > 0 && u.count !== mem.shownCount) { mem.shownCount = u.count; mem.updatesReady(u.count); }
+        }
+    }
+    Timer { interval: 120000; running: true; onTriggered: { check.running = true; daily.start() } }
+    Timer { id: daily; interval: 6 * 3600000; repeat: true; onTriggered: check.running = true }
 
     Connections {
         target: PillS.Notifs

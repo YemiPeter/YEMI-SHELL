@@ -33,6 +33,7 @@ function look(kind, act, accent) {
     case "peri":   return { icon: "battery", tint: (a.fraction >= 0 && a.fraction <= 0.2) ? BAD : GOOD };
     case "weather": return { icon: "cloud", tint: SKY };
     case "away":   return { icon: "bell", tint: accent };
+    case "updates": return { icon: "archive", tint: "#1793d1" };
     case "download": return { icon: a.status === "completed" ? "check" : "download", tint: a.status === "failed" ? BAD : GOOD };
     }
     return { icon: a.icon || "bell", tint: accent };
@@ -126,3 +127,33 @@ function awaySummary(counts) {
 }
 function total(list) { var t = 0; for (var i = 0; i < (list || []).length; i++) t += list[i].count; return t; }
 function awayText(total) { return total + " new while you were away"; }
+
+// Favourite people (owner, 2026-12-26): their notifications get through Do not disturb with a warm edge. A
+// notification is theirs when its title (the sender, for chat apps) or app is one of the names, whole words,
+// any case. The list is Flags.islandFavourites; the star on a notification card adds or removes the sender.
+function norm(s) { return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+function isFavourite(list, app, summary) {
+    var names = Array.prototype.slice.call(list || []).map(norm).filter(function (n) { return n !== ""; });
+    var hay = [norm(summary), norm(app)];
+    for (var i = 0; i < names.length; i++)
+        for (var j = 0; j < hay.length; j++)
+            if (hay[j] === names[i] || (" " + hay[j] + " ").indexOf(" " + names[i] + " ") >= 0) return true;
+    return false;
+}
+function toggleFavourite(list, name) {
+    var n = norm(name), out = Array.prototype.slice.call(list || []).filter(function (x) { return norm(x) !== n; });
+    if (out.length === Array.prototype.slice.call(list || []).length && n !== "") out.push(String(name).trim());
+    return out;
+}
+
+// System updates (owner, 2026-12-26): checkupdates prints "name old -> new" per line; the count and the first
+// names ("linux, mesa, firefox +9"). Read only: the island never updates anything itself.
+function updates(output) {
+    var names = String(output || "").split("\n").map(function (l) { return l.trim().split(/\s+/)[0]; }).filter(function (n) { return n; });
+    var first = names.slice(0, 3).join(", ");
+    return { count: names.length, line: names.length > 3 ? first + " +" + (names.length - 3) : first };
+}
+function updatesText(count) { return count === 1 ? "1 update ready" : count + " updates ready"; }
+// What the Update key runs: a terminal that shows the command and waits for Enter before running it.
+var UPDATE_CMD = ["kitty", "--title", "System update", "sh", "-c",
+    "printf 'Updates are ready. This runs:  sudo pacman -Syu\\nPress Enter to run it, or close this window.\\n'; read _; sudo pacman -Syu; printf '\\nDone. Press Enter to close.'; read _"];

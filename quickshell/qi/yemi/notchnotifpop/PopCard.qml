@@ -11,6 +11,7 @@ import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "../notchnotif" as NN
 import "notifpop.js" as P
+import "../notchevents" as NE
 
 Item {
     id: card
@@ -37,10 +38,20 @@ Item {
     readonly property var code: P.findCode(card.summary, card.body)
     property var run: (cmd) => Quickshell.execDetached(cmd)   // tests swap this
     function copyCode() { if (card.code) card.run(["wl-copy", card.code.copy]); card.done(); }
+    // progress apps send (a bar), favourite people (a warm edge, the star), Remind me later
+    readonly property real progress: P.progressOf(card.live ? card.live.hints : null)
+    readonly property string sender: P.plain(card.summary)
+    readonly property bool favourite: NE.EventMemory.isFavourite(card.app, card.summary)
+    property bool laterOpen: false
+    onSummaryChanged: laterOpen = false
+    function later(key) {
+        NE.EventMemory.later({ app: card.app, summary: card.summary, body: card.body, image: card.image, icon: card.icon }, P.laterAt(key, Date.now()));
+        card.done();
+    }
     readonly property bool canReply: !card.code && !!card.live && card.live.hasInlineReply === true
     readonly property var acts: P.buttons(card.live ? card.live.actions : null)
     readonly property real pad: 14 * u
-    implicitHeight: pad * 2 + head.height + 8 * u + (card.code ? codeText.implicitHeight + 4 * u : 0) + (words.visible ? words.implicitHeight + 12 * u : 4 * u) + 30 * u
+    implicitHeight: pad * 2 + head.height + 8 * u + (card.code ? codeText.implicitHeight + 4 * u : 0) + (words.visible ? words.implicitHeight + 12 * u : 4 * u) + (card.progress >= 0 ? 14 * u : 0) + 30 * u
 
     function open() {
         const a = P.opener(card.live ? card.live.actions : null);
@@ -59,6 +70,7 @@ Item {
     component T: Text { color: ST.C.text; font.pixelSize: ST.T.md * card.u; elide: Text.ElideRight; textFormat: Text.PlainText }
 
     NW.LiftCard { anchors.fill: parent; u: card.u; topColor: card.front ? ST.C.cardTop : "#2e2f35"; bottomColor: card.front ? ST.C.cardBottom : "#222327" }
+    Rectangle { objectName: "popFavEdge"; visible: card.favourite && !card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: card.accent }
     Rectangle { visible: card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: ST.C.bad }
 
     Item {
@@ -87,6 +99,12 @@ Item {
                 anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6 * card.u
                 NN.NotifPill { objectName: "popMore"; visible: card.more > 0; anchors.verticalCenter: parent.verticalCenter; u: card.u; accent: card.accent
                                text: P.moreLabel(card.more + 1); onPressed: card.next() }
+                NW.RaisedKey { objectName: "popStar"; anchors.verticalCenter: parent.verticalCenter; size: 24 * card.u; filled: card.favourite; accent: card.accent
+                               glyph: card.favourite ? "\u{f04ce}" : "\u{f04d2}"; visible: card.sender !== ""
+                               Accessible.name: card.favourite ? "Remove from favourite people" : "Add to favourite people"
+                               onPressed: NE.EventMemory.toggleFavourite(card.sender) }
+                NW.RaisedKey { objectName: "popLater"; anchors.verticalCenter: parent.verticalCenter; size: 24 * card.u; filled: card.laterOpen; accent: card.accent
+                               glyph: "\u{f0150}"; Accessible.name: "Remind me later"; onPressed: card.laterOpen = !card.laterOpen }
                 NW.RaisedKey { objectName: "popClose"; anchors.verticalCenter: parent.verticalCenter; size: 24 * card.u; filled: false; glyph: "\u{f0156}"
                                Accessible.name: "Dismiss"; onPressed: card.done() }
             }
@@ -111,7 +129,7 @@ Item {
         }
         // a chat app: the reply box, its send key and Open
         Row {
-            visible: card.canReply
+            visible: card.canReply && !card.laterOpen
             anchors.bottom: parent.bottom; width: parent.width; spacing: 8 * card.u
             Rectangle {
                 width: parent.width - openKey.width - 8 * card.u; height: 30 * card.u; radius: height / 2; color: ST.C.well
@@ -132,16 +150,34 @@ Item {
             }
             NN.NotifPill { id: openKey; anchors.verticalCenter: parent.verticalCenter; u: card.u; accent: card.accent; text: "Open"; onPressed: card.open() }
         }
+        // a progress bar for apps that send one
+        Rectangle {
+            objectName: "popProgress"
+            visible: card.progress >= 0
+            y: words.y + words.implicitHeight + 6 * card.u; width: parent.width; height: 5 * card.u; radius: height / 2; color: ST.C.track
+            Rectangle { width: parent.width * Math.max(0, card.progress); height: parent.height; radius: parent.radius; color: card.accent
+                        Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } } }
+        }
+        // Remind me later: when it should come back
+        Row {
+            objectName: "popLaterRow"
+            visible: card.laterOpen
+            anchors.bottom: parent.bottom; spacing: 8 * card.u
+            Text { anchors.verticalCenter: parent.verticalCenter; text: "Bring it back in"; color: ST.C.textDim; font.pixelSize: ST.T.md * card.u }
+            Repeater { model: P.LATER
+                NN.NotifPill { required property var modelData; objectName: "popLater-" + modelData.key; u: card.u; accent: card.accent
+                               text: modelData.text; onPressed: card.later(modelData.key) } }
+        }
         // a code: Copy code (lit) and Open
         Row {
-            visible: !!card.code
+            visible: !!card.code && !card.laterOpen
             anchors.bottom: parent.bottom; spacing: 8 * card.u
             NN.NotifPill { objectName: "popCopyCode"; u: card.u; accent: card.accent; lit: true; text: "Copy code"; onPressed: card.copyCode() }
             NN.NotifPill { u: card.u; accent: card.accent; text: "Open"; onPressed: card.open() }
         }
         // any other app: Open (lit) and its own buttons
         Row {
-            visible: !card.canReply && !card.code
+            visible: !card.canReply && !card.code && !card.laterOpen
             anchors.bottom: parent.bottom; spacing: 8 * card.u
             NN.NotifPill { objectName: "popOpen"; u: card.u; accent: card.accent; lit: true; text: "Open"; onPressed: card.open() }
             Repeater { model: card.acts

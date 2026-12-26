@@ -2530,6 +2530,44 @@ def rosaeventsawaywin(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosaeventsawaywin)
 
+def rosaeventsmoresrc(s):
+    # Remind me later brings a notification back on the island; a new count of system updates asks for the
+    # updates card (owner, 2026-12-26; qi/yemi/notchevents/EventMemory.qml).
+    if 'YEMI-Shell: events: later' not in s:
+        old = '    // YEMI-Shell: events: away\n'
+        assert s.count(old) == 1, 'away block'
+        s = s.replace(old, '    // YEMI-Shell: events: later, updates\n'
+                           '    Connections {\n'
+                           '        target: NotchEventsMem.EventMemory\n'
+                           '        function onDue(entry) { src.hub.arrive({ app: entry.app || "", summary: entry.summary || "", body: entry.body || "",\n'
+                           '                                                 image: entry.image || "", icon: entry.icon || "", critical: false, live: null }); }\n'
+                           '        function onUpdatesReady(count) { src.hub.flash("updates", "", NotchEventsJs.updatesText(count), -1, true); }\n'
+                           '    }\n' + old)
+    return s
+
+patch('rosa/overlays/IslandSources.qml', rosaeventsmoresrc)
+
+def rosaeventsmorewin(s):
+    old = '        || win.hub.kind === "away" // YEMI-Shell: events: away\n'
+    if 'YEMI-Shell: events: updates' not in s:
+        assert s.count(old) == 1, 'away bigEvent'
+        s = s.replace(old, old + '        || win.hub.kind === "updates" // YEMI-Shell: events: updates\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosaeventsmorewin)
+
+def rosafavourites(s):
+    # Favourite people get through Do not disturb (Flags.islandFavourites, qi/yemi/notchevents/notchevents.js).
+    s = add_import(s, 'import "../../../../../singletons" as QsSingletonsFav')
+    s = add_import(s, 'import "../../../../yemi/notchevents/notchevents.js" as NotchEventsFav')
+    old = "(!root.dndEnabled || FocusState.permits(notification))"
+    if 'YEMI-Shell: favourites' not in s:
+        assert s.count(old) == 1, 'present dnd'
+        s = s.replace(old, "(!root.dndEnabled || FocusState.permits(notification) || NotchEventsFav.isFavourite(QsSingletonsFav.Flags.islandFavourites, notification.appName, notification.summary) /* YEMI-Shell: favourites */)")
+    return s
+
+patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosafavourites)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

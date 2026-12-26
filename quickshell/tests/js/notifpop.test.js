@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchnotifpop/notifpop.js"), "utf8").replace(".pragma library", "");
 const P = {};
-vm.runInNewContext(src + "\nthis.out = { LOOKS, look, CARD_W, LINE_W, LINE_H, PEEK_Y, PAGER_H, grown, width, peeks, height, pageLabel, moreLabel, plain, line, message, buttons, opener, step, findCode };", P);
+vm.runInNewContext(src + "\nthis.out = { LOOKS, look, CARD_W, LINE_W, LINE_H, PEEK_Y, PAGER_H, grown, width, peeks, height, pageLabel, moreLabel, plain, line, message, buttons, opener, step, findCode, progressOf, laterAt, LATER };", P);
 const X = P.out;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -96,4 +96,19 @@ test("code card: finds sign-in codes, ignores numbers without code words", () =>
     assert.strictEqual(f("Tolu", "See you at 8, room 4021"), null);
     assert.strictEqual(f("Mail", "Your code review is ready"), null);
     assert.strictEqual(f("Calendar", "Meeting code at 14:30"), null);
+});
+
+test("progress from the value hint, and when Later brings it back", () => {
+    assert.strictEqual(P.out.progressOf({ value: 64 }), 0.64);
+    assert.strictEqual(P.out.progressOf({ value: "100" }), 1);
+    assert.strictEqual(P.out.progressOf({ value: 140 }), 1);
+    assert.strictEqual(P.out.progressOf({}), -1);
+    assert.strictEqual(P.out.progressOf(null), -1);
+    const now = new Date(2026, 11, 26, 10, 0, 0).getTime();
+    assert.strictEqual(P.out.laterAt("15m", now), now + 15 * 60000);
+    assert.strictEqual(P.out.laterAt("1h", now), now + 3600000);
+    assert.strictEqual(P.out.laterAt("tonight", now), new Date(2026, 11, 26, 20, 0, 0).getTime());
+    const late = new Date(2026, 11, 26, 19, 30, 0).getTime();
+    assert.strictEqual(P.out.laterAt("tonight", late), late + 3600000);
+    assert.deepStrictEqual(J(P.out.LATER).map(x => x.text), ["15 min", "1 hour", "Tonight"]);
 });

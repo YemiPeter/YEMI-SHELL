@@ -8,6 +8,8 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.qi.services
+import "../../../../../singletons" as QsSingletonsFav
+import "../../../../yemi/notchevents/notchevents.js" as NotchEventsFav
 
 Singleton {
     id: root
@@ -314,7 +316,7 @@ Singleton {
         if(!ShellConfig.options.notifications.enable || rule.allowed===false){notification.dismiss();return}
         if(!root.dndEnabled && Number(rule.mutedUntil || 0)<=Date.now())NotificationAudio.play(false,notification,rule)
         const critical=notification.urgency===NotificationUrgency.Critical && prefs.focus.allowCritical
-        const present=Number(rule.mutedUntil || 0)<=Date.now() && (!root.dndEnabled || FocusState.permits(notification)) && prefs.notifications.banners && rule.banners!==false
+        const present=Number(rule.mutedUntil || 0)<=Date.now() && (!root.dndEnabled || FocusState.permits(notification) || NotchEventsFav.isFavourite(QsSingletonsFav.Flags.islandFavourites, notification.appName, notification.summary) /* YEMI-Shell: favourites */) && prefs.notifications.banners && rule.banners!==false
 
         if(!root.dndEnabled)Rosa.VoiceCalls.receiveNotification(notification)
         if(!root.centerOpened)root.unread=root.unread.concat([notification])

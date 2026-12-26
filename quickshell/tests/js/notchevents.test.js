@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchevents/notchevents.js"), "utf8").replace(".pragma library", "");
 const P = {};
-vm.runInNewContext(src + "\nthis.out = { look, pillText, focusText, countIn, awaySummary, total, awayText, shotWhere, editCommand, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
+vm.runInNewContext(src + "\nthis.out = { look, pillText, focusText, isFavourite, toggleFavourite, updates, updatesText, UPDATE_CMD, countIn, awaySummary, total, awayText, shotWhere, editCommand, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
 const X = P.out;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -89,4 +89,25 @@ test("while you were away: counts by app, most first, four pills at most", () =>
     assert.strictEqual(X.total(s), 8);
     assert.strictEqual(X.awayText(8), "8 new while you were away");
     const before = { A: 1 }; X.countIn(before, "A"); assert.deepStrictEqual(J(before), { A: 1 });
+});
+
+test("favourite people: whole names, any case; the star adds and removes", () => {
+    assert.strictEqual(X.isFavourite(["Mum"], "WhatsApp", "mum"), true);
+    assert.strictEqual(X.isFavourite(["Mum"], "WhatsApp", "Mum (2 messages)"), true);
+    assert.strictEqual(X.isFavourite(["Mum"], "WhatsApp", "Mumford"), false);
+    assert.strictEqual(X.isFavourite(["Tolu Ade"], "Discord", "tolu  ade"), true);
+    assert.strictEqual(X.isFavourite([], "Mail", "Mum"), false);
+    assert.deepStrictEqual(J(X.toggleFavourite(["Mum"], "Tolu")), ["Mum", "Tolu"]);
+    assert.deepStrictEqual(J(X.toggleFavourite(["Mum", "Tolu"], "tolu")), ["Mum"]);
+    assert.deepStrictEqual(J(X.toggleFavourite(null, "Mum")), ["Mum"]);
+});
+
+test("system updates: count and first names; the key waits for Enter and never runs by itself", () => {
+    const u = J(X.updates("linux 6.1-1 -> 6.2-1\nmesa 1 -> 2\nfirefox 1 -> 2\nkitty 1 -> 2\n"));
+    assert.deepStrictEqual(u, { count: 4, line: "linux, mesa, firefox +1" });
+    assert.deepStrictEqual(J(X.updates("")), { count: 0, line: "" });
+    assert.strictEqual(X.updatesText(1), "1 update ready");
+    assert.strictEqual(X.updatesText(12), "12 updates ready");
+    const cmd = J(X.UPDATE_CMD).join(" ");
+    assert.ok(cmd.indexOf("read _; sudo pacman -Syu") > 0, "waits for Enter before pacman");
 });

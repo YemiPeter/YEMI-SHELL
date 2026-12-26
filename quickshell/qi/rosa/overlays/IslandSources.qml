@@ -48,6 +48,13 @@ Scope {
         }
     }
 
+    // YEMI-Shell: events: later, updates
+    Connections {
+        target: NotchEventsMem.EventMemory
+        function onDue(entry) { src.hub.arrive({ app: entry.app || "", summary: entry.summary || "", body: entry.body || "",
+                                                 image: entry.image || "", icon: entry.icon || "", critical: false, live: null }); }
+        function onUpdatesReady(count) { src.hub.flash("updates", "", NotchEventsJs.updatesText(count), -1, true); }
+    }
     // YEMI-Shell: events: away
     Connections {
         target: NotchEventsMem.EventMemory

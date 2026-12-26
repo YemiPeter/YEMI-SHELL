@@ -15,6 +15,7 @@ Singleton {
     property var islandExtensions: null
     property string islandNotifLook: "apps"
     property string islandNotifPop: "drop"
+    property var islandFavourites: []
     property string islandTrayLook: "big"
     property string islandSoundLook: "devices"
     property string islandAiLook: "sessions"

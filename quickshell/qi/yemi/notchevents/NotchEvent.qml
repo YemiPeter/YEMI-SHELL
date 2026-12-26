@@ -5,6 +5,7 @@
 // a charge bar; weather: opens the Weather page). The same inputs and signals as ActivitySurface.
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import Quickshell.Hyprland
 import qs.qi.rosa.services
 import qs.qi.services as Native
@@ -115,7 +116,7 @@ Item {
                     text: ev.kind === "call" && ev.call ? ev.call.name || "Call" : ev.kind === "away" ? "Welcome back · " + EventMemory.awayTotal + " new" : ev.two.main }
                 T { objectName: "eventSub"; width: parent.width; color: ST.C.textDim; font.pixelSize: ST.T.sm
                     visible: text !== "" && ev.kind !== "peri" && ev.kind !== "away"
-                    text: ev.kind === "call" ? "Incoming" + (ev.call && ev.call.app ? " · " + ev.call.app : "") : ev.kind === "route" ? "Now playing on" : ev.two.sub }
+                    text: ev.kind === "call" ? "Incoming" + (ev.call && ev.call.app ? " · " + ev.call.app : "") : ev.kind === "route" ? "Now playing on" : ev.kind === "updates" ? EventMemory.updateLine : ev.two.sub }
                 // while you were away: a pill per app with its count
                 Row {
                     objectName: "eventAway"
@@ -155,10 +156,10 @@ Item {
                     visible: ev.kind === "route" && !!EventMemory.before; accent: ev.accent; lit: true; text: "Switch back"
                     onPressed: EventMemory.switchBack() }
                 NN.NotifPill { objectName: "eventKey"; anchors.verticalCenter: parent.verticalCenter
-                    visible: ev.kind !== "call" && (E.keyWord(ev.activity.action) !== "" || ev.kind === "weather" || ev.kind === "away")
+                    visible: ev.kind !== "call" && (E.keyWord(ev.activity.action) !== "" || ev.kind === "weather" || ev.kind === "away" || ev.kind === "updates")
                     lit: true; accent: ev.kind === "record" ? ST.C.bad : ev.accent
-                    text: ev.kind === "weather" ? "Weather" : ev.kind === "away" ? "Open" : E.keyWord(ev.activity.action)
-                    onPressed: ev.kind === "weather" ? Native.ShelfState.reveal(1) : ev.kind === "away" ? Native.ShelfState.reveal(4) : ev.action(ev.activity.action, "") }
+                    text: ev.kind === "weather" ? "Weather" : ev.kind === "away" ? "Open" : ev.kind === "updates" ? "Update" : E.keyWord(ev.activity.action)
+                    onPressed: ev.kind === "weather" ? Native.ShelfState.reveal(1) : ev.kind === "away" ? Native.ShelfState.reveal(4) : ev.kind === "updates" ? Quickshell.execDetached(E.UPDATE_CMD) : ev.action(ev.activity.action, "") }
                 Rectangle { objectName: "eventDecline"; visible: ev.kind === "call"; width: 34; height: 34; radius: 17; color: ST.C.bad
                     ShelfIcon { anchors.centerIn: parent; size: 17; icon: "notch/close.svg"; color: "white"; forceTint: true }
                     TapHandler { onTapped: ev.action("decline", "") } Accessible.role: Accessible.Button; Accessible.name: "Decline" }
