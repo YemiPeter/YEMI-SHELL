@@ -82,6 +82,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   run reads every Claude Code session file of the last two weeks (about 7 s here); later runs reuse a cache in
   ~/.cache/yemi-shell/agent-sessions-cache.json and take about 1.5 s (the busy session's file changes all the time).
   Codex and Gemini have settings folders but are not installed, so they are not listed.
+- **AI page agent row, 2026-12-26 (new):** the reader now knows Codex and Gemini too, but only whether they are
+  installed or running: their session files are not read, because neither is installed here to check the format.
+  The Home Claude card's Claude switch is waiting for Home's edit layout (docs/ISLAND-TODO.md); the card only opens
+  the AI page on Claude for now. Agent cards on the AI page show cost only when the agent records it (Kilo,
+  OpenCode, Goose).
 - **Widget detail page removed, 2026-12-26 (owner):** `ShelfState.openDetail` now does nothing, so rosa's Action
   Ring entries that opened a widget (calculator, notes, focus, terminal, transcription, ring settings) do nothing
   when picked; the ring itself is rosa's and not on the owner's island by default. Rosa's system-stats activity

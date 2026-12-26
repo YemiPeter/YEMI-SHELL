@@ -144,6 +144,11 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 ## 4. Left over from earlier work
 
+- [ ] **Later (owner, 2026-12-26): Home's edit layout, with agent widgets.** Home's cards become widgets the user
+      picks in an edit layout. One widget box per coding agent found on the machine (Claude, OpenCode, Kilo, Goose,
+      Amp, Codex, Gemini, and any added later), so the user chooses which agent sits on Home instead of always
+      Claude. The pieces exist: `notchai.js` `agentCard()` gives one agent's numbers, `chips()` lists the agents on
+      the machine. Today the Home Claude card only opens the AI page on Claude.
 - [ ] **Revisit (owner, 2026-12-25): low battery card tap.** A tap on the island away from the Saver key hid
       the card, but Home showed about 3 s later. Test again: one tap, does Home open at once? (Safety net and
       Saver key are done and confirmed; details in `docs/NOT-DONE.md`.)

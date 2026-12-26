@@ -6,6 +6,8 @@
 //   sessions (A, the default): the Claude card + every agent's latest sessions
 //   agents   (B): a Claude strip + one card per agent
 //   today    (C): the Claude card + today's numbers + the latest sessions
+// Above every look, a row of agent buttons (owner, 2026-12-26): All, then each agent found on the machine. Picking
+// one shows only its sessions and numbers (Flags.islandAiAgent; "" = All); the Home Claude card opens it on Claude.
 // Plain logic here so Node can test it (tests/js/notchai.test.js).
 
 var LOOKS = ["sessions", "agents", "today"];
@@ -13,7 +15,8 @@ var LOOK_NAMES = { sessions: "Sessions", agents: "Agents", today: "Today" };
 function normLook(v) { return LOOKS.indexOf(v) >= 0 ? v : "sessions"; }
 
 var WIDTH = 800;
-var HEIGHT = 300;
+var HEIGHT = 336;      // 300 + the agent row
+var CHIPS_H = 26, CHIPS_GAP = 10;
 function size(scale) {
     var k = scale > 0 ? scale : 1;
     return { width: Math.round(WIDTH * k), height: Math.round(HEIGHT * k) };
@@ -25,7 +28,9 @@ var TOOLS = {
     opencode: { name: "OpenCode",    letter: "O", tint: ["#4dabf7", "#1864ab"] },
     kilo:     { name: "Kilo",        letter: "K", tint: ["#ffd43b", "#f08c00"] },
     goose:    { name: "Goose",       letter: "G", tint: ["#adb5bd", "#495057"] },
-    amp:      { name: "Amp",         letter: "A", tint: ["#f783ac", "#c2255c"] }
+    amp:      { name: "Amp",         letter: "A", tint: ["#f783ac", "#c2255c"] },
+    codex:    { name: "Codex",       letter: "X", tint: ["#e9ecef", "#495057"] },
+    gemini:   { name: "Gemini",      letter: "Ge", tint: ["#91a7ff", "#7048e8"] }
 };
 function tool(key) { return TOOLS[key] || { name: String(key || "Agent"), letter: String(key || "?").charAt(0).toUpperCase(), tint: ["#868e96", "#495057"] }; }
 
@@ -125,4 +130,27 @@ function toolCards(tools, sessions, now) {
         mine.forEach(function (s) { if (s.updated >= start) tok += s.tokens || 0; });
         return { key: t.key, name: tool(t.key).name, running: t.running || 0, latest: mine.length ? mine[0] : null, tokensToday: tok };
     });
+}
+
+// ── the agent row ────────────────────────────────────────────────
+// All, then every agent found on the machine, in the reader's order.
+function chips(tools) {
+    var out = [{ key: "", name: "All" }];
+    (tools || []).forEach(function (t) { if (t.installed) out.push({ key: t.key, name: tool(t.key).name }); });
+    return out;
+}
+// The saved pick, or All when that agent is not on the machine (any more).
+function normAgent(key, tools) {
+    if (!key) return "";
+    return (tools || []).some(function (t) { return t.key === key && t.installed; }) ? key : "";
+}
+function forAgent(list, key) { return key ? (list || []).filter(function (s) { return s.tool === key; }) : (list || []); }
+// The left card shows Claude's limits for All and for Claude; any other agent gets its own card.
+function showsClaude(key) { return !key || key === "claude"; }
+// One agent's card: running, sessions and tokens today, cost today, its latest session.
+function agentCard(tools, sessions, key, now) {
+    var t = (tools || []).filter(function (x) { return x.key === key; })[0] || { key: key, running: 0 };
+    var mine = forAgent(sessions, key), d = today(mine, now);
+    return { key: key, name: tool(key).name, running: t.running || 0, sessionsToday: d.sessions, tokensToday: d.tokens,
+             cost: d.cost, latest: mine.length ? mine[0] : null, online: key === "amp" };
 }

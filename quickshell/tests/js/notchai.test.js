@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchai/notchai.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.A={LOOKS,normLook,size,tool,span,usage,ago,tokens,money,runningCount,withRunning,runningNames,today,toolCards};", C);
+vm.runInNewContext(src + "\nthis.A={LOOKS,normLook,size,tool,span,usage,ago,tokens,money,runningCount,withRunning,runningNames,today,toolCards,chips,normAgent,forAgent,showsClaude,agentCard,HEIGHT};", C);
 const A = C.A;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -18,9 +18,9 @@ test("three looks, A (sessions) by default", () => {
     assert.deepStrictEqual(J(A.LOOKS), ["sessions", "agents", "today"]);
     assert.strictEqual(A.normLook(undefined), "sessions");
     assert.strictEqual(A.normLook("today"), "today");
-    assert.deepStrictEqual(J(A.size(1)), { width: 800, height: 300 });
+    assert.deepStrictEqual(J(A.size(1)), { width: 800, height: 336 });
     assert.strictEqual(A.tool("kilo").letter, "K");
-    assert.strictEqual(A.tool("codex").name, "codex");
+    assert.strictEqual(A.tool("aider").name, "aider");
 });
 
 test("Claude's limits", () => {
@@ -80,4 +80,29 @@ test("today's numbers and one card per installed agent", () => {
     assert.strictEqual(cards[0].latest.title, "Island");
     assert.strictEqual(cards[1].tokensToday, 300);
     assert.strictEqual(cards[2].latest, null);
+});
+
+test("the agent row: All, then the agents on the machine; a pick that is gone falls back to All", () => {
+    assert.deepStrictEqual(J(A.chips(tools).map(c => c.key)), ["", "claude", "kilo", "opencode"]);   // Amp not installed
+    assert.strictEqual(A.chips(tools)[0].name, "All");
+    assert.strictEqual(A.chips(tools)[1].name, "Claude Code");
+    assert.strictEqual(A.normAgent("kilo", tools), "kilo");
+    assert.strictEqual(A.normAgent("amp", tools), "");
+    assert.strictEqual(A.normAgent("codex", tools), "");
+    assert.strictEqual(A.normAgent(undefined, tools), "");
+    assert.deepStrictEqual(J(A.forAgent(sessions, "kilo").map(s => s.title)), ["Wallpaper", "Yesterday"]);
+    assert.strictEqual(A.forAgent(sessions, "").length, 4);
+    assert.ok(A.showsClaude("") && A.showsClaude("claude") && !A.showsClaude("kilo"));
+    assert.strictEqual(A.tool("codex").name, "Codex");
+    assert.strictEqual(A.tool("gemini").name, "Gemini");
+});
+
+test("one agent's card: today's sessions, tokens and cost, and its latest session", () => {
+    const k = A.agentCard(tools, sessions, "kilo", NOW);
+    assert.deepStrictEqual(J({ n: k.name, s: k.sessionsToday, t: k.tokensToday, c: k.cost, l: k.latest.title, r: k.running }),
+                           { n: "Kilo", s: 1, t: 300, c: 0.5, l: "Wallpaper", r: 0 });
+    const o = A.agentCard(tools, sessions, "opencode", NOW);
+    assert.strictEqual(o.latest, null);
+    assert.strictEqual(o.cost, null);
+    assert.strictEqual(A.agentCard(tools, sessions, "claude", NOW).running, 1);
 });

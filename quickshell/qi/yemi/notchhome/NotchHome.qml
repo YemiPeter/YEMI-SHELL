@@ -595,7 +595,11 @@ Item {
                 TapHandler { objectName: "notchWeatherOpen"; enabled: !root.editingPlace; onTapped: root.pageRequested(1) }
             }
             NotchWidgets.LiftCard { objectName: "notchCardUpNext"; u: root.u; x: homeBody.colL + homeBody.gap; y: homeBody.topH + homeBody.gap; width: homeBody.colM; height: homeBody.height - y }
-            NotchWidgets.LiftCard { objectName: "notchCardClaude"; u: root.u; x: homeBody.colL + homeBody.colM + 2 * homeBody.gap; y: 0; width: homeBody.width - x; height: homeBody.halfH }
+            NotchWidgets.LiftCard { objectName: "notchCardClaude"; u: root.u; x: homeBody.colL + homeBody.colM + 2 * homeBody.gap; y: 0; width: homeBody.width - x; height: homeBody.halfH
+                // the card opens the AI page on Claude (owner, 2026-12-26); picking Home's agents comes with Home's edit layout
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                TapHandler { objectName: "notchClaudeOpen"; onTapped: { QsSingletons.Flags.islandAiAgent = "claude"; root.pageRequested(9) } }
+            }
             NotchWidgets.LiftCard { objectName: "notchCardTimer"; u: root.u; x: homeBody.colL + homeBody.colM + 2 * homeBody.gap; y: homeBody.halfH + homeBody.gap; width: homeBody.width - x; height: homeBody.halfH }
         }
 

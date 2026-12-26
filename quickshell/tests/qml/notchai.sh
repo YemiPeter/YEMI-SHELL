@@ -79,6 +79,33 @@ ShellRoot {
         () => { if (!find(page, "aiLook-today") || !find(page, "aiTile-1")) bad.push("C did not load");
                 var d = A.today(page.raw, Date.now()); if (d.sessions !== 3) bad.push("today " + d.sessions) },
         () => snap("ai-today"),
+        // the agent row: All, then the agents on the machine; a pick shows only that agent and is kept
+        () => { QsS.Flags.islandAiLook = "sessions"; QsS.Flags.islandAiAgent = "" },
+        () => {
+            if (!find(page, "aiChip-all")) bad.push("no All button");
+            if (page.agent !== "") bad.push("not All at the start: " + page.agent);
+            var c = find(page, "aiChip-kilo"); if (!c) bad.push("no Kilo button"); else page.pick("kilo");
+        },
+        () => {},
+        () => {
+            if (QsS.Flags.islandAiAgent !== "kilo") bad.push("the pick is not kept");
+            if (find(page, "aiSessionList").count !== 1) bad.push("Kilo rows " + find(page, "aiSessionList").count);
+            if (find(page, "aiClaude")) bad.push("Claude card still shows for Kilo");
+            var n = find(page, "aiAgentName"); if (!n || n.text !== "Kilo") bad.push("agent card " + (n && n.text));
+        },
+        () => snap("ai-kilo"),
+        () => { QsS.Flags.islandAiLook = "today" },
+        () => { var d = A.today(page.shownRaw, Date.now()); if (d.sessions !== 1) bad.push("Kilo today " + d.sessions) },
+        () => snap("ai-kilo-today"),
+        () => { QsS.Flags.islandAiLook = "agents" },
+        () => snap("ai-kilo-agents"),
+        () => { QsS.Flags.islandAiLook = "sessions"; page.pick("claude") },
+        () => {},
+        () => { if (!find(page, "aiClaude")) bad.push("no Claude card for Claude");
+                if (find(page, "aiSessionList").count !== 1) bad.push("Claude rows " + find(page, "aiSessionList").count) },
+        () => snap("ai-claude"),
+        () => { QsS.Flags.islandAiAgent = "codex" },
+        () => { if (page.agent !== "") bad.push("an agent not on the machine did not fall back to All") },
         () => { console.log("RESULT NOTCHAI " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     ]
     Timer { interval: 900; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }
@@ -95,4 +122,6 @@ fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
 grep -qF 'YEMI-Shell: AI page' "$d" && grep -qE '\|\| panel\.page===8 \|\| panel\.page===1( \|\| panel\.page===[0-9]+)* \|\| panel\.page===9[ )]' "$d" \
   || { echo "rosa is not patched for the AI page (run qi/tools/qi-yemi.py)"; fail=1; }
+[ "$(grep -o '9:336,' "$d" | wc -l)" = 2 ] || { echo "rosa's page 9 is not tall enough for the agent row (patch rosaaiagents)"; fail=1; }
+grep -q 'objectName: "notchClaudeOpen"' "$qs_root/qi/yemi/notchhome/NotchHome.qml" || { echo "the Home Claude card does not open the AI page"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchai" || { echo "FAIL notchai"; exit 1; }

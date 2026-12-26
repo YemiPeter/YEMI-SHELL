@@ -2083,6 +2083,15 @@ def rosaai(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaai)
 
+# Owner, 2026-12-26: the AI page has a row of agent buttons on top, so it is 36 px taller (notchai.js HEIGHT).
+def rosaaiagents(s):
+    if '9:336,' not in s:
+        assert len(re.findall(r'(?<![0-9])9:300,', s)) == 2, '9:300'
+        s = re.sub(r'(?<![0-9])9:300,', '9:336,', s)
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaaiagents)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

@@ -2,7 +2,8 @@
 // limits (the file Claude Code's status line saves, as the Home card) and the owner's coding agents (Claude Code,
 // OpenCode, Kilo, Goose, Amp; scripts/agent-sessions.py reads them, read only, every 20 s while the page shows).
 // Three looks, all built, one shown (Flags.islandAiLook; a Settings switch comes later): A "sessions" (default),
-// B "agents", C "today". Words and sums in notchai.js.
+// B "agents", C "today". Above them, a row of agent buttons: All, then each agent on the machine; a pick shows only
+// that agent (Flags.islandAiAgent, kept). Words and sums in notchai.js.
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -25,6 +26,11 @@ Item {
     property var tools: []
     property var raw: []
     readonly property var sessions: A.withRunning(raw, tools, now)
+    // the picked agent ("" = All), and what it shows
+    readonly property string agent: A.normAgent(QsSingletons.Flags.islandAiAgent, tools)
+    readonly property var shown: A.forAgent(sessions, agent)
+    readonly property var shownRaw: A.forAgent(raw, agent)
+    function pick(key) { QsSingletons.Flags.islandAiAgent = key }
     readonly property var usage: A.usage(usageData, now)
     property var usageData: null
     property bool loaded: false
@@ -128,31 +134,84 @@ Item {
             Live { visible: !!row.s.running; anchors.verticalCenter: parent.verticalCenter }
             Dim { text: A.ago(row.s.updated, ai.now); color: row.s.running ? "#d3f9d8" : ST.C.textDim; font.pixelSize: (row.compact ? ST.T.xs : ST.T.sm) * ai.u } }
     }
-    component Empty: Dim { text: ai.loaded ? "No agent sessions yet" : "Reading your agents…"; font.pixelSize: ST.T.lg * ai.u }
+    component Empty: Dim { text: !ai.loaded ? "Reading your agents…" : ai.agent === "amp" ? "Amp keeps its sessions online"
+                                 : ai.agent ? "No " + A.tool(ai.agent).name + " sessions yet" : "No agent sessions yet"; font.pixelSize: ST.T.lg * ai.u }
+    // the left card for an agent other than Claude: running, today's numbers, its latest session
+    component AgentCard: NW.LiftCard {
+        objectName: "aiAgentCard"
+        u: ai.u
+        readonly property var c: A.agentCard(ai.tools, ai.raw, ai.agent, ai.now)
+        Item { x: 14 * ai.u; y: 14 * ai.u; width: parent.width - 28 * ai.u; height: parent.height - 28 * ai.u
+            ToolIcon { id: big; key: ai.agent; s: 44 }
+            Column { x: big.width + 12 * ai.u; anchors.verticalCenter: big.verticalCenter; width: parent.width - x
+                T { objectName: "aiAgentName"; width: parent.width; text: c.name; font.pixelSize: ST.T.xl * ai.u; font.weight: Font.DemiBold }
+                Row { spacing: 5 * ai.u
+                    Live { visible: c.running > 0; anchors.verticalCenter: parent.verticalCenter }
+                    Dim { text: c.running > 0 ? c.running + " running" : "Idle"; color: c.running > 0 ? "#d3f9d8" : ST.C.textDim } } }
+            Column { y: 70 * ai.u; width: parent.width; spacing: 8 * ai.u
+                Repeater {
+                    model: [["Sessions today", String(c.sessionsToday)], ["Tokens today", A.tokens(c.tokensToday)],
+                            ["Cost today", c.cost === null ? "—" : A.money(c.cost)]]
+                    Item { required property var modelData; width: parent.width; height: 18 * ai.u
+                        Dim { text: modelData[0]; font.pixelSize: ST.T.md * ai.u; anchors.verticalCenter: parent.verticalCenter }
+                        T { anchors.right: parent.right; text: modelData[1]; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter } }
+                }
+            }
+            Dim { anchors.bottom: lastLine.top; width: parent.width; text: "Latest"; font.pixelSize: ST.T.xs * ai.u; color: ST.C.textFaint }
+            T { id: lastLine; anchors.bottom: parent.bottom; width: parent.width; font.pixelSize: ST.T.sm * ai.u
+                text: c.latest ? c.latest.title + "  ·  " + A.ago(c.latest.updated, ai.now) : c.online ? "Sessions live online" : "No sessions yet" }
+        }
+    }
+    Component { id: claudeLeft; ClaudeCard {} }
+    Component { id: agentLeft; AgentCard {} }
+
+    // the agent row: All, then every agent on the machine
+    Row {
+        objectName: "aiAgentRow"
+        height: A.CHIPS_H * ai.u; spacing: 6 * ai.u
+        Repeater {
+            model: A.chips(ai.tools)
+            Item {
+                id: chip
+                required property var modelData
+                readonly property bool on: ai.agent === modelData.key
+                objectName: "aiChip-" + (modelData.key || "all")
+                width: chipRow.implicitWidth + 20 * ai.u; height: parent.height
+                RectangularShadow { anchors.fill: parent; radius: height / 2; offset.y: 2; blur: 6; color: ST.C.shadowSoft }
+                Rectangle { anchors.fill: parent; radius: height / 2; color: chip.on ? ST.C.text : hov.hovered ? ST.C.pillHover : ST.C.pill }
+                Row { id: chipRow; anchors.centerIn: parent; spacing: 6 * ai.u
+                    ToolIcon { visible: !!chip.modelData.key; key: chip.modelData.key; s: 16; anchors.verticalCenter: parent.verticalCenter }
+                    T { text: chip.modelData.name; font.pixelSize: ST.T.sm * ai.u; font.weight: Font.DemiBold; color: chip.on ? ST.C.ink : ST.C.text
+                        anchors.verticalCenter: parent.verticalCenter } }
+                HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: ai.pick(chip.modelData.key) }
+            }
+        }
+    }
 
     Loader {
-        anchors.fill: parent
+        y: (A.CHIPS_H + A.CHIPS_GAP) * ai.u; width: parent.width; height: parent.height - y
         sourceComponent: ai.look === "agents" ? agentsLook : ai.look === "today" ? todayLook : sessionsLook
     }
 
     // ── A: Claude + every agent's sessions (default) ──────────────
     Component { id: sessionsLook; Item {
         objectName: "aiLook-sessions"
-        ClaudeCard { width: 250 * ai.u; height: parent.height }
+        Loader { width: 250 * ai.u; height: parent.height; sourceComponent: A.showsClaude(ai.agent) ? claudeLeft : agentLeft }
         NW.LiftCard {
             objectName: "aiSessions"
             u: ai.u; x: 260 * ai.u; width: parent.width - x; height: parent.height
             Item { x: 12 * ai.u; y: 12 * ai.u; width: parent.width - 24 * ai.u; height: parent.height - 24 * ai.u
                 Row { spacing: 6 * ai.u
-                    Dim { text: "Agent sessions"; font.pixelSize: ST.T.md * ai.u; anchors.verticalCenter: parent.verticalCenter }
-                    Live { visible: A.runningCount(ai.tools) > 0; anchors.verticalCenter: parent.verticalCenter }
-                    Dim { visible: A.runningCount(ai.tools) > 0; text: A.runningCount(ai.tools) + " running"; anchors.verticalCenter: parent.verticalCenter } }
+                    Dim { text: ai.agent ? A.tool(ai.agent).name + " sessions" : "Agent sessions"; font.pixelSize: ST.T.md * ai.u; anchors.verticalCenter: parent.verticalCenter }
+                    Live { visible: A.runningCount(ai.tools, ai.agent) > 0; anchors.verticalCenter: parent.verticalCenter }
+                    Dim { visible: A.runningCount(ai.tools, ai.agent) > 0; text: A.runningCount(ai.tools, ai.agent) + " running"; anchors.verticalCenter: parent.verticalCenter } }
                 ListView {
                     id: list
                     objectName: "aiSessionList"
                     y: 24 * ai.u; width: parent.width; height: parent.height - y
                     clip: true; spacing: 3 * ai.u; boundsBehavior: Flickable.StopAtBounds
-                    model: ai.sessions
+                    model: ai.shown
                     delegate: SessionRow { required property var modelData; width: list.width; s: modelData }
                     Empty { anchors.centerIn: parent; visible: list.count === 0 }
                 }
@@ -189,7 +248,12 @@ Item {
                 NW.LiftCard {
                     required property var modelData
                     u: ai.u; width: parent.cardW; height: 158 * ai.u
-                    Rectangle { visible: modelData.running > 0; anchors.fill: parent; radius: ST.R.card * ai.u; color: "transparent"; border.width: 2; border.color: ai.accent }
+                    objectName: "aiAgentCard-" + modelData.key
+                    opacity: !ai.agent || ai.agent === modelData.key ? 1 : 0.55
+                    Rectangle { visible: ai.agent === modelData.key || modelData.running > 0; anchors.fill: parent; radius: ST.R.card * ai.u; color: "transparent"
+                                border.width: ai.agent === modelData.key ? 3 : 2; border.color: ai.agent === modelData.key ? ST.C.text : ai.accent }
+                    TapHandler { onTapped: ai.pick(ai.agent === modelData.key ? "" : modelData.key) }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     Item { x: 12 * ai.u; y: 12 * ai.u; width: parent.width - 24 * ai.u; height: parent.height - 24 * ai.u
                         ToolIcon { key: modelData.key; s: 30 }
                         Row { anchors.right: parent.right; spacing: 5 * ai.u; visible: modelData.running > 0
@@ -211,12 +275,12 @@ Item {
     // ── C: Claude + today's numbers + the latest sessions ─────────
     Component { id: todayLook; Item {
         objectName: "aiLook-today"
-        readonly property var day: A.today(ai.raw, ai.now)
-        ClaudeCard { width: 220 * ai.u; height: parent.height }
+        readonly property var day: A.today(ai.shownRaw, ai.now)
+        Loader { width: 220 * ai.u; height: parent.height; sourceComponent: A.showsClaude(ai.agent) ? claudeLeft : agentLeft }
         Repeater {
             model: [
-                { glyph: "\u{f040a}", title: "Running now", big: String(A.runningCount(ai.tools)), line: A.runningNames(ai.tools) || "Nothing running" },
-                { glyph: "\u{f0674}", title: "Tokens today", big: A.tokens(parent.day.tokens), line: "across " + parent.day.tools + (parent.day.tools === 1 ? " agent" : " agents") },
+                { glyph: "\u{f040a}", title: "Running now", big: String(A.runningCount(ai.tools, ai.agent)), line: (ai.agent ? (A.runningCount(ai.tools, ai.agent) ? A.tool(ai.agent).name : "") : A.runningNames(ai.tools)) || "Nothing running" },
+                { glyph: "\u{f0674}", title: "Tokens today", big: A.tokens(parent.day.tokens), line: ai.agent ? "in " + A.tool(ai.agent).name : "across " + parent.day.tools + (parent.day.tools === 1 ? " agent" : " agents") },
                 { glyph: "\u{f0150}", title: "Sessions today", big: String(parent.day.sessions), line: parent.day.busiest ? "most in " + parent.day.busiest : "none yet" },
                 { glyph: "\u{f01c1}", title: "Cost today", big: parent.day.cost === null ? "—" : A.money(parent.day.cost), line: "where agents report it" }
             ]
@@ -242,7 +306,7 @@ Item {
                     id: latest
                     y: 20 * ai.u; width: parent.width; height: parent.height - y
                     clip: true; spacing: 2 * ai.u; boundsBehavior: Flickable.StopAtBounds
-                    model: ai.sessions
+                    model: ai.shown
                     delegate: SessionRow { required property var modelData; width: latest.width; s: modelData; compact: true }
                     Empty { anchors.centerIn: parent; visible: latest.count === 0 }
                 }

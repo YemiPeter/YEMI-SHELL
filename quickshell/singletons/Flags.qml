@@ -99,6 +99,7 @@ Singleton {
     property alias pomodoroBreak: adapter.pomodoroBreak
     property alias pomodoroLongBreak: adapter.pomodoroLongBreak
     property alias pomodoroRounds: adapter.pomodoroRounds
+    property alias islandAiAgent: adapter.islandAiAgent
     property alias islandClipLook: adapter.islandClipLook
     property alias islandLiveLook: adapter.islandLiveLook
     property alias islandAwakeLook: adapter.islandAwakeLook
@@ -291,6 +292,7 @@ Singleton {
             property int pomodoroBreak: 5
             property int pomodoroLongBreak: 15
             property int pomodoroRounds: 4
+            property string islandAiAgent: ""
             property string islandClipLook: "board"
             property string islandLiveLook: "list"
             property string islandAwakeLook: "ruler"

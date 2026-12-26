@@ -10,6 +10,7 @@ Prints one JSON object: {"now": ms, "tools": [...], "sessions": [...]}. Sources:
   Kilo         ~/.local/share/kilo/kilo.db  (session)
   Goose        ~/.local/share/goose/sessions/sessions.db  (sessions)
   Amp          only installed / running (its sessions live online)
+  Codex, Gemini  only installed / running for now (not on the owner's machine to check their session files)
 Tested in quickshell/tests/test_agent_sessions.py with fake homes."""
 import json
 import os
@@ -20,7 +21,8 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-TOOLS = [("claude", "Claude Code"), ("opencode", "OpenCode"), ("kilo", "Kilo"), ("goose", "Goose"), ("amp", "Amp")]
+TOOLS = [("claude", "Claude Code"), ("opencode", "OpenCode"), ("kilo", "Kilo"), ("goose", "Goose"), ("amp", "Amp"),
+         ("codex", "Codex"), ("gemini", "Gemini")]
 PER_TOOL = 12          # newest sessions read per tool
 CLAUDE_DAYS = 14       # Claude Code session files touched in the last two weeks
 
