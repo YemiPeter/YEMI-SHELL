@@ -106,3 +106,19 @@ var LOOKS = {
 }
 
 function look(name) { return LOOKS[name] || LOOKS.depth }
+
+// ---- switch between players (owner, 2026-12-26) ---------------------------------------------------
+// With two or more players open, a pill beside the controls names the one shown; a tap shows the next.
+function nextPlayer(players, current) {
+    var list = players || [];
+    if (list.length < 2) return current || null;
+    var i = list.indexOf(current);
+    return list[(i + 1) % list.length];
+}
+// The pill's name: the player's app name, short ("Spotify", "Firefox"), else "Player".
+function playerName(identity) {
+    var s = String(identity || "").trim();
+    if (!s) return "Player";
+    s = s.replace(/^Mozilla\s+/i, "").replace(/\s+(Web Browser|Media Player)$/i, "");
+    return s.length > 14 ? s.slice(0, 13) + "\u2026" : s;
+}

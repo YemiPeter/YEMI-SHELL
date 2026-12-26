@@ -5,7 +5,8 @@
 // under the controls, inside the card: a volume line, then every speaker (more than four scroll). The
 // lyrics key squeezes the card (title cut, output hidden) and slides a see-through panel in on the right:
 // one big line in the middle, the ones around it fading, close at the top right. Everything opens and
-// closes with an ease, as Droppy does. A long title scrolls while the pointer is on it. With nothing
+// closes with an ease, as Droppy does. A long title scrolls while the pointer is on it. With two or more players
+// open, a pill left of the controls names the one shown and a tap switches to the next. With nothing
 // playing the idle face shows the last song played and the ones before it (a tap plays one again).
 // Not taken from the reference (owner): the player badge on the cover, the camera.
 import QtQuick
@@ -360,6 +361,33 @@ Item {
                     onPressed: MprisState.next()
                     Accessible.name: "Next"
                 }
+            }
+            // with two or more players open: the shown player's name; a tap shows the next (owner, 2026-12-26)
+            Rectangle {
+                id: playerPill
+                objectName: "notchMusicPlayerSwitch"
+                readonly property bool wanted: MprisState.players.length > 1
+                opacity: wanted && !root.lyricsOpen ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: root.easeMs / 2 } }
+                anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
+                width: Math.min(pillRow.implicitWidth + root.p(16), root.p(92)); height: root.p(26); radius: height / 2
+                color: pillHover.hovered ? ST.C.pillHover : ST.C.pill
+                Row {
+                    id: pillRow
+                    anchors.centerIn: parent; spacing: root.p(4)
+                    Text { text: "\u{f04e1}"; font.family: ST.ICON_FONT; font.pixelSize: root.p(13); color: "#c8c8cc"; anchors.verticalCenter: parent.verticalCenter }
+                    Text {
+                        objectName: "notchMusicPlayerName"
+                        text: NM.playerName(MprisState.identity)
+                        width: Math.min(implicitWidth, root.p(66)); elide: Text.ElideRight
+                        color: "#e8e8ea"; font.family: ShelfStyle.textFamily; font.pixelSize: root.p(11); font.weight: Font.DemiBold
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
+                HoverHandler { id: pillHover; cursorShape: Qt.PointingHandCursor }
+                TapHandler { onTapped: MprisState.selectPlayer(NM.nextPlayer(MprisState.players, MprisState.activePlayer)) }
+                Accessible.role: Accessible.Button; Accessible.name: "Switch player"
             }
             ShelfButton {
                 objectName: "notchMusicOutput"

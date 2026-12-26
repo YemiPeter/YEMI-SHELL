@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchmusic/notchmusic.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.M={IDLE_EXTRA,LOOKS,look,RADIUS,CARD_W,CARD_H,IN,GAP,ART,CTRL_W,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex};", C);
+vm.runInNewContext(src + "\nthis.M={IDLE_EXTRA,LOOKS,look,RADIUS,CARD_W,CARD_H,IN,GAP,ART,CTRL_W,CARD_SQ,lineOpacity,LYRICS_W,OUTPUT_ROW,VOLUME_ROW,MAX_ROWS,PAD,size,outputRows,isIdle,scrollDistance,scrollMs,timeText,remainText,sinkName,outputs,lyricIndex,nextPlayer,playerName};", C);
 const M = C.M;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -114,4 +114,18 @@ test("looks: 3D by default, clay and glass ready", () => {
     }
     assert.strictEqual(M.look("nope"), M.LOOKS.depth);
     assert.strictEqual(M.look(undefined), M.LOOKS.depth);
+});
+
+test("switch between players: the next one, round and round; one player has no switch", () => {
+    const a = { n: "a" }, b = { n: "b" }, c = { n: "c" };
+    assert.strictEqual(M.nextPlayer([a, b, c], a), b);
+    assert.strictEqual(M.nextPlayer([a, b, c], c), a);
+    assert.strictEqual(M.nextPlayer([a, b], null), a);
+    assert.strictEqual(M.nextPlayer([a], a), a);
+    assert.strictEqual(M.nextPlayer([], null), null);
+    assert.strictEqual(M.playerName("Mozilla Firefox"), "Firefox");
+    assert.strictEqual(M.playerName("Spotify"), "Spotify");
+    assert.strictEqual(M.playerName("VLC media player"), "VLC");
+    assert.strictEqual(M.playerName(""), "Player");
+    assert.strictEqual(M.playerName("A very long player name here"), "A very long p\u2026");
 });
