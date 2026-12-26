@@ -84,9 +84,12 @@ Item {
     readonly property bool stopwatchShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestStopwatch !== "off"
         && !!Timers.soonest && Timers.soonest.id === "stopwatch"
     // YEMI-Shell: music face (a song playing while the island rests)
-    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off"
+    // YEMI-Shell: pomodoro face (a Pomodoro running while the island rests; it comes before the music face)
+    readonly property bool pomoShown: QsSingletons.Flags.islandRestPomodoro !== "off" && Native.PomodoroState.t.pomodoroRunning
+        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn
+    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off" && !pill.pomoShown
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
-    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn
+    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
 
@@ -246,7 +249,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max(pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -411,6 +414,24 @@ Item {
                 }
             }
 
+            NotchRest.PomodoroFace {
+                id: pomodoroFace
+                objectName: "pomodoroFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestPomodoro
+                phase: Native.PomodoroState.t.currentPhase
+                secs: Native.PomodoroState.t.remainingSeconds
+                phaseSecs: Native.PomodoroState.t.phaseTime
+                done: Native.PomodoroState.t.completedCycles
+                rounds: Native.PomodoroState.t.cyclesBeforeLongBreak
+                running: !Native.PomodoroState.t.pomodoroPaused
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.pomoShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
             NotchRest.StopwatchFace {
                 id: stopwatchFace
                 objectName: "stopwatchFace"

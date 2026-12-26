@@ -438,10 +438,13 @@ PanelWindow {
     // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")
     // YEMI-Shell: music tall: the resting island grows while a song plays
     readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop
+    // YEMI-Shell: pomodoro tall
+    readonly property bool restPomo: QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning
+        && (win.hub.kind === "" || win.hub.kind === "clock" || win.hub.kind === "media") && !win.wide && !win.liftPop
     // YEMI-Shell: timer tall: the resting island grows while a timer runs (and the old sand stays off)
     // YEMI-Shell: stopwatch follows its own setting
     readonly property bool restTimer: (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) !== "off" && win.hub.kind === "timer" && !win.wide && !win.liftPop
-    readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop
+    readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop && !win.restPomo
     property color bodyColor: win.restGlow ? Qt.tint(QsSingletons.IslandTint.pop, Qt.alpha(win.mediaTint, 0.38)) : QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
 
@@ -1410,7 +1413,7 @@ PanelWindow {
         }
 
         // YEMI-Shell: pop-ups taller
-        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
+        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
         Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize

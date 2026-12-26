@@ -66,6 +66,16 @@ ShellRoot {
                         look: parent.modelData[0]; secs: parent.modelData[1]; now: new Date(2026, 11, 26, 17, 52) } } }
         }
     }
+    FloatingWindow {
+        implicitWidth: 820; implicitHeight: 110; color: "#0b0c0e"
+        Grid { id: psheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: [["ring", "focus"], ["chip", "focus"], ["bar", "focus"], ["ring", "break"], ["chip", "longBreak"], ["bar", "break"]]
+                Rectangle { required property var modelData; width: 250; height: 38; radius: 19; color: "#262130"
+                    NRx.PomodoroFace { objectName: "pomo-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.centerIn: parent
+                        look: parent.modelData[0]; phase: parent.modelData[1]; secs: parent.modelData[1] === "focus" ? 1122 : 252
+                        phaseSecs: parent.modelData[1] === "focus" ? 1500 : 300; done: 2; rounds: 4; now: new Date(2026, 11, 26, 17, 52) } } }
+        }
+    }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; var k = item.children || []; for (var i = 0; i < k.length; i++) { var x = find(k[i], name); if (x) return x } return null }
     function texts(item, out) { if (!item) return out; if (item.text !== undefined && item.visible !== false && item.text !== "") out.push(String(item.text)); var k = item.children || []; for (var i = 0; i < k.length; i++) texts(k[i], out); return out }
     property var bad: []
@@ -100,6 +110,19 @@ ShellRoot {
         if (texts(find(wsheet, "sw-tiles-745"), []).filter(x => /^\d$/.test(x)).join("") !== "1225") bad.push("stopwatch tiles");
         if (texts(find(wsheet, "sw-ring-3725"), []).join("|").indexOf("1:02:05") < 0) bad.push("stopwatch past an hour");
         if (find(find(wsheet, "sw-chip-745"), "stopwatchRing").visible) bad.push("a ring on the chip look");
+        var pr = find(psheet, "pomo-ring-focus");
+        if (texts(pr, []).join("|").indexOf("18:42") < 0) bad.push("pomodoro ring: no time");
+        if (String(find(pr, "pomodoroTime").color) !== "#ff7a59") bad.push("focus not coral");
+        if (String(find(find(psheet, "pomo-ring-break"), "pomodoroTime").color) !== "#74c0fc") bad.push("break not blue");
+        if (Math.abs(pr.remain - 1122 / 1500) > 0.001) bad.push("pomodoro ring: how much is left " + pr.remain);
+        var dots = find(pr, "pomodoroDots").children.filter(d => d.objectName === "pomodoroDot");
+        if (dots.length !== 4 || dots.filter(d => d.full).length !== 2) bad.push("pomodoro dots " + dots.length);
+        if (texts(find(psheet, "pomo-chip-focus"), []).join("|").indexOf("17|:|52") < 0 || find(find(psheet, "pomo-chip-focus"), "pomodoroChip").text !== "Focus 18:42") bad.push("pomodoro chip (the clock and the chip)");
+        if (find(find(psheet, "pomo-chip-longBreak"), "pomodoroChip").text !== "Long break 4:12") bad.push("long break chip");
+        var pb = find(psheet, "pomo-bar-focus");
+        if (!find(pb, "pomodoroBar").visible || Math.abs(find(pb, "pomodoroBarFill").width / find(pb, "pomodoroBar").width - (1 - 1122 / 1500)) > 0.02) bad.push("pomodoro bar does not fill");
+        if (find(find(psheet, "pomo-ring-focus"), "pomodoroBar").visible) bad.push("a bar on the ring look");
+        if (Quickshell.env("SHOT")) psheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/pomodoro.png"));
         if (Quickshell.env("SHOT")) wsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/stopwatch.png"));
         if (Quickshell.env("SHOT")) tsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/timer.png"));
         var d = Quickshell.env("SHOT"); if (d) { sheet.grabToImage(r => r.saveToFile(d + "/rest.png")); msheet.grabToImage(r => r.saveToFile(d + "/music.png")) }
@@ -132,8 +155,10 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: timer on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.stopwatchShown ? stopwatchFace.implicitWidth' "$p" && grep -qF 'NotchRest.StopwatchFace' "$p" \
   && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
+  && grep -qF 'pill.pomoShown ? pomodoroFace.implicitWidth' "$p" && grep -qF 'NotchRest.PomodoroFace' "$p" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }

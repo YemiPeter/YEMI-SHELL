@@ -3293,6 +3293,67 @@ def rosaislandcard(s):
     return s[:a] + new + s[b:]
 
 patch('ui/settings/pages/RosaPage.qml', rosaislandcard)
+# Owner, 2026-12-26: a running Pomodoro shows on the resting island (the Pomodoro face: ring, chip or bar), in place of
+# the resting clock and of the music face; a timer comes first. Flags.islandRestPomodoro ("off" shows nothing for it).
+POMO_FACE = """            NotchRest.PomodoroFace {
+                id: pomodoroFace
+                objectName: "pomodoroFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestPomodoro
+                phase: Native.PomodoroState.t.currentPhase
+                secs: Native.PomodoroState.t.remainingSeconds
+                phaseSecs: Native.PomodoroState.t.phaseTime
+                done: Native.PomodoroState.t.completedCycles
+                rounds: Native.PomodoroState.t.cyclesBeforeLongBreak
+                running: !Native.PomodoroState.t.pomodoroPaused
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.pomoShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+"""
+
+def rosarestpomodoro(s):
+    if 'YEMI-Shell: pomodoro face' not in s:
+        old = '    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off"\n'
+        assert s.count(old) == 1, 'musicShown'
+        s = s.replace(old, '    // YEMI-Shell: pomodoro face (a Pomodoro running while the island rests; it comes before the music face)\n'
+                           '    readonly property bool pomoShown: QsSingletons.Flags.islandRestPomodoro !== "off" && Native.PomodoroState.t.pomodoroRunning\n'
+                           '        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn\n'
+                           '    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off" && !pill.pomoShown\n')
+        old = '    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn\n'
+        assert s.count(old) == 1, 'restShown'
+        s = s.replace(old, '    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown\n')
+        old = 'readonly property real coreW:Math.max(pill.stopwatchShown ? '
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'readonly property real coreW:Math.max(pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? ')
+        old = '            NotchRest.StopwatchFace {\n'
+        assert s.count(old) == 1, 'stopwatch face block'
+        s = s.replace(old, POMO_FACE + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestpomodoro)
+
+# ... and the resting island grows to 38 while it shows (like music and timers); the music glow steps aside
+def rosawinpomodoro(s):
+    if 'YEMI-Shell: pomodoro tall' not in s:
+        old = '    readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop\n'
+        assert s.count(old) == 1, 'restMusic'
+        s = s.replace(old, old + '    // YEMI-Shell: pomodoro tall\n'
+                           '    readonly property bool restPomo: QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning\n'
+                           '        && (win.hub.kind === "" || win.hub.kind === "clock" || win.hub.kind === "media") && !win.wide && !win.liftPop\n')
+        old = '(win.restMusic || win.restTimer) ? Math.max(IslandConfig.s("pillHeight"), 38)'
+        assert s.count(old) == 1, 'pillH'
+        s = s.replace(old, '(win.restMusic || win.restTimer || win.restPomo) ? Math.max(IslandConfig.s("pillHeight"), 38)')
+        old = '    readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop\n'
+        assert s.count(old) == 1, 'restGlow'
+        s = s.replace(old, old.replace(' && !win.liftPop\n', ' && !win.liftPop && !win.restPomo\n'))
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinpomodoro)
+
 
 # (kept last, so every change above is checked)
 if fails:

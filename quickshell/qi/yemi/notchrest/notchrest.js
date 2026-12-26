@@ -103,3 +103,18 @@ var STOPWATCHES = ["ring", "chip", "tiles"];
 function normStopwatch(v) { return v === "off" ? "off" : STOPWATCHES.indexOf(v) >= 0 ? v : "ring"; }
 // How far round the ring is: it fills once a minute and starts again.
 function minuteFill(sec) { var s = Math.max(0, +sec || 0); return (s % 60) / 60; }
+
+// ---- a Pomodoro running on the resting island (owner, 2026-12-26) ----------------------------------
+// Three faces, all built, one shown (Flags.islandRestPomodoro; "off" shows nothing for it):
+//   ring (1, the default): a ring round a brain (a cup on breaks) empties; the time big; four dots count the rounds
+//   chip (2): the clock stays; "Focus 18:42" or "Break 4:12" on a chip
+//   bar  (4): the icon, the word and the time; a thin bar along the bottom fills
+// Focus is coral, breaks are blue. It takes the place of the resting clock and of the music face; a timer comes first.
+var POMODOROS = ["ring", "chip", "bar"];
+function normPomodoro(v) { return v === "off" ? "off" : POMODOROS.indexOf(v) >= 0 ? v : "ring"; }
+function phaseWord(phase) { return phase === "longBreak" ? "Long break" : phase === "break" ? "Break" : "Focus"; }
+function isBreak(phase) { return phase === "break" || phase === "longBreak"; }
+// Rounds finished in this set (the dots that are full): 0..total-1
+function roundsDone(done, total) { var t = Math.max(1, total | 0); return Math.max(0, done | 0) % t; }
+// How much of the phase is left, 0..1
+function phaseLeft(secs, phaseSecs) { return phaseSecs > 0 ? Math.max(0, Math.min(1, secs / phaseSecs)) : 0; }

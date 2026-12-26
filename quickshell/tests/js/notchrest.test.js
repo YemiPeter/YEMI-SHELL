@@ -100,3 +100,23 @@ test("stopwatch: ring by default, the ring fills once a minute", () => {
     assert.strictEqual(X.minuteFill(745), 25 / 60);
     assert.strictEqual(X.minuteFill(-3), 0);
 });
+
+test("pomodoro: ring by default, the phase word, the rounds, how much is left", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={POMODOROS,normPomodoro,phaseWord,isBreak,roundsDone,phaseLeft};", T);
+    const X = T.R;
+    assert.deepStrictEqual(J(X.POMODOROS), ["ring", "chip", "bar"]);
+    assert.strictEqual(X.normPomodoro(undefined), "ring");
+    assert.strictEqual(X.normPomodoro("tiles"), "ring");
+    assert.strictEqual(X.normPomodoro("bar"), "bar");
+    assert.strictEqual(X.normPomodoro("off"), "off");
+    assert.strictEqual(X.phaseWord("focus"), "Focus");
+    assert.strictEqual(X.phaseWord("break"), "Break");
+    assert.strictEqual(X.phaseWord("longBreak"), "Long break");
+    assert.ok(X.isBreak("break") && X.isBreak("longBreak") && !X.isBreak("focus"));
+    assert.strictEqual(X.roundsDone(2, 4), 2);
+    assert.strictEqual(X.roundsDone(5, 4), 1);
+    assert.strictEqual(X.roundsDone(3, 0), 0);
+    assert.strictEqual(X.phaseLeft(750, 1500), 0.5);
+    assert.strictEqual(X.phaseLeft(2000, 1500), 1);
+    assert.strictEqual(X.phaseLeft(10, 0), 0);
+});
