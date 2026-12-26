@@ -37,6 +37,7 @@ import "../../yemi/notchstorage" as NotchStorage
 import "../../yemi/notchawake" as NotchAwake
 import "../../yemi/notchai" as NotchAi
 import "../../yemi/notchcontrols" as NotchControls
+import "../../yemi/notchdesign" as NotchDesign
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -291,7 +292,7 @@ PanelWindow {
         MouseArea{anchors.fill:parent;acceptedButtons:Qt.RightButton;onClicked:panel.dismissed()}
         anchors.horizontalCenter: parent.horizontalCenter
         width: panel.geometryExpanded ? panel.targetWidth : Math.min(parent.width, panel.capsuleWidth)
-        height: panel.geometryExpanded ? panel.bodyHeight : panel.capsuleHeight
+        height: panel.geometryExpanded ? panel.bodyHeight + designRow.extra : panel.capsuleHeight // YEMI-Shell: design edit
         // YEMI-Shell: NotchBar music corners: the Quickintosh player's 32 on the Music page
         // YEMI-Shell: widget strip corners
         radius: panel.page===3 ? Math.min(32,height/2)
@@ -324,6 +325,18 @@ PanelWindow {
             Behavior on opacity { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:80 } }
             enabled:panel.expandedBody
             spacing: 12
+
+            // YEMI-Shell: design edit: the open card's layouts, along the top
+            NotchDesign.DesignRow {
+                id: designRow; objectName: "designRow"
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                Layout.bottomMargin: gap*(t-1)
+                gap: parent.spacing
+                page: panel.page; kind: panel.controlsKind
+                shown: QsSingletons.Flags.islandDashboard && panel.expandedBody
+                still: SettingsPreferences.accessibility.reduceMotion
+            }
 
             Flickable {
                 Layout.fillWidth: true
@@ -387,6 +400,10 @@ PanelWindow {
                 }
             }
         }
+        // YEMI-Shell: design edit: the pencil in the corner the cards leave free
+        NotchDesign.DesignKey { objectName: "designKey"; row: designRow
+            anchors.right: parent.right; anchors.rightMargin: 4+14*designRow.t
+            anchors.top: parent.top; anchors.topMargin: 4+14*designRow.t }
     }
 
     Item {

@@ -307,6 +307,7 @@ looks, bugs and design notes go under its line, then tick it. Every look of a co
 default (the looks are in the Settings table above). Add a line here for each new component built.
 
 Resting island:
+- [ ] **Edit key (layouts)**: the pencil in the open island's top right corner; it opens the card's layouts along the top (Notifications, File tray, Clipboard, AI, Sound, Live, Stay awake, Display, Volume, Wi-Fi, Bluetooth). Not covered yet: the closed island's faces and how a notification arrives; the month calendar keeps its own key
 - [ ] 1. Resting clock. Nothing running.
 - [ ] 2. Music. Play a song; pause it; a long title; no cover.
 - [ ] 3. Timer. Start a short one; watch the last 10 seconds and the pop-up at the end.

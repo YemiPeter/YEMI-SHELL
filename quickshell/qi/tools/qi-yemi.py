@@ -4156,6 +4156,44 @@ def rosaipcawake(s):
 
 patch('rosa/overlays/Island.qml', rosaipcawake)
 
+# Owner, 2026-12-26 ("an edit button at the top right or left corner ... it shows the different layouts"): the edit key
+# in the open island's corner, and the row of layouts it opens along the top (qi/yemi/notchdesign), on cards with
+# more than one design. The island grows by the row's height; bodyHeight stays the card's own.
+def rosadesignedit(s):
+    if 'YEMI-Shell: design edit' not in s:
+        s = add_import(s, 'import "../../yemi/notchdesign" as NotchDesign')
+        old = '        height: panel.geometryExpanded ? panel.bodyHeight : panel.capsuleHeight\n'
+        assert s.count(old) == 1, 'body height'
+        s = s.replace(old, '        height: panel.geometryExpanded ? panel.bodyHeight + designRow.extra : panel.capsuleHeight // YEMI-Shell: design edit\n')
+        old = '            enabled:panel.expandedBody\n            spacing: 12\n'
+        assert s.count(old) == 1, 'column'
+        s = s.replace(old, old + """
+            // YEMI-Shell: design edit: the open card's layouts, along the top
+            NotchDesign.DesignRow {
+                id: designRow; objectName: "designRow"
+                Layout.fillWidth: true
+                Layout.preferredHeight: implicitHeight
+                Layout.bottomMargin: gap*(t-1)
+                gap: parent.spacing
+                page: panel.page; kind: panel.controlsKind
+                shown: QsSingletons.Flags.islandDashboard && panel.expandedBody
+                still: SettingsPreferences.accessibility.reduceMotion
+            }
+""")
+        old = '    Item {\n        id:navigation\n'
+        i = s.index(old)
+        assert s[:i].endswith('        }\n    }\n\n'), 'end of the body'
+        s = s[:i - len('    }\n\n')] + """        // YEMI-Shell: design edit: the pencil in the corner the cards leave free
+        NotchDesign.DesignKey { objectName: "designKey"; row: designRow
+            anchors.right: parent.right; anchors.rightMargin: 4+14*designRow.t
+            anchors.top: parent.top; anchors.topMargin: 4+14*designRow.t }
+    }
+
+""" + s[i:]
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosadesignedit)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
