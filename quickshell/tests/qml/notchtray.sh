@@ -69,11 +69,13 @@ ShellRoot {
             if (!pdf || !pdf.pinned) bad.push("pin did not reach the backend");
             if (Y.summary(ShelfState.items).indexOf("1 pinned") < 0) bad.push("summary " + Y.summary(ShelfState.items));
             snap("tray-big-picked");
-            QsS.Flags.islandTrayLook = "shelf";
         },
-        () => { if (!find(page, "trayLook-shelf")) bad.push("A did not load"); snap("tray-shelf"); QsS.Flags.islandTrayLook = "list" },
-        () => { if (!find(page, "trayLook-list")) bad.push("C did not load"); snap("tray-list");
-                QsS.Flags.islandTrayLook = "big"; page.act("remove") },
+        // the look changes a step after its picture: the picture is taken a moment later, not at once
+        () => { QsS.Flags.islandTrayLook = "shelf" },
+        () => { if (!find(page, "trayLook-shelf")) bad.push("A did not load"); snap("tray-shelf") },
+        () => { QsS.Flags.islandTrayLook = "list" },
+        () => { if (!find(page, "trayLook-list")) bad.push("C did not load"); snap("tray-list") },
+        () => { QsS.Flags.islandTrayLook = "big"; page.act("remove") },
         () => {},
         () => {
             if (ShelfState.items.length !== 5) bad.push("after remove " + ShelfState.items.length);
