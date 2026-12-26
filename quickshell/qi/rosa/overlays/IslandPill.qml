@@ -30,7 +30,7 @@ Item {
     property var activityDemo:({})
     property var activityContext:({})
     property var activityNotification:({})
-    readonly property bool newEvent:eventData.supported && !pill.timerShown // YEMI-Shell: no event pill under the timer face
+    readonly property bool newEvent:eventData.supported && !pill.timerShown && !pill.stopwatchShown // YEMI-Shell: no event pill under the timer face
     readonly property color eventTint:eventData.value.color || "white"
     NotchEvents.NotchEvent{id:eventSurface;objectName:'activity-compact'; /* YEMI-Shell: events */ interactive:false;anchors.centerIn:parent;activity:eventData.value;width:pill.width;height:pill.height;visible:pill.newEvent;onAction:(name,value)=>eventData.action(name)}
 
@@ -80,6 +80,9 @@ Item {
     readonly property bool timerShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestTimer !== "off"
         && !!Timers.soonest && Timers.soonest.total > 0 && Timers.soonest.id !== "stopwatch"
     readonly property bool timerUrgent: pill.timerShown && timerFace.urgent   // the window pulses the island red
+    // YEMI-Shell: stopwatch face (a stopwatch running while the island rests)
+    readonly property bool stopwatchShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestStopwatch !== "off"
+        && !!Timers.soonest && Timers.soonest.id === "stopwatch"
     // YEMI-Shell: music face (a song playing while the island rests)
     readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off"
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
@@ -243,7 +246,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max(pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -262,7 +265,7 @@ Item {
 
     Row {
         anchors.centerIn:parent;spacing:9
-        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown
+        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown && !pill.stopwatchShown
         ShelfIcon{anchors.verticalCenter:parent.verticalCenter;size:Math.min(16,pill.inner);color:pill.tint;icon:"notch/"+({timer:"clock",alarm:"bell",record:"video",print:"file-text",task:"check-circle",download:"download",launch:"external-link",media:"music",shot:"camera",clip:"clipboard",fail:"x",done:"check"}[pill.kind] || "bell")+".svg"}
         Text{visible:!!pill.persistentLabel;text:pill.persistentLabel;color:pill.tint;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;font.features:({tnum:1})}
     }
@@ -408,6 +411,21 @@ Item {
                 }
             }
 
+            NotchRest.StopwatchFace {
+                id: stopwatchFace
+                objectName: "stopwatchFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestStopwatch
+                secs: pill.stopwatchShown ? Timers.left(Timers.soonest) : 0
+                running: !!Timers.soonest && Timers.soonest.running
+                accent: QsSingletons.Theme.vermLit
+                well: QsSingletons.IslandTint.well
+                now: tick.date
+                opacity: pill.stopwatchShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
             NotchRest.TimerFace {
                 id: timerFace
                 objectName: "timerFace"

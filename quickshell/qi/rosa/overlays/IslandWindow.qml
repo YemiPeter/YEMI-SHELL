@@ -439,7 +439,8 @@ PanelWindow {
     // YEMI-Shell: music tall: the resting island grows while a song plays
     readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop
     // YEMI-Shell: timer tall: the resting island grows while a timer runs (and the old sand stays off)
-    readonly property bool restTimer: QsSingletons.Flags.islandRestTimer !== "off" && win.hub.kind === "timer" && !win.wide && !win.liftPop
+    // YEMI-Shell: stopwatch follows its own setting
+    readonly property bool restTimer: (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) !== "off" && win.hub.kind === "timer" && !win.wide && !win.liftPop
     readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop
     property color bodyColor: win.restGlow ? Qt.tint(QsSingletons.IslandTint.pop, Qt.alpha(win.mediaTint, 0.38)) : QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
@@ -670,7 +671,7 @@ PanelWindow {
         case "peri":
             return win.hub.flashFraction;
         case "timer": // YEMI-Shell: no rim under the timer face
-            return QsSingletons.Flags.islandRestTimer !== "off" ? -1 : Timers.soonest ? Timers.progress(Timers.soonest) : -1;
+            return (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) !== "off" ? -1 : Timers.soonest ? Timers.progress(Timers.soonest) : -1;
         case "media":
             return Media.hasPosition ? Media.progress : -1;
         }
@@ -2247,7 +2248,7 @@ PanelWindow {
                 IslandSand {
                     anchors.fill: parent
                     readonly property var tm: Timers.soonest
-                    readonly property bool want: !pill.newEvent && IslandConfig.on("timer") && Timers.anyRunning && QsSingletons.Flags.islandRestTimer === "off"
+                    readonly property bool want: !pill.newEvent && IslandConfig.on("timer") && Timers.anyRunning && (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) === "off"
                         && !IslandConfig.s("tide")
                         && !win.seeking && (!win.wide || win.wideKind === "timer")
                     level: want && tm ? Timers.progress(tm) : 0

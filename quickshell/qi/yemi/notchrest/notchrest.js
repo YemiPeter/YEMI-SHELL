@@ -93,3 +93,13 @@ function timerName(label) {
     var s = String(label || "").trim();
     return !s || /quickintosh/i.test(s) ? "Timer" : s;
 }
+
+// ---- a stopwatch running on the resting island (owner, 2026-12-26) ---------------------------------
+// Three faces, all built, one shown (Flags.islandRestStopwatch; "off" leaves rosa's own):
+//   ring  (1, the default): a teal ring round the stopwatch icon fills once a minute; the time big
+//   chip  (2): the clock stays; the stopwatch on a teal chip
+//   tiles (4): the time on teal flip tiles
+var STOPWATCHES = ["ring", "chip", "tiles"];
+function normStopwatch(v) { return v === "off" ? "off" : STOPWATCHES.indexOf(v) >= 0 ? v : "ring"; }
+// How far round the ring is: it fills once a minute and starts again.
+function minuteFill(sec) { var s = Math.max(0, +sec || 0); return (s % 60) / 60; }

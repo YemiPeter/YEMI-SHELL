@@ -86,3 +86,17 @@ test("timers: ring by default, the countdown, the tiles, the last ten seconds, t
     assert.strictEqual(X.timerName("Quickintosh timer"), "Timer");
     assert.strictEqual(X.timerName(""), "Timer");
 });
+
+test("stopwatch: ring by default, the ring fills once a minute", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={STOPWATCHES,normStopwatch,minuteFill};", T);
+    const X = T.R;
+    assert.deepStrictEqual(J(X.STOPWATCHES), ["ring", "chip", "tiles"]);
+    assert.strictEqual(X.normStopwatch(undefined), "ring");
+    assert.strictEqual(X.normStopwatch("liquid"), "ring");
+    assert.strictEqual(X.normStopwatch("tiles"), "tiles");
+    assert.strictEqual(X.normStopwatch("off"), "off");
+    assert.strictEqual(X.minuteFill(0), 0);
+    assert.strictEqual(X.minuteFill(30), 0.5);
+    assert.strictEqual(X.minuteFill(745), 25 / 60);
+    assert.strictEqual(X.minuteFill(-3), 0);
+});

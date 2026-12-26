@@ -140,7 +140,7 @@ Scope {
             return "print";
         if (IslandConfig.on("task") && (root.taskShown || root.taskResult !== ""))
             return "task";
-        if (IslandConfig.on("timer") && Timers.anyRunning && QsSingletons.Flags.islandRestTimer === "off") // YEMI-Shell: timer on the island
+        if (IslandConfig.on("timer") && Timers.anyRunning && (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) === "off") // YEMI-Shell: timer on the island; YEMI-Shell: stopwatch on the island
             return "timer";
         if (IslandConfig.on("remind") && Reminders.soon !== null && Reminders.ringing === null)
             return "remind";
@@ -945,6 +945,14 @@ Scope {
         function chime(): void { root.chimed(); }
         function timer(secs: int, label: string): string {
             return String(Timers.start(secs, label));
+        }
+        function stopwatch(action: string): string { // YEMI-Shell: stopwatch ipc
+            if (action === "start") Timers.resume("stopwatch");
+            else if (action === "stop") Timers.pause("stopwatch");
+            else if (action === "toggle") Timers.toggle("stopwatch");
+            else if (action === "reset") Timers.cancel("stopwatch");
+            else if (action !== "status") return "start|stop|toggle|reset|status";
+            return String(Timers.left(Timers.find("stopwatch")));
         }
         function untimer(id: string): void { Timers.cancel(isNaN(parseInt(id)) ? id : parseInt(id)); }
 

@@ -3165,6 +3165,94 @@ patch('services/SettingsCatalog.qml', settingsislandfirst)
 
 
 
+# Owner, 2026-12-26: a running stopwatch shows on the resting island (the stopwatch face: ring, chip or tiles), in
+# place of rosa's own stopwatch line. Flags.islandRestStopwatch ("off" leaves rosa's). A timer and a stopwatch each
+# follow their own setting: SW_OFF is the setting of whichever one the island shows.
+SW_OFF = '(Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer)'
+
+STOPWATCH_FACE = """            NotchRest.StopwatchFace {
+                id: stopwatchFace
+                objectName: "stopwatchFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestStopwatch
+                secs: pill.stopwatchShown ? Timers.left(Timers.soonest) : 0
+                running: !!Timers.soonest && Timers.soonest.running
+                accent: QsSingletons.Theme.vermLit
+                well: QsSingletons.IslandTint.well
+                now: tick.date
+                opacity: pill.stopwatchShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+"""
+
+def rosareststopwatch(s):
+    if 'YEMI-Shell: stopwatch face' not in s:
+        old = '    // YEMI-Shell: music face (a song playing while the island rests)\n'
+        assert s.count(old) == 1, 'music face first'
+        s = s.replace(old, '    // YEMI-Shell: stopwatch face (a stopwatch running while the island rests)\n'
+                           '    readonly property bool stopwatchShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestStopwatch !== "off"\n'
+                           '        && !!Timers.soonest && Timers.soonest.id === "stopwatch"\n' + old)
+        old = 'readonly property real coreW:Math.max(pill.timerShown ? timerFace.implicitWidth : '
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'readonly property real coreW:Math.max(pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : ')
+        old = '        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown\n'
+        assert s.count(old) == 1, 'persistent row'
+        s = s.replace(old, '        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown && !pill.stopwatchShown\n')
+        old = '    readonly property bool newEvent:eventData.supported && !pill.timerShown '
+        assert s.count(old) == 1, 'newEvent'
+        s = s.replace(old, '    readonly property bool newEvent:eventData.supported && !pill.timerShown && !pill.stopwatchShown ')
+        old = '            NotchRest.TimerFace {\n'
+        assert s.count(old) == 1, 'timer face block'
+        s = s.replace(old, STOPWATCH_FACE + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosareststopwatch)
+
+def rosawinstopwatch(s):
+    if 'YEMI-Shell: stopwatch follows its own setting' not in s:
+        old = '    readonly property bool restTimer: QsSingletons.Flags.islandRestTimer !== "off" && win.hub.kind === "timer"'
+        assert s.count(old) == 1, 'restTimer'
+        s = s.replace(old, '    // YEMI-Shell: stopwatch follows its own setting\n'
+                           '    readonly property bool restTimer: ' + SW_OFF + ' !== "off" && win.hub.kind === "timer"')
+        old = '            return QsSingletons.Flags.islandRestTimer !== "off" ? -1 : Timers.soonest'
+        assert s.count(old) == 1, 'rim'
+        s = s.replace(old, '            return ' + SW_OFF + ' !== "off" ? -1 : Timers.soonest')
+        old = 'IslandConfig.on("timer") && Timers.anyRunning && QsSingletons.Flags.islandRestTimer === "off"\n'
+        assert s.count(old) == 1, 'sand'
+        s = s.replace(old, 'IslandConfig.on("timer") && Timers.anyRunning && ' + SW_OFF + ' === "off"\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinstopwatch)
+
+def rosaislandstopwatch(s):
+    if 'YEMI-Shell: stopwatch on the island' not in s:
+        old = 'Timers.anyRunning && QsSingletons.Flags.islandRestTimer === "off") // YEMI-Shell: timer on the island\n'
+        assert s.count(old) == 1, 'left timer'
+        s = s.replace(old, 'Timers.anyRunning && ' + SW_OFF + ' === "off") // YEMI-Shell: timer on the island; YEMI-Shell: stopwatch on the island\n')
+    return s
+
+patch('rosa/overlays/Island.qml', rosaislandstopwatch)
+
+# Owner, 2026-12-26: start, stop and reset the stopwatch from the command line (qs ipc call rosaIsland stopwatch ...).
+def rosaipcstopwatch(s):
+    if 'YEMI-Shell: stopwatch ipc' not in s:
+        old = '        function untimer(id: string): void {'
+        assert s.count(old) == 1, 'untimer'
+        s = s.replace(old, '        function stopwatch(action: string): string { // YEMI-Shell: stopwatch ipc\n'
+                           '            if (action === "start") Timers.resume("stopwatch");\n'
+                           '            else if (action === "stop") Timers.pause("stopwatch");\n'
+                           '            else if (action === "toggle") Timers.toggle("stopwatch");\n'
+                           '            else if (action === "reset") Timers.cancel("stopwatch");\n'
+                           '            else if (action !== "status") return "start|stop|toggle|reset|status";\n'
+                           '            return String(Timers.left(Timers.find("stopwatch")));\n'
+                           '        }\n' + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosaipcstopwatch)
+
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

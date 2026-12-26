@@ -225,6 +225,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while music plays | `islandRestMusic` | clock, song, record, glow, small, off |
       | Resting island while a timer runs | `islandRestTimer` | ring, chip, liquid, tiles, off |
       | Timer's last 10 seconds pulse red | `islandRestTimerUrgent` | on, off |
+      | Resting island while the stopwatch runs | `islandRestStopwatch` | ring, chip, tiles, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -255,7 +256,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       3. Timer running. **Built 2026-12-26:** ring (default), chip (the clock stays), liquid (flat, with bubbles; the
          owner's 3D preview was too much for now), tiles; and the red pulse of the last 10 seconds. `Flags.islandRestTimer`,
          `Flags.islandRestTimerUrgent`
-      4. Stopwatch running
+      4. Stopwatch running. **Built 2026-12-26:** ring (default; fills once a minute), chip (the clock stays), flip
+         tiles, all teal (the owner picked 1, 2 and 4 of six). `Flags.islandRestStopwatch`
       5. Pomodoro (focus / break)
       6. Meeting soon (calendar)
       7. Charging / full

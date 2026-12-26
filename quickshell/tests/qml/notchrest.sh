@@ -57,6 +57,15 @@ ShellRoot {
                         secsLeft: parent.modelData[1]; level: parent.modelData[1] / 600; name: "Tea"; now: new Date(2026, 11, 26, 15, 37) } } }
         }
     }
+    FloatingWindow {
+        implicitWidth: 820; implicitHeight: 110; color: "#0b0c0e"
+        Grid { id: wsheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: [["ring", 745], ["chip", 745], ["tiles", 745], ["ring", 3725]]
+                Rectangle { required property var modelData; width: 250; height: 38; radius: 19; color: "#262130"
+                    NRx.StopwatchFace { objectName: "sw-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.centerIn: parent
+                        look: parent.modelData[0]; secs: parent.modelData[1]; now: new Date(2026, 11, 26, 17, 52) } } }
+        }
+    }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; var k = item.children || []; for (var i = 0; i < k.length; i++) { var x = find(k[i], name); if (x) return x } return null }
     function texts(item, out) { if (!item) return out; if (item.text !== undefined && item.visible !== false && item.text !== "") out.push(String(item.text)); var k = item.children || []; for (var i = 0; i < k.length; i++) texts(k[i], out); return out }
     property var bad: []
@@ -84,6 +93,14 @@ ShellRoot {
         if (find(find(tsheet, "tback-ring-272"), "timerLiquid").visible) bad.push("liquid behind the ring look");
         if (!find(tsheet, "timer-ring-7").urgent || !find(find(tsheet, "tback-ring-7"), "timerUrgent").visible) bad.push("no red pulse in the last 10 seconds");
         if (find(tsheet, "timer-ring-272").urgent) bad.push("urgent with minutes left");
+        if (texts(find(wsheet, "sw-ring-745"), []).join("|").indexOf("12:25") < 0) bad.push("stopwatch ring: no time");
+        if (Math.abs(find(find(wsheet, "sw-ring-745"), "stopwatchRing").fill - 25 / 60) > 0.001) bad.push("stopwatch ring does not fill by the minute");
+        var wc = texts(find(wsheet, "sw-chip-745"), []).join("|");
+        if (wc.indexOf("17|:|52") < 0 || wc.indexOf("12:25") < 0) bad.push("stopwatch chip (the clock and the chip) " + wc);
+        if (texts(find(wsheet, "sw-tiles-745"), []).filter(x => /^\d$/.test(x)).join("") !== "1225") bad.push("stopwatch tiles");
+        if (texts(find(wsheet, "sw-ring-3725"), []).join("|").indexOf("1:02:05") < 0) bad.push("stopwatch past an hour");
+        if (find(find(wsheet, "sw-chip-745"), "stopwatchRing").visible) bad.push("a ring on the chip look");
+        if (Quickshell.env("SHOT")) wsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/stopwatch.png"));
         if (Quickshell.env("SHOT")) tsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/timer.png"));
         var d = Quickshell.env("SHOT"); if (d) { sheet.grabToImage(r => r.saveToFile(d + "/rest.png")); msheet.grabToImage(r => r.saveToFile(d + "/music.png")) }
         root.r0 = find(find(find(msheet, "music-clock"), "musicDisc"), "musicSpin").rotation;
@@ -113,6 +130,9 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'pill.musicShown ? musicFace.implicitWidth' "$p" && grep -qF 'NotchRest.MusicFace' "$p" \
   && grep -qF 'pill.timerShown ? timerFace.implicitWidth' "$p" && grep -qF 'NotchRest.TimerBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" && ! grep -qF 'NotchRest.TimerBack' "$p" \
   && grep -qF 'YEMI-Shell: timer on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
+  && grep -qF 'pill.stopwatchShown ? stopwatchFace.implicitWidth' "$p" && grep -qF 'NotchRest.StopwatchFace' "$p" \
+  && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
+  && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF '(win.restMusic || win.restTimer) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }

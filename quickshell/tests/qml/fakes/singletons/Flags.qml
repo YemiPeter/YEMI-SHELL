@@ -35,6 +35,7 @@ Singleton {
     property bool islandRestSmartBattery: false
     property string islandRestMusic: "clock"
     property string islandRestTimer: "ring"
+    property string islandRestStopwatch: "ring"
     property bool islandRestTimerUrgent: true
     property string islandDisplayLook: "horizon"
     property string islandVolumeLook: "wave"
