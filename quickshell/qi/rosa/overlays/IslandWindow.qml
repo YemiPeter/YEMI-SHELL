@@ -145,9 +145,10 @@ PanelWindow {
     Timer { id: hoverOpenTimer; interval: IslandConfig.s("shelfHoverDelay"); onTriggered: if (win.hoverMayOpen()) { win.dashboardRequested = true; win.hoverOpened = true } }
     Timer { id: hoverCloseTimer; interval: IslandConfig.s("shelfCollapseDelay")
             onTriggered: if (win.hoverOpened && !win.pointerIn && !win.dashboardPointerInside && !NativeSettings.ShelfState.holdOpen) { win.hoverOpened = false; win.dashboardRequested = false } }
-    onPointerInChanged: { if (pointerIn) { hoverCloseTimer.stop(); if (hoverOpenOn) hoverOpenTimer.restart() } else { hoverOpenTimer.stop(); if (hoverOpened) hoverCloseTimer.restart() } }
-    onDashboardPointerInsideChanged: { if (dashboardPointerInside) hoverCloseTimer.stop(); else if (hoverOpened && !pointerIn) hoverCloseTimer.restart() }
-    onDashboardRequestedChanged: if (!dashboardRequested) hoverOpened = false
+    Connections { target: win   // its own listener: the window already has handlers of these names
+        function onPointerInChanged() { if (win.pointerIn) { hoverCloseTimer.stop(); if (win.hoverOpenOn) hoverOpenTimer.restart() } else { hoverOpenTimer.stop(); if (win.hoverOpened) hoverCloseTimer.restart() } }
+        function onDashboardPointerInsideChanged() { if (win.dashboardPointerInside) hoverCloseTimer.stop(); else if (win.hoverOpened && !win.pointerIn) hoverCloseTimer.restart() }
+        function onDashboardRequestedChanged() { if (!win.dashboardRequested) win.hoverOpened = false } }
     // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)
     Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }
     property bool dashboardCover:false
