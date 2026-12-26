@@ -668,8 +668,8 @@ PanelWindow {
         switch (win.hub.kind) {
         case "peri":
             return win.hub.flashFraction;
-        case "timer":
-            return Timers.soonest ? Timers.progress(Timers.soonest) : -1;
+        case "timer": // YEMI-Shell: no rim under the timer face
+            return QsSingletons.Flags.islandRestTimer !== "off" ? -1 : Timers.soonest ? Timers.progress(Timers.soonest) : -1;
         case "media":
             return Media.hasPosition ? Media.progress : -1;
         }

@@ -2376,6 +2376,16 @@ def rosawintimer(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawintimer)
 
+# ... and no rosa progress rim round the island while the timer face shows its own ring or liquid
+def rosatimernorim(s):
+    if 'YEMI-Shell: no rim under the timer face' not in s:
+        old = '        case "timer":\n            return Timers.soonest ? Timers.progress(Timers.soonest) : -1;\n'
+        assert s.count(old) == 1, 'rim timer'
+        s = s.replace(old, '        case "timer": // YEMI-Shell: no rim under the timer face\n            return QsSingletons.Flags.islandRestTimer !== "off" ? -1 : Timers.soonest ? Timers.progress(Timers.soonest) : -1;\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosatimernorim)
+
 # Owner, 2026-12-26: a running timer shows on the island itself (the timer face), not in the left side bubble.
 def rosaislandtimer(s):
     s = add_import(s, 'import "../../../singletons" as QsSingletons')
