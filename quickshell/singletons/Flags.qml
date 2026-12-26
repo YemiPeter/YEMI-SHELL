@@ -95,6 +95,10 @@ Singleton {
     property alias islandTrayLook: adapter.islandTrayLook
     property alias islandSoundLook: adapter.islandSoundLook
     property alias islandAiLook: adapter.islandAiLook
+    property alias pomodoroFocus: adapter.pomodoroFocus
+    property alias pomodoroBreak: adapter.pomodoroBreak
+    property alias pomodoroLongBreak: adapter.pomodoroLongBreak
+    property alias pomodoroRounds: adapter.pomodoroRounds
     property alias islandClipLook: adapter.islandClipLook
     property alias islandLiveLook: adapter.islandLiveLook
     property alias islandAwakeLook: adapter.islandAwakeLook
@@ -283,6 +287,10 @@ Singleton {
             property string islandTrayLook: "big"
             property string islandSoundLook: "devices"
             property string islandAiLook: "sessions"
+            property int pomodoroFocus: 25
+            property int pomodoroBreak: 5
+            property int pomodoroLongBreak: 15
+            property int pomodoroRounds: 4
             property string islandClipLook: "board"
             property string islandLiveLook: "list"
             property string islandAwakeLook: "ruler"

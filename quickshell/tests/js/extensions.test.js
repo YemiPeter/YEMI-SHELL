@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/extensions/extensions.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,HEAD_H,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine};", C);
+vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,HEAD_H,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine,toolHeight,POMODORO,stepValue,progress,phaseName,timerMinutes,minutesLabel,addLap,fileTitle};", C);
 const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -36,7 +36,9 @@ test("size: the row alone, or a tool on its own with its header", () => {
     const rest = X.size("", 1), open = X.size("timer", 1);
     assert.strictEqual(rest.width, X.VISIBLE * X.CELL + X.MARGIN);
     assert.strictEqual(rest.height, X.CELL_H + X.MARGIN);
-    assert.strictEqual(open.height, X.HEAD_H + X.GAP + X.TOOL_H + X.MARGIN);
+    assert.strictEqual(open.height, X.HEAD_H + X.GAP + X.toolHeight("timer") + X.MARGIN);
+    assert.strictEqual(X.toolHeight("notes"), X.TOOL_H);                         // a small tool: the usual card
+    assert.ok(X.toolHeight("pomodoro") > X.toolHeight("timer") && X.toolHeight("timer") > X.TOOL_H);   // room to set lengths
     assert.strictEqual(open.width, rest.width);
     assert.strictEqual(X.size("clipboard", 1).height, rest.height);  // a page, not a tool
     assert.strictEqual(X.size("nope", 1).height, rest.height);
@@ -96,4 +98,30 @@ test("pomodoro and notes lines", () => {
     assert.strictEqual(X.pomodoroLine("longBreak", 4, true), "Long break · 4 done");
     assert.strictEqual(X.noteLine("Buy milk\nand eggs"), "Buy milk");
     assert.strictEqual(X.noteLine("x".repeat(80)).length, 60);
+});
+
+test("Pomodoro lengths step within their limits", () => {
+    assert.strictEqual(X.stepValue(25, X.POMODORO.focus, 1), 30);
+    assert.strictEqual(X.stepValue(90, X.POMODORO.focus, 1), 90);       // no more than 90 min
+    assert.strictEqual(X.stepValue(5, X.POMODORO.focus, -1), 5);
+    assert.strictEqual(X.stepValue(1, X.POMODORO.brk, -1), 1);
+    assert.strictEqual(X.stepValue(4, X.POMODORO.rounds, 1), 5);
+    assert.strictEqual(X.stepValue(8, X.POMODORO.rounds, 1), 8);
+    assert.strictEqual(X.progress(15 * 60000, 25 * 60), 0.4);
+    assert.strictEqual(X.progress(1, 0), 0);
+    assert.strictEqual(X.phaseName("longBreak"), "Long break");
+    assert.strictEqual(X.phaseName("work"), "Focus");
+});
+
+test("Timer minutes, laps and recording names", () => {
+    assert.strictEqual(X.timerMinutes(10, 1), 11);
+    assert.strictEqual(X.timerMinutes(1, -1), 1);
+    assert.strictEqual(X.timerMinutes(600, 1), 600);
+    assert.strictEqual(X.timerMinutes(undefined, 0), 10);
+    assert.strictEqual(X.minutesLabel(45), "45 min");
+    assert.strictEqual(X.minutesLabel(60), "1 h");
+    assert.strictEqual(X.minutesLabel(75), "1 h 15 min");
+    const laps = X.addLap(X.addLap([], 1000), 3500);
+    assert.deepStrictEqual(J(laps), [{ n: 2, at: 3500, split: 2500 }, { n: 1, at: 1000, split: 1000 }]);
+    assert.strictEqual(X.fileTitle("/home/y/Videos/Screen recording 2026-12-26 10-01-02.mp4"), "Screen recording 2026-12-26 10-01-02");
 });

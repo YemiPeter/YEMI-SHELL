@@ -3,7 +3,8 @@
 # Command Center): it loads against the real shell, shows the 21 icons in order, a tool icon opens the
 # tool on its own (header with a back key, its card; the row steps away), back returns to the row, every tool loads, the stopwatch and
 # timer run, notes are kept (in a throwaway home), Do Not Disturb flips Flags.dnd (in a throwaway state
-# folder), Clipboard asks for its page and Stats for Home's stats view. Checks that rosa's page 8 is the Extensions page (patch
+# folder), Clipboard asks for its page and Stats for Home's stats view, Pomodoro's Focus + saves a longer focus
+# that the timer uses, and the Timer starts the minutes set on it. Checks that rosa's page 8 is the Extensions page (patch
 # rosaextensions). SHOT=<dir> saves a picture of the row and of each tool there.
 #   bash quickshell/tests/qml/extensions.sh        exit 0 = pass
 set -u
@@ -94,7 +95,18 @@ ShellRoot {
         () => snap("tool-notes"),
         () => { ext.choose("timer"); TimerState.start(5 * 60000); },
         () => { if (!TimerState.running) bad.push("timer not running"); snap("tool-timer"); },
-        () => TimerState.cancel()
+        () => TimerState.cancel(),
+        // Pomodoro lengths are the owner's: + on Focus saves 30 min and the timer uses it
+        () => { QsS.Flags.pomodoroFocus = 25; ext.choose("pomodoro") },
+        () => { var st = find(ext, "extPomoFocus"); if (!st) { bad.push("no focus stepper"); return }
+                st.up() },
+        () => { if (QsS.Flags.pomodoroFocus !== 30) bad.push("focus step " + QsS.Flags.pomodoroFocus);
+                if (PomodoroState.t.focusTime !== 1800) bad.push("timer focus " + PomodoroState.t.focusTime);
+                QsS.Flags.pomodoroFocus = 25 },
+        // the Timer starts the minutes set with − and +
+        () => { ext.choose("timer") },
+        () => { var p = find(ext, "extTool-timer"); p.minutes = 7; find(ext, "extTimerKey").pressed() },
+        () => { if (!TimerState.running || Math.round(TimerState.totalMs / 60000) !== 7) bad.push("custom timer " + TimerState.totalMs); TimerState.cancel() },
     ]
     Timer {
         interval: 500; running: true; repeat: true

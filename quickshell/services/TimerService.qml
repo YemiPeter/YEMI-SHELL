@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
+import "../singletons" as QsSingletons
 
 // Pomodoro / timer service. Ported from Waffle iNiR TimerService: Config and
 // Translation dropped for safe defaults and plain English. Drives its own 1s
@@ -11,11 +12,13 @@ import Quickshell.Services.Notifications
 Singleton {
     id: root
 
-    // ── Safe defaults (no Config) ─────────────────────────────────────────
-    readonly property int focusTime: 1500        // 25 min
-    readonly property int breakTime: 300         // 5 min
-    readonly property int longBreakTime: 900     // 15 min
-    readonly property int cyclesBeforeLongBreak: 4
+    // ── Lengths: the owner's, set from the island's Pomodoro tool (Flags; 2026-12-26), in seconds ──
+    readonly property int focusTime: Math.max(5, Math.min(90, QsSingletons.Flags.pomodoroFocus || 25)) * 60
+    readonly property int breakTime: Math.max(1, Math.min(30, QsSingletons.Flags.pomodoroBreak || 5)) * 60
+    readonly property int longBreakTime: Math.max(5, Math.min(60, QsSingletons.Flags.pomodoroLongBreak || 15)) * 60
+    readonly property int cyclesBeforeLongBreak: Math.max(2, Math.min(8, QsSingletons.Flags.pomodoroRounds || 4))
+    // the whole length of the phase running now (for a progress ring)
+    readonly property int phaseTime: currentPhase === "focus" ? focusTime : currentPhase === "longBreak" ? longBreakTime : breakTime
 
     // ── State ─────────────────────────────────────────────────────────────
     property bool pomodoroRunning: false

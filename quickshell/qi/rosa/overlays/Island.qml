@@ -107,6 +107,8 @@ Scope {
             return "call";
         if (root.gtaOn)
             return "gta";
+        if (IslandConfig.on("record") && Recorder.active) // YEMI-Shell: island recorder
+            return "record";
         if (IslandConfig.on("timer") && Timers.anyRunning
             && root.leftKind !== "timer")
             return "timer";

@@ -59,6 +59,16 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Extensions capture tools, 2026-12-26 (fixed):** Screen record, Colour picker and Text grab opened the
+  Quickintosh capture overlay, a second full window that bounced in over the island and needed Esc to leave. They
+  now use the native tools from `services/QuickTools.qml`: `scripts/screen-record.sh` (slurp for an area, or the
+  focused screen; wf-recorder, optional desktop sound), `hyprpicker` (one click, copied) and slurp + grim +
+  tesseract (read and copied). Esc still cancels the native area selector. Rosa's island had a recording pill
+  design that nothing switched on except its demo: it now shows while the recorder runs (patch
+  `islandrecordkind`), and rosa's Stop and Live activities' Stop stop the recorder. Not tested by machine: the
+  colour pick and text grab clicks (they need the owner's mouse).
+- **Pomodoro lengths, 2026-12-26 (fixed):** focus, break, long break and rounds were fixed at 25 / 5 / 15 / 4 in
+  `services/TimerService.qml`; they are settings now (`Flags.pomodoro*`) with − and + on the island's Pomodoro.
 
 - **Notifications only reached the corner (2026-12-26, fixed).** Quickintosh's `settings-preferences.json`
   `notifications.placement` defaults to `"corner"`, so `NotifService.pushPopup` never handed notifications to rosa's

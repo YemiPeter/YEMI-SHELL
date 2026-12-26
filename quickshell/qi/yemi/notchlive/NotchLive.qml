@@ -8,6 +8,7 @@
 // Every activity's keys act right there (pause, stop, skip, join, turn off...).
 import QtQuick
 import qs.qi.services
+import qs.qi.rosa.services
 import "../islandstyle.js" as ST
 import "../notchhome/notchhome.js" as NH
 import "../../../services" as QsSvc
@@ -30,7 +31,8 @@ Item {
     // what runs now, as plain data (tests hand in their own)
     property var srcOverride: null
     readonly property var src: srcOverride || ({
-        recording: { on: CaptureState.recording, time: CaptureState.recording ? CaptureState.recordTime : "" },
+        // the island's own recorder (Extensions: scripts/screen-record.sh, rosa's Recorder) or the capture overlay's
+        recording: { on: Recorder.active || CaptureState.recording, time: Recorder.active ? Recorder.clock : CaptureState.recording ? CaptureState.recordTime : "" },
         timer: { running: TimerState.running, firing: TimerState.firing, remainingMs: TimerState.remainingMs, totalMs: TimerState.totalMs,
                  paused: !TimerState.running && !TimerState.firing && TimerState.remainingAtPauseMs > 0, endsAt: TimerState.endsAtMs },
         focus: { on: PomodoroState.t.pomodoroRunning, running: PomodoroState.running, phase: PomodoroState.phase,
@@ -61,7 +63,7 @@ Item {
     function act(a, key) {
         if (!a) return;
         switch (a.kind + ":" + key) {
-        case "rec:stop": CaptureState.send({ action: "stopRecord" }); break;
+        case "rec:stop": if (Recorder.active) Recorder.stop(); else CaptureState.send({ action: "stopRecord" }); break;
         case "timer:pause": TimerState.pause(); break;
         case "timer:play": TimerState.resume(); break;
         case "timer:cancel": TimerState.cancel(); break;

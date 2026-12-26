@@ -22,5 +22,5 @@ Singleton {
  }
  Process {id:check;command:["kill","-0",String(root.pid)];onExited:code=>{root.active=code===0;if(!root.active)root.pid=0}}
  Timer {interval:1000;repeat:true;running:root.pid>0;onTriggered:{if(!check.running)check.running=true;root.elapsed=Math.max(0,Math.floor(Date.now()/1000-root.startedAt))}}
- function stop(){if(root.active)Quickshell.execDetached(["rice-shell","action","screen-record"])}
+ function stop(){if(root.active)Quickshell.execDetached([Quickshell.shellDir+"/scripts/screen-record.sh","stop"])} // YEMI-Shell: island recorder
 }

@@ -1,13 +1,16 @@
 // YEMI-Shell: the small tools behind the Extensions icons (owner, 2026-12-25), each on the lifted card under
 // the row: a big readout on the left (the time, the colour, the answer), its keys and choices on the right.
-// They drive the shell's own services (capture, pomodoro, timer, stopwatch, notes, night light,
-// Do Not Disturb); the calculator asks qalc. Words and sums in extensions.js.
+// They drive the shell's own services (pomodoro, timer, stopwatch, notes, night light, Do Not Disturb); the
+// capture tools use the native tools through services/QuickTools.qml (no overlay of their own, 2026-12-26); the
+// calculator asks qalc. Words and sums in extensions.js.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.qi.services
+import qs.qi.rosa.services
+import "../../../services" as QsServices
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "../../../singletons" as QsSingletons
@@ -56,103 +59,205 @@ Item {
 
     function copy(text) { if (text) Quickshell.execDetached(["wl-copy", "--", String(text)]) }
 
-    // ── Screen record ─────────────────────────────────────────────
-    Component { id: record; Pane {
+    // a raised round key with its word under it (the capture and clock tools)
+    component Labelled: Item {
+        id: lk
+        property string glyph; property string word; property bool filled: false; property color tint: tools.accent; property real s: 40; property bool on: true
+        signal pressed()
+        implicitWidth: Math.max(s, 48) * tools.u; implicitHeight: (s + 16) * tools.u
+        Layout.preferredWidth: implicitWidth; Layout.preferredHeight: implicitHeight
+        opacity: on ? 1 : 0.35
+        NW.RaisedKey { anchors.horizontalCenter: parent.horizontalCenter; size: lk.s * tools.u; filled: lk.filled; accent: lk.tint; glyph: lk.glyph; active: lk.on; onPressed: lk.pressed() }
+        Text { y: (lk.s + 3) * tools.u; anchors.horizontalCenter: parent.horizontalCenter; text: lk.word; color: ST.C.textDim; font.pixelSize: ST.T.xs * tools.u }
+    }
+    // − value + : one Pomodoro length
+    component Stepper: Rectangle {
+        id: st
+        property string word; property string value; signal down(); signal up()
+        implicitWidth: 118 * tools.u; implicitHeight: 52 * tools.u
+        radius: ST.R.well * tools.u; color: ST.C.well
+        Text { x: 10 * tools.u; y: 6 * tools.u; text: st.word; color: ST.C.textDim; font.pixelSize: ST.T.xs * tools.u }
+        Text { x: 10 * tools.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 6 * tools.u; text: st.value; color: ST.C.text
+               font.pixelSize: ST.T.xl * tools.u; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+        Row { anchors.right: parent.right; anchors.rightMargin: 6 * tools.u; anchors.verticalCenter: parent.verticalCenter; spacing: 4 * tools.u
+            NW.RaisedKey { size: 22 * tools.u; filled: false; glyph: "\u{f0374}"; onPressed: st.down() }
+            NW.RaisedKey { size: 22 * tools.u; filled: false; glyph: "\u{f0415}"; onPressed: st.up() } }
+    }
+
+    // ── Screen record: the native tools, no overlay of its own ────
+    Component { id: record; ColumnLayout {
+        id: recPane
         objectName: "extTool-record"
-        ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
-            Big { text: CaptureState.recording ? CaptureState.recordTime : "0:00"; color: CaptureState.recording ? ST.C.bad : ST.C.text }
-            Sub { text: CaptureState.recording ? "Tap stop to save it to your Videos" : "Pick an area or a screen, then it records" }
+        anchors.fill: parent; spacing: 8 * tools.u
+        readonly property bool on: Recorder.active
+        RowLayout { Layout.fillWidth: true; spacing: 16 * tools.u
+            ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
+                Big { objectName: "extRecordTime"; text: recPane.on ? Recorder.clock : "0:00"; color: recPane.on ? ST.C.bad : ST.C.text }
+                Sub { text: recPane.on ? "Recording · the red dot on the island shows it too"
+                          : QsServices.QuickTools.lastRecording ? "Last: " + X.fileTitle(QsServices.QuickTools.lastRecording)
+                          : "Drag an area, or record the whole screen" }
+            }
+            Labelled { objectName: "extRecordArea"; visible: !recPane.on; glyph: "\u{f0489}"; word: "Area"; s: 48; filled: true; tint: ST.C.bad
+                       onPressed: { tools.closeIsland(); QsServices.QuickTools.record("area") } }
+            Labelled { objectName: "extRecordScreen"; visible: !recPane.on; glyph: "\u{f0379}"; word: "Screen"; s: 48; filled: true; tint: ST.C.bad
+                       onPressed: { tools.closeIsland(); QsServices.QuickTools.record("screen") } }
+            Labelled { objectName: "extRecordStop"; visible: recPane.on; glyph: "\u{f04db}"; word: "Stop"; s: 56; filled: true; tint: ST.C.bad
+                       onPressed: QsServices.QuickTools.stopRecording() }
         }
-        Key { objectName: "extRecordKey"; size: 56 * tools.u; accent: ST.C.bad
-              glyph: CaptureState.recording ? "\u{f04db}" : "\u{f044a}"
-              onPressed: { if (CaptureState.recording) CaptureState.send({ action: "stopRecord" }); else { tools.closeIsland(); CaptureState.launch("record") } } }
+        Row { spacing: 8 * tools.u
+            Pill { objectName: "extRecordSound"; text: QsServices.QuickTools.recordSound ? "✓ With sound" : "With sound"; lit: QsServices.QuickTools.recordSound
+                   onPressed: QsServices.QuickTools.recordSound = !QsServices.QuickTools.recordSound }
+            Pill { text: "Play last"; visible: !!QsServices.QuickTools.lastRecording; onPressed: { tools.closeIsland(); QsServices.QuickTools.playLast() } }
+            Pill { text: "Videos folder"; onPressed: { tools.closeIsland(); QsServices.QuickTools.openVideos() } }
+        }
     } }
 
-    // ── Colour picker ─────────────────────────────────────────────
-    Component { id: colorTool; Pane {
+    // ── Colour picker: hyprpicker, one click ──────────────────────
+    Component { id: colorTool; ColumnLayout {
+        id: colPane
         objectName: "extTool-color"
-        Rectangle { Layout.preferredWidth: 84 * tools.u; Layout.preferredHeight: 84 * tools.u; radius: ST.R.well * tools.u
-            color: CaptureState.pickedColor || ST.C.well; border.width: 1; border.color: "#26ffffff"
-            Sub { anchors.centerIn: parent; visible: !CaptureState.pickedColor; text: "None yet" } }
-        ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
-            Big { text: CaptureState.pickedColor ? String(CaptureState.pickedColor).toUpperCase() : "No colour yet"; font.pixelSize: (CaptureState.pickedColor ? ST.T.d2 : ST.T.d1) * tools.u }
-            Sub { text: CaptureState.pickedColor ? "Copied. Tap the code to copy it again" : "Click any pixel on screen to copy its colour" }
-            TapHandler { onTapped: tools.copy(CaptureState.pickedColor) }
+        anchors.fill: parent; spacing: 8 * tools.u
+        readonly property string c: QsServices.QuickTools.lastColor
+        RowLayout { Layout.fillWidth: true; spacing: 16 * tools.u
+            Rectangle { Layout.preferredWidth: 72 * tools.u; Layout.preferredHeight: 72 * tools.u; radius: ST.R.well * tools.u
+                color: colPane.c || ST.C.well; border.width: 1; border.color: "#26ffffff"
+                Sub { anchors.centerIn: parent; width: implicitWidth; visible: !colPane.c; text: "None" } }
+            ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
+                Big { objectName: "extColorCode"; text: colPane.c || "No colour yet"; font.pixelSize: (colPane.c ? ST.T.d2 : ST.T.d1) * tools.u
+                      TapHandler { onTapped: QsServices.QuickTools.copy(parent.text) } }
+                Sub { text: colPane.c ? "Copied. Tap a colour to copy it again" : "Click any pixel on screen; Esc cancels" }
+            }
+            Labelled { objectName: "extPickKey"; glyph: "\u{f020a}"; word: "Pick"; s: 52; filled: true
+                       onPressed: { tools.closeIsland(); QsServices.QuickTools.pickColor() } }
         }
-        Key { objectName: "extPickKey"; size: 56 * tools.u; glyph: "\u{f020a}"
-              onPressed: { tools.closeIsland(); CaptureState.launch("color") } }
+        Row {
+            spacing: 6 * tools.u
+            Repeater {
+                model: QsServices.QuickTools.colors
+                Rectangle { required property string modelData
+                    width: 30 * tools.u; height: 30 * tools.u; radius: 8 * tools.u; color: modelData; border.width: 1; border.color: "#33ffffff"
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: QsServices.QuickTools.copy(modelData) } }
+            }
+            Sub { visible: QsServices.QuickTools.colors.length === 0; width: implicitWidth; text: "Your last colours show here" }
+        }
     } }
 
-    // ── Text grab ─────────────────────────────────────────────────
-    Component { id: textTool; Pane {
+    // ── Text grab: drag a box, its words are copied ───────────────
+    Component { id: textTool; RowLayout {
+        id: txtPane
         objectName: "extTool-text"
-        id: textPane
-        readonly property string last: CaptureState.textHistory.length ? CaptureState.textHistory[0] : ""
-        ColumnLayout { Layout.fillWidth: true; Layout.fillHeight: true; spacing: 6 * tools.u
-            Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: ST.R.well * tools.u; color: ST.C.well
-                Text { anchors.fill: parent; anchors.margins: 10 * tools.u
-                       text: textPane.last || "Select part of the screen and its words are copied."
-                       color: textPane.last ? ST.C.text : ST.C.textDim
-                       wrapMode: Text.Wrap; elide: Text.ElideRight; maximumLineCount: 3
-                       font.pixelSize: ST.T.md * tools.u } }
-        }
-        ColumnLayout { spacing: 10 * tools.u
-            Key { objectName: "extGrabKey"; size: 56 * tools.u; glyph: "\u{f113a}"   // OCR
-                  onPressed: { tools.closeIsland(); CaptureState.open("ocrReview") } }
-            Key { size: 36 * tools.u; filled: false; glyph: "\u{f018f}"; Layout.alignment: Qt.AlignHCenter
-                  visible: !!textPane.last; onPressed: tools.copy(textPane.last) }
+        anchors.fill: parent; spacing: 16 * tools.u
+        readonly property string last: QsServices.QuickTools.lastText
+        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: ST.R.well * tools.u; color: ST.C.well
+            Text { anchors.fill: parent; anchors.margins: 10 * tools.u
+                   text: QsServices.QuickTools.grabError || txtPane.last || "Drag a box round any words on screen: they are read and copied. Esc cancels."
+                   color: txtPane.last && !QsServices.QuickTools.grabError ? ST.C.text : ST.C.textDim
+                   wrapMode: Text.Wrap; elide: Text.ElideRight; maximumLineCount: 6
+                   font.pixelSize: ST.T.md * tools.u } }
+        ColumnLayout { spacing: 6 * tools.u
+            Labelled { objectName: "extGrabKey"; glyph: "\u{f113a}"; word: "Grab"; s: 52; filled: true
+                       onPressed: { tools.closeIsland(); QsServices.QuickTools.grabText() } }
+            Labelled { glyph: "\u{f018f}"; word: "Copy"; s: 34; on: !!txtPane.last; onPressed: QsServices.QuickTools.copy(txtPane.last) }
         }
     } }
 
-    // ── Pomodoro ──────────────────────────────────────────────────
-    Component { id: pomodoro; Pane {
+    // ── Pomodoro: the owner's own lengths ─────────────────────────
+    Component { id: pomodoro; ColumnLayout {
+        id: pomoPane
         objectName: "extTool-pomodoro"
-        ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
-            Big { objectName: "extPomodoroTime"; text: X.clock(PomodoroState.remainingMs) }
-            Sub { text: X.pomodoroLine(PomodoroState.phase, PomodoroState.cyclesCompleted, PomodoroState.running || !PomodoroState.t.pomodoroRunning) }
+        anchors.fill: parent; spacing: 10 * tools.u
+        readonly property var t: PomodoroState.t
+        readonly property bool started: t.pomodoroRunning
+        RowLayout { Layout.fillWidth: true; spacing: 12 * tools.u
+            ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
+                Big { objectName: "extPomodoroTime"; text: X.clock(PomodoroState.remainingMs); font.pixelSize: ST.T.d2 * tools.u }
+                Sub { text: (pomoPane.started ? X.phaseName(PomodoroState.phase) : "Focus") + " · round " + (PomodoroState.cyclesCompleted % pomoPane.t.cyclesBeforeLongBreak + 1)
+                          + " of " + pomoPane.t.cyclesBeforeLongBreak + (pomoPane.started && !PomodoroState.running ? " · paused" : "") }
+                Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 6 * tools.u; radius: height / 2; color: ST.C.track
+                    Rectangle { height: parent.height; radius: parent.radius; color: tools.accent
+                        width: parent.width * (pomoPane.started ? X.progress(PomodoroState.remainingMs, pomoPane.t.phaseTime) : 0) } }
+            }
+            Labelled { glyph: "\u{f0709}"; word: "Reset"; s: 34; on: pomoPane.started; onPressed: PomodoroState.reset() }
+            Labelled { glyph: "\u{f04ad}"; word: "Skip"; s: 34; on: pomoPane.started; onPressed: PomodoroState.skip() }
+            Labelled { objectName: "extPomodoroKey"; glyph: PomodoroState.running ? "\u{f03e4}" : "\u{f040a}"; word: PomodoroState.running ? "Pause" : "Start"; s: 48; filled: true
+                       onPressed: PomodoroState.running ? PomodoroState.pause() : PomodoroState.start() }
         }
-        Key { size: 36 * tools.u; filled: false; glyph: "\u{f0709}"; onPressed: PomodoroState.reset() }
-        Key { size: 36 * tools.u; filled: false; glyph: "\u{f04ad}"; onPressed: PomodoroState.skip() }
-        Key { objectName: "extPomodoroKey"; size: 56 * tools.u
-              glyph: PomodoroState.running ? "\u{f03e4}" : "\u{f040a}"
-              onPressed: PomodoroState.running ? PomodoroState.pause() : PomodoroState.start() }
+        RowLayout { Layout.fillWidth: true; spacing: 8 * tools.u
+            Stepper { objectName: "extPomoFocus"; Layout.fillWidth: true; word: "Focus"; value: QsSingletons.Flags.pomodoroFocus + " min"
+                      onDown: QsSingletons.Flags.pomodoroFocus = X.stepValue(QsSingletons.Flags.pomodoroFocus, X.POMODORO.focus, -1)
+                      onUp: QsSingletons.Flags.pomodoroFocus = X.stepValue(QsSingletons.Flags.pomodoroFocus, X.POMODORO.focus, 1) }
+            Stepper { Layout.fillWidth: true; word: "Break"; value: QsSingletons.Flags.pomodoroBreak + " min"
+                      onDown: QsSingletons.Flags.pomodoroBreak = X.stepValue(QsSingletons.Flags.pomodoroBreak, X.POMODORO.brk, -1)
+                      onUp: QsSingletons.Flags.pomodoroBreak = X.stepValue(QsSingletons.Flags.pomodoroBreak, X.POMODORO.brk, 1) }
+            Stepper { Layout.fillWidth: true; word: "Long break"; value: QsSingletons.Flags.pomodoroLongBreak + " min"
+                      onDown: QsSingletons.Flags.pomodoroLongBreak = X.stepValue(QsSingletons.Flags.pomodoroLongBreak, X.POMODORO.longBrk, -1)
+                      onUp: QsSingletons.Flags.pomodoroLongBreak = X.stepValue(QsSingletons.Flags.pomodoroLongBreak, X.POMODORO.longBrk, 1) }
+            Stepper { Layout.fillWidth: true; word: "Rounds"; value: String(QsSingletons.Flags.pomodoroRounds)
+                      onDown: QsSingletons.Flags.pomodoroRounds = X.stepValue(QsSingletons.Flags.pomodoroRounds, X.POMODORO.rounds, -1)
+                      onUp: QsSingletons.Flags.pomodoroRounds = X.stepValue(QsSingletons.Flags.pomodoroRounds, X.POMODORO.rounds, 1) }
+        }
     } }
 
-    // ── Timer ─────────────────────────────────────────────────────
-    Component { id: timer; Pane {
-        objectName: "extTool-timer"
+    // ── Timer: any number of minutes ──────────────────────────────
+    Component { id: timer; ColumnLayout {
         id: timerPane
+        objectName: "extTool-timer"
+        anchors.fill: parent; spacing: 8 * tools.u
+        property int minutes: X.TIMER_DEFAULT
         readonly property bool set: TimerState.running || TimerState.firing || TimerState.remainingAtPauseMs > 0
-        ColumnLayout { Layout.fillWidth: true; spacing: 6 * tools.u
-            RowLayout { spacing: 10 * tools.u
-                Big { objectName: "extTimerTime"; Layout.fillWidth: false; text: TimerState.firing ? "Done" : X.clock(TimerState.remainingMs); font.pixelSize: ST.T.d2 * tools.u }
-                Sub { text: TimerState.firing ? "Time is up" : TimerState.running ? "Running" : timerPane.set ? "Paused" : "Pick a time" }
+        RowLayout { Layout.fillWidth: true; spacing: 12 * tools.u
+            NW.RaisedKey { visible: !timerPane.set; size: 34 * tools.u; filled: false; glyph: "\u{f0374}"; onPressed: timerPane.minutes = X.timerMinutes(timerPane.minutes, -1) }
+            ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
+                Big { objectName: "extTimerTime"; font.pixelSize: ST.T.d2 * tools.u
+                      text: TimerState.firing ? "Done" : timerPane.set ? X.clock(TimerState.remainingMs) : X.clock(timerPane.minutes * 60000) }
+                Sub { text: TimerState.firing ? "Time is up" : TimerState.running ? "Running · " + X.minutesLabel(Math.round(TimerState.totalMs / 60000)) + " timer"
+                          : timerPane.set ? "Paused" : "Set the minutes, then Start" }
+                Rectangle { visible: timerPane.set; Layout.fillWidth: true; Layout.preferredHeight: 6 * tools.u; radius: height / 2; color: ST.C.track
+                    Rectangle { height: parent.height; radius: parent.radius; color: tools.accent
+                        width: parent.width * (TimerState.totalMs > 0 ? 1 - TimerState.remainingMs / TimerState.totalMs : 0) } }
             }
-            Flow { Layout.fillWidth: true; spacing: 8 * tools.u
-                Repeater { model: X.TIMER_PRESETS
-                    Pill { required property int modelData; text: modelData + " min"
-                           lit: TimerState.totalMs === modelData * 60000 && (TimerState.running || TimerState.remainingAtPauseMs > 0)
-                           onPressed: TimerState.start(modelData * 60000) } }
-            }
+            NW.RaisedKey { visible: !timerPane.set; size: 34 * tools.u; filled: false; glyph: "\u{f0415}"; onPressed: timerPane.minutes = X.timerMinutes(timerPane.minutes, 1) }
+            Labelled { visible: timerPane.set && !TimerState.firing; glyph: "\u{f0415}"; word: "+1 min"; s: 34
+                       onPressed: { if (TimerState.running) TimerState.endsAtMs += 60000; else TimerState.remainingAtPauseMs += 60000; TimerState.totalMs += 60000 } }
+            Labelled { visible: timerPane.set; glyph: "\u{f0156}"; word: TimerState.firing ? "Dismiss" : "Cancel"; s: 34
+                       onPressed: TimerState.firing ? TimerState.dismissFiring() : TimerState.cancel() }
+            Labelled { objectName: "extTimerKey"; visible: !TimerState.firing; s: 48; filled: true
+                       glyph: TimerState.running ? "\u{f03e4}" : "\u{f040a}"
+                       word: TimerState.running ? "Pause" : timerPane.set ? "Resume" : "Start"
+                       onPressed: TimerState.running ? TimerState.pause() : timerPane.set ? TimerState.resume() : TimerState.start(timerPane.minutes * 60000) }
         }
-        Key { size: 36 * tools.u; filled: false; glyph: "\u{f0156}"; visible: timerPane.set
-              onPressed: TimerState.firing ? TimerState.dismissFiring() : TimerState.cancel() }
-        Key { objectName: "extTimerKey"; size: 56 * tools.u; visible: timerPane.set && !TimerState.firing
-              glyph: TimerState.running ? "\u{f03e4}" : "\u{f040a}"
-              onPressed: TimerState.running ? TimerState.pause() : TimerState.resume() }
+        Flow { Layout.fillWidth: true; spacing: 8 * tools.u; visible: !timerPane.set
+            Repeater { model: [1, 5, 10, 15, 25, 45, 60]
+                Pill { required property int modelData; text: X.minutesLabel(modelData); lit: timerPane.minutes === modelData
+                       onPressed: timerPane.minutes = modelData } }
+        }
     } }
 
-    // ── Stopwatch ─────────────────────────────────────────────────
-    Component { id: stopwatch; Pane {
+    // ── Stopwatch: with laps ──────────────────────────────────────
+    Component { id: stopwatch; RowLayout {
         objectName: "extTool-stopwatch"
-        ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
+        anchors.fill: parent; spacing: 16 * tools.u
+        ColumnLayout { Layout.fillWidth: true; Layout.fillHeight: true; spacing: 4 * tools.u
             Big { objectName: "extStopwatchTime"; text: X.stopwatch(StopwatchState.elapsedMs) }
             Sub { text: StopwatchState.running ? "Running" : StopwatchState.elapsedMs > 0 ? "Stopped" : "Ready" }
+            Repeater {
+                model: QsServices.QuickTools.laps.slice(0, 3)
+                RowLayout { required property var modelData; Layout.fillWidth: true
+                    Text { text: "Lap " + modelData.n; color: ST.C.textDim; font.pixelSize: ST.T.sm * tools.u }
+                    Item { Layout.fillWidth: true }
+                    Text { text: "+" + X.stopwatch(modelData.split); color: ST.C.textDim; font.pixelSize: ST.T.sm * tools.u; font.features: { "tnum": 1 } }
+                    Text { text: X.stopwatch(modelData.at); color: ST.C.text; font.pixelSize: ST.T.sm * tools.u; font.features: { "tnum": 1 } } }
+            }
+            Item { Layout.fillHeight: true }
         }
-        Key { size: 36 * tools.u; filled: false; glyph: "\u{f0709}"; onPressed: StopwatchState.reset() }
-        Key { objectName: "extStopwatchKey"; size: 56 * tools.u
-              glyph: StopwatchState.running ? "\u{f03e4}" : "\u{f040a}"
-              onPressed: StopwatchState.toggle() }
+        Labelled { objectName: "extLapKey"; glyph: "\u{f0954}"; word: "Lap"; s: 34; on: StopwatchState.running
+                   onPressed: QsServices.QuickTools.laps = X.addLap(QsServices.QuickTools.laps, StopwatchState.elapsedMs) }
+        Labelled { glyph: "\u{f0709}"; word: "Reset"; s: 34; on: StopwatchState.elapsedMs > 0
+                   onPressed: { StopwatchState.reset(); QsServices.QuickTools.laps = [] } }
+        Labelled { objectName: "extStopwatchKey"; s: 48; filled: true
+                   glyph: StopwatchState.running ? "\u{f03e4}" : "\u{f040a}"; word: StopwatchState.running ? "Stop" : "Start"
+                   onPressed: StopwatchState.toggle() }
     } }
 
     // ── Calculator ────────────────────────────────────────────────

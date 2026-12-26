@@ -135,7 +135,7 @@ Item {
         opacity: root.toolOpen ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 160 } }
         x: 0; y: head.height + X.GAP * root.u
-        width: parent.width; height: X.TOOL_H * root.u
+        width: parent.width; height: X.toolHeight(root.openKey) * root.u
         ExtTools {
             anchors.fill: parent
             anchors.margins: 16 * root.u

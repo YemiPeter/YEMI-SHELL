@@ -2099,6 +2099,27 @@ def activityaistats(s):
 
 patch('island-shelf/ActivityData.qml', activityaistats)
 
+# Owner, 2026-12-26: the island's Screen record (Extensions) records with scripts/screen-record.sh (slurp +
+# wf-recorder, no overlay). Rosa's Recorder already watches wf-recorder's pid file for its recording pill; its Stop
+# called rosa's `rice-shell` (not here), so it stops through the script.
+def recorderstop(s):
+    old = ' function stop(){if(root.active)Quickshell.execDetached(["rice-shell","action","screen-record"])}'
+    if old in s:
+        s = s.replace(old, ' function stop(){if(root.active)Quickshell.execDetached([Quickshell.shellDir+"/scripts/screen-record.sh","stop"])} // YEMI-Shell: island recorder')
+    return s
+
+patch('rosa/services/Recorder.qml', recorderstop)
+
+def islandrecordkind(s):
+    # ...and the island shows rosa's recording pill while it runs (rosa only showed it in its demo).
+    if 'YEMI-Shell: island recorder' not in s:
+        old = '        if (IslandConfig.on("timer") && Timers.anyRunning\n            && root.leftKind !== "timer")\n            return "timer";\n'
+        assert s.count(old) == 1, 'timer kind'
+        s = s.replace(old, '        if (IslandConfig.on("record") && Recorder.active) // YEMI-Shell: island recorder\n            return "record";\n' + old)
+    return s
+
+patch('rosa/overlays/Island.qml', islandrecordkind)
+
 def rosaweather(s):
     # The Weather page (owner, 2026-12-25, layout C) in place of rosa's forecast (page 1, ShelfForecast): a
     # "now" card with rosa's moving sky, four detail tiles and the week list (qi/yemi/notchweather), on the

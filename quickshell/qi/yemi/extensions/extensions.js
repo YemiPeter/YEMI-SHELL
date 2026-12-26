@@ -55,9 +55,13 @@ var GAP = 10;
 function size(openKey, scale) {
     var k = scale > 0 ? scale : 1;
     var w = VISIBLE * CELL + MARGIN;
-    var h = isTool(openKey) ? HEAD_H + GAP + TOOL_H + MARGIN : CELL_H + MARGIN;
+    var h = isTool(openKey) ? HEAD_H + GAP + toolHeight(openKey) + MARGIN : CELL_H + MARGIN;
     return { width: Math.round(w * k), height: Math.round(h * k) };
 }
+
+// The open tool's card height: TOOL_H, or taller for the tools with more to set (2026-12-26).
+var TOOL_HEIGHTS = { record: 176, color: 176, text: 176, pomodoro: 210, timer: 190, stopwatch: 176 };
+function toolHeight(key) { return TOOL_HEIGHTS[key] || TOOL_H; }
 
 function item(key) { return CATALOG[key] || null; }
 function isTool(key) { var i = item(key); return !!i && i.kind === "tool"; }
@@ -124,3 +128,30 @@ function noteLine(text) {
     var s = String(text || "").trim().split("\n")[0];
     return s.length > 60 ? s.slice(0, 59) + "…" : s;
 }
+
+// ── Tools in full (owner, 2026-12-26: "you can't increase the timer of Pomodoro") ─────────────────────────────
+// Pomodoro lengths the owner can set: [lowest, highest, step], in minutes (rounds: a count).
+var POMODORO = { focus: [5, 90, 5], brk: [1, 30, 1], longBrk: [5, 60, 5], rounds: [2, 8, 1] };
+function stepValue(value, range, dir) {
+    var v = Math.round(+value || range[0]) + (dir > 0 ? range[2] : -range[2]);
+    return Math.max(range[0], Math.min(range[1], v));
+}
+// How far through the running phase (0..1).
+function progress(remainingMs, totalSec) { return totalSec > 0 ? Math.max(0, Math.min(1, 1 - remainingMs / (totalSec * 1000))) : 0; }
+// The phase words on the big readout.
+function phaseName(phase) { return phase === "work" || phase === "focus" ? "Focus" : phase === "longBreak" ? "Long break" : "Break"; }
+
+// Timer: the minutes the owner sets with − and + (1 minute to 10 hours), default 10.
+var TIMER_MIN = 1, TIMER_MAX = 600, TIMER_DEFAULT = 10;
+function timerMinutes(m, delta) { return Math.max(TIMER_MIN, Math.min(TIMER_MAX, Math.round(+m || TIMER_DEFAULT) + delta)); }
+function minutesLabel(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : m + " min"; }
+
+// Stopwatch laps, newest first: { n, at (ms), split (ms since the lap before) }.
+function addLap(laps, at) {
+    var list = laps || [];
+    var prev = list.length ? list[0].at : 0;
+    return [{ n: list.length + 1, at: at, split: at - prev }].concat(list).slice(0, 20);
+}
+
+// A recording's name for the card ("/home/y/Videos/Screen recording 2026-12-26 10-01-02.mp4" -> "… 10-01-02").
+function fileTitle(path) { var p = String(path || "").split("/").pop(); return p.replace(/\.[^.]+$/, ""); }
