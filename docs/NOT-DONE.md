@@ -59,6 +59,15 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+
+- [ ] **Sleep woke straight back up** (2026-12-26 21:27:49, the only suspend in the last 7 days of the journal): asked for
+  through `systemctl suspend`, the kernel entered s2idle and left it about a second later ("PM: suspend entry",
+  "PM: suspend exit"); the owner powered off by hand at 21:29. Cause not known; the enabled wake sources are XHCI (USB),
+  RP09, RP10, AWAC, LID0 and PBTN. Hibernate has still never been tried here.
+- [ ] `scripts/screen-record.sh` finds the focused screen with `hyprctl`, so on Niri a full-screen recording names no screen
+  (fine with one screen, wrong with several).
+- [ ] The recording time on the island starts again from 0:00 if the shell restarts during a recording (`Recorder.qml`
+  sets `startedAt` when it reads the pid file).
 - [x] 2026-12-26 (fixed the same day: `scripts/heat-sensors.sh` finds the processor's own sensor): `services/SystemUsage.qml` `cpuTemp` reads the first thermal zone, which on the owner's laptop is `INT3400 Thermal`, a fixed 20 °C, while the processor (`x86_pkg_temp`, `coretemp`) was at 61 °C. Everything showing the CPU temperature from it is wrong.
 - 2026-12-26: `tests/qml/qi-island.sh` reported bad=1 once while building the charging face, then passed twice in a row with no change (a flaky check; which one was not printed). Watch for it.
 - **Git damaged by a crash, 2026-12-26 (repaired):** the machine went down without a shutdown between 07:01 and
