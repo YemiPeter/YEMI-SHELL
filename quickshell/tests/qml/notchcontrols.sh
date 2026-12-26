@@ -136,7 +136,9 @@ ShellRoot {
         () => { if (root.ran.indexOf("restart") >= 0) bad.push("Restart ran without a full hold");
                 if (find(pc, "powerHold-restart").progress > 0.05) bad.push("the ring did not empty after letting go");
                 find(pc, "powerHold-shutdown").pressed = true },
-        () => { if (find(pc, "powerHold-shutdown").progress <= 0.2) bad.push("the shut down ring is not filling"); snap("power") },
+        () => { if (find(pc, "powerHold-shutdown").progress <= 0.2) bad.push("the shut down ring is not filling");
+                var lq = find(pc, "powerLiquid-shutdown"); if (!lq || lq.level <= 0.2 || !lq.moving) bad.push("the Shut down liquid is not rising");
+                find(pc, "powerTile-lock").splash(); snap("power") },
         () => {},
         () => { if (root.ran.indexOf("shutdown") < 0) bad.push("a full hold did not shut down (stand-in): " + root.ran);
                 find(pc, "powerHold-shutdown").pressed = false;
@@ -145,7 +147,7 @@ ShellRoot {
                 pwr.hasPerformance = false },
         () => { if (find(pc, "powerMode-performance")) bad.push("Performance offered on a machine without it") },
         () => { find(pc, "powerHold-logout").pressed = true },
-        () => { var f = find(pc, "powerLogoutFill"); if (!f || f.width <= 0) bad.push("the Log out bar does not fill while held"); snap("power-logout") },
+        () => { var f = find(pc, "powerLogoutFill"); if (!f || f.level <= 0.2 || !f.moving) bad.push("the Log out liquid does not pour while held"); snap("power-logout") },
         () => { find(pc, "powerHold-logout").pressed = false;
                 if (root.ran.indexOf("logout") < 0) bad.push("a full hold on Log out did not run it (stand-in): " + root.ran) },
         () => { console.log("RESULT NOTCHCONTROLS " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }

@@ -142,3 +142,25 @@ function batteryLine(plugged, toEmpty, toFull, pct) {
     return toEmpty > 0 ? hm(toEmpty) + " left" : "On battery";
 }
 function batteryTint(pct, plugged) { return plugged ? "#69db7c" : pct <= 10 ? "#ff6b6b" : pct <= 20 ? "#ffa94d" : "#69db7c"; }
+
+// ---- liquid fill (owner, 2026-12-26: "a liquid movement" for the hold buttons) ---------------------
+// The points of a wave-topped body of liquid filling a w x h box to `level` (0..1). `dir` "up": it rises from
+// the bottom with a wavy surface; "right": it pours in from the left with a wavy front. `phase` moves the wave
+// (radians), `amp` its height in pixels; the wave calms as the box fills. Returns [{x, y}], closed by the caller.
+function liquid(w, h, level, phase, amp, dir, waves) {
+    var n = 28, pts = [], f = clamp01(level), k = (waves || 1.5) * 2 * Math.PI;
+    var a = (amp || 0) * (1 - 0.55 * f) * (f > 0 && f < 1 ? 1 : 0);
+    var i, t;
+    if (dir === "right") {
+        var front = f * (w + 2 * a) - a;
+        pts.push({ x: 0, y: 0 });
+        for (i = 0; i <= n; i++) { t = i / n; pts.push({ x: front + a * Math.sin(k * t + phase), y: t * h }); }
+        pts.push({ x: 0, y: h });
+    } else {
+        var top = h - f * (h + 2 * a) + a;
+        pts.push({ x: 0, y: h });
+        for (i = 0; i <= n; i++) { t = i / n; pts.push({ x: t * w, y: top + a * Math.sin(k * t + phase) }); }
+        pts.push({ x: w, y: h });
+    }
+    return pts;
+}

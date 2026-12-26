@@ -106,3 +106,21 @@ test("the Power card: tap or hold, the pill's commands, modes and the battery li
     assert.strictEqual(X.batteryTint(8, false), "#ff6b6b");
     assert.strictEqual(X.batteryTint(8, true), "#69db7c");
 });
+
+test("the liquid: rises from the bottom or pours from the left, calm when empty or full", () => {
+    const L = {}; vm.runInNewContext(src + "\nthis.N={liquid};", L);
+    const up = L.N.liquid(100, 80, 0.5, 0, 6, "up");
+    assert.deepStrictEqual(J(up[0]), { x: 0, y: 80 });
+    assert.deepStrictEqual(J(up[up.length - 1]), { x: 100, y: 80 });
+    const surf = up.slice(1, -1).map(p => p.y);
+    assert.ok(Math.max(...surf) - Math.min(...surf) > 1, "a wavy surface");
+    assert.ok(Math.abs(surf.reduce((a, b) => a + b, 0) / surf.length - 40) < 6, "about half full");
+    const empty = L.N.liquid(100, 80, 0, 0, 6, "up").slice(1, -1).map(p => p.y);
+    assert.ok(empty.every(y => y === 80), "empty: nothing shows");
+    const full = L.N.liquid(100, 80, 1, 0, 6, "up").slice(1, -1).map(p => p.y);
+    assert.ok(full.every(y => y === 0), "full: flat to the top");
+    const right = L.N.liquid(200, 40, 0.25, 1, 5, "right");
+    assert.deepStrictEqual(J(right[0]), { x: 0, y: 0 });
+    const xs = right.slice(1, -1).map(p => p.x);
+    assert.ok(Math.abs(xs.reduce((a, b) => a + b, 0) / xs.length - 50) < 8, "a quarter of the way along");
+});

@@ -80,18 +80,36 @@ Item {
                 readonly property var a: N.ACTIONS[modelData]
                 readonly property bool holding: hold.progress > 0
                 readonly property bool danger: modelData === "shutdown" || modelData === "restart"
+                // its liquid: red for Shut down, amber for Restart; Lock and Sleep ripple instead
+                readonly property var liquid: ({ shutdown: ["#ff8787", "#c92a2a"], restart: ["#ffd8a8", "#e8590c"], lock: ["#a5d8ff", "#1c7ed6"], sleep: ["#d0bfff", "#6741d9"] })[modelData]
+                readonly property bool wet: hold.progress > 0.08      // the liquid reaches the words (at the bottom): write them white
+                readonly property bool wetTop: hold.progress > 0.68   // ... and the icon and ring at the top
                 objectName: "powerTile-" + modelData
                 u: pw.u; width: 178 * pw.u; height: 123 * pw.u
                 lifted: ma.pressed
                 scale: ma.pressed ? 0.97 : ma.containsMouse ? 1.02 : 1
                 Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-                G { x: 16 * pw.u; y: 14 * pw.u; text: tile.a.glyph; font.pixelSize: 28 * pw.u; color: tile.holding || (tile.modelData === "shutdown") ? pw.red : ST.C.text }
-                Ring { visible: tile.a.hold; x: parent.width - width - 16 * pw.u; y: 14 * pw.u; v: hold.progress; opacity: tile.holding ? 1 : 0.35 }
+                // the liquid (hold) and the ripple (tap), kept inside the tile's rounded corners
+                ClippingRectangle {
+                    anchors.fill: parent; radius: ST.R.card * pw.u; color: "transparent"
+                    Liquid { objectName: "powerLiquid-" + tile.modelData; anchors.fill: parent; visible: tile.a.hold
+                             level: hold.progress; dir: "up"; amp: 6 * pw.u; c0: tile.liquid[0]; c1: tile.liquid[1] }
+                    Ripple { id: ripple; anchors.fill: parent; tint: tile.liquid[0] }
+                }
+                G { x: 16 * pw.u; y: 14 * pw.u; text: tile.a.glyph; font.pixelSize: 28 * pw.u
+                    color: tile.wetTop ? "white" : tile.holding || tile.modelData === "shutdown" ? pw.red : ST.C.text
+                    Behavior on color { ColorAnimation { duration: 160 } } }
+                Ring { visible: tile.a.hold; x: parent.width - width - 16 * pw.u; y: 14 * pw.u; v: hold.progress; opacity: tile.holding ? 1 : 0.35
+                       tint: tile.wetTop ? "white" : pw.red }
                 Column { x: 16 * pw.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 14 * pw.u
-                    T { text: tile.a.name; font.weight: Font.DemiBold; font.pixelSize: ST.T.xl * pw.u; color: tile.holding || tile.modelData === "shutdown" ? pw.red : ST.C.text }
-                    Dim { text: tile.holding ? "Keep holding…" : tile.a.line; font.pixelSize: ST.T.xs * pw.u } }
+                    T { text: tile.a.name; font.weight: Font.DemiBold; font.pixelSize: ST.T.xl * pw.u
+                        color: tile.wet ? "white" : tile.holding || tile.modelData === "shutdown" ? pw.red : ST.C.text
+                        Behavior on color { ColorAnimation { duration: 160 } } }
+                    Dim { text: tile.holding ? "Keep holding…" : tile.a.line; font.pixelSize: ST.T.xs * pw.u; color: tile.wet ? "#ffeeee" : ST.C.textDim } }
                 Hold { id: hold; objectName: "powerHold-" + tile.modelData; needed: tile.a.hold; pressed: ma.pressed; onDone: pw.run(tile.modelData) }
-                MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
+                MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                            onPressed: m => { if (!tile.a.hold) ripple.splash(m.x, m.y) } }
+                function splash() { ripple.splash(width / 2, height / 2) }
             }
         }
     }
@@ -139,12 +157,8 @@ Item {
                 anchors.fill: parent; radius: 14 * pw.u
                 color: lma.containsMouse ? ST.C.pillHover : ST.C.pill
                 Behavior on color { ColorAnimation { duration: 140 } }
-                Rectangle {
-                    objectName: "powerLogoutFill"
-                    width: parent.width * lhold.progress; height: parent.height
-                    gradient: Gradient { orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: Qt.alpha(pw.red, 0.25) } GradientStop { position: 1; color: Qt.alpha(pw.red, 0.55) } }
-                }
+                Liquid { objectName: "powerLogoutFill"; anchors.fill: parent; level: lhold.progress; dir: "right"; amp: 5 * pw.u
+                         c0: "#ffa8c5"; c1: "#d6336c" }
                 G { x: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: N.ACTIONS.logout.glyph; font.pixelSize: 18 * pw.u
                     color: lhold.progress > 0 ? "white" : ST.C.text }
                 T { x: 42 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: "Log out"; font.weight: Font.DemiBold }
