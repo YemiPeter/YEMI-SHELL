@@ -42,6 +42,7 @@ ShellRoot {
         onTriggered: {
             var A = QsServices.PowerAlerts;
             if (phase === 0) {
+                got = [];                                        // the real battery may be low and have warned already
                 strip.active = true;                             // the strip already up (the unplug)
                 A.fake(64, 0);
                 if (A.step !== 0 || A.critical) bad.push("64% warns");
