@@ -455,6 +455,8 @@ PanelWindow {
     readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop
     // YEMI-Shell: miccam tall
     readonly property bool restMicCam: pill.micCamShown && !win.wide && !win.liftPop
+    // YEMI-Shell: dnd tall
+    readonly property bool restDnd: pill.dndShown && !win.wide && !win.liftPop
     // YEMI-Shell: record tall
     readonly property bool restRecord: win.hub.kind === "record" && QsSingletons.Flags.islandRestRecord !== "off" && !win.wide && !win.liftPop
     // YEMI-Shell: heat tall
@@ -1443,7 +1445,7 @@ PanelWindow {
         }
 
         // YEMI-Shell: pop-ups taller
-        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
+        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
         Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize
@@ -1901,6 +1903,7 @@ PanelWindow {
                     if(!pressed)return
                     // Leave notification swipes and expanded controls to their own handlers.
                     if(win.restMicCam && NativeSettings.MicCam.overMute(point.scenePosition)){handledPress=true;QsSvc.Audio.toggleMicMute();return} // YEMI-Shell: Mute on the camera/mic face
+                    if(win.restDnd && pill.hitsDndOff(point.scenePosition)){handledPress=true;Dnd.turnOff();return} // YEMI-Shell: Turn off on the Do Not Disturb face
                     if(win.restRecord && Recorder.overStop(point.scenePosition)){handledPress=true;Recorder.stop();return} // YEMI-Shell: Stop on the recording face
                     handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
                     if(handledPress)win.expandCompactActivity()
@@ -2303,6 +2306,14 @@ PanelWindow {
                     visible: opacity > 0.003
                 }
 
+                NotchRest.DndBack {
+                    objectName: "dndBack"
+                    held: Dnd.held
+                    anchors.fill: parent
+                    opacity: pill.dndSky && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                }
                 NotchRest.HeatBack {
                     objectName: "heatBack"
                     anchors.fill: parent

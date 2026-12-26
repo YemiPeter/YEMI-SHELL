@@ -210,3 +210,21 @@ test("camera or mic: the looks, app names, who is named first, muted bars", () =
     assert.strictEqual(X.micBar(5, 1, true), 4);
     for (let i = 0; i < 60; i++) { const v = X.micBar(i, i % 6, false); assert.ok(v >= 5 && v <= 22); }
 });
+
+test("do not disturb: the looks, the words, the lights, stars clear of the clock and the moon", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={DNDS,normDnd,lights,dndText,stars};", T);
+    const X = T.R;
+    assert.deepStrictEqual([...X.DNDS], ["sky", "button", "switch", "bell"]);
+    assert.strictEqual(X.normDnd("off"), "sky");
+    assert.strictEqual(X.lights(3), 3); assert.strictEqual(X.lights(12), 4); assert.strictEqual(X.lights(-1), 0);
+    assert.strictEqual(X.dndText(0, false), "Do Not Disturb"); assert.strictEqual(X.dndText(0, true), "Quiet"); assert.strictEqual(X.dndText(3, true), "3 waiting"); assert.strictEqual(X.dndText(120, false), "99+ waiting");
+    const st = [...X.stars(200, 38, 3)];
+    assert.ok(st.length >= 8, "only " + st.length + " stars");
+    for (const s of st) {
+        assert.ok(s.x >= 0 && s.x + s.s <= 200 && s.y >= 0 && s.y + s.s <= 38);
+        assert.ok(Math.abs(s.x - 100) >= 36, "a star on the clock");
+        assert.ok(!(s.x > 150 && s.y > 4 && s.y < 32), "a star on the moon");
+    }
+    assert.ok(![...X.stars(200, 38, 3)].some(s => s.x < 60 && s.y > 11 && s.y < 28), "a star on the lights");
+    assert.strictEqual(X.stars(0, 0, 0).length, 0);
+});

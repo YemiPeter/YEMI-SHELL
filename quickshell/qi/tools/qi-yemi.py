@@ -3968,6 +3968,117 @@ def rosafadewings(s):
     return s
 
 patch('rosa/overlays/IslandDashboard.qml', rosafadewings)
+# Owner, 2026-12-26 ("3, 4, 5, 6"): while Do Not Disturb is on the resting island shows it (DndFace, DndBack), with how many
+# notifications it held back since it was turned on (until they are seen or dismissed). Flags.islandRestDnd. It comes before
+# the charging face and the clock, after everything else.
+def rosadndheld(s):
+    if 'YEMI-Shell: held' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'held ' + what
+            s = s.replace(old, new)
+        one('    function markRead(){unread=[]}\n    function forgetUnread(notification){unread=unread.filter(item=>item!==notification)}\n',
+            '    property var held:[] // YEMI-Shell: held (what Do Not Disturb kept quiet, not seen yet)\n'
+            '    function heldSeen(){if(held.length)held=[]}\n'
+            '    function markRead(){unread=[];heldSeen()}\n'
+            '    function forgetUnread(notification){unread=unread.filter(item=>item!==notification);if(held.includes(notification))held=held.filter(item=>item!==notification)}\n', 'list')
+        one('            root.unread = root.unread.map(item => item === notification ? archived : item)\n',
+            '            root.unread = root.unread.map(item => item === notification ? archived : item)\n'
+            '            if (root.held.includes(notification)) root.held = root.held.map(item => item === notification ? archived : item)\n', 'archive')
+        one('    onDndEnabledChanged: {\n', '    onDndEnabledChanged: {\n        root.heldSeen()\n', 'toggle')
+        one('        if(!root.centerOpened)root.unread=root.unread.concat([notification])\n',
+            '        if(!root.centerOpened)root.unread=root.unread.concat([notification])\n'
+            '        if(!root.centerOpened && root.dndEnabled && !present)root.held=root.held.concat([notification])\n', 'push')
+    return s
+
+patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosadndheld)
+
+def rosadndservice(s):
+    if 'YEMI-Shell: resting' not in s:
+        old = ' function sync() {}\n'
+        assert s.count(old) == 1, 'dnd service'
+        s = s.replace('import Quickshell\n', 'import QtQuick\nimport Quickshell\n', 1).replace(old, old +
+            ' // YEMI-Shell: resting (what the resting island shows; preview(n) pretends for 20 seconds)\n'
+            ' property int pretend: -1\n'
+            ' readonly property bool resting: active || pretend >= 0\n'
+            ' readonly property int held: pretend >= 0 ? pretend : Native.NotifService.held.length\n'
+            ' function preview(n) { pretend = n >= 0 ? n : -1; if (pretend >= 0) previewEnd.restart(); return pretend }\n'
+            ' function turnOff() { if (pretend >= 0) pretend = -1; else Native.NotifService.dndEnabled = false }\n'
+            ' property Timer previewEnd: Timer { interval: 20000; onTriggered: pretend = -1 }\n')
+    return s
+
+patch('rosa/services/Dnd.qml', rosadndservice)
+
+def rosarestdnd(s):
+    if 'YEMI-Shell: dnd face' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'dnd ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: charge face (plugged in while the island rests)\n',
+            '    // YEMI-Shell: dnd face (Do Not Disturb on while the island rests)\n'
+            '    readonly property bool dndShown: QsSingletons.Flags.islandRestDnd !== "off" && Dnd.resting && !pill.hotShown && !pill.lowShown\n'
+            '        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown\n'
+            '        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n'
+            '    readonly property bool dndSky: pill.dndShown && NotchRestJs.normDnd(QsSingletons.Flags.islandRestDnd) === "sky"\n'
+            '    function hitsDndOff(p) { return pill.dndShown && dndFace.hitsOff(p) }\n'
+            '    // YEMI-Shell: charge face (plugged in while the island rests)\n', 'shown')
+        one('islandRestCharge !== "off" && !pill.hotShown && ', 'islandRestCharge !== "off" && !pill.hotShown && !pill.dndShown && ', 'charge')
+        one('!pill.chargeShown && !pill.lowShown && !pill.hotShown\n', '!pill.chargeShown && !pill.lowShown && !pill.hotShown && !pill.dndShown\n', 'rest')
+        one('Math.max(pill.recordShown ? recordFace.implicitWidth : ', 'Math.max(pill.recordShown ? recordFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : ', 'coreW')
+        one('            NotchRest.HeatFace {\n', '''            NotchRest.DndFace {
+                id: dndFace
+                objectName: "dndFace"
+                anchors.centerIn: parent
+                width: implicitWidth
+                h: pill.height
+                look: QsSingletons.Flags.islandRestDnd
+                held: Dnd.held
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.dndShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+            NotchRest.HeatFace {
+''', 'face')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestdnd)
+
+def rosawindnd(s):
+    if 'YEMI-Shell: dnd tall' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'dnd ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: record tall\n', '    // YEMI-Shell: dnd tall\n'
+            '    readonly property bool restDnd: pill.dndShown && !win.wide && !win.liftPop\n    // YEMI-Shell: record tall\n', 'tall')
+        one('win.restRecord || win.restMicCam)', 'win.restRecord || win.restMicCam || win.restDnd)', 'pillH')
+        one('                    if(win.restRecord && Recorder.overStop', '                    if(win.restDnd && pill.hitsDndOff(point.scenePosition)){handledPress=true;Dnd.turnOff();return} // YEMI-Shell: Turn off on the Do Not Disturb face\n'
+            '                    if(win.restRecord && Recorder.overStop', 'press')
+        one('                NotchRest.HeatBack {\n', '''                NotchRest.DndBack {
+                    objectName: "dndBack"
+                    held: Dnd.held
+                    anchors.fill: parent
+                    opacity: pill.dndSky && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                }
+                NotchRest.HeatBack {
+''', 'back')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawindnd)
+
+def rosaipcdnd(s):
+    if 'YEMI-Shell: dnd ipc' not in s:
+        old = '        function heat(deg: int): string {'
+        assert s.count(old) == 1, 'heat ipc'
+        s = s.replace(old, '        function dnd(held: int): string { return String(Dnd.preview(held)); } // YEMI-Shell: dnd ipc (-1 ends the pretend)\n' + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosaipcdnd)
 
 # (kept last, so every change above is checked)
 if fails:

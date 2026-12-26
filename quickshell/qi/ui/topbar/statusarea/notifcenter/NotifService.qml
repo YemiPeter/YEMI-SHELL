@@ -53,8 +53,10 @@ Singleton {
     property int  trackedCount:     0
     property var unread:[]
     readonly property int unreadCount:unread.length
-    function markRead(){unread=[]}
-    function forgetUnread(notification){unread=unread.filter(item=>item!==notification)}
+    property var held:[] // YEMI-Shell: held (what Do Not Disturb kept quiet, not seen yet)
+    function heldSeen(){if(held.length)held=[]}
+    function markRead(){unread=[];heldSeen()}
+    function forgetUnread(notification){unread=unread.filter(item=>item!==notification);if(held.includes(notification))held=held.filter(item=>item!==notification)}
     property var  systemGroupsList: []
     property var  appGroupsList:    []
 
@@ -117,6 +119,7 @@ Singleton {
     property bool centerOpened: false
 
     onDndEnabledChanged: {
+        root.heldSeen()
         if(root.dndEnabled){NotificationAudio.stop();root.dismissGen++}
         NotchState.focusActive = root.dndEnabled
         if (ShellConfig.ready) ShellConfig.options.session.focus = root.dndEnabled
@@ -292,6 +295,7 @@ Singleton {
             })
             _centerModel.setProperty(i, 'notifObj', archived)
             root.unread = root.unread.map(item => item === notification ? archived : item)
+            if (root.held.includes(notification)) root.held = root.held.map(item => item === notification ? archived : item)
             root.rebuild()
             return
         }
@@ -320,6 +324,7 @@ Singleton {
 
         if(!root.dndEnabled)Rosa.VoiceCalls.receiveNotification(notification)
         if(!root.centerOpened)root.unread=root.unread.concat([notification])
+        if(!root.centerOpened && root.dndEnabled && !present)root.held=root.held.concat([notification])
         _centerModel.append({ notifObj: notification, receivedAt: Date.now() })
         root.rebuild()
         const destination='island' /* YEMI-Shell: notif pop: every notification through rosa's island */

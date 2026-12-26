@@ -239,3 +239,23 @@ function micCamWho(app, more, cam) {
 }
 // one voice bar's height at a step (flat when muted)
 function micBar(step, i, muted) { return muted ? 4 : 5 + 17 * Math.abs(Math.sin(step * 0.55 + i * 1.9) * Math.cos(step * 0.21 + i * 0.7)); }
+
+// ---- Do Not Disturb on the resting island (owner, 2026-12-26: "3, 4, 5, 6") -----------------------------------------
+// sky (default), button, switch, bell; Flags.islandRestDnd, "off" keeps the resting clock.
+var DNDS = ["sky", "button", "switch", "bell"];
+function normDnd(v) { return DNDS.indexOf(v) >= 0 ? v : "sky"; }
+var SKY_SIDE = 62;       // the room each side of the clock, for the lights and the moon
+function lights(held) { return Math.max(0, Math.min(4, Math.round(+held || 0))); }
+function dndText(held, short) { return held > 0 ? (held > 99 ? "99+" : Math.round(held)) + " waiting" : short ? "Quiet" : "Do Not Disturb"; }
+// where the stars go: the same every time for a size, spread evenly; never over the clock, the lights (left, only when
+// there are some) or the moon (right)
+function stars(w, h, held) {
+    var out = [];
+    if (!(w > 0 && h > 0)) return out;
+    for (var i = 1; i < 60 && out.length < 24; i++) {
+        var x = 3 + (i * 0.618034 % 1) * (w - 8), y = 2 + (i * 0.754878 % 1) * (h * 0.84 - 2);
+        var clock = Math.abs(x - w / 2) < 36, light = held > 0 && x < w * 0.34 && y > h * 0.26 && y < h * 0.76, moon = x > w - 50 && y > h * 0.08 && y < h * 0.88;
+        if (!clock && !light && !moon) out.push({ x: x, y: y, s: 1 + (i * 7 % 4) * 0.4, o: 0.45 + (i % 4) * 0.17 });
+    }
+    return out;
+}

@@ -73,7 +73,15 @@ ShellRoot {
         () => { if (!find(page, "notifRow-2") || find(page, "notifRow-2").height <= find(page, "notifRow-1").height) bad.push("row 2 did not open"); snap("notif-open"); },
         () => { QsS.Flags.dnd = false; },
         () => { if (NotifService.dndEnabled) bad.push("dnd: shell off, island on"); QsS.Flags.dnd = true; },
-        () => { if (!NotifService.dndEnabled) bad.push("dnd: shell on did not reach the island"); NotifService.dndEnabled = false; },
+        () => { if (!NotifService.dndEnabled) bad.push("dnd: shell on did not reach the island");
+                // what Do not disturb keeps quiet is counted, until it is seen or Do not disturb goes off
+                var note = t => ({ appName: "Chat", appIcon: "", summary: t, body: "", image: "", urgency: 1, actions: [], dismiss: () => {} });
+                NotifService.pushPopup(note("one")); NotifService.pushPopup(note("two"));
+                if (NotifService.held.length !== 2) bad.push("held: " + NotifService.held.length + ", want 2");
+                NotifService.heldSeen();
+                if (NotifService.held.length !== 0) bad.push("held: seen did not clear");
+                NotifService.pushPopup(note("three")); NotifService.dndEnabled = false;
+                if (NotifService.held.length !== 0) bad.push("held: turning it off did not clear"); },
         () => { if (QsS.Flags.dnd !== false) bad.push("dnd: island off did not reach the shell"); page.lookOverride = "stacks"; },
         // layout C: stacks
         () => {
@@ -114,7 +122,8 @@ ShellRoot {
     }
 }
 QML
-log="$(cd "$tmp" && XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 60 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
+mkdir -p "$tmp/home/.config/quickintosh/core"      # never the real settings (a notification adds its app to a list there)
+log="$(cd "$tmp" && HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 60 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 errors="$(printf '%s\n' "$log" | grep -E 'notchnotif/|NotchBridge' | grep -E 'is not a type|ReferenceError|TypeError|is not defined|unavailable|Unable to assign|Cannot assign|Cannot read' || true)"
 fail=0
 if [ -n "$errors" ]; then printf 'errors:\n%s\n' "$errors"; fail=1; fi

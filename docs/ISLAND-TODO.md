@@ -233,6 +233,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while running hot | `islandRestHot` | chip, gauge, embers, fan, off |
       | Resting island while the screen is recorded | `islandRestRecord` | stop, dot, chip, camcorder, off |
       | Resting island while the camera or mic is in use | `islandRestMicCam` | who, badges, capsule, mute, off |
+      | Resting island while Do Not Disturb is on | `islandRestDnd` | sky, button, switch, bell, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -285,7 +286,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       11. Camera or mic in use. **Built 2026-12-26:** a lens or mic with the app and voice bars (default), the clock with
          badges, a tinted capsule, the app with a Mute key. `Flags.islandRestMicCam`; try it:
          `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland miccam both` (pretend, 20 s)
-      12. Do not disturb on
+      12. Do not disturb on. **Built 2026-12-26:** a night sky with a light for each notification held back (default), a
+         Turn off key, a switch with a moon, a sleeping bell with the held ones behind it. `Flags.islandRestDnd`; try it:
+         `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland dnd 3` (pretend, 20 s)
       13. Stay awake on
       14. Something in progress (a download, a copy, updates)
       15. Notifications waiting
@@ -314,6 +317,8 @@ Resting island:
   design: ask what is off.
 - [ ] 11. Camera or mic in use. Start a voice message or a call: the app shows; the Mute key mutes and unmutes; a browser
   using the camera is named too.
+- [ ] 12. Do Not Disturb. Turn it on; let a notification come in (a light appears); open the Notifications page (the lights
+  go); with the button or the switch look, turn it off from the island.
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.
