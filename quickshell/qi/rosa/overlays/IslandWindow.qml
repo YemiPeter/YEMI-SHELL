@@ -1784,6 +1784,7 @@ PanelWindow {
                 visible:win.wideKind!=="media" && !pill.newEvent && !win.liftPop // YEMI-Shell: pop-ups quiet
                 anchors.fill: parent
                 radius: surface.corner
+                flatTop: win.attachedNotch // YEMI-Shell: notch rim
                 thickness: IslandConfig.s("rimWidth")
                 tint: win.tint
                 value: win.rimValue

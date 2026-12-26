@@ -2409,6 +2409,86 @@ def rosawintimerback(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawintimerback)
 
+# Owner, 2026-12-26: the island's coloured rim (red when a timer is done) follows the notch: flat on top when the
+# island hangs from the top edge, as the island itself is; rounded all round as a capsule.
+RIM_OLD_PATH = """                startX: rim.inset
+                startY: rim.height / 2
+
+                PathLine { x: rim.inset; y: rim.inset + rim.r }
+                PathArc {
+                    x: rim.inset + rim.r; y: rim.inset
+                    radiusX: rim.r; radiusY: rim.r
+                    direction: PathArc.Clockwise
+                }
+                PathLine { x: rim.inset + rim.r + rim.straightX; y: rim.inset }
+                PathArc {
+                    x: rim.inset + rim.boxW; y: rim.inset + rim.r
+                    radiusX: rim.r; radiusY: rim.r
+                    direction: PathArc.Clockwise
+                }
+                PathLine {
+                    x: rim.inset + rim.boxW
+                    y: rim.inset + rim.r + rim.straightY
+                }
+"""
+RIM_NEW_PATH = """                startX: rim.inset
+                startY: rim.height / 2
+
+                PathLine { x: rim.inset; y: rim.inset + rim.rT }
+                PathArc {
+                    x: rim.inset + rim.rT; y: rim.inset
+                    radiusX: rim.rT; radiusY: rim.rT
+                    direction: PathArc.Clockwise
+                }
+                PathLine { x: rim.inset + rim.boxW - rim.rT; y: rim.inset }
+                PathArc {
+                    x: rim.inset + rim.boxW; y: rim.inset + rim.rT
+                    radiusX: rim.rT; radiusY: rim.rT
+                    direction: PathArc.Clockwise
+                }
+                PathLine {
+                    x: rim.inset + rim.boxW
+                    y: rim.inset + rim.boxH - rim.r
+                }
+"""
+
+def rosarimnotch(s):
+    if 'YEMI-Shell: rim follows the notch' not in s:
+        assert s.count(RIM_OLD_PATH) == 2, 'rim paths'
+        s = s.replace(RIM_OLD_PATH, RIM_NEW_PATH)
+        old = '    readonly property real straightX: Math.max(0, rim.boxW - rim.r * 2)\n'
+        assert s.count(old) == 1, 'straightX'
+        s = s.replace(old, '    // YEMI-Shell: rim follows the notch: flatTop squares the top corners (the island hangs from the top edge)\n'
+                           '    property bool flatTop: false\n'
+                           '    readonly property real rT: rim.flatTop ? 0.01 : rim.r\n' + old)
+        old = ('    readonly property real perim:\n'
+               '        rim.straightX * 2 + rim.straightY * 2 + 2 * Math.PI * rim.r\n')
+        assert s.count(old) == 1, 'perim'
+        s = s.replace(old, '    readonly property real perim:\n'
+                           '        (rim.boxW - 2 * rim.rT) + (rim.boxW - 2 * rim.r) + 2 * (rim.boxH - rim.rT - rim.r) + Math.PI * (rim.rT + rim.r)\n')
+        old = '                        radius: Math.min(rim.radius, rim.height / 2)\n                    }\n'
+        assert s.count(old) == 1, 'glow outer'
+        s = s.replace(old, '                        radius: Math.min(rim.radius, rim.height / 2)\n'
+                           '                        topLeftRadius: rim.flatTop ? 0 : radius\n'
+                           '                        topRightRadius: rim.flatTop ? 0 : radius\n                    }\n')
+        old = '                        radius: Math.max(0, Math.min(rim.radius, rim.height / 2) - glowShape.t)\n                    }\n'
+        assert s.count(old) == 1, 'glow inner'
+        s = s.replace(old, '                        radius: Math.max(0, Math.min(rim.radius, rim.height / 2) - glowShape.t)\n'
+                           '                        topLeftRadius: rim.flatTop ? 0 : radius\n'
+                           '                        topRightRadius: rim.flatTop ? 0 : radius\n                    }\n')
+    return s
+
+patch('rosa/overlays/IslandRim.qml', rosarimnotch)
+
+def rosawinrimnotch(s):
+    if 'YEMI-Shell: notch rim' not in s:
+        old = '                radius: surface.corner\n                thickness: IslandConfig.s("rimWidth")\n'
+        assert s.count(old) == 1, 'rim use'
+        s = s.replace(old, '                radius: surface.corner\n                flatTop: win.attachedNotch // YEMI-Shell: notch rim\n                thickness: IslandConfig.s("rimWidth")\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinrimnotch)
+
 # Owner, 2026-12-26: a running timer shows on the island itself (the timer face), not in the left side bubble.
 def rosaislandtimer(s):
     s = add_import(s, 'import "../../../singletons" as QsSingletons')
