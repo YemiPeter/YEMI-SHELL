@@ -144,6 +144,10 @@ ShellRoot {
         () => { if (pwr.mode !== "saver") bad.push("saver row did not set the mode: " + pwr.mode);
                 pwr.hasPerformance = false },
         () => { if (find(pc, "powerMode-performance")) bad.push("Performance offered on a machine without it") },
+        () => { find(pc, "powerHold-logout").pressed = true },
+        () => { var f = find(pc, "powerLogoutFill"); if (!f || f.width <= 0) bad.push("the Log out bar does not fill while held"); snap("power-logout") },
+        () => { find(pc, "powerHold-logout").pressed = false;
+                if (root.ran.indexOf("logout") < 0) bad.push("a full hold on Log out did not run it (stand-in): " + root.ran) },
         () => { console.log("RESULT NOTCHCONTROLS " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     ]
     Timer { interval: 700; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }

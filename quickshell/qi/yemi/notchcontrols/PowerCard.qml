@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Services.UPower as UP
 import qs.compositor
 import "../islandstyle.js" as ST
@@ -128,18 +129,29 @@ Item {
                 }
             }
         }
-        Rectangle {
+        Item {
             id: logout
             objectName: "powerLogout"
-            x: 16 * pw.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 16 * pw.u; width: parent.width - 32 * pw.u; height: 44 * pw.u; radius: 14 * pw.u
-            color: lma.containsMouse ? ST.C.pillHover : ST.C.pill; clip: true
-            RectangularShadow { anchors.fill: parent; z: -1; radius: parent.radius; offset.y: 2; blur: 8; color: ST.C.shadowSoft }
-            // the hold fills the bar from the left
-            Rectangle { width: parent.width * lhold.progress; height: parent.height; radius: parent.radius; color: Qt.alpha(pw.red, 0.35) }
-            G { x: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: N.ACTIONS.logout.glyph; font.pixelSize: 18 * pw.u }
-            T { x: 42 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: "Log out"; font.weight: Font.DemiBold }
-            Dim { anchors.right: parent.right; anchors.rightMargin: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter
-                  text: lhold.progress > 0 ? "Keep holding…" : "Hold: your apps close"; font.pixelSize: ST.T.xs * pw.u }
+            x: 16 * pw.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 16 * pw.u; width: parent.width - 32 * pw.u; height: 44 * pw.u
+            RectangularShadow { anchors.fill: parent; radius: 14 * pw.u; offset.y: 2; blur: 8; color: ST.C.shadowSoft }
+            // the bar clips its children to its rounded shape, so the hold fill never shows square corners
+            ClippingRectangle {
+                anchors.fill: parent; radius: 14 * pw.u
+                color: lma.containsMouse ? ST.C.pillHover : ST.C.pill
+                Behavior on color { ColorAnimation { duration: 140 } }
+                Rectangle {
+                    objectName: "powerLogoutFill"
+                    width: parent.width * lhold.progress; height: parent.height
+                    gradient: Gradient { orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: Qt.alpha(pw.red, 0.25) } GradientStop { position: 1; color: Qt.alpha(pw.red, 0.55) } }
+                }
+                G { x: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: N.ACTIONS.logout.glyph; font.pixelSize: 18 * pw.u
+                    color: lhold.progress > 0 ? "white" : ST.C.text }
+                T { x: 42 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: "Log out"; font.weight: Font.DemiBold }
+                Dim { anchors.right: parent.right; anchors.rightMargin: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter
+                      text: lhold.progress > 0 ? "Keep holding…" : "Hold: your apps close"; font.pixelSize: ST.T.xs * pw.u
+                      color: lhold.progress > 0 ? "#ffd8d8" : ST.C.textDim }
+            }
             Hold { id: lhold; objectName: "powerHold-logout"; needed: true; pressed: lma.pressed; onDone: pw.run("logout") }
             MouseArea { id: lma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
         }
