@@ -2489,6 +2489,38 @@ def rosawinrimnotch(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinrimnotch)
 
+# ... and the alarm's glow (aura) and ripple ring: flat on top in notch mode too. The glow reaches up past the screen
+# edge so its rounded top corners fall off-screen; the ripple keeps square top corners and grows sideways and down.
+def rosawinglownotch(s):
+    if 'YEMI-Shell: notch glow' not in s:
+        old = ('            x: surface.x\n'
+               '            y: surface.y\n'
+               '            width: surface.width\n'
+               '            height: surface.height\n'
+               '            radius: surface.corner\n'
+               '            blur: 14 + 16 * morph.value')
+        assert s.count(old) == 1, 'aura'
+        s = s.replace(old, ('            x: surface.x\n'
+                            '            y: surface.y - (win.attachedNotch ? surface.corner : 0) // YEMI-Shell: notch glow (its top corners off-screen)\n'
+                            '            width: surface.width\n'
+                            '            height: surface.height + (win.attachedNotch ? surface.corner : 0)\n'
+                            '            radius: surface.corner\n'
+                            '            blur: 14 + 16 * morph.value'))
+        old = ('            y: surface.y - ring.grow * 0.72\n'
+               '            width: surface.width + ring.grow * 2\n'
+               '            height: surface.height + ring.grow * 1.44\n'
+               '            radius: Math.min(height / 2, surface.corner + ring.grow)\n')
+        assert s.count(old) == 1, 'ripple ring'
+        s = s.replace(old, ('            y: win.attachedNotch ? surface.y : surface.y - ring.grow * 0.72\n'
+                            '            width: surface.width + ring.grow * 2\n'
+                            '            height: surface.height + ring.grow * (win.attachedNotch ? 0.72 : 1.44)\n'
+                            '            radius: Math.min(height / 2, surface.corner + ring.grow)\n'
+                            '            topLeftRadius: win.attachedNotch ? 0 : radius\n'
+                            '            topRightRadius: win.attachedNotch ? 0 : radius\n'))
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinglownotch)
+
 # Owner, 2026-12-26: a running timer shows on the island itself (the timer face), not in the left side bubble.
 def rosaislandtimer(s):
     s = add_import(s, 'import "../../../singletons" as QsSingletons')

@@ -1575,9 +1575,9 @@ PanelWindow {
                    + 1.1 * voice.value + 0.35 * magP.value)
 
             x: surface.x
-            y: surface.y
+            y: surface.y - (win.attachedNotch ? surface.corner : 0) // YEMI-Shell: notch glow (its top corners off-screen)
             width: surface.width
-            height: surface.height
+            height: surface.height + (win.attachedNotch ? surface.corner : 0)
             radius: surface.corner
             blur: 14 + 16 * morph.value + 8 * win.beat + 10 * voice.value
             spread: -1 + 3 * win.beat + 3 * voice.value
@@ -1595,10 +1595,12 @@ PanelWindow {
             property real grow: 0
 
             x: surface.x - ring.grow
-            y: surface.y - ring.grow * 0.72
+            y: win.attachedNotch ? surface.y : surface.y - ring.grow * 0.72
             width: surface.width + ring.grow * 2
-            height: surface.height + ring.grow * 1.44
+            height: surface.height + ring.grow * (win.attachedNotch ? 0.72 : 1.44)
             radius: Math.min(height / 2, surface.corner + ring.grow)
+            topLeftRadius: win.attachedNotch ? 0 : radius
+            topRightRadius: win.attachedNotch ? 0 : radius
             color: "transparent"
             antialiasing: true
             border.width: 1.5

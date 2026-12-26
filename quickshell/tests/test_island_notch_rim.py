@@ -18,5 +18,12 @@ class NotchRim(unittest.TestCase):
         self.assertIn("flatTop: win.attachedNotch // YEMI-Shell: notch rim", (O / "IslandWindow.qml").read_text())
 
 
+    def test_alarm_glow_and_ripple_follow_the_notch(self):
+        w = (O / "IslandWindow.qml").read_text()
+        self.assertIn("y: surface.y - (win.attachedNotch ? surface.corner : 0) // YEMI-Shell: notch glow", w)
+        self.assertIn("y: win.attachedNotch ? surface.y : surface.y - ring.grow * 0.72", w)
+        self.assertGreaterEqual(w.count("topLeftRadius: win.attachedNotch ? 0 : radius"), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
