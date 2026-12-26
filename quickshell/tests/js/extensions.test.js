@@ -12,7 +12,7 @@ const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
 test("the owner's list: 1 to 17 without Screenshot, Wallpaper and Widgets", () => {
-    assert.strictEqual(X.ORDER.length, 15);   // the owner's 14 + Sound (2026-12-25)
+    assert.strictEqual(X.ORDER.length, 19);   // the owner's 14 + Sound, Weather, Camera, Live, Storage
     for (const gone of ["screenshot", "wallpaper", "widgets"]) assert.ok(!X.CATALOG[gone], gone);
     for (const k of X.ORDER) {
         const it = X.CATALOG[k];
@@ -21,6 +21,8 @@ test("the owner's list: 1 to 17 without Screenshot, Wallpaper and Widgets", () =
     }
     assert.strictEqual(X.CATALOG.clipboard.page, 7);
     assert.strictEqual(X.CATALOG.sound.page, 10);       // Sound sources
+    // pages with no tab or Home card (2026-12-26)
+    assert.deepStrictEqual(["weather", "camera", "live", "storage"].map(k => X.CATALOG[k].page), [1, 5, 11, 14]);
     // every icon has a picture in ShelfIcon (an unknown name draws a blank document)
     const icon = fs.readFileSync(path.join(__dirname, "../../qi/island-shelf/ShelfIcon.qml"), "utf8");
     const pictures = JSON.parse(icon.match(/generated:\((\{.*?\})\)/)[1]);
@@ -52,8 +54,8 @@ test("a saved order: known keys once, new ones added at the end", () => {
     assert.deepStrictEqual(J(X.normalize(null)), J(X.ORDER));
     const n = X.normalize(["dnd", "record", "dnd", "screenshot"]);
     assert.deepStrictEqual(J(n.slice(0, 2)), ["dnd", "record"]);
-    assert.strictEqual(n.length, 15);
-    assert.strictEqual(new Set(n).size, 15);
+    assert.strictEqual(n.length, 19);
+    assert.strictEqual(new Set(n).size, 19);
     assert.deepStrictEqual(J(X.normalize({ length: 1, 0: "notes" }).slice(0, 1)), ["notes"]);  // a list from flags.json
 });
 
