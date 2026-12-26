@@ -57,8 +57,8 @@ ShellRoot {
         var w1 = find(sheet, "face-twotone-0").implicitWidth, w2 = noBatt.implicitWidth;
         if (!(w1 > w2 + 30)) bad.push("the battery does not widen the face: " + w1 + " vs " + w2);
         var d = Quickshell.env("SHOT"); if (d) { sheet.grabToImage(r => r.saveToFile(d + "/rest.png")); msheet.grabToImage(r => r.saveToFile(d + "/music.png")) }
-        root.r0 = find(find(msheet, "music-clock"), "musicDisc").children[0].rotation;
-        root.s0 = find(find(msheet, "music-song"), "musicCover").children[0].rotation;
+        root.r0 = find(find(find(msheet, "music-clock"), "musicDisc"), "musicSpin").rotation;
+        root.s0 = find(find(find(msheet, "music-song"), "musicCover"), "musicSpin").rotation;
         if (texts(find(msheet, "music-clock"), []).join("|").indexOf("15|:|07") < 0) bad.push("music clock: no time");
         if (texts(find(msheet, "music-song"), []).join("|").indexOf("Blinding Lights|The Weeknd") < 0) bad.push("music song: no title and artist");
         if (texts(find(msheet, "music-record"), []).join("|").indexOf("Blinding Lights") < 0) bad.push("music record: no title");
@@ -66,9 +66,9 @@ ShellRoot {
     property real r0: 0
     property real s0: 0
     Timer { interval: 2300; running: true; onTriggered: {
-        var r1 = find(find(msheet, "music-clock"), "musicDisc").children[0].rotation;
+        var r1 = find(find(find(msheet, "music-clock"), "musicDisc"), "musicSpin").rotation;
         if (Math.abs(r1 - root.r0) < 5) bad.push("the disc does not spin while playing: " + root.r0 + " -> " + r1);
-        var s1 = find(find(msheet, "music-song"), "musicCover").children[0].rotation;
+        var s1 = find(find(find(msheet, "music-song"), "musicCover"), "musicSpin").rotation;
         if (s1 !== root.s0 || s1 !== 0) bad.push("the square cover turns: " + s1);
     } }
     Timer { interval: 2700; running: true; onTriggered: { console.log("RESULT NOTCHREST " + (root.bad.length ? root.bad.join("; ") : "ok")); Qt.quit() } }

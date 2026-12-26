@@ -31,22 +31,35 @@ Item {
         property real s: 20
         property bool round: true
         width: s; height: s
-        ClippingRectangle {          // clips the cover to the round (or rounded) shape
+        // the round (or rounded) frame stays still; only the picture inside turns, smoothed, so the edge stays crisp
+        ClippingRectangle {
             id: disc
             anchors.fill: parent; radius: cv.round ? width / 2 : width * 0.28
+            antialiasing: true
             color: cv.round && mf.art === "" ? "#161616" : Qt.alpha(mf.tint, 0.35)
-            Image { anchors.fill: parent; source: mf.art; visible: mf.art !== ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true; mipmap: true
-                    sourceSize: Qt.size(96, 96) }
-            // no cover: a square shows a note; a disc is a little vinyl record (grooves and a coloured label)
-            Text { anchors.centerIn: parent; visible: mf.art === "" && !cv.round; text: "\u{f075a}"; font.family: ST.ICON_FONT; font.pixelSize: cv.s * 0.5; color: "white" }
-            Rectangle { visible: mf.art === "" && cv.round; anchors.fill: parent; radius: width / 2; color: "#161616"
-                Rectangle { anchors.centerIn: parent; width: parent.width * 0.78; height: width; radius: width / 2; color: "transparent"; border.width: 0.6; border.color: "#33ffffff" }
-                Rectangle { anchors.centerIn: parent; width: parent.width * 0.62; height: width; radius: width / 2; color: "transparent"; border.width: 0.6; border.color: "#26ffffff" }
-                Rectangle { anchors.centerIn: parent; width: parent.width * 0.42; height: width; radius: width / 2; color: mf.tint
-                    Rectangle { x: parent.width * 0.18; y: parent.height * 0.18; width: parent.width * 0.22; height: width; radius: width / 2; color: "#55ffffff" } } }
-            Rectangle { visible: cv.round; anchors.centerIn: parent; width: 3; height: 3; radius: 1.5; color: "#c0000000"; border.width: 0.5; border.color: "#70ffffff" }
-            NumberAnimation on rotation { running: cv.round && mf.visible; paused: running && !mf.playing; from: 0; to: 360; duration: 9000; loops: Animation.Infinite }
+            Item {
+                id: spinner
+                objectName: "musicSpin"
+                anchors.fill: parent
+                antialiasing: true; smooth: true
+                Image { anchors.fill: parent; source: mf.art; visible: mf.art !== ""; fillMode: Image.PreserveAspectCrop; asynchronous: true
+                        smooth: true; mipmap: true; antialiasing: true
+                        // loaded sharp: four times the size on screen, for the screen's scale
+                        sourceSize: Qt.size(Math.ceil(cv.s * 4 * Screen.devicePixelRatio), Math.ceil(cv.s * 4 * Screen.devicePixelRatio)) }
+                // no cover: a square shows a note; a disc is a little vinyl record (grooves and a coloured label)
+                Text { anchors.centerIn: parent; visible: mf.art === "" && !cv.round; text: "\u{f075a}"; font.family: ST.ICON_FONT; font.pixelSize: cv.s * 0.5; color: "white" }
+                Item { visible: mf.art === "" && cv.round; anchors.fill: parent
+                    Rectangle { anchors.centerIn: parent; width: parent.width * 0.78; height: width; radius: width / 2; color: "transparent"; border.width: 0.6; border.color: "#33ffffff" }
+                    Rectangle { anchors.centerIn: parent; width: parent.width * 0.62; height: width; radius: width / 2; color: "transparent"; border.width: 0.6; border.color: "#26ffffff" }
+                    Rectangle { anchors.centerIn: parent; width: parent.width * 0.42; height: width; radius: width / 2; color: mf.tint
+                        Rectangle { x: parent.width * 0.18; y: parent.height * 0.18; width: parent.width * 0.22; height: width; radius: width / 2; color: "#55ffffff" } } }
+                NumberAnimation on rotation { running: cv.round && cv.visible && mf.visible; paused: running && !mf.playing; from: 0; to: 360; duration: 9000; loops: Animation.Infinite }
+            }
+            // the spindle hole (still, at the centre)
+            Rectangle { visible: cv.round; anchors.centerIn: parent; width: 3.5 * mf.k; height: width; radius: width / 2; color: "#c0000000"; border.width: 0.5; border.color: "#70ffffff" }
         }
+        // a faint rim so the disc's edge reads cleanly against the island
+        Rectangle { visible: cv.round; anchors.fill: parent; radius: width / 2; color: "transparent"; border.width: 1; border.color: "#1affffff"; antialiasing: true }
     }
     // the bars: they dance while playing, rest low when paused
     component Bars: Row {

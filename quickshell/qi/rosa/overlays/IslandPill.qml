@@ -409,7 +409,7 @@ Item {
                 anchors.centerIn: parent
                 h: pill.height
                 look: QsSingletons.Flags.islandRestMusic
-                art: Media.art
+                art: Native.MprisState.artUrl || Media.art   // the full-size cover when there is one
                 songTitle: Media.title
                 artist: Media.artist
                 playing: Media.playing
