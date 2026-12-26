@@ -4,6 +4,12 @@ The owner's working list for rosa's island (the Quickintosh-style dashboard isla
 a time: a preview first, the owner's OK, then the build, a live recording, and a tick here. When one item
 is done, the next one is proposed from this list.
 
+## The plan after the island (owner, 2026-12-26)
+
+v1.0.0-beta.2 is the island release, not finished yet. The order from here: (1) finish the island (this list),
+(2) the whole Quickintosh desktop environment, (3) redesign Settings, (4) back to the original pill bar and its
+redesign. Then the setup is complete.
+
 ## The one design for the whole island
 
 Every card and pop-up on the island follows the **Widget Strip design** (look C, owner 2026-12-24; details
