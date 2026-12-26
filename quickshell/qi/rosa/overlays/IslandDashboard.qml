@@ -297,13 +297,13 @@ PanelWindow {
               : Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
-        // YEMI-Shell: widget strip grey
-        color: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#ff17181b"
+        // YEMI-Shell: widget strip grey; YEMI-Shell: resting island grey
+        color: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#ff17181b"
              : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"
         border.width:panel.attachedNotch ? 0:1
         border.color: "#12ffffff"
         Behavior on color { ColorAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0 : 220 } }
-        Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? 1 : 0
+        Rectangle { anchors.fill: parent; radius: body.radius; topLeftRadius: panel.attachedNotch ? 0 : radius; topRightRadius: panel.attachedNotch ? 0 : radius; visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 220 } }
             gradient: Gradient { GradientStop { position: 0; color: "#0dffffff" } GradientStop { position: 1; color: "#00ffffff" } } }
         // YEMI-Shell: NotchBar spring: open with a soft spring, close with an ease

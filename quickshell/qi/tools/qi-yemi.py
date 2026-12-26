@@ -2127,6 +2127,20 @@ def rosahomepower(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosahomepower)
 
+# Owner, 2026-12-26: the resting (closed) island is the island's grey, lit from the top, not pure black.
+def rosarestgrey(s):
+    if 'YEMI-Shell: resting island grey' not in s:
+        old = '        // YEMI-Shell: widget strip grey\n        color: QsSingletons.Flags.islandDashboard && ('
+        assert s.count(old) == 1, 'body colour'
+        s = s.replace(old, '        // YEMI-Shell: widget strip grey; YEMI-Shell: resting island grey\n'
+                           '        color: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || ')
+        old = 'visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && ('
+        assert s.count(old) == 1, 'top light'
+        s = s.replace(old, 'visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || ')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosarestgrey)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:
