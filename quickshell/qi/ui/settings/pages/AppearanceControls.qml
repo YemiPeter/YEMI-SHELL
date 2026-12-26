@@ -99,7 +99,7 @@ ColumnLayout {
      required property var modelData
      Layout.alignment:Qt.AlignHCenter
      caption:modelData.title;mode:modelData.key
-     selected:modelData.key==='auto' ? SettingsPreferences.profile.autoAppearance:!SettingsPreferences.profile.autoAppearance && (Theme.desktopLight ? modelData.key==='light':modelData.key==='dark') /* YEMI-Shell: desktop mode */
+     selected:modelData.key==='auto' ? SettingsPreferences.profile.autoAppearance:!SettingsPreferences.profile.autoAppearance && (Theme.isLight ? modelData.key==='light':modelData.key==='dark')
      onPicked:root.chooseMode(modelData.key)
     }
    }
@@ -195,7 +195,7 @@ ColumnLayout {
      Layout.alignment:Qt.AlignHCenter
      objectName:'widget-style-'+modelData.key
      caption:modelData.title;mode:modelData.key;icon:true
-     selected:modelData.key===(WidgetState.widgetStyle==='auto' && Theme.desktopDark ? 'dark':WidgetState.widgetStyle==='color' ? 'auto':WidgetState.widgetStyle)
+     selected:modelData.key===(WidgetState.widgetStyle==='auto' && Theme.isDark ? 'dark':WidgetState.widgetStyle==='color' ? 'auto':WidgetState.widgetStyle)
      tint:AppearanceState.tintInk
      onPicked:root.chooseStyle(modelData.key)
     }

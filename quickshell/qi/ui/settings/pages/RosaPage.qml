@@ -10,15 +10,12 @@ import qs.qi.components
 import qs.qi.ui.settings.widgets
 import qs.qi.rosa.services as Rosa
 import "../../../../singletons" as QsSingletons
-import "../../../yemi/settingspages" as YemiSettings
 
 ContentPage {
     id: root
     signal navigate(string page)
     pageTitle: "Dynamic Island"
     property bool weatherLocationRevealed:false
-    // YEMI-Shell: island settings first: material, looks, the notification pop-up, cards (qi/yemi/settingspages)
-    YemiSettings.IslandSettings { Layout.fillWidth: true }
     // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
     ContentSection {
         title: I18n.tr("Island")

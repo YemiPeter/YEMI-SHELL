@@ -74,12 +74,7 @@ Singleton {
     readonly property string rawMode: ShellConfig.options.appearance.mode
     readonly property string rawPreset: ShellConfig.options.appearance.blurPreset
 
-    // YEMI-Shell: modeOverride. One process can show another mode than the desktop (the Settings window, look A, is dark).
-    property string modeOverride: ""
-    // YEMI-Shell: desktop mode, whatever this process shows (the Appearance page picks for the desktop)
-    readonly property bool desktopLight: root.rawMode === "light"
-    readonly property bool desktopDark: root.rawMode === "dark"
-    readonly property string mode: root.modeOverride !== "" ? root.modeOverride : (root.rawMode === "light" || root.rawMode === "dark") ? root.rawMode : "glass"
+    readonly property string mode: (root.rawMode === "light" || root.rawMode === "dark") ? root.rawMode : "glass"
 
     readonly property string blurPreset: {
         if (root.presetById(root.rawPreset) !== null)

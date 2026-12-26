@@ -126,7 +126,7 @@ FloatingWindow{
  function back(){if(wallpaperPage?.canGoBack){wallpaperPage.back();return}if(canBack){historyIndex--;navigate(history[historyIndex],false)}}
  function forward(){if(wallpaperPage?.canGoForward){wallpaperPage.forward();return}if(canForward){historyIndex++;navigate(history[historyIndex],false)}}
  function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
- Component.onCompleted:{Theme.modeOverride='dark';/* YEMI-Shell: look A is dark */Quickshell.watchFiles=false;/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */initialize()}
+ Component.onCompleted:{Quickshell.watchFiles=false;/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */initialize()}
  Connections{target:SettingsPreferences;function onReadyChanged(){window.initialize()}}
  Connections{target:SettingsCatalog;function onPagesChanged(){window.initialize()}}
  IpcHandler{
