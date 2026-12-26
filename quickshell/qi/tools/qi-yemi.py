@@ -2366,6 +2366,17 @@ def rosawintimer(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawintimer)
 
+# Owner, 2026-12-26: a running timer shows on the island itself (the timer face), not in the left side bubble.
+def rosaislandtimer(s):
+    s = add_import(s, 'import "../../../singletons" as QsSingletons')
+    if 'YEMI-Shell: timer on the island' not in s:
+        old = '        if (IslandConfig.on("timer") && Timers.anyRunning)\n            return "timer";\n'
+        assert s.count(old) == 1, 'left timer'
+        s = s.replace(old, '        if (IslandConfig.on("timer") && Timers.anyRunning && QsSingletons.Flags.islandRestTimer === "off") // YEMI-Shell: timer on the island\n            return "timer";\n')
+    return s
+
+patch('rosa/overlays/Island.qml', rosaislandtimer)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

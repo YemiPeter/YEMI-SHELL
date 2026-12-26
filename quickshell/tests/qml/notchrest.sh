@@ -112,6 +112,7 @@ p="$qs_root/qi/rosa/overlays/IslandPill.qml"
 grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.implicitWidth' "$p" && grep -qF 'NotchRest.RestFace' "$p" \
   && grep -qF 'pill.musicShown ? musicFace.implicitWidth' "$p" && grep -qF 'NotchRest.MusicFace' "$p" \
   && grep -qF 'pill.timerShown ? timerFace.implicitWidth' "$p" && grep -qF 'NotchRest.TimerBack' "$p" \
+  && grep -qF 'YEMI-Shell: timer on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF '(win.restMusic || win.restTimer) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }

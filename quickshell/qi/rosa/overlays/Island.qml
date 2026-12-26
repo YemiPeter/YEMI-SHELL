@@ -8,6 +8,7 @@ import QtQuick
 import "../design"
 import qs.qi.rosa.services
 import qs.services as QsSvc
+import "../../../singletons" as QsSingletons
 
 Scope {
     id: root
@@ -139,7 +140,7 @@ Scope {
             return "print";
         if (IslandConfig.on("task") && (root.taskShown || root.taskResult !== ""))
             return "task";
-        if (IslandConfig.on("timer") && Timers.anyRunning)
+        if (IslandConfig.on("timer") && Timers.anyRunning && QsSingletons.Flags.islandRestTimer === "off") // YEMI-Shell: timer on the island
             return "timer";
         if (IslandConfig.on("remind") && Reminders.soon !== null && Reminders.ringing === null)
             return "remind";
