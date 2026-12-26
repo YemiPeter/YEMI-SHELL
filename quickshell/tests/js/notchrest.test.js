@@ -1,0 +1,39 @@
+// The resting island: the time and the battery (qi/yemi/notchrest/notchrest.js; owner, 2026-12-26).
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchrest/notchrest.js"), "utf8").replace(".pragma library", "");
+const C = {};
+vm.runInNewContext(src + "\nthis.R={LOOKS,normLook,parts,dayLabel,digits,batteryTint,fill,LOW};", C);
+const R = C.R;
+const J = v => JSON.parse(JSON.stringify(v));
+
+test("four clocks, two-tone by default, off allowed", () => {
+    assert.deepStrictEqual(J(R.LOOKS), ["twotone", "day", "tiles", "light"]);
+    assert.strictEqual(R.normLook(undefined), "twotone");
+    assert.strictEqual(R.normLook("tiles"), "tiles");
+    assert.strictEqual(R.normLook("off"), "off");
+    assert.strictEqual(R.normLook("nope"), "twotone");
+});
+
+test("the time's parts, 24 and 12 hour; the day; the tiles' digits", () => {
+    const d = new Date(2026, 11, 26, 14, 5);
+    assert.deepStrictEqual(J(R.parts(d)), { h: "14", m: "05", h12: "2", ampm: "PM" });
+    assert.deepStrictEqual(J(R.parts(new Date(2026, 11, 26, 0, 30))), { h: "00", m: "30", h12: "12", ampm: "AM" });
+    assert.strictEqual(R.parts(new Date(2026, 11, 26, 12, 0)).ampm, "PM");
+    assert.strictEqual(R.dayLabel(d), "Sat 26");
+    assert.deepStrictEqual(J(R.digits(d)), ["1", "4", "0", "5"]);
+});
+
+test("the battery: green while charging, red at 15 % or less, a clamped fill", () => {
+    assert.strictEqual(R.batteryTint(78, false), "#e8e8ec");
+    assert.strictEqual(R.batteryTint(15, false), "#ff6b6b");
+    assert.strictEqual(R.batteryTint(16, false), "#e8e8ec");
+    assert.strictEqual(R.batteryTint(10, true), "#69db7c");
+    assert.strictEqual(R.fill(78), 0.78);
+    assert.strictEqual(R.fill(140), 1);
+    assert.strictEqual(R.fill(-3), 0);
+});

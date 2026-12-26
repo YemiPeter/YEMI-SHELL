@@ -217,7 +217,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       Sound, Clipboard, Live, Stay awake, AI, Music, Display, Volume, Power, the volume pop-up, the material).
 - [ ] **The resting island, one state at a time** (owner, 2026-12-26: the A/B/C previews "don't sit well" with what
       the owner wants; the owner describes each look, Claude draws it, then builds). The list:
-      1. Resting: nothing happening
+      1. Resting: nothing happening. **Built 2026-12-26:** the time (four clocks: two-tone default, day, tiles,
+         light; `Flags.islandRestClock`) and the battery on the right (`Flags.islandRestBattery`)
       2. Music playing
       3. Timer running
       4. Stopwatch running

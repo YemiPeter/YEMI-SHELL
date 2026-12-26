@@ -105,6 +105,8 @@ Singleton {
     property alias islandVolumeCard: adapter.islandVolumeCard
     property alias islandPowerCard: adapter.islandPowerCard
     property alias islandMaterial: adapter.islandMaterial
+    property alias islandRestClock: adapter.islandRestClock
+    property alias islandRestBattery: adapter.islandRestBattery
     property alias islandDisplayLook: adapter.islandDisplayLook
     property alias islandVolumeLook: adapter.islandVolumeLook
     property alias islandWifiLook: adapter.islandWifiLook
@@ -308,6 +310,8 @@ Singleton {
             property bool islandVolumeCard: true
             property bool islandPowerCard: true
             property string islandMaterial: "dynamic"
+            property string islandRestClock: "twotone"
+            property bool islandRestBattery: true
             property string islandDisplayLook: "horizon"
             property string islandVolumeLook: "wave"
             property string islandWifiLook: "radar"

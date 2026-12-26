@@ -1,0 +1,30 @@
+.pragma library
+// YEMI-Shell: the resting island (owner, 2026-12-26): when nothing is happening it shows the time and the
+// battery, so neither needs the island opened. Four clocks, all built, one shown (Flags.islandRestClock; a
+// Settings switch comes later):
+//   twotone (1, the default): bright hours, softer minutes, a blinking colon in the accent
+//   day     (2): the time with the day under it, small
+//   tiles   (3): each digit on its own small sunken tile, flip-clock style
+//   light   (4): a thin, larger face, 12-hour, with a small AM / PM
+// "off" shows nothing (rosa's empty capsule). The battery sits on the right (Flags.islandRestBattery).
+// Tested in tests/js/notchrest.test.js.
+
+var LOOKS = ["twotone", "day", "tiles", "light"];
+function normLook(v) { return v === "off" ? "off" : LOOKS.indexOf(v) >= 0 ? v : "twotone"; }
+
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+// The time's parts: 24-hour "14", "32"; 12-hour "2", "32", "PM".
+function parts(d) {
+    var h = d.getHours(), m = d.getMinutes();
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    return { h: pad(h), m: pad(m), h12: String(h12), ampm: h < 12 ? "AM" : "PM" };
+}
+var DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function dayLabel(d) { return DAYS[d.getDay()] + " " + d.getDate(); }
+// The four digits for the tiles.
+function digits(d) { var p = parts(d); return [p.h.charAt(0), p.h.charAt(1), p.m.charAt(0), p.m.charAt(1)]; }
+
+// The battery: its colour (green charging, red at 15 % or less, else the text colour), and its fill (0..1).
+var LOW = 15;
+function batteryTint(pct, charging, normal) { return charging ? "#69db7c" : pct <= LOW ? "#ff6b6b" : (normal || "#e8e8ec"); }
+function fill(pct) { return Math.max(0, Math.min(1, (+pct || 0) / 100)); }

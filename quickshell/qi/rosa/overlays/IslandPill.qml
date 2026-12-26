@@ -19,6 +19,9 @@ import qs.services as QsSvcBt
 import "../../yemi/notchwifi" as NotchWifi
 import "../../yemi/notchwifi/notchwifi.js" as NotchWifiJs
 import "../../yemi/notchevents" as NotchEvents
+import "../../yemi/notchrest" as NotchRest
+import "../../../singletons" as QsSingletons
+import Quickshell.Services.UPower as RestUP
 
 Item {
     id: pill
@@ -71,6 +74,10 @@ Item {
     readonly property bool crabOn: (IslandBus.crabDemo || (IslandConfig.s("interactionPreset")!=="droppy" && pill.userIdle && (pill.kind==="" || pill.kind==="clock"))) && pill.visible && !pill.flashing
                                    && !Stage.gaming && !Idle.screenOff && !IslandBus.locked
                                    && !Jarvis.active
+    // YEMI-Shell: resting face (the time and the battery when nothing else is on the island)
+    readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
+    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn
+        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
 
     IdleMonitor {
@@ -229,7 +236,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max(pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -394,6 +401,23 @@ Item {
                 }
             }
 
+            NotchRest.RestFace {
+                id: restFace
+                objectName: "restFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestClock
+                now: tick.date
+                hasBattery: !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+                pct: RestUP.UPower.displayDevice ? Math.round(RestUP.UPower.displayDevice.percentage * 100) : 0
+                charging: !RestUP.UPower.onBattery
+                showBattery: QsSingletons.Flags.islandRestBattery
+                accent: QsSingletons.Theme.vermLit
+                well: QsSingletons.IslandTint.well
+                opacity: pill.restShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
             RollText {
                 id: clockText
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -403,7 +427,7 @@ Item {
                 family: Fonts.mono
                 pixelSize: 13
                 weight: Font.DemiBold
-                opacity: pill.hideClock ? 0 : 1
+                opacity: pill.hideClock || pill.restShown ? 0 : 1
                 scale: pill.hideClock ? 0.86 : 1
 
                 layer.enabled: IslandConfig.s("blurSwap") && opacity < 0.99 && opacity > 0.01

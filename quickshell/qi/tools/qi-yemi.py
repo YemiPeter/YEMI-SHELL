@@ -2171,6 +2171,51 @@ def rosadashtint(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosadashtint)
 
+# Owner, 2026-12-26: the resting island shows the time (four clocks) and the battery (qi/yemi/notchrest) in place
+# of rosa's clock, which the owner had off; the island sizes itself to it.
+REST_FACE = """            NotchRest.RestFace {
+                id: restFace
+                objectName: "restFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestClock
+                now: tick.date
+                hasBattery: !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+                pct: RestUP.UPower.displayDevice ? Math.round(RestUP.UPower.displayDevice.percentage * 100) : 0
+                charging: !RestUP.UPower.onBattery
+                showBattery: QsSingletons.Flags.islandRestBattery
+                accent: QsSingletons.Theme.vermLit
+                well: QsSingletons.IslandTint.well
+                opacity: pill.restShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+"""
+
+def rosarestface(s):
+    s = add_import(s, 'import "../../yemi/notchrest" as NotchRest')
+    s = add_import(s, 'import "../../../singletons" as QsSingletons')
+    s = add_import(s, 'import Quickshell.Services.UPower as RestUP')
+    if 'YEMI-Shell: resting face' not in s:
+        old = '    readonly property bool hideClock: '
+        assert s.count(old) == 1, 'hideClock'
+        s = s.replace(old, '    // YEMI-Shell: resting face (the time and the battery when nothing else is on the island)\n'
+                           '    readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"\n'
+                           '    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn\n'
+                           '        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n' + old, 1)
+        old = 'readonly property real coreW:Math.max(pill.hideClock'
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'readonly property real coreW:Math.max(pill.restShown ? restFace.implicitWidth : pill.hideClock')
+        old = '            RollText {\n                id: clockText\n'
+        assert s.count(old) == 1, 'clockText'
+        s = s.replace(old, REST_FACE + old)
+        old = '                opacity: pill.hideClock ? 0 : 1\n                scale: pill.hideClock ? 0.86 : 1\n'
+        assert s.count(old) == 1, 'clock opacity'
+        s = s.replace(old, '                opacity: pill.hideClock || pill.restShown ? 0 : 1\n                scale: pill.hideClock ? 0.86 : 1\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestface)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:
