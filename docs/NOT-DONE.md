@@ -59,6 +59,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Widget detail page removed, 2026-12-26 (owner):** `ShelfState.openDetail` now does nothing, so rosa's Action
+  Ring entries that opened a widget (calculator, notes, focus, terminal, transcription, ring settings) do nothing
+  when picked; the ring itself is rosa's and not on the owner's island by default. Rosa's system-stats activity
+  used to open page 2, which the island leaves empty; it now opens Home's Stats view.
 - **Extensions row, 2026-12-26 (owner):** Weather, Camera, Live and Storage icons added (pages with no tab
   and no Home card of their own), and a Stats icon that opens Home's stats view, so the row has 20 icons; the Sound icon
   came earlier.

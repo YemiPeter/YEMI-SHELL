@@ -2028,6 +2028,40 @@ def rosaextstats(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaextstats)
 
+# Owner, 2026-12-26: rosa's widget detail page (page 13, "open this widget bigger") goes, and with it the rosa
+# widgets the owner never converted (stocks, sales, break reminders): nothing opens page 13 any more. A
+# "system stats" activity opens Home's Stats view (rosa sent it to page 2, which the island leaves empty). AI
+# stats will open the island's own AI page once it is built.
+def shelfnodetail(s):
+    if 'YEMI-Shell: no widget detail page' not in s:
+        old = ' function openDetail(key){detailRequested(key);reveal(13)}\n'
+        assert s.count(old) == 1, 'openDetail'
+        s = s.replace(old, ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n')
+    return s
+
+patch('services/ShelfState.qml', shelfnodetail)
+
+def activitynodetail(s):
+    if 'YEMI-Shell: no widget detail page' not in s:
+        old = ("function action(name){if(['stocks','sales','aiStats','breather','systemStats','deviceBattery'].includes(kind) && name==='open')"
+               "{if(kind==='systemStats')Native.ShelfState.reveal(2);else if(kind==='deviceBattery')Native.ShelfState.openDetail('batteries');else Native.ShelfState.openDetail(kind);return;}")
+        assert s.count(old) == 1, 'activity open'
+        s = s.replace(old, "function action(name){if(['stocks','sales','aiStats','breather','systemStats','deviceBattery'].includes(kind) && name==='open')"
+                           "{if(kind==='systemStats'){Native.ShelfState.yemiViewRequest='';Native.ShelfState.yemiViewRequest='stats';Native.ShelfState.reveal(0)}return;} /* YEMI-Shell: no widget detail page */")
+    return s
+
+patch('island-shelf/ActivityData.qml', activitynodetail)
+
+def rosanodetail(s):
+    if 'YEMI-Shell: no widget detail page' not in s:
+        old = re.search(r'    Component\{id:widgetDetail;ShelfHome\{[^\n]*\}\}\n', s)
+        assert old, 'widgetDetail component'
+        s = s.replace(old.group(0), '    Component{id:widgetDetail;Item{}} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n')
+    s = s.replace('function onDetailRequested(key){panel.detailWidget=key;panel.selectPage(13)}', '')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosanodetail)
+
 def rosaweather(s):
     # The Weather page (owner, 2026-12-25, layout C) in place of rosa's forecast (page 1, ShelfForecast): a
     # "now" card with rosa's moving sky, four detail tiles and the week list (qi/yemi/notchweather), on the

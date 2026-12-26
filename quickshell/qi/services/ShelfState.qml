@@ -122,7 +122,7 @@ Singleton {
   {key:'textCapture',title:I18n.tr('Text Capture'),icon:'file-text',capture:'ocrReview'}]
  readonly property var ringKeys:{const saved=utilityPreferences.ringActions || [];return ringCatalogue.slice(0,18).map((a,i)=>ringCatalogue.some(v=>v.key===saved[i]) ? saved[i]:a.key)}
  signal detailRequested(string key)
- function openDetail(key){detailRequested(key);reveal(13)}
+ function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)
  function ringAction(index){return ringCatalogue.find(a=>a.key===ringKeys[index]) || ringCatalogue[0]}
  function dismissRing(){ringRequested=false;ringOpen=false;ringArmed=false;ringSelected=-1}
  function showRing(){

@@ -75,7 +75,7 @@ Item {
         case "music:next": MprisState.next(); break;
         case "meeting:join": if (a.link) Qt.openUrlExternally(a.link); break;
         case "download:open": case "tray:open": case "awake:open": root.openPage(a.page); break;
-        case "app:open": if (a.widget) ShelfState.openDetail(a.widget); break;
+        // (no "app:open": rosa's widget detail page is gone, owner 2026-12-26)
         case "awake:off": KeepAwake.stop(); break;
         case "night:off": if (NightShift.enabled) NightShift.toggle(); break;
         case "dnd:off": QsSingletons.Flags.dnd = false; break;

@@ -92,7 +92,7 @@ function build(src) {
     (s.apps || []).forEach(function (a) {
         if (!a) return;
         var p = typeof a.progress === "number" ? a.progress : -1;
-        out.push(item("app", "app-" + a.id, a.title || "Activity", p >= 0 ? Math.round(p * 100) + "%" : "", a.subtitle || "", p, a.widget ? ["open"] : [], { widget: a.widget || "" }));
+        out.push(item("app", "app-" + a.id, a.title || "Activity", p >= 0 ? Math.round(p * 100) + "%" : "", a.subtitle || "", p, [], { widget: a.widget || "" }));
     });
     if (s.awake && s.awake.on)
         out.push(item("awake", "awake", "Stay awake", s.awake.minutesLeft > 0 ? s.awake.minutesLeft + " min" : "On", s.awake.minutesLeft > 0 ? "Screen stays on" : "Until you turn it off", -1, ["off", "open"], { page: 12 }));

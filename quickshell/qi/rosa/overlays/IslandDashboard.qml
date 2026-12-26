@@ -230,7 +230,7 @@ PanelWindow {
     }
     // YEMI-Shell: a NotchBar card asked for by yemi/RosaBridge (ipc island open stats / calendar)
     Connections{target:ShelfState;function onYemiViewRequestChanged(){if(ShelfState.yemiViewRequest)panel.notchGo(0,ShelfState.yemiViewRequest)}}
-    Connections{target:ShelfState;function onReveal(page){panel.selectPage(page)}function onDetailRequested(key){panel.detailWidget=key;panel.selectPage(13)}}
+    Connections{target:ShelfState;function onReveal(page){panel.selectPage(page)}}
     DropArea{anchors.fill:parent;keys:['text/uri-list'];onEntered:{panel.pointerChanged(true);panel.selectPage(6)}
     onExited:panel.pointerChanged(false)
     onDropped:drop=>{ShelfState.add(drop.urls);drop.acceptProposedAction()}}
@@ -498,7 +498,7 @@ PanelWindow {
         onCloseIsland:ShelfState.closeRequested()
         onAction:key=>{ShelfState.closeRequested();if(key==="emoji")EmojiState.toggle(true);else if(key==="settings")SettingsLauncher.open("")}
     }}
-    Component{id:widgetDetail;ShelfHome{detailView:true;slots:[panel.detailWidget];onDetailHeightRequested:height=>panel.calendarPreferredHeight=height;onOpenPage:page=>panel.selectPage(page)}}
+    Component{id:widgetDetail;Item{}} // YEMI-Shell: no widget detail page (owner, 2026-12-26)
     Component {id:lyrics;Item{}} // YEMI-Shell: no full Lyrics page
     Component {id:audioApps; /* YEMI-Shell: Sound sources page */ NotchSound.NotchSound{u:1}}
     Component {id:awake; /* YEMI-Shell: Stay awake page */ NotchAwake.NotchAwake{u:1}}

@@ -103,7 +103,11 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       and Live activities' Open all open it.
       `Flags.islandAwakeLook`.
 - [ ] A switch for the Stay awake look (A, B or C) (owner: later, with the other look switches).
-- [ ] Widget detail pages (what rosa opens when one of its widgets is tapped)
+- [x] **Widget detail pages removed** (owner, 2026-12-26): rosa's "open this widget bigger" page (page 13) is gone,
+      with the rosa widgets never converted (stocks, sales, break reminders). A system-stats activity opens Home's
+      Stats view instead.
+- [ ] **AI page** (owner, 2026-12-26, in place of rosa's AI stats): (1) Claude: usage, building on the Claude
+      stats card; (2) sessions from OpenCode, Kilo and the other coding CLIs installed. Previews first.
 
 ## 3. Rosa's pop-ups on the island not redesigned yet
 
