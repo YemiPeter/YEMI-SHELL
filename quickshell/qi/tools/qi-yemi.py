@@ -2333,16 +2333,14 @@ def rosaresttimer(s):
         assert s.count(old) == 1, 'music face first'
         s = s.replace(old, '    // YEMI-Shell: timer face (a countdown running while the island rests)\n'
                            '    readonly property bool timerShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestTimer !== "off"\n'
-                           '        && !!Timers.soonest && Timers.soonest.total > 0 && Timers.soonest.id !== "stopwatch"\n' + old)
+                           '        && !!Timers.soonest && Timers.soonest.total > 0 && Timers.soonest.id !== "stopwatch"\n'
+                           '    readonly property bool timerUrgent: pill.timerShown && timerFace.urgent   // the window pulses the island red\n' + old)
         old = 'readonly property real coreW:Math.max(pill.musicShown ? musicFace.implicitWidth : '
         assert s.count(old) == 1, 'coreW'
         s = s.replace(old, 'readonly property real coreW:Math.max(pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : ')
         old = '        visible:!pill.newEvent && pill.persistentIndicator\n'
         assert s.count(old) == 1, 'persistent row'
         s = s.replace(old, '        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown\n')
-        old = '    VoiceView { id:voice;'
-        assert s.count(old) == 1, 'voice view'
-        s = s.replace(old, TIMER_BACK + old)
         old = '            NotchRest.MusicFace {\n'
         assert s.count(old) == 1, 'music face block'
         s = s.replace(old, TIMER_FACE + old)
@@ -2385,6 +2383,31 @@ def rosatimernorim(s):
     return s
 
 patch('rosa/overlays/IslandWindow.qml', rosatimernorim)
+
+# Owner, 2026-12-26 ("on the notch it's not supposed to be like the capsule"): the timer's liquid and red pulse sit in
+# the island's own clip (activityClip), so they take its real shape: flat on top in notch mode, a capsule otherwise.
+WIN_TIMER_BACK = """                NotchRest.TimerBack {
+                    id: timerBack
+                    objectName: "timerBack"
+                    anchors.fill: parent
+                    liquid: QsSingletons.Flags.islandRestTimer === "liquid"
+                    level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
+                    urgent: pill.timerUrgent
+                    opacity: pill.timerShown && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 220 } }
+                }
+"""
+
+def rosawintimerback(s):
+    s = add_import(s, 'import "../../yemi/notchrest" as NotchRest')
+    if 'id: timerBack' not in s:
+        old = '                IslandPill {\n                    id: pill\n'
+        assert s.count(old) == 1, 'pill'
+        s = s.replace(old, WIN_TIMER_BACK + old)
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawintimerback)
 
 # Owner, 2026-12-26: a running timer shows on the island itself (the timer face), not in the left side bubble.
 def rosaislandtimer(s):

@@ -1,21 +1,19 @@
 // YEMI-Shell: behind the resting island's timer (owner, 2026-12-26): the flat orange liquid that drains as time
 // runs out (look "liquid": a soft wave, a lighter layer behind, bubbles drifting up; no 3D), and the red pulse of
-// the last 10 seconds. Fills the island, under the timer's words (rosa's IslandPill, patch rosaresttimer).
+// the last 10 seconds. Fills the island under the timer's words; it sits in rosa's island clip (IslandWindow
+// activityClip, patch rosawintimerback), so it takes the island's real shape: a flat-topped notch or a capsule.
 import QtQuick
 import QtQuick.Shapes
-import Quickshell.Widgets
 import "../notchcontrols/notchcontrols.js" as NC
 import "notchrest.js" as R
 
-ClippingRectangle {
+Item {
     id: tb
     property bool liquid: false
     property real level: 0
     property bool urgent: false
     property real phase: 0
     property real slow: 0
-    radius: height / 2
-    color: "transparent"
     NumberAnimation on phase { running: tb.visible && tb.liquid; from: 0; to: 2 * Math.PI; duration: 1400; loops: Animation.Infinite }
     NumberAnimation on slow { running: tb.visible && tb.liquid; from: 0; to: 2 * Math.PI; duration: 2600; loops: Animation.Infinite }
     readonly property real shownLevel: Math.max(0, Math.min(1, level))

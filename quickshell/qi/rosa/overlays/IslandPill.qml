@@ -79,6 +79,7 @@ Item {
     // YEMI-Shell: timer face (a countdown running while the island rests)
     readonly property bool timerShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestTimer !== "off"
         && !!Timers.soonest && Timers.soonest.total > 0 && Timers.soonest.id !== "stopwatch"
+    readonly property bool timerUrgent: pill.timerShown && timerFace.urgent   // the window pulses the island red
     // YEMI-Shell: music face (a song playing while the island rests)
     readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off"
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
@@ -246,17 +247,6 @@ Item {
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
-    NotchRest.TimerBack {
-        id: timerBack
-        objectName: "timerBack"
-        anchors.fill: parent
-        liquid: QsSingletons.Flags.islandRestTimer === "liquid"
-        level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
-        urgent: timerFace.urgent
-        opacity: pill.timerShown ? 1 : 0
-        visible: opacity > 0.01
-        Behavior on opacity { NumberAnimation { duration: 220 } }
-    }
     VoiceView { id:voice; anchors.centerIn:parent; visible:pill.kind === "voice"; keepWave:pill.kind === "voice" && !!pill.Window.window?.visible; width:Math.max(24,pill.width-Math.max(0,pill.height-20)); height:Math.min(implicitHeight,pill.height) }
 
     readonly property real textRoom: {

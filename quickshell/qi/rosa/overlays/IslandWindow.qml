@@ -16,6 +16,7 @@ import "../../island-shelf" as ShelfVisual
 import qs.qi.services as NativeSettings
 import qs.services as QsSvc
 import "../../../singletons" as QsSingletons
+import "../../yemi/notchrest" as NotchRest
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -2254,6 +2255,17 @@ PanelWindow {
                     visible: opacity > 0.003
                 }
 
+                NotchRest.TimerBack {
+                    id: timerBack
+                    objectName: "timerBack"
+                    anchors.fill: parent
+                    liquid: QsSingletons.Flags.islandRestTimer === "liquid"
+                    level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
+                    urgent: pill.timerUrgent
+                    opacity: pill.timerShown && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 220 } }
+                }
                 IslandPill {
                     id: pill
                     activityDemo:win.hub.demo
