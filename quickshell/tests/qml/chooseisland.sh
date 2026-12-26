@@ -3,7 +3,7 @@
 # 2026-12-26), against a stand-in for rosa's island settings: a shape tile picks Capsule or Notch, the resting look
 # writes droppy / classic (custom stays custom), Opens on writes open-on-hover, a material tile writes it and Liquid glass cannot be picked yet, the
 # sliders write the open width and height in rosa's steps, Other screens shows only with two or more screens, and the
-# moving pictures run while the card shows. Also checks the Dynamic Island page uses the card. SHOT=<dir> saves it.
+# moving pictures run while the card shows. Card 3 "Workspaces": the pop-up switch writes srcDesk; rosa's dots are gone. Also checks the Dynamic Island page uses the card. SHOT=<dir> saves it.
 #   bash quickshell/tests/qml/chooseisland.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -22,13 +22,14 @@ import "qi/yemi/settingspages" as SP
 ShellRoot {
     id: root
     QtObject { id: cfg
-        property var vals: ({ surfaceMode: "island", externalSurfaceMode: "island", interactionPreset: "custom", shelfMaterial: "dynamic", shelfWidth: 640, shelfHeight: 490, shelfOpenOnHover: false })
+        property var vals: ({ surfaceMode: "island", externalSurfaceMode: "island", interactionPreset: "custom", shelfMaterial: "dynamic", shelfWidth: 640, shelfHeight: 490, shelfOpenOnHover: false, srcDesk: true })
         function s(n) { return vals[n] }
         function setStyle(n, v) { var o = Object.assign({}, vals); o[n] = v; vals = o } }
     FloatingWindow {
-        implicitWidth: 760; implicitHeight: 720; color: "#17181b"
-        Rectangle { id: shot; width: 760; height: 720; color: "#17181b"
-            SP.ChooseIslandCard { id: card; x: 22; y: 22; width: 716; config: cfg; screens: 1 } }
+        implicitWidth: 760; implicitHeight: 800; color: "#17181b"
+        Rectangle { id: shot; width: 760; height: 800; color: "#17181b"
+            SP.ChooseIslandCard { id: card; x: 22; y: 22; width: 716; config: cfg; screens: 1 }
+            SP.WorkspacesCard { id: ws; x: 22; y: 640; width: 716; config: cfg } }
     }
     function find(item, name) {
         if (!item) return null;
@@ -74,6 +75,8 @@ ShellRoot {
         () => { if (cfg.vals.shelfOpenOnHover !== true) bad.push("Hover did not turn open-on-hover on");
                 tap(find(find(card, "opensOn"), "choice-click")) },
         () => { if (cfg.vals.shelfOpenOnHover !== false) bad.push("Click did not turn it off");
+                var sw = find(ws, "switch-Workspace pop-up"); if (!sw || !sw.checked) bad.push("the workspace pop-up switch is not on"); tap(sw) },
+        () => { if (cfg.vals.srcDesk !== false) bad.push("the workspace pop-up switch did not turn it off");
                 console.log("RESULT CHOOSEISLAND " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     ]
     Timer { interval: 400; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }
@@ -87,6 +90,9 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT CHOOSEISLAND ok'; then
     printf '%s\n' "$log" | grep 'RESULT CHOOSEISLAND' || printf '%s\n' "$log" | tail -20
     fail=1
 fi
+grep -qF 'YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
+  && ! grep -qF 'workspaceIndicators' "$qs_root/qi/ui/settings/pages/RosaPage.qml" "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  || { echo "card 3 Workspaces is not in place, or rosa's workspace dots are still on the island"; fail=1; }
 grep -qF 'YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
   && ! grep -qF 'title:I18n.tr("Shape & Material")' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
   || { echo "the Dynamic Island page does not use the Choose your island card (run qi/tools/qi-yemi.py)"; fail=1; }

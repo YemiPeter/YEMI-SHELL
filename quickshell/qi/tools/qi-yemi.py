@@ -3626,6 +3626,33 @@ def rosawinlow(s):
 patch('rosa/overlays/IslandWindow.qml', rosawinlow)
 
 
+# Owner, 2026-12-26: Settings → Dynamic Island, card 3 "Workspaces": one switch for the island's own workspace pop-up
+# (qi/yemi/settingspages/WorkspacesCard.qml) in place of rosa's "Show workspace indicators", and rosa's always-on
+# workspace dots are removed from the island.
+def rosaworkspacescard(s):
+    if 'YEMI-Shell: workspaces card' in s:
+        return s
+    s, n = re.subn(r'(?ms)^    ContentSection \{\n(?:        visible: root\.islandOn\n)?        title:I18n\.tr\("Workspaces"\)\n.*?\n    \}\n',
+                   '    // YEMI-Shell: workspaces card (card 3, the owner\'s design)\n'
+                   '    YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n', s, count=1)
+    assert n == 1, 'workspaces section'
+    return s
+
+patch('ui/settings/pages/RosaPage.qml', rosaworkspacescard)
+
+def rosanoworkspacedots(s):
+    if 'YEMI-Shell: no workspace dots' in s:
+        return s
+    old = '            active:IslandConfig.s("workspaceIndicators")\n'
+    assert s.count(old) == 1, 'workspace dots loader'
+    s = s.replace(old, '            active:false // YEMI-Shell: no workspace dots (rosa\'s always-on indicator is removed; the owner\'s pop-up shows a switch)\n')
+    old = 'readonly property bool wanted: IslandConfig.s("workspaceIndicators") || '
+    assert s.count(old) == 1, 'workspace dots wanted'
+    s = s.replace(old, 'readonly property bool wanted: ')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosanoworkspacedots)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

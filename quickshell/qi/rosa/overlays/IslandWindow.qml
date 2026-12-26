@@ -91,7 +91,7 @@ PanelWindow {
             if(!IslandBus.locked){idleVisibility.reset();birth.land()}
         }
     }
-    readonly property bool wanted: IslandConfig.s("workspaceIndicators") || win.dashboardRequested || win.dashboardCover || IslandConfig.s("reserveClockSpace") ||
+    readonly property bool wanted: win.dashboardRequested || win.dashboardCover || IslandConfig.s("reserveClockSpace") ||
         win.hub.kind !== "" || win.hub.miniMedia || win.hub.leftKind !== ""
         || win.seeking || comet.on || suck.on
 
@@ -1410,7 +1410,7 @@ PanelWindow {
         readonly property real workspaceReserve: workspaceSelector.item && workspaceSelector.width>0 ? (workspaceSelector.width+12)*workspaceSelector.item.displayProgress:0
         Loader {
             id:workspaceSelector
-            active:IslandConfig.s("workspaceIndicators")
+            active:false // YEMI-Shell: no workspace dots (rosa's always-on indicator is removed; the owner's pop-up shows a switch)
             width:item ? item.implicitWidth:0
             height:stage.pillH
             sourceComponent:ShelfVisual.WorkspaceIndicators {

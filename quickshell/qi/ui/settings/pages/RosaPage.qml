@@ -39,16 +39,8 @@ ContentPage {
     }
     // YEMI-Shell: choose your island (card 2, the owner's design)
     YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
-    ContentSection {
-        visible: root.islandOn
-        title:I18n.tr("Workspaces")
-        ConfigSwitch {
-            objectName:"island-workspace-setting"
-            text:I18n.tr("Show workspace indicators")
-            checked:Rosa.IslandConfig.s("workspaceIndicators")
-            onToggled:value=>Rosa.IslandConfig.setStyle("workspaceIndicators",value)
-        }
-    }
+    // YEMI-Shell: workspaces card (card 3, the owner's design)
+    YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     ContentSection{visible:root.islandOn;title:I18n.tr("Navigation & Favorites");NavigationSettings{Layout.fillWidth:true;settingsPage:true}}
     ContentSection{visible:root.islandOn;title:I18n.tr("Contextual Icons");IconSettings{Layout.fillWidth:true;settingsPage:true}}
 

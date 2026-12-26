@@ -67,6 +67,14 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Settings → Dynamic Island, card 3 "Workspaces" (2026-12-26, the owner's design):** one switch, "Workspace pop-up",
+  for the island's own pop-up when you switch workspace (a row of numbers, the new one lit; rosa's event `desk`,
+  setting `srcDesk`, on by default). It has one look only (no other card for it). Rosa's always-on workspace dots
+  (`workspaceIndicators`) are removed from the island (patch `rosanoworkspacedots`) and from Settings.
+- **Find: no test compiles rosa's IslandWindow.qml (2026-12-26).** A clash of two handlers of the same name ("Property
+  value set multiple times") passed every suite and broke the live island for about a minute until fixed. A quick
+  check: load it with `Qt.createComponent` from a probe in the quickshell folder; off-screen it stops at
+  "No PanelWindow backend", which is fine, while code errors show before that. Worth a real test.
 - **Settings → Dynamic Island, card 2 "Choose your island" (2026-12-26, the owner's design):** in place of rosa's "Shape &
   Material": Capsule and Notch tiles with a moving picture, Other screens (only with two or more screens), Resting look
   (Clean = droppy, Glow = classic; custom stays custom), Material (Fade, Solid black; Liquid glass shown "coming later",
