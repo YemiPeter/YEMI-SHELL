@@ -227,6 +227,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Timer's last 10 seconds pulse red | `islandRestTimerUrgent` | on, off |
       | Resting island while the stopwatch runs | `islandRestStopwatch` | ring, chip, tiles, off |
       | Resting island while a Pomodoro runs | `islandRestPomodoro` | ring, chip, bar, off |
+      | Resting island when a meeting is about to start | `islandRestMeeting` | ring, join, app, big, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -262,7 +263,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       5. Pomodoro (focus / break). **Built 2026-12-26:** ring with the round dots (default), chip (the clock stays),
          bar along the bottom; focus coral, breaks blue (the owner picked 1, 2 and 4 of six). It comes before the
          music face. `Flags.islandRestPomodoro`
-      6. Meeting soon (calendar)
+      6. Meeting soon (calendar). **Built 2026-12-26:** ring (default), Join button, the app's colour, big minutes;
+         purple before, green once started; a tap joins (the owner picked 1, 3, 4 and 5 of six). `Flags.islandRestMeeting`
       7. Charging / full
       8. Low battery
       9. Running hot

@@ -120,3 +120,25 @@ test("pomodoro: ring by default, the phase word, the rounds, how much is left", 
     assert.strictEqual(X.phaseLeft(2000, 1500), 1);
     assert.strictEqual(X.phaseLeft(10, 0), 0);
 });
+
+test("meeting: ring by default, when, the big minutes, the app from the link", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={MEETINGS,normMeeting,minsTo,meetWhen,bigParts,meetApp};", T);
+    const X = T.R;
+    assert.deepStrictEqual(J(X.MEETINGS), ["ring", "join", "app", "big"]);
+    assert.strictEqual(X.normMeeting(undefined), "ring");
+    assert.strictEqual(X.normMeeting("chip"), "ring");
+    assert.strictEqual(X.normMeeting("big"), "big");
+    assert.strictEqual(X.normMeeting("off"), "off");
+    assert.strictEqual(X.minsTo(240000, 0), 4);
+    assert.strictEqual(X.minsTo(0, 420000), -7);
+    assert.strictEqual(X.meetWhen(4), "in 4 min");
+    assert.strictEqual(X.meetWhen(0), "now");
+    assert.strictEqual(X.meetWhen(-7), "started 7 min ago");
+    assert.deepStrictEqual(J(X.bigParts(4)), ["4", "min"]);
+    assert.deepStrictEqual(J(X.bigParts(0)), ["Now", "starting"]);
+    assert.deepStrictEqual(J(X.bigParts(-3)), ["3", "min in"]);
+    assert.strictEqual(X.meetApp("https://meet.google.com/abc-defg-hij").name, "Meet");
+    assert.strictEqual(X.meetApp("https://us02web.zoom.us/j/123").name, "Zoom");
+    assert.strictEqual(X.meetApp("https://teams.microsoft.com/l/meetup-join/x").name, "Teams");
+    assert.strictEqual(X.meetApp("https://example.org/call").name, "Meeting");
+});

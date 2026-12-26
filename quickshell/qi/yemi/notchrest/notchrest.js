@@ -118,3 +118,27 @@ function isBreak(phase) { return phase === "break" || phase === "longBreak"; }
 function roundsDone(done, total) { var t = Math.max(1, total | 0); return Math.max(0, done | 0) % t; }
 // How much of the phase is left, 0..1
 function phaseLeft(secs, phaseSecs) { return phaseSecs > 0 ? Math.max(0, Math.min(1, secs / phaseSecs)) : 0; }
+
+// ---- a meeting about to start, on the resting island (owner, 2026-12-26) -----------------------------
+// Four faces, all built, one shown (Flags.islandRestMeeting; "off" leaves rosa's left bubble):
+//   ring (1, the default): a ring round a video icon fills over the last 5 minutes; "in 4 min" big; the name small
+//   join (3): the name, "in 4 min" under it, and a green Join button
+//   app  (4): a badge in the app's own colour (Meet, Zoom, Teams...), the name and "in 4 min"
+//   big  (5): a big "4" (or "Now"), "min" and the name beside it
+// Purple before it starts, green once it has. A tap joins (services/Reminders.qml finds the meeting and its link).
+var MEETINGS = ["ring", "join", "app", "big"];
+function normMeeting(v) { return v === "off" ? "off" : MEETINGS.indexOf(v) >= 0 ? v : "ring"; }
+function minsTo(startMs, nowMs) { return Math.round((startMs - nowMs) / 60000); }
+function meetWhen(mins) { return mins > 0 ? "in " + mins + " min" : mins === 0 ? "now" : "started " + (-mins) + " min ago"; }
+// The big look's number and the word beside it
+function bigParts(mins) { return mins > 0 ? [String(mins), "min"] : mins === 0 ? ["Now", "starting"] : [String(-mins), "min in"]; }
+// The meeting app from its link: its name and colour
+function meetApp(link) {
+    var s = String(link || "").toLowerCase();
+    if (s.indexOf("meet.google.") >= 0) return { name: "Meet", color: "#00897b" };
+    if (s.indexOf("zoom.us") >= 0) return { name: "Zoom", color: "#2d8cff" };
+    if (s.indexOf("teams.microsoft.") >= 0 || s.indexOf("teams.live.") >= 0) return { name: "Teams", color: "#5b5fc7" };
+    if (s.indexOf("webex.") >= 0) return { name: "Webex", color: "#00a0d1" };
+    if (s.indexOf("jit.si") >= 0) return { name: "Jitsi", color: "#1d76ba" };
+    return { name: "Meeting", color: "#9775fa" };
+}

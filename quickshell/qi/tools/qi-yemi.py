@@ -3366,6 +3366,81 @@ def rosaislandonly(s):
     return s
 
 patch('ui/settings/pages/RosaPage.qml', rosaislandonly)
+# Owner, 2026-12-26: a meeting about to start shows on the resting island (the meeting face: ring, join, app or big)
+# in place of rosa's left bubble; it comes before Pomodoro, the music face and the resting clock; a timer comes first.
+# A tap on the island joins. Flags.islandRestMeeting ("off" leaves rosa's left bubble).
+MEET_FACE = """            NotchRest.MeetingFace {
+                id: meetingFace
+                objectName: "meetingFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestMeeting
+                title: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.title : ""
+                link: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.link : ""
+                startMs: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.startMs : 0
+                progress: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.progress : 0
+                nowMs: QsSvcBt.Reminders.now
+                opacity: pill.meetingShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+"""
+
+def rosarestmeeting(s):
+    if 'YEMI-Shell: meeting face' not in s:
+        old = '    // YEMI-Shell: pomodoro face '
+        assert s.count(old) == 1, 'pomodoro face first'
+        s = s.replace(old, '    // YEMI-Shell: meeting face (a meeting about to start while the island rests; before Pomodoro and music)\n'
+                           '    readonly property bool meetingShown: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvcBt.Reminders.meeting !== null\n'
+                           '        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn\n' + old)
+        old = '        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn\n    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off" && !pill.pomoShown\n'
+        assert s.count(old) == 1, 'pomo + music'
+        s = s.replace(old, '        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn && !pill.meetingShown\n'
+                           '    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off" && !pill.pomoShown && !pill.meetingShown\n')
+        old = ' && !pill.flashing && !pill.crabOn && !pill.pomoShown\n'
+        assert s.count(old) == 1, 'restShown'
+        s = s.replace(old, ' && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown\n')
+        old = 'readonly property real coreW:Math.max(pill.pomoShown ? '
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'readonly property real coreW:Math.max(pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? ')
+        old = '            NotchRest.PomodoroFace {\n'
+        assert s.count(old) == 1, 'pomodoro face block'
+        s = s.replace(old, MEET_FACE + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestmeeting)
+
+# ... the island grows to 38 while it shows, the music glow steps aside, and a tap joins the meeting
+def rosawinmeeting(s):
+    if 'YEMI-Shell: meeting tall' not in s:
+        old = '    // YEMI-Shell: pomodoro tall\n'
+        assert s.count(old) == 1, 'pomodoro tall'
+        s = s.replace(old, '    // YEMI-Shell: meeting tall\n'
+                           '    readonly property bool restMeeting: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvc.Reminders.meeting !== null\n'
+                           '        && (win.hub.kind === "" || win.hub.kind === "clock" || win.hub.kind === "media") && !win.wide && !win.liftPop\n' + old)
+        old = '(win.restMusic || win.restTimer || win.restPomo) ?'
+        assert s.count(old) == 1, 'pillH'
+        s = s.replace(old, '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting) ?')
+        old = ' && !win.liftPop && !win.restPomo\n'
+        assert s.count(old) == 1, 'restGlow'
+        s = s.replace(old, ' && !win.liftPop && !win.restPomo && !win.restMeeting\n')
+        old = '        // YEMI-Shell: tap opens the dashboard, also while music plays\n'
+        assert s.count(old) == 1, 'tap'
+        s = s.replace(old, '        if(win.restMeeting && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return} // YEMI-Shell: the meeting face joins\n' + old)
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinmeeting)
+
+# ... and rosa's left bubble for the meeting steps aside while the face shows it
+def rosaislandmeeting(s):
+    if 'YEMI-Shell: meeting on the island' not in s:
+        old = '        if (QsSvc.Reminders.meeting !== null)\n            return "meeting";\n'
+        assert s.count(old) == 1, 'left meeting'
+        s = s.replace(old, '        if (QsSvc.Reminders.meeting !== null && QsSingletons.Flags.islandRestMeeting === "off") // YEMI-Shell: meeting on the island\n            return "meeting";\n')
+    return s
+
+patch('rosa/overlays/Island.qml', rosaislandmeeting)
+
 
 # (kept last, so every change above is checked)
 if fails:

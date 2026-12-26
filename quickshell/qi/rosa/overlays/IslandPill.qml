@@ -84,12 +84,15 @@ Item {
     readonly property bool stopwatchShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestStopwatch !== "off"
         && !!Timers.soonest && Timers.soonest.id === "stopwatch"
     // YEMI-Shell: music face (a song playing while the island rests)
+    // YEMI-Shell: meeting face (a meeting about to start while the island rests; before Pomodoro and music)
+    readonly property bool meetingShown: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvcBt.Reminders.meeting !== null
+        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn
     // YEMI-Shell: pomodoro face (a Pomodoro running while the island rests; it comes before the music face)
     readonly property bool pomoShown: QsSingletons.Flags.islandRestPomodoro !== "off" && Native.PomodoroState.t.pomodoroRunning
-        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn
-    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off" && !pill.pomoShown
+        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn && !pill.meetingShown
+    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off" && !pill.pomoShown && !pill.meetingShown
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
-    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown
+    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
 
@@ -249,7 +252,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max(pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -414,6 +417,21 @@ Item {
                 }
             }
 
+            NotchRest.MeetingFace {
+                id: meetingFace
+                objectName: "meetingFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestMeeting
+                title: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.title : ""
+                link: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.link : ""
+                startMs: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.startMs : 0
+                progress: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.progress : 0
+                nowMs: QsSvcBt.Reminders.now
+                opacity: pill.meetingShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
             NotchRest.PomodoroFace {
                 id: pomodoroFace
                 objectName: "pomodoroFace"

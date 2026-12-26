@@ -129,7 +129,7 @@ Scope {
         if (!IslandConfig.s("enabled") || !IslandConfig.s("leftSlot"))
             return "";
         // YEMI-Shell: meeting heads-up (services/Reminders.qml)
-        if (QsSvc.Reminders.meeting !== null)
+        if (QsSvc.Reminders.meeting !== null && QsSingletons.Flags.islandRestMeeting === "off") // YEMI-Shell: meeting on the island
             return "meeting";
         if (IslandConfig.on("launch") && root.launch !== null)
             return "launch";
