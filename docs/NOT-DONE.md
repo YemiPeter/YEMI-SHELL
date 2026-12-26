@@ -59,6 +59,18 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Git damaged by a crash, 2026-12-26 (repaired):** the machine went down without a shutdown between 07:01 and
+  12:19 (next boot 12:19, no shutdown record). Git had just written a commit (60d0008, the Text grab change) and
+  its objects were empty on disk (8 objects, all 07:01:30), so every git command failed; one worktree also had 11
+  empty files. Repair: the empty objects moved to `.git/repair-backup-20261226/` (not deleted), `main` and the
+  branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
+  both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
+  The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Text grab slow to show its area selector (2026-12-26, partly fixed):** the shell started slurp 0.35 s after the
+  press (a pause only the colour picker needs; removed). Measured: slurp's overlay shows about 1 s after it starts,
+  from a terminal or from the shell's service; Hyprland's global layersIn (bounce + slide) adds to it. A
+  `no_anim` layer rule for slurp and hyprpicker in `hypr/modules/shell-layers.lua` is proposed, waiting for the
+  owner's OK (it changes the live Hyprland config). The 12 s case in the log never ended (the shell restarted).
 - **Files opened in Firefox, 2026-12-26 (fixed):** the shell opened files with xdg-open, and the owner's system
   defaults point PDFs at qoder and folders at the Antigravity IDE (videos at VLC, which is a Flatpak), so files fell
   through to the browser. `scripts/open-with.py` now picks the app by kind: GNOME apps first on the owner's
