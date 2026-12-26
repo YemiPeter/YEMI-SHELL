@@ -3729,6 +3729,42 @@ def rosaipcheat(s):
 patch('rosa/overlays/Island.qml', rosaipcheat)
 
 
+# Owner, 2026-12-26: cards the owner does not need on the Dynamic Island page: Media color, Command Center (Extensions
+# replaces it) and Automatic hiding ("the whole point of the island"). Their settings keep their current values.
+def remove_section(s, title):
+    i = s.find('title:I18n.tr("%s")' % title)
+    if i < 0:
+        i = s.find('title: I18n.tr("%s")' % title)
+    if i < 0:
+        return s, False
+    a = s.rfind('    ContentSection', 0, i)
+    assert a >= 0, 'section start ' + title
+    depth = 0
+    j = s.index('{', a)
+    while True:
+        c = s[j]
+        if c == '{': depth += 1
+        elif c == '}':
+            depth -= 1
+            if depth == 0: break
+        j += 1
+    end = s.index('\n', j) + 1
+    return s[:a] + s[end:], True
+
+def rosadropcards(s):
+    if 'YEMI-Shell: cards dropped' in s:
+        return s
+    dropped = []
+    for t in ("Media color", "Command Center", "Automatic hiding"):
+        s, ok = remove_section(s, t)
+        if ok: dropped.append(t)
+    assert dropped, 'no cards to drop'
+    old = '    // YEMI-Shell: workspaces card (card 3, the owner\'s design)\n'
+    assert s.count(old) == 1, 'drop marker anchor'
+    return s.replace(old, '    // YEMI-Shell: cards dropped (owner, 2026-12-26): Media color, Command Center, Automatic hiding\n' + old)
+
+patch('ui/settings/pages/RosaPage.qml', rosadropcards)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

@@ -74,9 +74,11 @@ r="$qs_root/qi/ui/settings/pages/RosaPage.qml"
 grep -qF 'objectName: "yemiIslandCard"' "$r" && grep -qF 'objectName: "yemiBarStyle"' "$r" && ! grep -qF 'yemiIslandKind' "$r" && ! grep -qF 'model: ["Island", "Rosa"]' "$r" \
   || { echo "Dynamic Island card 1 is not the owner's design (run qi/tools/qi-yemi.py)"; fail=1; }
 # the Pill has no Dynamic Island: the page's island sections show only in the Dynamic Island and Mac styles
-grep -qF 'readonly property bool islandOn: QsSingletons.Flags.barStyle !== "pill"' "$r" && [ "$(grep -c 'visible:root.islandOn;\|visible: root.islandOn$\|visible: root.islandOn;' "$r")" -ge 10 ] \
+grep -qF 'readonly property bool islandOn: QsSingletons.Flags.barStyle !== "pill"' "$r" && [ "$(grep -c 'visible:root.islandOn;\|visible: root.islandOn$\|visible: root.islandOn;' "$r")" -ge 7 ] \
   && grep -qF 'title: "Dynamic Island"' "$r" \
   || { echo "the island sections are not hidden in the Pill style (run qi/tools/qi-yemi.py)"; fail=1; }
+# cards the owner dropped (2026-12-26): Media color, Command Center, Automatic hiding
+! grep -qE 'title: ?I18n\.tr\("(Media color|Command Center|Automatic hiding)"\)' "$r" || { echo "a dropped card is back on the Dynamic Island page"; fail=1; }
 # a slider never takes the mouse wheel (the page scrolls; it once pushed the owner's open size to the minimum)
 ! grep -q 'WheelHandler' "$qs_root/look/Slider.qml" || { echo "look/Slider.qml takes the wheel"; fail=1; }
 # the pages are the owner's to design: no look-A change inside them

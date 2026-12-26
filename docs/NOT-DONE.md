@@ -75,6 +75,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   (`Motion.isleOpenResponse` 0.46, `isleWidthResponse` 0.38, damping 0.86). Card 2's moving pictures keep running while
   the Settings window is open (~39% of a core there; not the island lag: pausing Settings did not change Hyprland).
   Plan: stop the endless idle redraws, firmer morph springs, card 2 pictures only while the window is in front.
+- **Settings → Dynamic Island, cards dropped (2026-12-26, owner):** Media color, Command Center (Extensions replaces it)
+  and Automatic hiding are gone from the page (patch `rosadropcards`); their settings keep their current values. Kept for
+  now: Navigation & Favorites (the owner is weighing the touchpad swipe), Contextual Icons, Dashboard (needed to edit
+  widgets), the old "Dynamic Island" switches, Calls & Privacy, Advanced (later).
 - **Settings → Dynamic Island, card 3 "Workspaces" (2026-12-26, the owner's design):** one switch, "Workspace pop-up",
   for the island's own pop-up when you switch workspace (a row of numbers, the new one lit; rosa's event `desk`,
   setting `srcDesk`, on by default). It has one look only (no other card for it). Rosa's always-on workspace dots

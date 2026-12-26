@@ -39,39 +39,12 @@ ContentPage {
     }
     // YEMI-Shell: choose your island (card 2, the owner's design)
     YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
+    // YEMI-Shell: cards dropped (owner, 2026-12-26): Media color, Command Center, Automatic hiding
     // YEMI-Shell: workspaces card (card 3, the owner's design)
     YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     ContentSection{visible:root.islandOn;title:I18n.tr("Navigation & Favorites");NavigationSettings{Layout.fillWidth:true;settingsPage:true}}
     ContentSection{visible:root.islandOn;title:I18n.tr("Contextual Icons");IconSettings{Layout.fillWidth:true;settingsPage:true}}
 
-    ContentSection {
-        visible: root.islandOn
-        title:I18n.tr("Media color")
-        SettingsFormRow {
-            Layout.fillWidth:true
-            Text{font.family:'SF Pro Text';Layout.fillWidth:true;text:I18n.tr("Color source");color:Theme.textPrimary;font.pixelSize:13}
-            TahoeCombo{model:["Album artwork","System accent","Custom"];currentIndex:["album","system","custom"].indexOf(Rosa.IslandConfig.s("mediaColorMode"));onActivated:index=>Rosa.IslandConfig.setStyle("mediaColorMode",["album","system","custom"][index])}
-        }
-        ColorSetting{visible:Rosa.IslandConfig.s("mediaColorMode")==="custom";label:I18n.tr("Media color");value:Rosa.IslandConfig.s("mediaCustomColor");onPicked:value=>Rosa.IslandConfig.setStyle("mediaCustomColor",String(value))}
-        ConfigSwitch{text:I18n.tr("Audio indicator gradient");checked:Rosa.IslandConfig.s("mediaGradient");onToggled:value=>Rosa.IslandConfig.setStyle("mediaGradient",value)}
-        ConfigSwitch{visible:Rosa.IslandConfig.s("mediaGradient");text:I18n.tr("Custom gradient color");checked:Rosa.IslandConfig.s("mediaGradientCustom");onToggled:value=>Rosa.IslandConfig.setStyle("mediaGradientCustom",value)}
-        ColorSetting{visible:Rosa.IslandConfig.s("mediaGradient") && Rosa.IslandConfig.s("mediaGradientCustom");label:I18n.tr("Gradient end color");value:Rosa.IslandConfig.s("mediaGradientEnd");onPicked:value=>Rosa.IslandConfig.setStyle("mediaGradientEnd",String(value))}
-        ConfigSwitch{text:I18n.tr("Do Not Disturb while screen sharing");checked:SettingsPreferences.focus.autoDndSharing;onToggled:value=>SettingsPreferences.focus.autoDndSharing=value}
-    }
-    ContentSection {
-        visible: root.islandOn
-        title: I18n.tr("Command Center")
-        ConfigSwitch {
-            text: I18n.tr("Show media player")
-            checked: Rosa.IslandConfig.s("commandShowMedia")
-            onToggled: value => Rosa.IslandConfig.setStyle("commandShowMedia", value)
-        }
-        ConfigSwitch {
-            text: I18n.tr("Show clock and date")
-            checked: Rosa.IslandConfig.s("commandShowClock")
-            onToggled: value => Rosa.IslandConfig.setStyle("commandShowClock", value)
-        }
-    }
     ContentSection {
         visible: root.islandOn
         title: I18n.tr("Dashboard")
@@ -121,27 +94,6 @@ ContentPage {
         }
         SettingsRow{objectName:"weather-settings-navigation";label:I18n.tr("Weather settings");kind:"navigate";onActivated:root.navigate("weather")}
 
-    }
-    ContentSection {
-        visible: root.islandOn
-        title: I18n.tr("Automatic hiding")
-        ConfigSwitch {
-            text:I18n.tr("Automatically hide when inactive")
-            checked:Rosa.IslandConfig.s("idleAutoHide")
-            onToggled:value=>Rosa.IslandConfig.setStyle("idleAutoHide",value)
-        }
-        SettingsFormRow {
-            Layout.fillWidth:true;spacing:14
-            enabled:Rosa.IslandConfig.s("idleAutoHide")
-            CFText{font.family:'SF Pro Text';Layout.fillWidth:true;text:I18n.tr("Inactivity delay (seconds)");font.pixelSize:13;color:Theme.textPrimary}
-            TahoeField {
-                Layout.preferredWidth:100
-                text:String(Rosa.IslandConfig.s("idleHideSeconds"))
-                validator:IntValidator{bottom:0;top:3600}
-                selectByMouse:true
-                onEditingFinished:if(acceptableInput)Rosa.IslandConfig.setStyle("idleHideSeconds",Number(text))
-            }
-        }
     }
     
     ContentSection{visible:root.islandOn;title:I18n.tr("Calls & Privacy")
