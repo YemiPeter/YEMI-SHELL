@@ -47,7 +47,7 @@ Singleton {
         surfaceMode: {"type": "pick", "values": ["island", "notch"], "def": "island"},
         externalSurfaceMode: {"type": "pick", "values": ["island", "notch"], "def": "island"},
         shelfMaterial: {"type": "pick", "values": ["black", "glass", "dynamic"], "def": "dynamic"},
-        shelfLowBatteryBlack: {"type": "bool", "def": true},
+        shelfLowBatteryBlack: {"type": "bool", "def": false}, // YEMI-Shell: the Fade stays on a low battery
         shelfWidgetCards: {"type": "bool", "def": false},
         shelfExpandedTabs: {"type": "bool", "def": false},
         shelfAnimationMs: {"type": "int", "min": 0, "max": 600, "def": 220},

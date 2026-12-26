@@ -3939,6 +3939,17 @@ def rosaipcmiccam(s):
 
 patch('rosa/overlays/Island.qml', rosaipcmiccam)
 
+# Owner, 2026-12-26 ("I lost the fade for my island"): rosa drops the Fade material at 15 % battery and below, which
+# left the open island flat. The fade costs nothing to draw, so the rule is off unless switched on in Settings.
+def rosafadelowbattery(s):
+    old = 'shelfLowBatteryBlack: {"type": "bool", "def": true},'
+    if old not in s:
+        assert 'shelfLowBatteryBlack: {"type": "bool", "def": false}, // YEMI-Shell' in s, 'shelfLowBatteryBlack spec'
+        return s
+    return s.replace(old, 'shelfLowBatteryBlack: {"type": "bool", "def": false}, // YEMI-Shell: the Fade stays on a low battery')
+
+patch('rosa/services/IslandConfig.qml', rosafadelowbattery)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
