@@ -109,6 +109,7 @@ Singleton {
     property alias islandMaterial: adapter.islandMaterial
     property alias islandRestClock: adapter.islandRestClock
     property alias islandRestBattery: adapter.islandRestBattery
+    property alias islandRestSmartBattery: adapter.islandRestSmartBattery
     property alias islandRestMusic: adapter.islandRestMusic
     property alias islandDisplayLook: adapter.islandDisplayLook
     property alias islandVolumeLook: adapter.islandVolumeLook
@@ -317,6 +318,7 @@ Singleton {
             property string islandMaterial: "dynamic"
             property string islandRestClock: "twotone"
             property bool islandRestBattery: true
+            property bool islandRestSmartBattery: false
             property string islandRestMusic: "clock"
             property string islandDisplayLook: "horizon"
             property string islandVolumeLook: "wave"

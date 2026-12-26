@@ -51,3 +51,18 @@ test("music faces: clock by default, off allowed; discs spin, the square cover d
     assert.strictEqual(X.title(""), "Playing");
     assert.strictEqual(X.title("A very very long song title here", 12), "A very very…");
 });
+
+test("smart battery: pops up on a plug change and past each tens mark down, stays when low; the number inside", () => {
+    const B = {}; vm.runInNewContext(src + "\nthis.R={peekFor,stays,inside,PEEK_MS,PEEK_EVERY_MS};", B);
+    const X = B.R;
+    assert.strictEqual(X.peekFor(-1, 80, false, false), false);
+    assert.strictEqual(X.peekFor(80, 80, false, true), true);    // plugged in
+    assert.strictEqual(X.peekFor(80, 80, true, false), true);    // unplugged
+    assert.strictEqual(X.peekFor(71, 70, false, false), false);  // still the 70s
+    assert.strictEqual(X.peekFor(70, 69, false, false), true);   // into the 60s
+    assert.strictEqual(X.peekFor(60, 61, true, true), false);    // charging up: no pop
+    assert.ok(X.stays(20, false) && !X.stays(21, false) && !X.stays(10, true));
+    assert.strictEqual(X.inside(78.4), "78");
+    assert.strictEqual(X.inside(130), "100");
+    assert.ok(X.PEEK_MS >= 3000 && X.PEEK_EVERY_MS >= 5 * 60 * 1000);
+});

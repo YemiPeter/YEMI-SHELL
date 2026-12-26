@@ -2184,6 +2184,7 @@ REST_FACE = """            NotchRest.RestFace {
                 pct: RestUP.UPower.displayDevice ? Math.round(RestUP.UPower.displayDevice.percentage * 100) : 0
                 charging: !RestUP.UPower.onBattery
                 showBattery: QsSingletons.Flags.islandRestBattery
+                smart: QsSingletons.Flags.islandRestSmartBattery
                 accent: QsSingletons.Theme.vermLit
                 well: QsSingletons.IslandTint.well
                 opacity: pill.restShown ? 1 : 0

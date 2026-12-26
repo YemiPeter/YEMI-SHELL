@@ -47,3 +47,19 @@ function title(t, n) {
     var max = n || 22;
     return s.length > max ? s.slice(0, max - 1).trim() + "…" : s;
 }
+
+// ---- the battery on the resting island (owner, 2026-12-26: bold, the % inside like the iPhone; smart) ---
+// Smart battery (Flags.islandRestSmartBattery): hidden most of the time; it pops up for a few seconds when the
+// charger goes in or out, each time the level drops past a tens mark (70 %, 60 %...), every 15 minutes, and stays
+// while low (20 % or less, not charging). A gesture or key to show it is for later.
+var PEEK_MS = 6000;
+var PEEK_EVERY_MS = 15 * 60 * 1000;
+var SMART_LOW = 20;
+function peekFor(prevPct, pct, prevCharging, charging) {
+    if (prevPct < 0) return false;                     // the first reading: nothing changed yet
+    if (prevCharging !== charging) return true;        // plugged in or out
+    return !charging && Math.floor(pct / 10) < Math.floor(prevPct / 10);   // dropped past a tens mark
+}
+function stays(pct, charging) { return !charging && pct <= SMART_LOW; }
+// The number inside the battery: no % sign (it is the battery), never more than 100.
+function inside(pct) { return String(Math.max(0, Math.min(100, Math.round(+pct || 0)))); }

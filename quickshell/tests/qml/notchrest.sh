@@ -19,7 +19,7 @@ ShellRoot {
     readonly property var looks: ["twotone", "day", "tiles", "light"]
     readonly property var batts: [[78, false], [12, false], [64, true]]
     FloatingWindow {
-        implicitWidth: 760; implicitHeight: 200; color: "#0b0c0e"
+        implicitWidth: 760; implicitHeight: 250; color: "#0b0c0e"
         Grid { id: sheet; columns: 3; spacing: 10; padding: 10
             Repeater { model: 12
                 Rectangle { required property int index
@@ -28,6 +28,9 @@ ShellRoot {
                     width: 230; height: 36; radius: 18; color: "#1f2621"
                     NRx.RestFace { objectName: "face-" + parent.lk + "-" + (index % 3); anchors.centerIn: parent; look: parent.lk
                         now: new Date(2026, 11, 26, 14, 32); pct: parent.b[0]; charging: parent.b[1]; hasBattery: true } } }
+            Rectangle { width: 230; height: 36; radius: 18; color: "#1f2621"
+                NRx.RestFace { id: smartFace; objectName: "face-smart"; anchors.centerIn: parent; look: "twotone"; now: new Date(2026, 11, 26, 9, 5)
+                    hasBattery: true; smart: true; pct: 74; charging: false } }
             Rectangle { width: 230; height: 36; radius: 18; color: "#1f2621"
                 NRx.RestFace { id: noBatt; objectName: "face-nobattery"; anchors.centerIn: parent; look: "twotone"; now: new Date(2026, 11, 26, 9, 5); hasBattery: false } }
         }
@@ -47,13 +50,17 @@ ShellRoot {
     property var bad: []
     Timer { interval: 1500; running: true; onTriggered: {
         var t = texts(find(sheet, "face-twotone-0"), []).join("|");
-        if (t.indexOf("14|:|32") < 0 || t.indexOf("78%") < 0) bad.push("two-tone " + t);
+        if (t.indexOf("14|:|32") < 0 || t.indexOf("78") < 0 || t.indexOf("78%") >= 0) bad.push("two-tone (the level inside, no %) " + t);
         if (texts(find(sheet, "face-day-0"), []).join("|").indexOf("Sat 26") < 0) bad.push("day: no day");
         if (texts(find(sheet, "face-light-0"), []).join("|").indexOf("2:32|PM") < 0) bad.push("light: not 12-hour");
         if (texts(find(sheet, "face-tiles-0"), []).filter(x => /^\d$/.test(x)).join("") !== "1432") bad.push("tiles digits");
-        if (String(find(find(sheet, "face-twotone-1"), "restPct").color) !== "#ff6b6b") bad.push("low not red");
-        if (String(find(find(sheet, "face-twotone-2"), "restPct").color) !== "#69db7c") bad.push("charging not green");
+        if (String(find(find(sheet, "face-twotone-1"), "restBattery").fillColor) !== "#ff6b6b") bad.push("low not red");
+        if (!find(find(sheet, "face-twotone-2"), "restBolt").visible) bad.push("no bolt while charging");
+        if (find(find(sheet, "face-twotone-0"), "restBolt").visible) bad.push("a bolt on battery");
         if (find(noBatt, "restBattery").visible) bad.push("a battery shows without one");
+        if (find(smartFace, "restBattery").visible) bad.push("smart battery shows without a reason");
+        smartFace.pct = 69;          // past the 70 mark: it pops up
+        if (!find(smartFace, "restBattery").visible) bad.push("smart battery did not pop up past a tens mark");
         var w1 = find(sheet, "face-twotone-0").implicitWidth, w2 = noBatt.implicitWidth;
         if (!(w1 > w2 + 30)) bad.push("the battery does not widen the face: " + w1 + " vs " + w2);
         var d = Quickshell.env("SHOT"); if (d) { sheet.grabToImage(r => r.saveToFile(d + "/rest.png")); msheet.grabToImage(r => r.saveToFile(d + "/music.png")) }

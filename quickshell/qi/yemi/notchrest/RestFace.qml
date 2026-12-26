@@ -1,5 +1,5 @@
 // YEMI-Shell: the resting island's face (owner, 2026-12-26): the time in one of four clocks and the battery on the
-// right (notchrest.js). rosa's IslandPill shows it when nothing else is on the island (patch rosarestface) and
+// right, bold with the level inside (BoldBattery; smart: it pops up now and then). rosa's IslandPill shows it when nothing else is on the island (patch rosarestface) and
 // sizes the island to it.
 import QtQuick
 import "../islandstyle.js" as ST
@@ -13,10 +13,21 @@ Item {
     property bool charging: false
     property bool hasBattery: false
     property bool showBattery: true
+    property bool smart: false            // smart battery: hidden, popping up now and then (notchrest.js peekFor)
     property color accent: "#bcaee0"
     property color well: "#141915"
     property real h: 26
-    readonly property bool batteryOn: showBattery && hasBattery
+    readonly property bool batteryOn: showBattery && hasBattery && (!smart || peeking || R.stays(pct, charging))
+    // smart battery: pop up for a few seconds on a plug change, past each tens mark down, and every 15 minutes
+    property bool peeking: false
+    property int lastPct: -1
+    property bool lastCharging: false
+    function peek() { peeking = true; peekEnd.restart() }
+    onPctChanged: { if (smart && R.peekFor(lastPct, pct, lastCharging, charging)) peek(); lastPct = pct }
+    onChargingChanged: { if (smart && R.peekFor(lastPct, pct, lastCharging, charging)) peek(); lastCharging = charging }
+    Component.onCompleted: { lastPct = pct; lastCharging = charging }
+    Timer { id: peekEnd; interval: R.PEEK_MS; onTriggered: face.peeking = false }
+    Timer { interval: R.PEEK_EVERY_MS; repeat: true; running: face.smart && face.hasBattery && face.showBattery; onTriggered: face.peek() }
     readonly property var p: R.parts(now)
     implicitWidth: row.implicitWidth
     implicitHeight: h
@@ -60,21 +71,12 @@ Item {
                 T { text: face.p.ampm; font.pixelSize: 8; font.weight: Font.Bold; color: "#8e908e"; anchors.baseline: lightTime.baseline } }
         }
 
-        // ── the battery ──
-        Row {
+        // ── the battery: bold, the level inside (BoldBattery) ──
+        BoldBattery {
             objectName: "restBattery"
             visible: face.batteryOn
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 5
-            Text { objectName: "restPct"; text: face.pct + "%"; color: R.batteryTint(face.pct, face.charging); font.family: "Inter Display"
-                   font.pixelSize: 12; font.weight: Font.DemiBold; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
-            Item { width: 22; height: 11; anchors.verticalCenter: parent.verticalCenter
-                Rectangle { width: 19; height: 11; radius: 3.5; color: "transparent"; border.width: 1.2; border.color: Qt.alpha("#ffffff", 0.55)
-                    Rectangle { x: 2; y: 2; height: 7; radius: 2; width: 15 * R.fill(face.pct); color: R.batteryTint(face.pct, face.charging)
-                                Behavior on width { NumberAnimation { duration: 400 } } } }
-                Rectangle { x: 20; y: 3.5; width: 2; height: 4; radius: 1; color: Qt.alpha("#ffffff", 0.55) }
-                Text { visible: face.charging; anchors.centerIn: parent; anchors.horizontalCenterOffset: -1.5; text: "\u{f140b}"; font.family: ST.ICON_FONT
-                       font.pixelSize: 10; color: "white"; style: Text.Outline; styleColor: "#1f2621" } }
+            pct: face.pct; charging: face.charging
         }
     }
 }
