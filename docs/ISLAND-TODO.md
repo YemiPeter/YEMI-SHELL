@@ -213,8 +213,33 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       or volume); in the Mac style they are on now but can be turned off once the switch exists.
 - [ ] **Island material:** add "transparent" (with colour) and "glass" to `Flags.islandMaterial` (solid and dynamic
       are built), and a Settings switch for it.
-- [ ] **Settings redesign:** the switches for every look and card listed above (Notifications, pop-ups, File tray,
-      Sound, Clipboard, Live, Stay awake, AI, Music, Display, Volume, Power, the volume pop-up, the material).
+- [ ] **Settings redesign: a way to pick the design for everything that was built in two or three looks** (owner,
+      2026-12-26: "for everything I make three or two, keep a reminder that we visit it later when we are working on
+      the settings"). Every one below is already a saved setting; Settings only needs the buttons. Keep adding to this
+      list whenever a new feature comes in more than one look.
+      | What | Setting | Choices (default first) |
+      |---|---|---|
+      | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
+      | Resting island battery | `islandRestBattery` | on, off |
+      | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
+      | Notifications page | `islandNotifLook` | apps, stacks |
+      | Notification pop-up | `islandNotifPop` | drop, glance, stack |
+      | File tray | `islandTrayLook` | big, shelf, list |
+      | Sound sources | `islandSoundLook` | devices, desk, list |
+      | Clipboard | `islandClipLook` | board, row |
+      | Live activities | `islandLiveLook` | list, hero |
+      | Stay awake | `islandAwakeLook` | ruler, dial, cup |
+      | AI page | `islandAiLook` | sessions, agents, today |
+      | Calendar | `islandCalendarLook` | clean (and the others built) |
+      | Wi-Fi card | `islandWifiLook` | radar, list, glow |
+      | Bluetooth card | `islandBluetoothLook` | device, list, tiles |
+      | Display card | `islandDisplayLook` | horizon, dial, faders |
+      | Volume card | `islandVolumeLook` | wave, dial, faders |
+      | Display / Volume / Power cards on or off | `islandDisplayCard`, `islandVolumeCard`, `islandPowerCard` | on, off |
+      | Music card look | (in notchmusic.js LOOKS, no setting yet) | depth (3D), clay, glass |
+      | Volume pop-up | (not built yet) | auto, strip, edge pill |
+- [ ] **The notch version** of the resting island (when the island sits attached to the screen's top edge): later
+      (owner, 2026-12-26: the pill version stays as it is).
 - [ ] **The resting island, one state at a time** (owner, 2026-12-26: the A/B/C previews "don't sit well" with what
       the owner wants; the owner describes each look, Claude draws it, then builds). The list:
       1. Resting: nothing happening. **Built 2026-12-26:** the time (four clocks: two-tone default, day, tiles,
