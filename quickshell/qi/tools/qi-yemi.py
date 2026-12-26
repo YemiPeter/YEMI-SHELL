@@ -2332,6 +2332,8 @@ def rosanotifpopquiet(s):
     old = '                visible:win.wideKind!=="media" && !pill.newEvent\n                anchors.fill: parent\n                radius: surface.corner\n'
     if s.count(old) == 1:
         s = s.replace(old, '                visible:win.wideKind!=="media" && !pill.newEvent && !win.liftPop // YEMI-Shell: pop-ups quiet\n                anchors.fill: parent\n                radius: surface.corner\n')
+    # and a plain black shadow, not one tinted with the app's colour
+    s = s.replace('!win.droppyCompact && IslandConfig.s("tintShadow")', '!win.droppyCompact && !win.liftPop && IslandConfig.s("tintShadow")')
     return s
 
 patch('rosa/overlays/IslandWindow.qml', rosanotifpopquiet)

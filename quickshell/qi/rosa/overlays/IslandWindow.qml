@@ -1692,7 +1692,7 @@ PanelWindow {
             corner: surface.corner
             stroke: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
             shadow: IslandConfig.s("shadow")
-            shadowColor: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("tintShadow")
+            shadowColor: win.wideKind!=="media" && !win.droppyCompact && !win.liftPop && IslandConfig.s("tintShadow")
                 ? Colors.alpha(Qt.darker(win.tint, 1.8), 0.40)
                 : Qt.rgba(0, 0, 0, 0.32)
             fillColor: win.bodyColor
@@ -1749,7 +1749,7 @@ PanelWindow {
                 layer.enabled: IslandConfig.s("shadow")
                 layer.effect: MultiEffect {
                     shadowEnabled:RenderPolicy.RenderingState.shadows && (true)
-                    shadowColor: win.wideKind!=="media" && !win.droppyCompact && IslandConfig.s("tintShadow")
+                    shadowColor: win.wideKind!=="media" && !win.droppyCompact && !win.liftPop && IslandConfig.s("tintShadow")
                         ? Colors.alpha(Qt.darker(win.tint, 1.8), 0.46)
                         : Colors.shadow(0.38)
                     shadowBlur: 0.62
