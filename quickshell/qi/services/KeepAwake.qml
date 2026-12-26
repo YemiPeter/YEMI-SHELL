@@ -55,6 +55,18 @@ Singleton {
         JsonAdapter { id: store; property string day: ""; property double ms: 0; property int sessions: 0 }
     }
 
+    // YEMI-Shell: what the resting island shows; preview() pretends for 20 seconds without touching the real switch
+    // (minutes left of an hour; 0 = until turned off; negative ends it).
+    property int pretend: -1
+    property double pretendEnd: 0
+    readonly property bool resting: enabled || pretend >= 0
+    readonly property double restLeft: pretend >= 0 ? pretend * 60000 : remainingMs
+    readonly property double restTotal: pretend >= 0 ? (pretend > 0 ? Math.max(60, pretend) * 60000 : 0) : (until > 0 ? total : 0)
+    readonly property double restEnd: pretend >= 0 ? pretendEnd : until
+    function preview(minutes) { pretendEnd = Date.now() + minutes * 60000; pretend = minutes >= 0 ? minutes : -1; if (pretend >= 0) previewEnd.restart(); return pretend }
+    function turnOff() { if (pretend >= 0) pretend = -1; else stop() }
+    Timer { id: previewEnd; interval: 20000; onTriggered: root.pretend = -1 }
+
     // Upstream lets several screens hold it on; one switch here.
     function claimOwner(owner) {}
     function releaseOwner(owner) {}

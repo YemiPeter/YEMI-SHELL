@@ -228,3 +228,16 @@ test("do not disturb: the looks, the words, the lights, stars clear of the clock
     assert.ok(![...X.stars(200, 38, 3)].some(s => s.x < 60 && s.y > 11 && s.y < 28), "a star on the lights");
     assert.strictEqual(X.stars(0, 0, 0).length, 0);
 });
+
+test("stay awake: the looks, the time left, how full", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={AWAKES,normAwake,awakeLeft,awakeTill,awakeLevel,awakeMinutes};", T);
+    const X = T.R;
+    assert.deepStrictEqual([...X.AWAKES], ["cup", "coffee", "button", "ring"]);
+    assert.strictEqual(X.normAwake("off"), "cup");
+    assert.strictEqual(X.awakeLeft(41.2 * 60000), "42 min"); assert.strictEqual(X.awakeLeft(65 * 60000), "1 h 5 min"); assert.strictEqual(X.awakeLeft(120 * 60000), "2 h"); assert.strictEqual(X.awakeLeft(-5), "0 min");
+    assert.strictEqual(X.awakeTill(new Date(2026, 11, 26, 23, 5).getTime()), "23:05");
+    assert.strictEqual(X.awakeLevel(0, 0), 1);
+    assert.strictEqual(X.awakeLevel(30 * 60000, 60 * 60000), 0.5);
+    assert.strictEqual(X.awakeLevel(29.8 * 60000, 60 * 60000), 0.5, "by the half minute");
+    assert.strictEqual(X.awakeLevel(0, 60 * 60000), 0.05);
+});

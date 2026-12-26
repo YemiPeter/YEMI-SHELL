@@ -4080,6 +4080,82 @@ def rosaipcdnd(s):
 
 patch('rosa/overlays/Island.qml', rosaipcdnd)
 
+# Owner, 2026-12-26 ("1, 3, 5, 6"): while Stay awake is on the resting island shows it (AwakeFace, AwakeBack) with the time
+# left. Flags.islandRestAwake. It comes after Do Not Disturb, before the charging face and the clock.
+def rosarestawake(s):
+    if 'YEMI-Shell: awake face' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'awake ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: charge face (plugged in while the island rests)\n',
+            '    // YEMI-Shell: awake face (Stay awake on while the island rests)\n'
+            '    readonly property bool awakeShown: QsSingletons.Flags.islandRestAwake !== "off" && Native.KeepAwake.resting && !pill.hotShown && !pill.lowShown && !pill.dndShown\n'
+            '        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown\n'
+            '        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n'
+            '    readonly property real awakeLevel: awakeFace.level\n'
+            '    readonly property bool awakeCoffee: pill.awakeShown && NotchRestJs.normAwake(QsSingletons.Flags.islandRestAwake) === "coffee"\n'
+            '    function hitsAwakeOff(p) { return pill.awakeShown && awakeFace.hitsOff(p) }\n'
+            '    // YEMI-Shell: charge face (plugged in while the island rests)\n', 'shown')
+        one('islandRestCharge !== "off" && !pill.hotShown && !pill.dndShown && ', 'islandRestCharge !== "off" && !pill.hotShown && !pill.dndShown && !pill.awakeShown && ', 'charge')
+        one('!pill.hotShown && !pill.dndShown\n', '!pill.hotShown && !pill.dndShown && !pill.awakeShown\n', 'rest')
+        one(' : pill.dndShown ? dndFace.implicitWidth : ', ' : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : ', 'coreW')
+        one('            NotchRest.DndFace {\n', '''            NotchRest.AwakeFace {
+                id: awakeFace
+                objectName: "awakeFace"
+                anchors.centerIn: parent
+                width: implicitWidth
+                h: pill.height
+                look: QsSingletons.Flags.islandRestAwake
+                left_ms: Native.KeepAwake.restLeft
+                total: Native.KeepAwake.restTotal
+                end: Native.KeepAwake.restEnd
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.awakeShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+            NotchRest.DndFace {
+''', 'face')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestawake)
+
+def rosawinawake(s):
+    if 'YEMI-Shell: awake tall' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'awake ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: record tall\n', '    // YEMI-Shell: awake tall\n'
+            '    readonly property bool restAwake: pill.awakeShown && !win.wide && !win.liftPop\n    // YEMI-Shell: record tall\n', 'tall')
+        one('win.restMicCam || win.restDnd)', 'win.restMicCam || win.restDnd || win.restAwake)', 'pillH')
+        one('                    if(win.restRecord && Recorder.overStop', '                    if(win.restAwake && pill.hitsAwakeOff(point.scenePosition)){handledPress=true;NativeSettings.KeepAwake.turnOff();return} // YEMI-Shell: Turn off on the Stay awake face\n'
+            '                    if(win.restRecord && Recorder.overStop', 'press')
+        one('                NotchRest.HeatBack {\n', '''                NotchRest.AwakeBack {
+                    objectName: "awakeBack"
+                    anchors.fill: parent
+                    level: pill.awakeLevel
+                    opacity: pill.awakeCoffee && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                }
+                NotchRest.HeatBack {
+''', 'back')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinawake)
+
+def rosaipcawake(s):
+    if 'YEMI-Shell: awake ipc' not in s:
+        old = '        function heat(deg: int): string {'
+        assert s.count(old) == 1, 'heat ipc'
+        s = s.replace(old, '        function awake(minutes: int): string { return String(KeepAwake.preview(minutes)); } // YEMI-Shell: awake ipc (0 = until turned off, -1 ends the pretend)\n' + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosaipcawake)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

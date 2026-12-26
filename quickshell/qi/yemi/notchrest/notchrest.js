@@ -259,3 +259,16 @@ function stars(w, h, held) {
     }
     return out;
 }
+
+// ---- Stay awake on the resting island (owner, 2026-12-26: "1, 3, 5, 6") ---------------------------------------------
+// cup (default), coffee, button, ring; Flags.islandRestAwake, "off" keeps the resting clock.
+var AWAKES = ["cup", "coffee", "button", "ring"];
+function normAwake(v) { return AWAKES.indexOf(v) >= 0 ? v : "cup"; }
+function awakeMinutes(ms) { return Math.max(0, Math.ceil((+ms || 0) / 60000)); }
+function awakeLeft(ms) { var m = awakeMinutes(ms); return m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "") : m + " min"; }
+function awakeTill(end) { var p = parts(new Date(end)); return p.h + ":" + p.m; }
+// how full: the time left of the time chosen; full with no end time. By the half minute, so it is not redrawn every second.
+function awakeLevel(left, total) {
+    if (!(total > 0)) return 1;
+    return Math.max(0.05, Math.min(1, Math.ceil(left / 30000) * 30000 / total));
+}

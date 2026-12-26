@@ -99,6 +99,18 @@ ShellRoot {
     }
     FloatingWindow {
         implicitWidth: 800; implicitHeight: 220; color: "#0b0c0e"
+        Grid { id: asheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: 12
+                Item { id: ac; required property int index; readonly property string lk: ["cup", "coffee", "button", "ring"][Math.floor(index / 3)]; readonly property int n: [0, 42, 6][index % 3]
+                    width: 250; height: 38
+                    ClippingRectangle { anchors.centerIn: parent; width: aface.implicitWidth + 24; height: 38; color: "#262130"; bottomLeftRadius: 16; bottomRightRadius: 16
+                        NRx.AwakeBack { anchors.fill: parent; visible: ac.lk === "coffee"; level: aface.level }
+                        NRx.AwakeFace { id: aface; objectName: "awake-" + ac.lk + "-" + ac.n; anchors.centerIn: parent; width: implicitWidth
+                            look: ac.lk; left_ms: ac.n * 60000; total: ac.n ? 3600000 : 0; end: new Date(2026, 11, 26, 23, 30).getTime(); now: new Date(2026, 11, 26, 22, 48) } } } }
+        }
+    }
+    FloatingWindow {
+        implicitWidth: 800; implicitHeight: 220; color: "#0b0c0e"
         Grid { id: dsheet; columns: 3; spacing: 10; padding: 10
             Repeater { model: 12
                 Item { id: dc; required property int index; readonly property string lk: ["sky", "button", "switch", "bell"][Math.floor(index / 3)]; readonly property int n: [0, 3, 12][index % 3]
@@ -204,6 +216,15 @@ ShellRoot {
         if (find(find(csheet, "chg-ring-100"), "chargeRingText").text !== "Full") bad.push("charge ring full");
         if (find(find(csheet, "chg-time-74"), "chargeTimeLeft").text !== "full in 38 min" || find(find(csheet, "chg-time-100"), "chargeTimeLevel").text !== "Charged") bad.push("charge time");
         if (find(find(csheet, "chg-liquid-74"), "chargeLiquidPct").text !== "74%" || !find(csheet, "cback-liquid-74").visible) bad.push("charge liquid");
+        var wb = find(asheet, "awake-button-42"), wk = find(wb, "awakeOff"), wmid = wk.mapToItem(null, wk.width / 2, wk.height / 2);
+        if (!wb.hitsOff(wmid) || wb.hitsOff(wb.mapToItem(null, 4, 19))) bad.push("awake button: only a press on Turn off counts");
+        if (find(asheet, "awake-cup-42").hitsOff(wmid)) bad.push("awake cup: nothing to press");
+        if (find(wb, "awakeText").text !== "42 min left" || find(find(asheet, "awake-button-0"), "awakeText").text !== "Staying awake") bad.push("awake: the words");
+        var wc = find(asheet, "awake-cup-0"), wd = find(asheet, "awake-cup-6");
+        if (find(wc, "awakeLeft").visible || !find(wd, "awakeLeft").visible) bad.push("awake cup: the time only with an end");
+        if (!(find(wd, "awakeCupLevel").height < find(wc, "awakeCupLevel").height * 0.2)) bad.push("awake cup: it empties");
+        if (texts(find(asheet, "awake-ring-42"), []).join("|").indexOf("till 23:30") < 0) bad.push("awake ring: the end");
+        if (Quickshell.env("SHOT")) asheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/awake.png"));
         var db = find(dsheet, "dnd-button-0"), dk = find(db, "dndOff"), dmid = dk.mapToItem(null, dk.width / 2, dk.height / 2);
         if (!db.hitsOff(dmid) || db.hitsOff(db.mapToItem(null, 4, 19))) bad.push("dnd button: only a press on Turn off counts");
         var ds = find(dsheet, "dnd-switch-3"), dt = find(ds, "dndSwitch");
@@ -281,14 +302,14 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.pomoShown ? pomodoroFace.implicitWidth' "$p" && grep -qF 'NotchRest.PomodoroFace' "$p" \
   && grep -qF 'pill.meetingShown ? meetingFace.implicitWidth' "$p" && grep -qF 'NotchRest.MeetingFace' "$p" \
-  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'pill.hotShown ? heatFace.implicitWidth' "$p" && grep -qF 'pill.recordShown ? recordFace.implicitWidth' "$p" && grep -qF 'NotchRest.RecordFace' "$p" && grep -qF 'NotchRest.MicCamFace' "$p" && grep -qF 'NotchRest.DndFace' "$p" && grep -qF 'pill.dndShown ? dndFace.implicitWidth' "$p" && grep -qF 'pill.micCamShown ? micCamFace.implicitWidth' "$p" && grep -qF 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown' "$p" && grep -qF 'NotchRest.HeatFace' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
+  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'pill.hotShown ? heatFace.implicitWidth' "$p" && grep -qF 'pill.recordShown ? recordFace.implicitWidth' "$p" && grep -qF 'NotchRest.RecordFace' "$p" && grep -qF 'NotchRest.MicCamFace' "$p" && grep -qF 'NotchRest.DndFace' "$p" && grep -qF 'pill.dndShown ? dndFace.implicitWidth' "$p" && grep -qF 'NotchRest.AwakeFace' "$p" && grep -qF 'pill.awakeShown ? awakeFace.implicitWidth' "$p" && grep -qF 'pill.micCamShown ? micCamFace.implicitWidth' "$p" && grep -qF 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown' "$p" && grep -qF 'NotchRest.HeatFace' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
   && grep -qF 'NotchRest.ChargeBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: meeting on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'YEMI-Shell: the meeting face joins' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: privacy dot outside' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }
