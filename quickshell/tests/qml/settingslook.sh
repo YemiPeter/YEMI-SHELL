@@ -68,6 +68,10 @@ grep -qF 'QsSingletons.Look.stage /* YEMI-Shell: look A' "$w" && grep -qF "objec
   && grep -qF "|| 'island' /* YEMI-Shell: opens on the Dynamic Island page */" "$w" \
   && grep -qF "['island'],['account']," "$qs_root/qi/services/SettingsCatalog.qml" \
   || { echo "the Settings window's frame is not patched for look A (run qi/tools/qi-yemi.py)"; fail=1; }
+# the cards the owner designed so far (page design A, Stack): card 1 "Island" with choice buttons
+r="$qs_root/qi/ui/settings/pages/RosaPage.qml"
+grep -qF 'objectName: "yemiIslandCard"' "$r" && [ "$(grep -c 'objectName: "yemiIslandKind"' "$r")" = 1 ] && ! grep -qF 'model: ["Island", "Rosa"]' "$r" \
+  || { echo "Dynamic Island card 1 is not the owner's design (run qi/tools/qi-yemi.py)"; fail=1; }
 # the pages are the owner's to design: no look-A change inside them
 ! grep -qF 'YEMI-Shell: look A' "$qs_root/qi/settingsapp/SettingsCard.qml" && ! grep -qF 'modeOverride' "$w" \
   || { echo "a page was changed: the pages stay as they are"; fail=1; }

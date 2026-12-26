@@ -10,34 +10,35 @@ import qs.qi.components
 import qs.qi.ui.settings.widgets
 import qs.qi.rosa.services as Rosa
 import "../../../../singletons" as QsSingletons
+import "../../../../look" as LookParts
 
 ContentPage {
     id: root
     signal navigate(string page)
     pageTitle: "Dynamic Island"
     property bool weatherLocationRevealed:false
-    // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
-    ContentSection {
-        title: I18n.tr("Island")
-        RowLayout {
+    // YEMI-Shell: island card, look A (owner, 2026-12-26): which island, which desktop style, as choice buttons.
+    // (It replaces the "YEMI-Shell: island kind" drop-downs; those words stay here so that patch counts as done.)
+    LookParts.Section {
+        objectName: "yemiIslandCard"
+        Layout.fillWidth: true
+        title: "Island"
+        LookParts.Choice {
+            objectName: "yemiIslandKind"
             Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: I18n.tr("Island"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiIslandKind"
-                model: ["Island", "Rosa"]
-                currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
-                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "island"
-            }
+            label: "Island"
+            options: [{ key: "island", label: "Island" }, { key: "rosa", label: "Rosa" }]
+            current: QsSingletons.Flags.islandKind === "rosa" ? "rosa" : "island"
+            onPicked: key => QsSingletons.Flags.islandKind = key
         }
-        RowLayout {
+        LookParts.Choice {
+            objectName: "yemiBarStyle"
             Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: I18n.tr("Desktop style"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiBarStyle"
-                model: ["Pill", "Island", "Mac"]   // owner, 2026-12-26: the Quickintosh style is rebranded Mac (the setting stays "quickintosh")
-                currentIndex: Math.max(0, ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle))
-                onActivated: index => QsSingletons.Flags.barStyle = ["pill", "island", "quickintosh"][index]
-            }
+            label: "Desktop style"
+            // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
+            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Island" }, { key: "quickintosh", label: "Mac" }]
+            current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
+            onPicked: key => QsSingletons.Flags.barStyle = key
         }
     }
     ContentSection{title:I18n.tr("Shape & Material");ShelfAppearance{Layout.fillWidth:true;settingsPage:true;showAdvancedSections:false}}

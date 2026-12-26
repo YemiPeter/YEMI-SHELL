@@ -3253,6 +3253,45 @@ def rosaipcstopwatch(s):
 patch('rosa/overlays/Island.qml', rosaipcstopwatch)
 
 
+# Owner, 2026-12-26: Settings → Dynamic Island, card 1 "Island" in the page design A (Stack): a lifted card from the
+# shell's shared parts (quickshell/look/) with choice buttons in place of the drop-down lists. The rest of the page is
+# untouched until the owner designs its next card.
+def rosaislandcard(s):
+    s = add_import(s, 'import "../../../../look" as LookParts')
+    if 'YEMI-Shell: island card, look A' in s:
+        return s
+    a = s.find('    // YEMI-Shell: island kind. Which island')
+    b = s.find('    ContentSection{title:I18n.tr("Shape & Material")')
+    assert a >= 0 and b > a, 'island section'
+    new = """    // YEMI-Shell: island card, look A (owner, 2026-12-26): which island, which desktop style, as choice buttons.
+    // (It replaces the "YEMI-Shell: island kind" drop-downs; those words stay here so that patch counts as done.)
+    LookParts.Section {
+        objectName: "yemiIslandCard"
+        Layout.fillWidth: true
+        title: "Island"
+        LookParts.Choice {
+            objectName: "yemiIslandKind"
+            Layout.fillWidth: true
+            label: "Island"
+            options: [{ key: "island", label: "Island" }, { key: "rosa", label: "Rosa" }]
+            current: QsSingletons.Flags.islandKind === "rosa" ? "rosa" : "island"
+            onPicked: key => QsSingletons.Flags.islandKind = key
+        }
+        LookParts.Choice {
+            objectName: "yemiBarStyle"
+            Layout.fillWidth: true
+            label: "Desktop style"
+            // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
+            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Island" }, { key: "quickintosh", label: "Mac" }]
+            current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
+            onPicked: key => QsSingletons.Flags.barStyle = key
+        }
+    }
+"""
+    return s[:a] + new + s[b:]
+
+patch('ui/settings/pages/RosaPage.qml', rosaislandcard)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
