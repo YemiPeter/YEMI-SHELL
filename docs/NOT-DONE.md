@@ -66,6 +66,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Settings → Dynamic Island, section 1 (2026-12-26):** the owner kept the section (Island, Desktop style); the
+  "Quickintosh" choice is now called **Mac** on screen (the rebrand; the setting's value stays `quickintosh`). Find: the
+  Island row shows "Pink" for the Rosa island, because I18n translates the word "Rosa" (Portuguese for pink). Not
+  changed yet: the owner is renaming the borrowed names later.
 - **Settings, look A, the frame only (2026-12-26):** the owner kept the ported Settings window and restyles it in the
   island's look on one shared look layer (`singletons/Look.qml`, the parts in `quickshell/look/`), so glass can later be
   switched on for everything at once. Only the frame is changed: the grey stage, the sidebar on a lifted card, the

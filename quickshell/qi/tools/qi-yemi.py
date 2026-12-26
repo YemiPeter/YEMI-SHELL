@@ -414,7 +414,7 @@ def rosapage(s):
             Text { Layout.fillWidth: true; text: I18n.tr("Desktop style"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiBarStyle"
-                model: ["Pill", "Island", "Quickintosh"]
+                model: ["Pill", "Island", "Mac"]   // owner, 2026-12-26: the Quickintosh style is rebranded Mac (the setting stays "quickintosh")
                 currentIndex: Math.max(0, ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle))
                 onActivated: index => QsSingletons.Flags.barStyle = ["pill", "island", "quickintosh"][index]
             }
