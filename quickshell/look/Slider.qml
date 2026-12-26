@@ -1,6 +1,6 @@
 // YEMI-Shell: the shell's slider (owner's Settings look A, 2026-12-26): a setting that is a number. Its name and value
-// on top, the track lit in the accent to the value, a white knob. Drag, click on the track, scroll, or use the arrow
-// keys. Reports `moved(value)` (snapped to `step`) while dragging; `value` is what it shows.
+// on top, the track lit in the accent to the value, a white knob. Drag, click on the track, or use the arrow keys (not the
+// wheel: that scrolls the page). Reports `moved(value)` (snapped to `step`) while dragging; `value` is what it shows.
 import QtQuick
 import QtQuick.Layouts
 import "../singletons" as QsSingletons
@@ -43,7 +43,8 @@ Rectangle {
             onPressed: e => sl.setFrom(e.x - 6 * sl.u)
             onPositionChanged: e => { if (pressed) sl.setFrom(e.x - 6 * sl.u) }
         }
-        WheelHandler { onWheel: e => sl.moved(sl.snap(sl.value + (e.angleDelta.y > 0 ? sl.step : -sl.step))) }
+        // no wheel: scrolling the page over a slider must scroll the page, not change the setting (owner's open size
+        // was pushed to the minimum that way, 2026-12-26)
     }
     Keys.onLeftPressed: sl.moved(sl.snap(sl.value - sl.step))
     Keys.onRightPressed: sl.moved(sl.snap(sl.value + sl.step))

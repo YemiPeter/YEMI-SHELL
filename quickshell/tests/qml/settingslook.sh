@@ -77,6 +77,8 @@ grep -qF 'objectName: "yemiIslandCard"' "$r" && grep -qF 'objectName: "yemiBarSt
 grep -qF 'readonly property bool islandOn: QsSingletons.Flags.barStyle !== "pill"' "$r" && [ "$(grep -c 'visible:root.islandOn;\|visible: root.islandOn$\|visible: root.islandOn;' "$r")" -ge 10 ] \
   && grep -qF 'title: "Dynamic Island"' "$r" \
   || { echo "the island sections are not hidden in the Pill style (run qi/tools/qi-yemi.py)"; fail=1; }
+# a slider never takes the mouse wheel (the page scrolls; it once pushed the owner's open size to the minimum)
+! grep -q 'WheelHandler' "$qs_root/look/Slider.qml" || { echo "look/Slider.qml takes the wheel"; fail=1; }
 # the pages are the owner's to design: no look-A change inside them
 ! grep -qF 'YEMI-Shell: look A' "$qs_root/qi/settingsapp/SettingsCard.qml" && ! grep -qF 'modeOverride' "$w" \
   || { echo "a page was changed: the pages stay as they are"; fail=1; }

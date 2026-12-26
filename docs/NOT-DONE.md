@@ -71,6 +71,9 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   for the island's own pop-up when you switch workspace (a row of numbers, the new one lit; rosa's event `desk`,
   setting `srcDesk`, on by default). It has one look only (no other card for it). Rosa's always-on workspace dots
   (`workspaceIndicators`) are removed from the island (patch `rosanoworkspacedots`) and from Settings.
+- **Regression, fixed (2026-12-26):** the new `look/Slider.qml` took the mouse wheel, so scrolling the Settings page over
+  card 2's sliders changed the island's open size (the owner's became 600 × 200, the minimum, at 20:44). The slider no
+  longer takes the wheel; a test checks it. The owner's value was 880 × 300 before.
 - **Find: no test compiles rosa's IslandWindow.qml (2026-12-26).** A clash of two handlers of the same name ("Property
   value set multiple times") passed every suite and broke the live island for about a minute until fixed. A quick
   check: load it with `Qt.createComponent` from a probe in the quickshell folder; off-screen it stops at
