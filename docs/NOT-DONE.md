@@ -66,7 +66,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
-- **Text grab slow to show its area selector (2026-12-26, partly fixed):** the shell started slurp 0.35 s after the
+- **Text grab taken out (2026-12-26):** the owner: "not ready ... just remove everything about it". The Extensions icon,
+  its card and the QuickTools grabber are gone (20 icons now). The slurp/hyprpicker no_anim rule stays: Screen
+  record's area mode and the Colour picker use it.
+- **Text grab slow to show its area selector (2026-12-26, superseded: removed, see above):** the shell started slurp 0.35 s after the
   press (a pause only the colour picker needs; removed). Measured: slurp's overlay shows about 1 s after it starts,
   from a terminal or from the shell's service; Hyprland's global layersIn (bounce + slide) adds to it. A
   `no_anim` layer rule for slurp (namespace `selection`) and `hyprpicker` is now in `hypr/modules/shell-layers.lua`

@@ -25,7 +25,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: ({ record: record, color: colorTool, text: textTool, pomodoro: pomodoro, timer: timer,
+        sourceComponent: ({ record: record, color: colorTool, pomodoro: pomodoro, timer: timer,
                             stopwatch: stopwatch, calc: calc, notes: notes, night: night, dnd: dnd })[tools.key] || null
     }
 
@@ -140,25 +140,6 @@ Item {
                     TapHandler { onTapped: QsServices.QuickTools.copy(modelData) } }
             }
             Sub { visible: QsServices.QuickTools.colors.length === 0; width: implicitWidth; text: "Your last colours show here" }
-        }
-    } }
-
-    // ── Text grab: drag a box, its words are copied ───────────────
-    Component { id: textTool; RowLayout {
-        id: txtPane
-        objectName: "extTool-text"
-        anchors.fill: parent; spacing: 16 * tools.u
-        readonly property string last: QsServices.QuickTools.lastText
-        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: ST.R.well * tools.u; color: ST.C.well
-            Text { anchors.fill: parent; anchors.margins: 10 * tools.u
-                   text: QsServices.QuickTools.grabError || txtPane.last || "Drag a box round any words on screen: they are read and copied. Esc cancels."
-                   color: txtPane.last && !QsServices.QuickTools.grabError ? ST.C.text : ST.C.textDim
-                   wrapMode: Text.Wrap; elide: Text.ElideRight; maximumLineCount: 6
-                   font.pixelSize: ST.T.md * tools.u } }
-        ColumnLayout { spacing: 6 * tools.u
-            Labelled { objectName: "extGrabKey"; glyph: "\u{f113a}"; word: "Grab"; s: 52; filled: true
-                       onPressed: { tools.closeIsland(); QsServices.QuickTools.grabText() } }
-            Labelled { glyph: "\u{f018f}"; word: "Copy"; s: 34; on: !!txtPane.last; onPressed: QsServices.QuickTools.copy(txtPane.last) }
         }
     } }
 

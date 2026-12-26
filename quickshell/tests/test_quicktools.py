@@ -21,12 +21,10 @@ class QuickTools(unittest.TestCase):
         self.assertNotIn('"--quiet"', cmd)
         self.assertNotIn('"-q"', cmd)
 
-    def test_text_grab_starts_at_once(self):
-        # the owner waited for the area selector; the picture is taken after the drag, so nothing to wait for
-        m = re.search(r'function grabText\(\) \{(.*)', QT.read_text())
-        self.assertIsNotNone(m)
-        self.assertIn("grabber.running = true", m.group(1))
-        self.assertNotIn("delay.restart()", m.group(1))
+    def test_no_text_grab(self):
+        # taken out (owner, 2026-12-26)
+        self.assertNotIn("grabText", QT.read_text())
+        self.assertNotIn("tesseract", QT.read_text())
 
 
 if __name__ == "__main__":

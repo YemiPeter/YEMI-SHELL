@@ -2,7 +2,8 @@
 // YEMI-Shell: the island's Extensions page (owner, 2026-12-25), in place of rosa's Command Center: a
 // sliding row of big 3D app icons in the Droppy style (docs/island-reference/phase2/video-droppy-sheet.jpg),
 // each opening a small tool on a lifted card, or doing one thing at once. The owner picked items 1 to 17
-// of the suggested list without Screenshot, Wallpaper and Widgets. Plain logic here so Node can test it
+// of the suggested list without Screenshot, Wallpaper and Widgets; Text grab was taken out again
+// (owner, 2026-12-26: "not ready ... not that important"). Plain logic here so Node can test it
 // (tests/js/extensions.test.js).
 
 // kind "tool": opens its small tool under the row; "page": opens an island page; "view": opens a view of a
@@ -12,7 +13,6 @@
 var CATALOG = {
     record:    { title: "Screen record", icon: "video",     kind: "tool",   tint: ["#ff6b6b", "#c92a3a"] },
     color:     { title: "Colour picker", icon: "droplet",   kind: "tool",   tint: ["#f783ac", "#9c36b5"] },
-    text:      { title: "Text grab",     icon: "type",      kind: "tool",   tint: ["#4dabf7", "#1864ab"] },
     pomodoro:  { title: "Pomodoro",      icon: "target",    kind: "tool",   tint: ["#ff922b", "#d9480f"] },
     timer:     { title: "Timer",         icon: "clock",     kind: "tool",   tint: ["#ffd43b", "#e67700"] },
     stopwatch: { title: "Stopwatch",     icon: "watch",     kind: "tool",   tint: ["#38d9a9", "#087f5b"] },
@@ -38,7 +38,7 @@ var CATALOG = {
     dnd:       { title: "Do not disturb", icon: "bell", kind: "tool",   tint: ["#9775fa", "#5f3dc4"] },
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
-var ORDER = ["record", "color", "text", "pomodoro", "timer", "stopwatch", "awake",
+var ORDER = ["record", "color", "pomodoro", "timer", "stopwatch", "awake",
              "calc", "notes", "clipboard", "sound", "display", "volume", "weather", "camera", "live", "stats", "ai", "storage",
              "emoji", "night", "dnd", "settings"];
 
@@ -64,7 +64,7 @@ function size(openKey, scale) {
 }
 
 // The open tool's card height: TOOL_H, or taller for the tools with more to set (2026-12-26).
-var TOOL_HEIGHTS = { record: 176, color: 176, text: 176, pomodoro: 210, timer: 190, stopwatch: 176 };
+var TOOL_HEIGHTS = { record: 176, color: 176, pomodoro: 210, timer: 190, stopwatch: 176 };
 function toolHeight(key) { return TOOL_HEIGHTS[key] || TOOL_H; }
 
 function item(key) { return CATALOG[key] || null; }

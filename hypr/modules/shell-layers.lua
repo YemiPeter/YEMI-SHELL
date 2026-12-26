@@ -73,7 +73,7 @@ hl.layer_rule({
     no_anim = true,
 })
 
--- The island's Text grab and Colour picker (owner, 2026-12-26: "it takes extremely long for the overlay to
+-- The island's Colour picker and Screen record's area mode (owner, 2026-12-26: "it takes extremely long for the overlay to
 -- appear"): slurp's area selector (namespace selection) and hyprpicker show at once, without the global
 -- layersIn bounce + slide.
 for _, ns in ipairs({ "selection", "hyprpicker" }) do

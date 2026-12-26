@@ -8,9 +8,8 @@ import Quickshell.Io
 // opens over the island (the Quickintosh capture overlay did, and needed Esc to leave):
 //   record  scripts/screen-record.sh (slurp + wf-recorder); rosa's recording pill shows it while it runs
 //   colour  hyprpicker: one click on any pixel, copied as #RRGGBB
-//   text    slurp + grim + tesseract: drag a box, its words are copied
-// It lives here, not in the island card, so a pick or a grab finishes after the island has folded away.
-// Recent colours and grabs are kept while the shell runs.
+// It lives here, not in the island card, so a pick finishes after the island has folded away.
+// Recent colours are kept while the shell runs.
 Singleton {
     id: root
 
@@ -19,13 +18,8 @@ Singleton {
     property string lastRecording: ""
 
     property var colors: []          // newest first, at most 8
-    property var texts: []           // newest first, at most 5
     readonly property string lastColor: colors.length ? colors[0] : ""
-    readonly property string lastText: texts.length ? texts[0] : ""
     readonly property bool picking: picker.running
-    readonly property bool grabbing: grabber.running
-    property string grabError: ""
-    property double grabAt: 0
 
     property var laps: []            // stopwatch laps, newest first (extensions.js addLap)
 
@@ -56,23 +50,6 @@ Singleton {
                 if (/^#[0-9a-fA-F]{6}$/.test(c)) root.colors = root.remember(root.colors, c.toUpperCase(), 8)
             }
         }
-    }
-
-    // ── text ─────────────────────────────────────────────────────
-    function grabText() { console.info("[QuickTools] Grab pressed (already running: " + grabber.running + ")"); if (!grabber.running) { root.grabError = ""; grabber.running = true } }   // no wait: the picture is taken after the drag
-    Process {
-        id: grabber
-        command: ["sh", "-c", "g=$(slurp) || exit 3; [ -n \"$g\" ] || exit 3; echo \"area $g\" >&2; grim -g \"$g\" - | tesseract - - 2>/dev/null"]
-        stderr: StdioCollector { onStreamFinished: if (this.text.trim()) console.info("[QuickTools] text grab: " + this.text.trim().split("\n").slice(-3).join(" | ")) }
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var t = this.text.replace(/\f/g, "").trim()
-                console.info("[QuickTools] text grab read " + t.length + " characters")
-                if (t) { root.texts = root.remember(root.texts, t, 5); root.copy(t) }
-            }
-        }
-        onRunningChanged: if (running) { root.grabAt = Date.now(); console.info("[QuickTools] text grab started") }
-        onExited: code => { console.info("[QuickTools] text grab ended, code " + code + " after " + Math.round((Date.now() - root.grabAt) / 100) / 10 + " s"); if (code !== 0 && code !== 3) root.grabError = "Could not read that area" }
     }
 
     // the colour picker waits for the island to fold away, so it is not in the frozen picture
