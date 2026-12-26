@@ -3,6 +3,7 @@
 // of its own record and bars (patch rosarestmusic) and sizes the island to it.
 import QtQuick
 import QtQuick.Shapes
+import Quickshell.Widgets
 import "../islandstyle.js" as ST
 import "notchrest.js" as R
 
@@ -29,9 +30,9 @@ Item {
         property real s: 20
         property bool round: true
         width: s; height: s
-        Rectangle {
+        ClippingRectangle {          // clips the cover to the round (or rounded) shape
             id: disc
-            anchors.fill: parent; radius: cv.round ? width / 2 : width * 0.28; clip: true
+            anchors.fill: parent; radius: cv.round ? width / 2 : width * 0.28
             color: cv.round && mf.art === "" ? "#161616" : Qt.alpha(mf.tint, 0.35)
             Image { anchors.fill: parent; source: mf.art; visible: mf.art !== ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true; mipmap: true
                     sourceSize: Qt.size(96, 96) }
