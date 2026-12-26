@@ -235,6 +235,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while the camera or mic is in use | `islandRestMicCam` | who, badges, capsule, mute, off |
       | Resting island while Do Not Disturb is on | `islandRestDnd` | sky, button, switch, bell, off |
       | Resting island while Stay awake is on | `islandRestAwake` | cup, coffee, button, ring, off |
+      | Resting island while something is in progress | `islandRestProgress` | bits, ring, parcel, file, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -293,7 +294,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       13. Stay awake on. **Built 2026-12-26:** a steaming cup that empties with the time (default), the island filled with
          coffee, a Turn off key, a ring round a cup. `Flags.islandRestAwake`; try it:
          `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland awake 42` (pretend, 20 s; 0 = until turned off)
-      14. Something in progress (a download, a copy, updates)
+      14. Something in progress (a download, a copy, updates). **Built 2026-12-26:** bits falling into a tray (default), a ring,
+         a parcel on its way, the file with a bar. `Flags.islandRestProgress`; try it:
+         `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland progress 64` (pretend, 20 s; -1 = percentage not known)
       15. Notifications waiting
       16. Two or more at once
 - [ ] **Home's edit layout** with agent widgets (above).
@@ -325,6 +328,8 @@ Resting island:
   go); with the button or the switch look, turn it off from the island.
 - [ ] 13. Stay awake. Turn it on for 15 minutes (the coffee goes down), then until turned off (the cup stays full); with the
   button look, turn it off from the island.
+- [ ] 14. In progress. Download something big (the MB so far), copy a file over 20 MB from a file manager and with cp to
+  another disk (a percentage), run a system update (packages done).
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.

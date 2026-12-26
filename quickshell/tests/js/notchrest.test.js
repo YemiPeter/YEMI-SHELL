@@ -241,3 +241,19 @@ test("stay awake: the looks, the time left, how full", () => {
     assert.strictEqual(X.awakeLevel(29.8 * 60000, 60 * 60000), 0.5, "by the half minute");
     assert.strictEqual(X.awakeLevel(0, 60 * 60000), 0.05);
 });
+
+test("in progress: the looks, which job shows, its words", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={PROGRESSES,normProgress,progressOf,progressPick,progressValue,progressName,progressBadge,progressBytes};", T);
+    const X = T.R, dl = { src: "download", name: "film.mp4", part: -1, bytes: 84e6 }, cp = { src: "copy", name: "disk.iso", part: 0.649, bytes: 1 };
+    assert.deepStrictEqual([...X.PROGRESSES], ["bits", "ring", "parcel", "file"]);
+    assert.strictEqual(X.normProgress("off"), "bits");
+    assert.strictEqual(X.progressPick([], null), null);
+    assert.strictEqual(X.progressPick([dl, cp], null), cp, "a true percentage first");
+    assert.strictEqual(X.progressPick([dl], null), dl);
+    assert.strictEqual(X.progressPick([cp], { kind: "task", title: "Build", progress: 0.2, status: "active" }).name, "Build");
+    for (const a of [null, { kind: "task", progress: null }, { kind: "stocks", progress: 0.5 }, { kind: "task", progress: 1, status: "completed" }]) assert.strictEqual(X.progressOf(a), null);
+    assert.strictEqual(X.progressValue(cp), "64%"); assert.strictEqual(X.progressValue(dl), "84 MB");
+    assert.strictEqual(X.progressValue({ src: "update", part: -1, bytes: 0, count: 12 }), "12 done"); assert.strictEqual(X.progressValue({ part: -1, bytes: 0 }), "…");
+    assert.strictEqual(X.progressBytes(1.24e9), "1.2 GB"); assert.strictEqual(X.progressBytes(200), "1 KB");
+    assert.strictEqual(X.progressName({ src: "download", name: "" }), "Download"); assert.strictEqual(X.progressBadge(dl), "MP4"); assert.strictEqual(X.progressBadge({ src: "update", name: "a.b" }), "");
+});

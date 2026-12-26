@@ -272,3 +272,30 @@ function awakeLevel(left, total) {
     if (!(total > 0)) return 1;
     return Math.max(0.05, Math.min(1, Math.ceil(left / 30000) * 30000 / total));
 }
+
+// ---- Something in progress on the resting island (owner, 2026-12-26: "3, 4, 5, 6") ----------------------------------
+// bits (default), ring, parcel, file; Flags.islandRestProgress, "off" keeps the resting clock.
+// A job: { src: download | copy | update | app, name, part: 0..1 or -1 (not known), bytes, count }
+var PROGRESSES = ["bits", "ring", "parcel", "file"];
+function normProgress(v) { return PROGRESSES.indexOf(v) >= 0 ? v : "bits"; }
+// an app's shelf activity as a job: only a running one with a number
+function progressOf(a) {
+    if (!a || (a.kind !== "download" && a.kind !== "task") || typeof a.progress !== "number" || (a.status && a.status !== "active")) return null;
+    return { src: "app", name: a.title || "", part: Math.max(0, Math.min(1, a.progress)), bytes: 0, down: a.kind === "download" };
+}
+// the one shown: an app's own first, then one with a true percentage, then the first
+function progressPick(jobs, activity) {
+    var own = progressOf(activity), list = jobs || [];
+    if (own) return own;
+    for (var i = 0; i < list.length; i++) if (list[i].part >= 0) return list[i];
+    return list.length ? list[0] : null;
+}
+function progressPretend(percent) { return { src: "download", name: "holiday.zip", part: percent >= 0 ? Math.min(1, percent / 100) : -1, bytes: 84e6 }; }
+function progressBytes(b) {
+    b = +b || 0;
+    return b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.max(1, Math.round(b / 1e3)) + " KB";
+}
+function progressValue(j) { return j.part >= 0 ? Math.floor(j.part * 100) + "%" : j.count > 0 ? j.count + " done" : j.bytes > 0 ? progressBytes(j.bytes) : "…"; }
+function progressName(j) { return j.name || ({ copy: "Copying", update: "Updates", app: "Working" })[j.src] || "Download"; }
+function progressBadge(j) { var m = /\.([A-Za-z0-9]{1,4})$/.exec(j.src === "update" || j.src === "app" ? "" : j.name || ""); return m ? m[1].toUpperCase() : ""; }
+function progressGlyph(j) { return j.src === "copy" ? "\u{f018f}" : j.src === "update" ? "\u{f06b0}" : j.src === "app" && !j.down ? "\u{f0493}" : "\u{f0045}"; }

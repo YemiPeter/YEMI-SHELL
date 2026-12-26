@@ -113,7 +113,7 @@ Scope {
         if (IslandConfig.on("timer") && Timers.anyRunning
             && root.leftKind !== "timer")
             return "timer";
-        if(root.shelfActivity)return root.shelfActivity.kind || "task";
+        if(root.shelfActivity && !Progress.takes(root.shelfActivity))return root.shelfActivity.kind || "task";
         if (root.restingClock)
             return "clock";
         if (IslandConfig.on("media") && Media.has && Media.playing && root.mediaReady)
@@ -133,8 +133,8 @@ Scope {
             return "meeting";
         if (IslandConfig.on("launch") && root.launch !== null)
             return "launch";
-        if (IslandConfig.on("download") && root.shelfActivity?.kind === "download")return "download";
-        if (IslandConfig.on("download") && root.downloadPhase !== "")
+        if (IslandConfig.on("download") && root.shelfActivity?.kind === "download" && !Progress.takes(root.shelfActivity))return "download";
+        if (IslandConfig.on("download") && root.downloadPhase !== "" && QsSingletons.Flags.islandRestProgress === "off")
             return "download";
         if (IslandConfig.on("print") && Printing.jobs.length > 0)
             return "print";
@@ -949,6 +949,7 @@ Scope {
         function miccam(what: string): string { return MicCam.preview(what) || "off"; } // YEMI-Shell: miccam ipc
         function dnd(held: int): string { return String(Dnd.preview(held)); } // YEMI-Shell: dnd ipc (-1 ends the pretend)
         function awake(minutes: int): string { return String(KeepAwake.preview(minutes)); } // YEMI-Shell: awake ipc (0 = until turned off, -1 ends the pretend)
+        function progress(percent: int): string { return String(Progress.preview(percent)); } // YEMI-Shell: progress ipc (-1 = not known, -2 ends the pretend)
         function heat(deg: int): string { QsSvc.Heat.preview(deg); return deg > 0 ? "pretend " + deg + " for 20 s" : String(QsSvc.Heat.temp); } // YEMI-Shell: heat ipc
         function stopwatch(action: string): string { // YEMI-Shell: stopwatch ipc
             if (action === "start") Timers.resume("stopwatch");

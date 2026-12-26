@@ -4194,6 +4194,73 @@ def rosadesignedit(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosadesignedit)
 
+# Owner, 2026-12-26 ("3, 4, 5, 6"): a download, a copy, an update or an app's own progress shows on the resting island
+# (ProgressFace; qi/services/Progress.qml). Flags.islandRestProgress. It comes before Do Not Disturb, Stay awake, charging and
+# the clock. Rosa's small sign for the same thing stays away while it is on.
+def rosarestprogress(s):
+    if 'YEMI-Shell: progress face' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'progress ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: dnd face (Do Not Disturb on while the island rests)\n',
+            '    // YEMI-Shell: progress face (a download, a copy or an update while the island rests)\n'
+            '    readonly property bool progressShown: Native.Progress.shown && !pill.hotShown && !pill.lowShown\n'
+            '        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown\n'
+            '        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n'
+            '    // YEMI-Shell: dnd face (Do Not Disturb on while the island rests)\n', 'shown')
+        one('Dnd.resting && !pill.hotShown', 'Dnd.resting && !pill.progressShown && !pill.hotShown', 'dnd')
+        one('Native.KeepAwake.resting && !pill.hotShown', 'Native.KeepAwake.resting && !pill.progressShown && !pill.hotShown', 'awake')
+        one('islandRestCharge !== "off" && !pill.hotShown && ', 'islandRestCharge !== "off" && !pill.progressShown && !pill.hotShown && ', 'charge')
+        one('!pill.dndShown && !pill.awakeShown\n', '!pill.dndShown && !pill.awakeShown && !pill.progressShown\n', 'rest')
+        one(' : pill.dndShown ? dndFace.implicitWidth : ', ' : pill.progressShown ? progressFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : ', 'coreW')
+        one('            NotchRest.AwakeFace {\n', '''            NotchRest.ProgressFace {
+                id: progressFace
+                objectName: "progressFace"
+                anchors.centerIn: parent
+                width: implicitWidth
+                h: pill.height
+                look: QsSingletons.Flags.islandRestProgress
+                job: Native.Progress.job
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.progressShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+            NotchRest.AwakeFace {
+''', 'face')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestprogress)
+
+def rosawinprogress(s):
+    if 'YEMI-Shell: progress tall' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'progress ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: record tall\n', '    // YEMI-Shell: progress tall\n'
+            '    readonly property bool restProgress: pill.progressShown && !win.wide && !win.liftPop\n    // YEMI-Shell: record tall\n', 'tall')
+        one('win.restDnd || win.restAwake)', 'win.restDnd || win.restAwake || win.restProgress)', 'pillH')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinprogress)
+
+def rosahubprogress(s):
+    if 'YEMI-Shell: progress ipc' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'progress ' + what
+            s = s.replace(old, new)
+        one('        if(root.shelfActivity)return root.shelfActivity.kind || "task";', '        if(root.shelfActivity && !Progress.takes(root.shelfActivity))return root.shelfActivity.kind || "task";', 'activity')
+        one('root.shelfActivity?.kind === "download")return "download";', 'root.shelfActivity?.kind === "download" && !Progress.takes(root.shelfActivity))return "download";', 'app download')
+        one('        if (IslandConfig.on("download") && root.downloadPhase !== "")\n', '        if (IslandConfig.on("download") && root.downloadPhase !== "" && QsSingletons.Flags.islandRestProgress === "off")\n', 'download')
+        one('        function heat(deg: int): string {', '        function progress(percent: int): string { return String(Progress.preview(percent)); } // YEMI-Shell: progress ipc (-1 = not known, -2 ends the pretend)\n        function heat(deg: int): string {', 'ipc')
+    return s
+
+patch('rosa/overlays/Island.qml', rosahubprogress)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
