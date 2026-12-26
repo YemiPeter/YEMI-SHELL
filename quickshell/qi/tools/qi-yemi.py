@@ -2291,6 +2291,81 @@ def rosawinmusictall(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinmusictall)
 
+# Owner, 2026-12-26: a timer running on the resting island: four faces (qi/yemi/notchrest/TimerFace.qml) with the
+# flat liquid and the last-10-seconds red pulse behind (TimerBack.qml), in place of rosa's timer; the island is
+# taller (38 px) while it shows, and rosa's sand stays off.
+TIMER_BACK = """    NotchRest.TimerBack {
+        id: timerBack
+        objectName: "timerBack"
+        anchors.fill: parent
+        liquid: QsSingletons.Flags.islandRestTimer === "liquid"
+        level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
+        urgent: timerFace.urgent
+        opacity: pill.timerShown ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: 220 } }
+    }
+"""
+TIMER_FACE = """            NotchRest.TimerFace {
+                id: timerFace
+                objectName: "timerFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestTimer
+                secsLeft: Timers.soonest ? Timers.left(Timers.soonest) : 0
+                level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
+                name: Timers.soonest ? NotchRestJs.timerName(Timers.soonest.label) : "Timer"
+                running: !!Timers.soonest && Timers.soonest.running
+                urgentOn: QsSingletons.Flags.islandRestTimerUrgent
+                accent: QsSingletons.Theme.vermLit
+                well: QsSingletons.IslandTint.well
+                now: tick.date
+                opacity: pill.timerShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+"""
+
+def rosaresttimer(s):
+    s = add_import(s, 'import "../../yemi/notchrest/notchrest.js" as NotchRestJs')
+    if 'YEMI-Shell: timer face' not in s:
+        old = '    // YEMI-Shell: music face (a song playing while the island rests)\n'
+        assert s.count(old) == 1, 'music face first'
+        s = s.replace(old, '    // YEMI-Shell: timer face (a countdown running while the island rests)\n'
+                           '    readonly property bool timerShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestTimer !== "off"\n'
+                           '        && !!Timers.soonest && Timers.soonest.total > 0 && Timers.soonest.id !== "stopwatch"\n' + old)
+        old = 'readonly property real coreW:Math.max(pill.musicShown ? musicFace.implicitWidth : '
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'readonly property real coreW:Math.max(pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : ')
+        old = '        visible:!pill.newEvent && pill.persistentIndicator\n'
+        assert s.count(old) == 1, 'persistent row'
+        s = s.replace(old, '        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown\n')
+        old = '    VoiceView { id:voice;'
+        assert s.count(old) == 1, 'voice view'
+        s = s.replace(old, TIMER_BACK + old)
+        old = '            NotchRest.MusicFace {\n'
+        assert s.count(old) == 1, 'music face block'
+        s = s.replace(old, TIMER_FACE + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosaresttimer)
+
+def rosawintimer(s):
+    if 'YEMI-Shell: timer tall' not in s:
+        old = 'win.restMusic ? Math.max(IslandConfig.s("pillHeight"), 38)'
+        assert s.count(old) == 1, 'pillH music'
+        s = s.replace(old, '(win.restMusic || win.restTimer) ? Math.max(IslandConfig.s("pillHeight"), 38)')
+        old = '    readonly property bool restGlow: '
+        assert s.count(old) == 1, 'restGlow'
+        s = s.replace(old, "    // YEMI-Shell: timer tall: the resting island grows while a timer runs (and the old sand stays off)\n"
+                           '    readonly property bool restTimer: QsSingletons.Flags.islandRestTimer !== "off" && win.hub.kind === "timer" && !win.wide && !win.liftPop\n' + old, 1)
+        old = '                    readonly property bool want: !pill.newEvent && IslandConfig.on("timer") && Timers.anyRunning\n'
+        assert s.count(old) == 1, 'sand'
+        s = s.replace(old, '                    readonly property bool want: !pill.newEvent && IslandConfig.on("timer") && Timers.anyRunning && QsSingletons.Flags.islandRestTimer === "off"\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawintimer)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

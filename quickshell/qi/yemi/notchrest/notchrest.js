@@ -63,3 +63,33 @@ function peekFor(prevPct, pct, prevCharging, charging) {
 function stays(pct, charging) { return !charging && pct <= SMART_LOW; }
 // The number inside the battery: no % sign (it is the battery), never more than 100.
 function inside(pct) { return String(Math.max(0, Math.min(100, Math.round(+pct || 0)))); }
+
+// ---- a timer running on the resting island (owner, 2026-12-26) -------------------------------------
+// Four faces, all built, one shown (Flags.islandRestTimer; "off" leaves rosa's own):
+//   ring   (1, the default): an orange ring round the timer icon empties; the countdown big; the timer's name
+//   chip   (2): the clock stays; the timer on an orange chip
+//   liquid (3): the island fills with orange liquid that drains as time runs out (flat: a soft wave, a lighter
+//               layer behind, bubbles; no 3D)
+//   tiles  (4): the countdown on orange flip tiles
+// And (6) the last 10 seconds: the island pulses red with the seconds big (Flags.islandRestTimerUrgent).
+var TIMERS = ["ring", "chip", "liquid", "tiles"];
+function normTimer(v) { return v === "off" ? "off" : TIMERS.indexOf(v) >= 0 ? v : "ring"; }
+var URGENT_S = 10;
+function urgent(left, running) { return !!running && left > 0 && left <= URGENT_S; }
+// "4:32", "1:02:05"
+function countdown(sec) {
+    var s = Math.max(0, Math.round(+sec || 0)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60;
+    return (h ? h + ":" + pad(m) : String(m)) + ":" + pad(r);
+}
+// The countdown's digits for the tiles: "04:32" -> ["0","4","3","2"]; an hour or more shows hours and minutes.
+function tileDigits(sec) {
+    var s = Math.max(0, Math.round(+sec || 0)), a, b;
+    if (s >= 3600) { a = Math.floor(s / 3600); b = Math.floor(s % 3600 / 60); } else { a = Math.floor(s / 60); b = s % 60; }
+    var t = pad(Math.min(99, a)) + pad(b);
+    return [t.charAt(0), t.charAt(1), t.charAt(2), t.charAt(3)];
+}
+// The timer's name: its own, but never a borrowed app name.
+function timerName(label) {
+    var s = String(label || "").trim();
+    return !s || /quickintosh/i.test(s) ? "Timer" : s;
+}

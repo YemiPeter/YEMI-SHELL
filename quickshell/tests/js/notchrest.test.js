@@ -66,3 +66,23 @@ test("smart battery: pops up on a plug change and past each tens mark down, stay
     assert.strictEqual(X.inside(130), "100");
     assert.ok(X.PEEK_MS >= 3000 && X.PEEK_EVERY_MS >= 5 * 60 * 1000);
 });
+
+test("timers: ring by default, the countdown, the tiles, the last ten seconds, the name", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={TIMERS,normTimer,urgent,countdown,tileDigits,timerName};", T);
+    const X = T.R;
+    assert.deepStrictEqual(J(X.TIMERS), ["ring", "chip", "liquid", "tiles"]);
+    assert.strictEqual(X.normTimer(undefined), "ring");
+    assert.strictEqual(X.normTimer("liquid"), "liquid");
+    assert.strictEqual(X.normTimer("off"), "off");
+    assert.strictEqual(X.countdown(272), "4:32");
+    assert.strictEqual(X.countdown(62), "1:02");
+    assert.strictEqual(X.countdown(3725), "1:02:05");
+    assert.strictEqual(X.countdown(-4), "0:00");
+    assert.deepStrictEqual(J(X.tileDigits(272)), ["0", "4", "3", "2"]);
+    assert.deepStrictEqual(J(X.tileDigits(3725)), ["0", "1", "0", "2"]);
+    assert.ok(X.urgent(7, true) && X.urgent(10, true));
+    assert.ok(!X.urgent(11, true) && !X.urgent(7, false) && !X.urgent(0, true));
+    assert.strictEqual(X.timerName("Tea"), "Tea");
+    assert.strictEqual(X.timerName("Quickintosh timer"), "Timer");
+    assert.strictEqual(X.timerName(""), "Timer");
+});

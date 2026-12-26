@@ -45,6 +45,18 @@ ShellRoot {
                         songTitle: "Blinding Lights"; artist: "The Weeknd"; progress: 0.42; tint: "#ff8fa8"; now: new Date(2026, 11, 26, 15, 7) } } }
         }
     }
+    FloatingWindow {
+        implicitWidth: 820; implicitHeight: 160; color: "#0b0c0e"
+        Grid { id: tsheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: [["ring", 272], ["chip", 272], ["liquid", 272], ["tiles", 272], ["ring", 7]]
+                Item { required property var modelData; width: 250; height: 38
+                    Rectangle { anchors.fill: parent; radius: 19; color: "#18302b" }
+                    NRx.TimerBack { objectName: "tback-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.fill: parent
+                        liquid: parent.modelData[0] === "liquid"; level: parent.modelData[1] / 600; urgent: parent.modelData[1] <= 10 }
+                    NRx.TimerFace { objectName: "timer-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.centerIn: parent; look: parent.modelData[0]
+                        secsLeft: parent.modelData[1]; level: parent.modelData[1] / 600; name: "Tea"; now: new Date(2026, 11, 26, 15, 37) } } }
+        }
+    }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; var k = item.children || []; for (var i = 0; i < k.length; i++) { var x = find(k[i], name); if (x) return x } return null }
     function texts(item, out) { if (!item) return out; if (item.text !== undefined && item.visible !== false && item.text !== "") out.push(String(item.text)); var k = item.children || []; for (var i = 0; i < k.length; i++) texts(k[i], out); return out }
     property var bad: []
@@ -63,6 +75,16 @@ ShellRoot {
         if (!find(smartFace, "restBattery").visible) bad.push("smart battery did not pop up past a tens mark");
         var w1 = find(sheet, "face-twotone-0").implicitWidth, w2 = noBatt.implicitWidth;
         if (!(w1 > w2 + 30)) bad.push("the battery does not widen the face: " + w1 + " vs " + w2);
+        var tr = texts(find(tsheet, "timer-ring-272"), []).join("|");
+        if (tr.indexOf("4:32") < 0 || tr.indexOf("Tea") < 0) bad.push("timer ring " + tr);
+        var tc = texts(find(tsheet, "timer-chip-272"), []).join("|");
+        if (tc.indexOf("15|:|37") < 0 || tc.indexOf("4:32") < 0) bad.push("timer chip (the clock and the chip) " + tc);
+        if (texts(find(tsheet, "timer-tiles-272"), []).filter(x => /^\d$/.test(x)).join("") !== "0432") bad.push("timer tiles");
+        if (!find(find(tsheet, "tback-liquid-272"), "timerLiquid").visible) bad.push("no liquid behind the liquid look");
+        if (find(find(tsheet, "tback-ring-272"), "timerLiquid").visible) bad.push("liquid behind the ring look");
+        if (!find(tsheet, "timer-ring-7").urgent || !find(find(tsheet, "tback-ring-7"), "timerUrgent").visible) bad.push("no red pulse in the last 10 seconds");
+        if (find(tsheet, "timer-ring-272").urgent) bad.push("urgent with minutes left");
+        if (Quickshell.env("SHOT")) tsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/timer.png"));
         var d = Quickshell.env("SHOT"); if (d) { sheet.grabToImage(r => r.saveToFile(d + "/rest.png")); msheet.grabToImage(r => r.saveToFile(d + "/music.png")) }
         root.r0 = find(find(find(msheet, "music-clock"), "musicDisc"), "musicSpin").rotation;
         root.s0 = find(find(find(msheet, "music-song"), "musicCover"), "musicSpin").rotation;
@@ -89,7 +111,8 @@ printf '%s\n' "$log" | grep -q 'RESULT NOTCHREST ok' || { printf '%s\n' "$log" |
 p="$qs_root/qi/rosa/overlays/IslandPill.qml"
 grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.implicitWidth' "$p" && grep -qF 'NotchRest.RestFace' "$p" \
   && grep -qF 'pill.musicShown ? musicFace.implicitWidth' "$p" && grep -qF 'NotchRest.MusicFace' "$p" \
+  && grep -qF 'pill.timerShown ? timerFace.implicitWidth' "$p" && grep -qF 'NotchRest.TimerBack' "$p" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF 'win.restMusic ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }

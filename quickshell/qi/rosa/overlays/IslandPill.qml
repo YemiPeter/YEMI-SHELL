@@ -22,6 +22,7 @@ import "../../yemi/notchevents" as NotchEvents
 import "../../yemi/notchrest" as NotchRest
 import "../../../singletons" as QsSingletons
 import Quickshell.Services.UPower as RestUP
+import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 
 Item {
     id: pill
@@ -75,6 +76,9 @@ Item {
                                    && !Stage.gaming && !Idle.screenOff && !IslandBus.locked
                                    && !Jarvis.active
     // YEMI-Shell: resting face (the time and the battery when nothing else is on the island)
+    // YEMI-Shell: timer face (a countdown running while the island rests)
+    readonly property bool timerShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestTimer !== "off"
+        && !!Timers.soonest && Timers.soonest.total > 0 && Timers.soonest.id !== "stopwatch"
     // YEMI-Shell: music face (a song playing while the island rests)
     readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off"
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
@@ -238,10 +242,21 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max(pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
+    NotchRest.TimerBack {
+        id: timerBack
+        objectName: "timerBack"
+        anchors.fill: parent
+        liquid: QsSingletons.Flags.islandRestTimer === "liquid"
+        level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
+        urgent: timerFace.urgent
+        opacity: pill.timerShown ? 1 : 0
+        visible: opacity > 0.01
+        Behavior on opacity { NumberAnimation { duration: 220 } }
+    }
     VoiceView { id:voice; anchors.centerIn:parent; visible:pill.kind === "voice"; keepWave:pill.kind === "voice" && !!pill.Window.window?.visible; width:Math.max(24,pill.width-Math.max(0,pill.height-20)); height:Math.min(implicitHeight,pill.height) }
 
     readonly property real textRoom: {
@@ -257,7 +272,7 @@ Item {
 
     Row {
         anchors.centerIn:parent;spacing:9
-        visible:!pill.newEvent && pill.persistentIndicator
+        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown
         ShelfIcon{anchors.verticalCenter:parent.verticalCenter;size:Math.min(16,pill.inner);color:pill.tint;icon:"notch/"+({timer:"clock",alarm:"bell",record:"video",print:"file-text",task:"check-circle",download:"download",launch:"external-link",media:"music",shot:"camera",clip:"clipboard",fail:"x",done:"check"}[pill.kind] || "bell")+".svg"}
         Text{visible:!!pill.persistentLabel;text:pill.persistentLabel;color:pill.tint;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;font.features:({tnum:1})}
     }
@@ -403,6 +418,24 @@ Item {
                 }
             }
 
+            NotchRest.TimerFace {
+                id: timerFace
+                objectName: "timerFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestTimer
+                secsLeft: Timers.soonest ? Timers.left(Timers.soonest) : 0
+                level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
+                name: Timers.soonest ? NotchRestJs.timerName(Timers.soonest.label) : "Timer"
+                running: !!Timers.soonest && Timers.soonest.running
+                urgentOn: QsSingletons.Flags.islandRestTimerUrgent
+                accent: QsSingletons.Theme.vermLit
+                well: QsSingletons.IslandTint.well
+                now: tick.date
+                opacity: pill.timerShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
             NotchRest.MusicFace {
                 id: musicFace
                 objectName: "musicFace"
