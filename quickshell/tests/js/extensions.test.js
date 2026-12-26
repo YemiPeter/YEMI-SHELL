@@ -12,7 +12,7 @@ const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
 test("the owner's list: 1 to 17 without Screenshot, Wallpaper and Widgets", () => {
-    assert.strictEqual(X.ORDER.length, 23);   // the owner's 14 (less Text grab) + Sound, Display, Volume, Power, Weather, Camera, Live, Stats, AI, Storage
+    assert.strictEqual(X.ORDER.length, 25);   // the owner's 14 (less Text grab) + Sound, Display, Volume, Wi-Fi, Bluetooth, Power, Weather, Camera, Live, Stats, AI, Storage
     for (const gone of ["screenshot", "wallpaper", "widgets"]) assert.ok(!X.CATALOG[gone], gone);
     for (const k of X.ORDER) {
         const it = X.CATALOG[k];
@@ -58,8 +58,8 @@ test("a saved order: known keys once, new ones added at the end", () => {
     assert.deepStrictEqual(J(X.normalize(null)), J(X.ORDER));
     const n = X.normalize(["dnd", "record", "dnd", "screenshot"]);
     assert.deepStrictEqual(J(n.slice(0, 2)), ["dnd", "record"]);
-    assert.strictEqual(n.length, 23);
-    assert.strictEqual(new Set(n).size, 23);
+    assert.strictEqual(n.length, 25);
+    assert.strictEqual(new Set(n).size, 25);
     assert.deepStrictEqual(J(X.normalize({ length: 1, 0: "notes" }).slice(0, 1)), ["notes"]);  // a list from flags.json
 });
 
@@ -126,12 +126,17 @@ test("Timer minutes, laps and recording names", () => {
     assert.strictEqual(X.fileTitle("/home/y/Videos/Screen recording 2026-12-26 10-01-02.mp4"), "Screen recording 2026-12-26 10-01-02");
 });
 
+test("the Wi-Fi and Bluetooth cards: views of page 13", () => {
+    assert.deepStrictEqual(J([X.CATALOG.wifi.page, X.CATALOG.wifi.view, X.CATALOG.bluetooth.page, X.CATALOG.bluetooth.view]), [13, "wifi", 13, "bluetooth"]);
+    assert.ok(X.ORDER.indexOf("wifi") > X.ORDER.indexOf("volume") && X.ORDER.indexOf("bluetooth") === X.ORDER.indexOf("wifi") + 1);
+});
+
 test("the Display and Volume cards: views of page 13, shown unless their setting is turned off", () => {
     assert.deepStrictEqual(J([X.CATALOG.display.page, X.CATALOG.display.view, X.CATALOG.volume.view]), [13, "display", "volume"]);
-    assert.strictEqual(X.shown(X.ORDER, { islandDisplayCard: true, islandVolumeCard: true }).length, 23);
+    assert.strictEqual(X.shown(X.ORDER, { islandDisplayCard: true, islandVolumeCard: true }).length, 25);
     const off = X.shown(X.ORDER, { islandDisplayCard: false, islandVolumeCard: true });
-    assert.ok(!off.includes("display") && off.includes("volume") && off.length === 22);
-    assert.strictEqual(X.shown(X.ORDER, {}).length, 23);
+    assert.ok(!off.includes("display") && off.includes("volume") && off.length === 24);
+    assert.strictEqual(X.shown(X.ORDER, {}).length, 25);
     assert.ok(!X.shown(X.ORDER, { islandPowerCard: false }).includes("power"));
     assert.strictEqual(X.CATALOG.power.view, "power");
 });

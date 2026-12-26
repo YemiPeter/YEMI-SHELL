@@ -107,6 +107,8 @@ Singleton {
     property alias islandMaterial: adapter.islandMaterial
     property alias islandDisplayLook: adapter.islandDisplayLook
     property alias islandVolumeLook: adapter.islandVolumeLook
+    property alias islandWifiLook: adapter.islandWifiLook
+    property alias islandBluetoothLook: adapter.islandBluetoothLook
     property alias appFamily: adapter.appFamily
     property alias islandClipLook: adapter.islandClipLook
     property alias islandLiveLook: adapter.islandLiveLook
@@ -308,6 +310,8 @@ Singleton {
             property string islandMaterial: "dynamic"
             property string islandDisplayLook: "horizon"
             property string islandVolumeLook: "wave"
+            property string islandWifiLook: "radar"
+            property string islandBluetoothLook: "device"
             property string appFamily: "auto"
             property string islandClipLook: "board"
             property string islandLiveLook: "list"

@@ -30,6 +30,8 @@ Singleton {
     property string islandMaterial: "dynamic"
     property string islandDisplayLook: "horizon"
     property string islandVolumeLook: "wave"
+    property string islandWifiLook: "radar"
+    property string islandBluetoothLook: "device"
     property string appFamily: "auto"
     property string islandClipLook: "board"
     property string islandLiveLook: "list"

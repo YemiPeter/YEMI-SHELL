@@ -541,8 +541,8 @@ Item {
                 onActivated: QsSingletons.Flags.dnd = !QsSingletons.Flags.dnd
             }
             HiddenSlot { order: 5; name: "notchSound"; icon: "sound"; onActivated: root.openSettings("sound") }
-            HiddenSlot { order: 4; name: "notchBluetooth"; icon: "bluetooth"; onActivated: root.openSettings("bluetooth") }
-            HiddenSlot { order: 3; name: "notchWifi"; icon: "wifi"; onActivated: root.openSettings("wifi") }
+            HiddenSlot { order: 4; name: "notchBluetooth"; icon: "bluetooth"; onActivated: root.viewRequested(13, "bluetooth") }   // the island's Bluetooth card
+            HiddenSlot { order: 3; name: "notchWifi"; icon: "wifi"; onActivated: root.viewRequested(13, "wifi") }   // the island's Wi-Fi card
 
             // Calendar (C1): the big calendar card; on it this button is Home.
             HiddenSlot {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The island's Extensions page (qi/yemi/extensions/Extensions.qml; owner, 2026-12-25, in place of rosa's
-# Command Center): it loads against the real shell, shows the 23 icons in order, a tool icon opens the
+# Command Center): it loads against the real shell, shows the 25 icons in order, a tool icon opens the
 # tool on its own (header with a back key, its card; the row steps away), back returns to the row, every tool loads, the stopwatch and
 # timer run, notes are kept (in a throwaway home), Do Not Disturb flips Flags.dnd (in a throwaway state
 # folder), Clipboard asks for its page and Stats for Home's stats view, Pomodoro's Focus + saves a longer focus
@@ -55,7 +55,7 @@ ShellRoot {
     property var steps: [
         () => {
             if (JSON.stringify(ext.order) !== JSON.stringify(X.ORDER)) bad.push("order " + ext.order);
-            if (ext.order.length !== 23) bad.push("count " + ext.order.length);
+            if (ext.order.length !== 25) bad.push("count " + ext.order.length);
             if (!find(ext, "extIcon-record")) bad.push("no record icon");
             if (find(ext, "extToolCard").visible) bad.push("tool card at rest");
             if (ext.wantSize.height !== X.size("", 1).height) bad.push("rest height " + ext.wantSize.height);

@@ -66,6 +66,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Wi-Fi and Bluetooth cards (2026-12-26):** on page 13 like Display and Volume (`qi/yemi/notchnet/`), from two new
+  Extensions icons and Home's Wi-Fi and Bluetooth keys (they opened the Settings window before). Three looks each, all
+  built: Wi-Fi radar (default), list, glow (`Flags.islandWifiLook`); Bluetooth device (default), list, tiles
+  (`Flags.islandBluetoothLook`); no Settings switch yet. `services/Network.qml` gained `forgetNetwork` (nmcli, like the
+  pill). Tested with stand-ins only; not yet tried on the real Wi-Fi/Bluetooth by the owner. Limits: the band comes
+  from NetEvents' probe (every few seconds), traffic is "since boot" (no per-day counter on the system), and
+  earbuds' Left/Right/Case batteries are not reported by BlueZ here, so the Device look shows one battery.
 - **Home's battery is the pill bar's battery (2026-12-26):** the owner did not like Home's own battery drawing;
   Home's capsule now holds `notchpower/NotchBattery.qml` (the copy of `modules/bar/components/Battery.qml`): teal
   with a shine and a pulsing bolt while charging, the liquid pill for 4 s after plugging in (not at start-up),

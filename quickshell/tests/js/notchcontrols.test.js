@@ -14,6 +14,8 @@ const J = v => JSON.parse(JSON.stringify(v));
 test("kinds and looks: C is the default for both cards", () => {
     assert.strictEqual(N.normKind("volume"), "volume");
     assert.strictEqual(N.normKind("x"), "display");
+    assert.strictEqual(N.normKind("wifi"), "wifi");
+    assert.strictEqual(N.normKind("bluetooth"), "bluetooth");
     assert.strictEqual(N.normDisplayLook(undefined), "horizon");
     assert.strictEqual(N.normDisplayLook("faders"), "faders");
     assert.strictEqual(N.normDisplayLook("wave"), "horizon");

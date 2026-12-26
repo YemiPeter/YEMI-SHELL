@@ -147,6 +147,11 @@ ShellRoot {
                 home.viewRequested.connect(function (p, v) { gotView = [p, v]; });
                 find(home, "notchPowerSlot").activated();
                 if (!gotView || gotView[0] !== 13 || gotView[1] !== "power") bad.push("Power button did not ask for the Power card: " + gotView);
+                // Wi-Fi and Bluetooth ask for their island cards (page 13), not the Settings window
+                find(home, "notchWifiSlot").activated();
+                if (!gotView || gotView[1] !== "wifi") bad.push("Wi-Fi button did not ask for the Wi-Fi card: " + gotView);
+                find(home, "notchBluetoothSlot").activated();
+                if (!gotView || gotView[1] !== "bluetooth") bad.push("Bluetooth button did not ask for the Bluetooth card: " + gotView);
                 if (Quickshell.env("SHOT")) home.grabToImage(function (r) { r.saveToFile(Quickshell.env("SHOT") + "/home-buttons.png"); });
                 // Do not disturb toggles the shell's DND and lights while on.
                 find(home, "notchDndSlot").activated();

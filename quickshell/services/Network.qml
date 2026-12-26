@@ -183,6 +183,12 @@ Singleton {
         if (net) net.disconnect()
     }
 
+    // Forget a saved network (the island's Wi-Fi card, 2026-12-26; the pill's Wi-Fi panel does the same).
+    function forgetNetwork(ssid: string): void {
+        if (!ssid || forgetProc.running) return
+        forgetProc.exec(["nmcli", "connection", "delete", "id", ssid])
+    }
+
     function isNetworkSaved(ssid: string): bool {
         return root.savedNetworks.includes(ssid)
     }
@@ -208,6 +214,11 @@ Singleton {
                 root.connectionFailed("Connection failed (exit " + code + ")")
             checkSavedProc.running = true
         }
+    }
+
+    Process {
+        id: forgetProc
+        onExited: checkSavedProc.running = true
     }
 
     Process {

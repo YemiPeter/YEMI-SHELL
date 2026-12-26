@@ -7,7 +7,7 @@
 // Both cards are on by default (Flags.islandDisplayCard / islandVolumeCard; a Settings switch to turn them off
 // comes later). Plain logic here so Node can test it (tests/js/notchcontrols.test.js).
 
-var KINDS = ["display", "volume", "power"];
+var KINDS = ["display", "volume", "power", "wifi", "bluetooth"];   // wifi, bluetooth: qi/yemi/notchnet (2026-12-26)
 function normKind(v) { return KINDS.indexOf(v) >= 0 ? v : "display"; }
 
 var DISPLAY_LOOKS = ["dial", "faders", "horizon"];
