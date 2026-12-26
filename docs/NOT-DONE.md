@@ -68,6 +68,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Island morph feels laggy (2026-12-26, measured; fix later, owner: "we polish that one later"). The owner found the main cause: the machine was in low power mode (plan: animations follow the power mode, docs/ISLAND-TODO.md).** at rest the shell
+  uses ~14% of a core and Hyprland ~33%, because rosa's island keeps animating with nothing happening: the Glow
+  ("classic") resting look runs the idle crab whenever the user is idle, and after `sleepSec` (45 s) the island
+  "breathes" forever; each frame redraws the glow, outline and shadow. The morph springs are also soft
+  (`Motion.isleOpenResponse` 0.46, `isleWidthResponse` 0.38, damping 0.86). Card 2's moving pictures keep running while
+  the Settings window is open (~39% of a core there; not the island lag: pausing Settings did not change Hyprland).
+  Plan: stop the endless idle redraws, firmer morph springs, card 2 pictures only while the window is in front.
 - **Settings → Dynamic Island, card 3 "Workspaces" (2026-12-26, the owner's design):** one switch, "Workspace pop-up",
   for the island's own pop-up when you switch workspace (a row of numbers, the new one lit; rosa's event `desk`,
   setting `srcDesk`, on by default). It has one look only (no other card for it). Rosa's always-on workspace dots

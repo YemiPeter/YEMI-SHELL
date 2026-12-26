@@ -314,3 +314,11 @@ The rest of the island: every ticked card, page and pop-up in sections 1 to 3b a
   Not now: Settings is worked on for the Mac style first.
 - **Now: Mac first.** Settings work targets the Mac style; what changes there also changes the Dynamic Island style.
   Some features will stay available but **off by default in the Mac style**, because the Mac sidebars will cover them.
+
+## Later: animations follow the power mode (owner, 2026-12-26)
+
+- [ ] **Low power mode = bare-minimum animations; Performance = full animations.** The owner found the island's slow
+      morph came from being in low power mode. Add one mechanism (a script or a shared setting the whole shell reads):
+      on Battery saver / low power the animations drop to the bare minimum so everything runs light; on Balanced they
+      are normal; on Performance they pick up fully. It should cover the island (morph springs, idle crab, breathing,
+      glow), the Settings window's moving pictures and the rest of the shell, from one place (like the one look layer).
