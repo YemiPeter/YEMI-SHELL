@@ -135,8 +135,14 @@ ShellRoot {
                 phase = 2; step.interval = 600;
             } else if (phase === 2) {
                 if (!slotShown("notchSettings") || !slotShown("notchStats")) bad.push("not all out when near");
-                ["notchWifi", "notchBluetooth", "notchSound", "notchDnd", "notchLock"].forEach(function (n) {
+                ["notchWifi", "notchBluetooth", "notchSound", "notchDnd", "notchLock", "notchPower"].forEach(function (n) {
                     if (!slotShown(n)) bad.push(n + " not out when near"); });
+                // Power asks for the island's Power card (page 13, "power")
+                var gotView = null;
+                home.viewRequested.connect(function (p, v) { gotView = [p, v]; });
+                find(home, "notchPowerSlot").activated();
+                if (!gotView || gotView[0] !== 13 || gotView[1] !== "power") bad.push("Power button did not ask for the Power card: " + gotView);
+                if (Quickshell.env("SHOT")) home.grabToImage(function (r) { r.saveToFile(Quickshell.env("SHOT") + "/home-buttons.png"); });
                 // Do not disturb toggles the shell's DND and lights while on.
                 find(home, "notchDndSlot").activated();
                 if (FakeS.Flags.dnd !== true || !find(home, "notchDnd").lit) bad.push("DND button did not turn DND on / light up");

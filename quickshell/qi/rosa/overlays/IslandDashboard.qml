@@ -280,7 +280,8 @@ PanelWindow {
         // YEMI-Shell: NotchBar timer (rosa's Timers)
         timers: Timers
         // YEMI-Shell: widget strip: a card opens its rosa page
-        onPageRequested: page => panel.selectPage(page) } }
+        onPageRequested: page => panel.selectPage(page)
+        onViewRequested: (page, view) => panel.notchGo(page, view) } } // YEMI-Shell: Home Power button
     ShelfRoundedSurface {
         id: body
         smoothTopCorners:!panel.attachedNotch

@@ -187,6 +187,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [x] Power card (2026-12-26, look B "tiles" only, the owner's pick): Lock, Sleep, Restart, Shut down on four
       tiles (Restart and Shut down need a hold: a red ring fills), the battery ring, the power mode (Battery saver,
       Balanced, Performance) and Log out (hold). From a Power icon in Extensions; on by default (`Flags.islandPowerCard`).
+      Also a Power button on Home, behind the arrow next to the battery (owner, 2026-12-26).
 - [ ] Settings: a switch to turn the Display, Volume and Power cards off, and to pick their look (owner: later). The owner
       wants them for the single-island style above all; in the Mac style they are on now but can be turned off
       once the switch exists. The single-island style (modules/island) should get the same cards when it is worked on.

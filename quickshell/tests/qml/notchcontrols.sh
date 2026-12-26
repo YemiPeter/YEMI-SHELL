@@ -158,7 +158,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHCONTROLS ok'; then
     fail=1
 fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-grep -qF 'YEMI-Shell: Display and Volume cards' "$d" && grep -qF 'PowerCard' "$qs_root/qi/yemi/notchcontrols/NotchControls.qml" && grep -qF 'if(page===13)panel.controlsKind=view' "$d" \
+grep -qF 'YEMI-Shell: Display and Volume cards' "$d" && grep -qF 'onViewRequested: (page, view) => panel.notchGo(page, view)' "$d" && grep -qF 'PowerCard' "$qs_root/qi/yemi/notchcontrols/NotchControls.qml" && grep -qF 'if(page===13)panel.controlsKind=view' "$d" \
   && [ "$(grep -o '13:800' "$d" | wc -l)" = 2 ] && [ "$(grep -o '13:300' "$d" | wc -l)" = 2 ] \
   && grep -qE '\|\| panel\.page===8 \|\| panel\.page===1( \|\| panel\.page===[0-9]+)* \|\| panel\.page===13[ )]' "$d" \
   || { echo "rosa is not patched for the Display and Volume cards (run qi/tools/qi-yemi.py)"; fail=1; }

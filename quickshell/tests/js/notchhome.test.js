@@ -40,7 +40,7 @@ test("reveal: pinned by the arrow or the cursor near", () => {
 });
 
 test("Settings, Stats and the quick buttons hide behind the arrow, Settings nearest", () => {
-    assert.strictEqual(JSON.stringify(N.HIDDEN), JSON.stringify(["settings", "stats", "calendar", "wifi", "bluetooth", "sound", "dnd", "lock"]));
+    assert.strictEqual(JSON.stringify(N.HIDDEN), JSON.stringify(["settings", "stats", "calendar", "wifi", "bluetooth", "sound", "dnd", "lock", "power"]));
     for (const id of N.HIDDEN) assert.ok(/^M[\d.]/.test(N.ICONS[id] || ""), "icon for " + id);
 });
 
@@ -54,7 +54,7 @@ test("quick buttons open the right Settings page; others are not Settings links"
     assert.strictEqual(N.settingsPage("toString"), null);
 });
 
-test("seven buttons still come out in well under half a second", () => {
+test("all the buttons still come out in well under half a second", () => {
     assert.ok(N.sweepMs() <= 450, "sweep " + N.sweepMs());
 });
 

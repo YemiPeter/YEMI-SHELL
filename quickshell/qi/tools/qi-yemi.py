@@ -2116,6 +2116,17 @@ def rosacontrols(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosacontrols)
 
+# Owner, 2026-12-26: Home's Power button (behind the arrow) opens page 13 on the Power card.
+def rosahomepower(s):
+    if 'onViewRequested: (page, view) => panel.notchGo(page, view)' not in s:
+        old = '        onPageRequested: page => panel.selectPage(page) } }\n'
+        assert s.count(old) == 1, 'home page request'
+        s = s.replace(old, '        onPageRequested: page => panel.selectPage(page)\n'
+                           '        onViewRequested: (page, view) => panel.notchGo(page, view) } } // YEMI-Shell: Home Power button\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosahomepower)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

@@ -29,6 +29,7 @@ var ICONS = {
     sound: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298zM16 9a5 5 0 0 1 0 6M19.364 18.364a9 9 0 0 0 0-12.728",
     dnd: "M10.268 21a2 2 0 0 0 3.464 0M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742M2 2l20 20M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05",
     lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4",
+    power: "M12 2v10M18.4 6.6a9 9 0 1 1-12.77.04",
     calendar: "M8 2v4M16 2v4M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 10h18",
     plus: "M5 12h14M12 5v14",
     pencil: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
@@ -54,7 +55,7 @@ function batteryLabel(available, fraction) {
 // tuck back in the reverse order. Settings, Stats (its card), then the owner's quick buttons
 // (2026-12-23): Wi-Fi, Bluetooth and Sound open the Settings window on that page, Do not disturb
 // toggles the shell's DND, Lock locks the screen.
-var HIDDEN = ["settings", "stats", "calendar", "wifi", "bluetooth", "sound", "dnd", "lock"];
+var HIDDEN = ["settings", "stats", "calendar", "wifi", "bluetooth", "sound", "dnd", "lock", "power"];   // power: the island's Power card (owner, 2026-12-26)
 
 // The Settings window page each quick button opens ("" = its first page).
 var SETTINGS_PAGE = { settings: "", wifi: "wifi", bluetooth: "bluetooth", sound: "sound" };
@@ -64,7 +65,7 @@ function settingsPage(id) {
 }
 // How long the cursor may be away before they tuck back in, and the time between two buttons.
 var HIDE_DELAY = 600;
-var STAGGER = 55;
+var STAGGER = 50;      // nine buttons out in 450 ms (owner, 2026-12-26: Power added)
 
 // Shown when the arrow pinned them open, or while the cursor is near.
 // held: the arrow just closed them; the cursor near does not bring them back until it has left.

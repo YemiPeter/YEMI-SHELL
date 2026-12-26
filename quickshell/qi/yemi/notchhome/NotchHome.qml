@@ -41,6 +41,7 @@ Item {
     signal settingsRequested()
     // A rosa page from the widget strip's cards (3 music, 5 camera, 7 clipboard, 14 storage...).
     signal pageRequested(int page)
+    signal viewRequested(int page, string view)   // a page on one of its views (the Power card: 13, "power")
 
     property real u: 1
     // Rosa's page frame starts 16 px down, but the island leaves 22 a side round this page: 6 more keeps
@@ -498,7 +499,14 @@ Item {
             Item { width: NH.px(6, root.u); height: 1; visible: root.hasBattery }
 
             // Behind the arrow, farthest first in this row (they come out nearest the arrow first:
-            // Settings, Stats, Calendar, Wi-Fi, Bluetooth, Sound, Do not disturb, Lock; notchhome.js HIDDEN).
+            // Settings, Stats, Calendar, Wi-Fi, Bluetooth, Sound, Do not disturb, Lock, Power; notchhome.js HIDDEN).
+            // Power opens the island's Power card (lock, sleep, restart, shut down, power mode; owner, 2026-12-26).
+            HiddenSlot {
+                order: 8
+                name: "notchPower"
+                icon: "power"
+                onActivated: root.viewRequested(13, "power")
+            }
             HiddenSlot {
                 order: 7
                 name: "notchLock"
