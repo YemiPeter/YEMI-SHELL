@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchevents/notchevents.js"), "utf8").replace(".pragma library", "");
 const P = {};
-vm.runInNewContext(src + "\nthis.out = { look, pillText, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
+vm.runInNewContext(src + "\nthis.out = { look, pillText, focusText, shotWhere, editCommand, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
 const X = P.out;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -62,4 +62,17 @@ test("charge and initials", () => {
     assert.strictEqual(X.charge(null), -1);
     assert.strictEqual(X.initials("Ade Bello"), "AB");
     assert.strictEqual(X.initials("ade"), "AD");
+});
+
+test("held back, screenshot folder, edit command", () => {
+    assert.strictEqual(X.focusText(true, 3), "Do not disturb on");
+    assert.strictEqual(X.focusText(false, 3), "Do not disturb off · 3 held back");
+    assert.strictEqual(X.focusText(false, 0), "Do not disturb off");
+    assert.strictEqual(X.shotWhere("/home/u/Pictures/Screenshots"), "Saved to Screenshots");
+    assert.strictEqual(X.shotWhere("/home/u/Desktop/"), "Saved to Desktop");
+    assert.strictEqual(X.shotWhere(""), "Saved");
+    const c = J(X.editCommand("/tmp/a b.png"));
+    assert.strictEqual(c[0], "sh");
+    assert.ok(c[2].includes("satty --filename") && c[2].includes("swappy -f"));
+    assert.strictEqual(c[c.length - 1], "/tmp/a b.png");
 });

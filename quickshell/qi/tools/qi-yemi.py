@@ -2437,6 +2437,26 @@ def rosaeventsdesk(s):
 
 patch('rosa/services/IslandConfig.qml', rosaeventsdesk)
 
+def rosaeventsshot(s):
+    # The screenshot card in the one design (qi/yemi/notchevents/ShotPop.qml): picture (tap opens, drag out),
+    # Edit, Copy, Folder (rosa's folder key called a quickintosh-finder this shell does not have).
+    old = '        id: shotCard\n        ShotCard {\n'
+    if s.count(old) == 1:
+        s = s.replace(old, '        id: shotCard\n        NotchEvents.ShotPop { // YEMI-Shell: events: screenshot\n')
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosaeventsshot)
+
+def rosaeventsroute(s):
+    # A sound output change opens as a card, so "Switch back" can be tapped.
+    old = '        || win.hub.kind === "weather"\n'
+    if 'YEMI-Shell: events: route' not in s:
+        assert s.count(old) == 1, 'bigEvent weather'
+        s = s.replace(old, old + '        || win.hub.kind === "route" // YEMI-Shell: events: route\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosaeventsroute)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

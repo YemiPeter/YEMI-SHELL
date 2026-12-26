@@ -24,7 +24,8 @@ ShellRoot {
         { kind: "keys", title: "Keyboard", label: "FR" },
         { kind: "desk", title: "Workspace", label: "Code" },
         { kind: "route", title: "Audio output", label: "AirPods Pro" },
-        { kind: "focus", title: "Focus on", label: "Focus on" }
+        { kind: "focus", title: "Focus on", label: "Focus on" },
+        { kind: "focus", title: "Focus off", label: "Focus off" }
     ]
     readonly property var cards: [
         { kind: "call", title: "Activity" },
@@ -32,13 +33,14 @@ ShellRoot {
         { kind: "record", title: "2:14", label: "2:14", subtitle: "Screen Recording", action: "stop" },
         { kind: "cmd", title: "cargo build --release", label: "cargo build --release", subtitle: "Completed", status: "completed" },
         { kind: "peri", title: "Device", label: "MX Master 3S", value: "12%", fraction: 0.12 },
-        { kind: "weather", title: "Weather", label: "Rain in 20 min" }
+        { kind: "weather", title: "Weather", label: "Rain in 20 min" },
+        { kind: "route", title: "Audio output", label: "AirPods Pro" }
     ]
     FloatingWindow {
-        implicitWidth: 860; implicitHeight: 470
+        implicitWidth: 860; implicitHeight: 640
         color: "#17181b"
         Rectangle {
-            id: shot; width: 860; height: 470; color: "#17181b"
+            id: shot; width: 860; height: 640; color: "#17181b"
             Column {
                 x: 12; y: 12; spacing: 8
                 Repeater {
@@ -48,10 +50,12 @@ ShellRoot {
                         required property var modelData
                         property alias ev: e
                         width: e.preferredCompactWidth; height: 40; radius: 20; color: "#1c1d21"
-                        NE.NotchEvent { id: e; anchors.fill: parent; activity: parent.modelData; deskNow: 3; dndOn: true }
+                        NE.NotchEvent { id: e; anchors.fill: parent; activity: parent.modelData; deskNow: 3; dndOn: parent.modelData.label !== "Focus off" }
                     }
                 }
             }
+            NE.ShotPop { id: shotPop; x: 12; y: 540; width: 476; height: wantH; path: "/home/u/Pictures/Screenshots/shot.png"
+                         run: (cmd) => root.ran.push(cmd.join(" ")); onDismissed: root.shotDone++ }
             Column {
                 x: 430; y: 12; spacing: 10
                 Repeater {
@@ -69,6 +73,8 @@ ShellRoot {
         }
     }
     property var acts: []
+    property var ran: []
+    property int shotDone: 0
     function find(item, name) {
         if (!item) return null;
         if (item.objectName === name) return item;
@@ -99,6 +105,17 @@ ShellRoot {
             if (!find(card(4), "eventCharge").visible) bad.push("device charge bar");
             if (find(card(5), "eventKey").text !== "Weather") bad.push("weather key");
             if (card(1).implicitHeight !== 64 || card(1).wantW !== 400) bad.push("card size");
+        },
+        () => {
+            NE.EventMemory.held = 3;
+            if (find(pill(6), "eventPillText").text !== "Do not disturb off · 3 held back") bad.push("held " + find(pill(6), "eventPillText").text);
+            if (find(card(6), "eventSub").text !== "Now playing on" || find(card(6), "eventMain").text !== "AirPods Pro") bad.push("route card");
+            if (find(card(6), "eventSwitchBack").visible) bad.push("switch back with nothing to go back to");
+            if (find(card(1), "eventPlusMinute").visible) bad.push("+1 min with no timer running");
+            if (find(shotPop, "shotWhere").text !== "Saved to Screenshots") bad.push("shot where");
+            shotPop.copy(); shotPop.edit(); shotPop.openFolder();
+            if (root.shotDone !== 3) bad.push("shot keys did not close it " + root.shotDone);
+            if (!root.ran[0].includes("wl-copy --type image/png") || !root.ran[1].includes("satty") || root.ran[2] !== "xdg-open /home/u/Pictures/Screenshots") bad.push("shot commands " + root.ran.join(" | "));
         },
         () => snap("events"),
     ]

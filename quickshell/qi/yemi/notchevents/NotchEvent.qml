@@ -64,7 +64,7 @@ Item {
             visible: ev.kind !== "desk"
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, 260)
-            text: E.pillText(ev.kind, ev.activity, ev.dndOn) + (ev.activity && ev.activity.value && ev.kind !== "clip" ? "  " + ev.activity.value : "")
+            text: (ev.kind === "focus" ? E.focusText(ev.dndOn, EventMemory.held) : E.pillText(ev.kind, ev.activity, ev.dndOn)) + (ev.activity && ev.activity.value && ev.kind !== "clip" ? "  " + ev.activity.value : "")
             font.pixelSize: ST.T.lg; font.weight: Font.DemiBold
         }
         // a workspace switch: the numbers round it, the new one lit and named
@@ -114,7 +114,7 @@ Item {
                     text: ev.kind === "call" && ev.call ? ev.call.name || "Call" : ev.two.main }
                 T { objectName: "eventSub"; width: parent.width; color: ST.C.textDim; font.pixelSize: ST.T.sm
                     visible: text !== "" && ev.kind !== "peri"
-                    text: ev.kind === "call" ? "Incoming" + (ev.call && ev.call.app ? " · " + ev.call.app : "") : ev.two.sub }
+                    text: ev.kind === "call" ? "Incoming" + (ev.call && ev.call.app ? " · " + ev.call.app : "") : ev.kind === "route" ? "Now playing on" : ev.two.sub }
                 // a device's charge
                 Rectangle {
                     objectName: "eventCharge"
@@ -129,6 +129,12 @@ Item {
                 spacing: 8
                 T { visible: !!ev.activity.value && ev.kind !== "timer" && ev.kind !== "call"; anchors.verticalCenter: parent.verticalCenter
                     text: ev.activity.value || ""; color: ev.lk.tint; font.pixelSize: ST.T.xl; font.weight: Font.DemiBold }
+                NN.NotifPill { objectName: "eventPlusMinute"; anchors.verticalCenter: parent.verticalCenter
+                    visible: ev.kind === "timer" && !!Timers.soonest; accent: ev.accent; text: "+1 min"
+                    onPressed: if (Timers.soonest) Timers.nudge(Timers.soonest.id, 60) }
+                NN.NotifPill { objectName: "eventSwitchBack"; anchors.verticalCenter: parent.verticalCenter
+                    visible: ev.kind === "route" && !!EventMemory.before; accent: ev.accent; lit: true; text: "Switch back"
+                    onPressed: EventMemory.switchBack() }
                 NN.NotifPill { objectName: "eventKey"; anchors.verticalCenter: parent.verticalCenter
                     visible: ev.kind !== "call" && (E.keyWord(ev.activity.action) !== "" || ev.kind === "weather")
                     lit: true; accent: ev.kind === "record" ? ST.C.bad : ev.accent

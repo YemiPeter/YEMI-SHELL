@@ -246,6 +246,7 @@ PanelWindow {
         || win.hub.kind === "shot"
         || (win.hub.kind === "cmd" && win.hub.cmd.big)
         || win.hub.kind === "weather"
+        || win.hub.kind === "route" // YEMI-Shell: events: route
         || win.ringing
         || win.jarvis
 

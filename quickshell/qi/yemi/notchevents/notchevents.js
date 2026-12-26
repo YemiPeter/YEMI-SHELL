@@ -51,6 +51,24 @@ function pillText(kind, act, dndOn) {
     return label;
 }
 
+// Do not disturb turning off says how many waited: "Do not disturb off · 3 held back".
+function focusText(dndOn, held) {
+    if (dndOn) return "Do not disturb on";
+    return "Do not disturb off" + (held > 0 ? " · " + held + " held back" : "");
+}
+
+// The screenshot's folder in words.
+function shotWhere(folder) {
+    var f = String(folder || "").replace(/\/+$/, "");
+    var name = f.slice(f.lastIndexOf("/") + 1);
+    return name ? "Saved to " + name : "Saved";
+}
+
+// Edit a picture: satty if it is installed, else swappy.
+function editCommand(path) {
+    return ["sh", "-c", "if command -v satty >/dev/null; then exec satty --filename \"$1\"; else exec swappy -f \"$1\"; fi", "sh", String(path || "")];
+}
+
 // The card's two lines: the main thing big, what it is under it ("2:14" / "Screen recording", "cargo build" /
 // "Completed", "Rain in 20 min" / "Weather").
 function lines(act) {

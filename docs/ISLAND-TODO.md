@@ -124,7 +124,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [ ] Settings switch for the notification pop-up look (drop / glance / stack) (owner: later).
 - [x] Calls (incoming, ongoing)
 - [x] Timer, alarm and reminder
-- [ ] Screenshot taken
+- [x] Screenshot taken (2026-12-26, `qi/yemi/notchevents/ShotPop.qml`): the picture (tap opens, drag out),
+      "Saved to <folder>", Edit (satty, else swappy), Copy, Folder.
 - [x] Screen recording
 - [x] Print job sent / done
 - [x] Clipboard "copied" (text, image, files)
@@ -138,8 +139,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       (2026-12-26, `qi/yemi/notchevents/`, in place of rosa's ActivitySurface; patch `rosaevents*`): the quick ones are a
       pill in the grey notch (icon key + words; the workspace switch a row of numbers with the new one lit and named);
       the others one lifted card (icon key, the main thing big, what it is under it, its key: Pause, Stop, Dismiss,
-      Weather; a call Decline / Accept; a device a charge bar). Left: the screenshot keeps rosa's own card (in grey);
-      "held back" count on Do not disturb off, "+1 min" on the timer and "Switch back" on sound output are not built.
+      Weather; a call Decline / Accept; a device a charge bar; the timer +1 min; a sound output change a card with
+      Switch back; Do not disturb off "· 3 held back", counted by qi/yemi/notchevents/EventMemory.qml).
 
 ## 4. Left over from earlier work
 

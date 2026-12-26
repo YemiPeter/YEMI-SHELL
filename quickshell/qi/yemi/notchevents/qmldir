@@ -1,0 +1,3 @@
+NotchEvent 1.0 NotchEvent.qml
+ShotPop 1.0 ShotPop.qml
+singleton EventMemory 1.0 EventMemory.qml

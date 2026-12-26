@@ -297,7 +297,7 @@ Item {
     Component { id: weatherCard; WeatherCard { tint: body.tint; info: body.skyInfo } }
     Component {
         id: shotCard
-        ShotCard {
+        NotchEvents.ShotPop { // YEMI-Shell: events: screenshot
             tint: body.tint
             path: body.shotPath
             onDismissed: body.dismissed()
