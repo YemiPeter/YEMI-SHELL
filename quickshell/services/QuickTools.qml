@@ -48,7 +48,7 @@ Singleton {
     function remember(list, value, max) { return [value].concat(list.filter(v => v !== value)).slice(0, max) }
     Process {
         id: picker
-        command: ["hyprpicker", "--format=hex", "--autocopy", "--no-fancy", "--quiet"]
+        command: ["hyprpicker", "--format=hex", "--autocopy", "--no-fancy"]   // not --quiet: it hides the printed colour
         stdout: StdioCollector {
             onStreamFinished: {
                 var c = this.text.trim().split("\n").pop().trim()
@@ -58,17 +58,20 @@ Singleton {
     }
 
     // ── text ─────────────────────────────────────────────────────
-    function grabText() { if (!grabber.running) { root.grabError = ""; delay.what = "text"; delay.restart() } }
+    function grabText() { console.info("[QuickTools] Grab pressed (already running: " + grabber.running + ")"); if (!grabber.running) { root.grabError = ""; delay.what = "text"; delay.restart() } }
     Process {
         id: grabber
-        command: ["sh", "-c", "g=$(slurp 2>/dev/null) || exit 3; [ -n \"$g\" ] || exit 3; grim -g \"$g\" - | tesseract - - 2>/dev/null"]
+        command: ["sh", "-c", "g=$(slurp) || exit 3; [ -n \"$g\" ] || exit 3; echo \"area $g\" >&2; grim -g \"$g\" - | tesseract - - 2>/dev/null"]
+        stderr: StdioCollector { onStreamFinished: if (this.text.trim()) console.info("[QuickTools] text grab: " + this.text.trim().split("\n").slice(-3).join(" | ")) }
         stdout: StdioCollector {
             onStreamFinished: {
                 var t = this.text.replace(/\f/g, "").trim()
+                console.info("[QuickTools] text grab read " + t.length + " characters")
                 if (t) { root.texts = root.remember(root.texts, t, 5); root.copy(t) }
             }
         }
-        onExited: code => { if (code !== 0 && code !== 3) root.grabError = "Could not read that area" }
+        onRunningChanged: if (running) console.info("[QuickTools] text grab started")
+        onExited: code => { console.info("[QuickTools] text grab ended, code " + code); if (code !== 0 && code !== 3) root.grabError = "Could not read that area" }
     }
 
     // the island folds away first, so it is not in the picture and the picker has the screen to itself
