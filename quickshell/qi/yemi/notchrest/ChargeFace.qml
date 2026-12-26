@@ -27,12 +27,13 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: h
 
-    component T: Text { color: "#f0f0f2"; font.family: "Inter Display"; font.pixelSize: 14 * cf.k; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+    component T: Text { color: "#f0f0f2"; font.family: "Inter Display"; font.pixelSize: 14 * cf.k; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+        style: cf.look === "liquid" ? Text.Raised : Text.Normal; styleColor: "#80000000" }     // a soft shadow over the liquid
     component G: Text { font.family: ST.ICON_FONT; text: cf.glyph }
     component Clock: Row { spacing: 1
         T { text: cf.p.h; font.pixelSize: 17 * cf.k; font.weight: Font.Bold }
-        T { text: ":"; font.pixelSize: 17 * cf.k; font.weight: Font.Bold; color: cf.accent }
-        T { text: cf.p.m; font.pixelSize: 17 * cf.k; font.weight: Font.Medium; color: cf.look === "liquid" ? "#e6ece9" : "#a8aaa8" } }
+        T { text: ":"; font.pixelSize: 17 * cf.k; font.weight: Font.Bold; color: cf.look === "liquid" ? "#f0f0f2" : cf.accent }
+        T { text: cf.p.m; font.pixelSize: 17 * cf.k; font.weight: Font.Medium; color: cf.look === "liquid" ? "#f0f0f2" : "#a8aaa8" } }
 
     Row {
         id: row
@@ -49,7 +50,7 @@ Item {
         BoldBattery { objectName: "chargeBattery"; visible: cf.look === "battery"; anchors.verticalCenter: parent.verticalCenter
             pct: cf.pct; charging: !cf.low && !cf.full; k: cf.k }
         T { objectName: "chargeLiquidPct"; visible: cf.look === "liquid"; anchors.verticalCenter: parent.verticalCenter
-            text: R.inside(cf.pct) + "%"; font.pixelSize: 12 * cf.k; color: cf.low ? cf.tint : "#e6ece9" }
+            text: R.inside(cf.pct) + "%"; font.pixelSize: 12 * cf.k; color: cf.low ? cf.tint : "#f0f0f2" }
 
         // 3 ring: to the level round the bolt
         Item { visible: cf.look === "ring"; width: 28 * cf.k; height: width; anchors.verticalCenter: parent.verticalCenter
