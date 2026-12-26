@@ -59,6 +59,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- [x] With the Fade, the open notch's two top corners stayed the wallpaper colour while the top edge is black (owner, 2026-12-26). They follow the Fade now (`qi-yemi.py` rosafadewings)
 - [x] The open island lost its Fade on a low battery (owner, 2026-12-26): rosa's `shelfLowBatteryBlack` drops it at 15 % and below while unplugged. Off by default now; the switch is still in Settings (`qi-yemi.py` rosafadelowbattery)
 - [ ] Settings card 2, Material "Solid black" does not give black: with `Flags.islandDashboard` on, `IslandDashboard.qml` paints the open island `IslandTint.island` (the wallpaper-tinted grey) whatever `shelfMaterial` says, so it only removes the Fade. Same if `shelfLowBatteryBlack` is switched on
 

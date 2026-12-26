@@ -3950,6 +3950,25 @@ def rosafadelowbattery(s):
 
 patch('rosa/services/IslandConfig.qml', rosafadelowbattery)
 
+# Owner, 2026-12-26 ("the black doesn't affect there"): the notch's wings are drawn apart from the body, so the Fade
+# never reached them and they stayed the island's plain colour. One rule (fadeOn) now drives both.
+def rosafadewings(s):
+    if 'YEMI-Shell: fade wings' not in s:
+        rule = 'IslandConfig.s("shelfMaterial")==="dynamic" && RenderingState.glassEnabled && !ShelfState.lowBatteryMaterial'
+        old = 'anchors.margins:-body.border.width;visible:' + rule + ';gradient:'
+        assert s.count(old) == 1, 'fade layer'
+        s = s.replace(old, 'anchors.margins:-body.border.width;visible:panel.fadeOn;gradient:')
+        old = 'fillColor:Qt.tint(body.color, '
+        assert s.count(old) == 1, 'wings colour'
+        s = s.replace(old, 'fillColor:panel.fadeOn ? "#ff000000" : Qt.tint(body.color, ')
+        old = '    Shape{id:notchWings;'
+        assert s.count(old) == 1, 'wings'
+        s = s.replace(old, '    // YEMI-Shell: fade wings (the notch\'s top corners are black with the Fade, like its top edge)\n'
+                           '    readonly property bool fadeOn: ' + rule + '\n' + old)
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosafadewings)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

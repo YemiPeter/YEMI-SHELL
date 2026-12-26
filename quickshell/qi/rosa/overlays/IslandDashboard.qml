@@ -252,8 +252,10 @@ PanelWindow {
     }
 
     mask: Region { item:ShelfState.menuCount>0 ? panel.contentItem:body; radius:ShelfState.menuCount>0 ? 0:panel.attachedNotch ? 0:52; Region { item: navigation; radius: 18 } Region { item: notchNav; radius: 22 } Region{item:notchWings} }
+    // YEMI-Shell: fade wings (the notch's top corners are black with the Fade, like its top edge)
+    readonly property bool fadeOn: IslandConfig.s("shelfMaterial")==="dynamic" && RenderingState.glassEnabled && !ShelfState.lowBatteryMaterial
     Shape{id:notchWings;visible:panel.attachedNotch && panel.geometryExpanded;anchors.top:body.top;anchors.horizontalCenter:body.horizontalCenter;width:visible ? body.width+56:0;height:visible ? 28:0;preferredRendererType:Shape.CurveRenderer
-        ShapePath{strokeWidth:-1;fillColor:Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */;startX:0;startY:0
+        ShapePath{strokeWidth:-1;fillColor:panel.fadeOn ? "#ff000000" : Qt.tint(body.color, QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? "#0dffffff" : "#00000000") /* YEMI-Shell: notch merge */;startX:0;startY:0
             PathQuad{x:29;y:28;controlX:28;controlY:0}
             PathLine{x:29;y:0}
             PathLine{x:0;y:0}
@@ -310,7 +312,7 @@ PanelWindow {
         Behavior on width { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:(QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? 380:260):IslandConfig.s("shelfAnimationMs")); easing.type: QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; easing.overshoot: 0.7 } }
         Behavior on height { NumberAnimation { duration: SettingsPreferences.accessibility.reduceMotion ? 0:(QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? 380:260):IslandConfig.s("shelfAnimationMs")); easing.type: QsSingletons.Flags.islandDashboard ? (panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; easing.overshoot: 0.7 } }
         
-        Rectangle{anchors.fill:parent;anchors.margins:-body.border.width;visible:IslandConfig.s("shelfMaterial")==="dynamic" && RenderingState.glassEnabled && !ShelfState.lowBatteryMaterial;gradient:Gradient{GradientStop{position:0;color:"#ff000000"}GradientStop{position:.48;color:"#ee000000"}GradientStop{position:.938;color:"#1d000000"}GradientStop{position:1;color:"#1d000000"}}}
+        Rectangle{anchors.fill:parent;anchors.margins:-body.border.width;visible:panel.fadeOn;gradient:Gradient{GradientStop{position:0;color:"#ff000000"}GradientStop{position:.48;color:"#ee000000"}GradientStop{position:.938;color:"#1d000000"}GradientStop{position:1;color:"#1d000000"}}}
         ShelfArtworkTint{id:queueTint;objectName:'queue-art-tint';source:MprisState.expandedArtUrl}
         Rectangle{anchors.fill:parent;radius:body.radius;visible:panel.page===13 && panel.detailWidget==='queue';gradient:Gradient{GradientStop{position:0;color:'transparent'}GradientStop{position:.35;color:'transparent'}GradientStop{position:1;color:queueTint.surfaceColor;Behavior on color{ColorAnimation{duration:320}}}}}
         HoverHandler { id: dashboardHover; onHoveredChanged: panel.pointerChanged(hovered) }
