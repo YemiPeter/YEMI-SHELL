@@ -209,3 +209,33 @@ function recTime(secs) {
 }
 // the camcorder's long counter: "00:02:14"
 function tape(secs) { var s = Math.max(0, Math.floor(+secs || 0)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); }
+
+// ---- the camera or the mic in use, on the resting island (owner, 2026-12-26: "1, 2, 4, 5") --------------------------
+// who (default), badges, capsule, mute; Flags.islandRestMicCam, "off" leaves only the small privacy dot.
+var MICCAMS = ["who", "badges", "capsule", "mute"];
+function normMicCam(v) { return MICCAMS.indexOf(v) >= 0 ? v : "who"; }
+var APP_NAMES = { chrome: "Chrome", chromium: "Chromium", brave: "Brave", msedge: "Edge", "zen-bin": "Zen", obs: "OBS", vlc: "VLC", mpv: "mpv" };
+// a process name as a person would write it: "firefox-bin\n" -> "Firefox"
+function appName(raw) {
+    var s = String(raw || "").trim().replace(/^\./, "");
+    if (APP_NAMES[s.toLowerCase()]) return APP_NAMES[s.toLowerCase()];
+    s = s.replace(/-(bin|wrapped|desktop)$/i, "").replace(/-+/g, " ");
+    return s ? s[0].toUpperCase() + s.slice(1) : "";
+}
+// PipeWire's list ([{kind, app}]) and a camera opened directly -> { cam, mic, app, more }; a camera app is named first
+function micCamInfo(details, directCam) {
+    var cams = [], mics = [], all = [];
+    (details || []).forEach(function (d) { if (d.kind === "camera") cams.push(appName(d.app)); else if (d.kind === "mic") mics.push(appName(d.app)); });
+    if (directCam && !cams.length) cams.push(directCam);
+    cams.concat(mics).forEach(function (a) { if (a && all.indexOf(a) < 0) all.push(a); });
+    return { cam: cams.length > 0, mic: mics.length > 0, app: all[0] || "", more: Math.max(0, all.length - 1) };
+}
+function micCamPretend(what) { return { cam: what !== "mic", mic: what !== "cam", app: "Test app", more: 0 }; }
+// "Discord", "Google Meet +1", a long name cut short; no name: what is on
+function micCamWho(app, more, cam) {
+    var a = String(app || "") || (cam ? "Camera on" : "Mic on");
+    if (a.length > 18) a = a.slice(0, 17).trim() + "…";
+    return more > 0 ? a + " +" + more : a;
+}
+// one voice bar's height at a step (flat when muted)
+function micBar(step, i, muted) { return muted ? 4 : 5 + 17 * Math.abs(Math.sin(step * 0.55 + i * 1.9) * Math.cos(step * 0.21 + i * 0.7)); }

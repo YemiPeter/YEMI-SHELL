@@ -3870,6 +3870,75 @@ def rosaprivacyout(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosaprivacyout)
 
+# Owner, 2026-12-26 ("1, 2, 4, 5"): while an app uses the camera or the mic the resting island shows it (MicCamFace, state in
+# services/MicCam.qml). Flags.islandRestMicCam. After recording, the timer, a meeting and a Pomodoro; before music, heat and
+# the battery. The small privacy dot hides while the face says the same (it stays for screen and sound capture).
+def rosarestmiccam(s):
+    if 'YEMI-Shell: miccam face' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'miccam ' + what
+            s = s.replace(old, new)
+        one('    readonly property bool musicShown: pill.compactMedia && ',
+            '    // YEMI-Shell: miccam face (an app using the camera or the mic while the island rests)\n'
+            '    readonly property bool micCamShown: Native.MicCam.shown && IslandConfig.s("privacy") && !pill.persistentIndicator\n'
+            '        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn && !pill.meetingShown && !pill.pomoShown\n'
+            '    readonly property bool musicShown: pill.compactMedia && !pill.micCamShown && ', 'music')
+        old = '&& !pill.crabOn && !pill.pomoShown && !pill.meetingShown'
+        assert s.count(old) == 4, 'miccam others %d' % s.count(old)
+        s = s.replace(old, old + ' && !pill.micCamShown')
+        one('Math.max(pill.recordShown ? recordFace.implicitWidth : ', 'Math.max(pill.recordShown ? recordFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : ', 'coreW')
+        one('            NotchRest.HeatFace {\n', '''            NotchRest.MicCamFace {
+                id: micCamFace
+                objectName: "micCamFace"
+                anchors.centerIn: parent
+                width: implicitWidth
+                h: pill.height
+                look: QsSingletons.Flags.islandRestMicCam
+                cam: Native.MicCam.info.cam
+                mic: Native.MicCam.info.mic
+                app: Native.MicCam.info.app
+                more: Native.MicCam.info.more
+                muted: QsSvcBt.Audio.micMuted
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.micCamShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+                Component.onCompleted: Native.MicCam.muteHit = p => pill.micCamShown && micCamFace.hitsMute(p)
+            }
+            NotchRest.HeatFace {
+''', 'face')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestmiccam)
+
+def rosawinmiccam(s):
+    if 'YEMI-Shell: miccam tall' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'miccam ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: record tall\n', '    // YEMI-Shell: miccam tall\n'
+            '    readonly property bool restMicCam: pill.micCamShown && !win.wide && !win.liftPop\n    // YEMI-Shell: record tall\n', 'tall')
+        one('win.restHot || win.restRecord)', 'win.restHot || win.restRecord || win.restMicCam)', 'pillH')
+        one('!win.restPomo && !win.restMeeting\n', '!win.restPomo && !win.restMeeting && !win.restMicCam\n', 'glow')
+        one('                    if(win.restRecord && Recorder.overStop', '                    if(win.restMicCam && NativeSettings.MicCam.overMute(point.scenePosition)){handledPress=true;QsSvc.Audio.toggleMicMute();return} // YEMI-Shell: Mute on the camera/mic face\n'
+            '                    if(win.restRecord && Recorder.overStop', 'press')
+        one('            readonly property bool on:\n                IslandConfig.s("privacy") && Privacy.active', '            readonly property bool on:\n                !(win.restMicCam && !Privacy.screen && !Privacy.audio) && IslandConfig.s("privacy") && Privacy.active', 'dot')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinmiccam)
+
+def rosaipcmiccam(s):
+    if 'YEMI-Shell: miccam ipc' not in s:
+        old = '        function heat(deg: int): string {'
+        assert s.count(old) == 1, 'heat ipc'
+        s = s.replace(old, '        function miccam(what: string): string { return MicCam.preview(what) || "off"; } // YEMI-Shell: miccam ipc\n' + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosaipcmiccam)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

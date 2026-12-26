@@ -88,6 +88,16 @@ ShellRoot {
         }
     }
     FloatingWindow {
+        implicitWidth: 800; implicitHeight: 220; color: "#0b0c0e"
+        Grid { id: mcsheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: 12
+                ClippingRectangle { id: mcc; required property int index; readonly property string lk: ["who", "badges", "capsule", "mute"][Math.floor(index / 3)]; readonly property int st: index % 3
+                    width: 250; height: 38; color: "#262130"; bottomLeftRadius: 16; bottomRightRadius: 16
+                    NRx.MicCamFace { objectName: "mc-" + mcc.lk + "-" + mcc.st; anchors.centerIn: parent; width: implicitWidth
+                        look: mcc.lk; cam: mcc.st === 1; mic: true; muted: mcc.st === 2; app: mcc.st === 1 ? "Google Meet" : "Discord"; now: new Date(2026, 11, 26, 22, 26) } } }
+        }
+    }
+    FloatingWindow {
         implicitWidth: 540; implicitHeight: 120; color: "#0b0c0e"
         Grid { id: rsheet; columns: 2; spacing: 10; padding: 10
             Repeater { model: ["stop", "dot", "chip", "camcorder"]
@@ -182,6 +192,15 @@ ShellRoot {
         if (find(find(csheet, "chg-ring-100"), "chargeRingText").text !== "Full") bad.push("charge ring full");
         if (find(find(csheet, "chg-time-74"), "chargeTimeLeft").text !== "full in 38 min" || find(find(csheet, "chg-time-100"), "chargeTimeLevel").text !== "Charged") bad.push("charge time");
         if (find(find(csheet, "chg-liquid-74"), "chargeLiquidPct").text !== "74%" || !find(csheet, "cback-liquid-74").visible) bad.push("charge liquid");
+        var mm = find(mcsheet, "mc-mute-0"), mkey = find(mm, "micMute"), mmid = mkey.mapToItem(null, mkey.width / 2, mkey.height / 2);
+        if (!mm.hitsMute(mmid) || mm.hitsMute(mm.mapToItem(null, 4, 19))) bad.push("mute: only a press on the key counts");
+        if (find(mcsheet, "mc-who-0").hitsMute(mmid)) bad.push("who: has no Mute key");
+        if (find(mm, "micMuteText").text !== "Mute" || find(find(mcsheet, "mc-mute-2"), "micMuteText").text !== "Unmute") bad.push("mute: Mute, then Unmute");
+        if (find(find(mcsheet, "mc-who-0"), "camLens").visible || !find(find(mcsheet, "mc-who-1"), "camLens").visible) bad.push("who: the lens only with the camera");
+        if (find(find(mcsheet, "mc-who-0"), "micCamApp").text !== "Discord") bad.push("who: the app");
+        if (find(find(mcsheet, "mc-badges-0"), "camBadge").visible || !find(find(mcsheet, "mc-badges-1"), "camBadge").visible || !find(find(mcsheet, "mc-badges-1"), "micBadge").visible) bad.push("badges: one for each");
+        if (find(find(mcsheet, "mc-capsule-2"), "capsuleMic").text !== "\u{f036d}") bad.push("capsule: a crossed mic when muted");
+        if (Quickshell.env("SHOT")) mcsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/miccam.png"));
         var rstop = find(rsheet, "rec-stop"), rkey = find(rstop, "recordStop"), rmid = rkey.mapToItem(null, rkey.width / 2, rkey.height / 2), rt = find(rstop, "recordTime").mapToItem(null, 4, 8);
         if (find(rstop, "recordTime").text !== "2:14" || !rkey.visible) bad.push("record stop: the time and the key");
         if (!rstop.hitsStop(rmid) || rstop.hitsStop(rt)) bad.push("record stop: only a press on the key counts");
@@ -240,14 +259,14 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.pomoShown ? pomodoroFace.implicitWidth' "$p" && grep -qF 'NotchRest.PomodoroFace' "$p" \
   && grep -qF 'pill.meetingShown ? meetingFace.implicitWidth' "$p" && grep -qF 'NotchRest.MeetingFace' "$p" \
-  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'pill.hotShown ? heatFace.implicitWidth' "$p" && grep -qF 'pill.recordShown ? recordFace.implicitWidth' "$p" && grep -qF 'NotchRest.RecordFace' "$p" && grep -qF 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown' "$p" && grep -qF 'NotchRest.HeatFace' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
+  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'pill.hotShown ? heatFace.implicitWidth' "$p" && grep -qF 'pill.recordShown ? recordFace.implicitWidth' "$p" && grep -qF 'NotchRest.RecordFace' "$p" && grep -qF 'NotchRest.MicCamFace' "$p" && grep -qF 'pill.micCamShown ? micCamFace.implicitWidth' "$p" && grep -qF 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown' "$p" && grep -qF 'NotchRest.HeatFace' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
   && grep -qF 'NotchRest.ChargeBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: meeting on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'YEMI-Shell: the meeting face joins' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: privacy dot outside' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }

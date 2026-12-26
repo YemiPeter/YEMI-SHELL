@@ -194,3 +194,19 @@ test("recording: the looks, the time, the camcorder's counter", () => {
     assert.strictEqual(X.recTime(134), "2:14"); assert.strictEqual(X.recTime(3734), "1:02:14"); assert.strictEqual(X.recTime(-3), "0:00");
     assert.strictEqual(X.tape(134), "00:02:14"); assert.strictEqual(X.tape(3734), "01:02:14");
 });
+
+test("camera or mic: the looks, app names, who is named first, muted bars", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={MICCAMS,normMicCam,appName,micCamInfo,micCamWho,micBar};", T);
+    const X = T.R, J = v => JSON.parse(JSON.stringify(v));
+    assert.deepStrictEqual([...X.MICCAMS], ["who", "badges", "capsule", "mute"]);
+    assert.strictEqual(X.normMicCam("x"), "who");
+    assert.strictEqual(X.appName("firefox-bin\n"), "Firefox"); assert.strictEqual(X.appName("chrome"), "Chrome"); assert.strictEqual(X.appName(""), "");
+    assert.deepStrictEqual(J(X.micCamInfo([], "")), { cam: false, mic: false, app: "", more: 0 });
+    assert.deepStrictEqual(J(X.micCamInfo([{ kind: "mic", app: "Discord" }, { kind: "screen", app: "OBS" }], "")), { cam: false, mic: true, app: "Discord", more: 0 });
+    assert.deepStrictEqual(J(X.micCamInfo([{ kind: "mic", app: "Discord" }], "Chrome")), { cam: true, mic: true, app: "Chrome", more: 1 });
+    assert.deepStrictEqual(J(X.micCamInfo([{ kind: "mic", app: "Zoom" }, { kind: "camera", app: "Zoom" }], "Zoom")), { cam: true, mic: true, app: "Zoom", more: 0 });
+    assert.strictEqual(X.micCamWho("Discord", 2, false), "Discord +2"); assert.strictEqual(X.micCamWho("", 0, true), "Camera on");
+    assert.strictEqual(X.micCamWho("A very long application name", 0, false).length, 18);
+    assert.strictEqual(X.micBar(5, 1, true), 4);
+    for (let i = 0; i < 60; i++) { const v = X.micBar(i, i % 6, false); assert.ok(v >= 5 && v <= 22); }
+});

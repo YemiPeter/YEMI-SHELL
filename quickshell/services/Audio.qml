@@ -63,6 +63,8 @@ Singleton {
     readonly property real micVolume: _micVolume
 
     onSourceChanged: _refreshMicState()
+    // muted or unmuted by something else (a key, another app): follow it
+    Connections { target: root.source?.audio ?? null; function onMutedChanged() { root._refreshMicState() } }
 
     // UI-facing properties (kept name-for-name so no UI edits are required)
     readonly property bool muted: root.sink?.audio?.muted ?? false

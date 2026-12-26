@@ -44,6 +44,7 @@ Singleton {
     property string islandRestLow: "bolt"
     property string islandRestHot: "chip"
     property string islandRestRecord: "stop"
+    property string islandRestMicCam: "who"
     property bool islandRestTimerUrgent: true
     property string islandDisplayLook: "horizon"
     property string islandVolumeLook: "wave"
