@@ -74,6 +74,7 @@ class QiSafety(unittest.TestCase):
         "ui/topbar/statusarea/ScreenSharingIndicator.qml": "focuses the shared window when the user clicks the indicator",
         "ui/topbar/statusarea/ai/AiTools.qml": "commands from their AI assistant run only after the user approves each one; dangerous ones (sudo, userdel, passwd...) are blocked",
         "ui/topbar/statusarea/spotlight/SpotlightWindow.qml": "only checks whether a typed command starts with sudo",
+        "yemi/notchevents/notchevents.js": "the updates card's Update key (owner's tap) opens kitty, which shows sudo pacman -Syu and runs it only after Enter; the owner types the password",
         "yemi/QuickintoshRoot.qml": "hot corner 'sleep' (dpms off) and the power menu (power off, restart, log out) run only on the user's action and confirmation",
     }
 

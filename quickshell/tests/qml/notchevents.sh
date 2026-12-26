@@ -121,7 +121,7 @@ ShellRoot {
             if (!find(card(7), "eventAway").visible || find(card(7), "eventKey").text !== "Open") bad.push("away pills or key");
             if (find(card(8), "eventKey").text !== "Update" || find(card(8), "eventSub").text !== "linux, mesa, firefox +9") bad.push("updates card");
             if (root.shotDone !== 3) bad.push("shot keys did not close it " + root.shotDone);
-            if (!root.ran[0].includes("wl-copy --type image/png") || !root.ran[1].includes("satty") || root.ran[2] !== "xdg-open /home/u/Pictures/Screenshots") bad.push("shot commands " + root.ran.join(" | "));
+            if (!root.ran[0].includes("wl-copy --type image/png") || !root.ran[1].includes("satty") || !root.ran[2].endsWith("/scripts/open-with.py /home/u/Pictures/Screenshots")) bad.push("shot commands " + root.ran.join(" | "));
         },
         () => snap("events"),
     ]
