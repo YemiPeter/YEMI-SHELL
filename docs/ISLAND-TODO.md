@@ -199,3 +199,25 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [ ] From the references: live activities in the closed notch (music bars, timer, "meeting in 4m"); a
       full Claude card; a devices card
 - [ ] Settings switches the owner said "later" to: the music look (3D / clay / glass), the volume display
+
+## After the island (owner, 2026-12-26: "document it for later, after we're done with the island")
+
+- [ ] **Rename everything.** The shell is the owner's own now: remove the borrowed names (Rosa, Quickintosh and the
+      others) from files, folders, settings and words on screen. Quickintosh was only a reference and a starting
+      framework.
+- [ ] **Three styles, kept apart.** (1) The **pill**: the owner's original, very first YEMI-Shell. (2) The **single
+      island**: the island only, no left or right bars (ported). (3) The **Mac-style desktop**: the full desktop with
+      the dynamic island and the empty left and right bars the owner will redo in their own style (ported; worked on
+      next). Put each feature in the style it is for; don't double a control a style already has.
+- [ ] **The single-island style gets the Display, Volume and Power cards** (it has no other way to change brightness
+      or volume); in the Mac style they are on now but can be turned off once the switch exists.
+- [ ] **Island material:** add "transparent" (with colour) and "glass" to `Flags.islandMaterial` (solid and dynamic
+      are built), and a Settings switch for it.
+- [ ] **Settings redesign:** the switches for every look and card listed above (Notifications, pop-ups, File tray,
+      Sound, Clipboard, Live, Stay awake, AI, Music, Display, Volume, Power, the volume pop-up, the material).
+- [ ] **The closed island coming alive:** previews drawn in the main design (A Pill, B Keys, C Pill + line: music,
+      timer, meeting, heat, charging, two at once); waiting for the owner's pick, then build. The resting island is
+      already grey (and wallpaper-tinted with the dynamic material).
+- [ ] **Home's edit layout** with agent widgets (above).
+- Order after the island (docs, memory): the whole Mac-style desktop, then the Settings redesign, then back to the
+  original pill.
