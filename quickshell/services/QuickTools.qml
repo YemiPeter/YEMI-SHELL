@@ -25,6 +25,7 @@ Singleton {
     readonly property bool picking: picker.running
     readonly property bool grabbing: grabber.running
     property string grabError: ""
+    property double grabAt: 0
 
     property var laps: []            // stopwatch laps, newest first (extensions.js addLap)
 
@@ -58,7 +59,7 @@ Singleton {
     }
 
     // ── text ─────────────────────────────────────────────────────
-    function grabText() { console.info("[QuickTools] Grab pressed (already running: " + grabber.running + ")"); if (!grabber.running) { root.grabError = ""; delay.what = "text"; delay.restart() } }
+    function grabText() { console.info("[QuickTools] Grab pressed (already running: " + grabber.running + ")"); if (!grabber.running) { root.grabError = ""; grabber.running = true } }   // no wait: the picture is taken after the drag
     Process {
         id: grabber
         command: ["sh", "-c", "g=$(slurp) || exit 3; [ -n \"$g\" ] || exit 3; echo \"area $g\" >&2; grim -g \"$g\" - | tesseract - - 2>/dev/null"]
@@ -70,15 +71,15 @@ Singleton {
                 if (t) { root.texts = root.remember(root.texts, t, 5); root.copy(t) }
             }
         }
-        onRunningChanged: if (running) console.info("[QuickTools] text grab started")
-        onExited: code => { console.info("[QuickTools] text grab ended, code " + code); if (code !== 0 && code !== 3) root.grabError = "Could not read that area" }
+        onRunningChanged: if (running) { root.grabAt = Date.now(); console.info("[QuickTools] text grab started") }
+        onExited: code => { console.info("[QuickTools] text grab ended, code " + code + " after " + Math.round((Date.now() - root.grabAt) / 100) / 10 + " s"); if (code !== 0 && code !== 3) root.grabError = "Could not read that area" }
     }
 
-    // the island folds away first, so it is not in the picture and the picker has the screen to itself
+    // the colour picker waits for the island to fold away, so it is not in the frozen picture
     Timer {
         id: delay
         property string what: ""
         interval: 350
-        onTriggered: { if (what === "color") picker.running = true; else if (what === "text") grabber.running = true }
+        onTriggered: if (what === "color") picker.running = true
     }
 }
