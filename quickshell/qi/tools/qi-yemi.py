@@ -4185,8 +4185,8 @@ def rosadesignedit(s):
         assert s[:i].endswith('        }\n    }\n\n'), 'end of the body'
         s = s[:i - len('    }\n\n')] + """        // YEMI-Shell: design edit: the pencil in the corner the cards leave free
         NotchDesign.DesignKey { objectName: "designKey"; row: designRow
-            anchors.right: parent.right; anchors.rightMargin: 4+14*designRow.t
-            anchors.top: parent.top; anchors.topMargin: 4+14*designRow.t }
+            anchors.right: parent.right; anchors.rightMargin: 3+17*designRow.t
+            anchors.top: parent.top; anchors.topMargin: 3+17*designRow.t }
     }
 
 """ + s[i:]
