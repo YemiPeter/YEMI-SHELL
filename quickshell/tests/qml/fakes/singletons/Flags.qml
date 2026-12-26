@@ -23,6 +23,7 @@ Singleton {
     property int pomodoroLongBreak: 15
     property int pomodoroRounds: 4
     property string islandAiAgent: ""
+    property string appFamily: "auto"
     property string islandClipLook: "board"
     property string islandLiveLook: "list"
     property string islandAwakeLook: "ruler"

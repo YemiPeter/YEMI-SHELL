@@ -26,7 +26,7 @@ Item {
         }
         MouseArea {
             anchors.fill: parent; cursorShape: Qt.PointingHandCursor
-            onClicked: { Quickshell.execDetached(["xdg-open", root.path]); root.dismissed() }
+            onClicked: { Quickshell.execDetached([Quickshell.shellDir+"/scripts/open-with.py", root.path]); root.dismissed() }
         }
     }
     Column {

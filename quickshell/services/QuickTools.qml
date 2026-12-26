@@ -39,8 +39,8 @@ Singleton {
         command: [root.recorder, "status"]
         stdout: StdioCollector { onStreamFinished: { var m = /^\w+ (.*)$/.exec(this.text.trim()); root.lastRecording = m ? m[1] : "" } }
     }
-    function openVideos() { Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") + "/Videos"]) }
-    function playLast() { if (root.lastRecording) Quickshell.execDetached(["xdg-open", root.lastRecording]) }
+    function openVideos() { Quickshell.execDetached([Quickshell.shellDir + "/scripts/open-with.py", Quickshell.env("HOME") + "/Videos"]) }
+    function playLast() { if (root.lastRecording) Quickshell.execDetached([Quickshell.shellDir + "/scripts/open-with.py", root.lastRecording]) }
     Component.onCompleted: last.running = true
 
     // ── colour ───────────────────────────────────────────────────

@@ -2129,6 +2129,23 @@ def islandrecordkind(s):
 
 patch('rosa/overlays/Island.qml', islandrecordkind)
 
+# Owner, 2026-12-26: files open in their own apps (GNOME first, KDE as the fallback; scripts/open-with.py), not
+# in whatever xdg-open's defaults point at (a browser or an IDE on the owner's machine).
+OPENWITH = 'Quickshell.shellDir+"/scripts/open-with.py"'
+
+def rosaopenwith_shot(s):
+    return s.replace('Quickshell.execDetached(["xdg-open", root.path])', 'Quickshell.execDetached([' + OPENWITH + ', root.path])')
+
+def rosaopenwith_tray(s):
+    return s.replace("Quickshell.execDetached(['xdg-open',tile.modelData.path])", "Quickshell.execDetached([" + OPENWITH + ",tile.modelData.path])")
+
+def rosaopenwith_download(s):
+    return s.replace('Quickshell.execDetached(["xdg-open", root.downloadPath]);', 'Quickshell.execDetached([' + OPENWITH + ', root.downloadPath]);')
+
+patch('rosa/overlays/cards/ShotCard.qml', rosaopenwith_shot)
+patch('island-shelf/FileTray.qml', rosaopenwith_tray)
+patch('rosa/overlays/Island.qml', rosaopenwith_download)
+
 def rosaweather(s):
     # The Weather page (owner, 2026-12-25, layout C) in place of rosa's forecast (page 1, ShelfForecast): a
     # "now" card with rosa's moving sky, four detail tiles and the week list (qi/yemi/notchweather), on the

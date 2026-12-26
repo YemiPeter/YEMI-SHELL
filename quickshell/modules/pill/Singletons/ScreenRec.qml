@@ -296,12 +296,12 @@ Singleton {
     }
 
     function openFile(path) {
-        openProc.command = ["xdg-open", path];
+        openProc.command = [Quickshell.shellDir + "/scripts/open-with.py", path];
         openProc.running = true;
     }
 
     function openDir() {
-        openProc.command = ["xdg-open", outDir];
+        openProc.command = [Quickshell.shellDir + "/scripts/open-with.py", outDir];
         openProc.running = true;
     }
 

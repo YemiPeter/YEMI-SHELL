@@ -25,7 +25,7 @@ Item {
 
     function edit() { shot.run(E.editCommand(shot.path)); shot.dismissed(); }
     function copy() { shot.run(["sh", "-c", "wl-copy --type image/png < \"$1\"", "sh", shot.path]); shot.dismissed(); }
-    function openFolder() { shot.run(["xdg-open", shot.folder]); shot.dismissed(); }
+    function openFolder() { shot.run([Quickshell.shellDir + "/scripts/open-with.py", shot.folder]); shot.dismissed(); }
 
     NW.LiftCard { anchors.fill: parent }
     ClippingRectangle {
@@ -39,7 +39,7 @@ Item {
         Drag.supportedActions: Qt.CopyAction
         Drag.mimeData: ({ "text/uri-list": shot.url })
         DragHandler { id: drag; target: null }
-        TapHandler { onTapped: { shot.run(["xdg-open", shot.path]); shot.dismissed() } }
+        TapHandler { onTapped: { shot.run([Quickshell.shellDir + "/scripts/open-with.py", shot.path]); shot.dismissed() } }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
     }
     Column {

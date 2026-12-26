@@ -40,14 +40,10 @@ Item {
         ShelfState.send(action === "clear" ? { action: "clear" } : { action: action, paths: p })
         if (action === "remove") selected = []
     }
-    function open(p) { (p || paths()).forEach(x => Quickshell.execDetached(["xdg-open", x])) }
+    function open(p) { var l = p || paths(); if (l.length) Quickshell.execDetached([Quickshell.shellDir + "/scripts/open-with.py"].concat(l)) }   // each in its own app (scripts/open-with.py)
     function look(p) { var l = p || paths(); if (l.length) QuickLookState.show(l, 0, "external") }
     function transform() { ShelfState.transformPaths = paths(); ShelfState.transformOperation = "compress"; ShelfState.closeRequested(); ShelfState.transformOpen = true }
-    function showInFolder(path) {
-        Quickshell.execDetached(["dbus-send", "--session", "--dest=org.freedesktop.FileManager1", "--type=method_call",
-                                 "/org/freedesktop/FileManager1", "org.freedesktop.FileManager1.ShowItems",
-                                 "array:string:file://" + path, "string:"])
-    }
+    function showInFolder(path) { Quickshell.execDetached([Quickshell.shellDir + "/scripts/open-with.py", "--reveal", path]) }   // Files / Dolphin, the file selected
     function rename(it) { renameDialog.path = it.path; renameInput.text = it.name; renameDialog.open() }
     function removeOrClear() { if (selected.length) act("remove"); else ShelfState.send({ action: "clear" }) }
 

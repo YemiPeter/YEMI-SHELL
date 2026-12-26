@@ -71,7 +71,7 @@ id:sharePopup;objectName:'nearby-share-popup';visible:false;color:'transparent';
      MouseArea{id:mouse;objectName:'tray-item-'+tile.index;anchors.fill:parent;acceptedButtons:Qt.LeftButton|Qt.RightButton;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;drag.target:dragProxy;drag.threshold:8
       onPressed:e=>{if(e.button===Qt.RightButton){if(!tile.picked)root.selected=[tile.modelData.path]}else root.choose(tile.modelData.path,!!(e.modifiers&Qt.ControlModifier))}
       onClicked:e=>{if(e.button===Qt.RightButton)fileMenu.toggleAt(mouse,e.x,e.y)}
-      onDoubleClicked:Quickshell.execDetached(['xdg-open',tile.modelData.path])
+      onDoubleClicked:Quickshell.execDetached([Quickshell.shellDir+"/scripts/open-with.py",tile.modelData.path])
       onPositionChanged:e=>{if(drag.active){const dir=e.x>dragProxy.lastX ? 1:-1;if(dir!==dragProxy.direction && Math.abs(e.x-dragProxy.lastX)>6){dragProxy.reversals++;dragProxy.direction=dir;if(dragProxy.reversals>=6){ShelfState.trayOpen=true;dragProxy.reversals=0}}dragProxy.lastX=e.x}}
       onReleased:{dragProxy.reversals=0}
      }

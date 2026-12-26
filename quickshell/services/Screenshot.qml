@@ -154,7 +154,7 @@ Singleton {
     }
     
     function openScreenshotsFolder() {
-        openProc.exec(["xdg-open", screenshotsDir])
+        openProc.exec([Quickshell.shellDir + "/scripts/open-with.py", screenshotsDir])
     }
     
     Process {

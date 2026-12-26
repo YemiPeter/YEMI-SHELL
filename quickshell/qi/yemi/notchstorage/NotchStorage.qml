@@ -110,7 +110,7 @@ Item {
                         Rectangle { x: 24 * store.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 3 * store.u; width: parent.width - 24 * store.u; height: 3 * store.u; radius: height / 2; color: ST.C.track
                             Rectangle { width: Math.max(height, parent.width * modelData.part); height: parent.height; radius: parent.radius; color: store.accent } }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
-                        TapHandler { onTapped: Quickshell.execDetached(["xdg-open", modelData.path]) }
+                        TapHandler { onTapped: Quickshell.execDetached([Quickshell.shellDir + "/scripts/open-with.py", modelData.path]) }
                     }
                 }
             }

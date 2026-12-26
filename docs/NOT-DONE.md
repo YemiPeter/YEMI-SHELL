@@ -59,6 +59,15 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- **Files opened in Firefox, 2026-12-26 (fixed):** the shell opened files with xdg-open, and the owner's system
+  defaults point PDFs at qoder and folders at the Antigravity IDE (videos at VLC, which is a Flatpak), so files fell
+  through to the browser. `scripts/open-with.py` now picks the app by kind: GNOME apps first on the owner's
+  machine (Loupe, Showtime, Decibels, Papers, Text Editor, Files), KDE apps on a KDE desktop (Gwenview, Haruna,
+  Elisa, Okular, Kate, Dolphin), each falling back to the other family, then mpv / xdg-open; videos go to VLC
+  first; unknown files are shown selected in the file manager (`Flags.appFamily`, no Settings switch yet). Used
+  by the island (File tray, Storage, screenshot pop-up, recordings), the screenshot and screen-recording services
+  and rosa's screenshot card, floating tray and download pill. The system defaults themselves are untouched (the
+  owner's to change).
 - **Extensions capture tools, 2026-12-26 (fixed):** Screen record, Colour picker and Text grab opened the
   Quickintosh capture overlay, a second full window that bounced in over the island and needed Esc to leave. They
   now use the native tools from `services/QuickTools.qml`: `scripts/screen-record.sh` (slurp for an area, or the

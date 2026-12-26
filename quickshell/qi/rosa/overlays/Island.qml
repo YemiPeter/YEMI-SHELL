@@ -582,7 +582,7 @@ Scope {
     function openDownload() {
         if (root.downloadPath === "")
             return;
-        Quickshell.execDetached(["xdg-open", root.downloadPath]);
+        Quickshell.execDetached([Quickshell.shellDir+"/scripts/open-with.py", root.downloadPath]);
         root.dismiss();
     }
 
