@@ -25,6 +25,7 @@ var CATALOG = {
     // (on by default; a Settings switch to turn them off comes later).
     display:   { title: "Display",       icon: "sun",       kind: "view",   page: 13, view: "display", flag: "islandDisplayCard", tint: ["#ffd43b", "#f08c00"] },
     volume:    { title: "Volume",        icon: "volume",    kind: "view",   page: 13, view: "volume", flag: "islandVolumeCard", tint: ["#b197fc", "#5f3dc4"] },
+    power:     { title: "Power",         icon: "bolt",      kind: "view",   page: 13, view: "power", flag: "islandPowerCard", tint: ["#ff8787", "#c92a2a"] },
     // Pages with no tab and no Home card of their own (owner, 2026-12-26: "any card that is not in the main
     // home and the icon dock under the island")
     weather:   { title: "Weather",       icon: "cloud",      kind: "page",   page: 1, tint: ["#74c0fc", "#1971c2"] },
@@ -39,7 +40,7 @@ var CATALOG = {
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
 var ORDER = ["record", "color", "pomodoro", "timer", "stopwatch", "awake",
-             "calc", "notes", "clipboard", "sound", "display", "volume", "weather", "camera", "live", "stats", "ai", "storage",
+             "calc", "notes", "clipboard", "sound", "display", "volume", "power", "weather", "camera", "live", "stats", "ai", "storage",
              "emoji", "night", "dnd", "settings"];
 
 // Sizes on the island (scale 1). CELL: one icon with its name; ICON: the app icon's side.

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# The island's Display and Volume cards (qi/yemi/notchcontrols; owner, 2026-12-26): both load against the real
+# The island's Display, Volume and Power cards (qi/yemi/notchcontrols; owner, 2026-12-26): all load against the real
 # shell with stand-ins for the screen, Night light and the sound (so nothing real changes); C is the default
 # look of each (horizon, wave), then A (dial) and B (faders) through the settings (a throwaway state folder).
 # Taps and drags move the stand-ins: a quick level, the Night light key and warmth, mute, the volume and mic,
-# the outputs. Checks rosa's page 13 is these cards (patch rosacontrols). SHOT=<dir> saves each look.
+# the outputs; Power: Lock on a tap, Restart let go early does nothing, Shut down held to the end runs (a
+# stand-in session that only writes down the key: nothing real ever runs), the power mode. Checks rosa's page 13 is these cards (patch rosacontrols). SHOT=<dir> saves each look.
 #   bash quickshell/tests/qml/notchcontrols.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -31,6 +32,10 @@ ShellRoot {
     QtObject { id: a1; property real volume: 0.72; property bool muted: false }
     QtObject { id: a2; property real volume: 0.4; property bool muted: false }
     property var picked: null
+    property var ran: []
+    QtObject { id: sess; function run(k) { root.ran = root.ran.concat([k]) } }
+    QtObject { id: pwr; property string mode: "balanced"; property bool hasPerformance: true; property int pct: 78; property bool plugged: false
+               property real toEmpty: 12000; property real toFull: 0; function setMode(k) { mode = k } }
     FloatingWindow {
         implicitWidth: 800; implicitHeight: 300; color: "#17181b"
         Rectangle { id: shot; width: 800; height: 300; color: "#17181b"; radius: 30
@@ -38,7 +43,8 @@ ShellRoot {
             NCx.NotchVolume { id: vol; x: 22; y: 22; width: 756; height: 256; visible: root.kind === "volume"
                 out: spk; mic: null; outAudio: outA; micAudio: micA; devices: [spk, buds, hdmi]
                 apps: [{ name: "Spotify", nodes: [{ audio: a1 }] }, { name: "Firefox", nodes: [{ audio: a2 }] }]
-                pickFn: n => root.picked = n } }
+                pickFn: n => root.picked = n }
+            NCx.PowerCard { id: pc; x: 22; y: 22; width: 756; height: 256; visible: root.kind === "power"; session: sess; power: pwr } }
     }
     property string kind: "display"
     function find(item, name) {
@@ -116,6 +122,28 @@ ShellRoot {
         () => { if (!find(vol, "volumeLook-faders") || !find(vol, "volumeTile-2")) bad.push("volume faders did not load");
                 find(vol, "volumeFader").moved(0.3); if (Math.abs(outA.volume - 0.3) > 0.001) bad.push("volume fader " + outA.volume); outA.volume = 0.48 },
         () => snap("volume-faders"),
+        // ---- Power (look B, tiles) ----
+        () => { root.kind = "power" },
+        () => {
+            for (const k of ["lock", "sleep", "restart", "shutdown"]) if (!find(pc, "powerTile-" + k)) bad.push("no " + k + " tile");
+            if (find(pc, "powerPct").text !== "78%") bad.push("battery " + find(pc, "powerPct").text);
+            if (find(pc, "powerBatteryLine").text !== "3 h 20 left") bad.push("battery line " + find(pc, "powerBatteryLine").text);
+            var h = find(pc, "powerHold-lock"); h.pressed = true; h.pressed = false;
+            if (JSON.stringify(root.ran) !== '["lock"]') bad.push("Lock did not fire on a tap: " + root.ran);
+            find(pc, "powerHold-restart").pressed = true;
+        },
+        () => { find(pc, "powerHold-restart").pressed = false; },
+        () => { if (root.ran.indexOf("restart") >= 0) bad.push("Restart ran without a full hold");
+                if (find(pc, "powerHold-restart").progress > 0.05) bad.push("the ring did not empty after letting go");
+                find(pc, "powerHold-shutdown").pressed = true },
+        () => { if (find(pc, "powerHold-shutdown").progress <= 0.2) bad.push("the shut down ring is not filling"); snap("power") },
+        () => {},
+        () => { if (root.ran.indexOf("shutdown") < 0) bad.push("a full hold did not shut down (stand-in): " + root.ran);
+                find(pc, "powerHold-shutdown").pressed = false;
+                var m = find(pc, "powerMode-saver"); if (!m || !tap(m)) bad.push("no saver row") },
+        () => { if (pwr.mode !== "saver") bad.push("saver row did not set the mode: " + pwr.mode);
+                pwr.hasPerformance = false },
+        () => { if (find(pc, "powerMode-performance")) bad.push("Performance offered on a machine without it") },
         () => { console.log("RESULT NOTCHCONTROLS " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     ]
     Timer { interval: 700; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }
@@ -130,7 +158,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHCONTROLS ok'; then
     fail=1
 fi
 d="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
-grep -qF 'YEMI-Shell: Display and Volume cards' "$d" && grep -qF 'if(page===13)panel.controlsKind=view' "$d" \
+grep -qF 'YEMI-Shell: Display and Volume cards' "$d" && grep -qF 'PowerCard' "$qs_root/qi/yemi/notchcontrols/NotchControls.qml" && grep -qF 'if(page===13)panel.controlsKind=view' "$d" \
   && [ "$(grep -o '13:800' "$d" | wc -l)" = 2 ] && [ "$(grep -o '13:300' "$d" | wc -l)" = 2 ] \
   && grep -qE '\|\| panel\.page===8 \|\| panel\.page===1( \|\| panel\.page===[0-9]+)* \|\| panel\.page===13[ )]' "$d" \
   || { echo "rosa is not patched for the Display and Volume cards (run qi/tools/qi-yemi.py)"; fail=1; }

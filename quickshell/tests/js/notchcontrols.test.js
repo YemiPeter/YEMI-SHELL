@@ -80,3 +80,29 @@ test("app tiles: a steady colour and the first letter", () => {
     assert.strictEqual(C2.N.appLetter("firefox"), "F");
     assert.strictEqual(C2.N.appLetter(""), "?");
 });
+
+test("the Power card: tap or hold, the pill's commands, modes and the battery line", () => {
+    const P = {}; vm.runInNewContext(src + "\nthis.N={HOLD_MS,ACTIONS,TILES,actionArgv,modesFor,hm,batteryLine,batteryTint};", P);
+    const X = P.N;
+    assert.deepStrictEqual(J(X.TILES), ["lock", "sleep", "restart", "shutdown"]);
+    assert.ok(!X.ACTIONS.lock.hold && !X.ACTIONS.sleep.hold);
+    assert.ok(X.ACTIONS.restart.hold && X.ACTIONS.shutdown.hold && X.ACTIONS.logout.hold);
+    assert.ok(X.HOLD_MS >= 800);
+    assert.deepStrictEqual(J(X.actionArgv("shutdown", "/h/.config")), ["systemctl", "poweroff"]);
+    assert.deepStrictEqual(J(X.actionArgv("restart", "/h/.config")), ["systemctl", "reboot"]);
+    assert.deepStrictEqual(J(X.actionArgv("sleep", "/h/.config")), ["systemctl", "suspend"]);
+    assert.deepStrictEqual(J(X.actionArgv("lock", "/h/.config")), ["/h/.config/hypr/scripts/lock.sh"]);
+    assert.deepStrictEqual(J(X.actionArgv("logout", "/h/.config", "niri")), ["bash", "/h/.config/quickshell/scripts/logout.sh", "niri"]);
+    assert.deepStrictEqual(J(X.actionArgv("nope", "/h")), []);
+    assert.strictEqual(X.modesFor(true).length, 3);
+    assert.deepStrictEqual(J(X.modesFor(false).map(m => m.key)), ["saver", "balanced"]);
+    assert.strictEqual(X.hm(12000), "3 h 20");
+    assert.strictEqual(X.hm(3600), "1 h");
+    assert.strictEqual(X.hm(2700), "45 min");
+    assert.strictEqual(X.batteryLine(false, 12000, 0, 78), "3 h 20 left");
+    assert.strictEqual(X.batteryLine(true, 0, 1800, 60), "30 min to full");
+    assert.strictEqual(X.batteryLine(true, 0, 0, 100), "Full");
+    assert.strictEqual(X.batteryLine(false, 0, 0, 50), "On battery");
+    assert.strictEqual(X.batteryTint(8, false), "#ff6b6b");
+    assert.strictEqual(X.batteryTint(8, true), "#69db7c");
+});

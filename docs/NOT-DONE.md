@@ -106,6 +106,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   run reads every Claude Code session file of the last two weeks (about 7 s here); later runs reuse a cache in
   ~/.cache/yemi-shell/agent-sessions-cache.json and take about 1.5 s (the busy session's file changes all the time).
   Codex and Gemini have settings folders but are not installed, so they are not listed.
+- **Power card, 2026-12-26 (new):** tested only with a stand-in session that writes down the key; Lock, Sleep,
+  Restart, Shut down and Log out were never run for real (they would lock, suspend, reboot, power off or log the
+  owner out). The commands are the pill's power menu's (hypr/scripts/lock.sh, quickshell/scripts/logout.sh,
+  systemctl suspend / reboot / poweroff). The power mode rows and the battery ring were not tapped live.
 - **Display and Volume cards, 2026-12-26 (new):** tested with stand-ins only (the real screen, Night light and
   sound were never changed in tests). The Volume card's buds tile shows "Bluetooth", not the buds' battery. Night
   light has no sunset schedule (hyprsunset is on or off), so the faders look offers warmth presets instead of

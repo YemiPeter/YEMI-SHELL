@@ -103,6 +103,7 @@ Singleton {
     property alias islandAiAgent: adapter.islandAiAgent
     property alias islandDisplayCard: adapter.islandDisplayCard
     property alias islandVolumeCard: adapter.islandVolumeCard
+    property alias islandPowerCard: adapter.islandPowerCard
     property alias islandDisplayLook: adapter.islandDisplayLook
     property alias islandVolumeLook: adapter.islandVolumeLook
     property alias appFamily: adapter.appFamily
@@ -302,6 +303,7 @@ Singleton {
             property string islandAiAgent: ""
             property bool islandDisplayCard: true
             property bool islandVolumeCard: true
+            property bool islandPowerCard: true
             property string islandDisplayLook: "horizon"
             property string islandVolumeLook: "wave"
             property string appFamily: "auto"

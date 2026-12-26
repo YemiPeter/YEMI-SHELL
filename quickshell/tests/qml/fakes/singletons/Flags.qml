@@ -26,6 +26,7 @@ Singleton {
     property string islandAiAgent: ""
     property bool islandDisplayCard: true
     property bool islandVolumeCard: true
+    property bool islandPowerCard: true
     property string islandDisplayLook: "horizon"
     property string islandVolumeLook: "wave"
     property string appFamily: "auto"

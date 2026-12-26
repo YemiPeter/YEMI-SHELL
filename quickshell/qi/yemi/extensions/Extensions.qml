@@ -20,7 +20,7 @@ Item {
     transform: Translate { y: NH.FRAME_NUDGE }
     property real u: 1
     property string openKey: ""
-    readonly property var order: X.shown(X.normalize(QsSingletons.Flags.islandExtensions), { islandDisplayCard: QsSingletons.Flags.islandDisplayCard, islandVolumeCard: QsSingletons.Flags.islandVolumeCard })
+    readonly property var order: X.shown(X.normalize(QsSingletons.Flags.islandExtensions), { islandDisplayCard: QsSingletons.Flags.islandDisplayCard, islandVolumeCard: QsSingletons.Flags.islandVolumeCard, islandPowerCard: QsSingletons.Flags.islandPowerCard })
     readonly property color accent: QsSingletons.Theme.vermLit
     readonly property var wantSize: X.size(openKey, u)
     signal openPage(int page)

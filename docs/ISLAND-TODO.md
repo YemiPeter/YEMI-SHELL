@@ -184,7 +184,10 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       quick levels) and a Volume card (volume, mute, outputs, mic, apps playing) on rosa's page 13, from two new
       Extensions icons. Three looks each, C the default (Display `horizon`, Volume `wave`; A `dial`, B `faders`).
       On by default (`Flags.islandDisplayCard` / `islandVolumeCard`).
-- [ ] Settings: a switch to turn the Display and Volume cards off, and to pick their look (owner: later). The owner
+- [x] Power card (2026-12-26, look B "tiles" only, the owner's pick): Lock, Sleep, Restart, Shut down on four
+      tiles (Restart and Shut down need a hold: a red ring fills), the battery ring, the power mode (Battery saver,
+      Balanced, Performance) and Log out (hold). From a Power icon in Extensions; on by default (`Flags.islandPowerCard`).
+- [ ] Settings: a switch to turn the Display, Volume and Power cards off, and to pick their look (owner: later). The owner
       wants them for the single-island style above all; in the Mac style they are on now but can be turned off
       once the switch exists. The single-island style (modules/island) should get the same cards when it is worked on.
 - [ ] Volume: a setting to choose the volume pop-up (strip or edge pill; Auto today)

@@ -7,7 +7,7 @@
 // Both cards are on by default (Flags.islandDisplayCard / islandVolumeCard; a Settings switch to turn them off
 // comes later). Plain logic here so Node can test it (tests/js/notchcontrols.test.js).
 
-var KINDS = ["display", "volume"];
+var KINDS = ["display", "volume", "power"];
 function normKind(v) { return KINDS.indexOf(v) >= 0 ? v : "display"; }
 
 var DISPLAY_LOOKS = ["dial", "faders", "horizon"];
@@ -101,3 +101,44 @@ function appTint(name) {
     return TINTS[h % TINTS.length];
 }
 function appLetter(name) { var s = String(name || "").trim(); return s ? s.charAt(0).toUpperCase() : "?"; }
+
+// ---- the Power card (owner, 2026-12-26: look B, tiles) ---------------------------------------------
+// Lock and Sleep fire on a tap; Restart, Shut down and Log out need the key held for HOLD_MS (a ring fills),
+// so a stray click never turns the computer off. The same commands as the pill's power menu.
+var HOLD_MS = 1200;
+var ACTIONS = {
+    lock:     { name: "Lock",      line: "Screen locks",      glyph: "\u{f033e}", hold: false },
+    sleep:    { name: "Sleep",     line: "Wakes in a tap",    glyph: "\u{f04b2}", hold: false },
+    restart:  { name: "Restart",   line: "Hold to restart",   glyph: "\u{f0709}", hold: true },
+    shutdown: { name: "Shut down", line: "Hold to shut down", glyph: "\u{f0425}", hold: true },
+    logout:   { name: "Log out",   line: "Hold: your apps close", glyph: "\u{f0343}", hold: true }
+};
+var TILES = ["lock", "sleep", "restart", "shutdown"];
+function actionArgv(key, configHome, compositor) {
+    var c = configHome || "";
+    if (key === "lock") return [c + "/hypr/scripts/lock.sh"];
+    if (key === "sleep") return ["systemctl", "suspend"];
+    if (key === "restart") return ["systemctl", "reboot"];
+    if (key === "shutdown") return ["systemctl", "poweroff"];
+    if (key === "logout") return ["bash", c + "/quickshell/scripts/logout.sh", compositor || ""];
+    return [];
+}
+// Power modes, saver first.
+var MODES = [
+    { key: "saver",       name: "Battery saver", line: "Longer battery",   glyph: "\u{f032a}", tint: "#40c057" },
+    { key: "balanced",    name: "Balanced",      line: "Everyday",         glyph: "\u{f05d1}", tint: "#4dabf7" },
+    { key: "performance", name: "Performance",   line: "Full speed",       glyph: "\u{f04c5}", tint: "#fd7e14" }
+];
+function modesFor(hasPerformance) { return hasPerformance ? MODES : MODES.slice(0, 2); }
+// "3 h 20", "45 min"
+function hm(sec) {
+    var m = Math.max(0, Math.round((+sec || 0) / 60));
+    if (m >= 60) { var h = Math.floor(m / 60), r = m % 60; return h + " h" + (r ? " " + r : ""); }
+    return m + " min";
+}
+// Under the battery %: time left, time to full, or plugged in.
+function batteryLine(plugged, toEmpty, toFull, pct) {
+    if (plugged) return pct >= 99 ? "Full" : toFull > 0 ? hm(toFull) + " to full" : "Charging";
+    return toEmpty > 0 ? hm(toEmpty) + " left" : "On battery";
+}
+function batteryTint(pct, plugged) { return plugged ? "#69db7c" : pct <= 10 ? "#ff6b6b" : pct <= 20 ? "#ffa94d" : "#69db7c"; }
