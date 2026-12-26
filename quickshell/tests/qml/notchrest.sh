@@ -200,7 +200,9 @@ ShellRoot {
         if (lr.mode !== "low" || String(find(lr, "chargeRingText").color) !== "#ffa94d" || find(lr, "chargeRingText").text !== "18%") bad.push("low ring: amber 18%");
         if (texts(lr, []).join("|").indexOf("plug in soon") < 0) bad.push("low ring: plug in soon");
         if (String(find(find(csheet, "chg-time-6"), "chargeTimeLevel").color) === "#ff6b6b" || find(find(csheet, "chg-time-6"), "chargeTimeLeft").text !== "48 min left") bad.push("low time: the time left");
-        if (find(find(csheet, "chg-bolt-6"), "chargeBolt").text !== "\u{f0083}" || String(find(find(csheet, "chg-bolt-6"), "chargeBolt").color) !== "#ff6b6b") bad.push("low bolt: a red battery alert at 6%");
+        var lb = find(find(csheet, "chg-bolt-6"), "lowBattery");
+        if (!lb.visible || lb.width <= lb.height || String(lb.fillColor) !== "#ff6b6b" || find(find(csheet, "chg-bolt-6"), "chargeBolt").visible) bad.push("low bolt: a red battery lying down at 6%");
+        if (find(find(csheet, "chg-bolt-74"), "lowBattery").visible || !find(find(csheet, "chg-bolt-74"), "chargeBolt").visible) bad.push("charging bolt: keeps its bolt");
         if (Quickshell.env("SHOT")) csheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/charge.png"));
         if (Quickshell.env("SHOT")) gsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/meeting.png"));
         if (Quickshell.env("SHOT")) psheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/pomodoro.png"));
@@ -244,6 +246,7 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: the meeting face joins' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF 'YEMI-Shell: privacy dot outside' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }

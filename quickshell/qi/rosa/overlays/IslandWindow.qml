@@ -3225,7 +3225,7 @@ PanelWindow {
             readonly property bool hasActivity: win.hub.miniMedia || pill.compactMedia || pill.flashing || win.wide || win.seeking || stage.dotShow || stage.headDetach || !["", "clock"].includes(win.hub.kind)
             ShelfVisual.PrivacyPlacement {
                 id: privacyPlacement
-                active: privacy.hasActivity
+                active: true // YEMI-Shell: privacy dot outside (never beside the clock)
                 insideX: privacy.mainRight.x - privacy.width - 10
                 outsideX: privacy.visualRight.x + 8
                 insideY: privacy.mainRight.y - privacy.height / 2

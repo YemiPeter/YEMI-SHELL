@@ -273,7 +273,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
          rising and popping; the owner wants it richer, like bubbling acid, **when the cards get 3D**), time to full
          (the owner picked 1, 2, 3, 5 and, for now, 4). `Flags.islandRestCharge`
       8. Low battery. **Built 2026-12-26:** the charging faces again (the owner: "the same ones I took for the
-         charging"), amber at 20 %, red at 10 %, with a battery-alert icon and the time left. `Flags.islandRestLow`.
+         charging"), amber at 20 %, red at 10 %, with a horizontal battery (owner) and the time left. `Flags.islandRestLow`.
          Open: the owner also mentioned these faces for normal battery mode (the battery is hidden for now)
       9. Running hot. **Built 2026-12-26:** clock + flame chip with the degrees (default), gauge, embers rising behind
          the clock, the fan turning with the real one; amber from 85, red from 95. `Flags.islandRestHot`. Try it for

@@ -3859,6 +3859,17 @@ def rosarecordfirst(s):
 
 patch('rosa/overlays/IslandPill.qml', rosarecordfirst)
 
+# Owner, 2026-12-26: the camera/mic privacy dot sat right beside the clock and read as a button; it now always rests just
+# outside the island (it already moved there for every activity). It is still shown.
+def rosaprivacyout(s):
+    if 'YEMI-Shell: privacy dot outside' not in s:
+        old = '                active: privacy.hasActivity\n'
+        assert s.count(old) == 1, 'privacy placement'
+        s = s.replace(old, '                active: true // YEMI-Shell: privacy dot outside (never beside the clock)\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosaprivacyout)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

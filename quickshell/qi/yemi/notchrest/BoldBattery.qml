@@ -1,6 +1,7 @@
 // YEMI-Shell: the resting island's battery (owner, 2026-12-26): bold, with the level inside it like the iPhone,
 // no separate %. While charging the fill is liquid: green with a wobbling front, a shine sweeping across, and a
-// small bolt that pulses beside the number. Red at 15 % or less.
+// small bolt that pulses beside the number. Red at 15 % or less. The low battery face gives its own hue (fill and
+// outline) and can leave the number out.
 import QtQuick
 import QtQuick.Shapes
 import Quickshell.Widgets
@@ -13,7 +14,10 @@ Item {
     property int pct: 0
     property bool charging: false
     property real k: 1
-    readonly property color fillColor: R.batteryTint(pct, charging, "#f2f2f4")
+    property bool number: true
+    property var hue: null             // a colour for the fill and the outline, or null for the usual ones
+    readonly property color fillColor: hue ? hue : R.batteryTint(pct, charging, "#f2f2f4")
+    readonly property color line: hue ? hue : Qt.alpha("#ffffff", 0.75)
     readonly property bool dark: pct >= 70            // the number sits wholly on the fill: write it dark
     width: 36 * k + nub.width + 1; height: 17 * k
 
@@ -25,7 +29,7 @@ Item {
         // the level: a solid fill on battery; liquid with a wobbling front while charging
         Rectangle {
             visible: !bb.charging
-            width: body.width * R.fill(bb.pct); height: parent.height
+            width: Math.max(bb.hue ? 5 * bb.k : 0, body.width * R.fill(bb.pct)); height: parent.height
             color: bb.fillColor
             Behavior on width { NumberAnimation { duration: 500; easing.type: Easing.OutCubic } }
         }
@@ -79,6 +83,7 @@ Item {
             }
             Text {
                 objectName: "restPct"
+                visible: bb.number
                 anchors.verticalCenter: parent.verticalCenter
                 text: R.inside(bb.pct)
                 font.family: "Inter Display"; font.pixelSize: 11 * bb.k; font.weight: Font.Black; font.features: { "tnum": 1 }
@@ -87,7 +92,7 @@ Item {
         }
     }
     // a bold outline over the body
-    Rectangle { width: body.width; height: body.height; radius: body.radius; color: "transparent"; border.width: 1.6 * bb.k; border.color: Qt.alpha("#ffffff", 0.75) }
+    Rectangle { width: body.width; height: body.height; radius: body.radius; color: "transparent"; border.width: 1.6 * bb.k; border.color: bb.line }
     Rectangle { id: nub; anchors.left: body.right; anchors.leftMargin: 1.2 * bb.k; anchors.verticalCenter: body.verticalCenter
-                width: 2.6 * bb.k; height: 6.5 * bb.k; radius: width / 2; color: Qt.alpha("#ffffff", 0.75) }
+                width: 2.6 * bb.k; height: 6.5 * bb.k; radius: width / 2; color: bb.line }
 }
