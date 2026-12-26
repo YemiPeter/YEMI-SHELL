@@ -66,6 +66,15 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Settings, look A, step 1 (2026-12-26):** the owner kept the ported Settings window and its pages, restyled in the
+  island's look (grey stage, lifted cards), on one shared look layer (`singletons/Look.qml`, `quickshell/look/`) so glass
+  can later be switched on for everything at once. Done: the frame, the sidebar on a card, the shared cards and their
+  rows (most pages use them), dark for this window only (`Theme.modeOverride`; the Appearance page still picks the
+  desktop's mode), the Dynamic Island page first in the sidebar and opened by default, leading with the island's own
+  switches (material, every card's look, the notification pop-up, cards in Extensions; `qi/yemi/settingspages/`).
+  New settings `islandWifiCard`, `islandBluetoothCard`. Left: pages that draw their own panels (Appearance and others)
+  still show the old grey; the owner will direct each page next. `tests/qml/qi-settings.sh` still fails as before this
+  change (52 errors from its test setup, the same on the code before), so the window was checked by rendering it.
 - **Wi-Fi and Bluetooth cards (2026-12-26):** on page 13 like Display and Volume (`qi/yemi/notchnet/`), from two new
   Extensions icons and Home's Wi-Fi and Bluetooth keys (they opened the Settings window before). Three looks each, all
   built: Wi-Fi radar (default), list, glow (`Flags.islandWifiLook`); Bluetooth device (default), list, tiles

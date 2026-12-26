@@ -24,8 +24,8 @@ var CATALOG = {
     // the Display and Volume cards (rosa's page 13; owner, 2026-12-26). `flag`: the setting that shows the icon
     // (on by default; a Settings switch to turn them off comes later).
     display:   { title: "Display",       icon: "sun",       kind: "view",   page: 13, view: "display", flag: "islandDisplayCard", tint: ["#ffd43b", "#f08c00"] },
-    wifi:      { title: "Wi-Fi",         icon: "wifi",      kind: "view",   page: 13, view: "wifi", tint: ["#74c0fc", "#1c7ed6"] },   // owner, 2026-12-26
-    bluetooth: { title: "Bluetooth",     icon: "bluetooth", kind: "view",   page: 13, view: "bluetooth", tint: ["#91a7ff", "#4263eb"] },
+    wifi:      { title: "Wi-Fi",         icon: "wifi",      kind: "view",   page: 13, view: "wifi", flag: "islandWifiCard", tint: ["#74c0fc", "#1c7ed6"] },   // owner, 2026-12-26
+    bluetooth: { title: "Bluetooth",     icon: "bluetooth", kind: "view",   page: 13, view: "bluetooth", flag: "islandBluetoothCard", tint: ["#91a7ff", "#4263eb"] },
     volume:    { title: "Volume",        icon: "volume",    kind: "view",   page: 13, view: "volume", flag: "islandVolumeCard", tint: ["#b197fc", "#5f3dc4"] },
     power:     { title: "Power",         icon: "bolt",      kind: "view",   page: 13, view: "power", flag: "islandPowerCard", tint: ["#ff8787", "#c92a2a"] },
     // Pages with no tab and no Home card of their own (owner, 2026-12-26: "any card that is not in the main

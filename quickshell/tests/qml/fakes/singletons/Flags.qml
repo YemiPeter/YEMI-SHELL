@@ -27,6 +27,8 @@ Singleton {
     property bool islandDisplayCard: true
     property bool islandVolumeCard: true
     property bool islandPowerCard: true
+    property bool islandWifiCard: true
+    property bool islandBluetoothCard: true
     property string islandMaterial: "dynamic"
     property string islandRestClock: "twotone"
     property bool islandRestBattery: true

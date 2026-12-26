@@ -12,6 +12,8 @@ import qs.qi.components
 import qs.qi.components.glass
 import qs.qi.services
 import qs.qi.settingsapp
+import "../../singletons" as QsSingletons
+import "../../look" as LookParts
 FloatingWindow{
  id:window
  property var renderPolicy:RenderingState
@@ -123,8 +125,8 @@ FloatingWindow{
  }
  function back(){if(wallpaperPage?.canGoBack){wallpaperPage.back();return}if(canBack){historyIndex--;navigate(history[historyIndex],false)}}
  function forward(){if(wallpaperPage?.canGoForward){wallpaperPage.forward();return}if(canForward){historyIndex++;navigate(history[historyIndex],false)}}
- function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || SettingsPreferences.lastPage;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
- Component.onCompleted:{Quickshell.watchFiles=false;/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */initialize()}
+ function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
+ Component.onCompleted:{Theme.modeOverride='dark';/* YEMI-Shell: look A is dark */Quickshell.watchFiles=false;/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */initialize()}
  Connections{target:SettingsPreferences;function onReadyChanged(){window.initialize()}}
  Connections{target:SettingsCatalog;function onPagesChanged(){window.initialize()}}
  IpcHandler{
@@ -140,16 +142,17 @@ FloatingWindow{
  Shortcut{sequence:'Escape';enabled:!!window.query;onActivated:{search.text='';window.query=''}}
 
  Rectangle{
-  width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18;color:window.nativeGlass ? 'transparent' : Theme.isLight ? '#fafafa':'#1c1c1e';clip:true
+  width:window.width/scale;height:window.height/scale;scale:SettingsPreferences.accessibility.textScale;transformOrigin:Item.TopLeft;radius:18;color:QsSingletons.Look.stage /* YEMI-Shell: look A, the stage */;clip:true
   RowLayout{
    anchors.fill:parent;spacing:0
    Rectangle{
     // Keep the tint flush with the window. Only the controls need an inset.
     Layout.preferredWidth:6+Math.max(166,Math.min(220,window.width/SettingsPreferences.accessibility.textScale*.29))
     Layout.fillHeight:true
-    color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0
+    color:'transparent';border.width:0
+    LookParts.Card{objectName:'yemiSidebarCard';anchors.fill:parent;anchors.margins:12;anchors.rightMargin:2;z:-1} // YEMI-Shell: the sidebar on a lifted card
     ColumnLayout{
-     anchors.fill:parent;anchors.margins:14;anchors.rightMargin:8;spacing:6
+     anchors.fill:parent;anchors.margins:24;anchors.rightMargin:14;spacing:6
      Item{
       Layout.fillWidth:true;Layout.preferredHeight:33
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
@@ -172,7 +175,7 @@ FloatingWindow{
       Keys.onUpPressed:sidebar.decrementCurrentIndex()
       background:Rectangle{
        radius:height/2
-       color:Theme.isLight ? '#14000000':'#18ffffff'
+       color:QsSingletons.Look.well
        border.width:search.activeFocus ? 2:0
        border.color:Theme.accent
        Image{
@@ -204,7 +207,7 @@ FloatingWindow{
    }
    Rectangle{
     Layout.fillWidth:true;Layout.fillHeight:true
-    color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:0
+    color:'transparent';radius:0
     ColumnLayout{
      anchors.fill:parent;spacing:0
      Item{
@@ -212,7 +215,7 @@ FloatingWindow{
       MouseArea{anchors.fill:parent;onPressed:window.startSystemMove()}
       RowLayout{anchors.fill:parent;anchors.leftMargin:12;anchors.rightMargin:22;spacing:16
        SettingsNavigation{objectName:'settings-history';Layout.preferredWidth:implicitWidth;Layout.preferredHeight:implicitHeight;canBack:window.canBack;canForward:window.canForward;history:window.history;position:window.historyIndex;onJump:index=>window.jump(index);onBack:window.back();onForward:window.forward()}
-       Text{Layout.fillWidth:true;text:window.wallpaperPage?.sectionTitle || window.page?.title || I18n.tr('Settings');font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight}
+       Text{Layout.fillWidth:true;text:window.wallpaperPage?.sectionTitle || window.page?.title || I18n.tr('Settings');font.family:QsSingletons.Look.font;font.pixelSize:22;font.weight:Font.DemiBold;color:QsSingletons.Look.text;elide:Text.ElideRight}
       }
      }
      Rectangle{Layout.fillWidth:true;Layout.leftMargin:24;Layout.rightMargin:24;radius:10;visible:!!SettingsState.error;implicitHeight:errorLabel.implicitHeight+24+(retry.visible ? 34:0);color:Theme.isLight ? '#18ff453a':'#28ff453a'

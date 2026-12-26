@@ -23,11 +23,11 @@ Singleton{
   const desktop=page.id==='battery' && !hasBattery
   return Object.assign({},page,{parent:!allPages && page.id==='weather' ? undefined:page.parent,legacy:!allPages && page.id==='appearance' ? undefined:page.legacy,title:I18n.tr(desktop ? 'Energy' : page.title),icon:desktop || yemiPages.includes(page.id) ? '../yemi/settings/'+(desktop ? 'energy':page.id)+'.svg':page.icon})
  })
- readonly property var groups:[
-  ['account'],['wifi','bluetooth','network','vpn','battery'],
+ readonly property var groups:[ // YEMI-Shell: island first
+  ['island'],['account'],['wifi','bluetooth','network','vpn','battery'],
   ['general','accessibility','appearance','menubar','ai','desktop','displays','spotlight','wallpaper'],
   ['notifications','sound','focus','activity'],['lock','privacy','passwords','users','accounts'],
-  ['keyboard','trackpad','mouse','printers'],['controlcenter','widgets','island','capture','compositor','about']
+  ['keyboard','trackpad','mouse','printers'],['controlcenter','widgets','capture','compositor','about']
  ]
  readonly property var sidebar:{
   const rows=[]

@@ -104,6 +104,8 @@ Singleton {
     property alias islandDisplayCard: adapter.islandDisplayCard
     property alias islandVolumeCard: adapter.islandVolumeCard
     property alias islandPowerCard: adapter.islandPowerCard
+    property alias islandWifiCard: adapter.islandWifiCard
+    property alias islandBluetoothCard: adapter.islandBluetoothCard
     property alias islandMaterial: adapter.islandMaterial
     property alias islandRestClock: adapter.islandRestClock
     property alias islandRestBattery: adapter.islandRestBattery
@@ -310,6 +312,8 @@ Singleton {
             property bool islandDisplayCard: true
             property bool islandVolumeCard: true
             property bool islandPowerCard: true
+            property bool islandWifiCard: true
+            property bool islandBluetoothCard: true
             property string islandMaterial: "dynamic"
             property string islandRestClock: "twotone"
             property bool islandRestBattery: true

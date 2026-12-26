@@ -5,6 +5,7 @@ import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import Quickshell
 import qs.qi.services
+import "../../singletons" as QsSingletons
 
 ListView {
     id: list
@@ -56,7 +57,7 @@ ListView {
         readonly property bool profile: modelData.id === 'account' && !list.query
         readonly property bool child: !!modelData.term
         readonly property bool selected: list.query ? ListView.isCurrentItem : SettingsCatalog.parentPage(list.route) === modelData.id
-        readonly property color ink: selected ? (Theme.luma(Theme.accent)>.58 ? '#161616' : 'white') : Theme.textPrimary
+        readonly property color ink: QsSingletons.Look.text /* YEMI-Shell: look A */
         width: Math.max(0, list.width - 14)
         height: topPadding + Math.max(profile ? 50 : child ? 26 : 31, contentItem.implicitHeight + 6)
         padding: 0
@@ -72,7 +73,7 @@ ListView {
             height: entry.height - y
             width: entry.width
             radius: 8
-            color: entry.selected ? Theme.accent : entry.down ? Theme.fillControl : entry.hovered ? Theme.fillHover : 'transparent'
+            color: entry.selected ? QsSingletons.Look.accentSoft : entry.down ? QsSingletons.Look.pillHover : entry.hovered ? QsSingletons.Look.pill : 'transparent'
             Behavior on color {
                 enabled: !SettingsPreferences.accessibility.reduceMotion && !entry.selected
                 ColorAnimation { duration: entry.down ? 80 : entry.hovered ? 120 : 150; easing.type: Easing.OutCubic }

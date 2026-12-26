@@ -111,6 +111,7 @@ bash quickshell/tests/qml/notchai.sh                   # island AI page: sample 
 bash quickshell/tests/qml/notchcontrols.sh           # island Display, Volume and Power cards: stand-ins only (nothing real runs); horizon/wave default, dial, faders; Power tiles, hold to confirm
 bash quickshell/tests/qml/notchrest.sh               # the resting island: four clocks with the battery (normal, low, charging, none)
 bash quickshell/tests/qml/notchnet.sh                  # island Wi-Fi and Bluetooth cards (stand-ins only): radar default, list, glow; device default, list, tiles; join, forget, pair
+bash quickshell/tests/qml/settingslook.sh              # Settings look A: the Dynamic Island page's switches (stand-in settings), the window patched for look A
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
 bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)
 bash quickshell/tests/qml/notifpop.sh                  # a notification arriving on the island: drop card (default), glance, stack; banners off
@@ -126,6 +127,12 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 (break the code, confirm the test fails).
 
 ## Key architecture (so you do not have to rediscover it)
+
+- **One look for the whole shell (2026-12-26):** `singletons/Look.qml` holds the colours, corners and shadows every
+  surface uses (its surfaces come from `IslandTint`, so the island material changes them all), and `quickshell/look/`
+  holds the shared parts that read only from it (Card, Section, Choice, Toggle, SwitchTile). New UI on the island, in
+  Settings, on the bar or the desktop uses these, never its own colours: a new material (glass) is then one change.
+  The Settings window (ported) is restyled through patches in `qi/tools/qi-yemi.py` (settingslook, settingscardlook...).
 
 - Theme pipeline: wallpaper set → `scripts/after-wall.sh` → `scripts/dominance-engine.py` →
   `~/.cache/yemi-shell/colors.json` → `scripts/theme-targets.py` (a registry of targets: kitty, ghostty,

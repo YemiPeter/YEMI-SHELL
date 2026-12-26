@@ -15,6 +15,8 @@ cleanup() { [ -n "$qs_pid" ] && kill "$qs_pid" 2>/dev/null; rm -rf "$tmp"; }
 trap cleanup EXIT
 cp -r "$qs_root/qi" "$tmp/qi"
 cp "$qs_root/qi-settings.qml" "$tmp/qi-settings.qml"
+# the shell's shared look parts (Settings look A, 2026-12-26)
+cp -r "$qs_root/look" "$tmp/look"
 cp -r "$here/fakes/singletons" "$tmp/singletons"
 cp -r "$here/fakes/services" "$tmp/services"
 mkdir -p "$tmp/modules/pill"

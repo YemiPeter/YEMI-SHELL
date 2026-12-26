@@ -2766,6 +2766,135 @@ def rosafavourites(s):
 
 patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosafavourites)
 
+# Owner, 2026-12-26: Settings in look A (the island's grey stage and lifted cards), built on the shell's one look
+# (singletons/Look.qml) and its shared parts (quickshell/look/), so a later material (glass) changes everything at once.
+# The window opens on the Dynamic Island page, which leads with the island's own switches (qi/yemi/settingspages/).
+LOOK_IMPORT = 'import "../../look" as LookParts'
+
+def settingslook(s):
+    s = add_import(s, SINGLETONS)
+    s = add_import(s, LOOK_IMPORT)
+    if 'YEMI-Shell: look A' in s:
+        return s
+    reps = [
+        ("radius:18;color:window.nativeGlass ? 'transparent' : Theme.isLight ? '#fafafa':'#1c1c1e';clip:true",
+         "radius:18;color:QsSingletons.Look.stage /* YEMI-Shell: look A, the stage */;clip:true"),
+        ("color:window.nativeGlass ? (Theme.isLight ? '#80e9e9ed':'#70202022') : (Theme.isLight ? '#e9e9ed':'#222326');border.width:0",
+         "color:'transparent';border.width:0\n    LookParts.Card{objectName:'yemiSidebarCard';anchors.fill:parent;anchors.margins:12;anchors.rightMargin:2;z:-1} // YEMI-Shell: the sidebar on a lifted card"),
+        ("anchors.fill:parent;anchors.margins:14;anchors.rightMargin:8;spacing:6",
+         "anchors.fill:parent;anchors.margins:24;anchors.rightMargin:14;spacing:6"),
+        ("color:Theme.isLight ? '#fafafa':'#1c1c1e';radius:0",
+         "color:'transparent';radius:0"),
+        ("color:Theme.isLight ? '#14000000':'#18ffffff'\n       border.width:search.activeFocus ? 2:0",
+         "color:QsSingletons.Look.well\n       border.width:search.activeFocus ? 2:0"),
+        ("font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight",
+         "font.family:QsSingletons.Look.font;font.pixelSize:22;font.weight:Font.DemiBold;color:QsSingletons.Look.text;elide:Text.ElideRight"),
+        ("Component.onCompleted:{Quickshell.watchFiles=false;",
+         "Component.onCompleted:{Theme.modeOverride='dark';/* YEMI-Shell: look A is dark */Quickshell.watchFiles=false;"),
+        ("Quickshell.env('QUICKINTOSH_PAGE') || SettingsPreferences.lastPage",
+         "Quickshell.env('QUICKINTOSH_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */"),
+    ]
+    for old, new in reps:
+        assert s.count(old) == 1, 'settings look: ' + old[:50]
+        s = s.replace(old, new)
+    return s
+
+patch('settingsapp/SettingsWindow.qml', settingslook)
+
+def settingscardlook(s):
+    s = add_import(s, SINGLETONS)
+    s = add_import(s, LOOK_IMPORT)
+    if 'YEMI-Shell: look A' in s:
+        return s
+    old = "color:Theme.isLight ? '#ffffff':'#2b2b2d';border.width:SettingsPreferences.accessibility.increaseContrast ? 2:1;border.color:SettingsPreferences.accessibility.increaseContrast ? Theme.textSecondary:Theme.isLight ? '#12000000':'#10ffffff'"
+    assert s.count(old) == 1, 'card colour'
+    s = s.replace(old, "color:'transparent';border.width:SettingsPreferences.accessibility.increaseContrast ? 2:0;border.color:Theme.textSecondary /* YEMI-Shell: look A, a lifted card */\n  LookParts.Card{anchors.fill:parent;z:-1;radius:QsSingletons.Look.radius.card}")
+    old = "color:Theme.isLight ? '#10000000':'#18ffffff'"
+    assert s.count(old) == 1, 'card line'
+    s = s.replace(old, "color:QsSingletons.Look.line")
+    s, n = re.subn(r"implicitHeight:column\.implicitHeight\+\(root\.compactPreview \? 0:12\);radius:10", "implicitHeight:column.implicitHeight+(root.compactPreview ? 0:20);radius:QsSingletons.Look.radius.card", s, count=1)
+    assert n == 1, 'card height'
+    s, n = re.subn(r"topMargin:root\.compactPreview \? 0:6;leftMargin:root\.compactPreview \? 0:16;rightMargin:root\.compactPreview \? 0:16", "topMargin:root.compactPreview ? 0:10;leftMargin:root.compactPreview ? 0:18;rightMargin:root.compactPreview ? 0:18", s, count=1)
+    assert n == 1, 'card margins'
+    return s
+
+patch('settingsapp/SettingsCard.qml', settingscardlook)
+
+def settingssidebarlook(s):
+    s = add_import(s, SINGLETONS)
+    if 'YEMI-Shell: look A' in s:
+        return s
+    old = "readonly property color ink: selected ? (Theme.luma(Theme.accent)>.58 ? '#161616' : 'white') : Theme.textPrimary"
+    assert s.count(old) == 1, 'sidebar ink'
+    s = s.replace(old, "readonly property color ink: QsSingletons.Look.text /* YEMI-Shell: look A */")
+    old = "color: entry.selected ? Theme.accent : entry.down ? Theme.fillControl : entry.hovered ? Theme.fillHover : 'transparent'"
+    assert s.count(old) == 1, 'sidebar fill'
+    s = s.replace(old, "color: entry.selected ? QsSingletons.Look.accentSoft : entry.down ? QsSingletons.Look.pillHover : entry.hovered ? QsSingletons.Look.pill : 'transparent'")
+    return s
+
+patch('settingsapp/SettingsSidebar.qml', settingssidebarlook)
+
+def settingsislandfirst(s):
+    if 'YEMI-Shell: island first' in s:
+        return s
+    old = " readonly property var groups:[\n  ['account'],"
+    assert s.count(old) == 1, 'groups'
+    s = s.replace(old, " readonly property var groups:[ // YEMI-Shell: island first\n  ['island'],['account'],")
+    old = "['controlcenter','widgets','island','capture','compositor','about']"
+    assert s.count(old) == 1, 'last group'
+    s = s.replace(old, "['controlcenter','widgets','capture','compositor','about']")
+    return s
+
+patch('services/SettingsCatalog.qml', settingsislandfirst)
+
+def themeoverride(s):
+    if 'YEMI-Shell: modeOverride' in s:
+        return s
+    old = '    readonly property string mode: (root.rawMode === "light" || root.rawMode === "dark") ? root.rawMode : "glass"'
+    assert s.count(old) == 1, 'theme mode'
+    s = s.replace(old, '    // YEMI-Shell: modeOverride. One process can show another mode than the desktop (the Settings window, look A, is dark).\n'
+                       '    property string modeOverride: ""\n'
+                       '    readonly property string mode: root.modeOverride !== "" ? root.modeOverride : (root.rawMode === "light" || root.rawMode === "dark") ? root.rawMode : "glass"')
+    return s
+
+patch('services/Theme.qml', themeoverride)
+
+def themedesktopmode(s):
+    if 'YEMI-Shell: desktop mode' in s:
+        return s
+    old = '    property string modeOverride: ""\n'
+    assert s.count(old) == 1, 'modeOverride'
+    return s.replace(old, old + '    // YEMI-Shell: desktop mode, whatever this process shows (the Appearance page picks for the desktop)\n'
+                                '    readonly property bool desktopLight: root.rawMode === "light"\n'
+                                '    readonly property bool desktopDark: root.rawMode === "dark"\n')
+
+patch('services/Theme.qml', themedesktopmode)
+
+def appearancedesktopmode(s):
+    if 'YEMI-Shell: desktop mode' in s:
+        return s
+    old = "!SettingsPreferences.profile.autoAppearance && (Theme.isLight ? modelData.key==='light':modelData.key==='dark')"
+    assert s.count(old) == 1, 'appearance selected'
+    s = s.replace(old, "!SettingsPreferences.profile.autoAppearance && (Theme.desktopLight ? modelData.key==='light':modelData.key==='dark') /* YEMI-Shell: desktop mode */")
+    old = "WidgetState.widgetStyle==='auto' && Theme.isDark ? 'dark'"
+    assert s.count(old) == 1, 'widget style'
+    s = s.replace(old, "WidgetState.widgetStyle==='auto' && Theme.desktopDark ? 'dark'")
+    return s
+
+patch('ui/settings/pages/AppearanceControls.qml', appearancedesktopmode)
+
+def rosapageyemi(s):
+    s = add_import(s, 'import "../../../yemi/settingspages" as YemiSettings')
+    if 'YEMI-Shell: island settings first' in s:
+        return s
+    old = '    property bool weatherLocationRevealed:false\n'
+    assert s.count(old) == 1, 'rosa page anchor'
+    s = s.replace(old, old + '    // YEMI-Shell: island settings first: material, looks, the notification pop-up, cards (qi/yemi/settingspages)\n'
+                              '    YemiSettings.IslandSettings { Layout.fillWidth: true }\n')
+    return s
+
+patch('ui/settings/pages/RosaPage.qml', rosapageyemi)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

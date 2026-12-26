@@ -6,3 +6,4 @@ singleton PillState 1.0 PillState.qml
 singleton Metrics 1.0 Metrics.qml
 singleton WallpaperState 1.0 WallpaperState.qml
 singleton IslandTint 1.0 IslandTint.qml
+singleton Look 1.0 Look.qml
