@@ -320,7 +320,7 @@ Singleton {
         if(!root.centerOpened)root.unread=root.unread.concat([notification])
         _centerModel.append({ notifObj: notification, receivedAt: Date.now() })
         root.rebuild()
-        const destination=rule.placement || prefs.notifications.placement
+        const destination='island' /* YEMI-Shell: notif pop: every notification through rosa's island */
         const island=destination!=='corner' && ShellConfig.options.topbar.islandProvider==='rosa' && ShellConfig.options.topbar.notchVisible && Rosa.IslandConfig.s('enabled') && Rosa.IslandConfig.on('notif')
         if(island){if(present && !prefs.locked && !root.centerOpened)Rosa.LickNotifications.receive(notification);return}
 

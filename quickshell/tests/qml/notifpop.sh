@@ -150,6 +150,8 @@ grep -qF "'notif' /* YEMI-Shell: notif pop */" "$qs_root/qi/island-shelf/Activit
   && grep -qF 'onNotifClear: { win.hub.dropNotif(); win.hub.dismiss() }' "$o/IslandWindow.qml" \
   && grep -qF 'body.wantW + 24 /* YEMI-Shell: notif pop */' "$o/IslandWindow.qml" \
   || { echo "rosa's island is not patched for the notification pop-up (run qi/tools/qi-yemi.py)"; fail=1; }
+grep -qF "const destination='island'" "$qs_root/qi/ui/topbar/statusarea/notifcenter/NotifService.qml" \
+  || { echo "notifications are not sent to rosa's island"; fail=1; }
 grep -qF 'active: !rosaIsland.enabled' "$qs_root/qi/yemi/QuickintoshRoot.qml" \
   || { echo "the corner banners still show with rosa's island"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notifpop" || { echo "FAIL notifpop"; exit 1; }

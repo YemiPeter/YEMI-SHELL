@@ -2313,6 +2313,17 @@ def rosanotifpopwindow(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosanotifpopwindow)
 
+def rosanotifpoproute(s):
+    # Every notification goes to rosa's island (Quickintosh's placement setting said "corner", and the corner
+    # banners are off while rosa's island runs); with the island off they still fall back to the banners.
+    old = "const destination=rule.placement || prefs.notifications.placement"
+    if 'YEMI-Shell: notif pop' not in s:
+        assert s.count(old) == 1, 'destination'
+        s = s.replace(old, "const destination='island' /* YEMI-Shell: notif pop: every notification through rosa's island */")
+    return s
+
+patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosanotifpoproute)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
