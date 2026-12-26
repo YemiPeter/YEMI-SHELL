@@ -5,3 +5,4 @@ singleton Flags 1.0 Flags.qml
 singleton PillState 1.0 PillState.qml
 singleton Metrics 1.0 Metrics.qml
 singleton WallpaperState 1.0 WallpaperState.qml
+singleton IslandTint 1.0 IslandTint.qml

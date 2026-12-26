@@ -166,6 +166,10 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 ## 4. Left over from earlier work
 
+- [x] **Island material** (2026-12-26): `Flags.islandMaterial` "solid" (the island's grey) or "dynamic" (the default:
+      the grey leaning 45 % toward the wallpaper's dominance scheme, like the original pill). Read through
+      `singletons/IslandTint.qml`; the resting island is no longer black.
+- [ ] Island material later (owner): "transparent" (with colour), "glass"; and a Settings switch for the material.
 - [ ] **Later (owner, 2026-12-26): Home's edit layout, with agent widgets.** Home's cards become widgets the user
       picks in an edit layout. One widget box per coding agent found on the machine (Claude, OpenCode, Kilo, Goose,
       Amp, Codex, Gemini, and any added later), so the user chooses which agent sits on Home instead of always

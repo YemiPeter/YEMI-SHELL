@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import "../islandstyle.js" as ST
 import "notchawake.js" as A
+import "../../../singletons" as QsSingletons
 
 QtObject {
     component Badge: Item {
@@ -25,7 +26,7 @@ QtObject {
         signal pressed()
         objectName: "awakePreset-" + minutes
         width: Math.max(52 * u, lbl.implicitWidth + 22 * u); height: 30 * u; radius: height / 2
-        color: lit ? tint : (ph.hovered ? ST.C.pillHover : ST.C.pill)
+        color: lit ? tint : (ph.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill)
         RectangularShadow { anchors.fill: parent; z: -1; radius: pill.radius; offset.y: ST.SHADOW.pill.y; blur: ST.SHADOW.pill.blur; color: ST.C.shadowSoft }
         Text { id: lbl; anchors.centerIn: parent; text: A.presetLabel(pill.minutes); font.pixelSize: ST.T.lg * pill.u; font.weight: Font.DemiBold
                color: pill.lit ? ST.C.ink : ST.C.text }

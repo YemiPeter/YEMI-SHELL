@@ -49,7 +49,7 @@ Item {
             objectName: "cameraClosed"
             visible: !cam.requested
             anchors.fill: parent; anchors.margins: 12 * cam.u; radius: 14 * cam.u
-            color: ST.C.well
+            color: QsSingletons.IslandTint.well
             Column {
                 anchors.centerIn: parent; spacing: 10 * cam.u
                 NW.RaisedKey { objectName: "cameraOpen"; anchors.horizontalCenter: parent.horizontalCenter; size: 56 * cam.u; accent: cam.accent

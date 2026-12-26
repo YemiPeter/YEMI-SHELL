@@ -60,8 +60,8 @@ Item {
 
     // the top row's pills are raised (the island's one design, owner 2026-12-24): lighter than the grey
     // island, each with a small shadow
-    readonly property color capsule: ST.C.pill
-    readonly property color selected: ST.C.pillHover
+    readonly property color capsule: QsSingletons.IslandTint.pill
+    readonly property color selected: QsSingletons.IslandTint.pillHover
     readonly property color iconGrey: "#9b9ba1"
     readonly property string font: "Inter"
 

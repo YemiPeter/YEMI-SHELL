@@ -2143,13 +2143,33 @@ patch('rosa/overlays/IslandDashboard.qml', rosarestgrey)
 
 # ... and rosa's island window (the capsule you see at rest): the pop-ups' grey at rest too, not black.
 def rosawinrestgrey(s):
-    if 'YEMI-Shell: resting island grey' not in s:
+    if 'YEMI-Shell: resting island grey' not in s and 'YEMI-Shell: island material' not in s:
         old = '        : (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg\n'
         assert s.count(old) == 1, 'window body colour'
         s = s.replace(old, '        : "#ff1c1d21" // YEMI-Shell: resting island grey (owner, 2026-12-26: not black)\n')
     return s
 
 patch('rosa/overlays/IslandWindow.qml', rosawinrestgrey)
+
+# Owner, 2026-12-26: the island's material (Flags.islandMaterial: solid grey, or dynamic, leaning toward the
+# wallpaper's colours): the resting island, its pop-ups and the open island take singletons/IslandTint.qml.
+def rosawintint(s):
+    s = add_import(s, 'import "../../../singletons" as QsSingletons')
+    if 'YEMI-Shell: island material' not in s:
+        old = '    property color bodyColor: win.liftPop ? "#ff1c1d21"\n        : "#ff1c1d21" // YEMI-Shell: resting island grey (owner, 2026-12-26: not black)\n'
+        assert s.count(old) == 1, 'window body colour'
+        s = s.replace(old, '    property color bodyColor: QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawintint)
+
+def rosadashtint(s):
+    if 'YEMI-Shell: island material' not in s:
+        assert s.count('? "#ff17181b"') == 1, 'open colour'
+        s = s.replace('? "#ff17181b"', '? QsSingletons.IslandTint.island /* YEMI-Shell: island material */')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosadashtint)
 
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'

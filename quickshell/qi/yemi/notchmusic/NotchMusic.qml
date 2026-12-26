@@ -26,6 +26,7 @@ import "../islandstyle.js" as ST
 import "../../../modules/island/components" as Isl
 import "../../../services" as QsServices
 import "../../../services/recentmusic.js" as RecentMusicJs
+import "../../../singletons" as QsSingletons
 
 Item {
     id: root
@@ -372,7 +373,7 @@ Item {
                 Behavior on opacity { NumberAnimation { duration: root.easeMs / 2 } }
                 anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(pillRow.implicitWidth + root.p(16), root.p(92)); height: root.p(26); radius: height / 2
-                color: pillHover.hovered ? ST.C.pillHover : ST.C.pill
+                color: pillHover.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill
                 Row {
                     id: pillRow
                     anchors.centerIn: parent; spacing: root.p(4)

@@ -5,6 +5,7 @@ import QtQuick
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchlive.js" as L
+import "../../../singletons" as QsSingletons
 
 Item {
     id: look
@@ -61,7 +62,7 @@ Item {
                     Item {
                         visible: !!chip.a && chip.a.progress >= 0
                         x: 10 * look.u; width: parent.width - 20 * look.u; height: 4 * look.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 8 * look.u
-                        Rectangle { anchors.fill: parent; radius: height / 2; color: ST.C.track }
+                        Rectangle { anchors.fill: parent; radius: height / 2; color: QsSingletons.IslandTint.track }
                         Rectangle { width: parent.width * (chip.a ? Math.max(0, chip.a.progress) : 0); height: parent.height; radius: height / 2; color: chip.a ? chip.a.tint : "white" }
                     }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }

@@ -38,8 +38,8 @@ Item {
     // the island's shared colours (qi/yemi/islandstyle.js)
     readonly property color ink: ST.C.ink
     readonly property color dim: ST.C.textDim
-    readonly property color well: ST.C.well
-    readonly property color off: ST.C.track
+    readonly property color well: QsSingletons.IslandTint.well
+    readonly property color off: QsSingletons.IslandTint.track
     readonly property string font: QsSingletons.Theme.font
     readonly property string mdi: ST.ICON_FONT
     readonly property bool reduce: SettingsPreferences.accessibility.reduceMotion

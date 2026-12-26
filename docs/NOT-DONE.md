@@ -110,6 +110,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   run reads every Claude Code session file of the last two weeks (about 7 s here); later runs reuse a cache in
   ~/.cache/yemi-shell/agent-sessions-cache.json and take about 1.5 s (the busy session's file changes all the time).
   Codex and Gemini have settings folders but are not installed, so they are not listed.
+- **Island material, 2026-12-26 (new):** 42 island files now take their greys from `singletons/IslandTint.qml`
+  instead of islandstyle.js; .js libraries and a few literal colours (the Display card's sky, the Volume wave stage,
+  coloured keys, chips) keep their own colours on purpose. The tests run on a solid stand-in
+  (tests/qml/fakes/singletons/IslandTint.qml), so the dynamic colours were only checked live and in
+  tests/js/islandtint.test.js. The full scheme surfaces were too deep a green on the owner's wallpaper, hence the 45 % lean.
 - **Power card, 2026-12-26 (new):** tested only with a stand-in session that writes down the key; Lock, Sleep,
   Restart, Shut down and Log out were never run for real (they would lock, suspend, reboot, power off or log the
   owner out). The commands are the pill's power menu's (hypr/scripts/lock.sh, quickshell/scripts/logout.sh,

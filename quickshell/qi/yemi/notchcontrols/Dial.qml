@@ -7,6 +7,7 @@ import QtQuick.Effects
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchcontrols.js" as N
+import "../../../singletons" as QsSingletons
 
 Item {
     id: dial
@@ -26,7 +27,7 @@ Item {
 
     Shape {
         anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-        ShapePath { strokeColor: ST.C.track; strokeWidth: 16 * dial.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+        ShapePath { strokeColor: QsSingletons.IslandTint.track; strokeWidth: 16 * dial.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
             PathAngleArc { centerX: dial.cx; centerY: dial.cy; radiusX: dial.r; radiusY: dial.r; startAngle: N.ARC_START; sweepAngle: N.ARC_SWEEP } }
     }
     Shape {

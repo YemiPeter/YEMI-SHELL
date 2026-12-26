@@ -7,13 +7,14 @@ import QtQuick.Shapes
 import QtQuick.Effects
 import "notchwidgets.js" as W
 import "../islandstyle.js" as ST
+import "../../../singletons" as QsSingletons
 
 Item {
     id: card
     property real u: 1
     property real radius: ST.R.card * u
-    property color topColor: ST.C.cardTop
-    property color bottomColor: ST.C.cardBottom
+    property color topColor: QsSingletons.IslandTint.cardTop
+    property color bottomColor: QsSingletons.IslandTint.cardBottom
     property bool lifted: false        // dragged or pressed: a deeper shadow
 
     RectangularShadow {

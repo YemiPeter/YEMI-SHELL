@@ -5,6 +5,7 @@
 import QtQuick
 import "../islandstyle.js" as ST
 import "notchawake.js" as A
+import "../../../singletons" as QsSingletons
 
 Rectangle {
     id: ruler
@@ -14,7 +15,7 @@ Rectangle {
     property bool compact: false
     signal picked(int minutes)
     radius: ST.R.well * u
-    color: ST.C.well
+    color: QsSingletons.IslandTint.well
     clip: true
     readonly property real pitch: Math.max(7 * u, Math.round(width / 40))
     readonly property int side: Math.ceil(width / (2 * pitch))

@@ -49,7 +49,7 @@ Item {
         signal pressed()
         height: 26 * store.u; width: row.implicitWidth + 20 * store.u; radius: height / 2
         opacity: on ? 1 : 0.35
-        color: lit ? store.accent : (ph.hovered ? ST.C.pillHover : ST.C.pill)
+        color: lit ? store.accent : (ph.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill)
         RectangularShadow { anchors.fill: parent; z: -1; radius: pill.radius; offset.y: ST.SHADOW.pill.y; blur: ST.SHADOW.pill.blur; color: ST.C.shadowSoft }
         Row { id: row; anchors.centerIn: parent; spacing: 5 * store.u
             Text { visible: !!pill.glyph; text: pill.glyph; font.family: ST.ICON_FONT; font.pixelSize: 13 * store.u; color: pill.lit ? ST.C.ink : "#adb5bd"; anchors.verticalCenter: parent.verticalCenter }
@@ -72,7 +72,7 @@ Item {
             Dim { y: 74 * store.u; text: store.disk.total > 0 ? D.freeLine(store.disk.free, store.disk.total) : ""; font.pixelSize: ST.T.md * store.u }
             // rosa's dotted bar: 64 × 6 dots, lit for the used space
             Rectangle {
-                y: 104 * store.u; width: parent.width; height: 62 * store.u; radius: ST.R.well * store.u; color: ST.C.well
+                y: 104 * store.u; width: parent.width; height: 62 * store.u; radius: ST.R.well * store.u; color: QsSingletons.IslandTint.well
                 Grid {
                     id: dots
                     anchors.fill: parent; anchors.margins: 8 * store.u
@@ -107,7 +107,7 @@ Item {
                         Text { anchors.verticalCenter: parent.verticalCenter; text: modelData.glyph; font.family: ST.ICON_FONT; font.pixelSize: 15 * store.u; color: "#adb5bd" }
                         T { x: 24 * store.u; y: 2 * store.u; text: modelData.name }
                         T { anchors.right: parent.right; y: 2 * store.u; text: D.bytes(modelData.size); color: ST.C.textDim }
-                        Rectangle { x: 24 * store.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 3 * store.u; width: parent.width - 24 * store.u; height: 3 * store.u; radius: height / 2; color: ST.C.track
+                        Rectangle { x: 24 * store.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 3 * store.u; width: parent.width - 24 * store.u; height: 3 * store.u; radius: height / 2; color: QsSingletons.IslandTint.track
                             Rectangle { width: Math.max(height, parent.width * modelData.part); height: parent.height; radius: parent.radius; color: store.accent } }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: Quickshell.execDetached([Quickshell.shellDir + "/scripts/open-with.py", modelData.path]) }
@@ -162,7 +162,7 @@ Item {
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool picked: cleanup.selection.includes(modelData.path)
-                    width: items.width; height: 32 * store.u; radius: ST.R.well * store.u; color: picked ? ST.C.pillHover : ST.C.well
+                    width: items.width; height: 32 * store.u; radius: ST.R.well * store.u; color: picked ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.well
                     Text { x: 8 * store.u; anchors.verticalCenter: parent.verticalCenter; text: parent.picked ? "\u{f0132}" : "\u{f0131}"
                            font.family: ST.ICON_FONT; font.pixelSize: 16 * store.u; color: parent.picked ? store.accent : ST.C.textDim }
                     T { x: 30 * store.u; width: parent.width - 110 * store.u; anchors.verticalCenter: parent.verticalCenter; text: modelData.path; elide: Text.ElideLeft; font.pixelSize: ST.T.sm * store.u }
@@ -195,7 +195,7 @@ Item {
                 model: ShelfState.installedApps
                 delegate: Rectangle {
                     required property var modelData
-                    width: appList.width; height: 38 * store.u; radius: ST.R.well * store.u; color: ST.C.well
+                    width: appList.width; height: 38 * store.u; radius: ST.R.well * store.u; color: QsSingletons.IslandTint.well
                     Image { x: 8 * store.u; anchors.verticalCenter: parent.verticalCenter; width: 22 * store.u; height: width
                             source: IconResolver.forAppId(modelData.icon || modelData.id); sourceSize: Qt.size(44, 44); asynchronous: true }
                     T { x: 38 * store.u; width: parent.width - 150 * store.u; anchors.verticalCenter: parent.verticalCenter; text: modelData.name }

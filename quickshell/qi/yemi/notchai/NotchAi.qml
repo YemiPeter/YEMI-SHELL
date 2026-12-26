@@ -78,7 +78,7 @@ Item {
         width: s * ai.u; height: width
         readonly property real r: width / 2 - w * ai.u / 2
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-            ShapePath { strokeColor: ST.C.track; strokeWidth: ring.w * ai.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+            ShapePath { strokeColor: QsSingletons.IslandTint.track; strokeWidth: ring.w * ai.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                 PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.r; radiusY: ring.r; startAngle: -90; sweepAngle: 360 } }
             ShapePath { strokeColor: A.CLAUDE; strokeWidth: ring.w * ai.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                 PathAngleArc { centerX: ring.width / 2; centerY: ring.height / 2; radiusX: ring.r; radiusY: ring.r; startAngle: -90; sweepAngle: 360 * Math.max(0, Math.min(1, ring.v)) } } }
@@ -87,7 +87,7 @@ Item {
         id: bar
         property real v: 0
         height: 6 * ai.u
-        Rectangle { anchors.fill: parent; radius: height / 2; color: ST.C.track }
+        Rectangle { anchors.fill: parent; radius: height / 2; color: QsSingletons.IslandTint.track }
         Rectangle { width: parent.width * Math.max(0, Math.min(1, bar.v)); height: parent.height; radius: height / 2; color: A.CLAUDE }
     }
     component ClaudeHead: Row {
@@ -119,7 +119,7 @@ Item {
         property var s: ({})
         property bool compact: false
         height: (compact ? 40 : 42) * ai.u; radius: ST.R.well * ai.u
-        color: compact ? "transparent" : (s.running ? ST.C.pillHover : ST.C.well)
+        color: compact ? "transparent" : (s.running ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.well)
         ToolIcon { x: (compact ? 0 : 8) * ai.u; anchors.verticalCenter: parent.verticalCenter; key: row.s.tool || ""; s: row.compact ? 24 : 26 }
         Column {
             x: (compact ? 32 : 44) * ai.u; anchors.verticalCenter: parent.verticalCenter
@@ -178,7 +178,7 @@ Item {
                 objectName: "aiChip-" + (modelData.key || "all")
                 width: chipRow.implicitWidth + 20 * ai.u; height: parent.height
                 RectangularShadow { anchors.fill: parent; radius: height / 2; offset.y: 2; blur: 6; color: ST.C.shadowSoft }
-                Rectangle { anchors.fill: parent; radius: height / 2; color: chip.on ? ST.C.text : hov.hovered ? ST.C.pillHover : ST.C.pill }
+                Rectangle { anchors.fill: parent; radius: height / 2; color: chip.on ? ST.C.text : hov.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill }
                 Row { id: chipRow; anchors.centerIn: parent; spacing: 6 * ai.u
                     ToolIcon { visible: !!chip.modelData.key; key: chip.modelData.key; s: 16; anchors.verticalCenter: parent.verticalCenter }
                     T { text: chip.modelData.name; font.pixelSize: ST.T.sm * ai.u; font.weight: Font.DemiBold; color: chip.on ? ST.C.ink : ST.C.text

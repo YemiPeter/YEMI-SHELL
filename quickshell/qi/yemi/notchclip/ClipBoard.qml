@@ -5,6 +5,7 @@ import QtQuick
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchclip.js" as X
+import "../../../singletons" as QsSingletons
 
 Item {
     id: board
@@ -48,7 +49,7 @@ Item {
                 objectName: "clipPin-" + modelData.path
                 anchors.verticalCenter: parent ? parent.verticalCenter : undefined
                 width: Math.min(pinList.width, Math.max(120 * board.u, row.implicitWidth + 24 * board.u)); height: 36 * board.u
-                radius: ST.R.well * board.u; color: ph.hovered ? ST.C.pillHover : ST.C.well
+                radius: ST.R.well * board.u; color: ph.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.well
                 Row {
                     id: row
                     x: 10 * board.u; anchors.verticalCenter: parent.verticalCenter; spacing: 8 * board.u

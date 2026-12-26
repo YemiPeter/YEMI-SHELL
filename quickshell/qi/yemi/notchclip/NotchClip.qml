@@ -67,7 +67,7 @@ Item {
                 objectName: "clipFilter-" + modelData.key
                 height: X.HEAD_H * root.u; radius: height / 2
                 width: (modelData.glyph ? 34 : lbl.implicitWidth + 24) * root.u
-                color: here ? root.accent : (fh.hovered ? ST.C.pillHover : ST.C.pill)
+                color: here ? root.accent : (fh.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill)
                 RectangularShadow { anchors.fill: parent; z: -1; radius: f.radius; offset.y: ST.SHADOW.pill.y; blur: ST.SHADOW.pill.blur; color: ST.C.shadowSoft }
                 Text { anchors.centerIn: parent; visible: !!f.modelData.glyph; text: f.modelData.glyph; font.family: ST.ICON_FONT
                        font.pixelSize: 15 * root.u; color: f.here ? ST.C.ink : "#adb5bd" }
@@ -85,7 +85,7 @@ Item {
         anchors.right: searchBox.left; anchors.rightMargin: 8 * root.u
         height: X.HEAD_H * root.u; radius: height / 2
         width: clearText.implicitWidth + 24 * root.u
-        color: root.clearArmed ? ST.C.bad : (ch.hovered ? ST.C.pillHover : ST.C.pill)
+        color: root.clearArmed ? ST.C.bad : (ch.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill)
         Behavior on width { NumberAnimation { duration: 140 } }
         RectangularShadow { anchors.fill: parent; z: -1; radius: clearPill.radius; offset.y: ST.SHADOW.pill.y; blur: ST.SHADOW.pill.blur; color: ST.C.shadowSoft }
         T { id: clearText; anchors.centerIn: parent; text: root.clearArmed ? "Tap again to clear" : "Clear all"; font.weight: Font.DemiBold
@@ -97,7 +97,7 @@ Item {
     Rectangle {
         id: searchBox
         anchors.right: parent.right
-        width: 180 * root.u; height: X.HEAD_H * root.u; radius: height / 2; color: ST.C.well
+        width: 180 * root.u; height: X.HEAD_H * root.u; radius: height / 2; color: QsSingletons.IslandTint.well
         Text { x: 9 * root.u; anchors.verticalCenter: parent.verticalCenter; text: "\u{f0349}"; font.family: ST.ICON_FONT; font.pixelSize: 14 * root.u; color: ST.C.textFaint }
         TextField {
             id: search

@@ -12,6 +12,7 @@ import "../notchwidgets" as NW
 import "../notchnotif" as NN
 import "notifpop.js" as P
 import "../notchevents" as NE
+import "../../../singletons" as QsSingletons
 
 Item {
     id: card
@@ -69,7 +70,7 @@ Item {
 
     component T: Text { color: ST.C.text; font.pixelSize: ST.T.md * card.u; elide: Text.ElideRight; textFormat: Text.PlainText }
 
-    NW.LiftCard { anchors.fill: parent; u: card.u; topColor: card.front ? ST.C.cardTop : "#2e2f35"; bottomColor: card.front ? ST.C.cardBottom : "#222327" }
+    NW.LiftCard { anchors.fill: parent; u: card.u; topColor: card.front ? QsSingletons.IslandTint.cardTop : "#2e2f35"; bottomColor: card.front ? QsSingletons.IslandTint.cardBottom : "#222327" }
     Rectangle { objectName: "popFavEdge"; visible: card.favourite && !card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: card.accent }
     Rectangle { visible: card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: ST.C.bad }
 
@@ -84,7 +85,7 @@ Item {
                 width: 34 * card.u; height: width
                 NN.NotifAppTile { visible: card.image === ""; s: 34; u: card.u; name: card.app; iconName: card.icon }
                 ClippingRectangle {
-                    visible: card.image !== ""; anchors.fill: parent; radius: width / 2; color: ST.C.pill
+                    visible: card.image !== ""; anchors.fill: parent; radius: width / 2; color: QsSingletons.IslandTint.pill
                     Image { anchors.fill: parent; source: card.image; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 96 }
                 }
             }
@@ -132,7 +133,7 @@ Item {
             visible: card.canReply && !card.laterOpen
             anchors.bottom: parent.bottom; width: parent.width; spacing: 8 * card.u
             Rectangle {
-                width: parent.width - openKey.width - 8 * card.u; height: 30 * card.u; radius: height / 2; color: ST.C.well
+                width: parent.width - openKey.width - 8 * card.u; height: 30 * card.u; radius: height / 2; color: QsSingletons.IslandTint.well
                 border.width: field.activeFocus ? 1 : 0; border.color: card.accent
                 TextField {
                     id: field
@@ -154,7 +155,7 @@ Item {
         Rectangle {
             objectName: "popProgress"
             visible: card.progress >= 0
-            y: words.y + words.implicitHeight + 6 * card.u; width: parent.width; height: 5 * card.u; radius: height / 2; color: ST.C.track
+            y: words.y + words.implicitHeight + 6 * card.u; width: parent.width; height: 5 * card.u; radius: height / 2; color: QsSingletons.IslandTint.track
             Rectangle { width: parent.width * Math.max(0, card.progress); height: parent.height; radius: parent.radius; color: card.accent
                         Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } } }
         }

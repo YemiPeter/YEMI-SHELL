@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Effects
 import "../islandstyle.js" as ST
 import "notchcontrols.js" as N
+import "../../../singletons" as QsSingletons
 
 Item {
     id: strip
@@ -13,7 +14,7 @@ Item {
     property bool warmth: false
     property color c0: "#ffe9b0"
     property color c1: "#ffc857"
-    property color track: ST.C.track
+    property color track: QsSingletons.IslandTint.track
     property color ring: "transparent"      // the knob's coloured rim (warmth)
     property real groove: 8
     signal moved(real v)

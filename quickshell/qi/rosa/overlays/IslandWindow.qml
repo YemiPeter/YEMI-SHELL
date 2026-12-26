@@ -15,6 +15,7 @@ import qs.qi.rosa.services
 import "../../island-shelf" as ShelfVisual
 import qs.qi.services as NativeSettings
 import qs.services as QsSvc
+import "../../../singletons" as QsSingletons
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -433,8 +434,7 @@ PanelWindow {
 
     // YEMI-Shell: pop-ups grey
     readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
-    property color bodyColor: win.liftPop ? "#ff1c1d21"
-        : "#ff1c1d21" // YEMI-Shell: resting island grey (owner, 2026-12-26: not black)
+    property color bodyColor: QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
 
     readonly property color tint: {

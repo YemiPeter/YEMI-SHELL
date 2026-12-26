@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Effects
 import "../islandstyle.js" as ST
+import "../../../singletons" as QsSingletons
 
 Rectangle {
     id: chip
@@ -15,7 +16,7 @@ Rectangle {
     implicitWidth: label.implicitWidth + 24 * u
     implicitHeight: 28 * u
     radius: height / 2
-    color: lit ? accent : (hover.hovered ? ST.C.pillHover : ST.C.pill)
+    color: lit ? accent : (hover.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill)
     scale: tap.pressed ? 0.96 : 1
     Behavior on scale { NumberAnimation { duration: 90 } }
     Behavior on color { ColorAnimation { duration: 140 } }

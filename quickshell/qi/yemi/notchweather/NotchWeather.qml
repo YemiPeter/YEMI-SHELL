@@ -125,7 +125,7 @@ Item {
                         x: lo.x + lo.width + 6 * root.u; width: parent.width - x - 30 * root.u; height: 6 * root.u
                         anchors.verticalCenter: parent.verticalCenter
                         readonly property var b: W.bar(root.range, modelData.tempMin, modelData.tempMax)
-                        Rectangle { anchors.fill: parent; radius: height / 2; color: ST.C.track }
+                        Rectangle { anchors.fill: parent; radius: height / 2; color: QsSingletons.IslandTint.track }
                         Rectangle { x: parent.width * track.b.from; width: Math.max(height, parent.width * track.b.width); height: parent.height; radius: height / 2
                             gradient: Gradient { orientation: Gradient.Horizontal
                                 GradientStop { position: 0; color: "#74c0fc" } GradientStop { position: 1; color: "#ffa94d" } } }

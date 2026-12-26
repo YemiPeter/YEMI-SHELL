@@ -43,7 +43,7 @@ Item {
         signal tapped()
         height: card.px(24); width: label !== "" ? keyRow.implicitWidth + card.px(16) : height
         radius: height / 2
-        color: keyHover.hovered ? ST.C.pillHover : ST.C.pill
+        color: keyHover.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill
         Row {
             id: keyRow
             anchors.centerIn: parent
@@ -145,7 +145,7 @@ Item {
                                         objectName: parent.picked ? "notchPickedDay" : ""
                                         anchors.centerIn: parent
                                         width: Math.min(parent.width, parent.height) - card.px(4); height: width; radius: width / 2
-                                        color: parent.modelData.isToday ? card.accent : dayHover.hovered ? ST.C.pill : "transparent"
+                                        color: parent.modelData.isToday ? card.accent : dayHover.hovered ? QsSingletons.IslandTint.pill : "transparent"
                                         border.width: parent.picked ? card.px(1.5) : 0; border.color: card.accent
                                     }
                                     Text {
@@ -197,7 +197,7 @@ Item {
                         objectName: picked ? "notchPickedDay" : ""
                         width: parent.parent.cellW; height: parent.parent.cellH
                         radius: card.px(9)
-                        color: !d.inMonth ? "transparent" : level === 0 ? (busyHover.hovered ? ST.C.pill : "#12ffffff")
+                        color: !d.inMonth ? "transparent" : level === 0 ? (busyHover.hovered ? QsSingletons.IslandTint.pill : "#12ffffff")
                              : Qt.rgba(card.accent.r, card.accent.g, card.accent.b, [0, 0.35, 0.6, 0.9][level])
                         border.width: d.isToday || picked ? card.px(1.5) : 0
                         border.color: d.isToday ? "white" : card.accent
@@ -233,7 +233,7 @@ Item {
                     width: area.width
                     height: open ? Math.max(card.px(70), parent.openH) : parent.foldH
                     radius: card.px(open ? 12 : 9)
-                    color: open ? "#12ffffff" : weekHover.hovered ? ST.C.pill : ST.C.well
+                    color: open ? "#12ffffff" : weekHover.hovered ? QsSingletons.IslandTint.pill : QsSingletons.IslandTint.well
                     border.width: open ? 1 : 0; border.color: "#1fffffff"
                     Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
                     // folded: "Week 50   Dec 8 – 14   3 events"

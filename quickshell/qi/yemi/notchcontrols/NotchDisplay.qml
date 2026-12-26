@@ -56,7 +56,7 @@ Item {
         readonly property bool on: N.presetAt(disp.bri) >= 0 && N.PRESETS[N.presetAt(disp.bri)].key === p.key
         objectName: "displayPreset-" + (p.key || "")
         height: 34 * disp.u; radius: height / 2; width: prRow.implicitWidth + 24 * disp.u
-        color: on ? disp.gold : hov.hovered ? ST.C.pillHover : ST.C.pill
+        color: on ? disp.gold : hov.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill
         RectangularShadow { anchors.fill: parent; z: -1; radius: parent.radius; offset.y: 2; blur: 8; color: ST.C.shadowSoft }
         Row { id: prRow; anchors.centerIn: parent; spacing: 7 * disp.u
             G { text: pr.p.glyph || ""; font.pixelSize: 15 * disp.u; color: pr.on ? ST.C.ink : ST.C.text; anchors.verticalCenter: parent.verticalCenter }
@@ -148,7 +148,7 @@ Item {
                 Dim { text: N.nightLine(disp.nightOn, disp.kelvin) } }
             // a switch, the same as the key
             Rectangle { objectName: "displayNightSwitch"; anchors.right: parent.right; anchors.rightMargin: 16 * disp.u; y: 26 * disp.u
-                width: 52 * disp.u; height: 30 * disp.u; radius: height / 2; color: disp.nightOn ? disp.amber : ST.C.track
+                width: 52 * disp.u; height: 30 * disp.u; radius: height / 2; color: disp.nightOn ? disp.amber : QsSingletons.IslandTint.track
                 Behavior on color { ColorAnimation { duration: 200 } }
                 Rectangle { x: disp.nightOn ? parent.width - width - 3 * disp.u : 3 * disp.u; y: 3 * disp.u; width: 24 * disp.u; height: width; radius: width / 2; color: "white"
                             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } } }
@@ -181,7 +181,7 @@ Item {
             Rectangle {
                 objectName: "displayNightTile"
                 x: 14 * disp.u; y: 14 * disp.u; width: 200 * disp.u; height: parent.height - 28 * disp.u; radius: 18 * disp.u
-                color: ST.C.pill
+                color: QsSingletons.IslandTint.pill
                 gradient: disp.nightOn ? lit : null
                 Gradient { id: lit; GradientStop { position: 0; color: "#ffb15e" } GradientStop { position: 1; color: "#f2762e" } }
                 RectangularShadow { anchors.fill: parent; z: -1; radius: parent.radius; offset.y: 4; blur: 14; color: disp.nightOn ? "#80ff8a3d" : ST.C.shadowSoft }
@@ -200,7 +200,7 @@ Item {
                             readonly property bool on: disp.nightOn && N.warmthAt(disp.kelvin) === index
                             objectName: "displayWarm-" + modelData.label
                             height: 30 * disp.u; width: 70 * disp.u; radius: height / 2
-                            color: on ? ST.C.text : wh.hovered ? ST.C.pillHover : ST.C.pill
+                            color: on ? ST.C.text : wh.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill
                             T { anchors.centerIn: parent; text: modelData.label; font.weight: Font.DemiBold; color: parent.on ? ST.C.ink : ST.C.text }
                             HoverHandler { id: wh; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: { if (disp.night) { disp.night.setTemperature(modelData.k); if (!disp.nightOn) disp.night.toggle() } } } } } }

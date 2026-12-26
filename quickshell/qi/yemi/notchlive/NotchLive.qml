@@ -91,7 +91,7 @@ Item {
         Text { anchors.verticalCenter: parent.verticalCenter; text: "\u{f0430}"; font.family: ST.ICON_FONT; font.pixelSize: 18 * root.u; color: root.accent }
         T { objectName: "liveTitle"; anchors.verticalCenter: parent.verticalCenter; text: "Live activities"; font.pixelSize: ST.T.xl * root.u; font.weight: Font.DemiBold }
         Rectangle { anchors.verticalCenter: parent.verticalCenter; visible: root.list.length > 0
-            width: Math.max(22 * root.u, cnt.implicitWidth + 12 * root.u); height: 18 * root.u; radius: height / 2; color: ST.C.pill
+            width: Math.max(22 * root.u, cnt.implicitWidth + 12 * root.u); height: 18 * root.u; radius: height / 2; color: QsSingletons.IslandTint.pill
             T { id: cnt; anchors.centerIn: parent; text: root.list.length; font.pixelSize: ST.T.sm * root.u; font.weight: Font.DemiBold } }
     }
 

@@ -6,6 +6,7 @@ import QtQuick.Effects
 import Quickshell.Widgets
 import "../islandstyle.js" as ST
 import "notchtray.js" as Y
+import "../../../singletons" as QsSingletons
 
 Item {
     id: thumb
@@ -41,7 +42,7 @@ Item {
     ClippingRectangle {
         anchors.fill: parent; radius: thumb.r
         visible: thumb.picture
-        color: ST.C.well
+        color: QsSingletons.IslandTint.well
         Image {
             anchors.fill: parent
             source: thumb.picture ? thumb.preview : ""

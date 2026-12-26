@@ -9,6 +9,7 @@ import qs.qi.ui.topbar.statusarea.notifcenter
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchnotif.js" as N
+import "../../../singletons" as QsSingletons
 
 NW.LiftCard {
     id: card
@@ -64,7 +65,7 @@ NW.LiftCard {
         TapHandler { enabled: card.live; onTapped: NotifService.activateNotification(card.n) }
         Rectangle {
             visible: card.canReply && !card.sent
-            anchors.bottom: parent.bottom; width: parent.width; height: 30 * card.u; radius: height / 2; color: ST.C.well
+            anchors.bottom: parent.bottom; width: parent.width; height: 30 * card.u; radius: height / 2; color: QsSingletons.IslandTint.well
             TextField {
                 id: field
                 objectName: "notifCardReply"
@@ -81,7 +82,7 @@ NW.LiftCard {
         // a folded stack shows the reply box quietly, so the top card looks the same before and after
         Rectangle {
             visible: !card.live && card.preview && !!(card.n && card.n.hasInlineReply)
-            anchors.bottom: parent.bottom; width: parent.width; height: 30 * card.u; radius: height / 2; color: ST.C.well
+            anchors.bottom: parent.bottom; width: parent.width; height: 30 * card.u; radius: height / 2; color: QsSingletons.IslandTint.well
             Dim { x: 12 * card.u; anchors.verticalCenter: parent.verticalCenter; text: "Reply…" }
         }
         Row {

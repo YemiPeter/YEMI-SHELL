@@ -6,6 +6,7 @@ import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "../notchnotif" as NN
 import "notchclip.js" as X
+import "../../../singletons" as QsSingletons
 
 Item {
     id: rowLook
@@ -67,6 +68,6 @@ Item {
         visible: list.contentX < list.contentWidth - list.width - 1
         x: parent.width - width; width: 28 * rowLook.u; height: parent.height
         gradient: Gradient { orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#0017181b" } GradientStop { position: 1; color: ST.C.island } }
+            GradientStop { position: 0; color: "#0017181b" } GradientStop { position: 1; color: QsSingletons.IslandTint.island } }
     }
 }

@@ -75,7 +75,7 @@ Item {
         id: st
         property string word; property string value; signal down(); signal up()
         implicitWidth: 118 * tools.u; implicitHeight: 52 * tools.u
-        radius: ST.R.well * tools.u; color: ST.C.well
+        radius: ST.R.well * tools.u; color: QsSingletons.IslandTint.well
         Text { x: 10 * tools.u; y: 6 * tools.u; text: st.word; color: ST.C.textDim; font.pixelSize: ST.T.xs * tools.u }
         Text { x: 10 * tools.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 6 * tools.u; text: st.value; color: ST.C.text
                font.pixelSize: ST.T.xl * tools.u; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
@@ -120,7 +120,7 @@ Item {
         readonly property string c: QsServices.QuickTools.lastColor
         RowLayout { Layout.fillWidth: true; spacing: 16 * tools.u
             Rectangle { Layout.preferredWidth: 72 * tools.u; Layout.preferredHeight: 72 * tools.u; radius: ST.R.well * tools.u
-                color: colPane.c || ST.C.well; border.width: 1; border.color: "#26ffffff"
+                color: colPane.c || QsSingletons.IslandTint.well; border.width: 1; border.color: "#26ffffff"
                 Sub { anchors.centerIn: parent; width: implicitWidth; visible: !colPane.c; text: "None" } }
             ColumnLayout { Layout.fillWidth: true; spacing: 2 * tools.u
                 Big { objectName: "extColorCode"; text: colPane.c || "No colour yet"; font.pixelSize: (colPane.c ? ST.T.d2 : ST.T.d1) * tools.u
@@ -155,7 +155,7 @@ Item {
                 Big { objectName: "extPomodoroTime"; text: X.clock(PomodoroState.remainingMs); font.pixelSize: ST.T.d2 * tools.u }
                 Sub { text: (pomoPane.started ? X.phaseName(PomodoroState.phase) : "Focus") + " · round " + (PomodoroState.cyclesCompleted % pomoPane.t.cyclesBeforeLongBreak + 1)
                           + " of " + pomoPane.t.cyclesBeforeLongBreak + (pomoPane.started && !PomodoroState.running ? " · paused" : "") }
-                Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 6 * tools.u; radius: height / 2; color: ST.C.track
+                Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 6 * tools.u; radius: height / 2; color: QsSingletons.IslandTint.track
                     Rectangle { height: parent.height; radius: parent.radius; color: tools.accent
                         width: parent.width * (pomoPane.started ? X.progress(PomodoroState.remainingMs, pomoPane.t.phaseTime) : 0) } }
             }
@@ -194,7 +194,7 @@ Item {
                       text: TimerState.firing ? "Done" : timerPane.set ? X.clock(TimerState.remainingMs) : X.clock(timerPane.minutes * 60000) }
                 Sub { text: TimerState.firing ? "Time is up" : TimerState.running ? "Running · " + X.minutesLabel(Math.round(TimerState.totalMs / 60000)) + " timer"
                           : timerPane.set ? "Paused" : "Set the minutes, then Start" }
-                Rectangle { visible: timerPane.set; Layout.fillWidth: true; Layout.preferredHeight: 6 * tools.u; radius: height / 2; color: ST.C.track
+                Rectangle { visible: timerPane.set; Layout.fillWidth: true; Layout.preferredHeight: 6 * tools.u; radius: height / 2; color: QsSingletons.IslandTint.track
                     Rectangle { height: parent.height; radius: parent.radius; color: tools.accent
                         width: parent.width * (TimerState.totalMs > 0 ? 1 - TimerState.remainingMs / TimerState.totalMs : 0) } }
             }
@@ -252,7 +252,7 @@ Item {
         }
         function ask(t) { var s = X.calcInput(t); if (!s) { answer = ""; return } qalc.running = false; qalc.command = ["qalc", "-t", s]; qalc.running = true }
         ColumnLayout { Layout.fillWidth: true; spacing: 6 * tools.u
-            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 40 * tools.u; radius: ST.R.well * tools.u; color: ST.C.well
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 40 * tools.u; radius: ST.R.well * tools.u; color: QsSingletons.IslandTint.well
                 TextField { id: sum; objectName: "extCalcInput"; anchors.fill: parent; anchors.leftMargin: 12 * tools.u
                     background: null; color: ST.C.text; font.pixelSize: ST.T.xl * tools.u
                     placeholderText: "Type a sum, like 12% of 340"; placeholderTextColor: ST.C.textFaint
@@ -269,7 +269,7 @@ Item {
     Component { id: notes; Pane {
         objectName: "extTool-notes"
         ColumnLayout { Layout.fillWidth: true; Layout.fillHeight: true; spacing: 6 * tools.u
-            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 36 * tools.u; radius: ST.R.well * tools.u; color: ST.C.well
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 36 * tools.u; radius: ST.R.well * tools.u; color: QsSingletons.IslandTint.well
                 TextField { id: noteField; objectName: "extNoteInput"; anchors.fill: parent; anchors.leftMargin: 12 * tools.u
                     background: null; color: ST.C.text; font.pixelSize: ST.T.lg * tools.u
                     placeholderText: "New note, then Enter"; placeholderTextColor: ST.C.textFaint

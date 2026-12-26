@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell.Widgets
 import "../islandstyle.js" as ST
 import "notchclip.js" as X
+import "../../../singletons" as QsSingletons
 
 Item {
     id: face
@@ -27,7 +28,7 @@ Item {
     // picture
     ClippingRectangle {
         visible: face.kind === "image"
-        anchors.fill: parent; radius: face.r; color: ST.C.well
+        anchors.fill: parent; radius: face.r; color: QsSingletons.IslandTint.well
         Image { anchors.fill: parent; source: face.kind === "image" && face.item ? face.item.image : ""
                 fillMode: face.big ? Image.PreserveAspectFit : Image.PreserveAspectCrop; asynchronous: true
                 sourceSize: Qt.size(Math.max(1, width * 2), Math.max(1, height * 2)) }
@@ -46,7 +47,7 @@ Item {
     // code
     Rectangle {
         visible: face.kind === "code"
-        anchors.fill: parent; radius: face.r; color: ST.C.well; clip: true
+        anchors.fill: parent; radius: face.r; color: QsSingletons.IslandTint.well; clip: true
         Text { anchors.fill: parent; anchors.margins: 8 * face.u; textFormat: Text.StyledText; text: face.kind === "code" ? X.highlight(face.value) : ""
                font.family: "monospace"; font.pixelSize: (face.big ? ST.T.md : ST.T.sm) * face.u; color: ST.C.text; wrapMode: Text.Wrap }
     }

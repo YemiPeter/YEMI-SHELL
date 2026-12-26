@@ -4,6 +4,7 @@
 import QtQuick
 import QtQuick.Effects
 import "../islandstyle.js" as ST
+import "../../../singletons" as QsSingletons
 
 Rectangle {
     id: key
@@ -15,7 +16,7 @@ Rectangle {
     signal pressed()
 
     width: size; height: size; radius: size / 2
-    color: filled ? accent : (hover.hovered ? ST.C.pillHover : ST.C.track)
+    color: filled ? accent : (hover.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.track)
     scale: hover.hovered ? 1.08 : 1
     Behavior on scale { NumberAnimation { duration: 120 } }
 

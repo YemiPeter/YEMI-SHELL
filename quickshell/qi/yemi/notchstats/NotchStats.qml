@@ -17,6 +17,7 @@ import "../../../services" as QsServices
 import "notchstats.js" as S
 import "../notchwidgets" as NotchWidgets
 import "../islandstyle.js" as ST
+import "../../../singletons" as QsSingletons
 
 Item {
     id: root
@@ -219,7 +220,7 @@ Item {
         property bool on: false
         signal picked()
         height: root.p(22); width: chipText.implicitWidth + root.p(16); radius: height / 2
-        color: on ? ST.C.pillHover : chipHover.hovered ? ST.C.pill : "transparent"
+        color: on ? QsSingletons.IslandTint.pillHover : chipHover.hovered ? QsSingletons.IslandTint.pill : "transparent"
         Behavior on color { ColorAnimation { duration: 140 } }
         Text {
             id: chipText; anchors.centerIn: parent

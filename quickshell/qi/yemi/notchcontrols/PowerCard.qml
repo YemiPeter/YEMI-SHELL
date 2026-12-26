@@ -13,6 +13,7 @@ import qs.compositor
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchcontrols.js" as N
+import "../../../singletons" as QsSingletons
 
 Item {
     id: pw
@@ -63,7 +64,7 @@ Item {
         id: rg
         property real v: 0; property color tint: pw.red; property real s: 34; property real w: 4
         width: s * pw.u; height: width; preferredRendererType: Shape.CurveRenderer
-        ShapePath { strokeColor: ST.C.track; strokeWidth: rg.w * pw.u; fillColor: "transparent"
+        ShapePath { strokeColor: QsSingletons.IslandTint.track; strokeWidth: rg.w * pw.u; fillColor: "transparent"
             PathAngleArc { centerX: rg.width / 2; centerY: rg.height / 2; radiusX: rg.width / 2 - rg.w * pw.u; radiusY: radiusX; startAngle: -90; sweepAngle: 360 } }
         ShapePath { strokeColor: rg.tint; strokeWidth: rg.w * pw.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
             PathAngleArc { centerX: rg.width / 2; centerY: rg.height / 2; radiusX: rg.width / 2 - rg.w * pw.u; radiusY: radiusX; startAngle: -90; sweepAngle: 360 * N.clamp01(rg.v) } }
@@ -134,7 +135,7 @@ Item {
                     readonly property bool on: pw.mode === modelData.key
                     objectName: "powerMode-" + modelData.key
                     width: parent.width; height: 30 * pw.u; radius: height / 2
-                    color: on ? Qt.alpha(modelData.tint, 0.22) : mh.hovered ? ST.C.pill : "transparent"
+                    color: on ? Qt.alpha(modelData.tint, 0.22) : mh.hovered ? QsSingletons.IslandTint.pill : "transparent"
                     border.width: on ? 1 : 0; border.color: Qt.alpha(modelData.tint, 0.6)
                     Behavior on color { ColorAnimation { duration: 160 } }
                     G { x: 10 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: modelData.glyph; font.pixelSize: 16 * pw.u; color: modelData.tint }
@@ -155,7 +156,7 @@ Item {
             // the bar clips its children to its rounded shape, so the hold fill never shows square corners
             ClippingRectangle {
                 anchors.fill: parent; radius: 14 * pw.u
-                color: lma.containsMouse ? ST.C.pillHover : ST.C.pill
+                color: lma.containsMouse ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill
                 Behavior on color { ColorAnimation { duration: 140 } }
                 Pour { id: pour; objectName: "powerLogoutFill"; anchors.fill: parent; level: lhold.progress; bulge: 16 * pw.u; wobble: 3 * pw.u }
                 // the arrow rides on the front of the liquid

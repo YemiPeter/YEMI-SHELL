@@ -7,6 +7,7 @@ import QtQuick.Shapes
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchawake.js" as A
+import "../../../singletons" as QsSingletons
 
 Item {
     id: look
@@ -31,7 +32,7 @@ Item {
             readonly property real knobA: (-90 + 360 * look.part) * Math.PI / 180
             Shape {
                 anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-                ShapePath { strokeColor: ST.C.track; strokeWidth: 14 * look.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                ShapePath { strokeColor: QsSingletons.IslandTint.track; strokeWidth: 14 * look.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                     PathAngleArc { centerX: dial.width / 2; centerY: dial.height / 2; radiusX: dial.r; radiusY: dial.r; startAngle: 0; sweepAngle: 360 } }
                 ShapePath { strokeColor: look.page ? look.page.tint : "white"; strokeWidth: 14 * look.u; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                     PathAngleArc { centerX: dial.width / 2; centerY: dial.height / 2; radiusX: dial.r; radiusY: dial.r; startAngle: -90; sweepAngle: 360 * look.part } }

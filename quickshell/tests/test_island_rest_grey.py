@@ -13,7 +13,7 @@ class RestGrey(unittest.TestCase):
         i = s.index("YEMI-Shell: resting island grey")
         line = s[i:s.index("\n", s.index("color:", i))]
         self.assertIn("(!panel.geometryExpanded || ", line)
-        self.assertIn('"#ff17181b"', s[i:i + 2000])
+        self.assertIn("QsSingletons.IslandTint.island /* YEMI-Shell: island material */", s[i:i + 2000])
 
     def test_top_light_on_the_resting_island(self):
         s = D.read_text()
@@ -22,7 +22,7 @@ class RestGrey(unittest.TestCase):
 
     def test_island_window_at_rest_is_grey(self):
         s = W.read_text()
-        self.assertIn(': "#ff1c1d21" // YEMI-Shell: resting island grey', s)
+        self.assertIn("property color bodyColor: QsSingletons.IslandTint.pop // YEMI-Shell: island material", s)
         self.assertNotIn('IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg', s)
 
 

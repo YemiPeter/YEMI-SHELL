@@ -6,6 +6,7 @@ import QtQuick
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchlive.js" as L
+import "../../../singletons" as QsSingletons
 
 Item {
     id: look
@@ -52,7 +53,7 @@ Item {
             Item {
                 visible: !!row.a && row.a.progress >= 0
                 x: 380 * look.u; width: row.width - x - 220 * look.u; height: 4 * look.u; anchors.verticalCenter: parent.verticalCenter
-                Rectangle { anchors.fill: parent; radius: height / 2; color: ST.C.track }
+                Rectangle { anchors.fill: parent; radius: height / 2; color: QsSingletons.IslandTint.track }
                 Rectangle { width: parent.width * (row.a ? Math.max(0, row.a.progress) : 0); height: parent.height; radius: height / 2; color: row.a ? row.a.tint : "white" }
             }
             T { anchors.right: keys.left; anchors.rightMargin: 12 * look.u; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 130 * look.u)

@@ -115,6 +115,10 @@ bash quickshell/tests/qml/notifpop.sh                  # a notification arriving
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
 ```
 
+The island's greys come from `quickshell/singletons/IslandTint.qml` (Flags.islandMaterial: solid or dynamic, the
+wallpaper-tinted one); island QML reads `QsSingletons.IslandTint.pill`, `.well`, `.track`, `.cardTop`... not the fixed
+`islandstyle.js` greys. Tests use a solid stand-in in `tests/qml/fakes/singletons/`.
+
 Pure logic is kept in plain `.js` libraries (`modules/pill/lib/`, `modules/altswitcher/altwindows.js`) so it
 can be tested with Node. New logic should follow that pattern, and new tests should be mutation-checked
 (break the code, confirm the test fails).

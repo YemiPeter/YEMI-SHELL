@@ -59,7 +59,7 @@ Item {
                 text: modelData.app; font.weight: Font.DemiBold; font.pixelSize: ST.T.lg * root.u }
             Rectangle { anchors.right: parent.right; anchors.rightMargin: 8 * root.u; anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(22 * root.u, cnt.implicitWidth + 12 * root.u); height: 18 * root.u; radius: height / 2
-                color: here ? root.accent : ST.C.pill
+                color: here ? root.accent : QsSingletons.IslandTint.pill
                 T { id: cnt; anchors.centerIn: parent; text: modelData.count; font.pixelSize: ST.T.sm * root.u; font.weight: Font.DemiBold; color: here ? ST.C.ink : ST.C.text } }
             Rectangle { visible: here; anchors.fill: parent; radius: ST.R.card * root.u; color: "transparent"; border.width: 2; border.color: root.accent }
             HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -127,7 +127,7 @@ Item {
                     width: rows.width
                     height: col.implicitHeight + 16 * root.u
                     radius: ST.R.well * root.u
-                    color: ST.C.well
+                    color: QsSingletons.IslandTint.well
                     x: swipe.active ? swipe.activeTranslation.x : 0
                     Behavior on x { enabled: !swipe.active; NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
                     function send() { var t = field.text.trim(); if (!canReply || !t) return; modelData.sendInlineReply(t); sent = t; field.text = "" }
@@ -167,7 +167,7 @@ Item {
                         }
                         Rectangle {
                             visible: row.canReply && !row.sent
-                            width: parent.width; height: visible ? 30 * root.u : 0; radius: height / 2; color: ST.C.island
+                            width: parent.width; height: visible ? 30 * root.u : 0; radius: height / 2; color: QsSingletons.IslandTint.island
                             TextField {
                                 id: field
                                 objectName: "notifReply"

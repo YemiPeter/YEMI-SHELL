@@ -4,3 +4,4 @@ singleton Dyn 1.0 Dyn.qml
 singleton PillState 1.0 PillState.qml
 singleton WallpaperState 1.0 WallpaperState.qml
 singleton Theme 1.0 Theme.qml
+singleton IslandTint 1.0 IslandTint.qml

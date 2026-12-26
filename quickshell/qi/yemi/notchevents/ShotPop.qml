@@ -32,7 +32,7 @@ Item {
         id: thumb
         objectName: "shotThumb"
         x: 10; anchors.verticalCenter: parent.verticalCenter
-        width: 104; height: parent.height - 20; radius: 12; color: ST.C.well
+        width: 104; height: parent.height - 20; radius: 12; color: QsSingletons.IslandTint.well
         Image { anchors.fill: parent; source: shot.url; sourceSize: Qt.size(208, 128); fillMode: Image.PreserveAspectCrop; asynchronous: true }
         Drag.active: drag.active
         Drag.dragType: Drag.Automatic

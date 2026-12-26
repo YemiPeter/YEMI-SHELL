@@ -9,6 +9,7 @@ import Quickshell.Widgets
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "notchlive.js" as L
+import "../../../singletons" as QsSingletons
 
 NW.LiftCard {
     id: hero
@@ -40,7 +41,7 @@ NW.LiftCard {
             // ring
             Shape {
                 anchors.fill: parent; visible: hero.ringed; preferredRendererType: Shape.CurveRenderer
-                ShapePath { strokeColor: ST.C.track; strokeWidth: big.ringW; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                ShapePath { strokeColor: QsSingletons.IslandTint.track; strokeWidth: big.ringW; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                     PathAngleArc { centerX: big.width / 2; centerY: big.height / 2; radiusX: big.width / 2 - big.ringW; radiusY: radiusX; startAngle: 0; sweepAngle: 360 } }
                 ShapePath { strokeColor: hero.item ? hero.item.tint : "white"; strokeWidth: big.ringW; fillColor: "transparent"; capStyle: ShapePath.RoundCap
                     PathAngleArc { centerX: big.width / 2; centerY: big.height / 2; radiusX: big.width / 2 - big.ringW; radiusY: radiusX; startAngle: -90
@@ -54,7 +55,7 @@ NW.LiftCard {
                 Text { anchors.centerIn: parent; text: "\u{f075a}"; font.family: ST.ICON_FONT; font.pixelSize: parent.width * 0.4; color: "#e6ffffff" }
             }
             ClippingRectangle {
-                anchors.fill: parent; visible: hero.art && artImage.status === Image.Ready; radius: ST.R.card * hero.u; color: ST.C.well
+                anchors.fill: parent; visible: hero.art && artImage.status === Image.Ready; radius: ST.R.card * hero.u; color: QsSingletons.IslandTint.well
                 Image { id: artImage; anchors.fill: parent; source: hero.art && hero.item.art ? hero.item.art : ""
                         fillMode: Image.PreserveAspectCrop; asynchronous: true
                         sourceSize: Qt.size(Math.max(1, width * 2), Math.max(1, height * 2)) }
@@ -83,7 +84,7 @@ NW.LiftCard {
             Item {
                 visible: !!hero.item && hero.item.kind === "music" && hero.item.progress >= 0
                 width: parent.width; height: 4 * hero.u
-                Rectangle { anchors.fill: parent; radius: height / 2; color: ST.C.track }
+                Rectangle { anchors.fill: parent; radius: height / 2; color: QsSingletons.IslandTint.track }
                 Rectangle { width: parent.width * (hero.item ? Math.max(0, hero.item.progress) : 0); height: parent.height; radius: height / 2; color: hero.item ? hero.item.tint : "white" }
             }
             Row {

@@ -79,7 +79,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 height: 22; radius: 11
                 width: now ? Math.max(30, nowText.implicitWidth + 18) : 22
-                color: now ? ev.accent : ST.C.pill
+                color: now ? ev.accent : QsSingletons.IslandTint.pill
                 T { id: nowText; anchors.centerIn: parent; font.pixelSize: ST.T.sm; font.weight: Font.DemiBold
                     color: parent.now ? ST.C.ink : ST.C.textDim
                     text: parent.now && String(ev.activity.label || "") !== String(parent.modelData) && (ev.activity.label || "") !== ""
@@ -126,7 +126,7 @@ Item {
                         model: ev.kind === "away" ? EventMemory.awayList : []
                         Rectangle {
                             required property var modelData
-                            height: 22; radius: 11; color: ST.C.pill
+                            height: 22; radius: 11; color: QsSingletons.IslandTint.pill
                             width: awayRow.implicitWidth + 16
                             Row { id: awayRow; anchors.centerIn: parent; spacing: 5
                                 Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 7; height: 7; radius: 4; color: N.tint(parent.parent.modelData.app)[0] }
@@ -139,7 +139,7 @@ Item {
                 Rectangle {
                     objectName: "eventCharge"
                     visible: ev.kind === "peri" && E.charge(ev.activity) >= 0
-                    width: parent.width; height: 5; radius: 3; color: ST.C.track
+                    width: parent.width; height: 5; radius: 3; color: QsSingletons.IslandTint.track
                     Rectangle { width: parent.width * Math.max(0, E.charge(ev.activity)); height: parent.height; radius: 3; color: ev.lk.tint }
                 }
             }

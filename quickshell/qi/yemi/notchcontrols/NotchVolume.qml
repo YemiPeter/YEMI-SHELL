@@ -63,7 +63,7 @@ Item {
         readonly property bool on: node === vol.out || (vol.devices.length && node === vol.devices[0] && !vol.out)
         objectName: "volumeDevice-" + S.deviceName(node)
         height: 34 * vol.u; radius: height / 2; width: Math.min(150 * vol.u, dvRow.implicitWidth + 24 * vol.u)
-        color: on ? ST.C.text : dh.hovered ? ST.C.pillHover : ST.C.pill
+        color: on ? ST.C.text : dh.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill
         RectangularShadow { anchors.fill: parent; z: -1; radius: parent.radius; offset.y: 2; blur: 8; color: ST.C.shadowSoft }
         Row { id: dvRow; anchors.centerIn: parent; spacing: 7 * vol.u
             G { text: S.kindGlyph(S.deviceKind(dv.node)); font.pixelSize: 15 * vol.u; color: dv.on ? ST.C.ink : ST.C.text; anchors.verticalCenter: parent.verticalCenter }
@@ -183,7 +183,7 @@ Item {
                         readonly property bool on: modelData === vol.out || (!vol.out && index === 0)
                         objectName: "volumeTile-" + index
                         width: 148 * vol.u; height: 94 * vol.u; radius: 16 * vol.u
-                        color: ST.C.pill
+                        color: QsSingletons.IslandTint.pill
                         gradient: on ? lit : null
                         Gradient { id: lit; GradientStop { position: 0; color: "#b8adff" } GradientStop { position: 1; color: "#6d6af2" } }
                         RectangularShadow { anchors.fill: parent; z: -1; radius: parent.radius; offset.y: 3; blur: 10; color: parent.on ? "#806d6af2" : ST.C.shadowSoft }

@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.qi.services
 import "../islandstyle.js" as ST
+import "../../../singletons" as QsSingletons
 
 Item {
     id: slider
@@ -29,7 +30,7 @@ Item {
         width: slider.vertical ? slider.track : slider.width
         height: slider.vertical ? slider.height : slider.track
         radius: slider.track / 2
-        color: ST.C.well
+        color: QsSingletons.IslandTint.well
         Rectangle {   // the fill
             x: 0
             y: slider.vertical ? parent.height * (1 - slider.pos) : 0

@@ -54,7 +54,7 @@ Item {
         signal pressed()
         height: 28 * sound.u; width: row.implicitWidth + 22 * sound.u; radius: height / 2
         opacity: on ? 1 : 0.35
-        color: lit ? sound.accent : (ph.hovered ? ST.C.pillHover : ST.C.pill)
+        color: lit ? sound.accent : (ph.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill)
         RectangularShadow { anchors.fill: parent; z: -1; radius: pill.radius; offset.y: ST.SHADOW.pill.y; blur: ST.SHADOW.pill.blur; color: ST.C.shadowSoft }
         Row { id: row; anchors.centerIn: parent; spacing: 5 * sound.u
             Text { text: pill.glyph; font.family: ST.ICON_FONT; font.pixelSize: 14 * sound.u; color: pill.lit ? ST.C.ink : "#adb5bd"; anchors.verticalCenter: parent.verticalCenter }
@@ -107,7 +107,7 @@ Item {
                         required property var modelData
                         readonly property bool here: modelData === sound.device
                         width: ListView.view.width; height: 32 * sound.u; radius: ST.R.well * sound.u
-                        color: here ? ST.C.pillHover : (dh.hovered ? "#2a2b30" : ST.C.well)
+                        color: here ? QsSingletons.IslandTint.pillHover : (dh.hovered ? "#2a2b30" : QsSingletons.IslandTint.well)
                         Text { x: 10 * sound.u; anchors.verticalCenter: parent.verticalCenter; text: sound.mics ? S.kindGlyph("mic") : S.kindGlyph(S.deviceKind(modelData))
                                font.family: ST.ICON_FONT; font.pixelSize: 16 * sound.u; color: parent.here ? sound.accent : "#adb5bd" }
                         T { x: 34 * sound.u; width: parent.width - 64 * sound.u; anchors.verticalCenter: parent.verticalCenter; text: S.deviceName(modelData) }
@@ -221,7 +221,7 @@ Item {
                     readonly property var audio: sound.audioOf(modelData)
                     readonly property bool muted: !!(audio && audio.muted)
                     readonly property real level: audio ? Math.min(1, audio.volume / S.maxVolume(sound.boost)) : 0
-                    width: rows.width; height: 42 * sound.u; radius: 14 * sound.u; color: ST.C.well
+                    width: rows.width; height: 42 * sound.u; radius: 14 * sound.u; color: QsSingletons.IslandTint.well
                     Rectangle { width: parent.width * rowItem.level; height: parent.height; radius: parent.radius
                                 color: rowItem.muted ? "#26ffffff" : Qt.rgba(sound.accent.r, sound.accent.g, sound.accent.b, 0.3) }
                     MouseArea {   // the whole row is the slider

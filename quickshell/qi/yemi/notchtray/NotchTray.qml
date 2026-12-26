@@ -71,7 +71,7 @@ Item {
         signal pressed()
         height: 28 * tray.u; width: row.implicitWidth + 22 * tray.u; radius: height / 2
         opacity: on ? 1 : 0.35
-        color: lit ? tray.accent : (ph.hovered ? ST.C.pillHover : ST.C.pill)
+        color: lit ? tray.accent : (ph.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill)
         RectangularShadow { anchors.fill: parent; z: -1; radius: pill.radius; offset.y: ST.SHADOW.pill.y; blur: ST.SHADOW.pill.blur; color: ST.C.shadowSoft }
         Row { id: row; anchors.centerIn: parent; spacing: 5 * tray.u
             Text { text: pill.glyph; font.family: ST.ICON_FONT; font.pixelSize: 14 * tray.u; color: pill.lit ? ST.C.ink : "#adb5bd"; anchors.verticalCenter: parent.verticalCenter }
@@ -137,7 +137,7 @@ Item {
                     Rectangle {
                         visible: !modelData.drop
                         anchors.fill: parent; anchors.margins: 4 * tray.u; radius: 14 * tray.u
-                        color: hitB.dropping ? "#26ffd60a" : parent.picked ? ST.C.pillHover : ST.C.well
+                        color: hitB.dropping ? "#26ffd60a" : parent.picked ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.well
                         border.width: parent.picked ? 2 : 0; border.color: tray.accent
                         FileThumb { item: modelData; preview: tray.preview(modelData); size: 46 * tray.u; accent: tray.accent
                                     anchors.horizontalCenter: parent.horizontalCenter; y: 10 * tray.u }
@@ -212,7 +212,7 @@ Item {
                     required property var modelData
                     readonly property bool picked: tray.selected.includes(modelData.path) || (!tray.selected.length && tray.current && tray.current.path === modelData.path)
                     width: list.width; height: 37 * tray.u; radius: ST.R.well * tray.u
-                    color: hitC.dropping ? "#26ffd60a" : picked ? ST.C.pillHover : "transparent"
+                    color: hitC.dropping ? "#26ffd60a" : picked ? QsSingletons.IslandTint.pillHover : "transparent"
                     FileThumb { item: modelData; preview: tray.preview(modelData); size: 28 * tray.u; accent: tray.accent; x: 6 * tray.u; anchors.verticalCenter: parent.verticalCenter }
                     T { x: 44 * tray.u; width: 250 * tray.u; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; font.weight: Font.DemiBold }
                     Dim { x: 304 * tray.u; width: 100 * tray.u; anchors.verticalCenter: parent.verticalCenter; text: Y.detail(modelData) }
@@ -235,7 +235,7 @@ Item {
         }
         NW.LiftCard {
             u: tray.u; x: 530 * tray.u; y: (parent.height + 10 * tray.u) / 2; width: parent.width - x; height: (parent.height - 10 * tray.u) / 2
-            Rectangle { anchors.fill: parent; anchors.margins: 10 * tray.u; radius: ST.R.well * tray.u; color: ST.C.well; border.width: 1.5; border.color: "#4a4b52"
+            Rectangle { anchors.fill: parent; anchors.margins: 10 * tray.u; radius: ST.R.well * tray.u; color: QsSingletons.IslandTint.well; border.width: 1.5; border.color: "#4a4b52"
                 Column { anchors.centerIn: parent; spacing: 3 * tray.u
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: "\u{f0552}"; font.family: ST.ICON_FONT; font.pixelSize: 26 * tray.u; color: ST.C.textDim }
                     Dim { anchors.horizontalCenter: parent.horizontalCenter; text: "Drop files here"; font.pixelSize: ST.T.md * tray.u }
@@ -248,7 +248,7 @@ Item {
         visible: !!ShelfState.notice
         anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: -16 * tray.u
         height: 22 * tray.u; width: noticeText.implicitWidth + 20 * tray.u; radius: height / 2
-        color: ST.C.pill
+        color: QsSingletons.IslandTint.pill
         Text { id: noticeText; anchors.centerIn: parent; text: ShelfState.notice; color: ShelfState.noticeError ? "#ffb4aa" : ST.C.text; font.pixelSize: ST.T.sm * tray.u }
     }
 

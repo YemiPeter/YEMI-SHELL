@@ -3,6 +3,7 @@
 import QtQuick
 import "../islandstyle.js" as ST
 import "notchcontrols.js" as N
+import "../../../singletons" as QsSingletons
 
 Rectangle {
     id: fader
@@ -15,7 +16,7 @@ Rectangle {
     property string family: ""
     property string label: N.percent(value) + "%"
     signal moved(real v)
-    radius: 26 * u; color: ST.C.well; clip: true
+    radius: 26 * u; color: QsSingletons.IslandTint.well; clip: true
     Rectangle {
         objectName: "faderFill"
         anchors.bottom: parent.bottom; width: parent.width; height: Math.max(parent.radius * 2 * (fader.value > 0.004 ? 1 : 0), parent.height * N.clamp01(fader.value))
