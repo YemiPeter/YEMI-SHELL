@@ -72,3 +72,14 @@ hl.layer_rule({
     match   = { namespace = "yemi-side-pill" },
     no_anim = true,
 })
+
+-- The island's Text grab and Colour picker (owner, 2026-12-26: "it takes extremely long for the overlay to
+-- appear"): slurp's area selector (namespace selection) and hyprpicker show at once, without the global
+-- layersIn bounce + slide.
+for _, ns in ipairs({ "selection", "hyprpicker" }) do
+    hl.layer_rule({
+        name    = "yemi-capture-anim-" .. ns,
+        match   = { namespace = ns },
+        no_anim = true,
+    })
+end

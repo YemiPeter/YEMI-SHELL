@@ -69,8 +69,8 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - **Text grab slow to show its area selector (2026-12-26, partly fixed):** the shell started slurp 0.35 s after the
   press (a pause only the colour picker needs; removed). Measured: slurp's overlay shows about 1 s after it starts,
   from a terminal or from the shell's service; Hyprland's global layersIn (bounce + slide) adds to it. A
-  `no_anim` layer rule for slurp and hyprpicker in `hypr/modules/shell-layers.lua` is proposed, waiting for the
-  owner's OK (it changes the live Hyprland config). The 12 s case in the log never ended (the shell restarted).
+  `no_anim` layer rule for slurp (namespace `selection`) and `hyprpicker` is now in `hypr/modules/shell-layers.lua`
+  (owner's OK, same day). The 12 s case in the log never ended (the shell restarted).
 - **Files opened in Firefox, 2026-12-26 (fixed):** the shell opened files with xdg-open, and the owner's system
   defaults point PDFs at qoder and folders at the Antigravity IDE (videos at VLC, which is a Flatpak), so files fell
   through to the browser. `scripts/open-with.py` now picks the app by kind: GNOME apps first on the owner's
