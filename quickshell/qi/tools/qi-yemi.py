@@ -2053,7 +2053,7 @@ def activitynodetail(s):
 patch('island-shelf/ActivityData.qml', activitynodetail)
 
 def rosanodetail(s):
-    if 'YEMI-Shell: no widget detail page' not in s:
+    if 'YEMI-Shell: no widget detail page' not in s and 'YEMI-Shell: Display and Volume cards' not in s:
         old = re.search(r'    Component\{id:widgetDetail;ShelfHome\{[^\n]*\}\}\n', s)
         assert old, 'widgetDetail component'
         s = s.replace(old.group(0), '    Component{id:widgetDetail;Item{}} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n')
