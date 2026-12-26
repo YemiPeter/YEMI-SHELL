@@ -109,7 +109,7 @@ bash quickshell/tests/qml/notchcamera.sh               # island Camera mirror: r
 bash quickshell/tests/qml/notchstorage.sh              # island Storage: throwaway home, disk numbers, folders by size, Clean up and Apps panels open
 bash quickshell/tests/qml/notchai.sh                   # island AI page: sample Claude usage + agent sessions in a throwaway home; A default, B, C, the agent row
 bash quickshell/tests/qml/notchcontrols.sh           # island Display, Volume and Power cards: stand-ins only (nothing real runs); horizon/wave default, dial, faders; Power tiles, hold to confirm
-bash quickshell/tests/qml/notchrest.sh               # the resting island: four clocks with the battery, music, timer, stopwatch, Pomodoro, meeting, charging, low battery and running hot faces
+bash quickshell/tests/qml/notchrest.sh               # the resting island: four clocks with the battery, music, timer, stopwatch, Pomodoro, meeting, charging, low battery, running hot and recording faces
 bash quickshell/tests/qml/heat.sh                    # services/Heat.qml with pretend sensors: hot after three readings, cools, fan, preview
 bash quickshell/tests/qml/notchnet.sh                  # island Wi-Fi and Bluetooth cards (stand-ins only): radar default, list, glow; device default, list, tiles; join, forget, pair
 bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Choice, Toggle, Section), the Settings frame in look A, pages left as they are

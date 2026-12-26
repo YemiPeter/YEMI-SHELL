@@ -22,5 +22,8 @@ Singleton {
  }
  Process {id:check;command:["kill","-0",String(root.pid)];onExited:code=>{root.active=code===0;if(!root.active)root.pid=0}}
  Timer {interval:1000;repeat:true;running:root.pid>0;onTriggered:{if(!check.running)check.running=true;root.elapsed=Math.max(0,Math.floor(Date.now()/1000-root.startedAt))}}
+ // YEMI-Shell: record stop hit (the resting face says whether a press is on its Stop key)
+ property var stopHit:null
+ function overStop(p){return typeof root.stopHit==="function" && root.stopHit(p)===true}
  function stop(){if(root.active)Quickshell.execDetached([Quickshell.shellDir+"/scripts/screen-record.sh","stop"])} // YEMI-Shell: island recorder
 }

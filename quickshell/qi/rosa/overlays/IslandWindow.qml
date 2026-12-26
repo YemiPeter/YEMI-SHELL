@@ -453,6 +453,8 @@ PanelWindow {
     // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")
     // YEMI-Shell: music tall: the resting island grows while a song plays
     readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop
+    // YEMI-Shell: record tall
+    readonly property bool restRecord: win.hub.kind === "record" && QsSingletons.Flags.islandRestRecord !== "off" && !win.wide && !win.liftPop
     // YEMI-Shell: heat tall
     readonly property bool restHot: QsSvc.Heat.hot && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop
     // YEMI-Shell: charge tall
@@ -1439,7 +1441,7 @@ PanelWindow {
         }
 
         // YEMI-Shell: pop-ups taller
-        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
+        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
         Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize
@@ -1896,6 +1898,7 @@ PanelWindow {
                     win.pressed=pressed
                     if(!pressed)return
                     // Leave notification swipes and expanded controls to their own handlers.
+                    if(win.restRecord && Recorder.overStop(point.scenePosition)){handledPress=true;Recorder.stop();return} // YEMI-Shell: Stop on the recording face
                     handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
                     if(handledPress)win.expandCompactActivity()
                 }

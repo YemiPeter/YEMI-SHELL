@@ -196,3 +196,16 @@ function heatFill(temp) { return Math.max(0, Math.min(1, ((+temp || 0) - 50) / 5
 function fanText(rpm, hasFan) { return !hasFan ? "" : rpm > 0 ? "fan " + Math.round(rpm / 100) * 100 : "fan off"; }
 // degrees the fan icon turns each step (25 a second): still when off, quicker with the real fan
 function fanTurn(rpm, max) { return rpm > 0 ? 6 + 24 * Math.min(1, rpm / (max || 5000)) : 0; }
+
+// ---- screen recording on the resting island (owner, 2026-12-26: "1, 2, 3, 5") --------------------------------------
+// stop (default: the time and a Stop key), dot, chip (the clock stays), camcorder; Flags.islandRestRecord, "off" leaves
+// rosa's small icon.
+var RECORDS = ["stop", "dot", "chip", "camcorder"];
+function normRecord(v) { return RECORDS.indexOf(v) >= 0 ? v : "stop"; }
+// "2:14", "1:02:14"
+function recTime(secs) {
+    var s = Math.max(0, Math.floor(+secs || 0)), h = Math.floor(s / 3600);
+    return h ? h + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60) : Math.floor(s / 60) + ":" + pad(s % 60);
+}
+// the camcorder's long counter: "00:02:14"
+function tape(secs) { var s = Math.max(0, Math.floor(+secs || 0)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60); }

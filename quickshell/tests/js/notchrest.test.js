@@ -185,3 +185,12 @@ test("running hot: three hot readings, cools below 78, red at 95, gauge and fan 
     assert.strictEqual(X.fanText(3015, true), "fan 3000"); assert.strictEqual(X.fanText(0, true), "fan off"); assert.strictEqual(X.fanText(3000, false), "");
     assert.strictEqual(X.fanTurn(0, 5800), 0); assert.ok(X.fanTurn(5000, 5800) > X.fanTurn(2000, 5800));
 });
+
+test("recording: the looks, the time, the camcorder's counter", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={RECORDS,normRecord,recTime,tape};", T);
+    const X = T.R;
+    assert.deepStrictEqual([...X.RECORDS], ["stop", "dot", "chip", "camcorder"]);
+    assert.strictEqual(X.normRecord("x"), "stop");
+    assert.strictEqual(X.recTime(134), "2:14"); assert.strictEqual(X.recTime(3734), "1:02:14"); assert.strictEqual(X.recTime(-3), "0:00");
+    assert.strictEqual(X.tape(134), "00:02:14"); assert.strictEqual(X.tape(3734), "01:02:14");
+});

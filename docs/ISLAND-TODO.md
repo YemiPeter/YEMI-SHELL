@@ -231,6 +231,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while plugged in (charging / full) | `islandRestCharge` | bolt, battery, ring, liquid, time, off |
       | Resting island on low battery | `islandRestLow` | bolt, battery, ring, liquid, time, off |
       | Resting island while running hot | `islandRestHot` | chip, gauge, embers, fan, off |
+      | Resting island while the screen is recorded | `islandRestRecord` | stop, dot, chip, camcorder, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -277,7 +278,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       9. Running hot. **Built 2026-12-26:** clock + flame chip with the degrees (default), gauge, embers rising behind
          the clock, the fan turning with the real one; amber from 85, red from 95. `Flags.islandRestHot`. Try it for
          20 s: `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland heat 86`
-      10. Screen recording
+      10. Screen recording. **Built 2026-12-26:** the time and a Stop key (default), red dot, the clock with a red chip,
+         camcorder. `Flags.islandRestRecord`. The owner: they "look good" but do not match their taste yet; they will
+         improve these designs later
       11. Camera or mic in use
       12. Do not disturb on
       13. Stay awake on
@@ -304,6 +307,9 @@ Resting island:
 - [ ] 7. Charging and full. Plug in. **Never seen live**, the liquid (redrawn 2026-12-26) above all.
 - [ ] 8. Low battery. On battery at 20 % and at 10 %. **Never seen live.**
 - [ ] 9. Running hot. Pretend heat for 20 s: `call rosaIsland heat 86` (amber), `heat 97` (red); then a real hot moment.
+- [ ] 10. Screen recording. Record an area; press Stop on the island; the video opens. The owner wants to improve this
+  design: ask what is off.
+- [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.
 

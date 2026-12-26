@@ -3781,6 +3781,73 @@ def rosagesturesicons(s):
 
 patch('ui/settings/pages/RosaPage.qml', rosagesturesicons)
 
+# Owner, 2026-12-26 ("1, 2, 3, 5"): while the screen is recorded the resting island shows it (RecordFace), Stop by default.
+# Flags.islandRestRecord. A press on Stop stops the recording; anywhere else opens the recording card as before.
+def rosarecorderhit(s):
+    if 'YEMI-Shell: record stop hit' not in s:
+        old = ' function stop(){if(root.active)'
+        assert s.count(old) == 1, 'recorder stop'
+        s = s.replace(old, ' // YEMI-Shell: record stop hit (the resting face says whether a press is on its Stop key)\n'
+                           ' property var stopHit:null\n'
+                           ' function overStop(p){return typeof root.stopHit==="function" && root.stopHit(p)===true}\n' + old)
+    return s
+
+patch('rosa/services/Recorder.qml', rosarecorderhit)
+
+def rosarestrecord(s):
+    if 'YEMI-Shell: record face' not in s:
+        old = '    readonly property bool restShown: '
+        assert s.count(old) == 1, 'restShown'
+        s = s.replace(old, '    // YEMI-Shell: record face (the screen being recorded while the island rests)\n'
+                           '    readonly property bool recordShown: pill.kind === "record" && !pill.flashing && !pill.newEvent && QsSingletons.Flags.islandRestRecord !== "off"\n' + old)
+        old = 'Math.max(pill.hotShown ? heatFace.implicitWidth'
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'Math.max(pill.recordShown ? recordFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth')
+        old = 'pill.persistentIndicator && !pill.timerShown && !pill.stopwatchShown'
+        assert s.count(old) == 1, 'persistent row'
+        s = s.replace(old, old + ' && !pill.recordShown')
+        old = 'readonly property bool musicShown: pill.compactMedia && '
+        assert s.count(old) == 1, 'musicShown'
+        s = s.replace(old, old + '!pill.recordShown && ')
+        old = '            NotchRest.HeatFace {\n'
+        assert s.count(old) == 1, 'heat face'
+        s = s.replace(old, '''            NotchRest.RecordFace {
+                id: recordFace
+                objectName: "recordFace"
+                anchors.centerIn: parent
+                width: implicitWidth
+                h: pill.height
+                look: QsSingletons.Flags.islandRestRecord
+                secs: Recorder.elapsed
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.recordShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+                Component.onCompleted: Recorder.stopHit = recordFace.hitsStop
+            }
+''' + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestrecord)
+
+def rosawinrecord(s):
+    if 'YEMI-Shell: record tall' not in s:
+        old = '    // YEMI-Shell: heat tall\n'
+        assert s.count(old) == 1, 'heat tall'
+        s = s.replace(old, '    // YEMI-Shell: record tall\n'
+                           '    readonly property bool restRecord: win.hub.kind === "record" && QsSingletons.Flags.islandRestRecord !== "off" && !win.wide && !win.liftPop\n' + old)
+        old = 'win.restCharge || win.restHot)'
+        assert s.count(old) == 1, 'pillH'
+        s = s.replace(old, 'win.restCharge || win.restHot || win.restRecord)')
+        old = '                    handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking\n'
+        assert s.count(old) == 1, 'press'
+        s = s.replace(old, '                    if(win.restRecord && Recorder.overStop(point.scenePosition)){handledPress=true;Recorder.stop();return} // YEMI-Shell: Stop on the recording face\n' + old)
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinrecord)
+
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
