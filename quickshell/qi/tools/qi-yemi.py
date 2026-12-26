@@ -2141,6 +2141,16 @@ def rosarestgrey(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosarestgrey)
 
+# ... and rosa's island window (the capsule you see at rest): the pop-ups' grey at rest too, not black.
+def rosawinrestgrey(s):
+    if 'YEMI-Shell: resting island grey' not in s:
+        old = '        : (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg\n'
+        assert s.count(old) == 1, 'window body colour'
+        s = s.replace(old, '        : "#ff1c1d21" // YEMI-Shell: resting island grey (owner, 2026-12-26: not black)\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinrestgrey)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

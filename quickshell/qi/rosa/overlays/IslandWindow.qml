@@ -434,7 +434,7 @@ PanelWindow {
     // YEMI-Shell: pop-ups grey
     readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
     property color bodyColor: win.liftPop ? "#ff1c1d21"
-        : (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
+        : "#ff1c1d21" // YEMI-Shell: resting island grey (owner, 2026-12-26: not black)
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
 
     readonly property color tint: {

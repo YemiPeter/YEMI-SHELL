@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 D = Path(__file__).resolve().parent.parent / "qi/rosa/overlays/IslandDashboard.qml"
+W = Path(__file__).resolve().parent.parent / "qi/rosa/overlays/IslandWindow.qml"
 
 
 class RestGrey(unittest.TestCase):
@@ -17,6 +18,12 @@ class RestGrey(unittest.TestCase):
     def test_top_light_on_the_resting_island(self):
         s = D.read_text()
         self.assertIn("opacity: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || ", s)
+
+
+    def test_island_window_at_rest_is_grey(self):
+        s = W.read_text()
+        self.assertIn(': "#ff1c1d21" // YEMI-Shell: resting island grey', s)
+        self.assertNotIn('IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg', s)
 
 
 if __name__ == "__main__":
