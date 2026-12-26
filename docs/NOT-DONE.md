@@ -59,6 +59,14 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+
+- **Notifications only reached the corner (2026-12-26, fixed).** Quickintosh's `settings-preferences.json`
+  `notifications.placement` defaults to `"corner"`, so `NotifService.pushPopup` never handed notifications to rosa's
+  island; only the corner banners showed. Now every notification goes to the island (patch `rosanotifpoproute`) and the
+  banners are off while rosa's island runs (`QuickintoshRoot.qml`). Open edge: when `islandProvider` is "rosa" but
+  rosa's island is not enabled yet (start-up cover), a notification goes to the island and is not shown. Also:
+  rosa's island draws a coloured glow, ring, rim and shadow in the app's colour; these are now off for grey
+  pop-ups (`rosanotifpopquiet`).
 - **Widget detail page removed, 2026-12-26 (owner):** `ShelfState.openDetail` now does nothing, so rosa's Action
   Ring entries that opened a widget (calculator, notes, focus, terminal, transcription, ring settings) do nothing
   when picked; the ring itself is rosa's and not on the owner's island by default. Rosa's system-stats activity
