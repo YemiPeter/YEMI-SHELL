@@ -1573,7 +1573,7 @@ PanelWindow {
             spread: -1 + 3 * win.beat + 3 * voice.value
             offset.y: 2 + 4 * morph.value
             color: Colors.alpha(win.tint, Math.min(0.9, aura.power))
-            visible: win.wideKind!=="media" && !win.droppyCompact && !win.powerQuiet && IslandConfig.s("glow") && aura.power > 0.005 && !win.hub.voiceSide && !pill.compactMedia
+            visible: win.wideKind!=="media" && !win.droppyCompact && !win.liftPop && IslandConfig.s("glow") && aura.power > 0.005 && !win.hub.voiceSide && !pill.compactMedia
             opacity: birth.value
 
             Behavior on color { ColorAnimation { duration: Motion.slow } }
@@ -1594,7 +1594,7 @@ PanelWindow {
             border.width: 1.5
             border.color: Colors.alpha(win.tint, 0.9)
             opacity: 0
-            visible: win.wideKind!=="media" && !win.droppyCompact && !win.powerQuiet && (opacity > 0.01)
+            visible: win.wideKind!=="media" && !win.droppyCompact && !win.liftPop && (opacity > 0.01)
 
             ParallelAnimation {
                 id: ringRun
@@ -1771,7 +1771,7 @@ PanelWindow {
             }
 
             IslandRim {
-                visible:win.wideKind!=="media" && !pill.newEvent
+                visible:win.wideKind!=="media" && !pill.newEvent && !win.liftPop // YEMI-Shell: pop-ups quiet
                 anchors.fill: parent
                 radius: surface.corner
                 thickness: IslandConfig.s("rimWidth")

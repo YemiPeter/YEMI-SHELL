@@ -2324,6 +2324,18 @@ def rosanotifpoproute(s):
 
 patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosanotifpoproute)
 
+def rosanotifpopquiet(s):
+    # No coloured glow, ring or rim round the island while a grey pop-up shows (the notification card glowed in
+    # the app's colour); the island is one calm grey piece like the other pop-ups.
+    s = s.replace('!win.droppyCompact && !win.powerQuiet && IslandConfig.s("glow")', '!win.droppyCompact && !win.liftPop && IslandConfig.s("glow")')
+    s = s.replace('!win.droppyCompact && !win.powerQuiet && (opacity > 0.01)', '!win.droppyCompact && !win.liftPop && (opacity > 0.01)')
+    old = '                visible:win.wideKind!=="media" && !pill.newEvent\n                anchors.fill: parent\n                radius: surface.corner\n'
+    if s.count(old) == 1:
+        s = s.replace(old, '                visible:win.wideKind!=="media" && !pill.newEvent && !win.liftPop // YEMI-Shell: pop-ups quiet\n                anchors.fill: parent\n                radius: surface.corner\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosanotifpopquiet)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
