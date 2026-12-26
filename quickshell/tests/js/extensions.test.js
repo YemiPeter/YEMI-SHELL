@@ -7,12 +7,12 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/extensions/extensions.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,HEAD_H,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine,toolHeight,POMODORO,stepValue,progress,phaseName,timerMinutes,minutesLabel,addLap,fileTitle};", C);
+vm.runInNewContext(src + "\nthis.X={CATALOG,ORDER,ICON,CELL,CELL_H,VISIBLE,MARGIN,HEAD_H,TOOL_H,GAP,size,item,isTool,normalize,clock,stopwatch,TIMER_PRESETS,WARMTH,nearestWarmth,calcInput,calcAnswer,pomodoroLine,noteLine,toolHeight,shown,POMODORO,stepValue,progress,phaseName,timerMinutes,minutesLabel,addLap,fileTitle};", C);
 const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
 test("the owner's list: 1 to 17 without Screenshot, Wallpaper and Widgets", () => {
-    assert.strictEqual(X.ORDER.length, 21);   // the owner's 14 + Sound, Weather, Camera, Live, Stats, AI, Storage
+    assert.strictEqual(X.ORDER.length, 23);   // the owner's 14 + Sound, Display, Volume, Weather, Camera, Live, Stats, AI, Storage
     for (const gone of ["screenshot", "wallpaper", "widgets"]) assert.ok(!X.CATALOG[gone], gone);
     for (const k of X.ORDER) {
         const it = X.CATALOG[k];
@@ -58,8 +58,8 @@ test("a saved order: known keys once, new ones added at the end", () => {
     assert.deepStrictEqual(J(X.normalize(null)), J(X.ORDER));
     const n = X.normalize(["dnd", "record", "dnd", "screenshot"]);
     assert.deepStrictEqual(J(n.slice(0, 2)), ["dnd", "record"]);
-    assert.strictEqual(n.length, 21);
-    assert.strictEqual(new Set(n).size, 21);
+    assert.strictEqual(n.length, 23);
+    assert.strictEqual(new Set(n).size, 23);
     assert.deepStrictEqual(J(X.normalize({ length: 1, 0: "notes" }).slice(0, 1)), ["notes"]);  // a list from flags.json
 });
 
@@ -124,4 +124,12 @@ test("Timer minutes, laps and recording names", () => {
     const laps = X.addLap(X.addLap([], 1000), 3500);
     assert.deepStrictEqual(J(laps), [{ n: 2, at: 3500, split: 2500 }, { n: 1, at: 1000, split: 1000 }]);
     assert.strictEqual(X.fileTitle("/home/y/Videos/Screen recording 2026-12-26 10-01-02.mp4"), "Screen recording 2026-12-26 10-01-02");
+});
+
+test("the Display and Volume cards: views of page 13, shown unless their setting is turned off", () => {
+    assert.deepStrictEqual(J([X.CATALOG.display.page, X.CATALOG.display.view, X.CATALOG.volume.view]), [13, "display", "volume"]);
+    assert.strictEqual(X.shown(X.ORDER, { islandDisplayCard: true, islandVolumeCard: true }).length, 23);
+    const off = X.shown(X.ORDER, { islandDisplayCard: false, islandVolumeCard: true });
+    assert.ok(!off.includes("display") && off.includes("volume") && off.length === 22);
+    assert.strictEqual(X.shown(X.ORDER, {}).length, 23);
 });

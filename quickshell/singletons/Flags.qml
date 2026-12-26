@@ -101,6 +101,10 @@ Singleton {
     property alias pomodoroLongBreak: adapter.pomodoroLongBreak
     property alias pomodoroRounds: adapter.pomodoroRounds
     property alias islandAiAgent: adapter.islandAiAgent
+    property alias islandDisplayCard: adapter.islandDisplayCard
+    property alias islandVolumeCard: adapter.islandVolumeCard
+    property alias islandDisplayLook: adapter.islandDisplayLook
+    property alias islandVolumeLook: adapter.islandVolumeLook
     property alias appFamily: adapter.appFamily
     property alias islandClipLook: adapter.islandClipLook
     property alias islandLiveLook: adapter.islandLiveLook
@@ -296,6 +300,10 @@ Singleton {
             property int pomodoroLongBreak: 15
             property int pomodoroRounds: 4
             property string islandAiAgent: ""
+            property bool islandDisplayCard: true
+            property bool islandVolumeCard: true
+            property string islandDisplayLook: "horizon"
+            property string islandVolumeLook: "wave"
             property string appFamily: "auto"
             property string islandClipLook: "board"
             property string islandLiveLook: "list"

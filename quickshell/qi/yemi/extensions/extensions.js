@@ -21,6 +21,10 @@ var CATALOG = {
     notes:     { title: "Notes",         icon: "edit-3",    kind: "tool",   tint: ["#ffe066", "#f08c00"] },
     clipboard: { title: "Clipboard",     icon: "clipboard", kind: "page",   page: 7, tint: ["#748ffc", "#3b5bdb"] },
     sound:     { title: "Sound",         icon: "volume-2",  kind: "page",   page: 10, tint: ["#63e6be", "#0c8599"] },   // Sound sources (2026-12-25)
+    // the Display and Volume cards (rosa's page 13; owner, 2026-12-26). `flag`: the setting that shows the icon
+    // (on by default; a Settings switch to turn them off comes later).
+    display:   { title: "Display",       icon: "sun",       kind: "view",   page: 13, view: "display", flag: "islandDisplayCard", tint: ["#ffd43b", "#f08c00"] },
+    volume:    { title: "Volume",        icon: "volume",    kind: "view",   page: 13, view: "volume", flag: "islandVolumeCard", tint: ["#b197fc", "#5f3dc4"] },
     // Pages with no tab and no Home card of their own (owner, 2026-12-26: "any card that is not in the main
     // home and the icon dock under the island")
     weather:   { title: "Weather",       icon: "cloud",      kind: "page",   page: 1, tint: ["#74c0fc", "#1971c2"] },
@@ -35,7 +39,7 @@ var CATALOG = {
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
 var ORDER = ["record", "color", "text", "pomodoro", "timer", "stopwatch", "awake",
-             "calc", "notes", "clipboard", "sound", "weather", "camera", "live", "stats", "ai", "storage",
+             "calc", "notes", "clipboard", "sound", "display", "volume", "weather", "camera", "live", "stats", "ai", "storage",
              "emoji", "night", "dnd", "settings"];
 
 // Sizes on the island (scale 1). CELL: one icon with its name; ICON: the app icon's side.
@@ -77,6 +81,11 @@ function normalize(list) {
     }
     for (var j = 0; j < ORDER.length; j++) if (out.indexOf(ORDER[j]) < 0) out.push(ORDER[j]);
     return out;
+}
+
+// The icons shown: every one whose setting (`flag`) is not turned off.
+function shown(list, flags) {
+    return (list || []).filter(function (k) { var i = CATALOG[k]; return !!i && !(i.flag && flags && flags[i.flag] === false); });
 }
 
 // m:ss, or h:mm:ss past an hour; never negative.

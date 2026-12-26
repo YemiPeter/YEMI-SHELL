@@ -2092,6 +2092,30 @@ def rosaaiagents(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaaiagents)
 
+# Owner, 2026-12-26: the Display and Volume cards (qi/yemi/notchcontrols) on rosa's empty page 13 (it held the
+# widget detail page, removed); Extensions opens it on one of them (notchGo(13, "display" | "volume")).
+def rosacontrols(s):
+    s = add_import(s, 'import "../../yemi/notchcontrols" as NotchControls')
+    if 'YEMI-Shell: Display and Volume cards' not in s:
+        old = 'Component{id:widgetDetail;Item{}} // YEMI-Shell: no widget detail page (owner, 2026-12-26)'
+        assert old in s, 'widgetDetail'
+        s = s.replace(old, 'Component{id:widgetDetail; /* YEMI-Shell: Display and Volume cards */ NotchControls.NotchControls{u:1;kind:panel.controlsKind}}')
+        old = '    function notchGo(page, view){ panel.selectPage(page); if(page===0){'
+        assert old in s, 'notchGo'
+        s = s.replace(old, '    property string controlsKind: "display" // YEMI-Shell: which card page 13 shows\n'
+                           '    function notchGo(page, view){ if(page===13)panel.controlsKind=view; panel.selectPage(page); if(page===0){')
+        n = len(re.findall(r'13:\(\[[^\]]*\]\.includes\((?:panel\.)?detailWidget\) \? 620:380\)', s))
+        assert n == 2, '13 width %d' % n
+        s = re.sub(r'13:\(\[[^\]]*\]\.includes\((?:panel\.)?detailWidget\) \? 620:380\)', '13:800', s)
+        assert s.count('13:panel.detailBodyHeight') == 2, '13 height'
+        s = s.replace('13:panel.detailBodyHeight', '13:300')
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===13')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosacontrols)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

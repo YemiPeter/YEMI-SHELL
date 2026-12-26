@@ -180,7 +180,14 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [x] Stats (2026-12-26): ping in the network footer; a Power tile (tap: Saver, Balanced, Performance) in place
       of Load (the load is under the uptime); a quit key on each busy app (tap, "Quit?", tap again)
 - [ ] Stats: heat warning on the closed island
-- [ ] Volume: a setting to choose the display; brightness controls on the island
+- [x] Brightness and volume controls on the island (2026-12-26): a Display card (brightness, Night light, warmth,
+      quick levels) and a Volume card (volume, mute, outputs, mic, apps playing) on rosa's page 13, from two new
+      Extensions icons. Three looks each, C the default (Display `horizon`, Volume `wave`; A `dial`, B `faders`).
+      On by default (`Flags.islandDisplayCard` / `islandVolumeCard`).
+- [ ] Settings: a switch to turn the Display and Volume cards off, and to pick their look (owner: later). The owner
+      wants them for the single-island style above all; in the Mac style they are on now but can be turned off
+      once the switch exists. The single-island style (modules/island) should get the same cards when it is worked on.
+- [ ] Volume: a setting to choose the volume pop-up (strip or edge pill; Auto today)
 - [ ] From the references: live activities in the closed notch (music bars, timer, "meeting in 4m"); a
       full Claude card; a devices card
 - [ ] Settings switches the owner said "later" to: the music look (3D / clay / glass), the volume display

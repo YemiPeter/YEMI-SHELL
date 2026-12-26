@@ -98,7 +98,7 @@ bash quickshell/tests/qml/notchpower.sh                # island power: split not
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
 bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
 bash quickshell/tests/qml/notchwidgets.sh              # island widget strip: default cards, edit (remove, move), add, saved list, own tab row
-bash quickshell/tests/qml/extensions.sh                # island Extensions: 21 icons, tools open under the row, stopwatch, timer, notes, DND, clipboard page
+bash quickshell/tests/qml/extensions.sh                # island Extensions: 23 icons, tools open under the row, stopwatch, timer, notes, DND, clipboard page
 bash quickshell/tests/qml/notchweather.sh              # island Weather (layout C): now, hours, four tiles, the week, rain streaks, no-data dashes
 bash quickshell/tests/qml/powersaver.sh                # low battery safety net (pretend battery, never the real mode), Saver tap check, tap opens Home
 bash quickshell/tests/qml/notchnotif.sh                # island Notifications: B (apps, open a row, empty), C (stacks spread and fold), one Do Not Disturb
@@ -108,6 +108,7 @@ bash quickshell/tests/qml/notchclip.sh                 # island Clipboard: board
 bash quickshell/tests/qml/notchcamera.sh               # island Camera mirror: real camera kept off; closed, open, keys, Stop, hiding turns it off
 bash quickshell/tests/qml/notchstorage.sh              # island Storage: throwaway home, disk numbers, folders by size, Clean up and Apps panels open
 bash quickshell/tests/qml/notchai.sh                   # island AI page: sample Claude usage + agent sessions in a throwaway home; A default, B, C, the agent row
+bash quickshell/tests/qml/notchcontrols.sh           # island Display and Volume cards: stand-ins only; horizon and wave by default, dial, faders; taps and drags
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
 bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)
 bash quickshell/tests/qml/notifpop.sh                  # a notification arriving on the island: drop card (default), glance, stack; banners off

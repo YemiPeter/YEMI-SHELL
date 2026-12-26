@@ -103,6 +103,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   run reads every Claude Code session file of the last two weeks (about 7 s here); later runs reuse a cache in
   ~/.cache/yemi-shell/agent-sessions-cache.json and take about 1.5 s (the busy session's file changes all the time).
   Codex and Gemini have settings folders but are not installed, so they are not listed.
+- **Display and Volume cards, 2026-12-26 (new):** tested with stand-ins only (the real screen, Night light and
+  sound were never changed in tests). The Volume card's buds tile shows "Bluetooth", not the buds' battery. Night
+  light has no sunset schedule (hyprsunset is on or off), so the faders look offers warmth presets instead of
+  "Off / Sunset / Always" from the preview. Dragging the brightness runs brightnessctl at most every 60 ms.
 - **Small leftovers, 2026-12-26 (new):** the Music player switch was checked only with one player open (the pill
   hides then); two players at once were not tried. Stats' ping sends one small ping to 1.1.1.1 every 5 s while the
   network graph shows (nothing about the user; Cloudflare sees the address). The quit key quits every process of
