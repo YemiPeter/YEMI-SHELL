@@ -75,6 +75,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   (`Motion.isleOpenResponse` 0.46, `isleWidthResponse` 0.38, damping 0.86). Card 2's moving pictures keep running while
   the Settings window is open (~39% of a core there; not the island lag: pausing Settings did not change Hyprland).
   Plan: stop the endless idle redraws, firmer morph springs, card 2 pictures only while the window is in front.
+- **Settings → Dynamic Island, Gestures and Contextual icons (2026-12-26, the owner's design):** rosa's "Navigation &
+  Favorites" became "Gestures": one switch, Swipe between pages (rosa's `navigationGestures`: with the island open, a
+  two-finger touchpad swipe flips Home → File tray → Extensions), kept for others and turned off for the owner. Rosa's
+  long "Contextual Icons" card became one switch (rosa's `iconPolicySmart`, "Automatic contextual icons"; there is no
+  setting that hides the side icons completely; sizes, state icons and overrides keep their values). `look/SwitchTile`
+  hints wrap to two lines.
 - **Settings → Dynamic Island, cards dropped (2026-12-26, owner):** Media color, Command Center (Extensions replaces it)
   and Automatic hiding are gone from the page (patch `rosadropcards`); their settings keep their current values. Kept for
   now: Navigation & Favorites (the owner is weighing the touchpad swipe), Contextual Icons, Dashboard (needed to edit

@@ -12,10 +12,11 @@ Rectangle {
     signal toggled(bool on)
     readonly property var lk: QsSingletons.Look
     Layout.fillWidth: true
-    implicitHeight: 56 * u; radius: 14 * u; color: lk.well
-    Column { x: 14 * tile.u; anchors.verticalCenter: parent.verticalCenter; width: parent.width - sw.width - 40 * tile.u
+    implicitHeight: Math.max(56 * u, words.implicitHeight + 20 * u); radius: 14 * u; color: lk.well
+    Column { id: words; x: 14 * tile.u; anchors.verticalCenter: parent.verticalCenter; width: parent.width - sw.width - 40 * tile.u
         Text { width: parent.width; text: tile.label; color: tile.lk.text; font.family: tile.lk.font; font.pixelSize: tile.lk.size.lg * tile.u; font.weight: Font.DemiBold; elide: Text.ElideRight }
-        Text { width: parent.width; visible: !!tile.hint; text: tile.hint; color: tile.lk.textDim; font.family: tile.lk.font; font.pixelSize: tile.lk.size.xs * tile.u; elide: Text.ElideRight } }
+        Text { width: parent.width; visible: !!tile.hint; text: tile.hint; color: tile.lk.textDim; font.family: tile.lk.font; font.pixelSize: tile.lk.size.xs * tile.u
+               wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight } }
     Toggle { id: sw; objectName: "switch-" + tile.label; u: tile.u; checked: tile.checked; onToggled: on => tile.toggled(on)
              anchors.right: parent.right; anchors.rightMargin: 12 * tile.u; anchors.verticalCenter: parent.verticalCenter }
 }

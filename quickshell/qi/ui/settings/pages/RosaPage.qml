@@ -42,8 +42,9 @@ ContentPage {
     // YEMI-Shell: cards dropped (owner, 2026-12-26): Media color, Command Center, Automatic hiding
     // YEMI-Shell: workspaces card (card 3, the owner's design)
     YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
-    ContentSection{visible:root.islandOn;title:I18n.tr("Navigation & Favorites");NavigationSettings{Layout.fillWidth:true;settingsPage:true}}
-    ContentSection{visible:root.islandOn;title:I18n.tr("Contextual Icons");IconSettings{Layout.fillWidth:true;settingsPage:true}}
+    // YEMI-Shell: gestures and icons (the owner's cards)
+    YemiCards.GesturesCard { Layout.fillWidth: true; visible: root.islandOn; nav: ShelfNavigation }
+    YemiCards.ContextIconsCard { Layout.fillWidth: true; visible: root.islandOn; policy: ActivityIconPolicy }
 
     ContentSection {
         visible: root.islandOn

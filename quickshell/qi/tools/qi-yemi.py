@@ -3765,6 +3765,22 @@ def rosadropcards(s):
 
 patch('ui/settings/pages/RosaPage.qml', rosadropcards)
 
+# Owner, 2026-12-26: "Navigation & Favorites" becomes "Gestures" (one switch: swipe between the open island's pages, off
+# for the owner) and "Contextual Icons" becomes one switch (qi/yemi/settingspages/GesturesCard.qml, ContextIconsCard.qml).
+def rosagesturesicons(s):
+    if 'YEMI-Shell: gestures and icons' in s:
+        return s
+    s, n = re.subn(r'(?m)^    ContentSection\{(?:visible:root\.islandOn;)?title:I18n\.tr\("Navigation & Favorites"\);NavigationSettings\{[^\n]*\n',
+                   '    // YEMI-Shell: gestures and icons (the owner\'s cards)\n'
+                   '    YemiCards.GesturesCard { Layout.fillWidth: true; visible: root.islandOn; nav: ShelfNavigation }\n', s, count=1)
+    assert n == 1, 'navigation section'
+    s, n = re.subn(r'(?m)^    ContentSection\{(?:visible:root\.islandOn;)?title:I18n\.tr\("Contextual Icons"\);IconSettings\{[^\n]*\n',
+                   '    YemiCards.ContextIconsCard { Layout.fillWidth: true; visible: root.islandOn; policy: ActivityIconPolicy }\n', s, count=1)
+    assert n == 1, 'icons section'
+    return s
+
+patch('ui/settings/pages/RosaPage.qml', rosagesturesicons)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

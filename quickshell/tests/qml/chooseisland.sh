@@ -25,11 +25,15 @@ ShellRoot {
         property var vals: ({ surfaceMode: "island", externalSurfaceMode: "island", interactionPreset: "custom", shelfMaterial: "dynamic", shelfWidth: 640, shelfHeight: 490, shelfOpenOnHover: false, srcDesk: true })
         function s(n) { return vals[n] }
         function setStyle(n, v) { var o = Object.assign({}, vals); o[n] = v; vals = o } }
+    QtObject { id: navStub; property bool gestures: true; function set(k, v) { if (k === "navigationGestures") gestures = v } }
+    QtObject { id: polStub; property var p: ({ iconPolicySmart: true }); function option(k) { return p[k] } function set(k, v) { var o = Object.assign({}, p); o[k] = v; p = o } }
     FloatingWindow {
-        implicitWidth: 760; implicitHeight: 800; color: "#17181b"
-        Rectangle { id: shot; width: 760; height: 800; color: "#17181b"
+        implicitWidth: 760; implicitHeight: 900; color: "#17181b"
+        Rectangle { id: shot; width: 760; height: 900; color: "#17181b"
             SP.ChooseIslandCard { id: card; x: 22; y: 22; width: 716; config: cfg; screens: 1 }
-            SP.WorkspacesCard { id: ws; x: 22; y: 640; width: 716; config: cfg } }
+            SP.WorkspacesCard { id: ws; x: 22; y: 640; width: 716; config: cfg }
+            SP.GesturesCard { id: gestCard; x: 22; y: 760; width: 350; nav: navStub }
+            SP.ContextIconsCard { id: iconCard; x: 388; y: 760; width: 350; policy: polStub } }
     }
     function find(item, name) {
         if (!item) return null;
@@ -77,6 +81,10 @@ ShellRoot {
         () => { if (cfg.vals.shelfOpenOnHover !== false) bad.push("Click did not turn it off");
                 var sw = find(ws, "switch-Workspace pop-up"); if (!sw || !sw.checked) bad.push("the workspace pop-up switch is not on"); tap(sw) },
         () => { if (cfg.vals.srcDesk !== false) bad.push("the workspace pop-up switch did not turn it off");
+                var g = find(gestCard, "switch-Swipe between pages"); if (!g || !g.checked) bad.push("the swipe switch does not show on"); tap(g) },
+        () => { if (navStub.gestures !== false) bad.push("the swipe switch did not turn the gesture off");
+                var i = find(iconCard, "switch-Contextual icons"); if (!i || !i.checked) bad.push("the contextual icons switch does not show on"); tap(i) },
+        () => { if (polStub.p.iconPolicySmart !== false) bad.push("the contextual icons switch did not turn them off");
                 console.log("RESULT CHOOSEISLAND " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     ]
     Timer { interval: 400; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }
@@ -90,6 +98,10 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT CHOOSEISLAND ok'; then
     printf '%s\n' "$log" | grep 'RESULT CHOOSEISLAND' || printf '%s\n' "$log" | tail -20
     fail=1
 fi
+grep -qF 'YemiCards.GesturesCard { Layout.fillWidth: true; visible: root.islandOn; nav: ShelfNavigation }' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
+  && grep -qF 'YemiCards.ContextIconsCard { Layout.fillWidth: true; visible: root.islandOn; policy: ActivityIconPolicy }' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
+  && ! grep -qF 'NavigationSettings{' "$qs_root/qi/ui/settings/pages/RosaPage.qml" && ! grep -qF 'IconSettings{' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
+  || { echo "the Gestures and Contextual icons cards are not in place"; fail=1; }
 grep -qF 'YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
   && ! grep -qF 'workspaceIndicators' "$qs_root/qi/ui/settings/pages/RosaPage.qml" "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "card 3 Workspaces is not in place, or rosa's workspace dots are still on the island"; fail=1; }
