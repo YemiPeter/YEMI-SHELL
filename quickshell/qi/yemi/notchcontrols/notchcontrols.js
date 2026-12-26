@@ -164,3 +164,24 @@ function liquid(w, h, level, phase, amp, dir, waves) {
     }
     return pts;
 }
+
+// The Log out bar's pour (owner, 2026-12-26: "do more on the logout"): liquid pushing along a thin bar with a
+// rounded, bulging front (a meniscus) that wobbles, not a zigzag. Where the front's tip is, and the outline.
+function pourFront(w, level, bulge) { var b = bulge || 0; return clamp01(level) * (w + b) - b * (level > 0 ? 0.5 : 1); }
+function pour(w, h, level, phase, bulge, wobble) {
+    var f = clamp01(level), pts = [{ x: 0, y: 0 }], n = 24;
+    if (f <= 0) return [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: h }];
+    var b = (bulge || 0) * (f < 1 ? 1 : 0), wb = (wobble || 0) * (f < 1 ? 1 : 0);
+    var base = f * (w + b) - b;          // the front's back edge; the bulge reaches b further
+    for (var i = 0; i <= n; i++) {
+        var t = i / n;
+        var x = base + b * Math.sin(Math.PI * t) + wb * Math.sin(2 * Math.PI * 0.9 * t + phase) * Math.sin(Math.PI * t);
+        pts.push({ x: f >= 1 ? w : Math.max(0, x), y: t * h });
+    }
+    pts.push({ x: 0, y: h });
+    return pts;
+}
+function countdown(progress, holdMs) {
+    var s = Math.max(0, (1 - clamp01(progress)) * (holdMs || HOLD_MS) / 1000);
+    return "Logging out in " + s.toFixed(1) + " s";
+}

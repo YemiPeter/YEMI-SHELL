@@ -157,16 +157,22 @@ Item {
                 anchors.fill: parent; radius: 14 * pw.u
                 color: lma.containsMouse ? ST.C.pillHover : ST.C.pill
                 Behavior on color { ColorAnimation { duration: 140 } }
-                Liquid { objectName: "powerLogoutFill"; anchors.fill: parent; level: lhold.progress; dir: "right"; amp: 5 * pw.u
-                         c0: "#ffa8c5"; c1: "#d6336c" }
-                G { x: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: N.ACTIONS.logout.glyph; font.pixelSize: 18 * pw.u
-                    color: lhold.progress > 0 ? "white" : ST.C.text }
-                T { x: 42 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: "Log out"; font.weight: Font.DemiBold }
-                Dim { anchors.right: parent.right; anchors.rightMargin: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter
-                      text: lhold.progress > 0 ? "Keep holding…" : "Hold: your apps close"; font.pixelSize: ST.T.xs * pw.u
-                      color: lhold.progress > 0 ? "#ffd8d8" : ST.C.textDim }
+                Pour { id: pour; objectName: "powerLogoutFill"; anchors.fill: parent; level: lhold.progress; bulge: 16 * pw.u; wobble: 3 * pw.u }
+                // the arrow rides on the front of the liquid
+                G { objectName: "powerLogoutArrow"
+                    x: Math.max(14 * pw.u, Math.min(countText.x - 30 * pw.u, pour.front - 30 * pw.u)); anchors.verticalCenter: parent.verticalCenter
+                    text: N.ACTIONS.logout.glyph; font.pixelSize: 18 * pw.u
+                    color: lhold.progress > 0 ? "white" : ST.C.text
+                    Behavior on x { enabled: lhold.progress === 0; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } } }
+                T { x: 42 * pw.u; anchors.verticalCenter: parent.verticalCenter; text: "Log out"; font.weight: Font.DemiBold
+                    opacity: lhold.progress > 0.04 ? 0 : 1
+                    Behavior on opacity { NumberAnimation { duration: 140 } } }
+                Dim { id: countText; anchors.right: parent.right; anchors.rightMargin: 14 * pw.u; anchors.verticalCenter: parent.verticalCenter
+                      text: lhold.progress > 0 ? N.countdown(lhold.progress, N.HOLD_MS) : "Hold: your apps close"; font.pixelSize: ST.T.xs * pw.u
+                      font.weight: lhold.progress > 0 ? Font.DemiBold : Font.Normal; font.features: { "tnum": 1 }
+                      color: pour.front > countText.x + 12 * pw.u ? "white" : lhold.progress > 0 ? "#ffd0e0" : ST.C.textDim }
             }
-            Hold { id: lhold; objectName: "powerHold-logout"; needed: true; pressed: lma.pressed; onDone: pw.run("logout") }
+            Hold { id: lhold; objectName: "powerHold-logout"; needed: true; pressed: lma.pressed; onDone: { pour.flash(); pw.run("logout") } }
             MouseArea { id: lma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor }
         }
     }

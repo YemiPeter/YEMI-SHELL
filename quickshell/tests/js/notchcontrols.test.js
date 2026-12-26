@@ -124,3 +124,18 @@ test("the liquid: rises from the bottom or pours from the left, calm when empty 
     const xs = right.slice(1, -1).map(p => p.x);
     assert.ok(Math.abs(xs.reduce((a, b) => a + b, 0) / xs.length - 50) < 8, "a quarter of the way along");
 });
+
+test("the Log out pour: a rounded front that bulges forward in the middle, and a countdown", () => {
+    const P = {}; vm.runInNewContext(src + "\nthis.N={pour,pourFront,countdown,HOLD_MS};", P);
+    const pts = P.N.pour(300, 44, 0.5, 0, 14, 0);
+    const front = pts.slice(1, -1);
+    const mid = front[Math.floor(front.length / 2)].x, top = front[0].x, bottom = front[front.length - 1].x;
+    assert.ok(mid > top + 10 && mid > bottom + 10, "the middle bulges forward");
+    assert.ok(Math.abs(top - bottom) < 0.5, "top and bottom level");
+    assert.ok(Math.abs(mid - 157) < 3, "about half way (with the bulge)");
+    assert.ok(P.N.pour(300, 44, 1, 0, 14, 3).slice(1, -1).every(p => p.x === 300), "full: flat to the end");
+    assert.ok(P.N.pour(300, 44, 0, 0, 14, 3).every(p => p.x === 0), "empty: nothing");
+    assert.strictEqual(P.N.countdown(0, 1200), "Logging out in 1.2 s");
+    assert.strictEqual(P.N.countdown(0.5, 1200), "Logging out in 0.6 s");
+    assert.strictEqual(P.N.countdown(1, 1200), "Logging out in 0.0 s");
+});
