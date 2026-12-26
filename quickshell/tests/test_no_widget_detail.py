@@ -11,7 +11,7 @@ QI = Path(__file__).resolve().parent.parent / "qi"
 class NoWidgetDetail(unittest.TestCase):
     def test_open_detail_does_nothing(self):
         s = (QI / "services/ShelfState.qml").read_text()
-        self.assertIn("function openDetail(key){} // YEMI-Shell: no widget detail page", s)
+        self.assertIn("function openDetail(key){if(key==='aiStats')reveal(9)} // YEMI-Shell: no widget detail page", s)   # AI stats opens the AI page
         self.assertNotIn("reveal(13)", s)
 
     def test_page_13_is_empty(self):

@@ -94,6 +94,7 @@ Singleton {
     property alias islandNotifPop: adapter.islandNotifPop
     property alias islandTrayLook: adapter.islandTrayLook
     property alias islandSoundLook: adapter.islandSoundLook
+    property alias islandAiLook: adapter.islandAiLook
     property alias islandClipLook: adapter.islandClipLook
     property alias islandLiveLook: adapter.islandLiveLook
     property alias islandAwakeLook: adapter.islandAwakeLook
@@ -281,6 +282,7 @@ Singleton {
             property string islandNotifPop: "drop"
             property string islandTrayLook: "big"
             property string islandSoundLook: "devices"
+            property string islandAiLook: "sessions"
             property string islandClipLook: "board"
             property string islandLiveLook: "list"
             property string islandAwakeLook: "ruler"

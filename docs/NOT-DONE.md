@@ -67,6 +67,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   rosa's island is not enabled yet (start-up cover), a notification goes to the island and is not shown. Also:
   rosa's island draws a coloured glow, ring, rim and shadow in the app's colour; these are now off for grey
   pop-ups (`rosanotifpopquiet`).
+- **AI page, 2026-12-26 (new):** Amp keeps its sessions online, so the page shows only whether Amp is installed or
+  running. Claude Code sessions show tokens but no cost (its session files do not hold a cost). The reader's first
+  run reads every Claude Code session file of the last two weeks (about 7 s here); later runs reuse a cache in
+  ~/.cache/yemi-shell/agent-sessions-cache.json and take about 1.5 s (the busy session's file changes all the time).
+  Codex and Gemini have settings folders but are not installed, so they are not listed.
 - **Widget detail page removed, 2026-12-26 (owner):** `ShelfState.openDetail` now does nothing, so rosa's Action
   Ring entries that opened a widget (calculator, notes, focus, terminal, transcription, ring settings) do nothing
   when picked; the ring itself is rosa's and not on the owner's island by default. Rosa's system-stats activity

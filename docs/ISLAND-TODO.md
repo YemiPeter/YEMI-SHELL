@@ -106,8 +106,12 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [x] **Widget detail pages removed** (owner, 2026-12-26): rosa's "open this widget bigger" page (page 13) is gone,
       with the rosa widgets never converted (stocks, sales, break reminders). A system-stats activity opens Home's
       Stats view instead.
-- [ ] **AI page** (owner, 2026-12-26, in place of rosa's AI stats): (1) Claude: usage, building on the Claude
-      stats card; (2) sessions from OpenCode, Kilo and the other coding CLIs installed. Previews first.
+- [x] **AI page** (owner, 2026-12-26, in place of rosa's AI stats; `qi/yemi/notchai/`, on rosa's spare page 9):
+      Claude's 5-hour and weekly limits, and the coding agents (Claude Code, OpenCode, Kilo, Goose, Amp) read by
+      `scripts/agent-sessions.py` (read only). Three looks, all built: A "sessions" (default) Claude card + every
+      agent's latest sessions; B "agents" a Claude strip + one card per agent; C "today" Claude card + today's
+      numbers + the latest sessions. The look is `Flags.islandAiLook`. Opened from the AI icon in Extensions.
+- [ ] A switch for the AI page look (A, B or C) (owner: later, with the other look switches).
 
 ## 3. Rosa's pop-ups on the island not redesigned yet
 

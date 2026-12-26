@@ -27,6 +27,7 @@ var CATALOG = {
     camera:    { title: "Camera",        icon: "camera",     kind: "page",   page: 5, tint: ["#868e96", "#343a40"] },
     live:      { title: "Live",          icon: "zap",        kind: "page",   page: 11, tint: ["#ff8787", "#e03131"] },
     stats:     { title: "Stats",         icon: "chart",      kind: "view",   page: 0, view: "stats", tint: ["#66d9e8", "#1098ad"] },   // a view inside Home (owner, 2026-12-26)
+    ai:        { title: "AI",            icon: "sparkles",   kind: "page",   page: 9, tint: ["#e8916f", "#c15f3c"] },   // Claude + coding agents (owner, 2026-12-26)
     storage:   { title: "Storage",       icon: "hard-drive", kind: "page",   page: 14, tint: ["#a9e34b", "#5c940d"] },
     emoji:     { title: "Emoji",         icon: "emoji-face",     kind: "action", tint: ["#ffd43b", "#f59f00"] },
     night:     { title: "Night light",   icon: "moon",      kind: "tool",   tint: ["#7950f2", "#3b1f9e"] },
@@ -34,7 +35,7 @@ var CATALOG = {
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
 var ORDER = ["record", "color", "text", "pomodoro", "timer", "stopwatch", "awake",
-             "calc", "notes", "clipboard", "sound", "weather", "camera", "live", "stats", "storage",
+             "calc", "notes", "clipboard", "sound", "weather", "camera", "live", "stats", "ai", "storage",
              "emoji", "night", "dnd", "settings"];
 
 // Sizes on the island (scale 1). CELL: one icon with its name; ICON: the app icon's side.

@@ -2062,6 +2062,43 @@ def rosanodetail(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosanodetail)
 
+# Owner, 2026-12-26: the AI page (Claude's limits and the owner's coding agents; qi/yemi/notchai) on rosa's
+# unused page 9 (its lyrics placeholder), on the grey island at its own size. Rosa's AI stats (an activity's
+# Open, ShelfState.openDetail('aiStats')) opens it.
+def rosaai(s):
+    s = add_import(s, 'import "../../yemi/notchai" as NotchAi')
+    if 'YEMI-Shell: AI page' not in s:
+        old = '    Component {id:lyrics;Item{}}'
+        assert old in s, 'lyrics component'
+        i = s.index(old); j = s.index('\n', i)
+        s = s[:i] + '    Component {id:lyrics; /* YEMI-Shell: AI page */ NotchAi.NotchAi{u:1}}' + s[j:]
+        assert len(re.findall(r'(?<![0-9])9:620,', s)) == 2, '9:620'
+        s = re.sub(r'(?<![0-9])9:620,', '9:800,', s)
+        assert len(re.findall(r'(?<![0-9])9:330,', s)) == 2, '9:330'
+        s = re.sub(r'(?<![0-9])9:330,', '9:300,', s)
+        old = '|| panel.page===8 || panel.page===1'
+        assert s.count(old) >= 3, 'lift'
+        s = s.replace(old, '|| panel.page===8 || panel.page===1 || panel.page===9')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaai)
+
+def shelfaistats(s):
+    old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
+    if old in s:
+        s = s.replace(old, " function openDetail(key){if(key==='aiStats')reveal(9)} // YEMI-Shell: no widget detail page; AI stats opens the AI page (owner, 2026-12-26)\n")
+    return s
+
+patch('services/ShelfState.qml', shelfaistats)
+
+def activityaistats(s):
+    old = "{if(kind==='systemStats'){Native.ShelfState.yemiViewRequest='';Native.ShelfState.yemiViewRequest='stats';Native.ShelfState.reveal(0)}return;}"
+    if old in s:
+        s = s.replace(old, "{if(kind==='systemStats'){Native.ShelfState.yemiViewRequest='';Native.ShelfState.yemiViewRequest='stats';Native.ShelfState.reveal(0)}else if(kind==='aiStats')Native.ShelfState.reveal(9);return;}")
+    return s
+
+patch('island-shelf/ActivityData.qml', activityaistats)
+
 def rosaweather(s):
     # The Weather page (owner, 2026-12-25, layout C) in place of rosa's forecast (page 1, ShelfForecast): a
     # "now" card with rosa's moving sky, four detail tiles and the week list (qi/yemi/notchweather), on the

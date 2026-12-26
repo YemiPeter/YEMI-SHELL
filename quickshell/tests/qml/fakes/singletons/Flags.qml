@@ -17,6 +17,7 @@ Singleton {
     property string islandNotifPop: "drop"
     property string islandTrayLook: "big"
     property string islandSoundLook: "devices"
+    property string islandAiLook: "sessions"
     property string islandClipLook: "board"
     property string islandLiveLook: "list"
     property string islandAwakeLook: "ruler"
