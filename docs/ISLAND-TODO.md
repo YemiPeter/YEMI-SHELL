@@ -278,3 +278,11 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - [ ] **Home's edit layout** with agent widgets (above).
 - Order after the island (docs, memory): the whole Mac-style desktop, then the Settings redesign, then back to the
   original pill.
+
+## Settings: plans the owner gave (2026-12-26)
+
+- **Later: the pill's settings move into the Settings window.** The owner's original Pill design has its own settings in
+  the centre pill. Tapping Settings there will open the Settings window instead, and the pill's settings move into it.
+  Not now: Settings is worked on for the Mac style first.
+- **Now: Mac first.** Settings work targets the Mac style; what changes there also changes the Dynamic Island style.
+  Some features will stay available but **off by default in the Mac style**, because the Mac sidebars will cover them.

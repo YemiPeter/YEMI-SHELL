@@ -3442,6 +3442,21 @@ def rosaislandmeeting(s):
 patch('rosa/overlays/Island.qml', rosaislandmeeting)
 
 
+# Owner, 2026-12-26: Settings → Dynamic Island, card 2 "Choose your island" (page design A) in place of rosa's "Shape &
+# Material" section: moving Capsule and Notch tiles, other screens, the resting look, the material, the open size
+# (qi/yemi/settingspages/ChooseIslandCard.qml). "Shake dragged files to open basket" leaves this card (File tray, later).
+def rosachooseisland(s):
+    s = add_import(s, 'import "../../../yemi/settingspages" as YemiCards')
+    if 'YEMI-Shell: choose your island' in s:
+        return s
+    s, n = re.subn(r'(?m)^    ContentSection\{(?:visible:root\.islandOn;)?title:I18n\.tr\("Shape & Material"\);ShelfAppearance\{[^\n]*\n',
+                   '    // YEMI-Shell: choose your island (card 2, the owner\'s design)\n'
+                   '    YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n', s, count=1)
+    assert n == 1, 'shape & material section'
+    return s
+
+patch('ui/settings/pages/RosaPage.qml', rosachooseisland)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

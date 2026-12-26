@@ -11,6 +11,7 @@ import qs.qi.ui.settings.widgets
 import qs.qi.rosa.services as Rosa
 import "../../../../singletons" as QsSingletons
 import "../../../../look" as LookParts
+import "../../../yemi/settingspages" as YemiCards
 
 ContentPage {
     id: root
@@ -36,7 +37,8 @@ ContentPage {
             onPicked: key => QsSingletons.Flags.barStyle = key
         }
     }
-    ContentSection{visible:root.islandOn;title:I18n.tr("Shape & Material");ShelfAppearance{Layout.fillWidth:true;settingsPage:true;showAdvancedSections:false}}
+    // YEMI-Shell: choose your island (card 2, the owner's design)
+    YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     ContentSection {
         visible: root.islandOn
         title:I18n.tr("Workspaces")

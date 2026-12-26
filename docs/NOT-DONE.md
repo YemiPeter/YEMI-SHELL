@@ -66,6 +66,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Settings → Dynamic Island, card 2 "Choose your island" (2026-12-26, the owner's design):** in place of rosa's "Shape &
+  Material": Capsule and Notch tiles with a moving picture, Other screens (only with two or more screens), Resting look
+  (Clean = droppy, Glow = classic; custom stays custom), Material (Fade, Solid black; Liquid glass shown "coming later",
+  not pickable), Open width and Open height (rosa's shelf size, its limits and steps). New shared block `look/Slider.qml`.
+  Finds: rosa's `shelfOpenOnHover` setting is read by nothing (the island peeks on hover and opens on a click), so the
+  previewed "Opens on: Hover · Click" row was left out until it is wired. "Shake dragged files to open basket" left
+  this card (it belongs to the File tray card); until then it is only in rosa's own settings.
 - **The Original Island is parked (2026-12-26, owner):** "pack it one corner, don't let any of the code run till I want to
   revisit it". The owner's first island (`modules/island/FirstIsland.qml`, `IslandWindow.qml`, `components/`: latto's
   with the media card) no longer starts: the Island and Mac styles always show the Dynamic Mac Island (rosa's), the
