@@ -454,7 +454,9 @@ PanelWindow {
     // YEMI-Shell: music tall: the resting island grows while a song plays
     readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop
     // YEMI-Shell: charge tall
-    readonly property bool restCharge: QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery
+    // YEMI-Shell: low tall
+    readonly property bool restCharge: (QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery
+        || QsSingletons.Flags.islandRestLow !== "off" && RestUP.UPower.onBattery && !!RestUP.UPower.displayDevice && Math.round(RestUP.UPower.displayDevice.percentage * 100) <= 20)
         && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
         && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop
     // YEMI-Shell: meeting tall
@@ -2299,7 +2301,8 @@ PanelWindow {
                     anchors.fill: parent
                     level: chargeFace.pct / 100
                     full: chargeFace.full
-                    opacity: pill.chargeShown && QsSingletons.Flags.islandRestCharge === "liquid" && !win.wide ? 1 : 0
+                    opacity: ((pill.chargeShown && QsSingletons.Flags.islandRestCharge === "liquid") || (pill.lowShown && QsSingletons.Flags.islandRestLow === "liquid")) && !win.wide ? 1 : 0
+                    hue: chargeFace.tint
                     visible: opacity > 0.01
                     Behavior on opacity { NumberAnimation { duration: 300 } }
                     readonly property var chargeFace: pill.chargeInfo

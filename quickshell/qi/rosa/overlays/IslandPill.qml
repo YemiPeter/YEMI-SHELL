@@ -98,8 +98,13 @@ Item {
         && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
+    // YEMI-Shell: low face (the charge faces on low battery while the island rests)
+    readonly property bool lowShown: QsSingletons.Flags.islandRestLow !== "off" && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+        && NotchRestJs.isLow(Math.round(RestUP.UPower.displayDevice.percentage * 100), RestUP.UPower.onBattery)
+        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown
+        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown
-        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent && !pill.chargeShown
+        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent && !pill.chargeShown && !pill.lowShown
     readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
 
     IdleMonitor {
@@ -258,7 +263,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.chargeShown ? chargeFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max((pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -428,13 +433,15 @@ Item {
                 objectName: "chargeFace"
                 anchors.centerIn: parent
                 h: pill.height
-                look: QsSingletons.Flags.islandRestCharge
+                look: pill.lowShown ? QsSingletons.Flags.islandRestLow : QsSingletons.Flags.islandRestCharge
+                mode: pill.lowShown ? "low" : "charge"
+                secsToEmpty: RestUP.UPower.displayDevice ? RestUP.UPower.displayDevice.timeToEmpty : 0
                 pct: RestUP.UPower.displayDevice ? Math.round(RestUP.UPower.displayDevice.percentage * 100) : 0
                 full: NotchRestJs.isFull(pct, !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.state === RestUP.UPowerDeviceState.FullyCharged)
                 secsToFull: RestUP.UPower.displayDevice ? RestUP.UPower.displayDevice.timeToFull : 0
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
-                opacity: pill.chargeShown ? 1 : 0
+                opacity: pill.chargeShown || pill.lowShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
             }

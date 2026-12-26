@@ -87,15 +87,17 @@ ShellRoot {
         }
     }
     FloatingWindow {
-        implicitWidth: 820; implicitHeight: 160; color: "#0b0c0e"
+        implicitWidth: 820; implicitHeight: 220; color: "#0b0c0e"
         Grid { id: csheet; columns: 3; spacing: 10; padding: 10
-            Repeater { model: [["bolt", 74], ["battery", 74], ["ring", 74], ["liquid", 74], ["time", 74], ["bolt", 100], ["ring", 100], ["time", 100]]
+            Repeater { model: [["bolt", 74], ["battery", 74], ["ring", 74], ["liquid", 74], ["time", 74], ["bolt", 100], ["ring", 100], ["time", 100], ["ring", 18, "low"], ["time", 6, "low"], ["liquid", 18, "low"], ["bolt", 6, "low"]]
                 Item { required property var modelData; width: 250; height: 38
                     Rectangle { anchors.fill: parent; radius: 19; color: "#262130" }
                     NRx.ChargeBack { objectName: "cback-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.fill: parent
-                        visible: parent.modelData[0] === "liquid"; level: parent.modelData[1] / 100; full: parent.modelData[1] >= 100 }
+                        visible: parent.modelData[0] === "liquid"; level: parent.modelData[1] / 100; full: parent.modelData[1] >= 100
+                        hue: parent.modelData[2] === "low" ? "#ffa94d" : "#51cf66" }
                     NRx.ChargeFace { objectName: "chg-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.centerIn: parent
-                        look: parent.modelData[0]; pct: parent.modelData[1]; full: parent.modelData[1] >= 100; secsToFull: 2280; now: new Date(2026, 11, 26, 20, 28) } } }
+                        look: parent.modelData[0]; pct: parent.modelData[1]; full: parent.modelData[1] >= 100; secsToFull: 2280;
+                        mode: parent.modelData[2] || "charge"; secsToEmpty: 2880; now: new Date(2026, 11, 26, 20, 28) } } }
         }
     }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; var k = item.children || []; for (var i = 0; i < k.length; i++) { var x = find(k[i], name); if (x) return x } return null }
@@ -161,6 +163,11 @@ ShellRoot {
         if (find(find(csheet, "chg-ring-100"), "chargeRingText").text !== "Full") bad.push("charge ring full");
         if (find(find(csheet, "chg-time-74"), "chargeTimeLeft").text !== "full in 38 min" || find(find(csheet, "chg-time-100"), "chargeTimeLevel").text !== "Charged") bad.push("charge time");
         if (find(find(csheet, "chg-liquid-74"), "chargeLiquidPct").text !== "74%" || !find(csheet, "cback-liquid-74").visible) bad.push("charge liquid");
+        var lr = find(csheet, "chg-ring-18");
+        if (lr.mode !== "low" || String(find(lr, "chargeRingText").color) !== "#ffa94d" || find(lr, "chargeRingText").text !== "18%") bad.push("low ring: amber 18%");
+        if (texts(lr, []).join("|").indexOf("plug in soon") < 0) bad.push("low ring: plug in soon");
+        if (String(find(find(csheet, "chg-time-6"), "chargeTimeLevel").color) === "#ff6b6b" || find(find(csheet, "chg-time-6"), "chargeTimeLeft").text !== "48 min left") bad.push("low time: the time left");
+        if (find(find(csheet, "chg-bolt-6"), "chargeBolt").text !== "\u{f0083}" || String(find(find(csheet, "chg-bolt-6"), "chargeBolt").color) !== "#ff6b6b") bad.push("low bolt: a red battery alert at 6%");
         if (Quickshell.env("SHOT")) csheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/charge.png"));
         if (Quickshell.env("SHOT")) gsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/meeting.png"));
         if (Quickshell.env("SHOT")) psheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/pomodoro.png"));
@@ -198,7 +205,7 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.pomoShown ? pomodoroFace.implicitWidth' "$p" && grep -qF 'NotchRest.PomodoroFace' "$p" \
   && grep -qF 'pill.meetingShown ? meetingFace.implicitWidth' "$p" && grep -qF 'NotchRest.MeetingFace' "$p" \
-  && grep -qF 'pill.chargeShown ? chargeFace.implicitWidth' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
+  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
   && grep -qF 'NotchRest.ChargeBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: meeting on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'YEMI-Shell: the meeting face joins' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \

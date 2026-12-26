@@ -229,6 +229,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while a Pomodoro runs | `islandRestPomodoro` | ring, chip, bar, off |
       | Resting island when a meeting is about to start | `islandRestMeeting` | ring, join, app, big, off |
       | Resting island while plugged in (charging / full) | `islandRestCharge` | bolt, battery, ring, liquid, time, off |
+      | Resting island on low battery | `islandRestLow` | bolt, battery, ring, liquid, time, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -269,7 +270,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       7. Charging / full. **Built 2026-12-26:** clock + bolt (default), clock + bold battery, ring, liquid (green, bubbles
          rising and popping; the owner wants it richer, like bubbling acid, **when the cards get 3D**), time to full
          (the owner picked 1, 2, 3, 5 and, for now, 4). `Flags.islandRestCharge`
-      8. Low battery
+      8. Low battery. **Built 2026-12-26:** the charging faces again (the owner: "the same ones I took for the
+         charging"), amber at 20 %, red at 10 %, with a battery-alert icon and the time left. `Flags.islandRestLow`.
+         Open: the owner also mentioned these faces for normal battery mode (the battery is hidden for now)
       9. Running hot
       10. Screen recording
       11. Camera or mic in use

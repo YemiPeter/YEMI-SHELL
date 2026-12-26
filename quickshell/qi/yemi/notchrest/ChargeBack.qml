@@ -10,6 +10,7 @@ Item {
     id: cb
     property real level: 0
     property bool full: false
+    property color hue: "#51cf66"      // green while charging; amber or red on low battery
     property real phase: 0
     property real slow: 0
     readonly property bool moving: visible
@@ -33,13 +34,13 @@ Item {
         anchors.fill: parent
         // the lighter layer behind
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-            ShapePath { strokeColor: "transparent"; fillColor: Qt.alpha("#8ce99a", 0.42)
+            ShapePath { strokeColor: "transparent"; fillColor: Qt.alpha(Qt.lighter(cb.hue, 1.35), 0.42)
                 PathPolyline { path: cb.surface(Math.min(1, cb.lv + 0.05), cb.slow + 1.7, 70, cb.amp + 0.8) } } }
         // the liquid: acid green, darker at the bottom
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-            ShapePath { strokeColor: Qt.alpha("#d8f5a2", 0.9); strokeWidth: 1.2
+            ShapePath { strokeColor: Qt.alpha(Qt.lighter(cb.hue, 1.6), 0.9); strokeWidth: 1.2
                 fillGradient: LinearGradient { x1: 0; y1: 0; x2: 0; y2: cb.height
-                    GradientStop { position: 0; color: "#69db7c" } GradientStop { position: 1; color: "#2b8a3e" } }
+                    GradientStop { position: 0; color: Qt.lighter(cb.hue, 1.1) } GradientStop { position: 1; color: Qt.darker(cb.hue, 1.7) } }
                 PathPolyline { path: cb.surface(cb.lv, cb.phase, 90, cb.amp) } } }
         // bubbles rising through the liquid and popping at the top
         Repeater { model: 10

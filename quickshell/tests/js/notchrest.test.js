@@ -157,3 +157,15 @@ test("charging: bolt by default, full, the time to full", () => {
     assert.strictEqual(X.toFull(20), "full in 1 min");
     assert.strictEqual(X.toFull(0), "");
 });
+
+test("low battery: 20 % on battery, red at 10 %, the time left", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={LOW_PCT,CRIT_PCT,isLow,lowTint,toEmpty};", T);
+    const X = T.R;
+    assert.ok(X.isLow(20, true) && X.isLow(6, true));
+    assert.ok(!X.isLow(21, true) && !X.isLow(10, false));
+    assert.strictEqual(X.lowTint(18), "#ffa94d");
+    assert.strictEqual(X.lowTint(10), "#ff6b6b");
+    assert.strictEqual(X.toEmpty(2880), "48 min left");
+    assert.strictEqual(X.toEmpty(4800), "1 h 20 left");
+    assert.strictEqual(X.toEmpty(0), "");
+});

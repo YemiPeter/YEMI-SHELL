@@ -161,3 +161,17 @@ function toFull(secs) {
     var m = Math.max(1, Math.round(s / 60));
     return m < 60 ? "full in " + m + " min" : "full in " + Math.floor(m / 60) + " h " + pad(m % 60);
 }
+
+// ---- low battery on the resting island (owner, 2026-12-26: "the same ones I took for the charging") ---------
+// The charge faces again (CHARGES, Flags.islandRestLow; "off" leaves the resting clock), on battery at 20 % or less:
+// amber, red at 10 % or less; a battery-alert icon in place of the bolt; "plug in soon"; the time left.
+var LOW_PCT = 20, CRIT_PCT = 10;
+function isLow(pct, onBattery) { return !!onBattery && Math.round(+pct || 0) <= LOW_PCT; }
+function lowTint(pct) { return Math.round(+pct || 0) <= CRIT_PCT ? "#ff6b6b" : "#ffa94d"; }
+// "48 min left", "1 h 20 left"; "" when not known
+function toEmpty(secs) {
+    var s = Math.round(+secs || 0);
+    if (s <= 0) return "";
+    var m = Math.max(1, Math.round(s / 60));
+    return (m < 60 ? m + " min" : Math.floor(m / 60) + " h " + pad(m % 60)) + " left";
+}

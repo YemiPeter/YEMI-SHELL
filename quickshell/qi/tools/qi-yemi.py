@@ -3581,6 +3581,50 @@ def rosahoveroff(s):
     return s.replace(old, 'shelfOpenOnHover: {"type": "bool", "def": false}, // YEMI-Shell: off by default, the island opens on a click')
 
 patch('rosa/services/IslandConfig.qml', rosahoveroff)
+# Owner, 2026-12-26 ("the same ones I took for the charging"): on battery at 20 % or less, the resting island shows
+# the charge faces in low battery mode (amber, red at 10 %). Flags.islandRestLow ("off" leaves the resting clock).
+def rosarestlow(s):
+    if 'YEMI-Shell: low face' not in s:
+        old = '    readonly property bool restShown: '
+        assert s.count(old) == 1, 'restShown'
+        s = s.replace(old, '    // YEMI-Shell: low face (the charge faces on low battery while the island rests)\n'
+                           '    readonly property bool lowShown: QsSingletons.Flags.islandRestLow !== "off" && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery\n'
+                           '        && NotchRestJs.isLow(Math.round(RestUP.UPower.displayDevice.percentage * 100), RestUP.UPower.onBattery)\n'
+                           '        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown\n'
+                           '        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n' + old)
+        old = ' && !pill.chargeShown\n'
+        assert s.count(old) == 1, 'restShown charge'
+        s = s.replace(old, ' && !pill.chargeShown && !pill.lowShown\n')
+        old = 'pill.chargeShown ? chargeFace.implicitWidth'
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth')
+        old = '                look: QsSingletons.Flags.islandRestCharge\n'
+        assert s.count(old) == 1, 'charge look'
+        s = s.replace(old, '                look: pill.lowShown ? QsSingletons.Flags.islandRestLow : QsSingletons.Flags.islandRestCharge\n'
+                           '                mode: pill.lowShown ? "low" : "charge"\n'
+                           '                secsToEmpty: RestUP.UPower.displayDevice ? RestUP.UPower.displayDevice.timeToEmpty : 0\n')
+        old = '                opacity: pill.chargeShown ? 1 : 0\n'
+        assert s.count(old) == 1, 'charge opacity'
+        s = s.replace(old, '                opacity: pill.chargeShown || pill.lowShown ? 1 : 0\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestlow)
+
+def rosawinlow(s):
+    if 'YEMI-Shell: low tall' not in s:
+        old = '                    opacity: pill.chargeShown && QsSingletons.Flags.islandRestCharge === "liquid" && !win.wide ? 1 : 0\n'
+        assert s.count(old) == 1, 'charge back'
+        s = s.replace(old, '                    opacity: ((pill.chargeShown && QsSingletons.Flags.islandRestCharge === "liquid") || (pill.lowShown && QsSingletons.Flags.islandRestLow === "liquid")) && !win.wide ? 1 : 0\n'
+                           '                    hue: chargeFace.tint\n')
+        old = '    readonly property bool restCharge: QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery\n'
+        assert s.count(old) == 1, 'restCharge'
+        s = s.replace(old, '    // YEMI-Shell: low tall\n'
+                           '    readonly property bool restCharge: (QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery\n'
+                           '        || QsSingletons.Flags.islandRestLow !== "off" && RestUP.UPower.onBattery && !!RestUP.UPower.displayDevice && Math.round(RestUP.UPower.displayDevice.percentage * 100) <= 20)\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinlow)
+
 
 # (kept last, so every change above is checked)
 if fails:

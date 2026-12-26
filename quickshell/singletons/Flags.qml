@@ -117,6 +117,7 @@ Singleton {
     property alias islandRestPomodoro: adapter.islandRestPomodoro
     property alias islandRestMeeting: adapter.islandRestMeeting
     property alias islandRestCharge: adapter.islandRestCharge
+    property alias islandRestLow: adapter.islandRestLow
     property alias islandRestTimerUrgent: adapter.islandRestTimerUrgent
     property alias islandDisplayLook: adapter.islandDisplayLook
     property alias islandVolumeLook: adapter.islandVolumeLook
@@ -334,6 +335,7 @@ Singleton {
             property string islandRestPomodoro: "ring"
             property string islandRestMeeting: "ring"
             property string islandRestCharge: "bolt"
+            property string islandRestLow: "bolt"
             property bool islandRestTimerUrgent: true
             property string islandDisplayLook: "horizon"
             property string islandVolumeLook: "wave"
