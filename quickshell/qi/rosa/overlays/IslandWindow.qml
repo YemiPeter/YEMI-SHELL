@@ -1595,9 +1595,9 @@ PanelWindow {
             property real grow: 0
 
             x: surface.x - ring.grow
-            y: win.attachedNotch ? surface.y : surface.y - ring.grow * 0.72
+            y: win.attachedNotch ? surface.y - 4 : surface.y - ring.grow * 0.72 // YEMI-Shell: no top line (off the screen)
             width: surface.width + ring.grow * 2
-            height: surface.height + ring.grow * (win.attachedNotch ? 0.72 : 1.44)
+            height: surface.height + (win.attachedNotch ? 4 + ring.grow * 0.72 : ring.grow * 1.44)
             radius: Math.min(height / 2, surface.corner + ring.grow)
             topLeftRadius: win.attachedNotch ? 0 : radius
             topRightRadius: win.attachedNotch ? 0 : radius
@@ -1757,6 +1757,12 @@ PanelWindow {
 
                 Behavior on color { ColorAnimation { duration: Motion.base } }
                 Behavior on border.color { ColorAnimation { duration: Motion.base } }
+                Rectangle { // YEMI-Shell: no top line on the notch
+                    visible: win.attachedNotch && plate.border.width > 0
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                    anchors.leftMargin: plate.border.width; anchors.rightMargin: plate.border.width
+                    height: plate.border.width + 0.5; color: plate.color
+                }
 
                 layer.enabled: IslandConfig.s("shadow")
                 layer.effect: MultiEffect {
@@ -2015,6 +2021,7 @@ PanelWindow {
                     anchors.fill: parent
                     radius: surface.corner
                     topLeftRadius: win.attachedNotch ? 0 : radius // YEMI-Shell: notch pulse
+                    anchors.topMargin: win.attachedNotch ? -4 : 0 // YEMI-Shell: no top line (clipped above)
                     topRightRadius: win.attachedNotch ? 0 : radius
                     color: "transparent"
                     antialiasing: true

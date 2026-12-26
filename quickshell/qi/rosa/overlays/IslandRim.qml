@@ -32,8 +32,37 @@ Item {
     readonly property real rT: rim.flatTop ? 0.01 : rim.r
     readonly property real straightX: Math.max(0, rim.boxW - rim.r * 2)
     readonly property real straightY: Math.max(0, rim.boxH - rim.r * 2)
-    readonly property real perim:
-        (rim.boxW - 2 * rim.rT) + (rim.boxW - 2 * rim.r) + 2 * (rim.boxH - rim.rT - rim.r) + Math.PI * (rim.rT + rim.r)
+    // YEMI-Shell: rim outline: an open U in notch mode (no line along the top edge), a closed capsule otherwise
+    function arcPts(pts, cx, cy, r, a0, a1) {
+        var n = 10;
+        for (var i = 1; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; pts.push(Qt.point(cx + r * Math.cos(a), cy + r * Math.sin(a))); }
+    }
+    readonly property var outline: {
+        var x0 = rim.inset, y0 = rim.inset, x1 = rim.inset + rim.boxW, y1 = rim.inset + rim.boxH, r = rim.r, p = [];
+        if (rim.flatTop) {
+            p.push(Qt.point(x0, y0)); p.push(Qt.point(x0, y1 - r));
+            rim.arcPts(p, x0 + r, y1 - r, r, 180, 90);
+            p.push(Qt.point(x1 - r, y1));
+            rim.arcPts(p, x1 - r, y1 - r, r, 90, 0);
+            p.push(Qt.point(x1, y0));
+        } else {
+            p.push(Qt.point(x0, rim.height / 2)); p.push(Qt.point(x0, y0 + r));
+            rim.arcPts(p, x0 + r, y0 + r, r, 180, 270);
+            p.push(Qt.point(x1 - r, y0));
+            rim.arcPts(p, x1 - r, y0 + r, r, 270, 360);
+            p.push(Qt.point(x1, y1 - r));
+            rim.arcPts(p, x1 - r, y1 - r, r, 0, 90);
+            p.push(Qt.point(x0 + r, y1));
+            rim.arcPts(p, x0 + r, y1 - r, r, 90, 180);
+            p.push(Qt.point(x0, rim.height / 2));
+        }
+        return p;
+    }
+    readonly property real perim: {
+        var p = rim.outline, l = 0;
+        for (var i = 1; i < p.length; i++) l += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);
+        return Math.max(1, l);
+    }
 
     readonly property real span: rim.busy
         ? rim.perim * 0.22
@@ -92,37 +121,7 @@ Item {
                 capStyle: Vec.ShapePath.FlatCap
                 joinStyle: Vec.ShapePath.RoundJoin
 
-                startX: rim.inset
-                startY: rim.height / 2
-
-                PathLine { x: rim.inset; y: rim.inset + rim.rT }
-                PathArc {
-                    x: rim.inset + rim.rT; y: rim.inset
-                    radiusX: rim.rT; radiusY: rim.rT
-                    direction: PathArc.Clockwise
-                }
-                PathLine { x: rim.inset + rim.boxW - rim.rT; y: rim.inset }
-                PathArc {
-                    x: rim.inset + rim.boxW; y: rim.inset + rim.rT
-                    radiusX: rim.rT; radiusY: rim.rT
-                    direction: PathArc.Clockwise
-                }
-                PathLine {
-                    x: rim.inset + rim.boxW
-                    y: rim.inset + rim.boxH - rim.r
-                }
-                PathArc {
-                    x: rim.inset + rim.boxW - rim.r; y: rim.inset + rim.boxH
-                    radiusX: rim.r; radiusY: rim.r
-                    direction: PathArc.Clockwise
-                }
-                PathLine { x: rim.inset + rim.r; y: rim.inset + rim.boxH }
-                PathArc {
-                    x: rim.inset; y: rim.inset + rim.boxH - rim.r
-                    radiusX: rim.r; radiusY: rim.r
-                    direction: PathArc.Clockwise
-                }
-                PathLine { x: rim.inset; y: rim.height / 2 }
+                PathPolyline { path: rim.outline }
             }
 
             Vec.ShapePath {
@@ -152,37 +151,7 @@ Item {
                     duration: 1700
                 }
 
-                startX: rim.inset
-                startY: rim.height / 2
-
-                PathLine { x: rim.inset; y: rim.inset + rim.rT }
-                PathArc {
-                    x: rim.inset + rim.rT; y: rim.inset
-                    radiusX: rim.rT; radiusY: rim.rT
-                    direction: PathArc.Clockwise
-                }
-                PathLine { x: rim.inset + rim.boxW - rim.rT; y: rim.inset }
-                PathArc {
-                    x: rim.inset + rim.boxW; y: rim.inset + rim.rT
-                    radiusX: rim.rT; radiusY: rim.rT
-                    direction: PathArc.Clockwise
-                }
-                PathLine {
-                    x: rim.inset + rim.boxW
-                    y: rim.inset + rim.boxH - rim.r
-                }
-                PathArc {
-                    x: rim.inset + rim.boxW - rim.r; y: rim.inset + rim.boxH
-                    radiusX: rim.r; radiusY: rim.r
-                    direction: PathArc.Clockwise
-                }
-                PathLine { x: rim.inset + rim.r; y: rim.inset + rim.boxH }
-                PathArc {
-                    x: rim.inset; y: rim.inset + rim.boxH - rim.r
-                    radiusX: rim.r; radiusY: rim.r
-                    direction: PathArc.Clockwise
-                }
-                PathLine { x: rim.inset; y: rim.height / 2 }
+                PathPolyline { path: rim.outline }
             }
         }
     }
@@ -237,18 +206,18 @@ Item {
 
                     PathRectangle {
                         x: 0
-                        y: 0
+                        y: rim.flatTop ? -glowShape.t - 2 : 0
                         width: rim.width
-                        height: rim.height
+                        height: rim.height + (rim.flatTop ? glowShape.t + 2 : 0)
                         radius: Math.min(rim.radius, rim.height / 2)
                         topLeftRadius: rim.flatTop ? 0 : radius
                         topRightRadius: rim.flatTop ? 0 : radius
                     }
                     PathRectangle {
                         x: glowShape.t
-                        y: glowShape.t
+                        y: rim.flatTop ? -2 : glowShape.t
                         width: Math.max(0, rim.width - glowShape.t * 2)
-                        height: Math.max(0, rim.height - glowShape.t * 2)
+                        height: Math.max(0, rim.height - glowShape.t * (rim.flatTop ? 1 : 2) + (rim.flatTop ? 2 : 0))
                         radius: Math.max(0, Math.min(rim.radius, rim.height / 2) - glowShape.t)
                         topLeftRadius: rim.flatTop ? 0 : radius
                         topRightRadius: rim.flatTop ? 0 : radius

@@ -2532,6 +2532,87 @@ def rosawintidenotch(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawintidenotch)
 
+# Owner, 2026-12-26: in notch mode the outline has no top line (the top sits against the screen's edge); the
+# rim is an open U (down the left, along the bottom, up the right) and its moving light runs round it and wraps,
+# as if it passed behind the top edge. The rim's path is a polyline built here (rim.outline), its length rim.perim.
+RIM_OUTLINE = """    // YEMI-Shell: rim outline: an open U in notch mode (no line along the top edge), a closed capsule otherwise
+    function arcPts(pts, cx, cy, r, a0, a1) {
+        var n = 10;
+        for (var i = 1; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; pts.push(Qt.point(cx + r * Math.cos(a), cy + r * Math.sin(a))); }
+    }
+    readonly property var outline: {
+        var x0 = rim.inset, y0 = rim.inset, x1 = rim.inset + rim.boxW, y1 = rim.inset + rim.boxH, r = rim.r, p = [];
+        if (rim.flatTop) {
+            p.push(Qt.point(x0, y0)); p.push(Qt.point(x0, y1 - r));
+            rim.arcPts(p, x0 + r, y1 - r, r, 180, 90);
+            p.push(Qt.point(x1 - r, y1));
+            rim.arcPts(p, x1 - r, y1 - r, r, 90, 0);
+            p.push(Qt.point(x1, y0));
+        } else {
+            p.push(Qt.point(x0, rim.height / 2)); p.push(Qt.point(x0, y0 + r));
+            rim.arcPts(p, x0 + r, y0 + r, r, 180, 270);
+            p.push(Qt.point(x1 - r, y0));
+            rim.arcPts(p, x1 - r, y0 + r, r, 270, 360);
+            p.push(Qt.point(x1, y1 - r));
+            rim.arcPts(p, x1 - r, y1 - r, r, 0, 90);
+            p.push(Qt.point(x0 + r, y1));
+            rim.arcPts(p, x0 + r, y1 - r, r, 90, 180);
+            p.push(Qt.point(x0, rim.height / 2));
+        }
+        return p;
+    }
+"""
+
+def rosarimopen(s):
+    import re
+    if 'YEMI-Shell: rim outline' not in s:
+        pat = re.compile(r'                startX: rim\.inset\n                startY: rim\.height / 2\n.*?                PathLine \{ x: rim\.inset; y: rim\.height / 2 \}\n', re.S)
+        assert len(pat.findall(s)) == 2, 'rim paths'
+        s = pat.sub('                PathPolyline { path: rim.outline }\n', s)
+        old = ('    readonly property real perim:\n'
+               '        (rim.boxW - 2 * rim.rT) + (rim.boxW - 2 * rim.r) + 2 * (rim.boxH - rim.rT - rim.r) + Math.PI * (rim.rT + rim.r)\n')
+        assert s.count(old) == 1, 'perim'
+        s = s.replace(old, RIM_OUTLINE + '    readonly property real perim: {\n'
+                           '        var p = rim.outline, l = 0;\n'
+                           '        for (var i = 1; i < p.length; i++) l += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y);\n'
+                           '        return Math.max(1, l);\n'
+                           '    }\n')
+        # the ringing shimmer: in notch mode its top band reaches above the window (off the screen)
+        old = '                    PathRectangle {\n                        x: 0\n                        y: 0\n                        width: rim.width\n                        height: rim.height\n'
+        assert s.count(old) == 1, 'glow outer rect'
+        s = s.replace(old, '                    PathRectangle {\n                        x: 0\n                        y: rim.flatTop ? -glowShape.t - 2 : 0\n                        width: rim.width\n                        height: rim.height + (rim.flatTop ? glowShape.t + 2 : 0)\n')
+        old = '                        x: glowShape.t\n                        y: glowShape.t\n                        width: Math.max(0, rim.width - glowShape.t * 2)\n                        height: Math.max(0, rim.height - glowShape.t * 2)\n'
+        assert s.count(old) == 1, 'glow inner rect'
+        s = s.replace(old, '                        x: glowShape.t\n                        y: rim.flatTop ? -2 : glowShape.t\n                        width: Math.max(0, rim.width - glowShape.t * 2)\n                        height: Math.max(0, rim.height - glowShape.t * (rim.flatTop ? 1 : 2) + (rim.flatTop ? 2 : 0))\n')
+    return s
+
+patch('rosa/overlays/IslandRim.qml', rosarimopen)
+
+# ... the pulsing outline, the ripple ring and the island's own edge lose their top line in notch mode
+def rosawinnotopline(s):
+    if 'YEMI-Shell: no top line' not in s:
+        old = '                    topLeftRadius: win.attachedNotch ? 0 : radius // YEMI-Shell: notch pulse\n'
+        assert s.count(old) == 1, 'pulse'
+        s = s.replace(old, old + '                    anchors.topMargin: win.attachedNotch ? -4 : 0 // YEMI-Shell: no top line (clipped above)\n')
+        old = '            y: win.attachedNotch ? surface.y : surface.y - ring.grow * 0.72\n'
+        assert s.count(old) == 1, 'ripple'
+        s = s.replace(old, '            y: win.attachedNotch ? surface.y - 4 : surface.y - ring.grow * 0.72 // YEMI-Shell: no top line (off the screen)\n')
+        old = '            height: surface.height + ring.grow * (win.attachedNotch ? 0.72 : 1.44)\n'
+        assert s.count(old) == 1, 'ripple height'
+        s = s.replace(old, '            height: surface.height + (win.attachedNotch ? 4 + ring.grow * 0.72 : ring.grow * 1.44)\n')
+        # the island's own edge: a strip of the island's colour over its top line
+        old = '                Behavior on color { ColorAnimation { duration: Motion.base } }\n                Behavior on border.color { ColorAnimation { duration: Motion.base } }\n'
+        assert s.count(old) == 1, 'plate'
+        s = s.replace(old, old + '                Rectangle { // YEMI-Shell: no top line on the notch\n'
+                                 '                    visible: win.attachedNotch && plate.border.width > 0\n'
+                                 '                    anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top\n'
+                                 '                    anchors.leftMargin: plate.border.width; anchors.rightMargin: plate.border.width\n'
+                                 '                    height: plate.border.width + 0.5; color: plate.color\n'
+                                 '                }\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinnotopline)
+
 # Owner, 2026-12-26: a running timer shows on the island itself (the timer face), not in the left side bubble.
 def rosaislandtimer(s):
     s = add_import(s, 'import "../../../singletons" as QsSingletons')
