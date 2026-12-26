@@ -3274,9 +3274,9 @@ def rosaislandcard(s):
             objectName: "yemiBarStyle"
             Layout.fillWidth: true
             label: "Desktop style"
-            hint: "Island and Mac use the Dynamic Mac Island"
+            hint: "Dynamic Island and Mac both show the Dynamic Mac Island"
             // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
-            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Island" }, { key: "quickintosh", label: "Mac" }]
+            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "quickintosh", label: "Mac" }]
             current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
             onPicked: key => QsSingletons.Flags.barStyle = key
         }
