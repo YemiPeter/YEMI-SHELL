@@ -2014,6 +2014,8 @@ PanelWindow {
                     id: tidePulse
                     anchors.fill: parent
                     radius: surface.corner
+                    topLeftRadius: win.attachedNotch ? 0 : radius // YEMI-Shell: notch pulse
+                    topRightRadius: win.attachedNotch ? 0 : radius
                     color: "transparent"
                     antialiasing: true
                     border.width: 2

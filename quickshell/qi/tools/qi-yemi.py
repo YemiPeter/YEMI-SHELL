@@ -2521,6 +2521,17 @@ def rosawinglownotch(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinglownotch)
 
+# ... and the pulsing red outline while a timer rings (tidePulse)
+def rosawintidenotch(s):
+    if 'YEMI-Shell: notch pulse' not in s:
+        old = '                    id: tidePulse\n                    anchors.fill: parent\n                    radius: surface.corner\n'
+        assert s.count(old) == 1, 'tidePulse'
+        s = s.replace(old, old + '                    topLeftRadius: win.attachedNotch ? 0 : radius // YEMI-Shell: notch pulse\n'
+                                 '                    topRightRadius: win.attachedNotch ? 0 : radius\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawintidenotch)
+
 # Owner, 2026-12-26: a running timer shows on the island itself (the timer face), not in the left side bubble.
 def rosaislandtimer(s):
     s = add_import(s, 'import "../../../singletons" as QsSingletons')

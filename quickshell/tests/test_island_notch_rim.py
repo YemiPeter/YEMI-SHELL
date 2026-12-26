@@ -22,7 +22,8 @@ class NotchRim(unittest.TestCase):
         w = (O / "IslandWindow.qml").read_text()
         self.assertIn("y: surface.y - (win.attachedNotch ? surface.corner : 0) // YEMI-Shell: notch glow", w)
         self.assertIn("y: win.attachedNotch ? surface.y : surface.y - ring.grow * 0.72", w)
-        self.assertGreaterEqual(w.count("topLeftRadius: win.attachedNotch ? 0 : radius"), 1)
+        self.assertGreaterEqual(w.count("topLeftRadius: win.attachedNotch ? 0 : radius"), 2)
+        self.assertIn("topLeftRadius: win.attachedNotch ? 0 : radius // YEMI-Shell: notch pulse", w)
 
 
 if __name__ == "__main__":
