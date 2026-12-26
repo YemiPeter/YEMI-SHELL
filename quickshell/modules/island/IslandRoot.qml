@@ -32,7 +32,7 @@ Item {
     // The macOS-style dock (docs/ISLAND.md item 6).
     DockRoot {}
 
-    readonly property bool rosa: QsSingletons.Flags.islandKind === "rosa"
+    readonly property bool rosa: QsSingletons.Flags.islandKindUsed === "rosa"   // the Original Island is parked (lib/style.js)
 
     // The first island, one per screen. It reads the shell's services itself and answers the
     // island keys through IslandState.

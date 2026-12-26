@@ -44,13 +44,13 @@ Scope {
     // YEMI-Shell: the first island (modules/island, with the media card) when rosa is not chosen,
     // sitting in their menu bar.
     LazyLoader {
-        active: QsSingletons.Flags.islandKind !== "rosa"
+        active: QsSingletons.Flags.islandKindUsed !== "rosa"
         FirstIsland.FirstIsland { inMenuBar: true; ownLive: true }
     }
     // YEMI-Shell: island keys and `qs ipc call island open|close ...` drive rosa's island here too
     // (yemi/RosaBridge: Home, Stats, Calendar, Music...), as they do in the island bar style.
     LazyLoader {
-        active: QsSingletons.Flags.islandKind === "rosa"
+        active: QsSingletons.Flags.islandKindUsed === "rosa"
         RosaBridge { integration: rosaIsland }
     }
     property bool bootReady:false
@@ -179,7 +179,7 @@ Scope {
     RosaIntegration {
         id: rosaIsland
         enabled: !appRoot.startupCovered && appRoot.interfaceShown && appRoot.riceBarVisible && ShellConfig.options.topbar.notchVisible
-                 && QsSingletons.Flags.islandKind === "rosa" /* YEMI-Shell: Flags.islandKind */
+                 && QsSingletons.Flags.islandKindUsed === "rosa" /* YEMI-Shell: Flags.islandKind */
         locked: lockScreen.locked
         brightness: _osd.brtValue
         onSettingsOpening: { appRoot.ccOpened = false; appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false; NotchState.close() }

@@ -16,3 +16,8 @@ test("islandReserve: the strip fits the small island (gap + pill); nothing in fu
     assert.equal(S.islandReserve(12, 54, false), 66);
     assert.equal(S.islandReserve(8, 36, true), 0);
 });
+
+test("the Original Island is parked: the Island and Mac styles always show the Dynamic Mac Island", () => {
+    assert.equal(S.ORIGINAL_ISLAND_PARKED, true);
+    for (const v of ["island", "notch", "rosa", undefined, ""]) assert.equal(S.islandKind(v), "rosa");
+});

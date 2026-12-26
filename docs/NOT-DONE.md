@@ -66,9 +66,17 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **The Original Island is parked (2026-12-26, owner):** "pack it one corner, don't let any of the code run till I want to
+  revisit it". The owner's first island (`modules/island/FirstIsland.qml`, `IslandWindow.qml`, `components/`: latto's
+  with the media card) no longer starts: the Island and Mac styles always show the Dynamic Mac Island (rosa's), the
+  Pill style its pill. One switch: `ORIGINAL_ISLAND_PARKED` in `modules/island/lib/style.js`, read through
+  `Flags.islandKindUsed` (IslandRoot, QuickintoshRoot, qi-root.py, Ipc). Settings card 1 has no island choice any more;
+  `qs ipc call islandKind set island` is refused. The files stay where they are, because the island services in
+  `modules/island/services/` are shared with the Dynamic Mac Island, and the tests still load the Original Island. The
+  island style's launcher (Super+Space), wallpaper picker (Super+W) and dock are separate and still run.
 - **Settings → Dynamic Island in page design A, "Stack" (2026-12-26):** the owner picked design A (one column of
   section cards) and designs the page card by card. Card 1 "Island" is built: a lifted card (quickshell/look/Section)
-  with choice buttons for Island (Original Island, Dynamic Mac Island; one choice for both the Island and Mac desktops) and Desktop style (Pill, Island, Mac) in place of drop-downs (patch
+  with choice buttons for the Desktop style (Pill, Island, Mac); no island choice since the Original Island is parked in place of drop-downs (patch
   `rosaislandcard`). The other cards are unchanged until the owner designs them.
 - **Settings → Dynamic Island, section 1 (2026-12-26):** the owner kept the section (Island, Desktop style); the
   "Quickintosh" choice is now called **Mac** on screen (the rebrand; the setting's value stays `quickintosh`). Find: the

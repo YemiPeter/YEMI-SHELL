@@ -13,6 +13,8 @@ Singleton {
     property var islandDockPinned: []
     property string islandCalendarLook: "clean"
     property var islandExtensions: null
+    property string islandKind: "island"
+    property string islandKindUsed: islandKind === "rosa" ? "rosa" : "island"   // tests still reach the parked Original Island
     property string islandNotifLook: "apps"
     property string islandNotifPop: "drop"
     property var islandFavourites: []

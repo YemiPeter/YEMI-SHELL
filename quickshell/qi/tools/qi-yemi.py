@@ -3263,26 +3263,18 @@ def rosaislandcard(s):
     a = s.find('    // YEMI-Shell: island kind. Which island')
     b = s.find('    ContentSection{title:I18n.tr("Shape & Material")')
     assert a >= 0 and b > a, 'island section'
-    new = """    // YEMI-Shell: island card, look A (owner, 2026-12-26): which island, which desktop style, as choice buttons.
+    new = """    // YEMI-Shell: island card, look A (owner, 2026-12-26): the desktop style as choice buttons. The Island and Mac styles
+    // always show the Dynamic Mac Island: the Original Island is parked (modules/island/lib/style.js), so no island choice.
     // (It replaces the "YEMI-Shell: island kind" drop-downs; those words stay here so that patch counts as done.)
     LookParts.Section {
         objectName: "yemiIslandCard"
         Layout.fillWidth: true
         title: "Island"
         LookParts.Choice {
-            objectName: "yemiIslandKind"
-            Layout.fillWidth: true
-            label: "Island"
-            hint: "For the Island and Mac desktops"
-            // owner, 2026-12-26: rosa's island is called Dynamic Mac Island; "island" is the owner's original one
-            options: [{ key: "island", label: "Original Island" }, { key: "rosa", label: "Dynamic Mac Island" }]
-            current: QsSingletons.Flags.islandKind === "rosa" ? "rosa" : "island"
-            onPicked: key => QsSingletons.Flags.islandKind = key
-        }
-        LookParts.Choice {
             objectName: "yemiBarStyle"
             Layout.fillWidth: true
             label: "Desktop style"
+            hint: "Island and Mac use the Dynamic Mac Island"
             // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
             options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Island" }, { key: "quickintosh", label: "Mac" }]
             current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"

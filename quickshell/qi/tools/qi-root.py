@@ -47,13 +47,13 @@ Scope {
     // YEMI-Shell: the first island (modules/island, with the media card) when rosa is not chosen,
     // sitting in their menu bar.
     LazyLoader {
-        active: QsSingletons.Flags.islandKind !== "rosa"
+        active: QsSingletons.Flags.islandKindUsed !== "rosa"
         FirstIsland.FirstIsland { inMenuBar: true; ownLive: true }
     }
     // YEMI-Shell: island keys and `qs ipc call island open|close ...` drive rosa's island here too
     // (yemi/RosaBridge: Home, Stats, Calendar, Music...), as they do in the island bar style.
     LazyLoader {
-        active: QsSingletons.Flags.islandKind === "rosa"
+        active: QsSingletons.Flags.islandKindUsed === "rosa"
         RosaBridge { integration: rosaIsland }
     }
 ''', s, flags=re.M, what="ShellRoot")
@@ -64,7 +64,7 @@ s = sub(r'    Timer \{ id: retryAudio;[^\n]*\n    Process \{\n        id: shareR
 s = sub(r'    SettingsRuntime\{[^\n]*\}\n', '    // YEMI-Shell: no SettingsRuntime (applies Hyprland input settings and its own auto-lock)\n', s, what="SettingsRuntime")
 s = sub(r'    WallpaperTheming \{[^\n]*\}\n', '    // YEMI-Shell: no WallpaperTheming (the shell\'s theme pipeline sets Hyprland and GTK colours)\n', s, what="WallpaperTheming")
 # rosa follows Flags.islandKind
-s = sub(r'&& ShellConfig\.options\.topbar\.islandProvider === "rosa"', '&& QsSingletons.Flags.islandKind === "rosa" /* YEMI-Shell: Flags.islandKind */', s, what="rosa provider")
+s = sub(r'&& ShellConfig\.options\.topbar\.islandProvider === "rosa"', '&& QsSingletons.Flags.islandKindUsed === "rosa" /* YEMI-Shell: Flags.islandKind */', s, what="rosa provider")
 s = s.replace('            TopBar {\n                id: _topBarItem\n',
               '            // YEMI-Shell: their notch is not used (Flags.islandKind: the first island or rosa)\n'
               '            Binding { target: ShellConfig.options.topbar; property: "islandProvider"; value: "rosa" }\n'

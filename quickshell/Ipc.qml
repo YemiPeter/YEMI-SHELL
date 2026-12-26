@@ -129,10 +129,12 @@ Scope {
         target: "islandKind"
 
         function set(kind: string): void {
-            if (kind === "island" || kind === "notch") QsSingletons.Flags.islandKind = "island";
+            // the Original Island is parked (modules/island/lib/style.js): only the Dynamic Mac Island runs
+            if ((kind === "island" || kind === "notch") && Style.ORIGINAL_ISLAND_PARKED) console.warn("[Ipc] islandKind: the Original Island is parked");
+            else if (kind === "island" || kind === "notch") QsSingletons.Flags.islandKind = "island";
             else if (kind === "rosa") QsSingletons.Flags.islandKind = "rosa";
         }
-        function get(): string { return QsSingletons.Flags.islandKind; }
+        function get(): string { return QsSingletons.Flags.islandKindUsed; }
     }
 
     // Usage: qs ipc call pill <surface> [monitor]

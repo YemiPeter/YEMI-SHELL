@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../modules/island/lib/style.js" as Style
 
 /**
  * Shared session flags persisted to a small JSON file and watched for
@@ -126,6 +127,8 @@ Singleton {
     property alias islandLyrics: adapter.islandLyrics
     property alias islandWeatherPlace: adapter.islandWeatherPlace
     property alias islandKind: adapter.islandKind
+    // The island actually shown: the Original Island is parked, so this is "rosa" (modules/island/lib/style.js).
+    readonly property string islandKindUsed: Style.islandKind(adapter.islandKind)
     property alias islandDashboard: adapter.islandDashboard
     property alias backdropEffects: adapter.backdropEffects
     property alias backdropDim: adapter.backdropDim
