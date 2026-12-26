@@ -86,6 +86,18 @@ ShellRoot {
                         nowMs: 1000000000000; startMs: 1000000000000 + parent.modelData[1] * 60000; progress: parent.modelData[1] > 0 ? 0.2 : 1 } } }
         }
     }
+    FloatingWindow {
+        implicitWidth: 820; implicitHeight: 160; color: "#0b0c0e"
+        Grid { id: csheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: [["bolt", 74], ["battery", 74], ["ring", 74], ["liquid", 74], ["time", 74], ["bolt", 100], ["ring", 100], ["time", 100]]
+                Item { required property var modelData; width: 250; height: 38
+                    Rectangle { anchors.fill: parent; radius: 19; color: "#262130" }
+                    NRx.ChargeBack { objectName: "cback-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.fill: parent
+                        visible: parent.modelData[0] === "liquid"; level: parent.modelData[1] / 100; full: parent.modelData[1] >= 100 }
+                    NRx.ChargeFace { objectName: "chg-" + parent.modelData[0] + "-" + parent.modelData[1]; anchors.centerIn: parent
+                        look: parent.modelData[0]; pct: parent.modelData[1]; full: parent.modelData[1] >= 100; secsToFull: 2280; now: new Date(2026, 11, 26, 20, 28) } } }
+        }
+    }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; var k = item.children || []; for (var i = 0; i < k.length; i++) { var x = find(k[i], name); if (x) return x } return null }
     function texts(item, out) { if (!item) return out; if (item.text !== undefined && item.visible !== false && item.text !== "") out.push(String(item.text)); var k = item.children || []; for (var i = 0; i < k.length; i++) texts(k[i], out); return out }
     property var bad: []
@@ -142,6 +154,14 @@ ShellRoot {
         if (String(find(find(gsheet, "meet-app-4"), "meetingApp").color) !== "#00897b") bad.push("meeting app colour (Meet)");
         if (find(find(gsheet, "meet-big-4"), "meetingBig").text !== "4" || find(find(gsheet, "meet-big-0"), "meetingBig").text !== "Now") bad.push("meeting big minutes");
         if (find(find(gsheet, "meet-ring-4"), "meetingJoin").visible) bad.push("a Join button on the ring look");
+        if (texts(find(csheet, "chg-bolt-74"), []).join("|").indexOf("20|:|28") < 0 || !find(find(csheet, "chg-bolt-74"), "chargeBolt").visible) bad.push("charge bolt: the clock and the bolt");
+        if (find(find(csheet, "chg-bolt-100"), "chargeBolt").text !== "\u{f012c}") bad.push("charge bolt: no tick when full");
+        if (!find(find(csheet, "chg-battery-74"), "chargeBattery").visible || !find(find(csheet, "chg-battery-74"), "chargeBattery").charging) bad.push("charge battery");
+        if (find(find(csheet, "chg-ring-74"), "chargeRingText").text !== "74%" || Math.abs(find(find(csheet, "chg-ring-74"), "chargeRing").fill - 0.74) > 0.01) bad.push("charge ring");
+        if (find(find(csheet, "chg-ring-100"), "chargeRingText").text !== "Full") bad.push("charge ring full");
+        if (find(find(csheet, "chg-time-74"), "chargeTimeLeft").text !== "full in 38 min" || find(find(csheet, "chg-time-100"), "chargeTimeLevel").text !== "Charged") bad.push("charge time");
+        if (find(find(csheet, "chg-liquid-74"), "chargeLiquidPct").text !== "74%" || !find(csheet, "cback-liquid-74").visible) bad.push("charge liquid");
+        if (Quickshell.env("SHOT")) csheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/charge.png"));
         if (Quickshell.env("SHOT")) gsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/meeting.png"));
         if (Quickshell.env("SHOT")) psheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/pomodoro.png"));
         if (Quickshell.env("SHOT")) wsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/stopwatch.png"));
@@ -178,11 +198,13 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.pomoShown ? pomodoroFace.implicitWidth' "$p" && grep -qF 'NotchRest.PomodoroFace' "$p" \
   && grep -qF 'pill.meetingShown ? meetingFace.implicitWidth' "$p" && grep -qF 'NotchRest.MeetingFace' "$p" \
+  && grep -qF 'pill.chargeShown ? chargeFace.implicitWidth' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
+  && grep -qF 'NotchRest.ChargeBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: meeting on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'YEMI-Shell: the meeting face joins' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }

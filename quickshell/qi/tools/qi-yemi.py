@@ -3456,6 +3456,93 @@ def rosachooseisland(s):
     return s
 
 patch('ui/settings/pages/RosaPage.qml', rosachooseisland)
+# Owner, 2026-12-26: plugged in (charging or full), the resting island shows the charge face (bolt, battery, ring,
+# liquid or time) in place of the resting clock; music, Pomodoro and meetings come first. Flags.islandRestCharge.
+CHARGE_FACE = """            NotchRest.ChargeFace {
+                id: chargeFace
+                objectName: "chargeFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestCharge
+                pct: RestUP.UPower.displayDevice ? Math.round(RestUP.UPower.displayDevice.percentage * 100) : 0
+                full: NotchRestJs.isFull(pct, !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.state === RestUP.UPowerDeviceState.FullyCharged)
+                secsToFull: RestUP.UPower.displayDevice ? RestUP.UPower.displayDevice.timeToFull : 0
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.chargeShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+"""
+
+def rosarestcharge(s):
+    if 'YEMI-Shell: charge face' not in s:
+        old = '    readonly property bool restShown: '
+        assert s.count(old) == 1, 'restShown'
+        s = s.replace(old, '    // YEMI-Shell: charge face (plugged in while the island rests)\n'
+                           '    readonly property bool chargeShown: QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery\n'
+                           '        && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery\n'
+                           '        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown\n'
+                           '        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n' + old)
+        # restShown's second line: the charge face takes its place
+        i = s.index('    readonly property bool restShown: ')
+        j = s.index('\n', s.index('\n', i) + 1)
+        line2 = s[s.index('\n', i) + 1:j]
+        assert line2.strip().startswith('&& !pill.persistentIndicator'), 'restShown line 2'
+        s = s[:j] + ' && !pill.chargeShown' + s[j:]
+        old = 'readonly property real coreW:Math.max(pill.meetingShown ? '
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'readonly property real coreW:Math.max(pill.chargeShown ? chargeFace.implicitWidth : pill.meetingShown ? ')
+        old = '            NotchRest.MeetingFace {\n'
+        assert s.count(old) == 1, 'meeting face block'
+        s = s.replace(old, CHARGE_FACE + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestcharge)
+
+WIN_CHARGE_BACK = """                NotchRest.ChargeBack {
+                    id: chargeBack
+                    objectName: "chargeBack"
+                    anchors.fill: parent
+                    level: chargeFace.pct / 100
+                    full: chargeFace.full
+                    opacity: pill.chargeShown && QsSingletons.Flags.islandRestCharge === "liquid" && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                    readonly property var chargeFace: pill.chargeInfo
+                }
+"""
+
+# ... the liquid fills the island behind it (in the island's clip, so it takes the notch's shape), and it grows to 38
+def rosawincharge(s):
+    s = add_import(s, 'import Quickshell.Services.UPower as RestUP')
+    if 'id: chargeBack' not in s:
+        old = '                NotchRest.TimerBack {\n'
+        assert s.count(old) == 1, 'timer back'
+        s = s.replace(old, WIN_CHARGE_BACK + old)
+        old = '    // YEMI-Shell: meeting tall\n'
+        assert s.count(old) == 1, 'meeting tall'
+        s = s.replace(old, '    // YEMI-Shell: charge tall\n'
+                           '    readonly property bool restCharge: QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery\n'
+                           '        && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery\n'
+                           '        && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop\n' + old)
+        old = '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting) ?'
+        assert s.count(old) == 1, 'pillH'
+        s = s.replace(old, '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge) ?')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawincharge)
+
+# ... and the pill hands the face to the window's liquid
+def rosachargeinfo(s):
+    if 'YEMI-Shell: charge info' not in s:
+        old = '    // YEMI-Shell: charge face (plugged in while the island rests)\n'
+        assert s.count(old) == 1, 'charge face'
+        s = s.replace(old, old + '    readonly property var chargeInfo: chargeFace // YEMI-Shell: charge info\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosachargeinfo)
+
 
 # (kept last, so every change above is checked)
 if fails:

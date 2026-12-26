@@ -17,6 +17,7 @@ import qs.qi.services as NativeSettings
 import qs.services as QsSvc
 import "../../../singletons" as QsSingletons
 import "../../yemi/notchrest" as NotchRest
+import Quickshell.Services.UPower as RestUP
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -439,6 +440,10 @@ PanelWindow {
     // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")
     // YEMI-Shell: music tall: the resting island grows while a song plays
     readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop
+    // YEMI-Shell: charge tall
+    readonly property bool restCharge: QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery
+        && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+        && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop
     // YEMI-Shell: meeting tall
     readonly property bool restMeeting: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvc.Reminders.meeting !== null
         && (win.hub.kind === "" || win.hub.kind === "clock" || win.hub.kind === "media") && !win.wide && !win.liftPop
@@ -1417,7 +1422,7 @@ PanelWindow {
         }
 
         // YEMI-Shell: pop-ups taller
-        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
+        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
         Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize
@@ -2275,6 +2280,17 @@ PanelWindow {
                     visible: opacity > 0.003
                 }
 
+                NotchRest.ChargeBack {
+                    id: chargeBack
+                    objectName: "chargeBack"
+                    anchors.fill: parent
+                    level: chargeFace.pct / 100
+                    full: chargeFace.full
+                    opacity: pill.chargeShown && QsSingletons.Flags.islandRestCharge === "liquid" && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                    readonly property var chargeFace: pill.chargeInfo
+                }
                 NotchRest.TimerBack {
                     id: timerBack
                     objectName: "timerBack"

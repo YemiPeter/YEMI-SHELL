@@ -59,6 +59,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+- 2026-12-26: `tests/qml/qi-island.sh` reported bad=1 once while building the charging face, then passed twice in a row with no change (a flaky check; which one was not printed). Watch for it.
 - **Git damaged by a crash, 2026-12-26 (repaired):** the machine went down without a shutdown between 07:01 and
   12:19 (next boot 12:19, no shutdown record). Git had just written a commit (60d0008, the Text grab change) and
   its objects were empty on disk (8 objects, all 07:01:30), so every git command failed; one worktree also had 11

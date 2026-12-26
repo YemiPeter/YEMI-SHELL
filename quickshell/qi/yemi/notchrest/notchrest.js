@@ -142,3 +142,22 @@ function meetApp(link) {
     if (s.indexOf("jit.si") >= 0) return { name: "Jitsi", color: "#1d76ba" };
     return { name: "Meeting", color: "#9775fa" };
 }
+
+// ---- plugged in: charging or full, on the resting island (owner, 2026-12-26) -------------------------
+// Five faces, all built, one shown (Flags.islandRestCharge; "off" leaves the resting clock):
+//   bolt    (1, the default): the clock and a green bolt (a tick when full)
+//   battery (2): the clock and the bold battery filling green
+//   ring    (3): a green ring round a bolt fills to the level; "74%" big, "charging" ("Full · you can unplug")
+//   liquid  (4): the island fills with green liquid up to the level, bubbles rising (3D later, with the cards);
+//                the clock and the level on top
+//   time    (5): a bolt, the level and "full in 38 min" ("Charged" when full)
+var CHARGES = ["bolt", "battery", "ring", "liquid", "time"];
+function normCharge(v) { return v === "off" ? "off" : CHARGES.indexOf(v) >= 0 ? v : "bolt"; }
+function isFull(pct, fullState) { return !!fullState || Math.round(+pct || 0) >= 100; }
+// "full in 38 min", "full in 1 h 05"; "" when not known
+function toFull(secs) {
+    var s = Math.round(+secs || 0);
+    if (s <= 0) return "";
+    var m = Math.max(1, Math.round(s / 60));
+    return m < 60 ? "full in " + m + " min" : "full in " + Math.floor(m / 60) + " h " + pad(m % 60);
+}

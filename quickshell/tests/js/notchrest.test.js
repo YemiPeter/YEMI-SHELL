@@ -142,3 +142,18 @@ test("meeting: ring by default, when, the big minutes, the app from the link", (
     assert.strictEqual(X.meetApp("https://teams.microsoft.com/l/meetup-join/x").name, "Teams");
     assert.strictEqual(X.meetApp("https://example.org/call").name, "Meeting");
 });
+
+test("charging: bolt by default, full, the time to full", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={CHARGES,normCharge,isFull,toFull};", T);
+    const X = T.R;
+    assert.deepStrictEqual(J(X.CHARGES), ["bolt", "battery", "ring", "liquid", "time"]);
+    assert.strictEqual(X.normCharge(undefined), "bolt");
+    assert.strictEqual(X.normCharge("chip"), "bolt");
+    assert.strictEqual(X.normCharge("liquid"), "liquid");
+    assert.strictEqual(X.normCharge("off"), "off");
+    assert.ok(X.isFull(100, false) && X.isFull(97, true) && !X.isFull(74, false));
+    assert.strictEqual(X.toFull(2280), "full in 38 min");
+    assert.strictEqual(X.toFull(3900), "full in 1 h 05");
+    assert.strictEqual(X.toFull(20), "full in 1 min");
+    assert.strictEqual(X.toFull(0), "");
+});

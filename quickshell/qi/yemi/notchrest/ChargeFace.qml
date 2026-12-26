@@ -1,0 +1,71 @@
+// YEMI-Shell: plugged in on the resting island (owner, 2026-12-26; notchrest.js CHARGES): the clock and a bolt, the
+// clock and the bold battery, a ring to the level, the clock over green liquid (ChargeBack fills the island), or
+// the time to full. Green; a tick when full. rosa's IslandPill shows it in place of the resting clock.
+import QtQuick
+import QtQuick.Shapes
+import "../islandstyle.js" as ST
+import "notchrest.js" as R
+
+Item {
+    id: cf
+    property string look: "bolt"
+    property int pct: 0
+    property bool full: false
+    property real secsToFull: 0
+    property color accent: "#bcaee0"
+    property date now: new Date()
+    property real h: 38
+    readonly property real k: h / 38
+    readonly property color tint: "#51cf66"
+    readonly property string glyph: full ? "\u{f012c}" : "\u{f140b}"
+    readonly property var p: R.parts(now)
+    implicitWidth: row.implicitWidth
+    implicitHeight: h
+
+    component T: Text { color: "#f0f0f2"; font.family: "Inter Display"; font.pixelSize: 14 * cf.k; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+    component G: Text { font.family: ST.ICON_FONT; text: cf.glyph }
+    component Clock: Row { spacing: 1
+        T { text: cf.p.h; font.pixelSize: 17 * cf.k; font.weight: Font.Bold }
+        T { text: ":"; font.pixelSize: 17 * cf.k; font.weight: Font.Bold; color: cf.accent }
+        T { text: cf.p.m; font.pixelSize: 17 * cf.k; font.weight: Font.Medium; color: cf.look === "liquid" ? "#e6ece9" : "#a8aaa8" } }
+
+    Row {
+        id: row
+        objectName: "chargeFace-" + cf.look
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: (cf.look === "battery" ? 12 : cf.look === "liquid" ? 8 : 9) * cf.k
+
+        // 1 bolt / 2 battery / 4 liquid: the clock first
+        Clock { visible: cf.look === "bolt" || cf.look === "battery" || cf.look === "liquid"; anchors.verticalCenter: parent.verticalCenter }
+        G { objectName: "chargeBolt"; visible: cf.look === "bolt"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 * cf.k; color: cf.tint
+            SequentialAnimation on opacity { running: cf.visible && cf.look === "bolt" && !cf.full; loops: Animation.Infinite
+                NumberAnimation { to: 0.45; duration: 900; easing.type: Easing.InOutSine }
+                NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine } } }
+        BoldBattery { objectName: "chargeBattery"; visible: cf.look === "battery"; anchors.verticalCenter: parent.verticalCenter
+            pct: cf.pct; charging: !cf.full; k: cf.k }
+        T { objectName: "chargeLiquidPct"; visible: cf.look === "liquid"; anchors.verticalCenter: parent.verticalCenter
+            text: R.inside(cf.pct) + "%"; font.pixelSize: 12 * cf.k; color: "#e6ece9" }
+
+        // 3 ring: to the level round the bolt
+        Item { visible: cf.look === "ring"; width: 28 * cf.k; height: width; anchors.verticalCenter: parent.verticalCenter
+            Shape { id: ring; objectName: "chargeRing"; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
+                readonly property real c: width / 2
+                readonly property real r: width / 2 - 2 * cf.k
+                readonly property real fill: cf.full ? 1 : R.fill(cf.pct)
+                ShapePath { strokeColor: "#24ffffff"; strokeWidth: 3 * cf.k; fillColor: "transparent"; PathAngleArc { centerX: ring.c; centerY: ring.c; radiusX: ring.r; radiusY: ring.r; startAngle: 0; sweepAngle: 360 } }
+                ShapePath { strokeColor: cf.tint; strokeWidth: 3 * cf.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                    PathAngleArc { centerX: ring.c; centerY: ring.c; radiusX: ring.r; radiusY: ring.r; startAngle: -90; sweepAngle: 360 * ring.fill } } }
+            G { anchors.centerIn: parent; font.pixelSize: 13 * cf.k; color: cf.tint } }
+        T { objectName: "chargeRingText"; visible: cf.look === "ring"; anchors.verticalCenter: parent.verticalCenter
+            text: cf.full ? "Full" : R.inside(cf.pct) + "%"; font.pixelSize: 18 * cf.k; font.weight: Font.Bold; color: cf.tint }
+        T { visible: cf.look === "ring"; anchors.verticalCenter: parent.verticalCenter
+            text: cf.full ? "you can unplug" : "charging"; color: "#a9b2ae"; font.pixelSize: 12 * cf.k }
+
+        // 5 time: a bolt, the level, the time to full
+        G { visible: cf.look === "time"; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 16 * cf.k; color: cf.tint }
+        T { objectName: "chargeTimeLevel"; visible: cf.look === "time"; anchors.verticalCenter: parent.verticalCenter
+            text: cf.full ? "Charged" : R.inside(cf.pct) + "%"; font.pixelSize: 16 * cf.k; font.weight: Font.Bold }
+        T { objectName: "chargeTimeLeft"; visible: cf.look === "time" && text !== ""; anchors.verticalCenter: parent.verticalCenter
+            text: cf.full ? "100%" : R.toFull(cf.secsToFull) || "charging"; color: "#a9b2ae"; font.pixelSize: 12 * cf.k }
+    }
+}

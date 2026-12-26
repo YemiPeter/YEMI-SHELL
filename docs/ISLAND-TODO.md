@@ -228,6 +228,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while the stopwatch runs | `islandRestStopwatch` | ring, chip, tiles, off |
       | Resting island while a Pomodoro runs | `islandRestPomodoro` | ring, chip, bar, off |
       | Resting island when a meeting is about to start | `islandRestMeeting` | ring, join, app, big, off |
+      | Resting island while plugged in (charging / full) | `islandRestCharge` | bolt, battery, ring, liquid, time, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -265,7 +266,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
          music face. `Flags.islandRestPomodoro`
       6. Meeting soon (calendar). **Built 2026-12-26:** ring (default), Join button, the app's colour, big minutes;
          purple before, green once started; a tap joins (the owner picked 1, 3, 4 and 5 of six). `Flags.islandRestMeeting`
-      7. Charging / full
+      7. Charging / full. **Built 2026-12-26:** clock + bolt (default), clock + bold battery, ring, liquid (green, bubbles
+         rising and popping; the owner wants it richer, like bubbling acid, **when the cards get 3D**), time to full
+         (the owner picked 1, 2, 3, 5 and, for now, 4). `Flags.islandRestCharge`
       8. Low battery
       9. Running hot
       10. Screen recording
