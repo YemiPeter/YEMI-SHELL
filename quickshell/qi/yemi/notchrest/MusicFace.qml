@@ -18,12 +18,13 @@ Item {
     property color tint: "#ff8fa8"
     property color accent: "#bcaee0"
     property date now: new Date()
-    property real h: 26
+    property real h: 38
+    readonly property real k: h / 38        // everything scales with the island's height
     readonly property var p: R.parts(now)
     implicitWidth: row.implicitWidth
     implicitHeight: h
 
-    component T: Text { color: "#f0f0f2"; font.family: "Inter Display"; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 }; elide: Text.ElideRight }
+    component T: Text { color: "#f0f0f2"; font.family: "Inter Display"; font.pixelSize: 14 * mf.k; font.weight: Font.DemiBold; font.features: { "tnum": 1 }; elide: Text.ElideRight }
     // the cover: round (a disc that spins while playing) or a still rounded square
     component Cover: Item {
         id: cv
@@ -51,14 +52,14 @@ Item {
     component Bars: Row {
         id: bars
         property color c: mf.tint
-        spacing: 2
+        spacing: 2.5 * mf.k
         Repeater {
             model: 5
             Rectangle {
                 required property int index
                 property real k: 0.35
-                width: 3; radius: 1.5; color: bars.c; anchors.verticalCenter: parent.verticalCenter
-                height: 3 + 12 * (mf.playing ? k : 0.15)
+                width: 3.5 * mf.k; radius: width / 2; color: bars.c; anchors.verticalCenter: parent.verticalCenter
+                height: (4 + 15 * (mf.playing ? k : 0.15)) * mf.k
                 Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
                 Timer { interval: 170 + index * 37; repeat: true; running: mf.playing && mf.visible
                         onTriggered: parent.k = 0.25 + Math.random() * 0.75 }
@@ -66,37 +67,39 @@ Item {
         }
     }
     component Clock: Row { spacing: 1
-        T { text: mf.p.h; font.pixelSize: 15; font.weight: Font.Bold }
-        T { text: ":"; font.pixelSize: 15; font.weight: Font.Bold; color: mf.accent }
-        T { text: mf.p.m; font.pixelSize: 15; font.weight: Font.Medium; color: "#a8aaa8" } }
+        T { text: mf.p.h; font.pixelSize: 18 * mf.k; font.weight: Font.Bold }
+        T { text: ":"; font.pixelSize: 18 * mf.k; font.weight: Font.Bold; color: mf.accent }
+        T { text: mf.p.m; font.pixelSize: 18 * mf.k; font.weight: Font.Medium; color: "#a8aaa8" } }
 
     Row {
         id: row
         objectName: "musicFace-" + mf.look
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 12
+        spacing: 13 * mf.k
         // 1 clock / 4 glow / 6 small: a spinning disc on the left
-        Cover { visible: mf.look === "clock" || mf.look === "glow" || mf.look === "small"; objectName: "musicDisc"; s: 20; round: true; anchors.verticalCenter: parent.verticalCenter }
+        Cover { visible: mf.look === "clock" || mf.look === "glow" || mf.look === "small"; objectName: "musicDisc"; s: 28 * mf.k; round: true; anchors.verticalCenter: parent.verticalCenter }
         // 2 song: a still square cover
-        Cover { visible: mf.look === "song"; objectName: "musicCover"; s: 22; round: false; anchors.verticalCenter: parent.verticalCenter }
+        Cover { visible: mf.look === "song"; objectName: "musicCover"; s: 28 * mf.k; round: false; anchors.verticalCenter: parent.verticalCenter }
         // 3 record: a spinning record with a progress ring
         Item {
             visible: mf.look === "record"; objectName: "musicRecord"
-            width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
-            Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-                ShapePath { strokeColor: Qt.alpha("#ffffff", 0.14); strokeWidth: 2; fillColor: "transparent"; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11; radiusY: 11; startAngle: 0; sweepAngle: 360 } }
-                ShapePath { strokeColor: mf.tint; strokeWidth: 2; fillColor: "transparent"; capStyle: ShapePath.RoundCap
-                    PathAngleArc { centerX: 12; centerY: 12; radiusX: 11; radiusY: 11; startAngle: -90; sweepAngle: 360 * Math.max(0, Math.min(1, mf.progress)) } } }
-            Rectangle { anchors.centerIn: parent; width: 19; height: 19; radius: 9.5; color: "#111"
-                Cover { anchors.centerIn: parent; s: 12; round: true } }
+            width: 30 * mf.k; height: width; anchors.verticalCenter: parent.verticalCenter
+            Shape { id: ring; anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
+                readonly property real c: width / 2
+                readonly property real r: width / 2 - 1.5 * mf.k
+                ShapePath { strokeColor: Qt.alpha("#ffffff", 0.14); strokeWidth: 2.5 * mf.k; fillColor: "transparent"; PathAngleArc { centerX: ring.c; centerY: ring.c; radiusX: ring.r; radiusY: ring.r; startAngle: 0; sweepAngle: 360 } }
+                ShapePath { strokeColor: mf.tint; strokeWidth: 2.5 * mf.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                    PathAngleArc { centerX: ring.c; centerY: ring.c; radiusX: ring.r; radiusY: ring.r; startAngle: -90; sweepAngle: 360 * Math.max(0, Math.min(1, mf.progress)) } } }
+            Rectangle { anchors.centerIn: parent; width: parent.width - 6 * mf.k; height: width; radius: width / 2; color: "#111"
+                Cover { anchors.centerIn: parent; s: parent.width - 6 * mf.k; round: true } }
         }
         // the middle
         Clock { visible: mf.look === "clock" || mf.look === "glow"; anchors.verticalCenter: parent.verticalCenter }
         Column { visible: mf.look === "song"; anchors.verticalCenter: parent.verticalCenter; spacing: -2
-            T { objectName: "musicTitle"; text: R.title(mf.songTitle, 22); font.pixelSize: 12; width: Math.min(implicitWidth, 150) }
-            Text { text: R.title(mf.artist, 26); visible: mf.artist !== ""; color: "#9a98a3"; font.family: "Inter Display"; font.pixelSize: 10; font.weight: Font.Medium
-                   width: Math.min(implicitWidth, 150); elide: Text.ElideRight } }
-        T { visible: mf.look === "record"; text: R.title(mf.songTitle, 18); font.pixelSize: 12; width: Math.min(implicitWidth, 130); anchors.verticalCenter: parent.verticalCenter }
+            T { objectName: "musicTitle"; text: R.title(mf.songTitle, 22); font.pixelSize: 14 * mf.k; width: Math.min(implicitWidth, 170 * mf.k) }
+            Text { text: R.title(mf.artist, 26); visible: mf.artist !== ""; color: "#9a98a3"; font.family: "Inter Display"; font.pixelSize: 11.5 * mf.k; font.weight: Font.Medium
+                   width: Math.min(implicitWidth, 170 * mf.k); elide: Text.ElideRight } }
+        T { visible: mf.look === "record"; text: R.title(mf.songTitle, 18); font.pixelSize: 14 * mf.k; width: Math.min(implicitWidth, 150 * mf.k); anchors.verticalCenter: parent.verticalCenter }
         Bars { anchors.verticalCenter: parent.verticalCenter; c: mf.look === "glow" ? Qt.lighter(mf.tint, 1.5) : mf.tint }
     }
 }

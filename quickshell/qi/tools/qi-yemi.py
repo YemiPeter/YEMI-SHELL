@@ -2275,6 +2275,21 @@ def rosawinglow(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinglow)
 
+# Owner, 2026-12-26: the island is taller while music plays at rest ("too small: make it slightly big so the album
+# covers aren't tiny"): 38 px (pop-ups are 40); the music face scales with it.
+def rosawinmusictall(s):
+    if 'YEMI-Shell: music tall' not in s:
+        old = '    readonly property bool restGlow: '
+        assert s.count(old) == 1, 'restGlow'
+        s = s.replace(old, '    // YEMI-Shell: music tall: the resting island grows while a song plays\n'
+                           '    readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop\n' + old, 1)
+        old = 'property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : IslandConfig.s("pillHeight")'
+        assert s.count(old) == 1, 'pillH'
+        s = s.replace(old, 'property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : win.restMusic ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinmusictall)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

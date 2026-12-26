@@ -33,11 +33,11 @@ ShellRoot {
         }
     }
     FloatingWindow {
-        implicitWidth: 760; implicitHeight: 140; color: "#0b0c0e"
+        implicitWidth: 820; implicitHeight: 160; color: "#0b0c0e"
         Grid { id: msheet; columns: 3; spacing: 10; padding: 10
             Repeater { model: ["clock", "song", "record", "glow", "small"]
                 Rectangle { required property var modelData
-                    width: 230; height: 36; radius: 18; color: modelData === "glow" ? Qt.tint("#262130", Qt.alpha("#ff6a88", 0.38)) : "#262130"
+                    width: 250; height: 38; radius: 19; color: modelData === "glow" ? Qt.tint("#262130", Qt.alpha("#ff6a88", 0.38)) : "#262130"
                     NRx.MusicFace { objectName: "music-" + parent.modelData; anchors.centerIn: parent; look: parent.modelData; playing: true
                         songTitle: "Blinding Lights"; artist: "The Weeknd"; progress: 0.42; tint: "#ff8fa8"; now: new Date(2026, 11, 26, 15, 7) } } }
         }
@@ -83,5 +83,6 @@ p="$qs_root/qi/rosa/overlays/IslandPill.qml"
 grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.implicitWidth' "$p" && grep -qF 'NotchRest.RestFace' "$p" \
   && grep -qF 'pill.musicShown ? musicFace.implicitWidth' "$p" && grep -qF 'NotchRest.MusicFace' "$p" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF 'win.restMusic ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }
