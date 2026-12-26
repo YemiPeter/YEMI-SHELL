@@ -14,6 +14,7 @@ import "../notchwidgets" as NW
 import "../notchnotif" as NN
 import "../../../singletons" as QsSingletons
 import "notchevents.js" as E
+import "../notchnotif/notchnotif.js" as N
 
 Item {
     id: ev
@@ -111,10 +112,28 @@ Item {
                 TapHandler { enabled: ev.interactive && ev.kind !== "call"; onTapped: ev.activate() }
                 T { objectName: "eventMain"; width: parent.width; font.pixelSize: ev.kind === "record" || ev.kind === "timer" ? ST.T.xl + 2 : ST.T.lg
                     font.weight: Font.DemiBold
-                    text: ev.kind === "call" && ev.call ? ev.call.name || "Call" : ev.two.main }
+                    text: ev.kind === "call" && ev.call ? ev.call.name || "Call" : ev.kind === "away" ? "Welcome back · " + EventMemory.awayTotal + " new" : ev.two.main }
                 T { objectName: "eventSub"; width: parent.width; color: ST.C.textDim; font.pixelSize: ST.T.sm
-                    visible: text !== "" && ev.kind !== "peri"
+                    visible: text !== "" && ev.kind !== "peri" && ev.kind !== "away"
                     text: ev.kind === "call" ? "Incoming" + (ev.call && ev.call.app ? " · " + ev.call.app : "") : ev.kind === "route" ? "Now playing on" : ev.two.sub }
+                // while you were away: a pill per app with its count
+                Row {
+                    objectName: "eventAway"
+                    visible: ev.kind === "away"
+                    spacing: 6
+                    Repeater {
+                        model: ev.kind === "away" ? EventMemory.awayList : []
+                        Rectangle {
+                            required property var modelData
+                            height: 22; radius: 11; color: ST.C.pill
+                            width: awayRow.implicitWidth + 16
+                            Row { id: awayRow; anchors.centerIn: parent; spacing: 5
+                                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 7; height: 7; radius: 4; color: N.tint(parent.parent.modelData.app)[0] }
+                                T { anchors.verticalCenter: parent.verticalCenter; font.pixelSize: ST.T.sm
+                                    text: (parent.parent.modelData.more ? "More" : parent.parent.modelData.app) + " " + parent.parent.modelData.count } }
+                        }
+                    }
+                }
                 // a device's charge
                 Rectangle {
                     objectName: "eventCharge"
@@ -136,10 +155,10 @@ Item {
                     visible: ev.kind === "route" && !!EventMemory.before; accent: ev.accent; lit: true; text: "Switch back"
                     onPressed: EventMemory.switchBack() }
                 NN.NotifPill { objectName: "eventKey"; anchors.verticalCenter: parent.verticalCenter
-                    visible: ev.kind !== "call" && (E.keyWord(ev.activity.action) !== "" || ev.kind === "weather")
+                    visible: ev.kind !== "call" && (E.keyWord(ev.activity.action) !== "" || ev.kind === "weather" || ev.kind === "away")
                     lit: true; accent: ev.kind === "record" ? ST.C.bad : ev.accent
-                    text: ev.kind === "weather" ? "Weather" : E.keyWord(ev.activity.action)
-                    onPressed: ev.kind === "weather" ? Native.ShelfState.reveal(1) : ev.action(ev.activity.action, "") }
+                    text: ev.kind === "weather" ? "Weather" : ev.kind === "away" ? "Open" : E.keyWord(ev.activity.action)
+                    onPressed: ev.kind === "weather" ? Native.ShelfState.reveal(1) : ev.kind === "away" ? Native.ShelfState.reveal(4) : ev.action(ev.activity.action, "") }
                 Rectangle { objectName: "eventDecline"; visible: ev.kind === "call"; width: 34; height: 34; radius: 17; color: ST.C.bad
                     ShelfIcon { anchors.centerIn: parent; size: 17; icon: "notch/close.svg"; color: "white"; forceTint: true }
                     TapHandler { onTapped: ev.action("decline", "") } Accessible.role: Accessible.Button; Accessible.name: "Decline" }

@@ -142,6 +142,17 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       Weather; a call Decline / Accept; a device a charge bar; the timer +1 min; a sound output change a card with
       Switch back; Do not disturb off "· 3 held back", counted by qi/yemi/notchevents/EventMemory.qml).
 
+## 3b. New notification cards (owner, 2026-12-26: "go with the build")
+
+- [x] **Code card** (`notifpop.js findCode`): a notification with a sign-in code (code, OTP, verification, PIN, 2FA,
+      sign in, log in + 4 to 8 digits) shows the code big with Copy code (copied only on the key).
+- [x] **While you were away** (`notchevents/EventMemory.qml`): coming back after 5 minutes idle (the lock screen
+      too) with new notifications shows "Welcome back · 9 new" with a pill per app and Open (the Notifications page).
+- [ ] Progress card (apps that send progress update one card live).
+- [ ] Remind me later (15 min, 1 hour, tonight on any notification).
+- [ ] Favourite people (get through Do not disturb; picked in Settings).
+- [ ] System updates (a daily check; Update opens a terminal with the command, never sudo from the island).
+
 ## 4. Left over from earlier work
 
 - [ ] **Later (owner, 2026-12-26): Home's edit layout, with agent widgets.** Home's cards become widgets the user

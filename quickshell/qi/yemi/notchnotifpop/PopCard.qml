@@ -3,6 +3,7 @@
 // messages), X; at the bottom a reply box for chat apps, else Open and up to two of the app's buttons.
 // `more` > 0 shows "+N more" (look A), a tap goes to the next one.
 import QtQuick
+import Quickshell
 import QtQuick.Controls.Basic
 import QtQuick.Effects
 import Quickshell.Widgets
@@ -32,10 +33,14 @@ Item {
     signal done()
     signal next()
 
-    readonly property bool canReply: !!card.live && card.live.hasInlineReply === true
+    // a sign-in code: shown big with Copy code (owner, 2026-12-26, "code card"); copied only on the key
+    readonly property var code: P.findCode(card.summary, card.body)
+    property var run: (cmd) => Quickshell.execDetached(cmd)   // tests swap this
+    function copyCode() { if (card.code) card.run(["wl-copy", card.code.copy]); card.done(); }
+    readonly property bool canReply: !card.code && !!card.live && card.live.hasInlineReply === true
     readonly property var acts: P.buttons(card.live ? card.live.actions : null)
     readonly property real pad: 14 * u
-    implicitHeight: pad * 2 + head.height + 8 * u + (words.visible ? words.implicitHeight + 12 * u : 4 * u) + 30 * u
+    implicitHeight: pad * 2 + head.height + 8 * u + (card.code ? codeText.implicitHeight + 4 * u : 0) + (words.visible ? words.implicitHeight + 12 * u : 4 * u) + 30 * u
 
     function open() {
         const a = P.opener(card.live ? card.live.actions : null);
@@ -87,12 +92,21 @@ Item {
             }
         }
         T {
+            id: codeText
+            objectName: "popCode"
+            visible: !!card.code
+            y: head.height + 6 * card.u; width: parent.width
+            text: card.code ? card.code.show : ""
+            font.pixelSize: ST.T.d2 * card.u; font.weight: Font.DemiBold; font.letterSpacing: 4 * card.u; font.features: { "tnum": 1 }
+        }
+        T {
             id: words
             objectName: "popWords"
-            y: head.height + 8 * card.u; width: parent.width
+            y: head.height + 8 * card.u + (card.code ? codeText.implicitHeight + 4 * card.u : 0); width: parent.width
+            maximumLineCount: card.code ? 1 : 3
             visible: text !== ""
             text: P.message(card.msgs, card.body)
-            color: "#c8c8cd"; wrapMode: Text.Wrap; maximumLineCount: 3; lineHeight: 1.15
+            color: card.code ? ST.C.textDim : "#c8c8cd"; wrapMode: Text.Wrap; lineHeight: 1.15
             TapHandler { onTapped: card.open() }
         }
         // a chat app: the reply box, its send key and Open
@@ -118,9 +132,16 @@ Item {
             }
             NN.NotifPill { id: openKey; anchors.verticalCenter: parent.verticalCenter; u: card.u; accent: card.accent; text: "Open"; onPressed: card.open() }
         }
+        // a code: Copy code (lit) and Open
+        Row {
+            visible: !!card.code
+            anchors.bottom: parent.bottom; spacing: 8 * card.u
+            NN.NotifPill { objectName: "popCopyCode"; u: card.u; accent: card.accent; lit: true; text: "Copy code"; onPressed: card.copyCode() }
+            NN.NotifPill { u: card.u; accent: card.accent; text: "Open"; onPressed: card.open() }
+        }
         // any other app: Open (lit) and its own buttons
         Row {
-            visible: !card.canReply
+            visible: !card.canReply && !card.code
             anchors.bottom: parent.bottom; spacing: 8 * card.u
             NN.NotifPill { objectName: "popOpen"; u: card.u; accent: card.accent; lit: true; text: "Open"; onPressed: card.open() }
             Repeater { model: card.acts

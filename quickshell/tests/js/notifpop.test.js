@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchnotifpop/notifpop.js"), "utf8").replace(".pragma library", "");
 const P = {};
-vm.runInNewContext(src + "\nthis.out = { LOOKS, look, CARD_W, LINE_W, LINE_H, PEEK_Y, PAGER_H, grown, width, peeks, height, pageLabel, moreLabel, plain, line, message, buttons, opener, step };", P);
+vm.runInNewContext(src + "\nthis.out = { LOOKS, look, CARD_W, LINE_W, LINE_H, PEEK_Y, PAGER_H, grown, width, peeks, height, pageLabel, moreLabel, plain, line, message, buttons, opener, step, findCode };", P);
 const X = P.out;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -83,4 +83,17 @@ test("step: through the stack, never past either end", () => {
     assert.strictEqual(X.step(2, 3, 1), 2);
     assert.strictEqual(X.step(0, 3, -1), 0);
     assert.strictEqual(X.step(2, 3, -1), 1);
+});
+
+test("code card: finds sign-in codes, ignores numbers without code words", () => {
+    const f = (s, b) => { const r = P.out.findCode(s, b); return r ? J(r) : null; };
+    assert.deepStrictEqual(f("GitHub", "Your sign-in code is 482913"), { copy: "482913", show: "482 913" });
+    assert.deepStrictEqual(f("Bank", "Verification code: 482 913. Don't share it."), { copy: "482913", show: "482 913" });
+    assert.deepStrictEqual(f("Steam", "Your Steam Guard login code: 5821"), { copy: "5821", show: "5821" });
+    assert.deepStrictEqual(f("Google", "G-12345678 is your verification code"), { copy: "12345678", show: "12345678" });
+    assert.deepStrictEqual(f("GitHub", "Your sign-in code is 482913. It expires in 10 minutes."), { copy: "482913", show: "482 913" });
+    assert.strictEqual(f("Shop", "Your login total is 12.5000 today"), null);
+    assert.strictEqual(f("Tolu", "See you at 8, room 4021"), null);
+    assert.strictEqual(f("Mail", "Your code review is ready"), null);
+    assert.strictEqual(f("Calendar", "Meeting code at 14:30"), null);
 });

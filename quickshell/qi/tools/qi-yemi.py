@@ -2487,6 +2487,32 @@ def rosaeventsroute(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosaeventsroute)
 
+def rosaeventsawaysrc(s):
+    # While you were away (owner, 2026-12-26): coming back after 5 minutes idle (or the lock screen) with new
+    # notifications asks for the "Welcome back" card (qi/yemi/notchevents/EventMemory.qml counts them).
+    s = add_import(s, 'import "../../yemi/notchevents" as NotchEventsMem')
+    s = add_import(s, 'import "../../yemi/notchevents/notchevents.js" as NotchEventsJs')
+    if 'YEMI-Shell: events: away' not in s:
+        old = '    property int lastDesk: -1\n'
+        assert s.count(old) == 1, 'lastDesk'
+        s = s.replace(old, '    // YEMI-Shell: events: away\n'
+                           '    Connections {\n'
+                           '        target: NotchEventsMem.EventMemory\n'
+                           '        function onBack(total) { src.hub.flash("away", "", NotchEventsJs.awayText(total), -1, true); }\n'
+                           '    }\n\n' + old)
+    return s
+
+patch('rosa/overlays/IslandSources.qml', rosaeventsawaysrc)
+
+def rosaeventsawaywin(s):
+    old = '        || win.hub.kind === "route" // YEMI-Shell: events: route\n'
+    if 'YEMI-Shell: events: away' not in s:
+        assert s.count(old) == 1, 'route bigEvent'
+        s = s.replace(old, old + '        || win.hub.kind === "away" // YEMI-Shell: events: away\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosaeventsawaywin)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

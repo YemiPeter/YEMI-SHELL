@@ -34,13 +34,14 @@ ShellRoot {
         { kind: "cmd", title: "cargo build --release", label: "cargo build --release", subtitle: "Completed", status: "completed" },
         { kind: "peri", title: "Device", label: "MX Master 3S", value: "12%", fraction: 0.12 },
         { kind: "weather", title: "Weather", label: "Rain in 20 min" },
-        { kind: "route", title: "Audio output", label: "AirPods Pro" }
+        { kind: "route", title: "Audio output", label: "AirPods Pro" },
+        { kind: "away", title: "Activity", label: "9 new while you were away" }
     ]
     FloatingWindow {
-        implicitWidth: 860; implicitHeight: 640
+        implicitWidth: 860; implicitHeight: 720
         color: "#17181b"
         Rectangle {
-            id: shot; width: 860; height: 640; color: "#17181b"
+            id: shot; width: 860; height: 720; color: "#17181b"
             Column {
                 x: 12; y: 12; spacing: 8
                 Repeater {
@@ -54,7 +55,7 @@ ShellRoot {
                     }
                 }
             }
-            NE.ShotPop { id: shotPop; x: 12; y: 540; width: 476; height: wantH; path: "/home/u/Pictures/Screenshots/shot.png"
+            NE.ShotPop { id: shotPop; x: 12; y: 620; width: 400; height: wantH; path: "/home/u/Pictures/Screenshots/shot.png"
                          run: (cmd) => root.ran.push(cmd.join(" ")); onDismissed: root.shotDone++ }
             Column {
                 x: 430; y: 12; spacing: 10
@@ -107,6 +108,7 @@ ShellRoot {
             if (card(1).implicitHeight !== 64 || card(1).wantW !== 400) bad.push("card size");
         },
         () => {
+            NE.EventMemory.awayList = [{ app: "WhatsApp", count: 4 }, { app: "Discord", count: 3 }, { app: "Mail", count: 2 }];
             NE.EventMemory.held = 3;
             if (find(pill(6), "eventPillText").text !== "Do not disturb off · 3 held back") bad.push("held " + find(pill(6), "eventPillText").text);
             if (find(card(6), "eventSub").text !== "Now playing on" || find(card(6), "eventMain").text !== "AirPods Pro") bad.push("route card");
@@ -114,6 +116,8 @@ ShellRoot {
             if (find(card(1), "eventPlusMinute").visible) bad.push("+1 min with no timer running");
             if (find(shotPop, "shotWhere").text !== "Saved to Screenshots") bad.push("shot where");
             shotPop.copy(); shotPop.edit(); shotPop.openFolder();
+            if (find(card(7), "eventMain").text !== "Welcome back · 9 new") bad.push("away main " + find(card(7), "eventMain").text);
+            if (!find(card(7), "eventAway").visible || find(card(7), "eventKey").text !== "Open") bad.push("away pills or key");
             if (root.shotDone !== 3) bad.push("shot keys did not close it " + root.shotDone);
             if (!root.ran[0].includes("wl-copy --type image/png") || !root.ran[1].includes("satty") || root.ran[2] !== "xdg-open /home/u/Pictures/Screenshots") bad.push("shot commands " + root.ran.join(" | "));
         },

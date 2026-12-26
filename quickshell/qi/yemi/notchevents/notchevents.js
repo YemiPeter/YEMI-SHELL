@@ -32,6 +32,7 @@ function look(kind, act, accent) {
     case "call":   return { icon: "phone", tint: GOOD };
     case "peri":   return { icon: "battery", tint: (a.fraction >= 0 && a.fraction <= 0.2) ? BAD : GOOD };
     case "weather": return { icon: "cloud", tint: SKY };
+    case "away":   return { icon: "bell", tint: accent };
     case "download": return { icon: a.status === "completed" ? "check" : "download", tint: a.status === "failed" ? BAD : GOOD };
     }
     return { icon: a.icon || "bell", tint: accent };
@@ -102,3 +103,26 @@ function initials(name) {
 
 var CARD_W = 400;     // the island's width for a card
 var CARD_H = 64;      // a card's height inside the island
+
+// While you were away: add one notification to the counts by app ("" = "Other"); a new object each time.
+function countIn(counts, app) {
+    var out = {}, k;
+    for (k in counts) out[k] = counts[k];
+    var name = String(app || "").trim() || "Other";
+    out[name] = (out[name] || 0) + 1;
+    return out;
+}
+// The counts as the card's pills: most first, then by name, at most four (the rest in "+N more").
+function awaySummary(counts) {
+    var list = [];
+    for (var k in counts) list.push({ app: k, count: counts[k] });
+    list.sort(function (a, b) { return b.count - a.count || (a.app < b.app ? -1 : a.app > b.app ? 1 : 0); });
+    if (list.length > 4) {
+        var rest = 0;
+        for (var i = 3; i < list.length; i++) rest += list[i].count;
+        list = list.slice(0, 3).concat([{ app: "Other", count: rest, more: true }]);
+    }
+    return list;
+}
+function total(list) { var t = 0; for (var i = 0; i < (list || []).length; i++) t += list[i].count; return t; }
+function awayText(total) { return total + " new while you were away"; }

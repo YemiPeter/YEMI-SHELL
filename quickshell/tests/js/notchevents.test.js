@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchevents/notchevents.js"), "utf8").replace(".pragma library", "");
 const P = {};
-vm.runInNewContext(src + "\nthis.out = { look, pillText, focusText, shotWhere, editCommand, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
+vm.runInNewContext(src + "\nthis.out = { look, pillText, focusText, countIn, awaySummary, total, awayText, shotWhere, editCommand, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
 const X = P.out;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -75,4 +75,18 @@ test("held back, screenshot folder, edit command", () => {
     assert.strictEqual(c[0], "sh");
     assert.ok(c[2].includes("satty --filename") && c[2].includes("swappy -f"));
     assert.strictEqual(c[c.length - 1], "/tmp/a b.png");
+});
+
+test("while you were away: counts by app, most first, four pills at most", () => {
+    let c = {};
+    for (const a of ["WhatsApp", "Discord", "WhatsApp", "", "Mail", "WhatsApp", "Discord"]) c = X.countIn(c, a);
+    assert.deepStrictEqual(J(c), { WhatsApp: 3, Discord: 2, Other: 1, Mail: 1 });
+    assert.deepStrictEqual(J(X.awaySummary(c)), [{ app: "WhatsApp", count: 3 }, { app: "Discord", count: 2 }, { app: "Mail", count: 1 }, { app: "Other", count: 1 }]);
+    c = X.countIn(c, "Steam");
+    const s = J(X.awaySummary(c));
+    assert.strictEqual(s.length, 4);
+    assert.deepStrictEqual(s[3], { app: "Other", count: 2, more: true });
+    assert.strictEqual(X.total(s), 8);
+    assert.strictEqual(X.awayText(8), "8 new while you were away");
+    const before = { A: 1 }; X.countIn(before, "A"); assert.deepStrictEqual(J(before), { A: 1 });
 });

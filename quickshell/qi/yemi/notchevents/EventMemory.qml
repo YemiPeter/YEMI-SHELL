@@ -1,10 +1,14 @@
 pragma Singleton
 // YEMI-Shell: what the island's pop-ups need to remember (owner, 2026-12-26): the sound output before the last
 // change (for "Switch back") and how many notifications arrived while Do not disturb was on (for "3 held
-// back" when it turns off). Counts notifications from the shell's one server, read only.
+// back" when it turns off), and what came in while you were away (idle 5 minutes or more, the lock screen too):
+// when you come back, `back(total)` asks the island for the "Welcome back" card. Counts notifications from the
+// shell's one server, read only (only app names and counts are kept, never their words).
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
+import Quickshell.Wayland
+import "notchevents.js" as E
 import qs.qi.ui.topbar.statusarea.notifcenter
 import "../../../modules/pill/Singletons" as PillS
 
@@ -33,8 +37,31 @@ Singleton {
     function switchBack() { if (mem.before) Pipewire.preferredDefaultAudioSink = mem.before; }
 
     onDndChanged: if (mem.dnd) mem.held = 0
+
+    // while you were away
+    signal back(int total)
+    property bool away: false
+    property var awayCounts: ({})
+    property var awayList: []          // [{ app, count }], most first: the Welcome back card's pills
+    readonly property int awayTotal: E.total(mem.awayList)
+    function leave() { mem.away = true; mem.awayCounts = ({}); }
+    function arrive() {
+        if (!mem.away) return;
+        mem.away = false;
+        mem.awayList = E.awaySummary(mem.awayCounts);
+        if (mem.awayTotal > 0) mem.back(mem.awayTotal);
+    }
+    IdleMonitor {
+        timeout: 300
+        respectInhibitors: false
+        onIsIdleChanged: isIdle ? mem.leave() : mem.arrive()
+    }
+
     Connections {
         target: PillS.Notifs
-        function onReceived(notification) { if (mem.dnd) mem.held++; }
+        function onReceived(notification) {
+            if (mem.dnd) mem.held++;
+            if (mem.away) mem.awayCounts = E.countIn(mem.awayCounts, notification ? notification.appName : "");
+        }
     }
 }

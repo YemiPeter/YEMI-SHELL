@@ -9,6 +9,8 @@ import "../design"
 import "../reusables"
 import qs.qi.rosa.services
 import qs.services as QsSvc
+import "../../yemi/notchevents" as NotchEventsMem
+import "../../yemi/notchevents/notchevents.js" as NotchEventsJs
 
 Scope {
     id: src
@@ -44,6 +46,12 @@ Scope {
                 return;
             src.hub.flash("keys", "󰌌", Keyboard.code.toUpperCase(), -1);
         }
+    }
+
+    // YEMI-Shell: events: away
+    Connections {
+        target: NotchEventsMem.EventMemory
+        function onBack(total) { src.hub.flash("away", "", NotchEventsJs.awayText(total), -1, true); }
     }
 
     property int lastDesk: -1

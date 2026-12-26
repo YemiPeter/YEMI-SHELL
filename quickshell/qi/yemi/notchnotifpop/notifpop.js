@@ -81,3 +81,21 @@ function opener(actions) {
 
 // A wheel or arrow step through C's cards, kept inside the stack; the same page when it would leave it.
 function step(page, total, dir) { return Math.max(0, Math.min((total | 0) - 1, (page | 0) + (dir < 0 ? -1 : 1))); }
+
+// A sign-in code in a notification (owner, 2026-12-26, "code card"): when the words speak of a code (code, OTP,
+// verification, PIN, 2FA, sign in, log in, security) and hold 4 to 8 digits, the code to copy and how to show
+// it ("482 913"); null otherwise. Never copied by itself: the card's Copy code key does that.
+var CODE_WORDS = /\b(code|codes|otp|verification|verify|passcode|pin|one[- ]time|2fa|two[- ]factor|sign[- ]?in|log[- ]?in|login|security)\b/i;
+function findCode(summary, body) {
+    var text = plain(summary) + " " + plain(body);
+    if (!CODE_WORDS.test(text)) return null;
+    var m = text.match(/(?:^|[^\d])(\d{3})[ -](\d{3})(?!\d)/) || null;
+    var digits = m ? m[1] + m[2] : null;
+    if (!digits) {
+        var all = text.match(/(?:^|[^\d.,:\/])(\d{4,8})(?!\d|[.,:\/]\d)/);
+        digits = all ? all[1] : null;
+    }
+    if (!digits) return null;
+    var show = digits.length === 6 ? digits.slice(0, 3) + " " + digits.slice(3) : digits;
+    return { copy: digits, show: show };
+}

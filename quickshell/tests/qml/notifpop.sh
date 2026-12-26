@@ -54,6 +54,7 @@ ShellRoot {
     property int cleared: 0
     property var scrolls: []
     property var replies: []
+    property var ran: []
     function find(item, name) {
         if (!item) return null;
         if (item.objectName === name) return item;
@@ -96,6 +97,19 @@ ShellRoot {
             if (root.mail.opened !== 1) bad.push("Open did not run the default " + root.mail.opened);
         },
         () => snap("pop-drop-mail"),
+        () => { pop.notifApp = "GitHub"; pop.notifSummary = "Sign-in code"; pop.notifBody = "Your sign-in code is 482913. It expires in 10 minutes."; },
+        () => {
+            var f = find(pop, "popFront");
+            if (!shown("popCode") || find(pop, "popCode").text !== "482 913") bad.push("code card " + (find(pop, "popCode") || {}).text);
+            if (!shown("popCopyCode") || shown("popOpen")) bad.push("code keys");
+            if (root.ran.length) bad.push("code copied by itself");
+        },
+        () => snap("pop-code"),
+        () => {
+            var f = find(pop, "popFront"); f.run = (cmd) => root.ran.push(cmd.join(" ")); var d = root.dones; f.copyCode();
+            if (root.ran.join() !== "wl-copy 482913") bad.push("copy code ran " + root.ran.join());
+            if (root.dones !== d + 1) bad.push("copy code did not close it");
+        },
         () => {
             pop.live = root.chat; pop.notifApp = "WhatsApp"; pop.notifSummary = "Tolu"; pop.notifBody = "Are we still on for tonight?"; pop.total = 3;
             pop.lookOverride = "glance"; pop.near = false;
