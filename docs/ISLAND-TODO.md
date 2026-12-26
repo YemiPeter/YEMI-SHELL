@@ -220,7 +220,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | What | Setting | Choices (default first) |
       |---|---|---|
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
-      | Resting island battery | `islandRestBattery` | on, off |
+      | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
       | Resting island while music plays | `islandRestMusic` | clock, song, record, glow, small, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
