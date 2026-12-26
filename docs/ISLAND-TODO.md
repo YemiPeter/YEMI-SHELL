@@ -285,6 +285,24 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 - Order after the island (docs, memory): the whole Mac-style desktop, then the Settings redesign, then back to the
   original pill.
 
+## The owner's testing round (owner, 2026-12-26: "I'll be testing each and every of these components one at a time later on to see any bug or design offness")
+
+**Reminder: offer this once the resting states are built.** One component at a time: put it on the island, the owner
+looks, bugs and design notes go under its line, then tick it. Every look of a component is checked, not only the
+default (the looks are in the Settings table above). Add a line here for each new component built.
+
+Resting island:
+- [ ] 1. Resting clock. Nothing running.
+- [ ] 2. Music. Play a song; pause it; a long title; no cover.
+- [ ] 3. Timer. Start a short one; watch the last 10 seconds and the pop-up at the end.
+- [ ] 4. Stopwatch. Start, pause, past one hour.
+- [ ] 5. Pomodoro. Focus, break, paused, the round dots.
+- [ ] 6. Meeting soon. Needs a real calendar event with a Meet or Zoom link. **Never seen live.**
+- [ ] 7. Charging and full. Plug in. **Never seen live**, the liquid (redrawn 2026-12-26) above all.
+- [ ] 8. Low battery. On battery at 20 % and at 10 %. **Never seen live.**
+
+The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.
+
 ## Settings: plans the owner gave (2026-12-26)
 
 - **Later: the pill's settings move into the Settings window.** The owner's original Pill design has its own settings in
