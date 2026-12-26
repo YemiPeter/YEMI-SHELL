@@ -68,7 +68,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
 - **Settings → Dynamic Island in page design A, "Stack" (2026-12-26):** the owner picked design A (one column of
   section cards) and designs the page card by card. Card 1 "Island" is built: a lifted card (quickshell/look/Section)
-  with choice buttons for Island (Island, Rosa) and Desktop style (Pill, Island, Mac) in place of drop-downs (patch
+  with choice buttons for Island (Original Island, Dynamic Mac Island; one choice for both the Island and Mac desktops) and Desktop style (Pill, Island, Mac) in place of drop-downs (patch
   `rosaislandcard`). The other cards are unchanged until the owner designs them.
 - **Settings → Dynamic Island, section 1 (2026-12-26):** the owner kept the section (Island, Desktop style); the
   "Quickintosh" choice is now called **Mac** on screen (the rebrand; the setting's value stays `quickintosh`). Find: the

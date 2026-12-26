@@ -3273,7 +3273,9 @@ def rosaislandcard(s):
             objectName: "yemiIslandKind"
             Layout.fillWidth: true
             label: "Island"
-            options: [{ key: "island", label: "Island" }, { key: "rosa", label: "Rosa" }]
+            hint: "For the Island and Mac desktops"
+            // owner, 2026-12-26: rosa's island is called Dynamic Mac Island; "island" is the owner's original one
+            options: [{ key: "island", label: "Original Island" }, { key: "rosa", label: "Dynamic Mac Island" }]
             current: QsSingletons.Flags.islandKind === "rosa" ? "rosa" : "island"
             onPicked: key => QsSingletons.Flags.islandKind = key
         }
