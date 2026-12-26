@@ -60,8 +60,8 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 - **Extensions row, 2026-12-26 (owner):** Weather, Camera, Live and Storage icons added (pages with no tab
-  and no Home card of their own), so the row has 19 icons; the Sound icon came earlier. Stats has no icon: it is
-  a view inside Home.
+  and no Home card of their own), and a Stats icon that opens Home's stats view, so the row has 20 icons; the Sound icon
+  came earlier.
 - **Storage page, 2026-12-25 (new):** rosa's cleanup panel had "Add project…" (pick a project folder to review
   its build outputs) and "Enable weekly cleanup"; the island's Clean up panel leaves both out for now. Its
   uninstall confirm leaves out rosa's "Also move personal data to Trash" choice (personal data is always kept).

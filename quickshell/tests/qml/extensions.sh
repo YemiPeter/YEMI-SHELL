@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # The island's Extensions page (qi/yemi/extensions/Extensions.qml; owner, 2026-12-25, in place of rosa's
-# Command Center): it loads against the real shell, shows the 19 icons in order, a tool icon opens the
+# Command Center): it loads against the real shell, shows the 20 icons in order, a tool icon opens the
 # tool on its own (header with a back key, its card; the row steps away), back returns to the row, every tool loads, the stopwatch and
 # timer run, notes are kept (in a throwaway home), Do Not Disturb flips Flags.dnd (in a throwaway state
-# folder), and Clipboard asks for its page. Checks that rosa's page 8 is the Extensions page (patch
+# folder), Clipboard asks for its page and Stats for Home's stats view. Checks that rosa's page 8 is the Extensions page (patch
 # rosaextensions). SHOT=<dir> saves a picture of the row and of each tool there.
 #   bash quickshell/tests/qml/extensions.sh        exit 0 = pass
 set -u
@@ -27,11 +27,13 @@ ShellRoot {
         color: "#17181b"
         Rectangle { id: shot; width: ext.wantSize.width; height: ext.wantSize.height; color: "#17181b"
             EX.Extensions { id: ext; x: 22; y: 22; width: parent.width - 44; height: parent.height - 44
-                onOpenPage: p => root.asked = p }
+                onOpenPage: p => root.asked = p
+                onOpenView: (p, v) => root.view = p + "/" + v }
         }
     }
     id: root
     property int asked: -1
+    property string view: ""
     function find(item, name) {
         if (!item) return null;
         if (item.objectName === name) return item;
@@ -52,7 +54,7 @@ ShellRoot {
     property var steps: [
         () => {
             if (JSON.stringify(ext.order) !== JSON.stringify(X.ORDER)) bad.push("order " + ext.order);
-            if (ext.order.length !== 19) bad.push("count " + ext.order.length);
+            if (ext.order.length !== 20) bad.push("count " + ext.order.length);
             if (!find(ext, "extIcon-record")) bad.push("no record icon");
             if (find(ext, "extToolCard").visible) bad.push("tool card at rest");
             if (ext.wantSize.height !== X.size("", 1).height) bad.push("rest height " + ext.wantSize.height);
@@ -81,6 +83,8 @@ ShellRoot {
             if (ext.wantSize.height !== X.size("", 1).height) bad.push("height after back " + ext.wantSize.height);
             ext.choose("clipboard");
         },
+        () => ext.choose("stats"),
+        () => { if (root.view !== "0/stats") bad.push("Stats icon asked for " + root.view) },
         () => { if (root.asked !== 7) bad.push("clipboard page " + root.asked); ext.choose("awake"); },
         () => { if (root.asked !== 12) bad.push("stay awake page " + root.asked); QsS.Flags.dnd = false; ext.choose("dnd"); },
         () => find(ext, "extDndKey").pressed(),

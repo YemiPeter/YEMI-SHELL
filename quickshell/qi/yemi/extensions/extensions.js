@@ -5,7 +5,8 @@
 // of the suggested list without Screenshot, Wallpaper and Widgets. Plain logic here so Node can test it
 // (tests/js/extensions.test.js).
 
-// kind "tool": opens its small tool under the row; "page": opens an island page; "action": does it now.
+// kind "tool": opens its small tool under the row; "page": opens an island page; "view": opens a view of a
+// page (Stats inside Home); "action": does it now.
 // tint: the icon's colour, lit from the top (top, bottom). icon: a name ShelfIcon has a picture for
 // (island-shelf/ShelfIcon.qml `generated`; anything else draws a blank document).
 var CATALOG = {
@@ -25,6 +26,7 @@ var CATALOG = {
     weather:   { title: "Weather",       icon: "cloud",      kind: "page",   page: 1, tint: ["#74c0fc", "#1971c2"] },
     camera:    { title: "Camera",        icon: "camera",     kind: "page",   page: 5, tint: ["#868e96", "#343a40"] },
     live:      { title: "Live",          icon: "zap",        kind: "page",   page: 11, tint: ["#ff8787", "#e03131"] },
+    stats:     { title: "Stats",         icon: "chart",      kind: "view",   page: 0, view: "stats", tint: ["#66d9e8", "#1098ad"] },   // a view inside Home (owner, 2026-12-26)
     storage:   { title: "Storage",       icon: "hard-drive", kind: "page",   page: 14, tint: ["#a9e34b", "#5c940d"] },
     emoji:     { title: "Emoji",         icon: "emoji-face",     kind: "action", tint: ["#ffd43b", "#f59f00"] },
     night:     { title: "Night light",   icon: "moon",      kind: "tool",   tint: ["#7950f2", "#3b1f9e"] },
@@ -32,7 +34,7 @@ var CATALOG = {
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
 var ORDER = ["record", "color", "text", "pomodoro", "timer", "stopwatch", "awake",
-             "calc", "notes", "clipboard", "sound", "weather", "camera", "live", "storage",
+             "calc", "notes", "clipboard", "sound", "weather", "camera", "live", "stats", "storage",
              "emoji", "night", "dnd", "settings"];
 
 // Sizes on the island (scale 1). CELL: one icon with its name; ICON: the app icon's side.

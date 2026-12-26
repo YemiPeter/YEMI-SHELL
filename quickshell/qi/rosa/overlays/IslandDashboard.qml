@@ -494,6 +494,7 @@ PanelWindow {
         onWantSizeChanged:{panel.extWidth=wantSize.width;panel.extHeight=wantSize.height}
         Component.onCompleted:{panel.extWidth=wantSize.width;panel.extHeight=wantSize.height}
         onOpenPage:page=>panel.selectPage(page)
+        onOpenView:(page,view)=>panel.notchGo(page,view) // YEMI-Shell: Extensions view
         onCloseIsland:ShelfState.closeRequested()
         onAction:key=>{ShelfState.closeRequested();if(key==="emoji")EmojiState.toggle(true);else if(key==="settings")SettingsLauncher.open("")}
     }}

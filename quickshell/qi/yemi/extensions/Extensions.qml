@@ -24,6 +24,7 @@ Item {
     readonly property color accent: QsSingletons.Theme.vermLit
     readonly property var wantSize: X.size(openKey, u)
     signal openPage(int page)
+    signal openView(int page, string view)   // Stats: Home's stats view
     signal closeIsland()
     signal action(string key)      // emoji, settings: done by the island (they need its services)
 
@@ -36,6 +37,7 @@ Item {
         if (it.kind === "tool") { openKey = key; return }
         openKey = ""
         if (it.kind === "page") root.openPage(it.page)
+        else if (it.kind === "view") root.openView(it.page, it.view)
         else root.action(key)
     }
 

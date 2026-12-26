@@ -2018,6 +2018,16 @@ def rosaextensions(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaextensions)
 
+def rosaextstats(s):
+    # The Extensions row's Stats icon (owner, 2026-12-26) opens Home on its stats view.
+    if 'YEMI-Shell: Extensions view' not in s:
+        old = '        onOpenPage:page=>panel.selectPage(page)\n        onCloseIsland:ShelfState.closeRequested()\n'
+        assert s.count(old) == 1, 'extensions openPage'
+        s = s.replace(old, '        onOpenPage:page=>panel.selectPage(page)\n        onOpenView:(page,view)=>panel.notchGo(page,view) // YEMI-Shell: Extensions view\n        onCloseIsland:ShelfState.closeRequested()\n')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosaextstats)
+
 def rosaweather(s):
     # The Weather page (owner, 2026-12-25, layout C) in place of rosa's forecast (page 1, ShelfForecast): a
     # "now" card with rosa's moving sky, four detail tiles and the week list (qi/yemi/notchweather), on the
