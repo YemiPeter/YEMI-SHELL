@@ -30,7 +30,7 @@ Item {
     property var activityDemo:({})
     property var activityContext:({})
     property var activityNotification:({})
-    readonly property bool newEvent:eventData.supported && !pill.timerShown && !pill.stopwatchShown // YEMI-Shell: no event pill under the timer face
+    readonly property bool newEvent:eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown // YEMI-Shell: no event pill under the timer face
     readonly property color eventTint:eventData.value.color || "white"
     NotchEvents.NotchEvent{id:eventSurface;objectName:'activity-compact'; /* YEMI-Shell: events */ interactive:false;anchors.centerIn:parent;activity:eventData.value;width:pill.width;height:pill.height;visible:pill.newEvent;onAction:(name,value)=>eventData.action(name)}
 
@@ -108,7 +108,7 @@ Item {
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown
         && !pill.lowShown && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     // YEMI-Shell: record face (the screen being recorded while the island rests)
-    readonly property bool recordShown: pill.kind === "record" && !pill.flashing && !pill.newEvent && QsSingletons.Flags.islandRestRecord !== "off"
+    readonly property bool recordShown: pill.kind === "record" && !pill.flashing && QsSingletons.Flags.islandRestRecord !== "off"
     readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent && !pill.chargeShown && !pill.lowShown && !pill.hotShown
     readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator

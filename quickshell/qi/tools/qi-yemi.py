@@ -3799,7 +3799,7 @@ def rosarestrecord(s):
         old = '    readonly property bool restShown: '
         assert s.count(old) == 1, 'restShown'
         s = s.replace(old, '    // YEMI-Shell: record face (the screen being recorded while the island rests)\n'
-                           '    readonly property bool recordShown: pill.kind === "record" && !pill.flashing && !pill.newEvent && QsSingletons.Flags.islandRestRecord !== "off"\n' + old)
+                           '    readonly property bool recordShown: pill.kind === "record" && !pill.flashing && QsSingletons.Flags.islandRestRecord !== "off"\n' + old)
         old = 'Math.max(pill.hotShown ? heatFace.implicitWidth'
         assert s.count(old) == 1, 'coreW'
         s = s.replace(old, 'Math.max(pill.recordShown ? recordFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth')
@@ -3847,6 +3847,17 @@ def rosawinrecord(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinrecord)
 
+
+# the recording face replaces the older recording pill (as the timer face does), instead of hiding under it
+def rosarecordfirst(s):
+    old = 'eventData.supported && !pill.timerShown && !pill.stopwatchShown //'
+    if old in s:
+        s = s.replace(old, 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown //')
+    s = s.replace('pill.kind === "record" && !pill.flashing && !pill.newEvent && QsSingletons', 'pill.kind === "record" && !pill.flashing && QsSingletons')
+    assert '!pill.stopwatchShown && !pill.recordShown //' in s, 'newEvent record'
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarecordfirst)
 
 # (kept last, so every change above is checked)
 if fails:
