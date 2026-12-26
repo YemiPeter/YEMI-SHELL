@@ -111,7 +111,13 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 ## 3. Rosa's pop-ups on the island not redesigned yet
 
-- [ ] Notifications (a message arriving: reply, open, dismiss)
+- [x] **Notifications arriving** (2026-12-26, `qi/yemi/notchnotifpop/`, in place of rosa's notification card; the
+      corner banners are off while rosa's island runs, so every notification comes through the island). Three looks,
+      all built, `Flags.islandNotifPop`: A "drop" (default) the notch drops into one lifted card (who, the message,
+      a reply box for chat apps or Open and the app's buttons, X, "+N more"); B "glance" one line (icon, words) that
+      grows into the card on hover or a tap; C "stack" the card with the others peeking behind, arrows, "2 of 3",
+      Clear all. The notch turns the island's grey like the other pop-ups.
+- [ ] Settings switch for the notification pop-up look (drop / glance / stack) (owner: later).
 - [ ] Calls (incoming, ongoing)
 - [ ] Timer, alarm and reminder
 - [ ] Screenshot taken

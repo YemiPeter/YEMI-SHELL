@@ -10,6 +10,7 @@ import "../reusables"
 import qs.qi.rosa.services
 import "../../yemi/notchosd" as NotchOsd
 import "../../yemi/notchpower" as NotchPower
+import "../../yemi/notchnotifpop" as NotchNotifPop
 
 Item {
     id: body
@@ -30,6 +31,7 @@ Item {
     property var notifMsgs: []
     property bool notifCritical: false
     readonly property real want: card.item && card.item.wantH !== undefined ? card.item.wantH : 0
+    readonly property real wantW: card.item && card.item.wantW !== undefined ? card.item.wantW : 0
     property var notifLive: null
     property bool notifTools: false
     property bool notifReplying: false
@@ -52,6 +54,8 @@ Item {
     signal dismissed()
     signal notifReply(bool on)
     signal notifDone()
+    signal notifScroll(int step) // YEMI-Shell: notif pop
+    signal notifClear()
     signal callAccept()
     signal callDecline()
 
@@ -238,7 +242,9 @@ Item {
     Component { id: recordCard; RecordCard { demo: body.demo } }
     Component {
         id: notifCard
-        NotifCard {
+        NotchNotifPop.NotifPop {
+            onScroll: (step) => body.notifScroll(step)
+            onClearAll: body.notifClear()
             tint: body.tint
             notifApp: body.notifApp
             notifBody: body.notifBody

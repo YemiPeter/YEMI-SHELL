@@ -1,0 +1,130 @@
+// YEMI-Shell: one arriving notification as a lifted card (the island's pop-up, all three looks; owner,
+// 2026-12-26): the sender's picture or the app's icon, the title, "App · now", the message (a chat's last
+// messages), X; at the bottom a reply box for chat apps, else Open and up to two of the app's buttons.
+// `more` > 0 shows "+N more" (look A), a tap goes to the next one.
+import QtQuick
+import QtQuick.Controls.Basic
+import QtQuick.Effects
+import Quickshell.Widgets
+import "../islandstyle.js" as ST
+import "../notchwidgets" as NW
+import "../notchnotif" as NN
+import "notifpop.js" as P
+
+Item {
+    id: card
+    objectName: "popCard"
+    property real u: 1
+    property color accent: "white"
+    property string app: ""
+    property string summary: ""
+    property string body: ""
+    property var msgs: []
+    property string image: ""
+    property string icon: ""
+    property int count: 1
+    property bool critical: false
+    property var live: null
+    property bool replying: false
+    property int more: 0
+    property bool front: true       // false: a card peeking behind the stack (no words, no keys)
+    signal reply(bool on)
+    signal done()
+    signal next()
+
+    readonly property bool canReply: !!card.live && card.live.hasInlineReply === true
+    readonly property var acts: P.buttons(card.live ? card.live.actions : null)
+    readonly property real pad: 14 * u
+    implicitHeight: pad * 2 + head.height + 8 * u + (words.visible ? words.implicitHeight + 12 * u : 4 * u) + 30 * u
+
+    function open() {
+        const a = P.opener(card.live ? card.live.actions : null);
+        if (a) a.invoke();
+        card.done();
+    }
+    function send() {
+        const t = field.text.trim();
+        if (t === "" || !card.live) return;
+        card.live.sendInlineReply(t);
+        field.text = "";
+        card.reply(false);
+        card.done();
+    }
+
+    component T: Text { color: ST.C.text; font.pixelSize: ST.T.md * card.u; elide: Text.ElideRight; textFormat: Text.PlainText }
+
+    NW.LiftCard { anchors.fill: parent; u: card.u; topColor: card.front ? ST.C.cardTop : "#2e2f35"; bottomColor: card.front ? ST.C.cardBottom : "#222327" }
+    Rectangle { visible: card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: ST.C.bad }
+
+    Item {
+        visible: card.front
+        anchors.fill: parent; anchors.margins: card.pad
+        Item {
+            id: head
+            width: parent.width; height: 34 * card.u
+            Item {
+                id: face
+                width: 34 * card.u; height: width
+                NN.NotifAppTile { visible: card.image === ""; s: 34; u: card.u; name: card.app; iconName: card.icon }
+                ClippingRectangle {
+                    visible: card.image !== ""; anchors.fill: parent; radius: width / 2; color: ST.C.pill
+                    Image { anchors.fill: parent; source: card.image; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize.width: 96 }
+                }
+            }
+            Column {
+                x: face.width + 10 * card.u; anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - x - right.width - 8 * card.u
+                T { objectName: "popTitle"; width: parent.width; text: P.plain(card.summary) || card.app; font.pixelSize: ST.T.lg * card.u; font.weight: Font.DemiBold }
+                T { width: parent.width; text: (card.app || "Notification") + " · now" + (card.count > 1 ? " · " + card.count + " messages" : ""); color: ST.C.textDim; font.pixelSize: ST.T.sm * card.u }
+            }
+            Row {
+                id: right
+                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; spacing: 6 * card.u
+                NN.NotifPill { objectName: "popMore"; visible: card.more > 0; anchors.verticalCenter: parent.verticalCenter; u: card.u; accent: card.accent
+                               text: P.moreLabel(card.more + 1); onPressed: card.next() }
+                NW.RaisedKey { objectName: "popClose"; anchors.verticalCenter: parent.verticalCenter; size: 24 * card.u; filled: false; glyph: "\u{f0156}"
+                               Accessible.name: "Dismiss"; onPressed: card.done() }
+            }
+        }
+        T {
+            id: words
+            objectName: "popWords"
+            y: head.height + 8 * card.u; width: parent.width
+            visible: text !== ""
+            text: P.message(card.msgs, card.body)
+            color: "#c8c8cd"; wrapMode: Text.Wrap; maximumLineCount: 3; lineHeight: 1.15
+            TapHandler { onTapped: card.open() }
+        }
+        // a chat app: the reply box, its send key and Open
+        Row {
+            visible: card.canReply
+            anchors.bottom: parent.bottom; width: parent.width; spacing: 8 * card.u
+            Rectangle {
+                width: parent.width - openKey.width - 8 * card.u; height: 30 * card.u; radius: height / 2; color: ST.C.well
+                border.width: field.activeFocus ? 1 : 0; border.color: card.accent
+                TextField {
+                    id: field
+                    objectName: "popReply"
+                    anchors.left: parent.left; anchors.right: sendKey.left; anchors.leftMargin: 12 * card.u; anchors.verticalCenter: parent.verticalCenter
+                    background: null; color: ST.C.text; font.pixelSize: ST.T.md * card.u
+                    placeholderText: (card.live && card.live.inlineReplyPlaceholder) || "Reply…"; placeholderTextColor: ST.C.textFaint
+                    onAccepted: card.send()
+                    onPressed: if (!card.replying) { card.reply(true); Qt.callLater(field.forceActiveFocus) }
+                    Keys.onEscapePressed: { field.focus = false; card.reply(false) }
+                }
+                NW.RaisedKey { id: sendKey; anchors.right: parent.right; anchors.rightMargin: 2 * card.u; anchors.verticalCenter: parent.verticalCenter
+                    size: 26 * card.u; accent: card.accent; glyph: "\u{f048a}"; active: field.text.trim().length > 0
+                    Accessible.name: "Send reply"; onPressed: card.send() }
+            }
+            NN.NotifPill { id: openKey; anchors.verticalCenter: parent.verticalCenter; u: card.u; accent: card.accent; text: "Open"; onPressed: card.open() }
+        }
+        // any other app: Open (lit) and its own buttons
+        Row {
+            visible: !card.canReply
+            anchors.bottom: parent.bottom; spacing: 8 * card.u
+            NN.NotifPill { objectName: "popOpen"; u: card.u; accent: card.accent; lit: true; text: "Open"; onPressed: card.open() }
+            Repeater { model: card.acts
+                NN.NotifPill { required property var modelData; u: card.u; accent: card.accent; text: modelData.text; onPressed: { modelData.invoke(); card.done() } } }
+        }
+    }
+}

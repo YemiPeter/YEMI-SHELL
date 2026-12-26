@@ -2261,6 +2261,58 @@ def rosaawake(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosaawake)
 
+# A notification arriving on the island (owner, 2026-12-26: "route notifications through the island"): our pop-up
+# (qi/yemi/notchnotifpop, looks A drop card / B glance / C stack, Flags.islandNotifPop) in place of rosa's card
+# and of its newer activity card; it tells the island its size, pages through rosa's queue and clears it; the
+# notch turns the island's grey like the other pop-ups. The corner banners are off while rosa's island runs
+# (qi/yemi/QuickintoshRoot.qml).
+def rosanotifpopdata(s):
+    old = "'bt' /* YEMI-Shell: bt */"
+    if 'YEMI-Shell: notif pop' not in s:
+        assert s.count(old) == 1, 'supported'
+        s = s.replace(old, old + ",'notif' /* YEMI-Shell: notif pop */")
+    return s
+
+patch('island-shelf/ActivityData.qml', rosanotifpopdata)
+
+def rosanotifpopbody(s):
+    s = add_import(s, 'import "../../yemi/notchnotifpop" as NotchNotifPop')
+    if 'YEMI-Shell: notif pop' not in s:
+        old = '    signal notifDone()\n'
+        assert s.count(old) == 1, 'signal'
+        s = s.replace(old, old + '    signal notifScroll(int step) // YEMI-Shell: notif pop\n    signal notifClear()\n')
+        old = '    readonly property real want: card.item && card.item.wantH !== undefined ? card.item.wantH : 0\n'
+        assert s.count(old) == 1, 'want'
+        s = s.replace(old, old + '    readonly property real wantW: card.item && card.item.wantW !== undefined ? card.item.wantW : 0\n')
+        old = '        id: notifCard\n        NotifCard {\n'
+        assert s.count(old) == 1, 'notifCard'
+        s = s.replace(old, '        id: notifCard\n        NotchNotifPop.NotifPop {\n'
+                           '            onScroll: (step) => body.notifScroll(step)\n'
+                           '            onClearAll: body.notifClear()\n')
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosanotifpopbody)
+
+def rosanotifpopwindow(s):
+    if 'YEMI-Shell: notif pop' not in s:
+        old = '                    onNotifDone: win.hub.doneNotif()\n'
+        assert s.count(old) == 1, 'onNotifDone'
+        s = s.replace(old, old + '                    onNotifScroll: (step) => win.hub.scrollNotif(step) // YEMI-Shell: notif pop\n'
+                                 '                    onNotifClear: { win.hub.dropNotif(); win.hub.dismiss() }\n')
+        old = ('              : win.wideKind === "notif"\n'
+               '              ? Math.max(IslandConfig.s("wideHeight") + (win.notifTools ? 40 : 0), body.want + 24)\n')
+        assert s.count(old) == 1, 'wideTall'
+        s = s.replace(old, '              : win.wideKind === "notif"\n              ? body.want + 24 /* YEMI-Shell: notif pop */\n')
+        old = 'target: pill.newEvent ? 320:win.wideKind === "osd"'
+        assert s.count(old) == 1, 'wideSpan'
+        s = s.replace(old, 'target: pill.newEvent ? 320:win.wideKind === "notif" && body.wantW > 0 ? body.wantW + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd"')
+        old = '    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd"\n'
+        assert s.count(old) == 1, 'liftPop'
+        s = s.replace(old, '    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif"\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosanotifpopwindow)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

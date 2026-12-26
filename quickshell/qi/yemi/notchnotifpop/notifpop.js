@@ -1,0 +1,83 @@
+.pragma library
+// YEMI-Shell: a notification arriving on the island (owner, 2026-12-26), in place of rosa's notification
+// card and of the corner banners. Three looks, chosen by Flags.islandNotifPop:
+//   "drop"   (A, the default): the notch drops down into one lifted card: who, the message, a reply box or
+//            Open and the app's buttons, X; "+N more" when others wait.
+//   "glance" (B): the notch only widens to one line (face, words, app); hover or tap grows it into the card.
+//   "stack"  (C): the card with the others peeking behind it; arrows go through them, Clear all empties it.
+// Pure logic, tested in tests/js/notifpop.test.js.
+
+var LOOKS = ["drop", "glance", "stack"];
+function look(v) { return LOOKS.indexOf(v) >= 0 ? v : "drop"; }
+
+var CARD_W = 440;          // the island's width for the card (A, C, and B once grown)
+var LINE_W = 340;          // B's one line
+var LINE_H = 34;           // B's one line, inside the island's margins
+var PEEK_Y = 9;            // C: how far each card behind shows below the one in front
+var MAX_PEEK = 2;
+var PAGER_H = 34;          // C: the row under the card (arrows, "2 of 3", Clear all)
+
+// B grows into the card when the pointer is on the island, after a tap, or while a reply is typed.
+function grown(look, near, tapped, replying) {
+    if (look !== "glance") return true;
+    return !!(near || tapped || replying);
+}
+
+// The island's width for the pop-up.
+function width(look, open) { return look === "glance" && !open ? LINE_W : CARD_W; }
+
+// C: how many cards peek behind the one in front (the ones after it).
+function peeks(total, page) { return Math.max(0, Math.min(MAX_PEEK, (total | 0) - (page | 0) - 1)); }
+
+// The island's height for the pop-up: the card's own height, plus C's peeks and pager.
+function height(look, open, cardH, total, page) {
+    if (look === "glance" && !open) return LINE_H;
+    if (look === "stack") return cardH + peeks(total, page) * PEEK_Y + (total > 1 ? PAGER_H + 8 : 0);
+    return cardH;
+}
+
+// "2 of 3" (C) and "+2 more" (A); nothing when it is the only one.
+function pageLabel(page, total) { return total > 1 ? ((page | 0) + 1) + " of " + total : ""; }
+function moreLabel(total) { return total > 1 ? "+" + (total - 1) + " more" : ""; }
+
+// Markup and entities out, lines joined: what the one line and the card show.
+function plain(text) {
+    return String(text || "").replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]*>/g, "")
+        .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"")
+        .replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+}
+
+// B's one line: "Tolu: Are we still on?"; the title alone, or the message alone, when one is empty.
+function line(summary, body) {
+    var s = plain(summary), b = plain(body);
+    if (s && b) return s + ": " + b;
+    return s || b;
+}
+
+// What the card shows as its message: the last few messages of a chat (newest last), else the body.
+function message(msgs, body) {
+    var list = Array.prototype.slice.call(msgs || []).map(plain).filter(function (m) { return m !== ""; });
+    if (list.length > 1) return list.slice(-3).join("\n");
+    return list.length ? list[0] : plain(body);
+}
+
+// The buttons the card offers besides Open and the reply box (the default action is Open).
+function buttons(actions) {
+    var out = [], list = Array.prototype.slice.call(actions || []);
+    for (var i = 0; i < list.length; i++) {
+        var a = list[i];
+        if (!a || !a.text || a.identifier === "inline-reply" || a.identifier === "default") continue;
+        out.push(a);
+    }
+    return out.slice(0, 2);
+}
+
+// The default action (what Open runs), or null.
+function opener(actions) {
+    var list = Array.prototype.slice.call(actions || []);
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].identifier === "default") return list[i];
+    return null;
+}
+
+// A wheel or arrow step through C's cards, kept inside the stack; the same page when it would leave it.
+function step(page, total, dir) { return Math.max(0, Math.min((total | 0) - 1, (page | 0) + (dir < 0 ? -1 : 1))); }

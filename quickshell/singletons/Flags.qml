@@ -91,6 +91,7 @@ Singleton {
     property alias islandCalendarLook: adapter.islandCalendarLook
     property alias islandExtensions: adapter.islandExtensions
     property alias islandNotifLook: adapter.islandNotifLook
+    property alias islandNotifPop: adapter.islandNotifPop
     property alias islandTrayLook: adapter.islandTrayLook
     property alias islandSoundLook: adapter.islandSoundLook
     property alias islandClipLook: adapter.islandClipLook
@@ -277,6 +278,7 @@ Singleton {
             property string islandCalendarLook: "clean"
             property var islandExtensions: null
             property string islandNotifLook: "apps"
+            property string islandNotifPop: "drop"
             property string islandTrayLook: "big"
             property string islandSoundLook: "devices"
             property string islandClipLook: "board"

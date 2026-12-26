@@ -528,8 +528,13 @@ Scope {
         notifServer: null // YEMI-Shell
         onClosing:   appRoot.notifCenterOpened = false
     }
-    NotifPopup {
-        notifServer: null // YEMI-Shell: reads NotifService
+    // YEMI-Shell: the corner banners only when rosa's island is off; with it on, a notification arrives on
+    // the island (qi/yemi/notchnotifpop, owner 2026-12-26)
+    LazyLoader {
+        active: !rosaIsland.enabled
+        NotifPopup {
+            notifServer: null // YEMI-Shell: reads NotifService
+        }
     }
 
     OSD {

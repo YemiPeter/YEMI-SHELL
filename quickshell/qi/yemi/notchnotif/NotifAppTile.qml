@@ -11,6 +11,7 @@ Item {
     id: tile
     property string name: ""
     property var sample: null      // one of the app's notifications (for its icon)
+    property string iconName: ""   // or the icon itself (the island's pop-up)
     property real s: 30
     property real u: 1
     width: s * u; height: width
@@ -21,5 +22,5 @@ Item {
     Text { anchors.centerIn: parent; visible: !icon.resolvedSource; text: N.initials(tile.name); color: "white"
         font.weight: Font.DemiBold; font.pixelSize: tile.width * 0.38 }
     NotifIcon { id: icon; anchors.fill: parent; anchors.margins: tile.width * 0.12; size: tile.width * 0.76
-        icon: tile.sample ? LayeredIcons.notificationIcon(tile.sample) : ""; appName: tile.name; visible: !!resolvedSource }
+        icon: tile.iconName !== "" ? tile.iconName : tile.sample ? LayeredIcons.notificationIcon(tile.sample) : ""; appName: tile.name; visible: !!resolvedSource }
 }

@@ -429,7 +429,7 @@ PanelWindow {
     readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking
 
     // YEMI-Shell: pop-ups grey
-    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd"
+    readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif"
     property color bodyColor: win.liftPop ? "#ff1c1d21"
         : (win.droppyCompact || IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
@@ -579,7 +579,7 @@ PanelWindow {
               : win.wideKind === "media" ? IslandConfig.s("mediaHeight")
               : win.wideKind === "jarvis" ? Math.max(IslandConfig.s("wideHeight"), body.want)
               : win.wideKind === "notif"
-              ? Math.max(IslandConfig.s("wideHeight") + (win.notifTools ? 40 : 0), body.want + 24)
+              ? body.want + 24 /* YEMI-Shell: notif pop */
               : IslandConfig.s("wideHeight") + (win.notifTools ? 40 : 0)
         Component.onCompleted: wideTall.land()
     }
@@ -590,7 +590,7 @@ PanelWindow {
         response: win.bigMotion ? 0.32 : 0.28
         damping: win.bigMotion ? 1.0 : 0.74
         epsilon: 0.25
-        target: pill.newEvent ? 320:win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
+        target: pill.newEvent ? 320:win.wideKind === "notif" && body.wantW > 0 ? body.wantW + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
         Component.onCompleted: wideSpan.land()
     }
 
@@ -2366,6 +2366,8 @@ PanelWindow {
                     notifNear: win.hovering
                     onNotifReply: (on) => win.hub.replyOn = on ? win.modelData.name : ""
                     onNotifDone: win.hub.doneNotif()
+                    onNotifScroll: (step) => win.hub.scrollNotif(step) // YEMI-Shell: notif pop
+                    onNotifClear: { win.hub.dropNotif(); win.hub.dismiss() }
                     notifPage: win.hub.notifIndex
                     notifTotal: win.hub.notifTotal
                     call: win.hub.call
