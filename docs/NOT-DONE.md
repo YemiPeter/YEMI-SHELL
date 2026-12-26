@@ -76,7 +76,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   island style's launcher (Super+Space), wallpaper picker (Super+W) and dock are separate and still run.
 - **Settings → Dynamic Island in page design A, "Stack" (2026-12-26):** the owner picked design A (one column of
   section cards) and designs the page card by card. Card 1 "Island" is built: a lifted card (quickshell/look/Section)
-  with choice buttons for the Desktop style (Pill, Dynamic Island, Mac); no island choice since the Original Island is parked in place of drop-downs (patch
+  titled Dynamic Island, with choice buttons for the Desktop style (Pill, Dynamic Island, Mac); no island choice since the Original Island is parked. In the Pill style (no Dynamic Island) the page shows only this card (patch `rosaislandonly`) in place of drop-downs (patch
   `rosaislandcard`). The other cards are unchanged until the owner designs them.
 - **Settings → Dynamic Island, section 1 (2026-12-26):** the owner kept the section (Island, Desktop style); the
   "Quickintosh" choice is now called **Mac** on screen (the rebrand; the setting's value stays `quickintosh`). Find: the

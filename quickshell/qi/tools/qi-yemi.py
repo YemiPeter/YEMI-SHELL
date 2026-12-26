@@ -3269,12 +3269,12 @@ def rosaislandcard(s):
     LookParts.Section {
         objectName: "yemiIslandCard"
         Layout.fillWidth: true
-        title: "Island"
+        title: "Dynamic Island"
         LookParts.Choice {
             objectName: "yemiBarStyle"
             Layout.fillWidth: true
             label: "Desktop style"
-            hint: "Dynamic Island and Mac both show the Dynamic Mac Island"
+            hint: root.islandOn ? "Dynamic Island and Mac both show the Dynamic Mac Island" : "The Pill has no Dynamic Island: pick Dynamic Island or Mac to set it up"
             // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
             options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "quickintosh", label: "Mac" }]
             current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
@@ -3346,6 +3346,26 @@ def rosawinpomodoro(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinpomodoro)
 
+
+# Owner, 2026-12-26: the Dynamic Island is only in the Dynamic Island and Mac styles, so in the Pill style the island's
+# settings do not show: the Dynamic Island page keeps only card 1 (the desktop style).
+def rosaislandonly(s):
+    if 'YEMI-Shell: island only' in s:
+        return s
+    old = '    property bool weatherLocationRevealed:false\n'
+    assert s.count(old) == 1, 'island only anchor'
+    s = s.replace(old, old + '    readonly property bool islandOn: QsSingletons.Flags.barStyle !== "pill" // YEMI-Shell: island only (the Pill has no Dynamic Island)\n')
+    n1 = len(re.findall(r'(?m)^    ContentSection\{', s))
+    s = re.sub(r'(?m)^    ContentSection\{', '    ContentSection{visible:root.islandOn;', s)
+    n2 = len(re.findall(r'(?m)^    ContentSection \{\n', s))
+    s = re.sub(r'(?m)^    ContentSection \{\n', '    ContentSection {\n        visible: root.islandOn\n', s)
+    assert n1 + n2 >= 10, 'island only sections %d' % (n1 + n2)
+    old = 'model: root.advancedOptions ? Rosa.IslandConfig.groups:[]'
+    assert s.count(old) == 1, 'advanced groups'
+    s = s.replace(old, 'model: root.islandOn && root.advancedOptions ? Rosa.IslandConfig.groups:[]')
+    return s
+
+patch('ui/settings/pages/RosaPage.qml', rosaislandonly)
 
 # (kept last, so every change above is checked)
 if fails:

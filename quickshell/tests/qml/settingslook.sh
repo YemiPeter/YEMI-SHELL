@@ -73,6 +73,10 @@ grep -qF 'QsSingletons.Look.stage /* YEMI-Shell: look A' "$w" && grep -qF "objec
 r="$qs_root/qi/ui/settings/pages/RosaPage.qml"
 grep -qF 'objectName: "yemiIslandCard"' "$r" && grep -qF 'objectName: "yemiBarStyle"' "$r" && ! grep -qF 'yemiIslandKind' "$r" && ! grep -qF 'model: ["Island", "Rosa"]' "$r" \
   || { echo "Dynamic Island card 1 is not the owner's design (run qi/tools/qi-yemi.py)"; fail=1; }
+# the Pill has no Dynamic Island: the page's island sections show only in the Dynamic Island and Mac styles
+grep -qF 'readonly property bool islandOn: QsSingletons.Flags.barStyle !== "pill"' "$r" && [ "$(grep -c 'visible:root.islandOn;\|visible: root.islandOn$' "$r")" -ge 10 ] \
+  && grep -qF 'title: "Dynamic Island"' "$r" \
+  || { echo "the island sections are not hidden in the Pill style (run qi/tools/qi-yemi.py)"; fail=1; }
 # the pages are the owner's to design: no look-A change inside them
 ! grep -qF 'YEMI-Shell: look A' "$qs_root/qi/settingsapp/SettingsCard.qml" && ! grep -qF 'modeOverride' "$w" \
   || { echo "a page was changed: the pages stay as they are"; fail=1; }

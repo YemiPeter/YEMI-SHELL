@@ -17,26 +17,28 @@ ContentPage {
     signal navigate(string page)
     pageTitle: "Dynamic Island"
     property bool weatherLocationRevealed:false
+    readonly property bool islandOn: QsSingletons.Flags.barStyle !== "pill" // YEMI-Shell: island only (the Pill has no Dynamic Island)
     // YEMI-Shell: island card, look A (owner, 2026-12-26): the desktop style as choice buttons. The Island and Mac styles
     // always show the Dynamic Mac Island: the Original Island is parked (modules/island/lib/style.js), so no island choice.
     // (It replaces the "YEMI-Shell: island kind" drop-downs; those words stay here so that patch counts as done.)
     LookParts.Section {
         objectName: "yemiIslandCard"
         Layout.fillWidth: true
-        title: "Island"
+        title: "Dynamic Island"
         LookParts.Choice {
             objectName: "yemiBarStyle"
             Layout.fillWidth: true
             label: "Desktop style"
-            hint: "Dynamic Island and Mac both show the Dynamic Mac Island"
+            hint: root.islandOn ? "Dynamic Island and Mac both show the Dynamic Mac Island" : "The Pill has no Dynamic Island: pick Dynamic Island or Mac to set it up"
             // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
             options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "quickintosh", label: "Mac" }]
             current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
             onPicked: key => QsSingletons.Flags.barStyle = key
         }
     }
-    ContentSection{title:I18n.tr("Shape & Material");ShelfAppearance{Layout.fillWidth:true;settingsPage:true;showAdvancedSections:false}}
+    ContentSection{visible:root.islandOn;title:I18n.tr("Shape & Material");ShelfAppearance{Layout.fillWidth:true;settingsPage:true;showAdvancedSections:false}}
     ContentSection {
+        visible: root.islandOn
         title:I18n.tr("Workspaces")
         ConfigSwitch {
             objectName:"island-workspace-setting"
@@ -45,10 +47,11 @@ ContentPage {
             onToggled:value=>Rosa.IslandConfig.setStyle("workspaceIndicators",value)
         }
     }
-    ContentSection{title:I18n.tr("Navigation & Favorites");NavigationSettings{Layout.fillWidth:true;settingsPage:true}}
-    ContentSection{title:I18n.tr("Contextual Icons");IconSettings{Layout.fillWidth:true;settingsPage:true}}
+    ContentSection{visible:root.islandOn;title:I18n.tr("Navigation & Favorites");NavigationSettings{Layout.fillWidth:true;settingsPage:true}}
+    ContentSection{visible:root.islandOn;title:I18n.tr("Contextual Icons");IconSettings{Layout.fillWidth:true;settingsPage:true}}
 
     ContentSection {
+        visible: root.islandOn
         title:I18n.tr("Media color")
         SettingsFormRow {
             Layout.fillWidth:true
@@ -62,6 +65,7 @@ ContentPage {
         ConfigSwitch{text:I18n.tr("Do Not Disturb while screen sharing");checked:SettingsPreferences.focus.autoDndSharing;onToggled:value=>SettingsPreferences.focus.autoDndSharing=value}
     }
     ContentSection {
+        visible: root.islandOn
         title: I18n.tr("Command Center")
         ConfigSwitch {
             text: I18n.tr("Show media player")
@@ -75,6 +79,7 @@ ContentPage {
         }
     }
     ContentSection {
+        visible: root.islandOn
         title: I18n.tr("Dashboard")
         SettingsRow{objectName:"customize-shelf-navigation";iconIndex:-1;label:I18n.tr("Customize shelf");kind:"navigate";onActivated:Quickshell.execDetached(["quickintosh","ipc","call","shelf","open","8"])}
         Repeater {
@@ -98,6 +103,7 @@ ContentPage {
         function onVisibleChanged(){if(!root.settingsHost.visible)root.weatherLocationRevealed=false}
     }
     ContentSection {
+        visible: root.islandOn
         title: I18n.tr("Dynamic Island")
         ConfigSwitch {
             text: I18n.tr("Use enhanced Dynamic Island")
@@ -123,6 +129,7 @@ ContentPage {
 
     }
     ContentSection {
+        visible: root.islandOn
         title: I18n.tr("Automatic hiding")
         ConfigSwitch {
             text:I18n.tr("Automatically hide when inactive")
@@ -143,7 +150,7 @@ ContentPage {
         }
     }
     
-    ContentSection{title:I18n.tr("Calls & Privacy")
+    ContentSection{visible:root.islandOn;title:I18n.tr("Calls & Privacy")
         ConfigSwitch{text:I18n.tr("Show privacy indicator");checked:Rosa.IslandConfig.s("privacy");onToggled:value=>Rosa.IslandConfig.setStyle("privacy",value)}
         ConfigSwitch{text:I18n.tr("Use classic call bubble");checked:Rosa.IslandConfig.s("voiceClassic");onToggled:value=>Rosa.IslandConfig.setStyle("voiceClassic",value)}
         ConfigSwitch{text:I18n.tr("Show call duration");checked:Rosa.IslandConfig.s("voiceDuration");onToggled:value=>Rosa.IslandConfig.setStyle("voiceDuration",value)}
@@ -154,11 +161,11 @@ ContentPage {
         }
     }
     property bool advancedOptions:false
-    ContentSection{title:I18n.tr("Advanced")
+    ContentSection{visible:root.islandOn;title:I18n.tr("Advanced")
         ConfigSwitch{text:I18n.tr("Show advanced activity and animation controls");checked:root.advancedOptions;onToggled:value=>root.advancedOptions=value}
     }
     Repeater {
-        model: root.advancedOptions ? Rosa.IslandConfig.groups:[]
+        model: root.islandOn && root.advancedOptions ? Rosa.IslandConfig.groups:[]
         ContentSection {
             id: group
             required property var modelData
