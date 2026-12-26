@@ -1,6 +1,6 @@
 // YEMI-Shell: Settings → Dynamic Island, card 2 "Choose your island" (owner's design, 2026-12-26; page design A). The
 // shape as two tiles with a moving picture (Capsule floats under the top edge, Notch is joined to it), the shape on
-// other screens (only with two or more screens), the resting look (Clean, Glow), the open island's material (Fade,
+// other screens (only with two or more screens), the resting look (Clean, Glow), how it opens (Hover, Click), the open island's material (Fade,
 // Solid black; Liquid glass later) and its open width and height. Writes rosa's island settings through `config`
 // (RosaPage hands in Rosa.IslandConfig; tests a stand-in with s() and setStyle()). Logic in chooseisland.js.
 import QtQuick
@@ -95,6 +95,15 @@ Look.Section {
         options: K.RESTING
         current: K.resting(card.get("interactionPreset"))
         onPicked: key => card.set("interactionPreset", K.presetFor(key, card.get("interactionPreset")))
+    }
+
+    Look.Choice {
+        objectName: "opensOn"
+        Layout.columnSpan: 2; Layout.fillWidth: true
+        label: "Opens on"; hint: "Hover: rest the pointer on the island to open it, move away to close it"
+        options: K.OPENS
+        current: K.opensOn(card.get("shelfOpenOnHover"))
+        onPicked: key => card.set("shelfOpenOnHover", key === "hover")
     }
 
     // ── material: three tiles with a sample ──

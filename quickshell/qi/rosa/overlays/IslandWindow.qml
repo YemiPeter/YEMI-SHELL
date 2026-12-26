@@ -132,10 +132,22 @@ PanelWindow {
     function toggleDashboardFromPointer(){
         if(!win.presentationWanted || !IslandConfig.s("dashboardEnabled"))return;
         pointerLeave.stop();
+        if(win.hoverOpened){win.hoverOpened=false;return} // YEMI-Shell: a click keeps a hover-opened island open
         win.dashboardRequested=!win.dashboardRequested;
     }
     property bool dashboardPointerInside: false
     property bool dashboardRequested: false
+    // YEMI-Shell: open on hover (IslandConfig shelfOpenOnHover; Settings → Dynamic Island → Opens on)
+    property bool hoverOpened: false
+    readonly property bool hoverOpenOn: IslandConfig.s("shelfOpenOnHover") === true
+    function hoverMayOpen() { return win.hoverOpenOn && win.pointerIn && !win.dashboardRequested && win.presentationWanted
+                              && IslandConfig.s("dashboardEnabled") && !win.seeking && !win.opened && (win.wideKind === "" || win.wideKind === "media") }
+    Timer { id: hoverOpenTimer; interval: IslandConfig.s("shelfHoverDelay"); onTriggered: if (win.hoverMayOpen()) { win.dashboardRequested = true; win.hoverOpened = true } }
+    Timer { id: hoverCloseTimer; interval: IslandConfig.s("shelfCollapseDelay")
+            onTriggered: if (win.hoverOpened && !win.pointerIn && !win.dashboardPointerInside && !NativeSettings.ShelfState.holdOpen) { win.hoverOpened = false; win.dashboardRequested = false } }
+    onPointerInChanged: { if (pointerIn) { hoverCloseTimer.stop(); if (hoverOpenOn) hoverOpenTimer.restart() } else { hoverOpenTimer.stop(); if (hoverOpened) hoverCloseTimer.restart() } }
+    onDashboardPointerInsideChanged: { if (dashboardPointerInside) hoverCloseTimer.stop(); else if (hoverOpened && !pointerIn) hoverCloseTimer.restart() }
+    onDashboardRequestedChanged: if (!dashboardRequested) hoverOpened = false
     // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)
     Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }
     property bool dashboardCover:false

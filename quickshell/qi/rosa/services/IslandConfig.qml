@@ -54,7 +54,7 @@ Singleton {
         shelfAdaptiveWidth: {"type": "bool", "def": true},
         shelfWidth: {"type": "int", "min": 600, "max": 1400, "def": 1140},
         shelfHeight: {"type": "int", "min": 200, "max": 520, "def": 216},
-        shelfOpenOnHover: {"type": "bool", "def": true},
+        shelfOpenOnHover: {"type": "bool", "def": false}, // YEMI-Shell: off by default, the island opens on a click
         shelfHoverDelay: {"type": "int", "min": 100, "max": 2000, "def": 250},
         shelfCollapseDelay: {"type": "int", "min": 100, "max": 2000, "def": 350},
         shelfLyricsBlank: {"type": "bool", "def": true},

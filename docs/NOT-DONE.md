@@ -71,8 +71,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   Material": Capsule and Notch tiles with a moving picture, Other screens (only with two or more screens), Resting look
   (Clean = droppy, Glow = classic; custom stays custom), Material (Fade, Solid black; Liquid glass shown "coming later",
   not pickable), Open width and Open height (rosa's shelf size, its limits and steps). New shared block `look/Slider.qml`.
-  Finds: rosa's `shelfOpenOnHover` setting is read by nothing (the island peeks on hover and opens on a click), so the
-  previewed "Opens on: Hover · Click" row was left out until it is wired. "Shake dragged files to open basket" left
+  Rosa's `shelfOpenOnHover` was read by nothing; now wired (patch `rosahoveropen`, owner's OK): with it on, resting the
+  pointer on the island for `shelfHoverDelay` opens its pages, leaving the island and its pages closes them after
+  `shelfCollapseDelay`, a click keeps a hover-opened island open. Off by default (`rosahoveroff`), so the island still
+  opens on a click until "Opens on: Hover" is picked. Not tried by hand yet (the cursor is the owner's). "Shake dragged files to open basket" left
   this card (it belongs to the File tray card); until then it is only in rosa's own settings.
 - **The Original Island is parked (2026-12-26, owner):** "pack it one corner, don't let any of the code run till I want to
   revisit it". The owner's first island (`modules/island/FirstIsland.qml`, `IslandWindow.qml`, `components/`: latto's

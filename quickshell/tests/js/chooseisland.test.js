@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/settingspages/chooseisland.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.K={SHAPES,shape,RESTING,resting,presetFor,MATERIALS,material,WIDTH,HEIGHT,showOtherScreens};", C);
+vm.runInNewContext(src + "\nthis.K={SHAPES,shape,RESTING,resting,presetFor,OPENS,opensOn,MATERIALS,material,WIDTH,HEIGHT,showOtherScreens};", C);
 const K = C.K;
 const J = v => JSON.parse(JSON.stringify(v));
 const cfg = fs.readFileSync(path.join(__dirname, "../../qi/rosa/services/IslandConfig.qml"), "utf8");
@@ -42,4 +42,12 @@ test("open size limits match rosa's; other screens only with two or more", () =>
     assert.ok(cfg.includes('shelfHeight: {"type": "int", "min": ' + K.HEIGHT.from + ', "max": ' + K.HEIGHT.to));
     assert.strictEqual(K.showOtherScreens(1), false);
     assert.strictEqual(K.showOtherScreens(2), true);
+});
+
+test("opens on: Hover is shelfOpenOnHover true, Click (the default) false", () => {
+    assert.deepStrictEqual(J(K.OPENS.map(o => o.key)), ["hover", "click"]);
+    assert.strictEqual(K.opensOn(true), "hover");
+    assert.strictEqual(K.opensOn(false), "click");
+    assert.strictEqual(K.opensOn(undefined), "click");
+    assert.ok(cfg.includes('shelfOpenOnHover: {"type": "bool", "def": false}'), "off by default");
 });

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Settings → Dynamic Island, card 2 "Choose your island" (qi/yemi/settingspages/ChooseIslandCard.qml; owner's design,
 # 2026-12-26), against a stand-in for rosa's island settings: a shape tile picks Capsule or Notch, the resting look
-# writes droppy / classic (custom stays custom), a material tile writes it and Liquid glass cannot be picked yet, the
+# writes droppy / classic (custom stays custom), Opens on writes open-on-hover, a material tile writes it and Liquid glass cannot be picked yet, the
 # sliders write the open width and height in rosa's steps, Other screens shows only with two or more screens, and the
 # moving pictures run while the card shows. Also checks the Dynamic Island page uses the card. SHOT=<dir> saves it.
 #   bash quickshell/tests/qml/chooseisland.sh        exit 0 = pass
@@ -22,7 +22,7 @@ import "qi/yemi/settingspages" as SP
 ShellRoot {
     id: root
     QtObject { id: cfg
-        property var vals: ({ surfaceMode: "island", externalSurfaceMode: "island", interactionPreset: "custom", shelfMaterial: "dynamic", shelfWidth: 640, shelfHeight: 490 })
+        property var vals: ({ surfaceMode: "island", externalSurfaceMode: "island", interactionPreset: "custom", shelfMaterial: "dynamic", shelfWidth: 640, shelfHeight: 490, shelfOpenOnHover: false })
         function s(n) { return vals[n] }
         function setStyle(n, v) { var o = Object.assign({}, vals); o[n] = v; vals = o } }
     FloatingWindow {
@@ -69,6 +69,11 @@ ShellRoot {
         () => { if (!find(card, "otherScreens").visible) bad.push("Other screens hidden with two screens");
                 tap(find(find(card, "otherScreens"), "choice-notch")) },
         () => { if (cfg.vals.externalSurfaceMode !== "notch") bad.push("Other screens not written");
+                if (find(card, "opensOn").current !== "click") bad.push("Opens on does not show Click");
+                tap(find(find(card, "opensOn"), "choice-hover")) },
+        () => { if (cfg.vals.shelfOpenOnHover !== true) bad.push("Hover did not turn open-on-hover on");
+                tap(find(find(card, "opensOn"), "choice-click")) },
+        () => { if (cfg.vals.shelfOpenOnHover !== false) bad.push("Click did not turn it off");
                 console.log("RESULT CHOOSEISLAND " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     ]
     Timer { interval: 400; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }

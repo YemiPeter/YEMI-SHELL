@@ -3544,6 +3544,43 @@ def rosachargeinfo(s):
 patch('rosa/overlays/IslandPill.qml', rosachargeinfo)
 
 
+# Owner, 2026-12-26: "Opens on: Hover · Click" (Settings → Dynamic Island, card 2). Rosa's shelfOpenOnHover was read by
+# nothing; now, with it on, resting the pointer on the island for shelfHoverDelay opens its pages, and leaving the island
+# and its pages closes them after shelfCollapseDelay. A click while hover-opened keeps them open. Off by default (the
+# island opened on a click until now).
+def rosahoveropen(s):
+    if 'YEMI-Shell: open on hover' in s:
+        return s
+    old = '    property bool dashboardRequested: false\n'
+    assert s.count(old) == 1, 'hover anchor'
+    s = s.replace(old, old + """    // YEMI-Shell: open on hover (IslandConfig shelfOpenOnHover; Settings → Dynamic Island → Opens on)
+    property bool hoverOpened: false
+    readonly property bool hoverOpenOn: IslandConfig.s("shelfOpenOnHover") === true
+    function hoverMayOpen() { return win.hoverOpenOn && win.pointerIn && !win.dashboardRequested && win.presentationWanted
+                              && IslandConfig.s("dashboardEnabled") && !win.seeking && !win.opened && (win.wideKind === "" || win.wideKind === "media") }
+    Timer { id: hoverOpenTimer; interval: IslandConfig.s("shelfHoverDelay"); onTriggered: if (win.hoverMayOpen()) { win.dashboardRequested = true; win.hoverOpened = true } }
+    Timer { id: hoverCloseTimer; interval: IslandConfig.s("shelfCollapseDelay")
+            onTriggered: if (win.hoverOpened && !win.pointerIn && !win.dashboardPointerInside && !NativeSettings.ShelfState.holdOpen) { win.hoverOpened = false; win.dashboardRequested = false } }
+    onPointerInChanged: { if (pointerIn) { hoverCloseTimer.stop(); if (hoverOpenOn) hoverOpenTimer.restart() } else { hoverOpenTimer.stop(); if (hoverOpened) hoverCloseTimer.restart() } }
+    onDashboardPointerInsideChanged: { if (dashboardPointerInside) hoverCloseTimer.stop(); else if (hoverOpened && !pointerIn) hoverCloseTimer.restart() }
+    onDashboardRequestedChanged: if (!dashboardRequested) hoverOpened = false
+""")
+    old = '        pointerLeave.stop();\n        win.dashboardRequested=!win.dashboardRequested;\n'
+    assert s.count(old) == 1, 'toggle from pointer'
+    s = s.replace(old, '        pointerLeave.stop();\n        if(win.hoverOpened){win.hoverOpened=false;return} // YEMI-Shell: a click keeps a hover-opened island open\n        win.dashboardRequested=!win.dashboardRequested;\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosahoveropen)
+
+def rosahoveroff(s):
+    old = 'shelfOpenOnHover: {"type": "bool", "def": true},'
+    if old not in s:
+        assert 'shelfOpenOnHover: {"type": "bool", "def": false}, // YEMI-Shell' in s, 'shelfOpenOnHover spec'
+        return s
+    return s.replace(old, 'shelfOpenOnHover: {"type": "bool", "def": false}, // YEMI-Shell: off by default, the island opens on a click')
+
+patch('rosa/services/IslandConfig.qml', rosahoveroff)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

@@ -16,6 +16,10 @@ function presetFor(key, current) {
     return current === "custom" ? "custom" : "classic";
 }
 
+// How the island opens into its pages: on a hover (rosa's shelfOpenOnHover, wired 2026-12-26) or on a click.
+var OPENS = [{ key: "hover", label: "Hover" }, { key: "click", label: "Click" }];
+function opensOn(v) { return v === true ? "hover" : "click"; }
+
 // The material of the open island. Fade is rosa's "dynamic"; Liquid glass is shown but cannot be picked yet (the owner
 // fixes it later).
 var MATERIALS = [{ key: "dynamic", label: "Fade", ready: true },
