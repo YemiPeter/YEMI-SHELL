@@ -215,9 +215,24 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       are built), and a Settings switch for it.
 - [ ] **Settings redesign:** the switches for every look and card listed above (Notifications, pop-ups, File tray,
       Sound, Clipboard, Live, Stay awake, AI, Music, Display, Volume, Power, the volume pop-up, the material).
-- [ ] **The closed island coming alive:** previews drawn in the main design (A Pill, B Keys, C Pill + line: music,
-      timer, meeting, heat, charging, two at once); waiting for the owner's pick, then build. The resting island is
-      already grey (and wallpaper-tinted with the dynamic material).
+- [ ] **The resting island, one state at a time** (owner, 2026-12-26: the A/B/C previews "don't sit well" with what
+      the owner wants; the owner describes each look, Claude draws it, then builds). The list:
+      1. Resting: nothing happening
+      2. Music playing
+      3. Timer running
+      4. Stopwatch running
+      5. Pomodoro (focus / break)
+      6. Meeting soon (calendar)
+      7. Charging / full
+      8. Low battery
+      9. Running hot
+      10. Screen recording
+      11. Camera or mic in use
+      12. Do not disturb on
+      13. Stay awake on
+      14. Something in progress (a download, a copy, updates)
+      15. Notifications waiting
+      16. Two or more at once
 - [ ] **Home's edit layout** with agent widgets (above).
 - Order after the island (docs, memory): the whole Mac-style desktop, then the Settings redesign, then back to the
   original pill.
