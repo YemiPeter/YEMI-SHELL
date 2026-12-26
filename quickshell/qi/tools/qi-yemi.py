@@ -2350,6 +2350,16 @@ def rosaresttimer(s):
 
 patch('rosa/overlays/IslandPill.qml', rosaresttimer)
 
+# ... and rosa's lasting event pill for a timer steps aside while the timer face shows
+def rosatimernoevent(s):
+    if 'YEMI-Shell: no event pill under the timer face' not in s:
+        old = '    readonly property bool newEvent:eventData.supported\n'
+        assert s.count(old) == 1, 'newEvent'
+        s = s.replace(old, '    readonly property bool newEvent:eventData.supported && !pill.timerShown // YEMI-Shell: no event pill under the timer face\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosatimernoevent)
+
 def rosawintimer(s):
     if 'YEMI-Shell: timer tall' not in s:
         old = 'win.restMusic ? Math.max(IslandConfig.s("pillHeight"), 38)'

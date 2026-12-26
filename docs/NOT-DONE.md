@@ -124,6 +124,9 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   run reads every Claude Code session file of the last two weeks (about 7 s here); later runs reuse a cache in
   ~/.cache/yemi-shell/agent-sessions-cache.json and take about 1.5 s (the busy session's file changes all the time).
   Codex and Gemini have settings folders but are not installed, so they are not listed.
+- **notchevents test sees a real running timer, 2026-12-26 (new):** tests/qml/notchevents.sh fails its "+1 min with no
+  timer running" check while a timer runs on the live island (the timer state is shared with the test process). Not a
+  code fault: rerun once the timer is done.
 - **Island material, 2026-12-26 (new):** 42 island files now take their greys from `singletons/IslandTint.qml`
   instead of islandstyle.js; .js libraries and a few literal colours (the Display card's sky, the Volume wave stage,
   coloured keys, chips) keep their own colours on purpose. The tests run on a solid stand-in

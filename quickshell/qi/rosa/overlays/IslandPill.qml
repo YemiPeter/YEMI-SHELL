@@ -30,7 +30,7 @@ Item {
     property var activityDemo:({})
     property var activityContext:({})
     property var activityNotification:({})
-    readonly property bool newEvent:eventData.supported
+    readonly property bool newEvent:eventData.supported && !pill.timerShown // YEMI-Shell: no event pill under the timer face
     readonly property color eventTint:eventData.value.color || "white"
     NotchEvents.NotchEvent{id:eventSurface;objectName:'activity-compact'; /* YEMI-Shell: events */ interactive:false;anchors.centerIn:parent;activity:eventData.value;width:pill.width;height:pill.height;visible:pill.newEvent;onAction:(name,value)=>eventData.action(name)}
 
