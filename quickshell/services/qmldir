@@ -5,6 +5,7 @@ singleton Brightness Brightness.qml
 singleton Audio Audio.qml
 singleton VolumeMonitor VolumeMonitor.qml
 singleton SystemUsage SystemUsage.qml
+singleton Heat Heat.qml
 singleton IdleInhibitor IdleInhibitor.qml
 singleton PowerProfiles PowerProfiles.qml
 singleton Screenshot Screenshot.qml

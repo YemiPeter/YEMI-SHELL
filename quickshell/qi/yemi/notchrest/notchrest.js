@@ -175,3 +175,24 @@ function toEmpty(secs) {
     var m = Math.max(1, Math.round(s / 60));
     return (m < 60 ? m + " min" : Math.floor(m / 60) + " h " + pad(m % 60)) + " left";
 }
+
+// ---- running hot on the resting island (owner, 2026-12-26: "2, 3, 4 and 5") ---------------------------------------
+// chip (default: the clock and a flame with the degrees), gauge, embers (HeatBack behind the clock), fan;
+// Flags.islandRestHot, "off" leaves the resting clock. Amber from HOT, red from VERY_HOT.
+var HOTS = ["chip", "gauge", "embers", "fan"];
+var HOT = 85, VERY_HOT = 95, COOLED = 78, HOT_READS = 3;
+function normHot(v) { return HOTS.indexOf(v) >= 0 ? v : "chip"; }
+// one reading: hot after HOT_READS hot readings in a row, cool again only below COOLED
+function heatStep(prev, temp) {
+    var t = +temp || 0, high = t >= HOT ? ((prev && prev.high) || 0) + 1 : 0;
+    return { hot: prev && prev.hot ? t >= COOLED : high >= HOT_READS, high: high };
+}
+function veryHot(temp) { return Math.round(+temp || 0) >= VERY_HOT; }
+function heatTint(temp) { return veryHot(temp) ? "#ff6b6b" : "#ffa94d"; }
+function heatWord(temp) { return veryHot(temp) ? "too hot" : "running hot"; }
+function degrees(temp) { return Math.round(+temp || 0) + "\u00b0"; }
+// the gauge: 50 degrees empty, 100 full
+function heatFill(temp) { return Math.max(0, Math.min(1, ((+temp || 0) - 50) / 50)); }
+function fanText(rpm, hasFan) { return !hasFan ? "" : rpm > 0 ? "fan " + Math.round(rpm / 100) * 100 : "fan off"; }
+// degrees the fan icon turns each step (25 a second): still when off, quicker with the real fan
+function fanTurn(rpm, max) { return rpm > 0 ? 6 + 24 * Math.min(1, rpm / (max || 5000)) : 0; }

@@ -169,3 +169,19 @@ test("low battery: 20 % on battery, red at 10 %, the time left", () => {
     assert.strictEqual(X.toEmpty(4800), "1 h 20 left");
     assert.strictEqual(X.toEmpty(0), "");
 });
+
+test("running hot: three hot readings, cools below 78, red at 95, gauge and fan words", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={HOTS,normHot,heatStep,heatTint,heatWord,degrees,heatFill,fanText,fanTurn};", T);
+    const X = T.R;
+    assert.strictEqual(X.normHot("nope"), "chip");
+    assert.deepStrictEqual([...X.HOTS], ["chip", "gauge", "embers", "fan"]);
+    let s = null; const run = (...ts) => ts.map(t => (s = X.heatStep(s, t)).hot);
+    assert.deepStrictEqual(run(90, 90, 60, 86, 86, 85), [false, false, false, false, false, true]);
+    assert.deepStrictEqual(run(80, 78, 77, 86), [true, true, false, false]);
+    assert.strictEqual(X.heatTint(94), "#ffa94d"); assert.strictEqual(X.heatTint(95), "#ff6b6b");
+    assert.strictEqual(X.heatWord(86), "running hot"); assert.strictEqual(X.heatWord(97), "too hot");
+    assert.strictEqual(X.degrees(85.6), "86°");
+    assert.strictEqual(X.heatFill(75), 0.5); assert.strictEqual(X.heatFill(120), 1); assert.strictEqual(X.heatFill(20), 0);
+    assert.strictEqual(X.fanText(3015, true), "fan 3000"); assert.strictEqual(X.fanText(0, true), "fan off"); assert.strictEqual(X.fanText(3000, false), "");
+    assert.strictEqual(X.fanTurn(0, 5800), 0); assert.ok(X.fanTurn(5000, 5800) > X.fanTurn(2000, 5800));
+});

@@ -59,7 +59,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
-- 2026-12-26: `services/SystemUsage.qml` `cpuTemp` reads the first thermal zone, which on the owner's laptop is `INT3400 Thermal`, a fixed 20 °C, while the processor (`x86_pkg_temp`, `coretemp`) was at 61 °C. Everything showing the CPU temperature from it is wrong. Fix with the Running hot face: pick the zone by type (`x86_pkg_temp`, `TCPU`), then coretemp/k10temp, before the first zone.
+- [x] 2026-12-26 (fixed the same day: `scripts/heat-sensors.sh` finds the processor's own sensor): `services/SystemUsage.qml` `cpuTemp` reads the first thermal zone, which on the owner's laptop is `INT3400 Thermal`, a fixed 20 °C, while the processor (`x86_pkg_temp`, `coretemp`) was at 61 °C. Everything showing the CPU temperature from it is wrong.
 - 2026-12-26: `tests/qml/qi-island.sh` reported bad=1 once while building the charging face, then passed twice in a row with no change (a flaky check; which one was not printed). Watch for it.
 - **Git damaged by a crash, 2026-12-26 (repaired):** the machine went down without a shutdown between 07:01 and
   12:19 (next boot 12:19, no shutdown record). Git had just written a commit (60d0008, the Text grab change) and

@@ -230,6 +230,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island when a meeting is about to start | `islandRestMeeting` | ring, join, app, big, off |
       | Resting island while plugged in (charging / full) | `islandRestCharge` | bolt, battery, ring, liquid, time, off |
       | Resting island on low battery | `islandRestLow` | bolt, battery, ring, liquid, time, off |
+      | Resting island while running hot | `islandRestHot` | chip, gauge, embers, fan, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -273,7 +274,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       8. Low battery. **Built 2026-12-26:** the charging faces again (the owner: "the same ones I took for the
          charging"), amber at 20 %, red at 10 %, with a battery-alert icon and the time left. `Flags.islandRestLow`.
          Open: the owner also mentioned these faces for normal battery mode (the battery is hidden for now)
-      9. Running hot
+      9. Running hot. **Built 2026-12-26:** clock + flame chip with the degrees (default), gauge, embers rising behind
+         the clock, the fan turning with the real one; amber from 85, red from 95. `Flags.islandRestHot`. Try it for
+         20 s: `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland heat 86`
       10. Screen recording
       11. Camera or mic in use
       12. Do not disturb on
@@ -300,6 +303,7 @@ Resting island:
 - [ ] 6. Meeting soon. Needs a real calendar event with a Meet or Zoom link. **Never seen live.**
 - [ ] 7. Charging and full. Plug in. **Never seen live**, the liquid (redrawn 2026-12-26) above all.
 - [ ] 8. Low battery. On battery at 20 % and at 10 %. **Never seen live.**
+- [ ] 9. Running hot. Pretend heat for 20 s: `call rosaIsland heat 86` (amber), `heat 97` (red); then a real hot moment.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.
 

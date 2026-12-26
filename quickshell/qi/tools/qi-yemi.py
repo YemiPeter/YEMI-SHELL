@@ -3653,6 +3653,82 @@ def rosanoworkspacedots(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosanoworkspacedots)
 
+# Owner, 2026-12-26 ("2, 3, 4 and 5"): while the laptop runs hot (services/Heat.qml) the resting island shows it: a flame
+# chip by the clock (default), a gauge, embers or the fan. Flags.islandRestHot. Low battery before it, charging after it.
+def rosarestheat(s):
+    if 'YEMI-Shell: heat face' not in s:
+        old = '    readonly property bool restShown: '
+        assert s.count(old) == 1, 'restShown'
+        s = s.replace(old, '    // YEMI-Shell: heat face (running hot while the island rests)\n'
+                           '    readonly property bool hotShown: QsSvcBt.Heat.hot\n'
+                           '        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown\n'
+                           '        && !pill.lowShown && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n' + old)
+        old = ' && !pill.chargeShown && !pill.lowShown\n'
+        assert s.count(old) == 1, 'restShown low'
+        s = s.replace(old, ' && !pill.chargeShown && !pill.lowShown && !pill.hotShown\n')
+        old = '    readonly property bool chargeShown: QsSingletons.Flags.islandRestCharge !== "off" && '
+        assert s.count(old) == 1, 'chargeShown'
+        s = s.replace(old, old + '!pill.hotShown && ')
+        old = 'Math.max((pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth'
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'Math.max(pill.hotShown ? heatFace.implicitWidth : (pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth')
+        old = '            NotchRest.ChargeFace {\n'
+        assert s.count(old) == 1, 'charge face'
+        s = s.replace(old, '''            NotchRest.HeatFace {
+                id: heatFace
+                objectName: "heatFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestHot
+                temp: QsSvcBt.Heat.temp
+                rpm: QsSvcBt.Heat.rpm
+                fanMax: QsSvcBt.Heat.fanMax
+                hasFan: QsSvcBt.Heat.hasFan
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.hotShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+''' + old)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestheat)
+
+def rosawinheat(s):
+    if 'YEMI-Shell: heat tall' not in s:
+        old = '    // YEMI-Shell: charge tall\n'
+        assert s.count(old) == 1, 'charge tall'
+        s = s.replace(old, '    // YEMI-Shell: heat tall\n'
+                           '    readonly property bool restHot: QsSvc.Heat.hot && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop\n' + old)
+        old = 'win.restMeeting || win.restCharge)'
+        assert s.count(old) == 1, 'pillH'
+        s = s.replace(old, 'win.restMeeting || win.restCharge || win.restHot)')
+        old = '                NotchRest.ChargeBack {\n'
+        assert s.count(old) == 1, 'charge back'
+        s = s.replace(old, '''                NotchRest.HeatBack {
+                    objectName: "heatBack"
+                    anchors.fill: parent
+                    temp: QsSvc.Heat.temp
+                    opacity: pill.hotShown && QsSingletons.Flags.islandRestHot === "embers" && !win.wide ? 1 : 0
+                    visible: opacity > 0.01
+                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                }
+''' + old)
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinheat)
+
+def rosaipcheat(s):
+    if 'YEMI-Shell: heat ipc' not in s:
+        old = '        function stopwatch(action: string): string { // YEMI-Shell: stopwatch ipc\n'
+        assert s.count(old) == 1, 'stopwatch ipc'
+        s = s.replace(old, '        function heat(deg: int): string { QsSvc.Heat.preview(deg); return deg > 0 ? "pretend " + deg + " for 20 s" : String(QsSvc.Heat.temp); } // YEMI-Shell: heat ipc\n' + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosaipcheat)
+
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

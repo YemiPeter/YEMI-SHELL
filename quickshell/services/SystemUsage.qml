@@ -392,7 +392,8 @@ Singleton {
     // CPU Temperature monitoring
     Process {
         id: cpuTempProc
-        command: ["/bin/sh", "-c", "cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -1"]
+        // the processor's own sensor: the first thermal zone is often a dummy that always says 20
+        command: ["/bin/sh", Quickshell.shellPath("scripts/heat-sensors.sh"), "--temp"]
         running: false
 
         stdout: SplitParser {

@@ -42,6 +42,7 @@ Singleton {
     property string islandRestMeeting: "ring"
     property string islandRestCharge: "bolt"
     property string islandRestLow: "bolt"
+    property string islandRestHot: "chip"
     property bool islandRestTimerUrgent: true
     property string islandDisplayLook: "horizon"
     property string islandVolumeLook: "wave"

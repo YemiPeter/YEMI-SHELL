@@ -946,6 +946,7 @@ Scope {
         function timer(secs: int, label: string): string {
             return String(Timers.start(secs, label));
         }
+        function heat(deg: int): string { QsSvc.Heat.preview(deg); return deg > 0 ? "pretend " + deg + " for 20 s" : String(QsSvc.Heat.temp); } // YEMI-Shell: heat ipc
         function stopwatch(action: string): string { // YEMI-Shell: stopwatch ipc
             if (action === "start") Timers.resume("stopwatch");
             else if (action === "stop") Timers.pause("stopwatch");

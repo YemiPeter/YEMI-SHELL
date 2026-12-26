@@ -88,6 +88,16 @@ ShellRoot {
         }
     }
     FloatingWindow {
+        implicitWidth: 540; implicitHeight: 220; color: "#0b0c0e"
+        Grid { id: hsheet; columns: 2; spacing: 10; padding: 10
+            Repeater { model: [["chip", 86], ["chip", 97], ["gauge", 86], ["gauge", 97], ["embers", 86], ["embers", 97], ["fan", 86], ["fan", 97]]
+                ClippingRectangle { id: hc; required property var modelData; width: 250; height: 38; color: "#262130"; bottomLeftRadius: 16; bottomRightRadius: 16
+                    NRx.HeatBack { objectName: "hback-" + hc.modelData[0] + "-" + hc.modelData[1]; anchors.fill: parent; visible: hc.modelData[0] === "embers"; temp: hc.modelData[1] }
+                    NRx.HeatFace { objectName: "heat-" + hc.modelData[0] + "-" + hc.modelData[1]; anchors.centerIn: parent
+                        look: hc.modelData[0]; temp: hc.modelData[1]; rpm: hc.modelData[1] > 90 ? 5400 : 3620; fanMax: 5800; now: new Date(2026, 11, 26, 20, 59) } } }
+        }
+    }
+    FloatingWindow {
         implicitWidth: 820; implicitHeight: 220; color: "#0b0c0e"
         Grid { id: csheet; columns: 3; spacing: 10; padding: 10
             Repeater { model: [["bolt", 74], ["battery", 74], ["ring", 74], ["liquid", 74], ["time", 74], ["bolt", 100], ["ring", 100], ["time", 100], ["ring", 18, "low"], ["time", 6, "low"], ["liquid", 18, "low"], ["bolt", 6, "low"]]
@@ -163,6 +173,13 @@ ShellRoot {
         if (find(find(csheet, "chg-ring-100"), "chargeRingText").text !== "Full") bad.push("charge ring full");
         if (find(find(csheet, "chg-time-74"), "chargeTimeLeft").text !== "full in 38 min" || find(find(csheet, "chg-time-100"), "chargeTimeLevel").text !== "Charged") bad.push("charge time");
         if (find(find(csheet, "chg-liquid-74"), "chargeLiquidPct").text !== "74%" || !find(csheet, "cback-liquid-74").visible) bad.push("charge liquid");
+        var hchip = find(hsheet, "heat-chip-86");
+        if (texts(hchip, []).join("|").indexOf("20|:|59") < 0 || find(hchip, "heatChipText").text !== "86°" || String(find(hchip, "heatChip").color) !== "#ffa94d") bad.push("heat chip: the clock and an amber 86");
+        if (String(find(find(hsheet, "heat-chip-97"), "heatChip").color) !== "#ff6b6b") bad.push("heat chip: red at 97");
+        if (find(find(hsheet, "heat-gauge-97"), "heatWord").text !== "too hot" || Math.abs(find(find(hsheet, "heat-gauge-86"), "heatGauge").fill - 0.72) > 0.02) bad.push("heat gauge");
+        if (find(find(hsheet, "heat-embers-86"), "heatSmall").text !== "86°" || !find(hsheet, "hback-embers-86").visible) bad.push("heat embers");
+        if (find(find(hsheet, "heat-fan-86"), "heatWord").text !== "fan 3600" || find(find(hsheet, "heat-fan-86"), "heatFan").rotation === 0) bad.push("heat fan: its speed, turning");
+        if (Quickshell.env("SHOT")) hsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/heat.png"));
         var lr = find(csheet, "chg-ring-18");
         if (lr.mode !== "low" || String(find(lr, "chargeRingText").color) !== "#ffa94d" || find(lr, "chargeRingText").text !== "18%") bad.push("low ring: amber 18%");
         if (texts(lr, []).join("|").indexOf("plug in soon") < 0) bad.push("low ring: plug in soon");
@@ -205,13 +222,13 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.pomoShown ? pomodoroFace.implicitWidth' "$p" && grep -qF 'NotchRest.PomodoroFace' "$p" \
   && grep -qF 'pill.meetingShown ? meetingFace.implicitWidth' "$p" && grep -qF 'NotchRest.MeetingFace' "$p" \
-  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
+  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'pill.hotShown ? heatFace.implicitWidth' "$p" && grep -qF 'NotchRest.HeatFace' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
   && grep -qF 'NotchRest.ChargeBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: meeting on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'YEMI-Shell: the meeting face joins' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }
