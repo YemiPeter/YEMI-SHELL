@@ -66,6 +66,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   branch set back to the last good commit `ea6a0fa`, one bad index entry (QuickTools.qml) set to the good blob in
   both indexes, the emptied worktree files restored from `ea6a0fa`, the lost change made again; `git fsck` clean.
   The live config's files and the owner's local edits were untouched. Agents now run `sync` after a commit/merge.
+- **Home's battery is the pill bar's battery (2026-12-26):** the owner did not like Home's own battery drawing;
+  Home's capsule now holds `notchpower/NotchBattery.qml` (the copy of `modules/bar/components/Battery.qml`): teal
+  with a shine and a pulsing bolt while charging, the liquid pill for 4 s after plugging in (not at start-up),
+  amber/red when low. Not yet seen by the owner on a real plug-in.
 - **Text grab taken out (2026-12-26):** the owner: "not ready ... just remove everything about it". The Extensions icon,
   its card and the QuickTools grabber are gone (20 icons now). The slurp/hyprpicker no_anim rule stays: Screen
   record's area mode and the Colour picker use it.

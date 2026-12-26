@@ -22,6 +22,8 @@ tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/qi/yemi"
 cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
 cp -r "$qs_root/qi/yemi/notchstats" "$tmp/qi/yemi/notchstats"
+# the battery pill is the owner's pill-bar battery (notchpower/NotchBattery.qml)
+mkdir -p "$tmp/qi/yemi/notchpower"; cp "$qs_root/qi/yemi/notchpower/NotchBattery.qml" "$qs_root/qi/yemi/notchpower/notchpower.js" "$tmp/qi/yemi/notchpower/"
 # Home's lifted cards (the island's one design)
 cp -r "$qs_root/qi/yemi/notchwidgets" "$tmp/qi/yemi/notchwidgets"
 # the island's shared style (colours, corners, spacing, text sizes)
@@ -122,6 +124,9 @@ ShellRoot {
                 ["notchTabs", "notchTab", "notchChecks", "notchBattery", "notchSettings", "notchStats", "notchReveal",
                  "notchNearZone", "notchBody"].forEach(function (n) { if (!find(home, n)) bad.push("missing " + n); });
                 if (find(home, "notchTabName").text !== "Home") bad.push("left pill does not say Home");
+                // the battery pill: the pill bar's battery, no liquid pill at start-up
+                if (home.hasBattery && !find(home, "notchHomeBattery")) bad.push("battery pill is not the pill-bar battery");
+                if (home.battJustPlugged) bad.push("liquid pill shows at start-up");
                 if (home.activeTab !== "home") bad.push("Home is not selected");
                 if (!find(home, "notchBody")) bad.push("no body");
                 // At rest: Settings and Stats tucked behind the arrow.

@@ -32,6 +32,8 @@ import "../../../modules/pill/Singletons" as PillS
 import "../../../singletons" as QsSingletons
 import "../notchstats" as NotchStats
 import "../notchwidgets" as NotchWidgets
+import "../notchpower" as NotchPower
+import "../notchpower/notchpower.js" as NP
 import "../islandstyle.js" as ST
 
 Item {
@@ -226,6 +228,19 @@ Item {
         else leaveDelay.restart()
     }
     readonly property bool hasBattery: !!battery && battery.isLaptopBattery
+    readonly property real battLevel: hasBattery ? Math.max(0, Math.min(1, battery.percentage > 1 ? battery.percentage / 100 : battery.percentage)) : 0
+    readonly property bool battCharging: hasBattery && battery.state === UPowerDeviceState.Charging
+    readonly property bool battFull: hasBattery && battery.state === UPowerDeviceState.FullyCharged
+    readonly property bool battPlugged: battCharging || battFull
+    // the plug-in moment: the liquid pill for 4 s (not at start-up, when the battery first reads in)
+    property bool battJustPlugged: false
+    property bool battArmed: false
+    Timer { interval: 2000; running: true; onTriggered: root.battArmed = true }
+    Timer { id: battPillTimer; interval: 4000; onTriggered: root.battJustPlugged = false }
+    onBattPluggedChanged: {
+        if (battPlugged && battArmed) { battJustPlugged = true; battPillTimer.restart() }
+        else if (!battPlugged) { battJustPlugged = false; battPillTimer.stop() }
+    }
 
     component Glyph: Shape {
         id: glyph
@@ -449,49 +464,51 @@ Item {
                 radius: height / 2
                 color: root.capsule
                 RectangularShadow { anchors.fill: parent; z: -1; radius: height / 2; offset.y: NH.px(2, root.u); blur: NH.px(8, root.u); color: "#b3000000" }
+                // The owner's pill-bar battery (modules/bar/components/Battery.qml, as NotchPower.NotchBattery;
+                // owner, 2026-12-26: "use my very original battery bar ... with the charge animation"): cream,
+                // amber at 25 %, red at 15 % (the number pulses); plugged in all teal, a shine through the fill
+                // and a pulsing bolt while charging; for 4 s after plugging in, the liquid pill.
                 Row {
                     id: batteryRow
+                    objectName: "notchBatteryRow"
                     anchors.centerIn: parent
                     spacing: NH.px(6, root.u)
                     Item {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: NH.px(21, root.u)
-                        height: NH.px(11, root.u)
-                        Rectangle {
-                            id: cell
-                            width: parent.width - NH.px(2, root.u)
-                            height: parent.height
-                            radius: NH.px(3, root.u)
-                            color: "transparent"
-                            border.width: Math.max(1, NH.px(1.2, root.u))
-                            border.color: root.iconGrey
-                            Rectangle {
-                                readonly property real level: root.hasBattery ? Math.max(0, Math.min(1, root.battery.percentage > 1 ? root.battery.percentage / 100 : root.battery.percentage)) : 0
-                                x: NH.px(2, root.u)
-                                anchors.verticalCenter: parent.verticalCenter
-                                height: parent.height - NH.px(4, root.u)
-                                width: Math.max(0, (parent.width - NH.px(4, root.u)) * level)
-                                radius: NH.px(1.5, root.u)
-                                color: root.hasBattery && root.battery.state === UPowerDeviceState.Charging ? "#4ade80" : (level <= 0.15 ? "#f87171" : "white")
-                            }
-                        }
-                        Rectangle {
-                            anchors.left: cell.right
-                            anchors.leftMargin: NH.px(0.5, root.u)
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: NH.px(1.5, root.u)
-                            height: NH.px(4, root.u)
-                            radius: width / 2
-                            color: root.iconGrey
+                        width: homeBatt.implicitWidth * root.u
+                        height: homeBatt.implicitHeight * root.u
+                        NotchPower.NotchBattery {
+                            id: homeBatt
+                            objectName: "notchHomeBattery"
+                            transformOrigin: Item.TopLeft
+                            scale: root.u
+                            level: root.battLevel
+                            plugged: root.battPlugged
+                            charging: root.battCharging
+                            full: root.battFull
+                            expanded: root.battJustPlugged
                         }
                     }
                     Text {
+                        id: battPct
+                        objectName: "notchBatteryPct"
+                        visible: !root.battJustPlugged
                         anchors.verticalCenter: parent.verticalCenter
                         text: NH.batteryLabel(root.hasBattery, root.hasBattery ? root.battery.percentage : 0)
-                        color: "white"
+                        readonly property string tone: NP.batteryTone(Math.round(root.battLevel * 100), root.battPlugged)
+                        color: tone === "teal" ? NP.TEAL : tone === "red" ? NP.RED : tone === "amber" ? NP.AMBER
+                             : Qt.rgba(QsSingletons.Theme.cream.r, QsSingletons.Theme.cream.g, QsSingletons.Theme.cream.b, root.battLevel >= 0.6 ? 0.7 : 0.6)
+                        Behavior on color { ColorAnimation { duration: 300 } }
                         font.family: root.font
                         font.pixelSize: NH.px(ST.T.md, root.u)
-                        font.weight: Font.DemiBold
+                        font.weight: tone === "red" || tone === "amber" ? Font.Bold : Font.DemiBold
+                        SequentialAnimation on opacity {
+                            running: battPct.tone === "red"
+                            loops: Animation.Infinite
+                            onRunningChanged: if (!running) battPct.opacity = 1
+                            NumberAnimation { to: 1.0; duration: 500 }
+                            NumberAnimation { to: 0.3; duration: 500 }
+                        }
                     }
                 }
             }
