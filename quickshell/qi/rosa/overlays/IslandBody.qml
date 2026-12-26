@@ -16,7 +16,7 @@ import "../../yemi/notchevents" as NotchEvents
 Item {
     id: body
     property var activityContext:null
-    ActivityData{id:eventData;kind:body.kind;label:body.kind==='notif' ? body.notifSummary:body.kind==='clip' ? body.clipText:body.headline;context:body.activityContext || ({title:body.cmd.line || '',result:body.cmd.ok===false ? 'bad':'ok'});fraction:body.fraction;demo:body.demo;notification:({title:body.notifSummary,appName:body.notifApp,body:body.notifBody,image:body.notifImage,icon:body.notifIcon,count:body.notifCount,messages:body.notifMsgs,canReply:!!body.notifLive && body.notifLive.hasInlineReply})}
+    ActivityData{id:eventData;kind:body.kind;label:body.kind==='notif' ? body.notifSummary:body.kind==='clip' ? body.clipText:body.headline;context:(body.activityContext && body.activityContext.title ? body.activityContext : null) /* YEMI-Shell: events */ || ({title:body.cmd.line || '',result:body.cmd.ok===false ? 'bad':'ok'});fraction:body.fraction;demo:body.demo;notification:({title:body.notifSummary,appName:body.notifApp,body:body.notifBody,image:body.notifImage,icon:body.notifIcon,count:body.notifCount,messages:body.notifMsgs,canReply:!!body.notifLive && body.notifLive.hasInlineReply})}
 
 
     property string kind: ""

@@ -2417,6 +2417,26 @@ def rosaeventswindow(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosaeventswindow)
 
+def rosaeventscontext(s):
+    # The command card shows the command: rosa passed the pill's empty context ({} is truthy), so the command's
+    # line and result were lost.
+    old = "context:body.activityContext || ("
+    if s.count(old) == 1:
+        s = s.replace(old, "context:(body.activityContext && body.activityContext.title ? body.activityContext : null) /* YEMI-Shell: events */ || (")
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosaeventscontext)
+
+def rosaeventsdesk(s):
+    # The workspace switch pop-up (owner, 2026-12-26: approved the row of numbers); rosa had switched it off for a
+    # persistent selector this shell does not use.
+    old = '        if(key === "desk")return false // Replaced by the opt-in persistent selector.\n'
+    if s.count(old) == 1:
+        s = s.replace(old, '        // YEMI-Shell: events: the workspace pop-up is on (the owner\'s row of numbers)\n')
+    return s
+
+patch('rosa/services/IslandConfig.qml', rosaeventsdesk)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

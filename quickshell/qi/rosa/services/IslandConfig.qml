@@ -258,7 +258,7 @@ Singleton {
     }
 
     function on(key) {
-        if(key === "desk")return false // Replaced by the opt-in persistent selector.
+        // YEMI-Shell: events: the workspace pop-up is on (the owner's row of numbers)
         return root.s("src" + key.charAt(0).toUpperCase() + key.slice(1)) === true;
     }
 
