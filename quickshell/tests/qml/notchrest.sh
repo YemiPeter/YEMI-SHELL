@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The resting island (qi/yemi/notchrest; owner, 2026-12-26): the four clocks (two-tone by default, day, tiles,
-# light) with the battery on the right, normal / low / charging, and none on a machine without a battery. Checks
-# rosa's pill shows it at rest and sizes the island to it (patch rosarestface). SHOT=<dir> saves a sheet.
+# light) with the battery on the right, normal / low / charging, and none on a machine without a battery; and the
+# five music faces (clock, song, record, glow, small): discs spin while playing, the square cover stays still, the bars
+# dance. Checks rosa's pill shows them (patches rosarestface, rosarestmusic, rosawinglow). SHOT=<dir> saves sheets.
 #   bash quickshell/tests/qml/notchrest.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -31,6 +32,16 @@ ShellRoot {
                 NRx.RestFace { id: noBatt; objectName: "face-nobattery"; anchors.centerIn: parent; look: "twotone"; now: new Date(2026, 11, 26, 9, 5); hasBattery: false } }
         }
     }
+    FloatingWindow {
+        implicitWidth: 760; implicitHeight: 140; color: "#0b0c0e"
+        Grid { id: msheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: ["clock", "song", "record", "glow", "small"]
+                Rectangle { required property var modelData
+                    width: 230; height: 36; radius: 18; color: modelData === "glow" ? Qt.tint("#262130", Qt.alpha("#ff6a88", 0.38)) : "#262130"
+                    NRx.MusicFace { objectName: "music-" + parent.modelData; anchors.centerIn: parent; look: parent.modelData; playing: true
+                        songTitle: "Blinding Lights"; artist: "The Weeknd"; progress: 0.42; tint: "#ff8fa8"; now: new Date(2026, 11, 26, 15, 7) } } }
+        }
+    }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; var k = item.children || []; for (var i = 0; i < k.length; i++) { var x = find(k[i], name); if (x) return x } return null }
     function texts(item, out) { if (!item) return out; if (item.text !== undefined && item.visible !== false && item.text !== "") out.push(String(item.text)); var k = item.children || []; for (var i = 0; i < k.length; i++) texts(k[i], out); return out }
     property var bad: []
@@ -45,9 +56,22 @@ ShellRoot {
         if (find(noBatt, "restBattery").visible) bad.push("a battery shows without one");
         var w1 = find(sheet, "face-twotone-0").implicitWidth, w2 = noBatt.implicitWidth;
         if (!(w1 > w2 + 30)) bad.push("the battery does not widen the face: " + w1 + " vs " + w2);
-        var d = Quickshell.env("SHOT"); if (d) sheet.grabToImage(r => r.saveToFile(d + "/rest.png"));
+        var d = Quickshell.env("SHOT"); if (d) { sheet.grabToImage(r => r.saveToFile(d + "/rest.png")); msheet.grabToImage(r => r.saveToFile(d + "/music.png")) }
+        root.r0 = find(find(msheet, "music-clock"), "musicDisc").children[0].rotation;
+        root.s0 = find(find(msheet, "music-song"), "musicCover").children[0].rotation;
+        if (texts(find(msheet, "music-clock"), []).join("|").indexOf("15|:|07") < 0) bad.push("music clock: no time");
+        if (texts(find(msheet, "music-song"), []).join("|").indexOf("Blinding Lights|The Weeknd") < 0) bad.push("music song: no title and artist");
+        if (texts(find(msheet, "music-record"), []).join("|").indexOf("Blinding Lights") < 0) bad.push("music record: no title");
     } }
-    Timer { interval: 2600; running: true; onTriggered: { console.log("RESULT NOTCHREST " + (root.bad.length ? root.bad.join("; ") : "ok")); Qt.quit() } }
+    property real r0: 0
+    property real s0: 0
+    Timer { interval: 2300; running: true; onTriggered: {
+        var r1 = find(find(msheet, "music-clock"), "musicDisc").children[0].rotation;
+        if (Math.abs(r1 - root.r0) < 5) bad.push("the disc does not spin while playing: " + root.r0 + " -> " + r1);
+        var s1 = find(find(msheet, "music-song"), "musicCover").children[0].rotation;
+        if (s1 !== root.s0 || s1 !== 0) bad.push("the square cover turns: " + s1);
+    } }
+    Timer { interval: 2700; running: true; onTriggered: { console.log("RESULT NOTCHREST " + (root.bad.length ? root.bad.join("; ") : "ok")); Qt.quit() } }
 }
 QML
 log="$(cd "$tmp" && QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_OPENGL=es2 timeout 40 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
@@ -57,5 +81,7 @@ if [ -n "$errors" ]; then printf 'errors:\n%s\n' "$errors" | head; fail=1; fi
 printf '%s\n' "$log" | grep -q 'RESULT NOTCHREST ok' || { printf '%s\n' "$log" | grep 'RESULT NOTCHREST' || printf '%s\n' "$log" | tail -20; fail=1; }
 p="$qs_root/qi/rosa/overlays/IslandPill.qml"
 grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.implicitWidth' "$p" && grep -qF 'NotchRest.RestFace' "$p" \
+  && grep -qF 'pill.musicShown ? musicFace.implicitWidth' "$p" && grep -qF 'NotchRest.MusicFace' "$p" \
+  && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }

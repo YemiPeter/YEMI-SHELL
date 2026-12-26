@@ -37,3 +37,17 @@ test("the battery: green while charging, red at 15 % or less, a clamped fill", (
     assert.strictEqual(R.fill(140), 1);
     assert.strictEqual(R.fill(-3), 0);
 });
+
+test("music faces: clock by default, off allowed; discs spin, the square cover does not; titles", () => {
+    const M = {}; vm.runInNewContext(src + "\nthis.R={MUSIC,normMusic,spins,title};", M);
+    const X = M.R;
+    assert.deepStrictEqual(J(X.MUSIC), ["clock", "song", "record", "glow", "small"]);
+    assert.strictEqual(X.normMusic(undefined), "clock");
+    assert.strictEqual(X.normMusic("record"), "record");
+    assert.strictEqual(X.normMusic("off"), "off");
+    assert.ok(X.spins("clock") && X.spins("record") && X.spins("glow") && X.spins("small"));
+    assert.ok(!X.spins("song"));
+    assert.strictEqual(X.title("  Blinding   Lights "), "Blinding Lights");
+    assert.strictEqual(X.title(""), "Playing");
+    assert.strictEqual(X.title("A very very long song title here", 12), "A very very…");
+});

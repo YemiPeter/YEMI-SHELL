@@ -28,3 +28,22 @@ function digits(d) { var p = parts(d); return [p.h.charAt(0), p.h.charAt(1), p.m
 var LOW = 15;
 function batteryTint(pct, charging, normal) { return charging ? "#69db7c" : pct <= LOW ? "#ff6b6b" : (normal || "#e8e8ec"); }
 function fill(pct) { return Math.max(0, Math.min(1, (+pct || 0) / 100)); }
+
+// ---- music playing on the resting island (owner, 2026-12-26) ----------------------------------------
+// Five faces, all built, one shown (Flags.islandRestMusic; "off" leaves rosa's own record and bars):
+//   clock  (1, the default): a spinning disc of the cover, the clock, the bars
+//   song   (2): the cover (a still square), the title and artist, the bars
+//   record (3): a spinning record with a progress ring round it, the title, the bars
+//   glow   (4): the island takes the album's colour; a spinning disc, the clock, the bars
+//   small  (6): a spinning disc and the bars only
+// A round cover is a disc and spins while playing; the square cover (song) stays still.
+var MUSIC = ["clock", "song", "record", "glow", "small"];
+function normMusic(v) { return v === "off" ? "off" : MUSIC.indexOf(v) >= 0 ? v : "clock"; }
+function spins(look) { return look !== "song"; }
+// The title on the island: trimmed, at most n letters with an ellipsis; never empty.
+function title(t, n) {
+    var s = String(t || "").replace(/\s+/g, " ").trim();
+    if (!s) return "Playing";
+    var max = n || 22;
+    return s.length > max ? s.slice(0, max - 1).trim() + "…" : s;
+}

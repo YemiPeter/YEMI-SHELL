@@ -22,7 +22,7 @@ class RestGrey(unittest.TestCase):
 
     def test_island_window_at_rest_is_grey(self):
         s = W.read_text()
-        self.assertIn("property color bodyColor: QsSingletons.IslandTint.pop // YEMI-Shell: island material", s)
+        self.assertIn(": QsSingletons.IslandTint.pop // YEMI-Shell: island material", s)   # (or the album colour while a song plays, look "glow")
         self.assertNotIn('IslandConfig.s("black")) ? Qt.rgba(0, 0, 0, 1) : Colors.bg', s)
 
 

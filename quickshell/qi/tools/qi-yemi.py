@@ -2216,6 +2216,65 @@ def rosarestface(s):
 
 patch('rosa/overlays/IslandPill.qml', rosarestface)
 
+# Owner, 2026-12-26: music playing on the resting island: five faces (qi/yemi/notchrest/MusicFace.qml) in place of
+# rosa's record and bars; "glow" tints the island with the album's colour (IslandWindow).
+MUSIC_FACE = """            NotchRest.MusicFace {
+                id: musicFace
+                objectName: "musicFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestMusic
+                art: Media.art
+                songTitle: Media.title
+                artist: Media.artist
+                playing: Media.playing
+                progress: Media.progress
+                tint: pill.mediaTint
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.musicShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+"""
+
+def rosarestmusic(s):
+    if 'YEMI-Shell: music face' not in s:
+        old = '    // YEMI-Shell: resting face (the time and the battery when nothing else is on the island)\n'
+        assert s.count(old) == 1, 'rest face first'
+        s = s.replace(old, old + '    // YEMI-Shell: music face (a song playing while the island rests)\n'
+                                 '    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off"\n')
+        old = 'readonly property real coreW:Math.max(pill.restShown ? restFace.implicitWidth : '
+        assert s.count(old) == 1, 'coreW'
+        s = s.replace(old, 'readonly property real coreW:Math.max(pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : ')
+        old = '        pill.miniMedia ? Math.round(pill.inner + 8) : 0\n'
+        assert s.count(old) == 1, 'sideRoom'
+        s = s.replace(old, '        pill.miniMedia && !pill.musicShown ? Math.round(pill.inner + 8) : 0\n')
+        old = '            NotchRest.RestFace {\n'
+        assert s.count(old) == 1, 'rest face block'
+        s = s.replace(old, MUSIC_FACE + old)
+        # rosa's own record and bars stay hidden while ours shows
+        old = '            opacity: pill.miniMedia ? 1 : 0\n            visible: opacity > 0.01\n            Behavior on opacity { NumberAnimation { duration:Motion.isleHideMs } }\n'
+        assert s.count(old) == 1, 'mini art'
+        s = s.replace(old, '            opacity: pill.miniMedia && !pill.musicShown ? 1 : 0\n            visible: opacity > 0.01\n            Behavior on opacity { NumberAnimation { duration:Motion.isleHideMs } }\n')
+        old = '            opacity: pill.miniMedia ? 1 : 0\n            scale: pill.miniMedia ? 1 : 0.5\n'
+        assert s.count(old) == 1, 'mini bars'
+        s = s.replace(old, '            opacity: pill.miniMedia && !pill.musicShown ? 1 : 0\n            scale: pill.miniMedia ? 1 : 0.5\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestmusic)
+
+def rosawinglow(s):
+    if 'YEMI-Shell: music glow' not in s:
+        old = '    property color bodyColor: QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)\n'
+        assert s.count(old) == 1, 'body colour'
+        s = s.replace(old, '    // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")\n'
+                           '    readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop\n'
+                           '    property color bodyColor: win.restGlow ? Qt.tint(QsSingletons.IslandTint.pop, Qt.alpha(win.mediaTint, 0.38)) : QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)\n')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinglow)
+
 def shelfaistats(s):
     old = ' function openDetail(key){} // YEMI-Shell: no widget detail page (owner, 2026-12-26)\n'
     if old in s:

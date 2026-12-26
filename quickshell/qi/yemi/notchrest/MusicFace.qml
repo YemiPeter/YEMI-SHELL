@@ -1,0 +1,101 @@
+// YEMI-Shell: the resting island while music plays (owner, 2026-12-26; notchrest.js MUSIC): five faces. Round
+// covers are discs and spin while playing; the square cover (song) stays still. rosa's IslandPill shows it in place
+// of its own record and bars (patch rosarestmusic) and sizes the island to it.
+import QtQuick
+import QtQuick.Shapes
+import "../islandstyle.js" as ST
+import "notchrest.js" as R
+
+Item {
+    id: mf
+    property string look: "clock"
+    property string art: ""
+    property string songTitle: ""
+    property string artist: ""
+    property bool playing: false
+    property real progress: 0
+    property color tint: "#ff8fa8"
+    property color accent: "#bcaee0"
+    property date now: new Date()
+    property real h: 26
+    readonly property var p: R.parts(now)
+    implicitWidth: row.implicitWidth
+    implicitHeight: h
+
+    component T: Text { color: "#f0f0f2"; font.family: "Inter Display"; font.pixelSize: 13; font.weight: Font.DemiBold; font.features: { "tnum": 1 }; elide: Text.ElideRight }
+    // the cover: round (a disc that spins while playing) or a still rounded square
+    component Cover: Item {
+        id: cv
+        property real s: 20
+        property bool round: true
+        width: s; height: s
+        Rectangle {
+            id: disc
+            anchors.fill: parent; radius: cv.round ? width / 2 : width * 0.28; clip: true
+            color: cv.round && mf.art === "" ? "#161616" : Qt.alpha(mf.tint, 0.35)
+            Image { anchors.fill: parent; source: mf.art; visible: mf.art !== ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; smooth: true; mipmap: true
+                    sourceSize: Qt.size(96, 96) }
+            // no cover: a square shows a note; a disc is a little vinyl record (grooves and a coloured label)
+            Text { anchors.centerIn: parent; visible: mf.art === "" && !cv.round; text: "\u{f075a}"; font.family: ST.ICON_FONT; font.pixelSize: cv.s * 0.5; color: "white" }
+            Rectangle { visible: mf.art === "" && cv.round; anchors.fill: parent; radius: width / 2; color: "#161616"
+                Rectangle { anchors.centerIn: parent; width: parent.width * 0.78; height: width; radius: width / 2; color: "transparent"; border.width: 0.6; border.color: "#33ffffff" }
+                Rectangle { anchors.centerIn: parent; width: parent.width * 0.62; height: width; radius: width / 2; color: "transparent"; border.width: 0.6; border.color: "#26ffffff" }
+                Rectangle { anchors.centerIn: parent; width: parent.width * 0.42; height: width; radius: width / 2; color: mf.tint
+                    Rectangle { x: parent.width * 0.18; y: parent.height * 0.18; width: parent.width * 0.22; height: width; radius: width / 2; color: "#55ffffff" } } }
+            Rectangle { visible: cv.round; anchors.centerIn: parent; width: 3; height: 3; radius: 1.5; color: "#c0000000"; border.width: 0.5; border.color: "#70ffffff" }
+            NumberAnimation on rotation { running: cv.round && mf.visible; paused: running && !mf.playing; from: 0; to: 360; duration: 9000; loops: Animation.Infinite }
+        }
+    }
+    // the bars: they dance while playing, rest low when paused
+    component Bars: Row {
+        id: bars
+        property color c: mf.tint
+        spacing: 2
+        Repeater {
+            model: 5
+            Rectangle {
+                required property int index
+                property real k: 0.35
+                width: 3; radius: 1.5; color: bars.c; anchors.verticalCenter: parent.verticalCenter
+                height: 3 + 12 * (mf.playing ? k : 0.15)
+                Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutQuad } }
+                Timer { interval: 170 + index * 37; repeat: true; running: mf.playing && mf.visible
+                        onTriggered: parent.k = 0.25 + Math.random() * 0.75 }
+            }
+        }
+    }
+    component Clock: Row { spacing: 1
+        T { text: mf.p.h; font.pixelSize: 15; font.weight: Font.Bold }
+        T { text: ":"; font.pixelSize: 15; font.weight: Font.Bold; color: mf.accent }
+        T { text: mf.p.m; font.pixelSize: 15; font.weight: Font.Medium; color: "#a8aaa8" } }
+
+    Row {
+        id: row
+        objectName: "musicFace-" + mf.look
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 12
+        // 1 clock / 4 glow / 6 small: a spinning disc on the left
+        Cover { visible: mf.look === "clock" || mf.look === "glow" || mf.look === "small"; objectName: "musicDisc"; s: 20; round: true; anchors.verticalCenter: parent.verticalCenter }
+        // 2 song: a still square cover
+        Cover { visible: mf.look === "song"; objectName: "musicCover"; s: 22; round: false; anchors.verticalCenter: parent.verticalCenter }
+        // 3 record: a spinning record with a progress ring
+        Item {
+            visible: mf.look === "record"; objectName: "musicRecord"
+            width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
+            Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
+                ShapePath { strokeColor: Qt.alpha("#ffffff", 0.14); strokeWidth: 2; fillColor: "transparent"; PathAngleArc { centerX: 12; centerY: 12; radiusX: 11; radiusY: 11; startAngle: 0; sweepAngle: 360 } }
+                ShapePath { strokeColor: mf.tint; strokeWidth: 2; fillColor: "transparent"; capStyle: ShapePath.RoundCap
+                    PathAngleArc { centerX: 12; centerY: 12; radiusX: 11; radiusY: 11; startAngle: -90; sweepAngle: 360 * Math.max(0, Math.min(1, mf.progress)) } } }
+            Rectangle { anchors.centerIn: parent; width: 19; height: 19; radius: 9.5; color: "#111"
+                Cover { anchors.centerIn: parent; s: 12; round: true } }
+        }
+        // the middle
+        Clock { visible: mf.look === "clock" || mf.look === "glow"; anchors.verticalCenter: parent.verticalCenter }
+        Column { visible: mf.look === "song"; anchors.verticalCenter: parent.verticalCenter; spacing: -2
+            T { objectName: "musicTitle"; text: R.title(mf.songTitle, 22); font.pixelSize: 12; width: Math.min(implicitWidth, 150) }
+            Text { text: R.title(mf.artist, 26); visible: mf.artist !== ""; color: "#9a98a3"; font.family: "Inter Display"; font.pixelSize: 10; font.weight: Font.Medium
+                   width: Math.min(implicitWidth, 150); elide: Text.ElideRight } }
+        T { visible: mf.look === "record"; text: R.title(mf.songTitle, 18); font.pixelSize: 12; width: Math.min(implicitWidth, 130); anchors.verticalCenter: parent.verticalCenter }
+        Bars { anchors.verticalCenter: parent.verticalCenter; c: mf.look === "glow" ? Qt.lighter(mf.tint, 1.5) : mf.tint }
+    }
+}

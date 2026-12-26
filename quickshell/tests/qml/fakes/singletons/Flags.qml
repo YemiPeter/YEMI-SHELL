@@ -30,6 +30,7 @@ Singleton {
     property string islandMaterial: "dynamic"
     property string islandRestClock: "twotone"
     property bool islandRestBattery: true
+    property string islandRestMusic: "clock"
     property string islandDisplayLook: "horizon"
     property string islandVolumeLook: "wave"
     property string islandWifiLook: "radar"

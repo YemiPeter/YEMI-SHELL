@@ -75,6 +75,8 @@ Item {
                                    && !Stage.gaming && !Idle.screenOff && !IslandBus.locked
                                    && !Jarvis.active
     // YEMI-Shell: resting face (the time and the battery when nothing else is on the island)
+    // YEMI-Shell: music face (a song playing while the island rests)
+    readonly property bool musicShown: pill.compactMedia && QsSingletons.Flags.islandRestMusic !== "off"
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
     readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
@@ -226,7 +228,7 @@ Item {
     }
 
     readonly property int sideRoom:
-        pill.miniMedia ? Math.round(pill.inner + 8) : 0
+        pill.miniMedia && !pill.musicShown ? Math.round(pill.inner + 8) : 0
 
     readonly property bool persistentIndicator:!pill.flashing && !pill.miniMedia && pill.kind!=="voice" && ["timer","alarm","record","print","task","download","launch","media","shot","clip","fail","done"].includes(pill.kind)
     readonly property string persistentLabel: {
@@ -236,7 +238,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max(pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -401,6 +403,24 @@ Item {
                 }
             }
 
+            NotchRest.MusicFace {
+                id: musicFace
+                objectName: "musicFace"
+                anchors.centerIn: parent
+                h: pill.height
+                look: QsSingletons.Flags.islandRestMusic
+                art: Media.art
+                songTitle: Media.title
+                artist: Media.artist
+                playing: Media.playing
+                progress: Media.progress
+                tint: pill.mediaTint
+                accent: QsSingletons.Theme.vermLit
+                now: tick.date
+                opacity: pill.musicShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
             NotchRest.RestFace {
                 id: restFace
                 objectName: "restFace"
@@ -1010,7 +1030,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: pill.inner
             height: width
-            opacity: pill.miniMedia ? 1 : 0
+            opacity: pill.miniMedia && !pill.musicShown ? 1 : 0
             visible: opacity > 0.01
             Behavior on opacity { NumberAnimation { duration:Motion.isleHideMs } }
             ShelfRoundedSurface {
@@ -1057,7 +1077,7 @@ Item {
             height: Math.round(pill.inner * 0.8)
             tint: pill.mediaTint
             live: pill.miniMedia
-            opacity: pill.miniMedia ? 1 : 0
+            opacity: pill.miniMedia && !pill.musicShown ? 1 : 0
             scale: pill.miniMedia ? 1 : 0.5
             visible: opacity > 0.01
 

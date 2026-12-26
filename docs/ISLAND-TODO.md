@@ -221,6 +221,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       |---|---|---|
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
       | Resting island battery | `islandRestBattery` | on, off |
+      | Resting island while music plays | `islandRestMusic` | clock, song, record, glow, small, off |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -244,7 +245,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       the owner wants; the owner describes each look, Claude draws it, then builds). The list:
       1. Resting: nothing happening. **Built 2026-12-26:** the time (four clocks: two-tone default, day, tiles,
          light; `Flags.islandRestClock`) and the battery on the right (`Flags.islandRestBattery`)
-      2. Music playing
+      2. Music playing. **Built 2026-12-26:** five faces (clock with a spinning disc (default), song with a still
+         cover, spinning record with a progress ring, glow (the album colour), small); `Flags.islandRestMusic`
       3. Timer running
       4. Stopwatch running
       5. Pomodoro (focus / break)
