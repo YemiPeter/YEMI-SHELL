@@ -84,9 +84,13 @@ test("app tiles: a steady colour and the first letter", () => {
 });
 
 test("the Power card: tap or hold, the pill's commands, modes and the battery line", () => {
-    const P = {}; vm.runInNewContext(src + "\nthis.N={HOLD_MS,ACTIONS,TILES,actionArgv,modesFor,hm,batteryLine,batteryTint};", P);
+    const P = {}; vm.runInNewContext(src + "\nthis.N={HOLD_MS,ACTIONS,TILES,tileRows,actionArgv,modesFor,hm,batteryLine,batteryTint};", P);
     const X = P.N;
-    assert.deepStrictEqual(J(X.TILES), ["lock", "sleep", "restart", "shutdown"]);
+    assert.deepStrictEqual(J(X.TILES), ["lock", "sleep", "hibernate", "restart", "shutdown"]);
+    assert.deepStrictEqual(J(X.tileRows(true)), [["lock", "sleep", "hibernate"], ["restart", "shutdown"]]);
+    assert.deepStrictEqual(J(X.tileRows(false)), [["lock", "sleep"], ["restart", "shutdown"]]);
+    assert.ok(X.ACTIONS.hibernate.hold);
+    assert.deepStrictEqual(J(X.actionArgv("hibernate", "/h/.config")), ["systemctl", "hibernate"]);
     assert.ok(!X.ACTIONS.lock.hold && !X.ACTIONS.sleep.hold);
     assert.ok(X.ACTIONS.restart.hold && X.ACTIONS.shutdown.hold && X.ACTIONS.logout.hold);
     assert.ok(X.HOLD_MS >= 800);

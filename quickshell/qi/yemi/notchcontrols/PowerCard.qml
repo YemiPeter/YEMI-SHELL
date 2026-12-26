@@ -1,12 +1,14 @@
 // YEMI-Shell: the island's Power card (owner, 2026-12-26: look B, "tiles"): Lock, Sleep, Restart and Shut down
 // on four big tiles, the battery on a ring, the power mode (Battery saver, Balanced, Performance) and Log out.
-// Lock and Sleep fire on a tap; Restart, Shut down and Log out need the tile held (a red ring fills; letting go
+// Hibernate joined the top row (owner, 2026-12-26; hidden where the computer cannot).
+// Lock and Sleep fire on a tap; Hibernate, Restart, Shut down and Log out need the tile held (a ring fills; letting go
 // early cancels). Commands as the pill's power menu (notchcontrols.js actionArgv); the power mode through
 // power-profiles-daemon, the battery through UPower. Tests hand in stand-ins (`session`, `power`).
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Io
 import Quickshell.Widgets
 import Quickshell.Services.UPower as UP
 import qs.compositor
@@ -20,7 +22,7 @@ Item {
     objectName: "notchPowerCard"
     property real u: 1
     readonly property color red: "#ff6b6b"
-    // stand-ins: session.run(key); power { mode, hasPerformance, setMode(k), pct, plugged, toEmpty, toFull }
+    // stand-ins: session.run(key); power { canHibernate, mode, hasPerformance, setMode(k), pct, plugged, toEmpty, toFull }
     property var session: null
     property var power: null
     readonly property var dev: UP.UPower.displayDevice
@@ -31,6 +33,11 @@ Item {
     readonly property bool plugged: power ? power.plugged : !UP.UPower.onBattery
     readonly property real toEmpty: power ? power.toEmpty : (dev ? dev.timeToEmpty : 0)
     readonly property real toFull: power ? power.toFull : (dev ? dev.timeToFull : 0)
+    property bool loginHibernate: false
+    readonly property bool canHibernate: power ? power.canHibernate === true : loginHibernate
+    Process { running: pw.power === null
+        command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "CanHibernate"]
+        stdout: StdioCollector { onStreamFinished: pw.loginHibernate = /"(yes|challenge)"/.test(text) } }
     function setMode(k) {
         if (power) { power.setMode(k); return }
         UP.PowerProfiles.profile = k === "saver" ? UP.PowerProfile.PowerSaver : k === "performance" ? UP.PowerProfile.Performance : UP.PowerProfile.Balanced
@@ -70,23 +77,28 @@ Item {
             PathAngleArc { centerX: rg.width / 2; centerY: rg.height / 2; radiusX: rg.width / 2 - rg.w * pw.u; radiusY: radiusX; startAngle: -90; sweepAngle: 360 * N.clamp01(rg.v) } }
     }
 
-    // ── the four tiles ────────────────────────────────────────────
-    Grid {
-        columns: 2; spacing: 10 * pw.u
+    // ── the tiles: Lock, Sleep and Hibernate over Restart and Shut down ──
+    Column {
+        spacing: 10 * pw.u
+        Repeater { model: N.tileRows(pw.canHibernate)
+        Row { id: tiles
+        required property var modelData
+        spacing: 10 * pw.u
         Repeater {
-            model: N.TILES
+            model: tiles.modelData
             NW.LiftCard {
                 id: tile
                 required property var modelData
                 readonly property var a: N.ACTIONS[modelData]
                 readonly property bool holding: hold.progress > 0
-                readonly property bool danger: modelData === "shutdown" || modelData === "restart"
-                // its liquid: red for Shut down, amber for Restart; Lock and Sleep ripple instead
-                readonly property var liquid: ({ shutdown: ["#ff8787", "#c92a2a"], restart: ["#ffd8a8", "#e8590c"], lock: ["#a5d8ff", "#1c7ed6"], sleep: ["#d0bfff", "#6741d9"] })[modelData]
+                readonly property color hot: modelData === "hibernate" ? "#66d9e8" : pw.red     // the held tile's colour
+                readonly property real across: tiles.modelData.length
+                // its liquid: red for Shut down, amber for Restart, ice blue for Hibernate; Lock and Sleep ripple instead
+                readonly property var liquid: ({ shutdown: ["#ff8787", "#c92a2a"], restart: ["#ffd8a8", "#e8590c"], hibernate: ["#99e9f2", "#0c8599"], lock: ["#a5d8ff", "#1c7ed6"], sleep: ["#d0bfff", "#6741d9"] })[modelData]
                 readonly property bool wet: hold.progress > 0.08      // the liquid reaches the words (at the bottom): write them white
                 readonly property bool wetTop: hold.progress > 0.68   // ... and the icon and ring at the top
                 objectName: "powerTile-" + modelData
-                u: pw.u; width: 178 * pw.u; height: 123 * pw.u
+                u: pw.u; width: (366 - 10 * (across - 1)) / across * pw.u; height: 123 * pw.u
                 lifted: ma.pressed
                 scale: ma.pressed ? 0.97 : ma.containsMouse ? 1.02 : 1
                 Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
@@ -98,13 +110,13 @@ Item {
                     Ripple { id: ripple; anchors.fill: parent; tint: tile.liquid[0] }
                 }
                 G { x: 16 * pw.u; y: 14 * pw.u; text: tile.a.glyph; font.pixelSize: 28 * pw.u
-                    color: tile.wetTop ? "white" : tile.holding || tile.modelData === "shutdown" ? pw.red : ST.C.text
+                    color: tile.wetTop ? "white" : tile.holding || tile.modelData === "shutdown" ? tile.hot : ST.C.text
                     Behavior on color { ColorAnimation { duration: 160 } } }
                 Ring { visible: tile.a.hold; x: parent.width - width - 16 * pw.u; y: 14 * pw.u; v: hold.progress; opacity: tile.holding ? 1 : 0.35
-                       tint: tile.wetTop ? "white" : pw.red }
+                       tint: tile.wetTop ? "white" : tile.hot }
                 Column { x: 16 * pw.u; anchors.bottom: parent.bottom; anchors.bottomMargin: 14 * pw.u
                     T { text: tile.a.name; font.weight: Font.DemiBold; font.pixelSize: ST.T.xl * pw.u
-                        color: tile.wet ? "white" : tile.holding || tile.modelData === "shutdown" ? pw.red : ST.C.text
+                        color: tile.wet ? "white" : tile.holding || tile.modelData === "shutdown" ? tile.hot : ST.C.text
                         Behavior on color { ColorAnimation { duration: 160 } } }
                     Dim { text: tile.holding ? "Keep holding…" : tile.a.line; font.pixelSize: ST.T.xs * pw.u; color: tile.wet ? "#ffeeee" : ST.C.textDim } }
                 Hold { id: hold; objectName: "powerHold-" + tile.modelData; needed: tile.a.hold; pressed: ma.pressed; onDone: pw.run(tile.modelData) }
@@ -113,6 +125,7 @@ Item {
                 function splash() { ripple.splash(width / 2, height / 2) }
             }
         }
+        } }
     }
 
     // ── the battery, the power mode, Log out ──────────────────────

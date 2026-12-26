@@ -103,21 +103,25 @@ function appTint(name) {
 function appLetter(name) { var s = String(name || "").trim(); return s ? s.charAt(0).toUpperCase() : "?"; }
 
 // ---- the Power card (owner, 2026-12-26: look B, tiles) ---------------------------------------------
-// Lock and Sleep fire on a tap; Restart, Shut down and Log out need the key held for HOLD_MS (a ring fills),
+// Lock and Sleep fire on a tap; Hibernate (owner, 2026-12-26), Restart, Shut down and Log out need the key held for HOLD_MS (a ring fills),
 // so a stray click never turns the computer off. The same commands as the pill's power menu.
 var HOLD_MS = 1200;
 var ACTIONS = {
     lock:     { name: "Lock",      line: "Screen locks",      glyph: "\u{f033e}", hold: false },
     sleep:    { name: "Sleep",     line: "Wakes in a tap",    glyph: "\u{f04b2}", hold: false },
+    hibernate: { name: "Hibernate", line: "Hold: apps kept",  glyph: "\u{f0717}", hold: true },
     restart:  { name: "Restart",   line: "Hold to restart",   glyph: "\u{f0709}", hold: true },
     shutdown: { name: "Shut down", line: "Hold to shut down", glyph: "\u{f0425}", hold: true },
     logout:   { name: "Log out",   line: "Hold: your apps close", glyph: "\u{f0343}", hold: true }
 };
-var TILES = ["lock", "sleep", "restart", "shutdown"];
+var TILES = ["lock", "sleep", "hibernate", "restart", "shutdown"];
+// the two rows of tiles; Hibernate only on a computer that can (logind says so)
+function tileRows(canHibernate) { return [canHibernate ? ["lock", "sleep", "hibernate"] : ["lock", "sleep"], ["restart", "shutdown"]]; }
 function actionArgv(key, configHome, compositor) {
     var c = configHome || "";
     if (key === "lock") return [c + "/hypr/scripts/lock.sh"];
     if (key === "sleep") return ["systemctl", "suspend"];
+    if (key === "hibernate") return ["systemctl", "hibernate"];
     if (key === "restart") return ["systemctl", "reboot"];
     if (key === "shutdown") return ["systemctl", "poweroff"];
     if (key === "logout") return ["bash", c + "/quickshell/scripts/logout.sh", compositor || ""];

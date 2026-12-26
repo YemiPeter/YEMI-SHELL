@@ -34,7 +34,7 @@ ShellRoot {
     property var picked: null
     property var ran: []
     QtObject { id: sess; function run(k) { root.ran = root.ran.concat([k]) } }
-    QtObject { id: pwr; property string mode: "balanced"; property bool hasPerformance: true; property int pct: 78; property bool plugged: false
+    QtObject { id: pwr; property bool canHibernate: true; property string mode: "balanced"; property bool hasPerformance: true; property int pct: 78; property bool plugged: false
                property real toEmpty: 12000; property real toFull: 0; function setMode(k) { mode = k } }
     FloatingWindow {
         implicitWidth: 800; implicitHeight: 300; color: "#17181b"
@@ -125,7 +125,7 @@ ShellRoot {
         // ---- Power (look B, tiles) ----
         () => { root.kind = "power" },
         () => {
-            for (const k of ["lock", "sleep", "restart", "shutdown"]) if (!find(pc, "powerTile-" + k)) bad.push("no " + k + " tile");
+            for (const k of ["lock", "sleep", "hibernate", "restart", "shutdown"]) if (!find(pc, "powerTile-" + k)) bad.push("no " + k + " tile");
             if (find(pc, "powerPct").text !== "78%") bad.push("battery " + find(pc, "powerPct").text);
             if (find(pc, "powerBatteryLine").text !== "3 h 20 left") bad.push("battery line " + find(pc, "powerBatteryLine").text);
             var h = find(pc, "powerHold-lock"); h.pressed = true; h.pressed = false;
