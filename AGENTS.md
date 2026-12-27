@@ -79,6 +79,7 @@ bash quickshell/tests/qml/island-load.sh                 # island views load aga
 bash quickshell/tests/qml/island-adapters.sh             # island adapters against fakes of our services
 bash quickshell/tests/qml/island-stats.sh                # island stats against the real SystemUsage
 bash quickshell/tests/qml/brightness-read.sh             # real Brightness service reads the backlight
+bash quickshell/tests/qml/capslights.sh              # caps-lock lights: pretend keyboards pulled out and plugged in
 bash quickshell/tests/qml/bar-style-startup.sh          # no pill flash at start-up in island style
 bash quickshell/tests/qml/launcher-adapters.sh          # island launcher state and wallpapers on Walls
 bash quickshell/tests/qml/launcher-load.sh              # island launcher window and pages load
@@ -166,9 +167,8 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 
 ## Known open items (full list in `docs/NOT-DONE.md`)
 
-Main work from the 2026-12-22 review (details in `docs/NOT-DONE.md`, "From the full review"): `yemi-shell.service` cuts the PATH that
-apps opened from the shell get; the live log is flooded by rosa's caps-lock poll and the Mac style's fullscreen
-check; Quickintosh code calls tools under a hard-coded `/home/yemi/.cache/yemi-qi/...` that does not exist;
+Main work from the 2026-12-22 review (details in `docs/NOT-DONE.md`, "From the full review"):
+Quickintosh code calls tools under a hard-coded `/home/yemi/.cache/yemi-qi/...` that does not exist;
 the installer knows nothing of `islandd`, the native plugin, the patched Quickshell or the service.
 Older open items: tray not in the bar; multi-monitor and Niri untested; installer never run on a fresh
 machine; Media/Osd/Pill still carry their own copies of the player-pick rule; the AltSwitcher state machine
