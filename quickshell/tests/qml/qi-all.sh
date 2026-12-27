@@ -5,6 +5,7 @@
 # "No PanelWindow backend loaded" (and types failing only because of it) is the one error allowed.
 #   bash quickshell/tests/qml/qi-all.sh        exit 0 = pass
 set -u
+plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # read before HOME is a throwaway
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
@@ -14,6 +15,11 @@ cp -r "$here/fakes/singletons" "$tmp/singletons"
 cp -r "$here/fakes/services" "$tmp/services"
 cp -r "$qs_root/modules/island" "$tmp/modules/island"
 cp -r "$here/fakes/pill-singletons" "$tmp/modules/pill/Singletons"
+# real parts the island uses: pure logic, the compositor layer and the pill's Wi-Fi glyph
+cp "$qs_root"/services/*.js "$tmp/services/"
+cp -r "$qs_root/compositor" "$tmp/compositor"
+cp -r "$qs_root/look" "$tmp/look"
+cp "$qs_root/modules/pill/WifiGlyph.qml" "$tmp/modules/pill/"
 # Loaded later through a Loader from modules/island, like the live shell (see qi-island.sh).
 cat > "$tmp/modules/island/QiAllCheck.qml" <<'QML'
 import QtQuick
@@ -35,8 +41,11 @@ Item {
     }
     Component.onCompleted: { compile(); }
     Timer {
-        interval: 90000; running: true
+        // looks twice a second and ends as soon as nothing is still loading (at most 90 s)
+        property int looks: 0
+        interval: 500; repeat: true; running: true
         onTriggered: {
+            if (++looks < 6 || (looks < 180 && pending.some(p => p.c.status === Component.Loading))) return;
             var bad = [];
             for (var i = 0; i < pending.length; i++) {
                 var p = pending[i];
@@ -70,7 +79,7 @@ ShellRoot {
 }
 QML
 } > "$tmp/shell.qml"
-log="$(cd "$tmp" && HOME="$tmp/home" XDG_STATE_HOME="$tmp/state" QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml" \
+log="$(cd "$tmp" && HOME="$tmp/home" XDG_STATE_HOME="$tmp/state" QML_IMPORT_PATH="$plugin" \
     QT_QPA_PLATFORM=offscreen timeout 150 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|is not defined|Type .* unavailable|failed to load|Unable to assign|not installed' || true)"
 if ! printf '%s\n' "$log" | grep -q 'RESULT QIALL ok'; then

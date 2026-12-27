@@ -7,6 +7,7 @@
 #  - in the Quickintosh desktop style (flags.json barStyle) the backend allows changes.
 #   bash quickshell/tests/qml/qi-settings.sh        exit 0 = pass
 set -u
+plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # read before HOME is a throwaway
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"
@@ -27,7 +28,7 @@ root="$tmp/qi-settings.qml"
 expected="about appearance bluetooth focus island notifications sound sound-advanced weather wifi"
 
 (cd "$tmp" && HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache" \
-    QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml" QT_QPA_PLATFORM=offscreen \
+    QML_IMPORT_PATH="$plugin" QT_QPA_PLATFORM=offscreen \
     timeout 60 quickshell -p "$root" > "$tmp/log.txt" 2>&1) &
 qs_pid=$!
 call() { quickshell -p "$root" ipc call settingsWindow "$@" 2>/dev/null; }
