@@ -134,6 +134,10 @@ Item {
         && !pill.lowShown && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     // YEMI-Shell: record face (the screen being recorded while the island rests)
     readonly property bool recordShown: pill.kind === "record" && !pill.flashing && QsSingletons.Flags.islandRestRecord !== "off"
+    // YEMI-Shell: two at once: a recording is a red dot by the time of what has the island
+    property bool songToo: false
+    readonly property bool recDot: Recorder.active && QsSingletons.Flags.islandRestRecord !== "off" && !pill.flashing
+        && (pill.timerShown || pill.stopwatchShown || pill.pomoShown || pill.meetingShown)
     readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent && !pill.chargeShown && !pill.lowShown && !pill.hotShown && !pill.dndShown && !pill.awakeShown && !pill.progressShown && !pill.waitingShown
     readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
@@ -294,7 +298,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.recordShown ? recordFace.implicitWidth : pill.progressShown ? progressFace.implicitWidth : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth : (pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
+    readonly property real coreW:Math.max(pill.recordShown ? recordFace.implicitWidth : pill.progressShown ? progressFace.implicitWidth : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth : (pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)+(pill.recDot ? 28 : 0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -459,6 +463,17 @@ Item {
                 }
             }
 
+            Rectangle {
+                id: recDot
+                objectName: "recDot"
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                width: 8; height: 8; radius: 4; color: "#ff5c5c"
+                property bool lit: true
+                Timer { interval: 700; repeat: true; running: pill.recDot; onTriggered: recDot.lit = !recDot.lit }
+                opacity: !pill.recDot ? 0 : recDot.lit ? 1 : 0.45
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 260 } }
+            }
             NotchRest.RecordFace {
                 id: recordFace
                 objectName: "recordFace"
@@ -466,6 +481,7 @@ Item {
                 width: implicitWidth
                 h: pill.height
                 look: QsSingletons.Flags.islandRestRecord
+                beside: pill.songToo
                 secs: Recorder.elapsed
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date

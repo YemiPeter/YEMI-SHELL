@@ -28,12 +28,13 @@ ShellRoot {
         color: "#17181b"
         Rectangle { id: shot; width: ext.wantSize.width; height: ext.wantSize.height; color: "#17181b"
             EX.Extensions { id: ext; x: 22; y: 22; width: parent.width - 44; height: parent.height - 44
-                onOpenPage: p => root.asked = p
+                onOpenPage: p => root.asked = p; onToolTaken: root.taken++
                 onOpenView: (p, v) => root.view = p + "/" + v }
         }
     }
     id: root
     property int asked: -1
+    property int taken: 0
     property string view: ""
     function find(item, name) {
         if (!item) return null;
@@ -82,7 +83,11 @@ ShellRoot {
             if (ext.openKey !== "") bad.push("back did not close");
             if (!find(ext, "extRowView").visible) bad.push("row not back");
             if (ext.wantSize.height !== X.size("", 1).height) bad.push("height after back " + ext.wantSize.height);
-            ext.choose("clipboard");
+            ext.toolRequest = "timer";     // a press on the island just after the timer rang
+        },
+        () => {
+            if (ext.openKey !== "timer" || root.taken !== 1) bad.push("asked for the timer: " + ext.openKey + " " + root.taken);
+            ext.toolRequest = ""; ext.back(); ext.choose("clipboard");
         },
         () => ext.choose("stats"),
         () => { if (root.view !== "0/stats") bad.push("Stats icon asked for " + root.view) },

@@ -17,6 +17,7 @@ import qs.qi.services as NativeSettings
 import qs.services as QsSvc
 import "../../../singletons" as QsSingletons
 import "../../yemi/notchrest" as NotchRest
+import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 import Quickshell.Services.UPower as RestUP
 
 PanelWindow {
@@ -218,6 +219,14 @@ PanelWindow {
         if(hub.kind==="low"){openHomeFromLow();return} // YEMI-Shell: low battery tap
         if(win.restMeeting && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return} // YEMI-Shell: the meeting face joins
         if(win.restWaiting && IslandConfig.s("dashboardEnabled")){dashboardRequested=true;NativeSettings.ShelfState.reveal(4);return} // YEMI-Shell: the waiting face opens the Notifications page
+        // YEMI-Shell: two at once: a press opens Home, or what finished a moment ago
+        const goes=hub.tapGoes()
+        if(goes!=="" && IslandConfig.s("dashboardEnabled")){
+            dashboardRequested=true
+            if(goes==="home"){NativeSettings.ShelfState.yemiViewRequest="";NativeSettings.ShelfState.reveal(0);NativeSettings.ShelfState.yemiViewRequest="home"}
+            else {NativeSettings.ShelfState.reveal(8);NativeSettings.ShelfState.yemiToolRequest=goes}
+            return
+        }
         // YEMI-Shell: tap opens the dashboard, also while music plays
         if(wideKind==="" || wideKind==="media"){toggleDashboardFromPointer();return}
         force.stop()
@@ -464,6 +473,16 @@ PanelWindow {
     readonly property bool restProgress: pill.progressShown && !win.wide && !win.liftPop
     // YEMI-Shell: waiting tall
     readonly property bool restWaiting: pill.waitingShown && !win.wide && !win.liftPop
+    // YEMI-Shell: two at once: something else has the resting island, so music goes to the circle. Read from the sources, not
+    // from the pill's faces: those wait for the music to leave
+    readonly property bool besideMusic: NotchRestJs.besideMusic({
+        meeting: win.hub.meetingUp,
+        pomodoro: QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning,
+        micCam: NativeSettings.MicCam.shown && IslandConfig.s("privacy"),
+        progress: NativeSettings.Progress.shown,
+        hot: QsSvc.Heat.hot,
+        low: QsSingletons.Flags.islandRestLow !== "off" && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+            && NotchRestJs.isLow(Math.round(RestUP.UPower.displayDevice.percentage * 100), RestUP.UPower.onBattery) })
     // YEMI-Shell: record tall
     readonly property bool restRecord: win.hub.kind === "record" && QsSingletons.Flags.islandRestRecord !== "off" && !win.wide && !win.liftPop
     // YEMI-Shell: heat tall
@@ -483,7 +502,7 @@ PanelWindow {
     // YEMI-Shell: timer tall: the resting island grows while a timer runs (and the old sand stays off)
     // YEMI-Shell: stopwatch follows its own setting
     readonly property bool restTimer: (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) !== "off" && win.hub.kind === "timer" && !win.wide && !win.liftPop
-    readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop && !win.restPomo && !win.restMeeting && !win.restMicCam
+    readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop && !win.restPomo && !win.restMeeting && !win.restMicCam && !stage.minimalOn
     property color bodyColor: win.restGlow ? Qt.tint(QsSingletons.IslandTint.pop, Qt.alpha(win.mediaTint, 0.38)) : QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
 
@@ -1461,8 +1480,8 @@ PanelWindow {
 
         readonly property bool minimalOn:
             IslandConfig.s("minimal") && win.hub.miniMedia
-            && win.hub.kind !== "" && win.hub.kind !== "clock"
-            && win.hub.kind !== "media"
+            && (win.hub.kind !== "" && win.hub.kind !== "clock"
+            && win.hub.kind !== "media" || win.besideMusic)
 
         readonly property bool leftOn:
             (IslandConfig.s("leftSlot") || win.hub.leftKind === "voice") && win.hub.leftKind !== ""
@@ -2390,6 +2409,7 @@ PanelWindow {
                     flashFraction: gta || talk ? -1 : win.hub.flashFraction
                     kind: win.hub.kind
                     stacked: win.hub.stacked
+                    songToo: win.hub.miniMedia
                     miniMedia: win.hub.miniMedia && !stage.minimalOn && win.hub.kind !== "voice" && !(win.hub.voiceSide && IslandConfig.s("voiceLayout") === "minimized")
 
                     readonly property real bigFade: {

@@ -310,7 +310,16 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
          words, how many wait with a Clear key. Clear only marks them seen; a tap opens the Notifications page, and seeing it
          ends the state. `Flags.islandRestWaiting`; try it:
          `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland waiting 5` (pretend, 20 s)
-      16. Two or more at once
+      16. Two or more at once. **Built 2026-12-28 (the owner's own design: "like before I started redesigning the island"):**
+         music goes to the original round circle at the right of the island while something else runs (timer, stopwatch,
+         recording, meeting, Pomodoro, camera or mic, in progress, running hot, low battery, a pop-up); a running timer goes to
+         the round circle at the left when a pop-up, a call or a meeting takes the island. A recording with music or another
+         activity is a red dot by the time (alone it keeps its chosen look). A press opens Home; for 30 seconds after the
+         timer rang, the stopwatch stopped, a Pomodoro part ended or a recording was saved it opens that tool
+         (`qi/services/JustDone.qml`). A waiting notification and a meeting keep their own press. Charging, Do Not Disturb,
+         Stay awake and notifications waiting still give way to music. No setting: one behaviour. Try it (pretend, 20 to 30 s):
+         `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland song true`, `... finished timer`, `... tap` (says where a
+         press would go), `... sides` (what is where)
 - [ ] **Home's edit layout** with agent widgets (above).
 - Order after the island (docs, memory): the whole Mac-style desktop, then the Settings redesign, then back to the
   original pill.
@@ -347,6 +356,9 @@ Resting island:
   another disk (a percentage), run a system update (packages done).
 - [ ] 15. Notifications waiting. Let one or two come in and wait for the pop-up to go: the icons and the count; tap the island
   (the Notifications page opens, the count goes); with the clear look, press Clear (they stay on the page).
+- [ ] 16. Two or more at once. Play a song and start a timer: the song goes to the circle at the right; change the volume: the
+  timer goes to the circle at the left. Press the island: Home. Let the timer ring, silence it, press within 30 seconds: the
+  Timer tool. Record the screen with a song playing, then with a timer: a red dot by the time.
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.

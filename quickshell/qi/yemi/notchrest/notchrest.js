@@ -325,3 +325,14 @@ function waitingPretend(n) {
     for (var i = 0; i < Math.min(120, n); i++) out.push(one[i % 3]);
     return out;
 }
+
+// ---- Two or more at once on the resting island (owner, 2026-12-27) ---------------------------------------------------
+// Music moves to the round circle beside the island while something else is running. A press on the island opens Home;
+// for FINISHED_MS after something has finished it opens that thing instead. Pop-ups and calls keep their own card ("").
+var FINISHED_MS = 30000;
+var FINISHED = ["timer", "stopwatch", "pomodoro", "record"];   // each is a tool on the Extensions page
+function besideMusic(s) { return !!(s.meeting || s.pomodoro || s.micCam || s.progress || s.hot || s.low); }
+function tapGoes(kind, finished) {
+    if (["", "clock", "media", "timer", "record"].indexOf(kind) < 0) return "";
+    return FINISHED.indexOf(finished) >= 0 ? finished : "home";
+}

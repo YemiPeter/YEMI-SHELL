@@ -111,6 +111,7 @@ bash quickshell/tests/qml/notchai.sh                   # island AI page: sample 
 bash quickshell/tests/qml/notchcontrols.sh           # island Display, Volume and Power cards: stand-ins only (nothing real runs); horizon/wave default, dial, faders; Power tiles, hold to confirm
 bash quickshell/tests/qml/notchrest.sh               # the resting island: four clocks with the battery, music, timer, stopwatch, Pomodoro, meeting, charging, low battery, running hot, recording, camera/mic, Do Not Disturb, Stay awake, in-progress and notifications-waiting faces
 bash quickshell/tests/qml/heat.sh                    # services/Heat.qml with pretend sensors: hot after three readings, cools, fan, preview
+bash quickshell/tests/qml/justdone.sh                # what finished a moment ago (a press on the island opens it), with stand-in timers
 bash quickshell/tests/qml/notchnet.sh                  # island Wi-Fi and Bluetooth cards (stand-ins only): radar default, list, glow; device default, list, tiles; join, forget, pair
 bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Choice, Toggle, Section), the Settings frame in look A, pages left as they are
 bash quickshell/tests/qml/chooseisland.sh              # Settings → Dynamic Island card 2 (stand-in island settings): shape tiles, resting look, material, open size, other screens

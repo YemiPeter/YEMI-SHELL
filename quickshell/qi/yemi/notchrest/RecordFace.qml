@@ -13,7 +13,8 @@ Item {
     property date now: new Date()
     property real h: 38
     readonly property real k: h / 38
-    readonly property string face: R.normRecord(look)
+    property bool beside: false     // music is playing too: only the time and a red dot (owner, 2026-12-27)
+    readonly property string face: beside ? "beside" : R.normRecord(look)
     readonly property color red: "#ff5c5c"
     readonly property var p: R.parts(now)
     // a slow blink, two steps a second at most: nothing here redraws the island every frame
@@ -39,7 +40,7 @@ Item {
         height: parent.height
         spacing: 9 * rf.k
 
-        Row { visible: rf.face === "chip"; spacing: 1; anchors.verticalCenter: parent.verticalCenter
+        Row { visible: rf.face === "chip" || rf.face === "beside"; spacing: 1; anchors.verticalCenter: parent.verticalCenter
             T { text: rf.p.h; font.pixelSize: 17 * rf.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * rf.k; font.weight: Font.Bold; color: rf.accent }
             T { text: rf.p.m; font.pixelSize: 17 * rf.k; font.weight: Font.Medium; color: "#a8aaa8" } }
@@ -49,6 +50,7 @@ Item {
                 Dot { s: 8; color: "white" }
                 T { objectName: "recordChipTime"; text: R.recTime(rf.secs); font.pixelSize: 13 * rf.k; font.weight: Font.Bold; color: "white"; anchors.verticalCenter: parent.verticalCenter } } }
 
+        Dot { objectName: "recordBeside"; visible: rf.face === "beside"; s: 8; color: rf.red }
         Dot { objectName: "recordDot"; visible: rf.face === "dot"; s: 12; color: rf.red
             Rectangle { anchors.centerIn: parent; width: 20 * rf.k; height: width; radius: width / 2; color: Qt.alpha(rf.red, 0.25) } }
         T { objectName: "recordTime"; visible: rf.face === "dot" || rf.face === "stop"; anchors.verticalCenter: parent.verticalCenter

@@ -60,6 +60,8 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- [ ] Two at once on the resting island (2026-12-28): a Pomodoro has no circle of its own, so when a pop-up, a timer or a meeting has the island it is out of sight until that ends (rosa's left circle only knows the timer kind).
+- [ ] With a song playing, a recording has no Stop key on the resting island (only the dot): stop it from Extensions → Screen record or Live activities.
 - [x] Settings → Dynamic Island: rosa's old sections had switches that did nothing (Customize shelf, camera in profile tile) or were mislabelled ("Open dashboard with right click" stopped the island opening at all), and Advanced showed 123 raw controls, five read by nothing. Replaced by the owner's cards 2026-12-27 (patch `rosawholepage`); saved values stay.
 - [ ] **"Shake dragged files" cannot work yet:** `ShelfState.qml:162` waits for a Hyprland event `quickintosh-drag-shake` that nothing in the repo sends (it came from their compositor plugin; no Hyprland plugin is loaded). So its switch is not on the Settings page. It needs its own shake detection first.
 - [ ] Pop-ups with no switch: low battery (on purpose), "while you were away", system updates, a meeting starting, a file added to the tray (`flash(..., true)` with no `src*` setting).

@@ -4419,6 +4419,123 @@ def islandsearchwords(s):
 
 patch('settingsapp/catalog.json', islandsearchwords)
 
+# Owner, 2026-12-27: two or more at once on the resting island (docs/ISLAND-TODO.md, item 16). Music goes to the original round
+# circle beside the island while something else runs; a timer pushed aside by a bigger event goes to the left circle; a
+# recording is a red dot by the time; a press opens Home, or what finished in the last 30 seconds.
+def _once(s, old, new, what):
+    assert s.count(old) == 1, what
+    return s.replace(old, new)
+
+def rosatwohub(s):
+    if 'YEMI-Shell: two at once' in s:
+        return s
+    s = _once(s, 'import "../../../singletons" as QsSingletons\n', 'import "../../../singletons" as QsSingletons\nimport "../../yemi/notchrest/notchrest.js" as NotchRestJs\n', 'two import')
+    s = _once(s, '        if (IslandConfig.on("record") && Recorder.active)', '        if (IslandConfig.on("record") && Recorder.active && !root.recordAside)', 'two record')
+    s = _once(s, '    readonly property string leftKind: {\n', """    // YEMI-Shell: two at once: what is running already moves aside for a bigger event
+    readonly property bool meetingUp: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvc.Reminders.meeting !== null
+    readonly property bool timerAside: root.meetingUp || root.flashKind !== "" || root.callState !== "" || VoiceCalls.active || VoiceCalls.showIncoming
+        || (Reminders.ringing !== null && root.remindLanded)
+    // a recording is only a red dot while one of these has the island
+    readonly property bool recordAside: QsSingletons.Flags.islandRestRecord !== "off" && (root.meetingUp
+        || (IslandConfig.on("timer") && Timers.anyRunning && root.leftKind !== "timer")
+        || (QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning))
+    // where a press on the island goes: "home", a tool that just finished, or "" (the event's own card)
+    function tapGoes() { return NotchRestJs.tapGoes(root.kind, JustDone.what); }
+    property bool songPretend: false
+    Timer { id: songOver; interval: 20000; onTriggered: root.songPretend = false }
+
+    readonly property string leftKind: {
+""", 'two left')
+    s = _once(s, 'QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) === "off") // YEMI-Shell: timer on the island',
+              'QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) === "off" || IslandConfig.on("timer") && Timers.anyRunning && root.timerAside) // YEMI-Shell: timer on the island', 'two timer left')
+    s = _once(s, '        && Media.has && Media.playing && root.mediaReady\n\n    signal shook()', '        && (Media.has && Media.playing && root.mediaReady || root.songPretend)\n\n    signal shook()', 'two pretend')
+    s = _once(s, '        function heat(deg: int): string {', """        function finished(what: string): string { return JustDone.preview(what) || "nothing"; } // YEMI-Shell: two at once ipc
+        function tap(): string { return root.tapGoes() || "its own card"; } // only says where a press would go
+        function song(on: bool): string { root.songPretend = on; if (on) songOver.restart(); return on ? "pretend for 20 s" : "off"; }
+        function sides(): string { return JSON.stringify({ kind: root.kind, left: root.leftKind, music: root.miniMedia, recordDot: root.recordAside && Recorder.active }); }
+        function heat(deg: int): string {""", 'two ipc')
+    return s
+
+patch('rosa/overlays/Island.qml', rosatwohub)
+
+def rosatwowin(s):
+    if 'YEMI-Shell: two at once' in s:
+        return s
+    s = _once(s, 'import "../../yemi/notchrest" as NotchRest\n', 'import "../../yemi/notchrest" as NotchRest\nimport "../../yemi/notchrest/notchrest.js" as NotchRestJs\n', 'two win import')
+    s = _once(s, """            && win.hub.kind !== "" && win.hub.kind !== "clock"
+            && win.hub.kind !== "media"
+""", """            && (win.hub.kind !== "" && win.hub.kind !== "clock"
+            && win.hub.kind !== "media" || win.besideMusic)
+""", 'two minimal')
+    s = _once(s, '    // YEMI-Shell: record tall\n', """    // YEMI-Shell: two at once: something else has the resting island, so music goes to the circle. Read from the sources, not
+    // from the pill's faces: those wait for the music to leave
+    readonly property bool besideMusic: NotchRestJs.besideMusic({
+        meeting: win.hub.meetingUp,
+        pomodoro: QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning,
+        micCam: NativeSettings.MicCam.shown && IslandConfig.s("privacy"),
+        progress: NativeSettings.Progress.shown,
+        hot: QsSvc.Heat.hot,
+        low: QsSingletons.Flags.islandRestLow !== "off" && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+            && NotchRestJs.isLow(Math.round(RestUP.UPower.displayDevice.percentage * 100), RestUP.UPower.onBattery) })
+    // YEMI-Shell: record tall
+""", 'two beside')
+    s = _once(s, '!win.liftPop && !win.restPomo && !win.restMeeting && !win.restMicCam\n', '!win.liftPop && !win.restPomo && !win.restMeeting && !win.restMicCam && !stage.minimalOn\n', 'two glow')
+    s = _once(s, '                    miniMedia: win.hub.miniMedia && !stage.minimalOn', '                    songToo: win.hub.miniMedia\n                    miniMedia: win.hub.miniMedia && !stage.minimalOn', 'two pill')
+    s = _once(s, '        // YEMI-Shell: tap opens the dashboard, also while music plays\n', """        // YEMI-Shell: two at once: a press opens Home, or what finished a moment ago
+        const goes=hub.tapGoes()
+        if(goes!=="" && IslandConfig.s("dashboardEnabled")){
+            dashboardRequested=true
+            if(goes==="home"){NativeSettings.ShelfState.yemiViewRequest="";NativeSettings.ShelfState.reveal(0);NativeSettings.ShelfState.yemiViewRequest="home"}
+            else {NativeSettings.ShelfState.reveal(8);NativeSettings.ShelfState.yemiToolRequest=goes}
+            return
+        }
+        // YEMI-Shell: tap opens the dashboard, also while music plays
+""", 'two tap')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosatwowin)
+
+def rosatwopill(s):
+    if 'YEMI-Shell: two at once' in s:
+        return s
+    s = _once(s, '    readonly property bool restShown: pill.restOn', """    // YEMI-Shell: two at once: a recording is a red dot by the time of what has the island
+    property bool songToo: false
+    readonly property bool recDot: Recorder.active && QsSingletons.Flags.islandRestRecord !== "off" && !pill.flashing
+        && (pill.timerShown || pill.stopwatchShown || pill.pomoShown || pill.meetingShown)
+    readonly property bool restShown: pill.restOn""", 'two pill props')
+    s = _once(s, 'pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)\n', 'pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)+(pill.recDot ? 28 : 0)\n', 'two width')
+    s = _once(s, '                look: QsSingletons.Flags.islandRestRecord\n', '                look: QsSingletons.Flags.islandRestRecord\n                beside: pill.songToo\n', 'two face')
+    s = _once(s, '            NotchRest.RecordFace {\n', """            Rectangle {
+                id: recDot
+                objectName: "recDot"
+                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                width: 8; height: 8; radius: 4; color: "#ff5c5c"
+                property bool lit: true
+                Timer { interval: 700; repeat: true; running: pill.recDot; onTriggered: recDot.lit = !recDot.lit }
+                opacity: !pill.recDot ? 0 : recDot.lit ? 1 : 0.45
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 260 } }
+            }
+            NotchRest.RecordFace {
+""", 'two dot')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosatwopill)
+
+def shelftoolrequest(s):
+    if 'yemiToolRequest' in s:
+        return s
+    return _once(s, ' property string yemiViewRequest:""\n', ' property string yemiViewRequest:""\n // YEMI-Shell: a tool the Extensions page opens right away (a press on the island just after it finished)\n property string yemiToolRequest:""\n', 'tool request')
+
+patch('services/ShelfState.qml', shelftoolrequest)
+
+def rosatwotool(s):
+    if 'yemiToolRequest' in s:
+        return s
+    return _once(s, '        onCloseIsland:ShelfState.closeRequested()\n        onAction:key=>', '        toolRequest:ShelfState.yemiToolRequest // YEMI-Shell: two at once\n        onToolTaken:ShelfState.yemiToolRequest=""\n        onCloseIsland:ShelfState.closeRequested()\n        onAction:key=>', 'two tool')
+
+patch('rosa/overlays/IslandDashboard.qml', rosatwotool)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

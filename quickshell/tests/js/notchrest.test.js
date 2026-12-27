@@ -275,3 +275,15 @@ test("notifications waiting: the looks, who counts, the words, the apps", () => 
     assert.strictEqual(X.waitingCount(99), "99"); assert.strictEqual(X.waitingCount(100), "99+");
     assert.strictEqual(X.waitingPretend(5).length, 5);
 });
+
+test("two or more at once: what sends music to the circle, where a press goes", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={besideMusic,tapGoes,FINISHED,FINISHED_MS};", T);
+    const X = T.R;
+    assert.strictEqual(X.besideMusic({}), false, "music alone keeps the island");
+    for (const k of ["meeting", "pomodoro", "micCam", "progress", "hot", "low"]) assert.strictEqual(X.besideMusic({ [k]: true }), true, k);
+    for (const k of ["", "clock", "media", "timer", "record"]) assert.strictEqual(X.tapGoes(k, ""), "home", "a press on " + (k || "nothing") + " opens Home");
+    for (const f of X.FINISHED) assert.strictEqual(X.tapGoes("clock", f), f);
+    assert.strictEqual(X.tapGoes("clock", "nonsense"), "home");
+    for (const k of ["alarm", "notif", "call", "osd", "shot"]) assert.strictEqual(X.tapGoes(k, "timer"), "", k + " keeps its own card");
+    assert.ok(X.FINISHED_MS >= 20000 && X.FINISHED_MS <= 40000, "20 to 40 seconds");
+});

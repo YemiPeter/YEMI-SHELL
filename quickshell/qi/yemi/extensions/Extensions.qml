@@ -23,6 +23,10 @@ Item {
     readonly property var order: X.shown(X.normalize(QsSingletons.Flags.islandExtensions), { islandDisplayCard: QsSingletons.Flags.islandDisplayCard, islandVolumeCard: QsSingletons.Flags.islandVolumeCard, islandPowerCard: QsSingletons.Flags.islandPowerCard, islandWifiCard: QsSingletons.Flags.islandWifiCard, islandBluetoothCard: QsSingletons.Flags.islandBluetoothCard })
     readonly property color accent: QsSingletons.Theme.vermLit
     readonly property var wantSize: X.size(openKey, u)
+    property string toolRequest: ""    // a tool to open right away (the island, just after it finished)
+    signal toolTaken()
+    function takeTool() { if (X.isTool(toolRequest)) { openKey = toolRequest; toolTaken() } }
+    onToolRequestChanged: Qt.callLater(takeTool)
     signal openPage(int page)
     signal openView(int page, string view)   // Stats: Home's stats view
     signal closeIsland()

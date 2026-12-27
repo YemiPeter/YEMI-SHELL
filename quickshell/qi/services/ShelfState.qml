@@ -345,6 +345,8 @@ Singleton {
  property bool yemiDashboardOpen:false
  // YEMI-Shell: a NotchBar card to show ("home", "stats", "calendar"), from yemi/RosaBridge
  property string yemiViewRequest:""
+ // YEMI-Shell: a tool the Extensions page opens right away (a press on the island just after it finished)
+ property string yemiToolRequest:""
  signal closeRequested()
  signal reveal(int page)
  function send(event){if(['applicationData','uninstall'].includes(event.action)){if(appJob.running){if(appPendingEvent?.action!=='uninstall')appPendingEvent=event}else{appJobEvent=event;appJob.running=true}return}if(event.action==='archive' || event.action==='unzip')event=Object.assign({},event,{action:'transform',operation:event.action==='archive' ? 'zip':'unzip'});if(event.action==='transform'){if(transformJob.running)return;jobEvent=event;jobCancelled=false;notice='';noticeError=false;transformJob.running=true;return}if(ready)worker.write(JSON.stringify(event)+'\n');else pending=pending.concat([event])}

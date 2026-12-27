@@ -144,12 +144,12 @@ ShellRoot {
         }
     }
     FloatingWindow {
-        implicitWidth: 540; implicitHeight: 120; color: "#0b0c0e"
+        implicitWidth: 540; implicitHeight: 168; color: "#0b0c0e"
         Grid { id: rsheet; columns: 2; spacing: 10; padding: 10
-            Repeater { model: ["stop", "dot", "chip", "camcorder"]
+            Repeater { model: ["stop", "dot", "chip", "camcorder", "beside"]
                 ClippingRectangle { id: rc; required property string modelData; width: 250; height: 38; color: "#262130"; bottomLeftRadius: 16; bottomRightRadius: 16
                     NRx.RecordFace { objectName: "rec-" + rc.modelData; anchors.centerIn: parent; width: implicitWidth
-                        look: rc.modelData; secs: 134; now: new Date(2026, 11, 26, 21, 10) } } }
+                        look: rc.modelData; beside: rc.modelData === "beside"; secs: 134; now: new Date(2026, 11, 26, 21, 10) } } }
         }
     }
     FloatingWindow {
@@ -289,6 +289,8 @@ ShellRoot {
         if (find(rsheet, "rec-dot").hitsStop(rmid)) bad.push("record dot: has no Stop key");
         if (texts(find(rsheet, "rec-chip"), []).join("|").indexOf("21|:|10") < 0 || find(find(rsheet, "rec-chip"), "recordChipTime").text !== "2:14") bad.push("record chip: the clock and the time");
         if (find(find(rsheet, "rec-camcorder"), "recordTape").text !== "00:02:14") bad.push("record camcorder: the counter");
+        var rb = find(rsheet, "rec-beside");
+        if (rb.face !== "beside" || !find(rb, "recordBeside").visible || find(rb, "recordStop").visible || find(rb, "recordTime").visible || texts(rb, []).join("|").indexOf("21|:|10") < 0 || rb.hitsStop(rmid)) bad.push("recording with music: only the time and a dot");
         if (Quickshell.env("SHOT")) rsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/record.png"));
         var hchip = find(hsheet, "heat-chip-86");
         if (texts(hchip, []).join("|").indexOf("20|:|59") < 0 || find(hchip, "heatChipText").text !== "86°" || String(find(hchip, "heatChip").color) !== "#ffa94d") bad.push("heat chip: the clock and an amber 86");
@@ -348,6 +350,8 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress || win.restWaiting || pill.netHeld)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: privacy dot outside' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF 'win.hub.kind !== "media" || win.besideMusic)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" && grep -qF 'const goes=hub.tapGoes()' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF 'Timers.anyRunning && root.timerAside)' "$qs_root/qi/rosa/overlays/Island.qml" && grep -qF '(pill.recDot ? 28 : 0)' "$p" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress || win.restWaiting || pill.netHeld) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }

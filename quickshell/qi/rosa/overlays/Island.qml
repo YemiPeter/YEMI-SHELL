@@ -9,6 +9,7 @@ import "../design"
 import qs.qi.rosa.services
 import qs.services as QsSvc
 import "../../../singletons" as QsSingletons
+import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 
 Scope {
     id: root
@@ -108,7 +109,7 @@ Scope {
             return "call";
         if (root.gtaOn)
             return "gta";
-        if (IslandConfig.on("record") && Recorder.active) // YEMI-Shell: island recorder
+        if (IslandConfig.on("record") && Recorder.active && !root.recordAside) // YEMI-Shell: island recorder
             return "record";
         if (IslandConfig.on("timer") && Timers.anyRunning
             && root.leftKind !== "timer")
@@ -123,6 +124,19 @@ Scope {
 
     readonly property bool restingClock:
         IslandConfig.s("enabled")
+
+    // YEMI-Shell: two at once: what is running already moves aside for a bigger event
+    readonly property bool meetingUp: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvc.Reminders.meeting !== null
+    readonly property bool timerAside: root.meetingUp || root.flashKind !== "" || root.callState !== "" || VoiceCalls.active || VoiceCalls.showIncoming
+        || (Reminders.ringing !== null && root.remindLanded)
+    // a recording is only a red dot while one of these has the island
+    readonly property bool recordAside: QsSingletons.Flags.islandRestRecord !== "off" && (root.meetingUp
+        || (IslandConfig.on("timer") && Timers.anyRunning && root.leftKind !== "timer")
+        || (QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning))
+    // where a press on the island goes: "home", a tool that just finished, or "" (the event's own card)
+    function tapGoes() { return NotchRestJs.tapGoes(root.kind, JustDone.what); }
+    property bool songPretend: false
+    Timer { id: songOver; interval: 20000; onTriggered: root.songPretend = false }
 
     readonly property string leftKind: {
         if (root.voiceSide) return "voice";
@@ -140,7 +154,7 @@ Scope {
             return "print";
         if (IslandConfig.on("task") && (root.taskShown || root.taskResult !== ""))
             return "task";
-        if (IslandConfig.on("timer") && Timers.anyRunning && (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) === "off") // YEMI-Shell: timer on the island; YEMI-Shell: stopwatch on the island
+        if (IslandConfig.on("timer") && Timers.anyRunning && (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) === "off" || IslandConfig.on("timer") && Timers.anyRunning && root.timerAside) // YEMI-Shell: timer on the island; YEMI-Shell: stopwatch on the island
             return "timer";
         if (IslandConfig.on("remind") && Reminders.soon !== null && Reminders.ringing === null)
             return "remind";
@@ -210,7 +224,7 @@ Scope {
 
     readonly property bool miniMedia:
         IslandConfig.s("enabled") && IslandConfig.on("media")
-        && Media.has && Media.playing && root.mediaReady
+        && (Media.has && Media.playing && root.mediaReady || root.songPretend)
 
     signal shook()
     signal sparked()
@@ -951,6 +965,10 @@ Scope {
         function awake(minutes: int): string { return String(KeepAwake.preview(minutes)); } // YEMI-Shell: awake ipc (0 = until turned off, -1 ends the pretend)
         function progress(percent: int): string { return String(Progress.preview(percent)); } // YEMI-Shell: progress ipc (-1 = not known, -2 ends the pretend)
         function waiting(count: int): string { return String(Waiting.preview(count)); } // YEMI-Shell: waiting ipc (-1 ends the pretend)
+        function finished(what: string): string { return JustDone.preview(what) || "nothing"; } // YEMI-Shell: two at once ipc
+        function tap(): string { return root.tapGoes() || "its own card"; } // only says where a press would go
+        function song(on: bool): string { root.songPretend = on; if (on) songOver.restart(); return on ? "pretend for 20 s" : "off"; }
+        function sides(): string { return JSON.stringify({ kind: root.kind, left: root.leftKind, music: root.miniMedia, recordDot: root.recordAside && Recorder.active }); }
         function heat(deg: int): string { QsSvc.Heat.preview(deg); return deg > 0 ? "pretend " + deg + " for 20 s" : String(QsSvc.Heat.temp); } // YEMI-Shell: heat ipc
         function stopwatch(action: string): string { // YEMI-Shell: stopwatch ipc
             if (action === "start") Timers.resume("stopwatch");
