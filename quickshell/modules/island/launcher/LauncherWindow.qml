@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import "services"
 import "lib/match.js" as Match
+import "../../../singletons" as QsSingletons
 
 // The island style's full-screen launcher (Super+Space) and wallpaper
 // picker (Super+W), in the spirit of macOS Launchpad. One window, one page
@@ -51,6 +52,7 @@ PanelWindow {
         if (!entry)
             return;
         Apps.recordLaunch(entry);
+        QsSingletons.AppLaunches.tell(entry);
         root.launchEntry = entry;
         // gtk-launch in its own session with stdio on /dev/null, so the app
         // does not die when this Process's pipes close; its exit code

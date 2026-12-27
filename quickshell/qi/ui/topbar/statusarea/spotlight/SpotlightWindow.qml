@@ -1,4 +1,5 @@
 // From Quickintosh (GPL-3.0-or-later), ui/topbar/statusarea/spotlight/SpotlightWindow.qml @ assembled; see qi/NOTICE.
+import "../../../../../singletons" as YemiSingletons
 import qs.qi.startup as Startup
 import "ApplicationSearch.js" as ApplicationSearch
 import "Search.js" as FileSearch
@@ -587,7 +588,7 @@ Scope {
     }
 
     function wrapApp(entry, cat) {
-        return { id: entry.id, name: entry.name, icon: entry.icon, _category: cat, execute: function() { entry.execute() } }
+        return { id: entry.id, name: entry.name, icon: entry.icon, _category: cat, execute: function() { entry.execute(); YemiSingletons.AppLaunches.tell(entry) } }
     }
 
     Process {

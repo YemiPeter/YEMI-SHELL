@@ -4544,6 +4544,53 @@ def shelfcirclecolour(s):
                  "radius:root.expanded && root.notification ? Math.min(32,height/2):height/2;color:root.satellite ? 'transparent':'black' /* YEMI-Shell: circle colour */}", 'circle colour')
 
 patch('island-shelf/ActivitySurface.qml', shelfcirclecolour)
+# Found 2026-12-28: Settings is its own program. Swipe between pages and Contextual icons were saved, but the running island
+# read them only when it started. It now asks for them again when the file changes (asking with no values never changes it).
+# The file cannot be watched before it exists, so the helper creates it and the watch starts after its first answer.
+def shelfwatchprefs(s):
+    if 'YEMI-Shell: watch utilities' not in s:
+        old = ' property var utilityPreferences:({})\n'
+        got = "{root.utilityPreferences=e.values;"
+        assert s.count(old) == 1 and s.count(got) == 1, 'watch utilities'
+        s = s.replace(old, old + ' // YEMI-Shell: watch utilities (another program, Settings, may change them)\n'
+                      ' property bool utilitySeen:false\n'
+                      ' property FileView utilityWatch:FileView{path:root.utilitySeen ? Quickshell.env("HOME")+"/.local/state/quickintosh/island-shelf/utilities.json":"";watchChanges:true;printErrors:false;'
+                      'onFileChanged:{reload();if(root.ready)root.send({action:"utilityPreferences",values:{}})}}\n')
+        s = s.replace(got, got + 'root.utilitySeen=true;')
+    return s
+
+patch('services/ShelfState.qml', shelfwatchprefs)
+
+def shelfmakeprefs(s):
+    old = "            if values:\n                fd,tmp=tempfile.mkstemp(dir=self.root,prefix='.utilities-')\n"
+    if old in s:
+        s = s.replace(old, old.replace('if values:', 'if values or not path.exists():  # YEMI-Shell: created, so it can be watched'))
+    assert 'created, so it can be watched' in s, 'make utilities'
+    return s
+
+patch('island-shelf/backend.py', shelfmakeprefs)
+
+# "Apps opening" from the Mac style's dock and Spotlight (singletons/AppLaunches.qml; yemi/RosaBridge tells the island).
+def docktellslaunch(s):
+    if 'AppLaunches' not in s:
+        old = "  if(app)app.execute();else controller.launchDetached(entry.cmd || entry.key)\n"
+        assert s.count(old) == 1 and s.count('import qs.qi.services\n') == 1, 'dock tells launch'
+        s = s.replace(old, "  if(app){app.execute();YemiSingletons.AppLaunches.tell(app)}else controller.launchDetached(entry.cmd || entry.key)\n")
+        s = s.replace('import qs.qi.services\n', 'import qs.qi.services\nimport "../../singletons" as YemiSingletons\n')
+    return s
+
+patch('tahoedock/TahoeDockSurface.qml', docktellslaunch)
+
+def spotlighttellslaunch(s):
+    if 'AppLaunches' not in s:
+        old = "execute: function() { entry.execute() } }"
+        assert s.count(old) == 1, 'spotlight tells launch'
+        s = s.replace(old, "execute: function() { entry.execute(); YemiSingletons.AppLaunches.tell(entry) } }")
+        i = s.index('\nimport ') + 1
+        s = s[:i] + 'import "../../../../../singletons" as YemiSingletons\n' + s[i:]
+    return s
+
+patch('ui/topbar/statusarea/spotlight/SpotlightWindow.qml', spotlighttellslaunch)
 
 # (kept last, so every change above is checked)
 if fails:

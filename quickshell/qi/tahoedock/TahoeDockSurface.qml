@@ -11,6 +11,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs.qi.services
+import "../../singletons" as YemiSingletons
 import qs.qi.components.glass
 Scope {
  id:root
@@ -251,7 +252,7 @@ Scope {
  // A pinned command is also an identity key; it is not necessarily an executable.
  function launchApplication(entry){
   const app=DesktopEntries.heuristicLookup(entry.desktopId || entry.key || entry.cmd)
-  if(app)app.execute();else controller.launchDetached(entry.cmd || entry.key)
+  if(app){app.execute();YemiSingletons.AppLaunches.tell(app)}else controller.launchDetached(entry.cmd || entry.key)
  }
  function activate(entry,modifiers,tile){
   if(entry.kind==='pin'){options.hoverToReveal=!options.hoverToReveal;return}

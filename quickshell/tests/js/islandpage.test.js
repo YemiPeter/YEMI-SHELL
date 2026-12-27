@@ -26,7 +26,7 @@ test("every pop-up switch is a real setting the island asks about", () => {
 });
 
 test("a pop-up is on when one of its switches is, and a tap writes them all", () => {
-    const done = P.events().find(e => e.id === "done"), rain = P.events().find(e => e.id === "weather");
+    const done = { id: "done", keys: ["srcDone", "srcFail"] }, rain = P.events().find(e => e.id === "weather");
     assert.strictEqual(P.eventOn(done, k => k === "srcFail", () => true), true);
     assert.strictEqual(P.eventOn(done, () => false, () => true), false);
     assert.deepStrictEqual(JSON.parse(JSON.stringify(P.eventWrites(done, false))), [["style", "srcDone", false], ["style", "srcFail", false]]);
@@ -58,4 +58,28 @@ test("cards, places and positions are real settings", () => {
     for (const c of P.CARDS) assert.ok(flags.includes("property bool " + c.flag + ":"), c.flag);
     const has = (k, list) => { const line = new RegExp("\\b" + k + ":[^}]*\\}").exec(conf)[0]; for (const o of list) assert.ok(line.includes('"' + o.key + '"'), k + " " + o.key); };
     has("voiceLayout", P.CALL_PLACES); has("align", P.ALIGNS); has("where", P.WHERES);
+});
+
+// Found 2026-12-28: five tiles switched pop-ups that nothing on the computer ever sent. Every tile needs a real sender.
+test("every pop-up on the page has a real sender", () => {
+    const read = f => fs.readFileSync(path.join(__dirname, "../..", f), "utf8");
+    const SENDER = {
+        osd: ["qi/rosa/overlays/IslandSources.qml", /"osd"/], route: ["qi/rosa/overlays/IslandSources.qml", /onDefaultAudioSinkChanged/],
+        caps: ["qi/rosa/overlays/IslandSources.qml", /"caps"/], keys: ["qi/rosa/overlays/IslandSources.qml", /"keys"/],
+        shot: ["qi/RosaIntegration.qml", /shot\(path\)/], wall: ["qi/yemi/RosaBridge.qml", /IslandBus\.wallApplied\(/],
+        net: ["qi/rosa/overlays/IslandSources.qml", /"net"/], bt: ["qi/rosa/overlays/IslandSources.qml", /"bt"/],
+        power: ["qi/rosa/overlays/IslandSources.qml", /"power"/], peri: ["qi/rosa/overlays/IslandSources.qml", /"peri"/],
+        print: ["qi/rosa/overlays/IslandSources.qml", /"print"/], notif: ["qi/ui/topbar/statusarea/notifcenter/NotifService.qml", /srcNotif|on\("notif"\)|notif/],
+        clip: ["qi/rosa/overlays/IslandSources.qml", /function onClip/], download: ["qi/rosa/overlays/Island.qml", /function onDownloadDone/],
+        launch: ["qi/yemi/RosaBridge.qml", /IslandBus\.launching\(/], focus: ["qi/rosa/overlays/IslandSources.qml", /"focus"/],
+        weather: ["qi/rosa/services/Weather.qml", /function findSoon/],
+    };
+    for (const e of P.events()) {
+        assert.ok(SENDER[e.id], "no known sender for " + e.id);
+        assert.match(read(SENDER[e.id][0]), SENDER[e.id][1], e.id);
+    }
+    // and our apps really tell the island
+    for (const f of ["modules/island/dock/DockWindow.qml", "modules/island/launcher/LauncherWindow.qml", "qi/tahoedock/TahoeDockSurface.qml", "qi/ui/topbar/statusarea/spotlight/SpotlightWindow.qml"])
+        assert.match(read(f), /AppLaunches\.tell\(/, f);
+    assert.match(read("qi/services/ShelfState.qml"), /utilityWatch:FileView/);
 });

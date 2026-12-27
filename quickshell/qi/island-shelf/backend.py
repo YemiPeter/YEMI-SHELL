@@ -159,7 +159,7 @@ class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations):
                 if key in values:state[key]=max(5,min(240,int(values[key])))
             for key in ('eyesGoal','stretchGoal','waterGoal'):
                 if key in values:state[key]=max(1,min(20,int(values[key])))
-            if values:
+            if values or not path.exists():  # YEMI-Shell: created, so it can be watched
                 fd,tmp=tempfile.mkstemp(dir=self.root,prefix='.utilities-')
                 try:
                     with os.fdopen(fd,'w') as stream:json.dump(state,stream,ensure_ascii=False)

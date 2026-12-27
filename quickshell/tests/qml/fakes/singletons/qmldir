@@ -6,3 +6,4 @@ singleton WallpaperState 1.0 WallpaperState.qml
 singleton Theme 1.0 Theme.qml
 singleton IslandTint 1.0 IslandTint.qml
 singleton Look 1.0 Look.qml
+singleton AppLaunches 1.0 AppLaunches.qml

@@ -7,6 +7,8 @@
 import QtQuick
 import Quickshell
 import qs.qi.services
+import qs.qi.rosa.services as Rosa
+import "../rosa/design" as RosaDesign
 import "../../modules/island/services" as IslandSvc
 import "../../singletons" as QsSingletons
 
@@ -53,6 +55,26 @@ Scope {
         }
         function onOpenRequested(tab) { root.open(tab) }
         function onCloseRequested() { root.close() }
+    }
+
+    // Pop-ups rosa listens for but nothing here sent (found 2026-12-28).
+    // "Apps opening": started from our dock or launcher. `running: true` because an app may open under another window name;
+    // without it rosa would say "didn't open" after 10 seconds about an app that did.
+    Connections {
+        target: QsSingletons.AppLaunches
+        function onLaunched(entry) {
+            Rosa.IslandBus.launching({ id: entry.id, name: entry.name, icon: entry.icon, startupClass: entry.startupClass, running: true })
+        }
+    }
+    // "Wallpaper": the wallpaper file changed (the first read at start-up is not a change).
+    property string lastWallpaper: QsSingletons.WallpaperState.current
+    Connections {
+        target: QsSingletons.WallpaperState
+        function onCurrentChanged() {
+            const now = QsSingletons.WallpaperState.current, was = root.lastWallpaper;
+            if (now !== "") root.lastWallpaper = now;
+            if (was !== "" && now !== "" && now !== was) Rosa.IslandBus.wallApplied(now, RosaDesign.Colors.accent)
+        }
     }
 
     Connections {

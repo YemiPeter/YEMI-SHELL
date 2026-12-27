@@ -62,6 +62,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 - [ ] Two at once on the resting island (2026-12-28): a Pomodoro has no circle of its own, so when a pop-up, a timer or a meeting has the island it is out of sight until that ends (rosa's left circle only knows the timer kind).
 - [ ] With a song playing, a recording has no Stop key on the resting island (only the dot): stop it from Extensions → Screen record or Live activities.
+- [x] Settings → Dynamic Island, every button pressed in a sealed copy of the shell (2026-12-28). Three faults, fixed: "Swipe between pages" and
+      "Contextual icons" were saved but the running island read them only when it started (patch `shelfwatchprefs`); the pop-ups "Wallpaper"
+      and "Apps opening" had a switch but nothing ever sent them (now `qi/yemi/RosaBridge.qml`, `singletons/AppLaunches.qml`).
+- [ ] Workspace pop-up: the first workspace switch after the shell starts shows nothing (`IslandSources.qml` `lastDesk` starts at -1); every one after it does.
+- [ ] Island pop-ups with no sender: terminal commands (`srcShell`: needs a fish hook calling `rosaIsland cmd`), finished/failed (`srcDone`,
+      `srcFail`: nothing emits `IslandBus.finished/failed`), reminders (`srcRemind`: only the terminal can add one, `qs ipc call remind add`).
+      Their tiles are off the Pop-ups card until something sends them; `tests/js/islandpage.test.js` fails for a tile without a sender.
 - [x] Settings → Dynamic Island: rosa's old sections had switches that did nothing (Customize shelf, camera in profile tile) or were mislabelled ("Open dashboard with right click" stopped the island opening at all), and Advanced showed 123 raw controls, five read by nothing. Replaced by the owner's cards 2026-12-27 (patch `rosawholepage`); saved values stay.
 - [ ] **"Shake dragged files" cannot work yet:** `ShelfState.qml:162` waits for a Hyprland event `quickintosh-drag-shake` that nothing in the repo sends (it came from their compositor plugin; no Hyprland plugin is loaded). So its switch is not on the Settings page. It needs its own shake detection first.
 - [ ] Pop-ups with no switch: low battery (on purpose), "while you were away", system updates, a meeting starting, a file added to the tray (`flash(..., true)` with no `src*` setting).

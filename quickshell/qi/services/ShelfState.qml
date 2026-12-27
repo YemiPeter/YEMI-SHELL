@@ -192,6 +192,9 @@ Singleton {
  function useWidget(key){const recent=[key].concat((utilityPreferences.widgetRecent || []).filter(k=>k!==key)).slice(0,40);utilityPreferences=Object.assign({},utilityPreferences,{widgetRecent:recent});send({action:'utilityPreferences',values:{widgetRecent:recent}})}
  function beginEditing(){reveal(0);editing=true}
  property var utilityPreferences:({})
+ // YEMI-Shell: watch utilities (another program, Settings, may change them)
+ property bool utilitySeen:false
+ property FileView utilityWatch:FileView{path:root.utilitySeen ? Quickshell.env("HOME")+"/.local/state/quickintosh/island-shelf/utilities.json":"";watchChanges:true;printErrors:false;onFileChanged:{reload();if(root.ready)root.send({action:"utilityPreferences",values:{}})}}
  property string translationText:""
  property var capabilities:({})
  property var installedApps:[]
@@ -363,7 +366,7 @@ Singleton {
    else if(e.type==='vault')root.vaultInfo=e
    else if(e.type==='vaultNote')root.vaultNote(e.name,e.text,e.modified)
    else if(e.type==='vaultUpdate')root.vaultUpdate(e.name,e.text,e.modified)
-   else if(e.type==='utilityPreferences'){root.utilityPreferences=e.values;if(!e.values.selectionActionsEnabled)root.clearSelection();root.updateBreaks()}
+   else if(e.type==='utilityPreferences'){root.utilityPreferences=e.values;root.utilitySeen=true;if(!e.values.selectionActionsEnabled)root.clearSelection();root.updateBreaks()}
    else if(e.type==='breather')root.consumeBreaks(e)
    else if(e.type==='developerResult')root.developerResult(e.text,e.error)
    else if(e.type==='activities')root.activities=e.items

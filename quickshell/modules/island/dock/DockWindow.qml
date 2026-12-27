@@ -81,8 +81,10 @@ PanelWindow {
         const tls = windowsByApp.tls[item.appId] || [];
         if (tls.length === 0) {
             const e = entryFor(item.appId);
-            if (e)
+            if (e) {
                 e.execute();
+                QsSingletons.AppLaunches.tell(e);
+            }
             return;
         }
         let idx = -1;
