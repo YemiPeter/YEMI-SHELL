@@ -89,7 +89,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
       `qi/notification-sounds/assets/` (`rebound.wav`...), a folder that was never imported (log: "Notification sound could
       not be loaded", "Call ringtone: Could not open file"). Same cause as the missing `capture/assets/lucide.ttf` below.
       Needs sounds we may ship.
-- [ ] `tests/qml/notchai.sh` fails in the first minutes after midnight (2026-12-28): its sample sessions from minutes ago then
+- [ ] `tests/qml/notchai.sh` fails for a while after midnight (2026-12-28, still at 00:49): its sample sessions from earlier then
       count as yesterday ("today 1", "Kilo today 0"). The test's clock, not the page.
 - [x] **Settings: the Contextual icons switch always showed "on"** (2026-12-27): `ContextIconsCard.qml` called
       `ActivityIconPolicy.option()`, which does not exist (it was only in the test's stand-in). It now reads the saved
