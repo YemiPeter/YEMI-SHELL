@@ -17,6 +17,9 @@ Singleton {
                                    cardBottom: ST.C.cardBottom, pill: ST.C.pill, pillHover: ST.C.pillHover, well: ST.C.well, track: ST.C.track })
     readonly property var c: IT.colours(material, base, Dyn.schemeValid ? Dyn.darkScheme : null)
     readonly property color island: c.island
+    // The open island is painted plain black (Settings > Material > Solid black; set by the dashboard).
+    property bool openBlack: false
+    readonly property color ground: openBlack ? "#000000" : c.island   // what the open island's cards lie on: edge fades end in it
     readonly property color islandTop: c.islandTop
     readonly property color pop: c.pop          // the resting island and its pop-ups
     readonly property color cardTop: c.cardTop

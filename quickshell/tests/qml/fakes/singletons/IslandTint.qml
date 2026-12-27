@@ -7,6 +7,8 @@ Singleton {
     readonly property string material: "solid"
     readonly property bool dynamic: false
     readonly property color island: "#17181b"
+    property bool openBlack: false
+    readonly property color ground: openBlack ? "#000000" : "#17181b"
     readonly property color islandTop: "#1b1c20"
     readonly property color pop: "#1c1d21"
     readonly property color cardTop: "#393a41"

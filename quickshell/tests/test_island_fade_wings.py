@@ -12,7 +12,7 @@ class FadeWings(unittest.TestCase):
 
     def test_wings_are_black_while_the_fade_shows(self):
         i = self.s.index("Shape{id:notchWings")
-        self.assertIn('fillColor:panel.fadeOn ? "#ff000000" : Qt.tint(body.color', self.s[i:i + 500])
+        self.assertIn('fillColor:panel.fadeOn || panel.solidBlack ? "#ff000000" : Qt.tint(body.color', self.s[i:i + 500])
 
     def test_wings_and_fade_share_one_rule(self):
         self.assertEqual(self.s.count('IslandConfig.s("shelfMaterial")==="dynamic" && RenderingState.glassEnabled'), 1)

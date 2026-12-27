@@ -84,13 +84,13 @@ Item {
             visible: row.contentX > 1
             x: 0; width: 28 * root.u; height: row.height
             gradient: Gradient { orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: QsSingletons.IslandTint.island } GradientStop { position: 1; color: "#0017181b" } }
+                GradientStop { position: 0; color: QsSingletons.IslandTint.ground } GradientStop { position: 1; color: Qt.alpha(QsSingletons.IslandTint.ground, 0) } }
         }
         Rectangle {
             visible: row.contentX < row.contentWidth - row.width - 1
             x: parent.width - width; width: 28 * root.u; height: row.height
             gradient: Gradient { orientation: Gradient.Horizontal
-                GradientStop { position: 0; color: "#0017181b" } GradientStop { position: 1; color: QsSingletons.IslandTint.island } }
+                GradientStop { position: 0; color: Qt.alpha(QsSingletons.IslandTint.ground, 0) } GradientStop { position: 1; color: QsSingletons.IslandTint.ground } }
         }
     }
 

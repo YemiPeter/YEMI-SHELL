@@ -17,7 +17,8 @@ class RestGrey(unittest.TestCase):
 
     def test_top_light_on_the_resting_island(self):
         s = D.read_text()
-        self.assertIn("opacity: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || ", s)
+        # (off only while the open island is Solid black)
+        self.assertIn("opacity: !(panel.geometryExpanded && panel.solidBlack) && QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || ", s)
 
 
     def test_island_window_at_rest_is_grey(self):
