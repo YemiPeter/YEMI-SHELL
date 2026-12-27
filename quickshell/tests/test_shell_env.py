@@ -301,7 +301,8 @@ class FishPlugins(unittest.TestCase):
         if r.returncode != 0:
             self.skipTest("not a git checkout")
         allowed = {"fish/auto-Niri.fish", "fish/config.fish", "fish/fish_plugins", "fish/tide-settings.fish",
-                   "fish/conf.d/fastfetch.fish", "fish/conf.d/inir-env.fish", "fish/conf.d/inir-path.fish"}
+                   "fish/conf.d/fastfetch.fish", "fish/conf.d/inir-env.fish", "fish/conf.d/inir-path.fish",
+                   "fish/conf.d/yemi-island.fish"}
         extra = set(r.stdout.split()) - allowed
         self.assertEqual(extra, set(), "plugin files must come from fisher, not be copied into the repo")
 

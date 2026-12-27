@@ -60,6 +60,8 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- [ ] **`tests/qml/flags-shared.sh` is listed in AGENTS.md but is not in the repo** (2026-12-28): flags.json shared by two
+      processes has no test. Find it or write it again.
 - [ ] Two at once on the resting island (2026-12-28): a Pomodoro has no circle of its own, so when a pop-up, a timer or a meeting has the island it is out of sight until that ends (rosa's left circle only knows the timer kind).
 - [ ] With a song playing, a recording has no Stop key on the resting island (only the dot): stop it from Extensions → Screen record or Live activities.
 - [x] Settings → Dynamic Island, every button pressed in a sealed copy of the shell (2026-12-28). Three faults, fixed: "Swipe between pages" and
