@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.qi.services
+import "../yemi/fullscreenfocus.js" as Focus
 Singleton {
  id:root
  property var focused:({})
@@ -28,16 +29,12 @@ Singleton {
   id:query
   queries:['activewindow','monitors']
   command:[(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "$out/.missing/quickintoshQuery/bin/quickintosh-query" : "hyprctl"),'-j','--batch','activewindow;monitors']
-  onFinished:text=>{try{
-   const parts=JSON.parse('['+text.trim().replace(/}\s*\[/,'},[')+']')
-   const w=parts[0],monitors=parts[1],next={}
-   if(w.address && w.address!=='0x0' && Number(w.fullscreen)===2){
-    const mon=monitors.find(m=>m.id===w.monitor)
-    if(mon && (w.workspace?.id===mon.activeWorkspace?.id || w.workspace?.id===mon.specialWorkspace?.id))next[mon.name]=true
-   }
+  onFinished:text=>{ // YEMI-Shell: read by fullscreenfocus.js
+   const next=Focus.focused(text)
+   if(!next)return // no answer: keep the last known state
    if(JSON.stringify(next)!==JSON.stringify(root.focused))root.focused=next
    root.initialized=true;root.epoch++
-  }catch(error){console.warn('Fullscreen focus:',error)}}
+  }
   onExited:if(root.again){root.again=false;Qt.callLater(root.refresh)}
  }
  Connections{target:Hyprland

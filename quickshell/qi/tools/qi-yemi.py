@@ -4691,6 +4691,87 @@ def barnoaiswitch(s):
 
 patch('ui/settings/pages/TopBarPage.qml', barnoaiswitch)
 
+# 2026-12-27: these two helpers sleep until an event, so they never noticed the shell had gone, and the service leaves its
+# children running on purpose (KillMode=process, for apps): every restart left one of each behind. setpriv ends them with it.
+def guardends(s):
+    new = 'command:["/usr/bin/setpriv","--pdeathsig","TERM","/usr/bin/python3",(Quickshell.shellDir + "/qi")+"/rosa/guard.py"]'
+    if new in s: return s
+    old = 'command:["/usr/bin/python3",(Quickshell.shellDir + "/qi")+"/rosa/guard.py"]'
+    assert s.count(old) == 1, 'guard helper'
+    return s.replace(old, new)
+
+def radioends(s):
+    new = 'command: ["/usr/bin/setpriv", "--pdeathsig", "TERM", "gdbus", "monitor", "--system",'
+    if new in s: return s
+    old = 'command: ["gdbus", "monitor", "--system",'
+    assert s.count(old) == 1, 'radio helper'
+    return s.replace(old, new)
+
+patch('rosa/services/VoiceCalls.qml', guardends)
+patch('services/NetworkManager.qml', radioends)
+
+# 2026-12-27: the caps-lock lights were listed once at the start; after a keyboard went away its file was read again three
+# times a second for ever, one log line each. A light that cannot be read is left alone and the list is made again: 2 s later
+# and once a minute, which also finds a keyboard plugged in later.
+def capslights(s):
+    if 'YEMI-Shell: caps lights' in s: return s
+    def one(old, new, what):
+        nonlocal s
+        assert s.count(old) == 1, 'caps ' + what
+        s = s.replace(old, new)
+    one('    Process {\n        running: true\n        command: ["sh", "-c", "ls -d', '    // YEMI-Shell: caps lights: a light that is gone is left alone, and the list is made again\n'
+        '    Timer { id: ledSoon; interval: 2000; onTriggered: ledList.running = true }\n'
+        '    Timer { interval: 60000; repeat: true; running: true; onTriggered: ledList.running = true }\n'
+        '    Process {\n        id: ledList\n        running: true\n        command: ["sh", "-c", "ls -d', 'list')
+    one('            onStreamFinished: root.capsLeds = this.text.split("\\n").filter(l => l.trim() !== "")\n',
+        '            onStreamFinished: {\n                const now = this.text.split("\\n").filter(l => l.trim() !== "")\n'
+        '                if (now.join("\\n") !== root.capsLeds.join("\\n")) root.capsLeds = now\n            }\n', 'finished')
+    one('            onLoadFailed: lit = false\n', '            property bool gone: false\n            onLoadFailed: { lit = false; gone = true; ledSoon.restart() }\n', 'failed')
+    one('                if (led) led.reload()\n', '                if (led && !led.gone) led.reload()\n', 'poll')
+    one('    Instantiator {\n        id: leds\n', '    onCapsLedsChanged: Qt.callLater(root.updateCaps)\n    Instantiator {\n        id: leds\n', 'model')
+    return s
+
+patch('rosa/services/Keyboard.qml', capslights)
+
+# 2026-12-27: the hide-on-fullscreen check failed on any answer that was not two JSON parts (Hyprland not reachable, a window
+# title with "} ["). Read by yemi/fullscreenfocus.js now; an answer it cannot read keeps the last known state.
+def fullscreenread(s):
+    if 'fullscreenfocus.js' in s: return s
+    s = s.replace('import qs.qi.services\n', 'import qs.qi.services\nimport "../yemi/fullscreenfocus.js" as Focus\n', 1)
+    a = s.index('  onFinished:text=>{try{\n'); end = "console.warn('Fullscreen focus:',error)}}\n"
+    assert s.count(end) == 1, 'fullscreen reader'
+    b = s.index(end) + len(end)
+    return s[:a] + ('  onFinished:text=>{ // YEMI-Shell: read by fullscreenfocus.js\n'
+                    '   const next=Focus.focused(text)\n'
+                    '   if(!next)return // no answer: keep the last known state\n'
+                    '   if(JSON.stringify(next)!==JSON.stringify(root.focused))root.focused=next\n'
+                    '   root.initialized=true;root.epoch++\n'
+                    '  }\n') + s[b:]
+
+patch('services/PrivacyPresentation.qml', fullscreenread)
+
+# 2026-12-27: Material "Solid black" (Settings, card 2) only took the Fade away; the open island stayed its grey. Black now:
+# the body, its light from the top, the notch's corners, and (IslandTint.ground) the edges where rows scroll out of sight.
+# The resting island keeps its own colour.
+def rosasolidblack(s):
+    if 'YEMI-Shell: solid black' in s: return s
+    def one(old, new, what):
+        nonlocal s
+        assert s.count(old) == 1, 'solid black ' + what
+        s = s.replace(old, new)
+    one('    Shape{id:notchWings;', '    // YEMI-Shell: solid black\n'
+        '    readonly property bool solidBlack: IslandConfig.s("shelfMaterial")==="black" || ShelfState.lowBatteryMaterial\n'
+        '    Binding { target: QsSingletons.IslandTint; property: "openBlack"; value: panel.solidBlack }\n'
+        '    Shape{id:notchWings;', 'rule')
+    one('fillColor:panel.fadeOn ? "#ff000000"', 'fillColor:panel.fadeOn || panel.solidBlack ? "#ff000000"', 'wings')
+    one('        color: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded',
+        '        color: panel.geometryExpanded && panel.solidBlack ? "#ff000000" : QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded', 'body')
+    one('visible: opacity > 0.01; opacity: QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded',
+        'visible: opacity > 0.01; opacity: !(panel.geometryExpanded && panel.solidBlack) && QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded', 'light')
+    return s
+
+patch('rosa/overlays/IslandDashboard.qml', rosasolidblack)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

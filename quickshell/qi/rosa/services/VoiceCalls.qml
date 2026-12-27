@@ -90,7 +90,7 @@ Singleton {
         }
         Quickshell.execDetached(["/usr/bin/python3",(Quickshell.shellDir + "/qi")+"/rosa/voice-bridge.py","control",call.session,call.channelId,action])
     }
-    Process{running:root.enabled;command:["/usr/bin/python3",(Quickshell.shellDir + "/qi")+"/rosa/guard.py"]}
+    Process{running:root.enabled;command:["/usr/bin/setpriv","--pdeathsig","TERM","/usr/bin/python3",(Quickshell.shellDir + "/qi")+"/rosa/guard.py"]}
     Process {
         id: process
         running: root.enabled && root.restartReady

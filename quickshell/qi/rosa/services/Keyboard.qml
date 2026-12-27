@@ -20,14 +20,22 @@ Singleton {
     property bool caps: false
     property var capsLeds: []
 
+    // YEMI-Shell: caps lights: a light that is gone is left alone, and the list is made again
+    Timer { id: ledSoon; interval: 2000; onTriggered: ledList.running = true }
+    Timer { interval: 60000; repeat: true; running: true; onTriggered: ledList.running = true }
     Process {
+        id: ledList
         running: true
         command: ["sh", "-c", "ls -d /sys/class/leds/*::capslock 2>/dev/null"]
         stdout: StdioCollector {
-            onStreamFinished: root.capsLeds = this.text.split("\n").filter(l => l.trim() !== "")
+            onStreamFinished: {
+                const now = this.text.split("\n").filter(l => l.trim() !== "")
+                if (now.join("\n") !== root.capsLeds.join("\n")) root.capsLeds = now
+            }
         }
     }
 
+    onCapsLedsChanged: Qt.callLater(root.updateCaps)
     Instantiator {
         id: leds
         model: root.capsLeds
@@ -37,7 +45,8 @@ Singleton {
             blockLoading: false
             property bool lit: false
             onLoaded: lit = Number(text().trim()) > 0
-            onLoadFailed: lit = false
+            property bool gone: false
+            onLoadFailed: { lit = false; gone = true; ledSoon.restart() }
             onLitChanged: Qt.callLater(root.updateCaps)
         }
     }
@@ -60,7 +69,7 @@ Singleton {
         onTriggered: {
             for (let i = 0; i < leds.count; i++) {
                 const led = leds.objectAt(i)
-                if (led) led.reload()
+                if (led && !led.gone) led.reload()
             }
         }
     }
