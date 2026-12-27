@@ -39,6 +39,8 @@ ContentPage {
     }
     // YEMI-Shell: choose your island (card 2, the owner's design)
     YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
+    // YEMI-Shell: every closed-island design, with pictures
+    YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     // YEMI-Shell: cards dropped (owner, 2026-12-26): Media color, Command Center, Automatic hiding
     // YEMI-Shell: workspaces card (card 3, the owner's design)
     YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }

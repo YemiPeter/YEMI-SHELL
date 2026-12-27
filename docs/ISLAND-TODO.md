@@ -219,6 +219,11 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       2026-12-26: "for everything I make three or two, keep a reminder that we visit it later when we are working on
       the settings"). Every one below is already a saved setting; Settings only needs the buttons. Keep adding to this
       list whenever a new feature comes in more than one look.
+      **Built 2026-12-27 (owner's pick of three templates: "a list that opens"):** Settings → Dynamic Island → Island designs
+      holds every `islandRest*` design below and `islandNotifPop`, each with a picture and Off
+      (`qi/yemi/settingspages/islanddesigns.js`: add a new closed-island design there). The open cards' looks are on the
+      island's edit key (`carddesigns.js`). Still without a button: `islandRestBattery`, `islandRestSmartBattery`,
+      `islandRestTimerUrgent`, `islandMaterial`, the card on/off flags.
       | What | Setting | Choices (default first) |
       |---|---|---|
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
@@ -313,6 +318,8 @@ default (the looks are in the Settings table above). Add a line here for each ne
 
 Resting island:
 - [ ] **Edit key (layouts)**: the pencil in the open island's top right corner; it opens the card's layouts along the top (Notifications, File tray, Clipboard, AI, Sound, Live, Stay awake, Display, Volume, Wi-Fi, Bluetooth). Not covered yet: the closed island's faces and how a notification arrives; the month calendar keeps its own key
+- [ ] **Island designs in Settings**: each of the 15 lines opens; a tap on a picture changes the real island; Off; the pictures
+  match the island. (Low battery is off on the owner's laptop: turn it on here.)
 - [ ] 1. Resting clock. Nothing running.
 - [ ] 2. Music. Play a song; pause it; a long title; no cover.
 - [ ] 3. Timer. Start a short one; watch the last 10 seconds and the pop-up at the end.

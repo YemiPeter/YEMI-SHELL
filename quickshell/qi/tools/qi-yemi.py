@@ -4261,6 +4261,18 @@ def rosahubprogress(s):
 
 patch('rosa/overlays/Island.qml', rosahubprogress)
 
+# Owner, 2026-12-27: "Island designs", the template the owner picked ("a list that opens"): every closed-island design and how
+# a notification arrives, each with a picture (qi/yemi/settingspages/IslandDesignsCard.qml), under "Choose your island".
+def rosaislanddesigns(s):
+    if 'YemiCards.IslandDesignsCard' in s:
+        return s
+    a = '    YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n'
+    assert s.count(a) == 1, 'choose your island card'
+    return s.replace(a, a + '    // YEMI-Shell: every closed-island design, with pictures\n'
+                     '    YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n')
+
+patch('ui/settings/pages/RosaPage.qml', rosaislanddesigns)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
