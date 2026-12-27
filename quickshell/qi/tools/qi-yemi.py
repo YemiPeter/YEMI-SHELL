@@ -4656,8 +4656,8 @@ def bardate(s):
                            '            visible: ShellConfig.options.topbar.clockVisible && !QsSingletons.Flags.islandShowsTime\n')
         old = '                onClicked:    root.toggleNotifCenter()\n'
         assert s.count(old) == 1, 'clock click'
-        s = s.replace(old, '                acceptedButtons: Qt.LeftButton | Qt.RightButton\n'
-                           '                onClicked: mouse => { if (mouse.button === Qt.RightButton) root.toggleNotifCenter(); else IslandSvc.IslandState.toggleRequested("calendar") }\n')
+        # the owner, 2026-12-28: the date opens the calendar only, never the notification centre
+        s = s.replace(old, '                onClicked: IslandSvc.IslandState.toggleRequested("calendar")\n')
     return s
 
 patch('ui/topbar/statusarea/StatusArea.qml', bardate)

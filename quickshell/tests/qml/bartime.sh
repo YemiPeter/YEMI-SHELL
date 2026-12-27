@@ -2,7 +2,7 @@
 # The date and time are on the bar's right side or on the island, never both (owner, 2026-12-28; Flags.islandShowsTime).
 #  - bar has them: no closed-island face, in any design, draws a clock, and each still draws the rest of itself;
 #  - island has them: the clocks are back and the bar's date is gone;
-#  - a click on the bar's date asks the island for its Calendar card, a right click opens the notification centre;
+#  - a click on the bar's date asks the island for its Calendar card, and never opens the notification centre, right click included;
 #  - the Settings switch moves them both ways and picks the clock with the day.
 # Real bar and faces, throwaway home. SHOT=<dir> saves pictures.
 #   bash quickshell/tests/qml/bartime.sh        exit 0 = pass
@@ -74,7 +74,7 @@ ShellRoot {
                 var d = find(bar, "menubar-date");
                 if (!d || !d.visible) bad.push("the bar has no date");
                 else { tc.mouseClick(d); if (asked !== "calendar" || notif) bad.push("click: asked '" + asked + "', notif " + notif);
-                       tc.mouseClick(d, d.width / 2, d.height / 2, Qt.RightButton); if (notif !== 1) bad.push("right click did not open the notification centre") }
+                       tc.mouseClick(d, d.width / 2, d.height / 2, Qt.RightButton); if (notif) bad.push("a right click opened the notification centre") }
                 if (find(card, "islandTime").checked) bad.push("the switch starts on");
                 snap("bar-has-time") },
         () => find(card, "islandTime").toggled(true),

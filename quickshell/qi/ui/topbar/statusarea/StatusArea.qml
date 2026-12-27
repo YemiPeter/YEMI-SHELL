@@ -274,8 +274,7 @@ RowLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape:  Qt.PointingHandCursor
-                acceptedButtons: Qt.LeftButton | Qt.RightButton
-                onClicked: mouse => { if (mouse.button === Qt.RightButton) root.toggleNotifCenter(); else IslandSvc.IslandState.toggleRequested("calendar") }
+                onClicked: IslandSvc.IslandState.toggleRequested("calendar")
                 onEntered: _clock.opacity=0.7
                 onExited: _clock.opacity=1
             }

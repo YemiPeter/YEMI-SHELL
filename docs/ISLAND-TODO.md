@@ -331,8 +331,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 Settings page stays as it is and is not released; the owner wants their own later.
 
 - [x] Date and time (2026-12-28): `Flags.islandShowsTime`, tested in `tests/qml/bartime.sh`.
-- [ ] Notifications: the date's click used to open the notification centre; it is on the date's right click until the owner
-  says where notifications open from.
+- [ ] Notifications: the date no longer opens the notification centre at all (owner, 2026-12-28); the island's Notifications
+  page has them. A button on the bar only if the owner asks for one.
 - [ ] The rest of the right side, then the left, each from the owner's description.
 
 ## The owner's testing round (owner, 2026-12-26: "I'll be testing each and every of these components one at a time later on to see any bug or design offness")
@@ -347,8 +347,8 @@ Resting island:
 - [ ] **Island designs in Settings**: each of the 16 lines opens; a tap on a picture changes the real island; Off; the pictures
   match the island. (Low battery is off on the owner's laptop: turn it on here.)
 - [ ] **Date and time, bar or island** (Mac style): the bar has them and the closed island shows no clock, also with music, a
-  timer, charging...; a click on the bar's date opens the island's Calendar, a second click closes it; a right click opens
-  the notification centre; Settings → Dynamic Island → Date and time moves them to the island and back.
+  timer, charging...; a click on the bar's date opens the island's Calendar, a second click closes it; no click on it
+  opens notifications; Settings → Dynamic Island → Date and time moves them to the island and back.
 - [ ] 1. Resting clock. Nothing running.
 - [ ] 2. Music. Play a song; pause it; a long title; no cover.
 - [ ] 3. Timer. Start a short one; watch the last 10 seconds and the pop-up at the end.
