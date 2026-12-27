@@ -261,7 +261,7 @@ RowLayout {
             Layout.alignment: Qt.AlignVCenter
             // YEMI-Shell: bar date (gone while the island shows the date and time)
             objectName: "menubar-date"
-            visible: ShellConfig.options.topbar.clockVisible && !QsSingletons.Flags.islandShowsTime
+            visible: ShellConfig.options.topbar.clockVisible && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
             implicitWidth: _clock.implicitWidth
             implicitHeight: 24
 

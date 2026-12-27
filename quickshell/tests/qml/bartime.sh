@@ -24,6 +24,7 @@ import QtQuick
 import QtTest
 import Quickshell
 import qs.qi.ui.topbar.statusarea
+import qs.qi.services
 import "qi/yemi/settingspages" as SP
 import "qi/yemi/settingspages/islanddesigns.js" as D
 import "modules/island/services" as IslandSvc
@@ -83,7 +84,9 @@ ShellRoot {
                 if (!find(card, "islandTime").checked) bad.push("the switch is not on");
                 each((s, who) => root.setTime(s, true)) },
         () => snap("island-has-time"),
-        () => { S.Flags.islandRestClock = "off" },
+        () => { ShellConfig.options.topbar.notchVisible = false },
+        () => { if (!find(bar, "menubar-date").visible) bad.push("island hidden: the date is nowhere");
+                ShellConfig.options.topbar.notchVisible = true; S.Flags.islandRestClock = "off" },
         () => { if (!find(bar, "menubar-date").visible) bad.push("resting clock off: the date is nowhere");
                 S.Flags.islandRestClock = "twotone"; find(card, "islandTime").toggled(false) },
         () => { if (!find(bar, "menubar-date").visible || S.Flags.islandShowsTime) bad.push("the switch did not bring them back") }

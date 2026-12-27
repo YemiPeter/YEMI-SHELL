@@ -4653,7 +4653,7 @@ def bardate(s):
         assert s.count(old) == 1, 'clock visible'
         s = s.replace(old, '            // YEMI-Shell: bar date (gone while the island shows the date and time)\n'
                            '            objectName: "menubar-date"\n'
-                           '            visible: ShellConfig.options.topbar.clockVisible && !QsSingletons.Flags.islandShowsTime\n')
+                           '            visible: ShellConfig.options.topbar.clockVisible && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)\n')
         old = '                onClicked:    root.toggleNotifCenter()\n'
         assert s.count(old) == 1, 'clock click'
         # the owner, 2026-12-28: the date opens the calendar only, never the notification centre
