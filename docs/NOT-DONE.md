@@ -67,6 +67,8 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   through `systemctl suspend`, the kernel entered s2idle and left it about a second later ("PM: suspend entry",
   "PM: suspend exit"); the owner powered off by hand at 21:29. Cause not known; the enabled wake sources are XHCI (USB),
   RP09, RP10, AWAC, LID0 and PBTN. Hibernate has still never been tried here.
+- [ ] `tests/test_lock_health.py` (the two `LockWrapper` tests) fails while the screen is really locked: `hypr/scripts/lock.sh`
+  finds the running lock screen with `pgrep` and stops. Not a shell fault; the test needs a stand-in `pgrep` (2026-12-27).
 - [ ] `scripts/screen-record.sh` finds the focused screen with `hyprctl`, so on Niri a full-screen recording names no screen
   (fine with one screen, wrong with several).
 - [ ] The recording time on the island starts again from 0:00 if the shell restarts during a recording (`Recorder.qml`
