@@ -276,11 +276,13 @@ Scope {
         return win !== "" && t && root.bareAddr(t.address) === root.bareAddr(win);
     }
 
+    // YEMI-Shell: focus a window
+    function toWindow(sel) { Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.focus({window=" + JSON.stringify(sel) + "})" : "focuswindow " + sel); }
+
     function focusWindow(win) {
         if (win === "")
             return;
-        Quickshell.execDetached(["hyprdo", "dispatch", "focuswindow",
-                                 "address:0x" + root.bareAddr(win)]);
+        root.toWindow("address:0x" + root.bareAddr(win));
     }
 
     function shellDone(id, code, secs, line, win) {
@@ -922,7 +924,7 @@ Scope {
         const app = root.call ? root.call.app : "";
         const cls = /telegram/i.test(app) ? "org.telegram.desktop"
                   : /discord/i.test(app) ? "discord" : app;
-        Quickshell.execDetached(["hyprdo", "dispatch", "focuswindow", "class:(?i)" + cls]);
+        root.toWindow("class:(?i)" + cls);
     }
 
     property string clipImage: ""

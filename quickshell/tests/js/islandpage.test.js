@@ -72,6 +72,7 @@ test("every pop-up on the page has a real sender", () => {
         print: ["qi/rosa/overlays/IslandSources.qml", /"print"/], notif: ["qi/ui/topbar/statusarea/notifcenter/NotifService.qml", /srcNotif|on\("notif"\)|notif/],
         clip: ["qi/rosa/overlays/IslandSources.qml", /function onClip/], download: ["qi/rosa/overlays/Island.qml", /function onDownloadDone/],
         launch: ["qi/yemi/RosaBridge.qml", /IslandBus\.launching\(/], focus: ["qi/rosa/overlays/IslandSources.qml", /"focus"/],
+        cmd: ["../fish/conf.d/yemi-island.fish", /--on-event fish_postexec[\s\S]*cmd-done\.py/],
         weather: ["qi/rosa/services/Weather.qml", /function findSoon/],
     };
     for (const e of P.events()) {

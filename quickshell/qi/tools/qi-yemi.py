@@ -4592,6 +4592,24 @@ def spotlighttellslaunch(s):
 
 patch('ui/topbar/statusarea/spotlight/SpotlightWindow.qml', spotlighttellslaunch)
 
+# Found 2026-12-28: pressing a terminal command's card (or answering a call) goes to its window through `hyprdo`, a tool of theirs we do not have.
+def rosafocuswin(s):
+    import re
+    if 'YEMI-Shell: focus a window' not in s:
+        s, a = re.subn(r'Quickshell\.execDetached\(\["hyprdo", "dispatch", "focuswindow",\s*"address:0x" \+ root\.bareAddr\(win\)\]\);',
+                       'root.toWindow("address:0x" + root.bareAddr(win));', s)
+        s, b = re.subn(r'Quickshell\.execDetached\(\["hyprdo", "dispatch", "focuswindow", "class:\(\?i\)" \+ cls\]\);', 'root.toWindow("class:(?i)" + cls);', s)
+        assert a == 1 and b == 1, 'focus window'
+        old = '    function focusWindow(win) {\n'
+        assert s.count(old) == 1, 'focus window fn'
+        s = s.replace(old, """    // YEMI-Shell: focus a window
+    function toWindow(sel) { Hyprland.dispatch(Hyprland.usingLua ? "hl.dsp.focus({window=" + JSON.stringify(sel) + "})" : "focuswindow " + sel); }
+
+""" + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosafocuswin)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

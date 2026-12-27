@@ -66,9 +66,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
       "Contextual icons" were saved but the running island read them only when it started (patch `shelfwatchprefs`); the pop-ups "Wallpaper"
       and "Apps opening" had a switch but nothing ever sent them (now `qi/yemi/RosaBridge.qml`, `singletons/AppLaunches.qml`).
 - [ ] Workspace pop-up: the first workspace switch after the shell starts shows nothing (`IslandSources.qml` `lastDesk` starts at -1); every one after it does.
-- [ ] Island pop-ups with no sender: terminal commands (`srcShell`: needs a fish hook calling `rosaIsland cmd`), finished/failed (`srcDone`,
-      `srcFail`: nothing emits `IslandBus.finished/failed`), reminders (`srcRemind`: only the terminal can add one, `qs ipc call remind add`).
-      Their tiles are off the Pop-ups card until something sends them; `tests/js/islandpage.test.js` fails for a tile without a sender.
+- [x] Terminal commands on the island (owner's yes, 2026-12-28): fish tells it when a command of 10 seconds or more ends (`fish/conf.d/yemi-island.fish`,
+      `quickshell/scripts/cmd-done.py`); only the command's name is sent. fish only: bash and zsh have no hook.
+- [ ] Island pop-ups with no sender: finished/failed (`srcDone`, `srcFail`: nothing emits `IslandBus.finished/failed`), reminders (`srcRemind`:
+      only the terminal can add one, `qs ipc call remind add`). Their tiles are off the Pop-ups card until something sends them;
+      `tests/js/islandpage.test.js` fails for a tile without a sender.
+- [ ] `hyprdo` (a tool of rosa's we do not have) is still called by `qi/rosa/services/Idle.qml` and `helpers/lock/idle-guard.sh` to turn the screen
+      on and off, so those calls do nothing. The island's window focus used it too: fixed (patch `rosafocuswin`).
 - [x] Settings → Dynamic Island: rosa's old sections had switches that did nothing (Customize shelf, camera in profile tile) or were mislabelled ("Open dashboard with right click" stopped the island opening at all), and Advanced showed 123 raw controls, five read by nothing. Replaced by the owner's cards 2026-12-27 (patch `rosawholepage`); saved values stay.
 - [ ] **"Shake dragged files" cannot work yet:** `ShelfState.qml:162` waits for a Hyprland event `quickintosh-drag-shake` that nothing in the repo sends (it came from their compositor plugin; no Hyprland plugin is loaded). So its switch is not on the Settings page. It needs its own shake detection first.
 - [ ] Pop-ups with no switch: low battery (on purpose), "while you were away", system updates, a meeting starting, a file added to the tray (`flash(..., true)` with no `src*` setting).

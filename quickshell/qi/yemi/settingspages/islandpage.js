@@ -3,8 +3,8 @@
 // writes in rosa's island settings (qi/rosa/services/IslandConfig.qml). Plain logic, tested in tests/js/islandpage.test.js.
 
 // What may pop up on the island. `keys`: rosa's settings ("src" + the event's name); `kind`: the event (its colour comes
-// from notchevents.js); `say`: the sample words. Only events something on the computer really sends: rosa also knows terminal
-// commands (srcShell), finished/failed (srcDone, srcFail) and reminders (srcRemind), but nothing sends those yet. Calls are on their own card, workspaces too; a low battery always shows.
+// from notchevents.js); `say`: the sample words. Only events something on the computer really sends: rosa also knows
+// finished/failed (srcDone, srcFail) and reminders (srcRemind), but nothing sends those yet. Calls are on their own card, workspaces too; a low battery always shows.
 var GROUPS = [
     { name: "Sound and screen", events: [
         { id: "osd", name: "Volume, brightness", glyph: "\u{f057e}", keys: ["srcOsd"], say: "Volume 64%" },
@@ -23,7 +23,8 @@ var GROUPS = [
         { id: "notif", name: "Notifications", glyph: "\u{f009a}", keys: ["srcNotif"], say: "Tolu: on my way" },
         { id: "clip", name: "Copied text", glyph: "\u{f018f}", keys: ["srcClip"], say: "Copied · Hello there" },
         { id: "download", name: "Downloads", glyph: "\u{f01da}", keys: ["srcDownload"], say: "holiday.zip" },
-        { id: "launch", name: "Apps opening", glyph: "\u{f14de}", keys: ["srcLaunch"], say: "Opening Files" }] },
+        { id: "launch", name: "Apps opening", glyph: "\u{f14de}", keys: ["srcLaunch"], say: "Opening Files" },
+        { id: "cmd", name: "Terminal commands", glyph: "\u{f018d}", keys: ["srcShell"], say: "cargo build · 4:12" }] },
     { name: "Your day", events: [
         { id: "focus", name: "Do Not Disturb", glyph: "\u{f0594}", keys: ["srcFocus"], say: "Do not disturb on" },
         { id: "weather", name: "Weather alerts", glyph: "\u{f0597}", keys: ["srcWeather"], pref: "weatherEnabled", say: "Rain in 20 min" }] }
