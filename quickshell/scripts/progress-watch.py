@@ -47,6 +47,11 @@ def downloads(folder=None, now=None):
     return sorted(out, key=lambda j: -j["bytes"])
 
 
+def read(path):
+    with open(path) as f:
+        return f.read()
+
+
 def open_files(base):
     """(path, size, position, access mode) of each regular file a program has open."""
     for fd in os.listdir(base + "/fd"):
@@ -54,7 +59,7 @@ def open_files(base):
             path = os.readlink("%s/fd/%s" % (base, fd))
             if not path.startswith("/") or path.startswith(("/dev/", "/proc/", "/sys/")) or not os.path.isfile(path):
                 continue
-            info = dict(l.split(":", 1) for l in open("%s/fdinfo/%s" % (base, fd)).read().splitlines() if ":" in l)
+            info = dict(l.split(":", 1) for l in read("%s/fdinfo/%s" % (base, fd)).splitlines() if ":" in l)
             yield path, os.path.getsize(path), int(info["pos"]), int(info["flags"], 8) & 3
         except (OSError, ValueError, KeyError):
             pass
@@ -67,7 +72,7 @@ def copies(proc=None):
         if not pid.isdigit():
             continue
         try:
-            comm = open("%s/%s/comm" % (proc, pid)).read().strip()
+            comm = read("%s/%s/comm" % (proc, pid)).strip()
             manager = comm.lower().startswith(MANAGERS)
             if comm not in COPIERS and not manager:
                 continue
