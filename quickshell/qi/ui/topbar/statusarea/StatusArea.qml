@@ -16,6 +16,7 @@ import qs.qi.ui.topbar.statusarea.wifi
 import qs.qi.ui.topbar.statusarea.clock
 import "../../../../modules/island/services" as IslandSvc
 import "../../../../singletons" as QsSingletons
+import "../../../yemi/barclock" as YemiBar
 
 RowLayout {
     id: root
@@ -240,11 +241,16 @@ RowLayout {
             objectName: "menubar-date"
             visible: ShellConfig.options.topbar.clockVisible && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
             implicitWidth: _clock.implicitWidth
-            implicitHeight: 24
+            implicitHeight: _clock.implicitHeight
 
-            Clock {
+            // YEMI-Shell: the date and time in the island's design
+            SystemClock { id: barTick; precision: SystemClock.Minutes }
+            YemiBar.BarClock {
                 id: _clock
-                anchors.verticalCenter:parent.verticalCenter
+                anchors.verticalCenter: parent.verticalCenter
+                look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont
+                now: barTick.date; showDate: ShellConfig.options.topbar.clockTextVisible; locale: Qt.locale(I18n.localeName)
+                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")
             }
 
             MouseArea {

@@ -3,7 +3,8 @@
 #  - bar has them: no closed-island face, in any design, draws a clock, and each still draws the rest of itself;
 #  - island has them: the clocks are back and the bar's date is gone;
 #  - a click on the bar's date asks the island for its Calendar card, and never opens the notification centre, right click included;
-#  - the Settings switch moves them both ways and picks the clock with the day.
+#  - the Settings switch moves them both ways and picks the clock with the day;
+#  - Settings shows the six designs while the bar has them, a tap changes the bar, and the fonts show for "No pill" only.
 # Real bar and faces, throwaway home. SHOT=<dir> saves pictures.
 #   bash quickshell/tests/qml/bartime.sh        exit 0 = pass
 set -u
@@ -36,11 +37,11 @@ ShellRoot {
     property int notif: 0
     Connections { target: IslandSvc.IslandState; function onToggleRequested(tab) { root.asked = tab } }
     FloatingWindow {
-        id: w; implicitWidth: 900; implicitHeight: 1000; color: "#0b0c0e"
-        Rectangle { id: shot; width: 900; height: 1000; color: "#175a7a"
+        id: w; implicitWidth: 900; implicitHeight: 1360; color: "#0b0c0e"
+        Rectangle { id: shot; width: 900; height: 1360; color: "#175a7a"
             StatusArea { id: bar; x: 200; y: 4; hostWindow: w; barWidth: 900; onToggleNotifCenter: root.notif++ }
-            SP.DateTimeCard { id: card; x: 20; y: 50; width: 700 }
-            Grid { id: faces; x: 20; y: 200; columns: 4; spacing: 8
+            SP.DateTimeCard { id: card; x: 20; y: 50; width: 486 }
+            Grid { id: faces; x: 20; y: 620; columns: 4; spacing: 8
                 Repeater { model: { var o = []; for (var r of D.ROWS) if (r.kind !== "notif") for (var d of r.designs) o.push([r.kind, d[0]]); return o }
                     Item { id: cell; required property var modelData; width: 210; height: 40
                         SP.FaceSample { id: fs; kind: cell.modelData[0]; look: cell.modelData[1] }
@@ -63,6 +64,20 @@ ShellRoot {
         return n;
     }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; for (var c of item.children || []) { var x = find(c, name); if (x) return x } return null }
+    // every text the user can see under an item, joined, without spaces
+    function words(item) { if (!item || !item.visible) return ""; var t = item.text !== undefined ? String(item.text) : ""; for (var c of item.children || []) t += words(c); return t.replace(/\s/g, "") }
+    property var designs: ["tiles", "light", "badge", "split", "plain", "twotone"]
+    property var widths: ({})
+    function checkDesign(key) {
+        var c = find(bar, "barClock-" + key), t = words(c), now = new Date();
+        if (!c) { bad.push("the bar does not show the design " + key); return }
+        var min = Qt.formatTime(now, "mm"), day = now.toLocaleString(Qt.locale("en_US"), "ddd d").replace(/\s/g, "");
+        if (t.indexOf(day) < 0 || t.indexOf(min) < 0 || (t.match(/:/g) || []).length !== 1) bad.push(key + " shows '" + t + "'");
+        if (c.implicitWidth < 80 || c.implicitWidth > 220 || c.implicitHeight > 28) bad.push(key + " is " + c.implicitWidth + "x" + c.implicitHeight);
+        if (c.parent.width < c.implicitWidth - 1) bad.push(key + " is wider than its place on the bar");
+        if (!find(card, "barDesign-" + key).on) bad.push(key + " is not marked in Settings");
+        if (find(card, "barFonts").visible !== (key === "plain")) bad.push("fonts with " + key);
+    }
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) shot.grabToImage(r => r.saveToFile(s + "/" + n + ".png")) }
     function each(f) { for (var c of faces.children) if (c.sample) f(c.sample, c.modelData.join(" ")) }
     property int step: 0
@@ -89,9 +104,17 @@ ShellRoot {
                 ShellConfig.options.topbar.notchVisible = true; S.Flags.islandRestClock = "off" },
         () => { if (!find(bar, "menubar-date").visible) bad.push("resting clock off: the date is nowhere");
                 S.Flags.islandRestClock = "twotone"; find(card, "islandTime").toggled(false) },
-        () => { if (!find(bar, "menubar-date").visible || S.Flags.islandShowsTime) bad.push("the switch did not bring them back") }
-    ]
-    Timer { interval: 700; repeat: true; running: true; onTriggered: {
+        () => { if (!find(bar, "menubar-date").visible || S.Flags.islandShowsTime) bad.push("the switch did not bring them back");
+                if (!find(card, "barDesign-twotone").on) bad.push("design 1 is not the default") }
+    ].concat([].concat.apply([], designs.map(k => [
+        () => tc.mouseClick(find(card, "barDesign-" + k)), () => { checkDesign(k); snap("design-" + k) }]))).concat([
+        () => tc.mouseClick(find(card, "barDesign-plain")),
+        () => { if (find(bar, "barTimePlain").font.family !== "Space Grotesk") bad.push("first font is not the default"); tc.mouseClick(find(card, "barFont-oxanium")) },
+        () => { if (find(bar, "barTimePlain").font.family !== "Oxanium" || find(bar, "barDayPlain").font.family !== "Oxanium") bad.push("the font pick did not reach the bar");
+                find(card, "islandTime").toggled(true) },
+        () => { if (find(card, "barDesign-plain").visible || find(card, "barFonts").visible) bad.push("designs show while the island has the time"); }
+    ])
+    Timer { interval: 450; repeat: true; running: true; onTriggered: {
         if (root.step < root.steps.length) { try { root.steps[root.step]() } catch (e) { root.bad.push("step " + root.step + ": " + e) } root.step++ }
         else { console.log(root.bad.length ? "BARTIME FAIL " + root.bad.join(" | ") : "BARTIME PASS"); Qt.quit() } } }
 }

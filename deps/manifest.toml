@@ -196,6 +196,21 @@ tier = "core"
 why = "more icons"
 
 [[package]]
+name = "ttf-roboto"
+tier = "optional"
+why = "Roboto Condensed: a font for the bar's date and time"
+
+[[package]]
+name = "otf-space-grotesk"
+tier = "optional"
+why = "a font for the bar's date and time (the default without a pill)"
+
+[[package]]
+name = "ttf-oxanium"
+tier = "optional"
+why = "a font for the bar's date and time"
+
+[[package]]
 name = "ttf-zen-kakugothic-new"
 tier = "core"
 why = "Japanese text in the interface (Theme.fontJp)"

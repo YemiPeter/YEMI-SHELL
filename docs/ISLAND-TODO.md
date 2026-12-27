@@ -228,6 +228,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | What | Setting | Choices (default first) |
       |---|---|---|
       | Date and time on the island, not the bar (Mac style) | `islandTime` | off, on (built 2026-12-28: Settings → Dynamic Island → Date and time) |
+      | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (built 2026-12-28, same card) |
+      | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (built 2026-12-28, shows for plain only) |
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
@@ -331,6 +333,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 Settings page stays as it is and is not released; the owner wants their own later.
 
 - [x] Date and time (2026-12-28): `Flags.islandShowsTime`, tested in `tests/qml/bartime.sh`.
+- [x] The date and time in the island's design (owner's picks 1, 3, 4, 5, 6, 7 of seven, 2026-12-28; 7 with four fonts):
+  `qi/yemi/barclock/`, picked in Settings → Dynamic Island → Date and time.
 - [x] Assistant (question mark) button removed (owner, 2026-12-28: "of no use"), and its "IA" switch on the Menu Bar page.
 - [ ] Notifications: the date no longer opens the notification centre at all (owner, 2026-12-28); the island's Notifications
   page has them. A button on the bar only if the owner asks for one.
@@ -350,6 +354,8 @@ Resting island:
 - [ ] **Date and time, bar or island** (Mac style): the bar has them and the closed island shows no clock, also with music, a
   timer, charging...; a click on the bar's date opens the island's Calendar, a second click closes it; no click on it
   opens notifications; Settings → Dynamic Island → Date and time moves them to the island and back.
+- [ ] **Date and time designs on the bar**: each of the six pictures in Settings changes the bar; No pill shows the four fonts;
+  the pills on light and dark wallpapers; a click on each still opens the Calendar.
 - [ ] 1. Resting clock. Nothing running.
 - [ ] 2. Music. Play a song; pause it; a long title; no cover.
 - [ ] 3. Timer. Start a short one; watch the last 10 seconds and the pop-up at the end.

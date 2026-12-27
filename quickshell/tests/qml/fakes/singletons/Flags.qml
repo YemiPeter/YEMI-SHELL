@@ -34,6 +34,8 @@ Singleton {
     property string islandMaterial: "dynamic"
     property string islandRestClock: "twotone"
     property bool islandTime: false
+    property string barClock: "twotone"
+    property string barClockFont: "grotesk"
     readonly property bool islandShowsTime: barStyle !== "quickintosh" || (islandTime && islandRestClock !== "off")
     property bool islandRestBattery: false
     property bool islandRestSmartBattery: false

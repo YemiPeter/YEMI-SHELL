@@ -4772,6 +4772,25 @@ def rosasolidblack(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosasolidblack)
 
+def barclock(s):
+    # the owner's designs for the date and time, in place of Quickintosh's line of text (Clock.qml)
+    s = add_import(s, 'import "../../../yemi/barclock" as YemiBar')
+    if 'YemiBar.BarClock' not in s:
+        old = '            Clock {\n                id: _clock\n                anchors.verticalCenter:parent.verticalCenter\n            }\n'
+        assert s.count(old) == 1, 'bar clock'
+        s = s.replace(old, '            // YEMI-Shell: the date and time in the island\'s design\n'
+                           '            SystemClock { id: barTick; precision: SystemClock.Minutes }\n'
+                           '            YemiBar.BarClock {\n                id: _clock\n                anchors.verticalCenter: parent.verticalCenter\n'
+                           '                look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont\n'
+                           '                now: barTick.date; showDate: ShellConfig.options.topbar.clockTextVisible; locale: Qt.locale(I18n.localeName)\n'
+                           '                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")\n            }\n')
+        old = '            implicitWidth: _clock.implicitWidth\n            implicitHeight: 24\n'
+        assert s.count(old) == 1, 'bar clock height'
+        s = s.replace(old, '            implicitWidth: _clock.implicitWidth\n            implicitHeight: _clock.implicitHeight\n')
+    return s
+
+patch('ui/topbar/statusarea/StatusArea.qml', barclock)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
