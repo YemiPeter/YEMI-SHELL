@@ -4536,6 +4536,15 @@ def rosatwotool(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosatwotool)
 
+def shelfcirclecolour(s):
+    # the round circle at the island's left has a body of its own, in the island's colour: no black disc over it
+    if 'YEMI-Shell: circle colour' in s:
+        return s
+    return _once(s, "radius:root.expanded && root.notification ? Math.min(32,height/2):height/2;color:'black'}",
+                 "radius:root.expanded && root.notification ? Math.min(32,height/2):height/2;color:root.satellite ? 'transparent':'black' /* YEMI-Shell: circle colour */}", 'circle colour')
+
+patch('island-shelf/ActivitySurface.qml', shelfcirclecolour)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
