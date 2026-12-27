@@ -60,6 +60,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- [ ] **The Mac style asks for "SF Pro Text", which is not installed** (2026-12-28): the bar's date (`statusarea/clock/Clock.qml`)
+      draws in Noto Sans instead. The owner is choosing a font or an island design for the date; other files that name it need the same.
+- [ ] **The installed Manrope cannot be used** (2026-12-28): it is split into subsets with the same family name
+      ("Manrope ExtraLight"), and Qt falls back to Noto Sans.
 - [ ] **`tests/qml/flags-shared.sh` is listed in AGENTS.md but is not in the repo** (2026-12-28): flags.json shared by two
       processes has no test. Find it or write it again.
 - [ ] Two at once on the resting island (2026-12-28): a Pomodoro has no circle of its own, so when a pop-up, a timer or a meeting has the island it is out of sight until that ends (rosa's left circle only knows the timer kind).
