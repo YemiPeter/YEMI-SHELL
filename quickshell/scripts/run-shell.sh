@@ -4,6 +4,9 @@
 # session checks (Wayland socket, wallpaper daemon) and then starts that service.
 set -u
 export RICE_HOME="${RICE_HOME:-$HOME/.config}"
+# The session's own PATH, so apps opened from the shell find ~/.cargo/bin, flatpak apps...; ~/.local/bin always.
+case ":${PATH:=/usr/local/bin:/usr/bin}:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
+export PATH
 # Native QML plugins built for the island style (qi/tools/build-native.sh), before any system copy.
 YEMI_QML="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"
 [ -d "$YEMI_QML" ] && export QML_IMPORT_PATH="$YEMI_QML${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
