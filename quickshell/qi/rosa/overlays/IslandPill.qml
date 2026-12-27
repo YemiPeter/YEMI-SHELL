@@ -516,7 +516,7 @@ Item {
                 look: QsSingletons.Flags.islandRestWaiting
                 items: Native.Waiting.items
                 accent: QsSingletons.Theme.vermLit
-                base: QsSingletons.IslandTint.pill
+                base: QsSingletons.IslandTint.pop
                 now: tick.date
                 opacity: pill.waitingShown ? 1 : 0
                 visible: opacity > 0.01
