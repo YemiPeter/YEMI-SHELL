@@ -104,19 +104,19 @@ Item {
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property bool dndSky: pill.dndShown && NotchRestJs.normDnd(QsSingletons.Flags.islandRestDnd) === "sky"
-    function hitsDndOff(p) { return pill.dndShown && dndFace.hitsOff(p) }
+    function hitsDndOff(p) { return pill.dndShown && !pill.netHeld && dndFace.hitsOff(p) }
     // YEMI-Shell: awake face (Stay awake on while the island rests)
     readonly property bool awakeShown: QsSingletons.Flags.islandRestAwake !== "off" && Native.KeepAwake.resting && !pill.progressShown && !pill.hotShown && !pill.lowShown && !pill.dndShown
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property real awakeLevel: awakeFace.level
     readonly property bool awakeCoffee: pill.awakeShown && NotchRestJs.normAwake(QsSingletons.Flags.islandRestAwake) === "coffee"
-    function hitsAwakeOff(p) { return pill.awakeShown && awakeFace.hitsOff(p) }
+    function hitsAwakeOff(p) { return pill.awakeShown && !pill.netHeld && awakeFace.hitsOff(p) }
     // YEMI-Shell: waiting face (notifications not seen yet while the island rests)
-    readonly property bool waitingShown: QsSingletons.Flags.islandRestWaiting !== "off" && Native.Waiting.resting && !pill.progressShown && !pill.hotShown && !pill.lowShown && !pill.dndShown && !pill.awakeShown
+    readonly property bool waitingShown: QsSingletons.Flags.islandRestWaiting !== "off" && Native.Waiting.resting && !pill.netHeld && !pill.progressShown && !pill.hotShown && !pill.lowShown && !pill.dndShown && !pill.awakeShown
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
-    function hitsWaitingClear(p) { return pill.waitingShown && waitingFace.hitsClear(p) }
+    function hitsWaitingClear(p) { return pill.waitingShown && waitingFace.hitsClear(p) } // YEMI-Shell: under the held Wi-Fi strip nothing can be pressed
     // YEMI-Shell: charge face (plugged in while the island rests)
     readonly property var chargeInfo: chargeFace // YEMI-Shell: charge info
     readonly property bool chargeShown: QsSingletons.Flags.islandRestCharge !== "off" && !pill.waitingShown && !pill.progressShown && !pill.hotShown && !pill.dndShown && !pill.awakeShown && !RestUP.UPower.onBattery

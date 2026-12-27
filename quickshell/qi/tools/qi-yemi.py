@@ -4350,6 +4350,28 @@ def rosaseenopened(s):
 
 patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosaseenopened)
 
+# Found 2026-12-27: "No internet" stays on the resting island, over every resting face. It was cut off at the bottom (the bar's
+# height), and a press on it could reach a key of the face underneath (Turn off, Clear).
+def rosanetheldpill(s):
+    if 'YEMI-Shell: under the held Wi-Fi strip' not in s:
+        for old, new in ((' && dndFace.hitsOff(p)', ' && !pill.netHeld && dndFace.hitsOff(p)'), (' && awakeFace.hitsOff(p)', ' && !pill.netHeld && awakeFace.hitsOff(p)'),
+                         ('Native.Waiting.resting && ', 'Native.Waiting.resting && !pill.netHeld && '),
+                         (' && waitingFace.hitsClear(p) }\n', ' && waitingFace.hitsClear(p) } // YEMI-Shell: under the held Wi-Fi strip nothing can be pressed\n')):
+            assert s.count(old) == 1, 'net held ' + old
+            s = s.replace(old, new)
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosanetheldpill)
+
+def rosanetheldwin(s):
+    old = 'win.restProgress || win.restWaiting)'
+    if 'win.restWaiting || pill.netHeld)' not in s:
+        assert s.count(old) == 1, 'net held tall'
+        s = s.replace(old, 'win.restProgress || win.restWaiting || pill.netHeld)')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosanetheldwin)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
