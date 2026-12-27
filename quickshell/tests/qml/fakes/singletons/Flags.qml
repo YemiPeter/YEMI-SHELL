@@ -33,6 +33,8 @@ Singleton {
     property bool islandBluetoothCard: true
     property string islandMaterial: "dynamic"
     property string islandRestClock: "twotone"
+    property bool islandTime: false
+    readonly property bool islandShowsTime: barStyle !== "quickintosh" || (islandTime && islandRestClock !== "off")
     property bool islandRestBattery: false
     property bool islandRestSmartBattery: false
     property string islandRestMusic: "clock"

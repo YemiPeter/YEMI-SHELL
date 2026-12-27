@@ -121,6 +121,7 @@ bash quickshell/tests/qml/carddesigns.sh               # the island's edit key (
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
 bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)
 bash quickshell/tests/qml/notifpop.sh                  # a notification arriving on the island: drop card (default), glance, stack; banners off
+bash quickshell/tests/qml/bartime.sh                   # Mac style: date and time on the bar or the island, never both; the date opens the island's Calendar
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
 ```
 
@@ -165,8 +166,7 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 
 ## Known open items (full list in `docs/NOT-DONE.md`)
 
-Main work from the 2026-12-22 review (details in `docs/NOT-DONE.md`, "From the full review"): three QML
-suites fail (`qi-all`, `qi-rosa`, `qi-settings`, cause not found yet); `yemi-shell.service` cuts the PATH that
+Main work from the 2026-12-22 review (details in `docs/NOT-DONE.md`, "From the full review"): `yemi-shell.service` cuts the PATH that
 apps opened from the shell get; the live log is flooded by rosa's caps-lock poll and the Mac style's fullscreen
 check; Quickintosh code calls tools under a hard-coded `/home/yemi/.cache/yemi-qi/...` that does not exist;
 the installer knows nothing of `islandd`, the native plugin, the patched Quickshell or the service.

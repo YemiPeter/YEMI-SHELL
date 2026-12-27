@@ -21,3 +21,12 @@ test("the Original Island is parked: the Island and Mac styles always show the D
     assert.equal(S.ORIGINAL_ISLAND_PARKED, true);
     for (const v of ["island", "notch", "rosa", undefined, ""]) assert.equal(S.islandKind(v), "rosa");
 });
+
+test("the date and time are on the bar or on the island, never both (Mac); always on the island where there is no bar", () => {
+    assert.equal(S.islandShowsTime("quickintosh", false, "twotone"), false);
+    assert.equal(S.islandShowsTime("quickintosh", undefined, "twotone"), false);
+    assert.equal(S.islandShowsTime("quickintosh", true, "day"), true);
+    // resting clock off: the island has nowhere to show them, so the bar keeps them
+    assert.equal(S.islandShowsTime("quickintosh", true, "off"), false);
+    for (const on of [true, false]) assert.equal(S.islandShowsTime("island", on, "twotone"), true);
+});

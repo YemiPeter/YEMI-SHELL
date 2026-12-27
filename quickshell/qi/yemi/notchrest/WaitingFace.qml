@@ -17,6 +17,7 @@ Item {
     property color accent: "#bcaee0"
     property color base: "#1d1e24"           // the island's own colour, for the gap between two icons
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property string face: R.normWaiting(look)
@@ -60,7 +61,7 @@ Item {
                 Rectangle { required property var modelData; required property int index; x: (index * 15 - 2) * wf.k; y: -2 * wf.k; z: 9 - index
                     width: 28 * wf.k; height: width; radius: 9 * wf.k; color: wf.base
                     App { anchors.centerIn: parent; item: parent.modelData } } } }
-        Row { visible: wf.face === "apps"; spacing: 1; anchors.verticalCenter: parent.verticalCenter
+        Row { visible: wf.showTime && wf.face === "apps"; spacing: 1; anchors.verticalCenter: parent.verticalCenter
             T { text: wf.p.h; font.pixelSize: 17 * wf.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * wf.k; font.weight: Font.Bold; color: wf.accent }
             T { text: wf.p.m; font.pixelSize: 17 * wf.k; font.weight: Font.Medium; color: "#a8aaa8" } }

@@ -18,6 +18,7 @@ Item {
     property color tint: "#ff8fa8"
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38        // everything scales with the island's height
     readonly property var p: R.parts(now)
@@ -107,7 +108,7 @@ Item {
                 Cover { anchors.centerIn: parent; s: parent.width - 6 * mf.k; round: true } }
         }
         // the middle
-        Clock { visible: mf.look === "clock" || mf.look === "glow"; anchors.verticalCenter: parent.verticalCenter }
+        Clock { visible: mf.showTime && (mf.look === "clock" || mf.look === "glow"); anchors.verticalCenter: parent.verticalCenter }
         Column { visible: mf.look === "song"; anchors.verticalCenter: parent.verticalCenter; spacing: -2
             T { objectName: "musicTitle"; text: R.title(mf.songTitle, 22); font.pixelSize: 14 * mf.k; width: Math.min(implicitWidth, 170 * mf.k) }
             Text { text: R.title(mf.artist, 26); visible: mf.artist !== ""; color: "#9a98a3"; font.family: "Inter Display"; font.pixelSize: 11.5 * mf.k; font.weight: Font.Medium

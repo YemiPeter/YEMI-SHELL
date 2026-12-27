@@ -12,6 +12,7 @@ import "../../yemi/notchosd" as NotchOsd
 import "../../yemi/notchpower" as NotchPower
 import "../../yemi/notchnotifpop" as NotchNotifPop
 import "../../yemi/notchevents" as NotchEvents
+import "../../../singletons" as QsSingletons
 
 Item {
     id: body
@@ -69,7 +70,7 @@ Item {
         case "notif":  return "󰂚";
         case "timer":  return "󰔛";
         case "media":  return "󰎈";
-        case "clock":  return IslandConfig.on("clock") ? "󰥔" : "";
+        case "clock":  return QsSingletons.Flags.islandShowsTime /* YEMI-Shell */ && IslandConfig.on("clock") ? "󰥔" : "";
         case "bt":     return Bt.connectedCount > 0 ? Bt.icon(Bt.primary) : "󰂲";
         case "peri":   return Peripherals.glyph !== "" ? Peripherals.glyph : "󰍽";
         case "power":  return Power.glyph;
@@ -91,7 +92,7 @@ Item {
         case "timer":  return Timers.soonest ? Timers.clock(Timers.left(Timers.soonest))
                                              : "";
         case "media":  return Media.title !== "" ? Media.title : Media.label;
-        case "clock":  return IslandConfig.on("clock") ? I18n.date(clockTick.date, "HH:mm") : "";
+        case "clock":  return QsSingletons.Flags.islandShowsTime /* YEMI-Shell */ && IslandConfig.on("clock") ? I18n.date(clockTick.date, "HH:mm") : "";
         case "bt":     return Bt.connectedCount > 0 ? Bt.label(Bt.primary)
                                                     : I18n.t("isle.bt.gone");
         case "peri":   return Peripherals.model !== "" ? Peripherals.model

@@ -109,6 +109,9 @@ Singleton {
     property alias islandBluetoothCard: adapter.islandBluetoothCard
     property alias islandMaterial: adapter.islandMaterial
     property alias islandRestClock: adapter.islandRestClock
+    property alias islandTime: adapter.islandTime
+    // The date and time are on the island (true) or on the bar's right side (false), never both (modules/island/lib/style.js).
+    readonly property bool islandShowsTime: Style.islandShowsTime(adapter.barStyle, adapter.islandTime, adapter.islandRestClock)
     property alias islandRestBattery: adapter.islandRestBattery
     property alias islandRestSmartBattery: adapter.islandRestSmartBattery
     property alias islandRestMusic: adapter.islandRestMusic
@@ -334,6 +337,7 @@ Singleton {
             property bool islandBluetoothCard: true
             property string islandMaterial: "dynamic"
             property string islandRestClock: "twotone"
+            property bool islandTime: false
             property bool islandRestBattery: false
             property bool islandRestSmartBattery: false
             property string islandRestMusic: "clock"

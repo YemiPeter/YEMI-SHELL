@@ -13,6 +13,7 @@ Item {
     property int held: 0
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property string face: R.normDnd(look)
@@ -23,7 +24,7 @@ Item {
         var q = df.key.mapFromItem(null, pt.x, pt.y);
         return q.x >= -4 && q.y >= -8 && q.x <= df.key.width + 4 && q.y <= df.key.height + 8;
     }
-    implicitWidth: face === "sky" ? clock.implicitWidth + 2 * R.SKY_SIDE * k : row.implicitWidth
+    implicitWidth: face === "sky" ? (df.showTime ? clock.implicitWidth : 0) + 2 * R.SKY_SIDE * k : row.implicitWidth
     implicitHeight: h
 
     component T: Text { color: "#f0f0f2"; font.family: "Inter Display"; font.pixelSize: 14 * df.k; font.weight: Font.DemiBold; font.features: { "tnum": 1 }; anchors.verticalCenter: parent.verticalCenter }
@@ -48,7 +49,7 @@ Item {
             Repeater { model: R.lights(df.held)
                 Rectangle { width: 7 * df.k; height: width; radius: width / 2; color: "#ffe066"; anchors.verticalCenter: parent.verticalCenter
                     Rectangle { anchors.centerIn: parent; width: 13 * df.k; height: width; radius: width / 2; color: "#30ffe066" } } } }
-        Clock { id: clock; anchors.horizontalCenter: parent.horizontalCenter }
+        Clock { id: clock; visible: df.showTime; anchors.horizontalCenter: parent.horizontalCenter }
         Moon { s: 24; ink: "#fff3bf"; anchors.right: parent.right; anchors.rightMargin: 4 * df.k } }
 
     Row {
@@ -76,7 +77,7 @@ Item {
                 Text { anchors.centerIn: parent; text: "\u{f0594}"; font.family: ST.ICON_FONT; font.pixelSize: 14 * df.k; color: "#5f3dc4" } } }
 
         // bell: the clock, the bell, the held ones peeking out behind it
-        Clock { visible: df.face === "bell" }
+        Clock { visible: df.showTime && (df.face === "bell") }
         Item { id: bell; objectName: "dndBell"; visible: df.face === "bell"; anchors.verticalCenter: parent.verticalCenter
             readonly property int behind: Math.min(3, df.held)
             width: (26 + behind * 6) * df.k; height: 26 * df.k

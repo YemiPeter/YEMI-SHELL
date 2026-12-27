@@ -14,6 +14,7 @@ Item {
     property color accent: "#bcaee0"
     property color well: "#141915"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property color teal: "#38d9a9"
@@ -50,7 +51,7 @@ Item {
             text: R.countdown(sw.secs); font.pixelSize: 19 * sw.k; font.weight: Font.Bold; color: sw.teal }
 
         // 2 chip: the clock stays, the stopwatch on a teal chip
-        Row { visible: sw.look === "chip"; anchors.verticalCenter: parent.verticalCenter; spacing: 1
+        Row { visible: sw.showTime && (sw.look === "chip"); anchors.verticalCenter: parent.verticalCenter; spacing: 1
             T { text: sw.p.h; font.pixelSize: 17 * sw.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * sw.k; font.weight: Font.Bold; color: sw.accent }
             T { text: sw.p.m; font.pixelSize: 17 * sw.k; font.weight: Font.Medium; color: "#a8aaa8" } }

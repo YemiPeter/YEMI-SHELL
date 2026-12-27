@@ -16,6 +16,7 @@ Item {
     property double end: 0
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property string face: R.normAwake(look)
@@ -60,7 +61,7 @@ Item {
                     ShapePath { strokeColor: "white"; strokeWidth: 1.4 * af.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap; startX: 2 * af.k; startY: 8 * af.k
                         PathCubic { x: 2 * af.k; y: 1 * af.k; control1X: -1.5 * af.k; control1Y: 5.5 * af.k; control2X: 5.5 * af.k; control2Y: 3.5 * af.k } } } } }
 
-        Row { objectName: "awakeClock"; visible: af.face === "cup" || af.face === "coffee"; spacing: 1; height: parent.height
+        Row { objectName: "awakeClock"; visible: af.showTime && (af.face === "cup" || af.face === "coffee"); spacing: 1; height: parent.height
             T { text: af.p.h; font.pixelSize: 17 * af.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * af.k; font.weight: Font.Bold; color: af.face === "coffee" ? "#f0f0f2" : af.accent }
             T { text: af.p.m; font.pixelSize: 17 * af.k; font.weight: Font.Medium; color: af.face === "coffee" ? "#ffe8cc" : "#a8aaa8" } }

@@ -17,6 +17,7 @@ Item {
     property real secsToFull: 0
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property bool low: mode === "low"
@@ -47,7 +48,7 @@ Item {
         spacing: (cf.look === "battery" ? 12 : cf.look === "liquid" ? 8 : 9) * cf.k
 
         // 1 bolt / 2 battery / 4 liquid: the clock first
-        Clock { visible: cf.look === "bolt" || cf.look === "battery" || cf.look === "liquid"; anchors.verticalCenter: parent.verticalCenter }
+        Clock { visible: cf.showTime && (cf.look === "bolt" || cf.look === "battery" || cf.look === "liquid"); anchors.verticalCenter: parent.verticalCenter }
         G { objectName: "chargeBolt"; visible: cf.look === "bolt" && !cf.low; anchors.verticalCenter: parent.verticalCenter; font.pixelSize: 17 * cf.k; color: cf.tint
             SequentialAnimation on opacity { running: cf.visible && cf.look === "bolt" && !cf.low && !cf.full; loops: Animation.Infinite
                 NumberAnimation { to: 0.45; duration: 900; easing.type: Easing.InOutSine }

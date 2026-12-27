@@ -140,7 +140,8 @@ Item {
         && (pill.timerShown || pill.stopwatchShown || pill.pomoShown || pill.meetingShown)
     readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent && !pill.chargeShown && !pill.lowShown && !pill.hotShown && !pill.dndShown && !pill.awakeShown && !pill.progressShown && !pill.waitingShown
-    readonly property bool hideClock: !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
+    // YEMI-Shell: time place (the bar has the time: no clock on the island)
+    readonly property bool hideClock: !QsSingletons.Flags.islandShowsTime || !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
 
     IdleMonitor {
         enabled: !IslandBus.locked
@@ -485,6 +486,7 @@ Item {
                 secs: Recorder.elapsed
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.recordShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -504,6 +506,7 @@ Item {
                 muted: QsSvcBt.Audio.micMuted
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.micCamShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -519,6 +522,7 @@ Item {
                 job: Native.Progress.job
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.progressShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -534,6 +538,7 @@ Item {
                 accent: QsSingletons.Theme.vermLit
                 base: QsSingletons.IslandTint.pop
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.waitingShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -550,6 +555,7 @@ Item {
                 end: Native.KeepAwake.restEnd
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.awakeShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -564,6 +570,7 @@ Item {
                 held: Dnd.held
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.dndShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -580,6 +587,7 @@ Item {
                 hasFan: QsSvcBt.Heat.hasFan
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.hotShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -597,6 +605,7 @@ Item {
                 secsToFull: RestUP.UPower.displayDevice ? RestUP.UPower.displayDevice.timeToFull : 0
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.chargeShown || pill.lowShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -630,6 +639,7 @@ Item {
                 running: !Native.PomodoroState.t.pomodoroPaused
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.pomoShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -645,6 +655,7 @@ Item {
                 accent: QsSingletons.Theme.vermLit
                 well: QsSingletons.IslandTint.well
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.stopwatchShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -663,6 +674,7 @@ Item {
                 accent: QsSingletons.Theme.vermLit
                 well: QsSingletons.IslandTint.well
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.timerShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -681,6 +693,7 @@ Item {
                 tint: pill.mediaTint
                 accent: QsSingletons.Theme.vermLit
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.musicShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
@@ -692,6 +705,7 @@ Item {
                 h: pill.height
                 look: QsSingletons.Flags.islandRestClock
                 now: tick.date
+                showTime: QsSingletons.Flags.islandShowsTime
                 hasBattery: !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
                 pct: RestUP.UPower.displayDevice ? Math.round(RestUP.UPower.displayDevice.percentage * 100) : 0
                 charging: !RestUP.UPower.onBattery

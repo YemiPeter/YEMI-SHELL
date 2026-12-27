@@ -14,6 +14,8 @@ import qs.qi.ui.topbar.statusarea.battery
 import qs.qi.ui.topbar.statusarea.bluetooth
 import qs.qi.ui.topbar.statusarea.wifi
 import qs.qi.ui.topbar.statusarea.clock
+import "../../../../modules/island/services" as IslandSvc
+import "../../../../singletons" as QsSingletons
 
 RowLayout {
     id: root
@@ -257,7 +259,9 @@ RowLayout {
         Item {
             id: _clockWrap
             Layout.alignment: Qt.AlignVCenter
-            visible: ShellConfig.options.topbar.clockVisible
+            // YEMI-Shell: bar date (gone while the island shows the date and time)
+            objectName: "menubar-date"
+            visible: ShellConfig.options.topbar.clockVisible && !QsSingletons.Flags.islandShowsTime
             implicitWidth: _clock.implicitWidth
             implicitHeight: 24
 
@@ -270,7 +274,8 @@ RowLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape:  Qt.PointingHandCursor
-                onClicked:    root.toggleNotifCenter()
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => { if (mouse.button === Qt.RightButton) root.toggleNotifCenter(); else IslandSvc.IslandState.toggleRequested("calendar") }
                 onEntered: _clock.opacity=0.7
                 onExited: _clock.opacity=1
             }

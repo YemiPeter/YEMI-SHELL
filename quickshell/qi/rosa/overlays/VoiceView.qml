@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell
 import qs.qi.rosa.services
+import "../../../singletons" as QsSingletons
 Item {
     id: view
     property bool expanded: false
@@ -12,7 +13,7 @@ Item {
     property var person: VoiceCalls.speaker
     property bool keepWave: false
     readonly property bool classic: IslandConfig.s("voiceClassic")
-    readonly property bool classicClock: classic && IslandConfig.s("voiceClock") && IslandConfig.on("clock")
+    readonly property bool classicClock: QsSingletons.Flags.islandShowsTime /* YEMI-Shell */ && classic && IslandConfig.s("voiceClock") && IslandConfig.on("clock")
     readonly property bool compact: !expanded && !bubble
     readonly property int avatarSize:classic ? 40 : Math.max(48, Math.min(80, IslandConfig.s("voiceAvatarSize")))
     readonly property string guild: IslandConfig.s("voiceGuild") ? VoiceCalls.call?.guild || "" : ""

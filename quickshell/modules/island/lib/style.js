@@ -23,3 +23,12 @@ function islandKind(v) {
     if (ORIGINAL_ISLAND_PARKED) return "rosa";
     return v === "rosa" ? "rosa" : "island";
 }
+
+// Who shows the date and time (owner, 2026-12-28): never both. In the Mac style the bar's right side has them and the
+// closed island shows no clock, unless "Date and time on the island" is on (Flags.islandTime): then the island has them
+// and the bar's go. With the resting clock off the island has nowhere to show them, so they stay on the bar.
+// The Dynamic Island style has no bar, so there the island always shows them.
+function islandShowsTime(barStyle, islandTime, restClock) {
+    if (normalizeBarStyle(barStyle) !== "quickintosh") return true;
+    return islandTime === true && restClock !== "off";
+}

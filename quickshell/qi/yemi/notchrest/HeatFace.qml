@@ -15,6 +15,7 @@ Item {
     property bool hasFan: true
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property string face: R.normHot(look)
@@ -34,7 +35,7 @@ Item {
         spacing: 9 * hf.k
 
         // chip and embers keep the clock
-        Row { visible: hf.face === "chip" || hf.face === "embers"; spacing: 1; anchors.verticalCenter: parent.verticalCenter
+        Row { visible: hf.showTime && (hf.face === "chip" || hf.face === "embers"); spacing: 1; anchors.verticalCenter: parent.verticalCenter
             T { text: hf.p.h; font.pixelSize: 17 * hf.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * hf.k; font.weight: Font.Bold; color: hf.accent }
             T { text: hf.p.m; font.pixelSize: 17 * hf.k; font.weight: Font.Medium; color: hf.face === "embers" ? "#f0f0f2" : "#a8aaa8" } }

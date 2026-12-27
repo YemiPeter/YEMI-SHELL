@@ -17,6 +17,7 @@ Item {
     property bool muted: false
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property string face: R.normMicCam(look)
@@ -56,7 +57,7 @@ Item {
         spacing: 9 * mc.k
 
         // badges: the clock, then a badge for each
-        Row { visible: mc.face === "badges"; spacing: 1; height: parent.height
+        Row { visible: mc.showTime && (mc.face === "badges"); spacing: 1; height: parent.height
             T { text: mc.p.h; font.pixelSize: 17 * mc.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * mc.k; font.weight: Font.Bold; color: mc.accent }
             T { text: mc.p.m; font.pixelSize: 17 * mc.k; font.weight: Font.Medium; color: "#a8aaa8" } }

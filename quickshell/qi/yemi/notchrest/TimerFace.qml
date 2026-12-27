@@ -17,6 +17,7 @@ Item {
     property color accent: "#bcaee0"
     property color well: "#141915"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property bool urgent: urgentOn && R.urgent(secsLeft, running)
@@ -48,7 +49,7 @@ Item {
                     PathAngleArc { centerX: ring.c; centerY: ring.c; radiusX: ring.r; radiusY: ring.r; startAngle: -90; sweepAngle: 360 * Math.max(0, Math.min(1, tf.level)) } } }
             G { anchors.centerIn: parent; font.pixelSize: 13 * tf.k; color: tf.tint } }
         // 2 chip: the clock stays
-        Row { visible: tf.look === "chip"; anchors.verticalCenter: parent.verticalCenter; spacing: 1
+        Row { visible: tf.showTime && (tf.look === "chip"); anchors.verticalCenter: parent.verticalCenter; spacing: 1
             T { text: tf.p.h; font.pixelSize: 17 * tf.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * tf.k; font.weight: Font.Bold; color: tf.accent }
             T { text: tf.p.m; font.pixelSize: 17 * tf.k; font.weight: Font.Medium; color: "#a8aaa8" } }

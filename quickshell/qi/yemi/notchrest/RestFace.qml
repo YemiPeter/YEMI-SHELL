@@ -9,6 +9,7 @@ Item {
     id: face
     property string look: "twotone"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property int pct: 0
     property bool charging: false
     property bool hasBattery: false
@@ -50,6 +51,7 @@ Item {
         // ── the clock ──
         Item {
             id: clock
+            visible: face.showTime
             objectName: "restClock-" + face.look
             anchors.verticalCenter: parent.verticalCenter
             width: (face.look === "twotone" ? twotone : face.look === "day" ? day : face.look === "tiles" ? tiles : light).implicitWidth

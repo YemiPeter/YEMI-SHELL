@@ -11,6 +11,7 @@ Item {
     property int secs: 0
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     property bool beside: false     // music is playing too: only the time and a red dot (owner, 2026-12-27)
@@ -40,7 +41,7 @@ Item {
         height: parent.height
         spacing: 9 * rf.k
 
-        Row { visible: rf.face === "chip" || rf.face === "beside"; spacing: 1; anchors.verticalCenter: parent.verticalCenter
+        Row { visible: rf.showTime && (rf.face === "chip" || rf.face === "beside"); spacing: 1; anchors.verticalCenter: parent.verticalCenter
             T { text: rf.p.h; font.pixelSize: 17 * rf.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * rf.k; font.weight: Font.Bold; color: rf.accent }
             T { text: rf.p.m; font.pixelSize: 17 * rf.k; font.weight: Font.Medium; color: "#a8aaa8" } }

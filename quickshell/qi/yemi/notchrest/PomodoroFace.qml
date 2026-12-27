@@ -17,6 +17,7 @@ Item {
     property bool running: true
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property bool onBreak: R.isBreak(phase)
@@ -58,7 +59,7 @@ Item {
                     color: full ? pf.tint : index === pf.filled ? Qt.alpha(pf.tint, 0.5) : "#33ffffff" } } }
 
         // 2 chip: the clock stays, the phase and time on a chip
-        Row { visible: pf.look === "chip"; anchors.verticalCenter: parent.verticalCenter; spacing: 1
+        Row { visible: pf.showTime && (pf.look === "chip"); anchors.verticalCenter: parent.verticalCenter; spacing: 1
             T { text: pf.p.h; font.pixelSize: 17 * pf.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * pf.k; font.weight: Font.Bold; color: pf.accent }
             T { text: pf.p.m; font.pixelSize: 17 * pf.k; font.weight: Font.Medium; color: "#a8aaa8" } }

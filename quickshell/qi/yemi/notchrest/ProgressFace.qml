@@ -14,6 +14,7 @@ Item {
     property var job: ({ src: "download", name: "", part: -1, bytes: 0 })
     property color accent: "#bcaee0"
     property date now: new Date()
+    property bool showTime: true          // off: the bar shows the time, so no clock here (Flags.islandShowsTime)
     property real h: 38
     readonly property real k: h / 38
     readonly property string face: R.normProgress(look)
@@ -53,7 +54,7 @@ Item {
                 ShapePath { strokeColor: "#e9ecef"; strokeWidth: 1.8 * pf.k; fillColor: "transparent"; capStyle: ShapePath.RoundCap; startX: 3 * pf.k; startY: 15 * pf.k
                     PathLine { x: 3 * pf.k; y: 25 * pf.k } PathArc { x: 9 * pf.k; y: 31 * pf.k; radiusX: 6 * pf.k; radiusY: 6 * pf.k; direction: PathArc.Counterclockwise }
                     PathLine { x: 25 * pf.k; y: 31 * pf.k } PathArc { x: 31 * pf.k; y: 25 * pf.k; radiusX: 6 * pf.k; radiusY: 6 * pf.k; direction: PathArc.Counterclockwise } PathLine { x: 31 * pf.k; y: 15 * pf.k } } } }
-        Row { visible: pf.face === "bits"; spacing: 1; height: parent.height
+        Row { visible: pf.showTime && (pf.face === "bits"); spacing: 1; height: parent.height
             T { text: pf.p.h; font.pixelSize: 17 * pf.k; font.weight: Font.Bold }
             T { text: ":"; font.pixelSize: 17 * pf.k; font.weight: Font.Bold; color: pf.accent }
             T { text: pf.p.m; font.pixelSize: 17 * pf.k; font.weight: Font.Medium; color: "#a8aaa8" } }

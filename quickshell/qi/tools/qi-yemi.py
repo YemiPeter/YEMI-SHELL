@@ -4610,6 +4610,68 @@ def rosafocuswin(s):
 
 patch('rosa/overlays/Island.qml', rosafocuswin)
 
+# Owner, 2026-12-28: the date and time are on the bar's right side or on the island, never both (Flags.islandShowsTime).
+# While the bar has them no closed-island face draws a clock; a click on the bar's date opens the island's Calendar card
+# (it opened the notification centre, which a right click still does).
+def rosatimeplace(s):
+    if 'YEMI-Shell: time place' not in s:
+        old = '    readonly property bool hideClock: !IslandConfig.on("clock")'
+        assert s.count(old) == 1, 'hideClock'
+        s = s.replace(old, '    // YEMI-Shell: time place (the bar has the time: no clock on the island)\n'
+                           '    readonly property bool hideClock: !QsSingletons.Flags.islandShowsTime || !IslandConfig.on("clock")')
+        assert s.count('                now: tick.date\n') >= 12, 'faces'
+        s = s.replace('                now: tick.date\n', '                now: tick.date\n                showTime: QsSingletons.Flags.islandShowsTime\n')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosatimeplace)
+
+def rosabodytime(s):
+    s = add_import(s, 'import "../../../singletons" as QsSingletons')
+    if 'islandShowsTime' not in s:
+        old = 'case "clock":  return IslandConfig.on("clock") ?'
+        assert s.count(old) == 2, 'body clock'
+        s = s.replace(old, 'case "clock":  return QsSingletons.Flags.islandShowsTime /* YEMI-Shell */ && IslandConfig.on("clock") ?')
+    return s
+
+patch('rosa/overlays/IslandBody.qml', rosabodytime)
+
+def rosavoicetime(s):
+    s = add_import(s, 'import "../../../singletons" as QsSingletons')
+    if 'islandShowsTime' not in s:
+        old = 'classicClock: classic && '
+        assert s.count(old) == 1, 'voice clock'
+        s = s.replace(old, 'classicClock: QsSingletons.Flags.islandShowsTime /* YEMI-Shell */ && classic && ')
+    return s
+
+patch('rosa/overlays/VoiceView.qml', rosavoicetime)
+
+def bardate(s):
+    s = add_import(s, 'import "../../../../modules/island/services" as IslandSvc')
+    s = add_import(s, 'import "../../../../singletons" as QsSingletons')
+    if 'YEMI-Shell: bar date' not in s:
+        old = '            visible: ShellConfig.options.topbar.clockVisible\n'
+        assert s.count(old) == 1, 'clock visible'
+        s = s.replace(old, '            // YEMI-Shell: bar date (gone while the island shows the date and time)\n'
+                           '            objectName: "menubar-date"\n'
+                           '            visible: ShellConfig.options.topbar.clockVisible && !QsSingletons.Flags.islandShowsTime\n')
+        old = '                onClicked:    root.toggleNotifCenter()\n'
+        assert s.count(old) == 1, 'clock click'
+        s = s.replace(old, '                acceptedButtons: Qt.LeftButton | Qt.RightButton\n'
+                           '                onClicked: mouse => { if (mouse.button === Qt.RightButton) root.toggleNotifCenter(); else IslandSvc.IslandState.toggleRequested("calendar") }\n')
+    return s
+
+patch('ui/topbar/statusarea/StatusArea.qml', bardate)
+
+def rosadatetimecard(s):
+    if 'YemiCards.DateTimeCard' in s:
+        return s
+    a = '    // YEMI-Shell: every closed-island design, with pictures\n'
+    assert s.count(a) == 1, 'island designs card'
+    return s.replace(a, '    // YEMI-Shell: date and time, on the bar or on the island (Mac style: the only one with a bar beside the island)\n'
+                     '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }\n' + a)
+
+patch('ui/settings/pages/RosaPage.qml', rosadatetimecard)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
