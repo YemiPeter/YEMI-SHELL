@@ -115,6 +115,7 @@ bash quickshell/tests/qml/notchnet.sh                  # island Wi-Fi and Blueto
 bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Choice, Toggle, Section), the Settings frame in look A, pages left as they are
 bash quickshell/tests/qml/chooseisland.sh              # Settings → Dynamic Island card 2 (stand-in island settings): shape tiles, resting look, material, open size, other screens
 bash quickshell/tests/qml/islanddesigns.sh             # Settings → Dynamic Island → Island designs: 15 lines, every design draws, a pick writes its setting, still when closed
+bash quickshell/tests/qml/islandpage.sh                 # Settings → Dynamic Island, the rest: General, Pop-ups, Battery and timer, Calls, open-island cards, Animations, Advanced
 bash quickshell/tests/qml/carddesigns.sh               # the island's edit key (corner) and the row of layouts it opens; needs carddesigns.js to match each card
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
 bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)

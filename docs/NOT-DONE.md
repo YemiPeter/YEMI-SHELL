@@ -60,8 +60,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
-- [ ] **Settings → Dynamic Island, old sections (read in the code 2026-12-27, not clicked):** "Customize shelf" runs `quickintosh ipc ...`, a command that is not on the shell's PATH; "Offer camera in profile tile" (`dashboardCamera`) is read by nothing; "Open dashboard with right click" (`dashboardEnabled`) really gates every way of opening the island (`IslandWindow.qml:133,143,158`), so off means it never opens; "Use enhanced Dynamic Island" writes `islandProvider`, which `QuickintoshRoot.qml:436` binds to "rosa". Decide with the owner when those cards are designed.
-- [ ] **Advanced (same page) shows 123 raw controls** in seven groups. Read by nothing: `floatingPlayerSize`, `shelfLyricsBlank`, `hideFull` ("hide in full screen"), `voiceJoin`, `voiceMax`. `shelfOpenOnHover` doubles "Opens on" in card 2.
+- [x] Settings → Dynamic Island: rosa's old sections had switches that did nothing (Customize shelf, camera in profile tile) or were mislabelled ("Open dashboard with right click" stopped the island opening at all), and Advanced showed 123 raw controls, five read by nothing. Replaced by the owner's cards 2026-12-27 (patch `rosawholepage`); saved values stay.
+- [ ] **"Shake dragged files" cannot work yet:** `ShelfState.qml:162` waits for a Hyprland event `quickintosh-drag-shake` that nothing in the repo sends (it came from their compositor plugin; no Hyprland plugin is loaded). So its switch is not on the Settings page. It needs its own shake detection first.
+- [ ] Pop-ups with no switch: low battery (on purpose), "while you were away", system updates, a meeting starting, a file added to the tray (`flash(..., true)` with no `src*` setting).
+- [ ] Settings → Dynamic Island → Advanced → Position moves the closed island only; the open island is always centred (`IslandDashboard.qml:293`).
 
 - [x] **Settings: the Contextual icons switch always showed "on"** (2026-12-27): `ContextIconsCard.qml` called
       `ActivityIconPolicy.option()`, which does not exist (it was only in the test's stand-in). It now reads the saved

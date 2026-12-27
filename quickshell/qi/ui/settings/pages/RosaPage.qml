@@ -38,132 +38,21 @@ ContentPage {
         }
     }
     // YEMI-Shell: choose your island (card 2, the owner's design)
+    YemiCards.GeneralCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs; topbar: ShellConfig.options.topbar; onOpenWeather: root.navigate("weather") }
     YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     // YEMI-Shell: every closed-island design, with pictures
     YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
+    YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }
+    YemiCards.PopupsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs }
     // YEMI-Shell: cards dropped (owner, 2026-12-26): Media color, Command Center, Automatic hiding
     // YEMI-Shell: workspaces card (card 3, the owner's design)
     YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     // YEMI-Shell: gestures and icons (the owner's cards)
+    YemiCards.CallsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
+    YemiCards.OpenIslandCard { Layout.fillWidth: true; visible: root.islandOn }
     YemiCards.GesturesCard { Layout.fillWidth: true; visible: root.islandOn; nav: ShelfNavigation }
     YemiCards.ContextIconsCard { Layout.fillWidth: true; visible: root.islandOn; policy: ActivityIconPolicy }
-
-    ContentSection {
-        visible: root.islandOn
-        title: I18n.tr("Dashboard")
-        SettingsRow{objectName:"customize-shelf-navigation";iconIndex:-1;label:I18n.tr("Customize shelf");kind:"navigate";onActivated:Quickshell.execDetached(["quickintosh","ipc","call","shelf","open","8"])}
-        Repeater {
-            model: [
-                {key:"dashboardEnabled", label:I18n.tr("Open dashboard with right click")},
-                {key:"dashboardCamera", label:I18n.tr("Offer camera in profile tile")},
-                {key:"dashboardWeatherLocation", label:I18n.tr("Show weather location")}
-            ]
-            delegate: ConfigSwitch {
-                required property var modelData
-                text: modelData.label
-                checked: Rosa.IslandConfig.s(modelData.key)
-                onToggled: function(value) { Rosa.IslandConfig.setStyle(modelData.key, value) }
-            }
-        }
-    }
-
-    readonly property var settingsHost:QsWindow.window
-    Connections {
-        target:root.settingsHost
-        function onVisibleChanged(){if(!root.settingsHost.visible)root.weatherLocationRevealed=false}
-    }
-    ContentSection {
-        visible: root.islandOn
-        title: I18n.tr("Dynamic Island")
-        ConfigSwitch {
-            text: I18n.tr("Use enhanced Dynamic Island")
-            checked: ShellConfig.options.topbar.islandProvider === "rosa"
-            onToggled: function(v) { ShellConfig.options.topbar.islandProvider = v ? "rosa" : "classic" }
-        }
-        ConfigSwitch {
-            text: I18n.tr("Show the island")
-            checked: ShellConfig.options.topbar.notchVisible && Rosa.IslandConfig.s("enabled")
-            onToggled: function(v) { ShellConfig.options.topbar.notchVisible=v; Rosa.IslandConfig.setStyle("enabled",v) }
-        }
-        ConfigSwitch {
-            text: I18n.tr("Island sound effects")
-            checked: Rosa.Prefs.sfxEnabled
-            onToggled: function(v) { Rosa.Prefs.set("sfxEnabled",v) }
-        }
-        ConfigSwitch {
-            text: I18n.tr("Weather alerts")
-            checked: Rosa.Prefs.weatherEnabled
-            onToggled: function(v) { Rosa.Prefs.set("weatherEnabled",v) }
-        }
-        SettingsRow{objectName:"weather-settings-navigation";label:I18n.tr("Weather settings");kind:"navigate";onActivated:root.navigate("weather")}
-
-    }
-    
-    ContentSection{visible:root.islandOn;title:I18n.tr("Calls & Privacy")
-        ConfigSwitch{text:I18n.tr("Show privacy indicator");checked:Rosa.IslandConfig.s("privacy");onToggled:value=>Rosa.IslandConfig.setStyle("privacy",value)}
-        ConfigSwitch{text:I18n.tr("Use classic call bubble");checked:Rosa.IslandConfig.s("voiceClassic");onToggled:value=>Rosa.IslandConfig.setStyle("voiceClassic",value)}
-        ConfigSwitch{text:I18n.tr("Show call duration");checked:Rosa.IslandConfig.s("voiceDuration");onToggled:value=>Rosa.IslandConfig.setStyle("voiceDuration",value)}
-        ConfigSwitch{text:I18n.tr("Reserve the clock space");checked:Rosa.IslandConfig.s("reserveClockSpace");onToggled:value=>Rosa.IslandConfig.setStyle("reserveClockSpace",value)}
-        SettingsFormRow{Layout.fillWidth:true
-            Text{Layout.fillWidth:true;text:I18n.tr("Call presentation");color:Theme.textPrimary;font.family:'SF Pro Text';font.pixelSize:13}
-            TahoeCombo{model:[I18n.tr("Automatic"),I18n.tr("Expanded"),I18n.tr("Side indicator")];currentIndex:["auto","focus","minimized"].indexOf(Rosa.IslandConfig.s("voiceLayout"));onActivated:index=>Rosa.IslandConfig.setStyle("voiceLayout",["auto","focus","minimized"][index])}
-        }
-    }
-    property bool advancedOptions:false
-    ContentSection{visible:root.islandOn;title:I18n.tr("Advanced")
-        ConfigSwitch{text:I18n.tr("Show advanced activity and animation controls");checked:root.advancedOptions;onToggled:value=>root.advancedOptions=value}
-    }
-    Repeater {
-        model: root.islandOn && root.advancedOptions ? Rosa.IslandConfig.groups:[]
-        ContentSection {
-            id: group
-            required property var modelData
-            title: Rosa.IslandConfig.groupTitle(group.modelData.key)
-            Repeater {
-                model: group.modelData.names.filter(name=>name!=="eatPopups" && !["privacy","voiceClassic","voiceDuration","reserveClockSpace","voiceLayout","enabled","idleAutoHide","idleHideSeconds","dashboardEnabled","dashboardCamera","dashboardWeatherLocation"].includes(name) && !["surfaceMode","externalSurfaceMode","shelfMaterial","shelfWidth","shelfHeight","shelfSlot1","shelfSlot2","shelfSlot3","shelfSlot4","shelfWeight1","shelfWeight2","shelfWeight3","shelfWeight4"].includes(name))
-                Loader {
-                    id: option
-                    required property string modelData
-                    readonly property var spec: Rosa.IslandConfig.spec[modelData]
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: item ? item.implicitHeight : 0
-                    sourceComponent: spec.type === "bool" ? boolControl : spec.type === "int" ? intControl : pickControl
-                    Component {
-                        id: boolControl
-                        ConfigSwitch {
-                            text: Rosa.IslandConfig.optTitle(option.modelData)
-                            checked: Rosa.IslandConfig.s(option.modelData)
-                            onToggled: function(v) { Rosa.IslandConfig.setStyle(option.modelData,v) }
-                        }
-                    }
-                    Component {
-                        id: intControl
-                        ConfigSlider {
-                            text: Rosa.IslandConfig.optTitle(option.modelData)
-                            from: option.spec.min
-                            to: option.spec.max
-                            value: Rosa.IslandConfig.s(option.modelData)
-                            onMoved: function(v) { Rosa.IslandConfig.setStyle(option.modelData,v) }
-                        }
-                    }
-                    Component {
-                        id: pickControl
-                        SettingsFormRow {
-                            CFText {font.family:'SF Pro Text';
-                                text: Rosa.IslandConfig.optTitle(option.modelData)
-                                color: Theme.textPrimary
-                                font.pixelSize: 13
-                                Layout.fillWidth: true
-                            }
-                            TahoeCombo {
-                                model: option.spec.values.map(function(v){return option.modelData === "voiceLayout" && v === "auto" ? "Automatic (minimize beside media)" : Rosa.IslandConfig.valueTitle(v)})
-                                currentIndex: option.spec.values.indexOf(Rosa.IslandConfig.s(option.modelData))
-                                onActivated: function(i) { Rosa.IslandConfig.setStyle(option.modelData,option.spec.values[i]) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
+    // YEMI-Shell: the whole page (the owner's cards end here; rosa's raw controls are gone, their saved values stay)
+    YemiCards.AnimationsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
+    YemiCards.AdvancedCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; screens: Quickshell.screens.length }
 }

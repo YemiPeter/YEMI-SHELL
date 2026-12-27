@@ -4372,6 +4372,53 @@ def rosanetheldwin(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosanetheldwin)
 
+# Owner, 2026-12-27 ("build the entire page"): the last of rosa's old sections on Settings → Dynamic Island (Dashboard, Dynamic
+# Island, Calls & Privacy, Advanced and its raw controls) become the owner's cards.
+def rosawholepage(s):
+    if 'YEMI-Shell: the whole page' in s:
+        return s
+    a = s.index('    ContentSection {\n        visible: root.islandOn\n        title: I18n.tr("Dashboard")')
+    assert s.rstrip().endswith('}'), 'page end'
+    s = s[:a].rstrip('\n') + """
+    // YEMI-Shell: the whole page (the owner's cards end here; rosa's raw controls are gone, their saved values stay)
+    YemiCards.AnimationsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
+    YemiCards.AdvancedCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; screens: Quickshell.screens.length }
+}
+"""
+    w = '    YemiCards.WorkspacesCard {'
+    c = '    YemiCards.ChooseIslandCard {'
+    d = '    YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n'
+    g = '    YemiCards.GesturesCard {'
+    for x in (w, c, d, g): assert s.count(x) == 1, x
+    s = s.replace(c, '    YemiCards.GeneralCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs; topbar: ShellConfig.options.topbar; onOpenWeather: root.navigate("weather") }\n' + c)
+    s = s.replace(d, d + '    YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }\n'
+                  '    YemiCards.PopupsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs }\n')
+    s = s.replace(g, '    YemiCards.CallsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n'
+                  '    YemiCards.OpenIslandCard { Layout.fillWidth: true; visible: root.islandOn }\n' + g)
+    return s
+
+patch('ui/settings/pages/RosaPage.qml', rosawholepage)
+
+def islandsearchwords(s):
+    # the Settings search finds the new cards, not the removed switches
+    import json
+    d = json.loads(s)
+    rows = d if isinstance(d, list) else next(v for v in d.values() if isinstance(v, list) and any(isinstance(r, dict) and r.get('id') == 'island' for r in v))
+    row = next(r for r in rows if r.get('id') == 'island')
+    want = ["Desktop style", "Show the island", "Island sounds", "Weather settings", "Choose your island", "Capsule", "Notch", "Resting look", "Opens on",
+            "Material", "Open width", "Open height", "Island designs", "Battery next to the clock", "Smart battery", "Red last 10 seconds", "Pop-ups",
+            "How long they stay", "Workspace pop-up", "Calls and privacy", "Where a call shows", "Incoming calls", "Call time", "Call buttons", "Privacy dot",
+            "Cards on the open island", "Swipe between pages", "Contextual icons", "Animations", "Advanced", "Position", "Reset the island"]
+    old = row['terms']
+    if old == want:
+        return s
+    a = s.index('"terms"', s.index('"id": "island"')); b = s.index(']', a) + 1
+    out = s[:a] + '"terms": [\n   ' + ',\n   '.join(json.dumps(w) for w in want) + '\n  ]' + s[b:]
+    json.loads(out)
+    return out
+
+patch('settingsapp/catalog.json', islandsearchwords)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

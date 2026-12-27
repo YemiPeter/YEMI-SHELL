@@ -192,7 +192,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       tiles (Restart and Shut down need a hold: a red ring fills), the battery ring, the power mode (Battery saver,
       Balanced, Performance) and Log out (hold). From a Power icon in Extensions; on by default (`Flags.islandPowerCard`).
       Also a Power button on Home, behind the arrow next to the battery (owner, 2026-12-26).
-- [ ] Settings: a switch to turn the Display, Volume and Power cards off, and to pick their look (owner: later). The owner
+- [x] Settings: a switch to turn the Display, Volume and Power cards off (2026-12-27), and to pick their look (the edit key). The owner
       wants them for the single-island style above all; in the Mac style they are on now but can be turned off
       once the switch exists. The single-island style (modules/island) should get the same cards when it is worked on.
 - [ ] Volume: a setting to choose the volume pop-up (strip or edge pill; Auto today)
@@ -222,8 +222,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       **Built 2026-12-27 (owner's pick of three templates: "a list that opens"):** Settings → Dynamic Island → Island designs
       holds every `islandRest*` design below and `islandNotifPop`, each with a picture and Off
       (`qi/yemi/settingspages/islanddesigns.js`: add a new closed-island design there). The open cards' looks are on the
-      island's edit key (`carddesigns.js`). Still without a button: `islandRestBattery`, `islandRestSmartBattery`,
-      `islandRestTimerUrgent`, `islandMaterial`, the card on/off flags.
+      island's edit key (`carddesigns.js`). **The whole page built 2026-12-27** (owner: "build the entire page"): General, Battery and
+      timer, Pop-ups, Calls and privacy, Cards on the open island, Animations (Full / Calm / Minimal) and a small Advanced
+      (`qi/yemi/settingspages/`, logic in `islandpage.js`). Still without a button: `islandMaterial`.
       | What | Setting | Choices (default first) |
       |---|---|---|
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
@@ -322,6 +323,7 @@ default (the looks are in the Settings table above). Add a line here for each ne
 
 Resting island:
 - [ ] **Edit key (layouts)**: the pencil in the open island's top right corner; it opens the card's layouts along the top (Notifications, File tray, Clipboard, AI, Sound, Live, Stay awake, Display, Volume, Wi-Fi, Bluetooth). Not covered yet: the closed island's faces and how a notification arrives; the month calendar keeps its own key
+- [ ] **The rest of the Dynamic Island settings page**: turn a pop-up off and make it happen; Short / Long; each call look in a real call; the open-island cards; Animations; Position left / right; Reset (two taps)
 - [ ] **Island designs in Settings**: each of the 16 lines opens; a tap on a picture changes the real island; Off; the pictures
   match the island. (Low battery is off on the owner's laptop: turn it on here.)
 - [ ] 1. Resting clock. Nothing running.
