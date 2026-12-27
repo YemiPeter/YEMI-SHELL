@@ -299,3 +299,29 @@ function progressValue(j) { return j.part >= 0 ? Math.floor(j.part * 100) + "%" 
 function progressName(j) { return j.name || ({ copy: "Copying", update: "Updates", app: "Working" })[j.src] || "Download"; }
 function progressBadge(j) { var m = /\.([A-Za-z0-9]{1,4})$/.exec(j.src === "update" || j.src === "app" ? "" : j.name || ""); return m ? m[1].toUpperCase() : ""; }
 function progressGlyph(j) { return j.src === "copy" ? "\u{f018f}" : j.src === "update" ? "\u{f06b0}" : j.src === "app" && !j.down ? "\u{f0493}" : "\u{f0045}"; }
+
+// ---- Notifications waiting on the resting island (owner, 2026-12-27: "1, 3, and 6") ---------------------------------
+// apps (default), message, clear; Flags.islandRestWaiting, "off" keeps the resting clock.
+// An item, newest first: { app, who, what, icon: a picture's address or "", glyph: a drawn one instead (samples) }
+var WAITINGS = ["apps", "message", "clear"];
+function normWaiting(v) { return WAITINGS.indexOf(v) >= 0 ? v : "apps"; }
+// one that says itself it need not be kept ("copied", "volume 40 %") is not waiting for anybody
+function waits(n) { return !!n && n.transient !== true && !(n.hints && n.hints.transient) && n.urgency !== 0; }
+function waitingItem(n, preview, icon) {
+    var one = function (t) { return String(t || "").replace(/<[^>]*>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); };
+    var app = one(n.appName) || "Notification", who = one(n.summary);
+    if (!preview) return { app: app, who: app, what: "New notification", icon: icon || "" };
+    return { app: app, who: who || app, what: one(n.body) || (who && who !== app ? app : "New notification"), icon: icon || "" };
+}
+// the newest item of each app, at most three apps
+function waitingApps(items) {
+    var out = [], seen = {};
+    for (var i = 0; i < items.length && out.length < 3; i++) if (!seen["a:" + items[i].app]) { seen["a:" + items[i].app] = true; out.push(items[i]); }
+    return out;
+}
+function waitingCount(n) { return n > 99 ? "99+" : String(n); }
+function waitingPretend(n) {
+    var one = [{ app: "Discord", who: "Ada", what: "See you at eight?" }, { app: "Mail", who: "Weekly report", what: "Here are this week's numbers" }, { app: "Calendar", who: "Team sync", what: "In 10 minutes" }], out = [];
+    for (var i = 0; i < Math.min(120, n); i++) out.push(one[i % 3]);
+    return out;
+}

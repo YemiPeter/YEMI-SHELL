@@ -12,7 +12,7 @@ import "notchnotif.js" as N
 
 Item {
     id: root
-    onVisibleChanged: NotifService.heldSeen()      // the ones Do Not Disturb held back have been seen here
+    onVisibleChanged: NotifService.markRead()      // seen here: none wait on the resting island any more, also those Do Not Disturb held back
     objectName: "notchNotif"
     property real u: 1
     readonly property var wantSize: N.size(u)

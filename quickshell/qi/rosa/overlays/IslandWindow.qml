@@ -217,6 +217,7 @@ PanelWindow {
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
         if(hub.kind==="low"){openHomeFromLow();return} // YEMI-Shell: low battery tap
         if(win.restMeeting && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return} // YEMI-Shell: the meeting face joins
+        if(win.restWaiting && IslandConfig.s("dashboardEnabled")){dashboardRequested=true;NativeSettings.ShelfState.reveal(4);return} // YEMI-Shell: the waiting face opens the Notifications page
         // YEMI-Shell: tap opens the dashboard, also while music plays
         if(wideKind==="" || wideKind==="media"){toggleDashboardFromPointer();return}
         force.stop()
@@ -461,6 +462,8 @@ PanelWindow {
     readonly property bool restAwake: pill.awakeShown && !win.wide && !win.liftPop
     // YEMI-Shell: progress tall
     readonly property bool restProgress: pill.progressShown && !win.wide && !win.liftPop
+    // YEMI-Shell: waiting tall
+    readonly property bool restWaiting: pill.waitingShown && !win.wide && !win.liftPop
     // YEMI-Shell: record tall
     readonly property bool restRecord: win.hub.kind === "record" && QsSingletons.Flags.islandRestRecord !== "off" && !win.wide && !win.liftPop
     // YEMI-Shell: heat tall
@@ -1449,7 +1452,7 @@ PanelWindow {
         }
 
         // YEMI-Shell: pop-ups taller
-        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
+        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress || win.restWaiting) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
         Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize
@@ -1909,6 +1912,7 @@ PanelWindow {
                     if(win.restMicCam && NativeSettings.MicCam.overMute(point.scenePosition)){handledPress=true;QsSvc.Audio.toggleMicMute();return} // YEMI-Shell: Mute on the camera/mic face
                     if(win.restDnd && pill.hitsDndOff(point.scenePosition)){handledPress=true;Dnd.turnOff();return} // YEMI-Shell: Turn off on the Do Not Disturb face
                     if(win.restAwake && pill.hitsAwakeOff(point.scenePosition)){handledPress=true;NativeSettings.KeepAwake.turnOff();return} // YEMI-Shell: Turn off on the Stay awake face
+                    if(win.restWaiting && pill.hitsWaitingClear(point.scenePosition)){handledPress=true;NativeSettings.Waiting.clear();return} // YEMI-Shell: Clear on the waiting face
                     if(win.restRecord && Recorder.overStop(point.scenePosition)){handledPress=true;Recorder.stop();return} // YEMI-Shell: Stop on the recording face
                     handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
                     if(handledPress)win.expandCompactActivity()

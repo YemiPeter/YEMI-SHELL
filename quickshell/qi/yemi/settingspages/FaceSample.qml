@@ -31,7 +31,7 @@ Item {
     }
 
     readonly property var faces: ({ clock: clockC, music: musicC, timer: timerC, stopwatch: stopC, pomodoro: pomoC, meeting: meetC, charge: chargeC,
-                                    low: lowC, hot: hotC, record: recC, miccam: micC, progress: progC, dnd: dndC, awake: awakeC })
+                                    low: lowC, hot: hotC, record: recC, miccam: micC, progress: progC, waiting: waitC, dnd: dndC, awake: awakeC })
     readonly property var backs: ({ "timer-liquid": timerB, "charge-liquid": chargeB, "low-liquid": lowB, "hot-embers": hotB, "dnd-sky": dndB, "awake-coffee": awakeB })
 
     Component { id: clockC; NR.RestFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well } }
@@ -50,6 +50,8 @@ Item {
     Component { id: recC; NR.RecordFace { look: fs.look; now: fs.at; accent: fs.accent; secs: 134 } }
     Component { id: micC; NR.MicCamFace { look: fs.look; now: fs.at; accent: fs.accent; mic: true; app: "Discord" } }
     Component { id: progC; NR.ProgressFace { look: fs.look; now: fs.at; accent: fs.accent; job: ({ src: "copy", name: "holiday.zip", part: 0.64, bytes: 9 }) } }
+    Component { id: waitC; NR.WaitingFace { look: fs.look; now: fs.at; accent: fs.accent; base: fs.lk.stage
+        items: [{ app: "Mail", who: "Ada", what: "See you at eight?", icon: "", glyph: "\u{f01ee}" }, { app: "Chat", who: "Sam", what: "Hi", icon: "", glyph: "\u{f0361}" }, { app: "Mail", who: "Ada", what: "Hi", icon: "" }] } }
     Component { id: dndC; NR.DndFace { look: fs.look; now: fs.at; accent: fs.accent; held: 3 } }
     Component { id: dndB; NR.DndBack { held: 3 } }
     Component { id: awakeC; NR.AwakeFace { look: fs.look; now: fs.at; accent: fs.accent; left_ms: 2520000; total: 3600000; end: new Date(2026, 11, 26, 15, 14).getTime() } }

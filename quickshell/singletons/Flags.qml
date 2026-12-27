@@ -124,6 +124,7 @@ Singleton {
     property alias islandRestDnd: adapter.islandRestDnd
     property alias islandRestAwake: adapter.islandRestAwake
     property alias islandRestProgress: adapter.islandRestProgress
+    property alias islandRestWaiting: adapter.islandRestWaiting
     property alias islandRestTimerUrgent: adapter.islandRestTimerUrgent
     property alias islandDisplayLook: adapter.islandDisplayLook
     property alias islandVolumeLook: adapter.islandVolumeLook
@@ -348,6 +349,7 @@ Singleton {
             property string islandRestDnd: "sky"
             property string islandRestAwake: "cup"
             property string islandRestProgress: "bits"
+            property string islandRestWaiting: "apps"
             property bool islandRestTimerUrgent: true
             property string islandDisplayLook: "horizon"
             property string islandVolumeLook: "wave"

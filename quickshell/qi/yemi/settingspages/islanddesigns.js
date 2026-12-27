@@ -29,6 +29,8 @@ var ROWS = [
       designs: [["who", "App"], ["badges", "Badges"], ["capsule", "Capsule"], ["mute", "Mute key"]] },
     { kind: "progress", name: "Something in progress", when: "A copy, a download or an update", flag: "islandRestProgress", off: true,
       designs: [["bits", "Falling bits"], ["ring", "Ring"], ["parcel", "Parcel"], ["file", "File"]] },
+    { kind: "waiting", name: "Notifications waiting", when: "Some you have not seen yet", flag: "islandRestWaiting", off: true,
+      designs: [["apps", "App icons"], ["message", "Newest message"], ["clear", "Clear key"]] },
     { kind: "dnd", name: "Do Not Disturb", when: "It is on", flag: "islandRestDnd", off: true,
       designs: [["sky", "Night sky"], ["button", "Turn off key"], ["switch", "Switch"], ["bell", "Sleeping bell"]] },
     { kind: "awake", name: "Stay awake", when: "It is on", flag: "islandRestAwake", off: true,

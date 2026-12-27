@@ -4273,6 +4273,83 @@ def rosaislanddesigns(s):
 
 patch('ui/settings/pages/RosaPage.qml', rosaislanddesigns)
 
+# Owner, 2026-12-27 ("1, 3, and 6"): notifications nobody has seen yet show on the resting island (WaitingFace; the list is
+# qi/services/Waiting.qml). After Do Not Disturb and Stay awake, before the charging face and the clock. A press on Clear
+# marks them seen; a press anywhere else opens the Notifications page. Flags.islandRestWaiting.
+def rosarestwaiting(s):
+    if 'YEMI-Shell: waiting face' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'waiting ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: charge face (plugged in while the island rests)\n',
+            '    // YEMI-Shell: waiting face (notifications not seen yet while the island rests)\n'
+            '    readonly property bool waitingShown: QsSingletons.Flags.islandRestWaiting !== "off" && Native.Waiting.resting && !pill.progressShown && !pill.hotShown && !pill.lowShown && !pill.dndShown && !pill.awakeShown\n'
+            '        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown\n'
+            '        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent\n'
+            '    function hitsWaitingClear(p) { return pill.waitingShown && waitingFace.hitsClear(p) }\n'
+            '    // YEMI-Shell: charge face (plugged in while the island rests)\n', 'shown')
+        one('islandRestCharge !== "off" && !pill.progressShown && ', 'islandRestCharge !== "off" && !pill.waitingShown && !pill.progressShown && ', 'charge')
+        one('!pill.awakeShown && !pill.progressShown\n', '!pill.awakeShown && !pill.progressShown && !pill.waitingShown\n', 'rest')
+        one(' : pill.dndShown ? dndFace.implicitWidth : ', ' : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : ', 'coreW')
+        one('            NotchRest.AwakeFace {\n', """            NotchRest.WaitingFace {
+                id: waitingFace
+                objectName: "waitingFace"
+                anchors.centerIn: parent
+                width: implicitWidth
+                h: pill.height
+                look: QsSingletons.Flags.islandRestWaiting
+                items: Native.Waiting.items
+                accent: QsSingletons.Theme.vermLit
+                base: QsSingletons.IslandTint.pill
+                now: tick.date
+                opacity: pill.waitingShown ? 1 : 0
+                visible: opacity > 0.01
+                Behavior on opacity { NumberAnimation { duration: 220 } }
+            }
+            NotchRest.AwakeFace {
+""", 'face')
+    return s
+
+patch('rosa/overlays/IslandPill.qml', rosarestwaiting)
+
+def rosawinwaiting(s):
+    if 'YEMI-Shell: waiting tall' not in s:
+        def one(old, new, what):
+            nonlocal s
+            assert s.count(old) == 1, 'waiting ' + what
+            s = s.replace(old, new)
+        one('    // YEMI-Shell: record tall\n', '    // YEMI-Shell: waiting tall\n'
+            '    readonly property bool restWaiting: pill.waitingShown && !win.wide && !win.liftPop\n    // YEMI-Shell: record tall\n', 'tall')
+        one('win.restAwake || win.restProgress)', 'win.restAwake || win.restProgress || win.restWaiting)', 'pillH')
+        one('                    if(win.restRecord && Recorder.overStop', '                    if(win.restWaiting && pill.hitsWaitingClear(point.scenePosition)){handledPress=true;NativeSettings.Waiting.clear();return} // YEMI-Shell: Clear on the waiting face\n'
+            '                    if(win.restRecord && Recorder.overStop', 'clear')
+        one('        // YEMI-Shell: tap opens the dashboard, also while music plays\n',
+            '        if(win.restWaiting && IslandConfig.s("dashboardEnabled")){dashboardRequested=true;NativeSettings.ShelfState.reveal(4);return} // YEMI-Shell: the waiting face opens the Notifications page\n'
+            '        // YEMI-Shell: tap opens the dashboard, also while music plays\n', 'open')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', rosawinwaiting)
+
+def rosahubwaiting(s):
+    if 'YEMI-Shell: waiting ipc' not in s:
+        old = '        function heat(deg: int): string {'
+        assert s.count(old) == 1, 'waiting ipc'
+        s = s.replace(old, '        function waiting(count: int): string { return String(Waiting.preview(count)); } // YEMI-Shell: waiting ipc (-1 ends the pretend)\n' + old)
+    return s
+
+patch('rosa/overlays/Island.qml', rosahubwaiting)
+
+# One opened from its pop-up or from the shelf has been seen.
+def rosaseenopened(s):
+    if 'YEMI-Shell: opened is seen' not in s:
+        old = '        root.notificationActivated()\n'
+        assert s.count(old) == 2, 'opened is seen'
+        s = s.replace(old, '        root.forgetUnread(notification) // YEMI-Shell: opened is seen\n' + old)
+    return s
+
+patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosaseenopened)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

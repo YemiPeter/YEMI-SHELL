@@ -257,3 +257,21 @@ test("in progress: the looks, which job shows, its words", () => {
     assert.strictEqual(X.progressBytes(1.24e9), "1.2 GB"); assert.strictEqual(X.progressBytes(200), "1 KB");
     assert.strictEqual(X.progressName({ src: "download", name: "" }), "Download"); assert.strictEqual(X.progressBadge(dl), "MP4"); assert.strictEqual(X.progressBadge({ src: "update", name: "a.b" }), "");
 });
+
+test("notifications waiting: the looks, who counts, the words, the apps", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={WAITINGS,normWaiting,waits,waitingItem,waitingApps,waitingCount,waitingPretend};", T);
+    const X = T.R;
+    assert.deepStrictEqual([...X.WAITINGS], ["apps", "message", "clear"]);
+    assert.strictEqual(X.normWaiting("off"), "apps");
+    assert.ok(X.waits({ urgency: 1 })); assert.ok(X.waits({ urgency: 2, hints: {} }));
+    for (const n of [null, { urgency: 0 }, { urgency: 1, transient: true }, { urgency: 1, hints: { transient: true } }]) assert.ok(!X.waits(n));
+    const n = { appName: "Chat", summary: "Ada", body: "See <b>you</b><br>at &lt;8&gt;" };
+    assert.deepStrictEqual({ ...X.waitingItem(n, true, "i") }, { app: "Chat", who: "Ada", what: "See you at <8>", icon: "i" });
+    assert.deepStrictEqual({ ...X.waitingItem(n, false, "") }, { app: "Chat", who: "Chat", what: "New notification", icon: "" }, "previews off: no words");
+    assert.strictEqual(X.waitingItem({ appName: "Chat", summary: "Ada" }, true).what, "Chat");
+    assert.strictEqual(X.waitingItem({ summary: "" }, true).who, "Notification");
+    assert.deepStrictEqual([...X.waitingApps([{ app: "a", n: 1 }, { app: "a", n: 2 }, { app: "b" }, { app: "c" }, { app: "d" }])].map(i => i.app), ["a", "b", "c"]);
+    assert.strictEqual(X.waitingApps([{ app: "a", n: 1 }, { app: "a", n: 2 }])[0].n, 1, "the newest of an app");
+    assert.strictEqual(X.waitingCount(99), "99"); assert.strictEqual(X.waitingCount(100), "99+");
+    assert.strictEqual(X.waitingPretend(5).length, 5);
+});

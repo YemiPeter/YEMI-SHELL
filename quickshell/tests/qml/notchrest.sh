@@ -109,6 +109,17 @@ ShellRoot {
         }
     }
     FloatingWindow {
+        implicitWidth: 880; implicitHeight: 170; color: "#0b0c0e"
+        Grid { id: wtsheet; columns: 3; spacing: 10; padding: 10
+            Repeater { model: 9
+                Item { id: wtc; required property int index; readonly property string lk: ["apps", "message", "clear"][Math.floor(index / 3)]; readonly property int n: [1, 5, 120][index % 3]
+                    width: 280; height: 38
+                    ClippingRectangle { anchors.centerIn: parent; width: wtface.implicitWidth + 24; height: 38; color: "#262130"; bottomLeftRadius: 16; bottomRightRadius: 16
+                        NRx.WaitingFace { id: wtface; objectName: "waiting-" + wtc.lk + "-" + wtc.n; anchors.centerIn: parent; width: implicitWidth; look: wtc.lk; now: new Date(2026, 11, 27, 9, 20); base: "#262130"
+                            items: { var o = []; for (var i = 0; i < wtc.n; i++) o.push([{ app: "Discord", who: "Ada", what: "See you at eight?", icon: "" }, { app: "Mail", who: "Weekly", what: "Numbers", icon: "" }, { app: "Calendar", who: "Sync", what: "Soon", icon: "" }, { app: "Fourth", who: "x", what: "y", icon: "" }][i % 4]); if (wtc.n === 120) o[0] = { app: "Mail", who: "A very long subject line for one mail that never ends", what: "and a body that goes on and on and on and on", icon: "" }; return o } } } } }
+        }
+    }
+    FloatingWindow {
         implicitWidth: 800; implicitHeight: 220; color: "#0b0c0e"
         Grid { id: asheet; columns: 3; spacing: 10; padding: 10
             Repeater { model: 12
@@ -234,6 +245,16 @@ ShellRoot {
         if (find(psheet2, "progress-ring-0").implicitWidth > 260) bad.push("progress: a long name must not stretch the island");
         if (find(find(psheet2, "progress-file-1"), "progressBadge").text !== "ZIP") bad.push("progress: the badge");
         if (Quickshell.env("SHOT")) psheet2.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/progress.png"));
+        var tc = find(wtsheet, "waiting-clear-5"), tk = find(tc, "waitingClear"), tmid = tk.mapToItem(null, tk.width / 2, tk.height / 2);
+        if (!tc.hitsClear(tmid) || tc.hitsClear(tc.mapToItem(null, 4, 19))) bad.push("waiting clear: only a press on Clear counts");
+        if (find(wtsheet, "waiting-apps-5").hitsClear(tmid) || find(wtsheet, "waiting-message-5").hitsClear(tmid)) bad.push("waiting: only the clear look has a key");
+        var tn = [1, 5, 120].map(i => find(find(wtsheet, "waiting-apps-" + i), "waitingCount").text + "/" + find(wtsheet, "waiting-apps-" + i).apps.length).join(" ");
+        if (tn !== "1/1 5/3 99+/3") bad.push("waiting apps: counts and icons " + tn);
+        var tm = find(wtsheet, "waiting-message-5");
+        if (find(tm, "waitingWho").text !== "Ada" || find(tm, "waitingMore").text !== "+4" || find(find(wtsheet, "waiting-message-1"), "waitingMore").visible) bad.push("waiting message: the newest and the rest");
+        if (find(wtsheet, "waiting-message-120").implicitWidth > 260) bad.push("waiting: a long message must not stretch the island");
+        tc.items = []; if (find(tc, "waitingText").text !== "5 waiting") bad.push("waiting: the words stay while it fades");
+        if (Quickshell.env("SHOT")) wtsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/waiting.png"));
         var wb = find(asheet, "awake-button-42"), wk = find(wb, "awakeOff"), wmid = wk.mapToItem(null, wk.width / 2, wk.height / 2);
         if (!wb.hitsOff(wmid) || wb.hitsOff(wb.mapToItem(null, 4, 19))) bad.push("awake button: only a press on Turn off counts");
         if (find(asheet, "awake-cup-42").hitsOff(wmid)) bad.push("awake cup: nothing to press");
@@ -320,14 +341,14 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: stopwatch on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.pomoShown ? pomodoroFace.implicitWidth' "$p" && grep -qF 'NotchRest.PomodoroFace' "$p" \
   && grep -qF 'pill.meetingShown ? meetingFace.implicitWidth' "$p" && grep -qF 'NotchRest.MeetingFace' "$p" \
-  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'pill.hotShown ? heatFace.implicitWidth' "$p" && grep -qF 'pill.recordShown ? recordFace.implicitWidth' "$p" && grep -qF 'NotchRest.RecordFace' "$p" && grep -qF 'NotchRest.MicCamFace' "$p" && grep -qF 'NotchRest.DndFace' "$p" && grep -qF 'pill.dndShown ? dndFace.implicitWidth' "$p" && grep -qF 'NotchRest.AwakeFace' "$p" && grep -qF 'NotchRest.ProgressFace' "$p" && grep -qF 'pill.progressShown ? progressFace.implicitWidth' "$p" && grep -qF 'pill.awakeShown ? awakeFace.implicitWidth' "$p" && grep -qF 'pill.micCamShown ? micCamFace.implicitWidth' "$p" && grep -qF 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown' "$p" && grep -qF 'NotchRest.HeatFace' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
+  && grep -qF '(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth' "$p" && grep -qF 'pill.hotShown ? heatFace.implicitWidth' "$p" && grep -qF 'pill.recordShown ? recordFace.implicitWidth' "$p" && grep -qF 'NotchRest.RecordFace' "$p" && grep -qF 'NotchRest.MicCamFace' "$p" && grep -qF 'NotchRest.DndFace' "$p" && grep -qF 'pill.dndShown ? dndFace.implicitWidth' "$p" && grep -qF 'NotchRest.AwakeFace' "$p" && grep -qF 'NotchRest.ProgressFace' "$p" && grep -qF 'NotchRest.WaitingFace' "$p" && grep -qF 'pill.waitingShown ? waitingFace.implicitWidth' "$p" && grep -qF 'pill.hitsWaitingClear(point.scenePosition)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" && grep -qF 'pill.progressShown ? progressFace.implicitWidth' "$p" && grep -qF 'pill.awakeShown ? awakeFace.implicitWidth' "$p" && grep -qF 'pill.micCamShown ? micCamFace.implicitWidth' "$p" && grep -qF 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown' "$p" && grep -qF 'NotchRest.HeatFace' "$p" && grep -qF 'NotchRest.ChargeFace' "$p" \
   && grep -qF 'NotchRest.ChargeBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: meeting on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'YEMI-Shell: the meeting face joins' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress || win.restWaiting)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: stopwatch follows its own setting' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: privacy dot outside' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF '(win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress || win.restWaiting) ? Math.max(IslandConfig.s("pillHeight"), 38)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }

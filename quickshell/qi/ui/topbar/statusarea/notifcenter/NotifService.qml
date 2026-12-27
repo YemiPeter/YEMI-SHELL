@@ -238,6 +238,7 @@ Singleton {
     function openNotificationApp(notification) {
         const target = root.notificationTarget(notification)
         if (!target.window && !target.entry) return false
+        root.forgetUnread(notification) // YEMI-Shell: opened is seen
         root.notificationActivated()
         root.showNotificationTarget(target, true)
         return true
@@ -250,6 +251,7 @@ Singleton {
         const target = root.notificationTarget(notification)
         const action = requestedAction || root.findDefaultAction(notification)
         if (!action && !target.window && !target.entry) return false
+        root.forgetUnread(notification) // YEMI-Shell: opened is seen
         root.notificationActivated()
         // Navigate first so the sender cannot bypass the superworkspace animation.
         root.showNotificationTarget(target, !action, action)

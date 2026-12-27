@@ -243,6 +243,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while Do Not Disturb is on | `islandRestDnd` | sky, button, switch, bell, off |
       | Resting island while Stay awake is on | `islandRestAwake` | cup, coffee, button, ring, off |
       | Resting island while something is in progress | `islandRestProgress` | bits, ring, parcel, file, off |
+      | Resting island while notifications wait | `islandRestWaiting` | apps, message, clear, off (in Island designs) |
       | Island material | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -304,7 +305,10 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       14. Something in progress (a download, a copy, updates). **Built 2026-12-26:** bits falling into a tray (default), a ring,
          a parcel on its way, the file with a bar. `Flags.islandRestProgress`; try it:
          `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland progress 64` (pretend, 20 s; -1 = percentage not known)
-      15. Notifications waiting
+      15. Notifications waiting. **Built 2026-12-27:** the apps' icons, the clock and a red count (default), the newest one in
+         words, how many wait with a Clear key. Clear only marks them seen; a tap opens the Notifications page, and seeing it
+         ends the state. `Flags.islandRestWaiting`; try it:
+         `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland waiting 5` (pretend, 20 s)
       16. Two or more at once
 - [ ] **Home's edit layout** with agent widgets (above).
 - Order after the island (docs, memory): the whole Mac-style desktop, then the Settings redesign, then back to the
@@ -318,7 +322,7 @@ default (the looks are in the Settings table above). Add a line here for each ne
 
 Resting island:
 - [ ] **Edit key (layouts)**: the pencil in the open island's top right corner; it opens the card's layouts along the top (Notifications, File tray, Clipboard, AI, Sound, Live, Stay awake, Display, Volume, Wi-Fi, Bluetooth). Not covered yet: the closed island's faces and how a notification arrives; the month calendar keeps its own key
-- [ ] **Island designs in Settings**: each of the 15 lines opens; a tap on a picture changes the real island; Off; the pictures
+- [ ] **Island designs in Settings**: each of the 16 lines opens; a tap on a picture changes the real island; Off; the pictures
   match the island. (Low battery is off on the owner's laptop: turn it on here.)
 - [ ] 1. Resting clock. Nothing running.
 - [ ] 2. Music. Play a song; pause it; a long title; no cover.
@@ -339,6 +343,8 @@ Resting island:
   button look, turn it off from the island.
 - [ ] 14. In progress. Download something big (the MB so far), copy a file over 20 MB from a file manager and with cp to
   another disk (a percentage), run a system update (packages done).
+- [ ] 15. Notifications waiting. Let one or two come in and wait for the pop-up to go: the icons and the count; tap the island
+  (the Notifications page opens, the count goes); with the clear look, press Clear (they stay on the page).
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.

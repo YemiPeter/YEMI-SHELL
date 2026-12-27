@@ -18,6 +18,7 @@ cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
 import qs.qi.ui.topbar.statusarea.notifcenter
+import qs.qi.services
 import "singletons" as QsS
 import "qi/yemi" as Yemi
 import "qi/yemi/notchnotif" as NN
@@ -82,7 +83,19 @@ ShellRoot {
                 if (NotifService.held.length !== 0) bad.push("held: seen did not clear");
                 NotifService.pushPopup(note("three")); NotifService.dndEnabled = false;
                 if (NotifService.held.length !== 0) bad.push("held: turning it off did not clear"); },
-        () => { if (QsS.Flags.dnd !== false) bad.push("dnd: island off did not reach the shell"); page.lookOverride = "stacks"; },
+        () => { if (QsS.Flags.dnd !== false) bad.push("dnd: island off did not reach the shell"); },
+        () => { // what waits on the resting island: newest first, not the passing ones, none once the page is seen
+                var note = (t, more) => Object.assign({ appName: "Chat", appIcon: "", summary: t, body: "", image: "", urgency: 1, actions: [], dismiss: () => {} }, more || {});
+                page.visible = false; NotifService.markRead();
+                NotifService.pushPopup(note("first")); NotifService.pushPopup(note("second")); NotifService.pushPopup(note("volume", { urgency: 0 }));
+                if (Waiting.items.map(i => i.who).join() !== "second,first" || !Waiting.resting) bad.push("waiting: " + Waiting.items.map(i => i.who));
+                NotifService.dndEnabled = true; if (Waiting.resting) bad.push("waiting: shows with Do not disturb on"); NotifService.dndEnabled = false;
+                page.visible = true; if (Waiting.items.length) bad.push("waiting: seeing the page did not clear them");
+                page.visible = false; NotifService.pushPopup(note("third")); var kept = NotifService.trackedCount; Waiting.clear();
+                if (Waiting.items.length || NotifService.trackedCount !== kept) bad.push("waiting: Clear marks them seen and keeps them on the page");
+                Waiting.preview(5); if (Waiting.items.length !== 5) bad.push("waiting: pretend"); Waiting.clear(); if (Waiting.resting) bad.push("waiting: Clear ends the pretend");
+                page.visible = true; },
+        () => { page.lookOverride = "stacks"; },
         // layout C: stacks
         () => {
             var st = page.stacksLook.item;
