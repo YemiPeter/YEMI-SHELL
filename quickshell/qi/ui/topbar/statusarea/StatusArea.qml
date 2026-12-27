@@ -231,30 +231,7 @@ RowLayout {
             }
         }
 
-        Item {
-            id: aiBtn
-            width:16 + 2 * MenuBarMetrics.controlPadding
-            height:MenuBarMetrics.controlHeight
-            Layout.alignment: Qt.AlignVCenter
-            visible: ShellConfig.options.topbar.showAI
-
-            property bool hovered: false
-
-            Image {
-                anchors.centerIn:parent;width:20;height:20
-                source: Qt.resolvedUrl((Quickshell.shellDir + "/qi") + "/assets/icons/settings-png/assistant-menubar.png")
-                sourceSize: Qt.size(256,256); fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onEntered: aiBtn.hovered = true
-                onExited:  aiBtn.hovered = false
-                onClicked: root.toggleAI()
-            }
-        }
+        // YEMI-Shell: no assistant (question mark) button here
 
         Item {
             id: _clockWrap

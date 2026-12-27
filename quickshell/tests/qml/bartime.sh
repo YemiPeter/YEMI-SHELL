@@ -106,5 +106,7 @@ pill="$qs_root/qi/rosa/overlays/IslandPill.qml"
 a="$(grep -c '^                now: tick.date$' "$pill")"; b="$(grep -c 'showTime: QsSingletons.Flags.islandShowsTime' "$pill")"
 [ "$a" = "$b" ] && [ "$a" -ge 12 ] || { echo "faces with a clock: $a, told about the rule: $b"; fail=1; }
 grep -q 'YemiCards.DateTimeCard' "$qs_root/qi/ui/settings/pages/RosaPage.qml" || { echo "Settings does not show the card"; fail=1; }
+# no assistant (question mark) button on the bar, and no switch for it (owner, 2026-12-28)
+grep -lE "assistant-menubar|topbar\.showAI" "$qs_root/qi/ui/topbar/statusarea/StatusArea.qml" "$qs_root/qi/ui/settings/pages/TopBarPage.qml" && { echo "the assistant button or its switch is back"; fail=1; }
 [ "$fail" = 0 ] && echo "bartime: ok"
 exit "$fail"

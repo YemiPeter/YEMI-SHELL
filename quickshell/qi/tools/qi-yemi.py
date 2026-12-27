@@ -4672,6 +4672,25 @@ def rosadatetimecard(s):
 
 patch('ui/settings/pages/RosaPage.qml', rosadatetimecard)
 
+def barnoai(s):
+    # the owner, 2026-12-28: no assistant (question mark) button on the bar
+    if 'id: aiBtn' in s:
+        a = s.index('        Item {\n            id: aiBtn\n'); b = s.index('        Item {\n            id: _clockWrap\n')
+        assert a < b and 'root.toggleAI()' in s[a:b], 'assistant button'
+        s = s[:a] + '        // YEMI-Shell: no assistant (question mark) button here\n\n' + s[b:]
+    return s
+
+patch('ui/topbar/statusarea/StatusArea.qml', barnoai)
+
+def barnoaiswitch(s):
+    if 'topbar.showAI' in s:
+        import re
+        s, n = re.subn(r'\n        ConfigSwitch \{\n(?:            [^\n]*\n)*?            checked: ShellConfig\.options\.topbar\.showAI\n(?:            [^\n]*\n)*?        \}\n', '\n        // YEMI-Shell: no switch for the assistant button, it is gone from the bar\n', s)
+        assert n == 1 and 'topbar.showAI' not in s, 'assistant switch'
+    return s
+
+patch('ui/settings/pages/TopBarPage.qml', barnoaiswitch)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
