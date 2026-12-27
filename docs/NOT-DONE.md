@@ -80,6 +80,17 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Pop-ups with no switch: low battery (on purpose), "while you were away", system updates, a meeting starting, a file added to the tray (`flash(..., true)` with no `src*` setting).
 - [ ] Settings → Dynamic Island → Advanced → Position moves the closed island only; the open island is always centred (`IslandDashboard.qml:293`).
 
+- [ ] **Every shell restart leaves two helpers running** (2026-12-27): 26 leftovers counted live from about 22 hours: 12
+      `qi/rosa/guard.py` (started by `qi/rosa/services/VoiceCalls.qml`), 12 `gdbus monitor` (`qi/services/NetworkManager.qml`)
+      and 2 clipboard `flock` watchers. Some 7 MB each. Both sit waiting for events, so they do not notice the shell is
+      gone, and `yemi-shell.service` has `KillMode=process` on purpose (apps opened from the shell must survive). Fix like
+      `skwd-wall-sync.sh`: start them through `setpriv --pdeathsig TERM`.
+- [ ] **The Mac style's notification sounds are silent** (2026-12-27): `qi/services/NotificationAudio.qml` plays files from
+      `qi/notification-sounds/assets/` (`rebound.wav`...), a folder that was never imported (log: "Notification sound could
+      not be loaded", "Call ringtone: Could not open file"). Same cause as the missing `capture/assets/lucide.ttf` below.
+      Needs sounds we may ship.
+- The caps-lock and fullscreen log floods (2026-12-22 review) did not show in the first 78 s after a restart
+      (2026-12-27), but their code is unchanged: not confirmed fixed.
 - [x] **Settings: the Contextual icons switch always showed "on"** (2026-12-27): `ContextIconsCard.qml` called
       `ActivityIconPolicy.option()`, which does not exist (it was only in the test's stand-in). It now reads the saved
       value, else the default. The stand-in has the real shape now.
