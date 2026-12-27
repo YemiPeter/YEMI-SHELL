@@ -72,13 +72,14 @@ ShellRoot {
         () => { if (find(line("notif"), "off").visible) bad.push("a notification can be turned off here");
                 snap("designs-notif"); tap(find(line("notif"), "tile-stack")) },
         () => { if (S.Flags.islandNotifPop !== "stack") bad.push("Stack was not written");
-                cfg.mode = "notch"; root.sweep = 0; card.openKind = D.ROWS[0].kind }
+                cfg.mode = "notch"; card.width = 486 /* as on the real page */; root.sweep = 0; card.openKind = D.ROWS[0].kind }
     ]
     property int sweep: -1
     function finish() { console.log("RESULT ISLANDDESIGNS " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     Timer { interval: 900; running: true; repeat: true; onTriggered: {
         if (root.sweep >= 0) {      // every design of every line, joined to the top edge
-            var r = D.ROWS[root.sweep]; for (var d of r.designs) drawn(find(find(line(r.kind), "tile-" + d[0]), "preview"), r.kind + " " + d[0]);
+            var r = D.ROWS[root.sweep]; for (var d of r.designs) if (find(line(r.kind), "tile-" + d[0]).width < 130) bad.push("too small to see: " + r.kind + " " + d[0]);
+            for (d of r.designs) drawn(find(find(line(r.kind), "tile-" + d[0]), "preview"), r.kind + " " + d[0]);
             root.sweep++; var last = root.sweep >= D.ROWS.length; if (last) stop();
             snap("sweep-" + r.kind, () => { if (last) end.start(); else card.openKind = D.ROWS[root.sweep].kind }); return }
         root.steps[root.step++]() } }

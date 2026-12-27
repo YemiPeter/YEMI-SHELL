@@ -31,6 +31,7 @@ Look.Section {
                 readonly property bool open: card.openKind === modelData.kind
                 readonly property string design: D.current(modelData, QsSingletons.Flags[modelData.flag])
                 function pick(key) { QsSingletons.Flags[modelData.flag] = key }
+                readonly property real strip: Math.min(230, list.width * 0.4)
                 objectName: "line-" + modelData.kind
                 width: list.width
                 height: open ? 58 + tiles.implicitHeight + 12 : 58
@@ -46,7 +47,7 @@ Look.Section {
                     TapHandler { onTapped: card.openKind = row.open ? "" : row.modelData.kind }
                     Accessible.role: Accessible.Button
                     Accessible.name: row.modelData.name + ": " + D.label(row.modelData, row.design)
-                    Column { x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - 300
+                    Column { x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - row.strip - 68
                         Word { width: parent.width; text: row.modelData.name }
                         Word { width: parent.width; text: row.modelData.when; color: card.lk.textDim; font.pixelSize: card.lk.size.sm; font.weight: Font.Normal } }
                     Text { id: arrow; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: "\u{f0140}"; rotation: row.open ? 180 : 0
@@ -55,7 +56,7 @@ Look.Section {
                         objectName: "inUse"
                         visible: !row.open && row.design !== "off"
                         anchors.right: arrow.left; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
-                        width: 230; height: 44; cropped: row.modelData.kind === "notif"
+                        width: row.strip; height: 44; cropped: row.modelData.kind === "notif"
                         kind: row.modelData.kind; look: row.design === "off" ? row.modelData.designs[0][0] : row.design; notch: card.notch
                     }
                     Word { visible: !row.open && row.design === "off"; anchors.right: arrow.left; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: "Off"; color: card.lk.textDim }
@@ -75,7 +76,7 @@ Look.Section {
                 }
                 Grid {
                     id: tiles
-                    x: 12; y: 58; columns: D.columns(row.modelData.designs.length); spacing: 8
+                    x: 12; y: 58; columns: row.modelData.kind === "notif" && list.width < 600 ? 1 : D.columns(row.modelData.designs.length, list.width - 24); spacing: 8
                     readonly property real w: (list.width - 24 - spacing * (columns - 1)) / columns
                     readonly property int strip: row.modelData.kind === "notif" ? 84 : 46
                     Repeater {

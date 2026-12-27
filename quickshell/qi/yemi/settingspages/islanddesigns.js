@@ -15,7 +15,7 @@ var ROWS = [
       designs: [["ring", "Ring"], ["chip", "Chip"], ["tiles", "Tiles"]] },
     { kind: "pomodoro", name: "Pomodoro", when: "A focus round or a break", flag: "islandRestPomodoro", off: true,
       designs: [["ring", "Ring"], ["chip", "Chip"], ["bar", "Bar"]] },
-    { kind: "meeting", name: "Meeting soon", when: "A call in your calendar is about to start", flag: "islandRestMeeting", off: true,
+    { kind: "meeting", name: "Meeting soon", when: "A call is about to start", flag: "islandRestMeeting", off: true,
       designs: [["ring", "Ring"], ["join", "Join key"], ["app", "App colour"], ["big", "Big minutes"]] },
     { kind: "charge", name: "Charging", when: "Plugged in", flag: "islandRestCharge", off: true,
       designs: [["bolt", "Bolt"], ["battery", "Battery"], ["ring", "Ring"], ["liquid", "Liquid"], ["time", "Time to full"]] },
@@ -48,5 +48,9 @@ function label(row, key) {
     for (var i = 0; i < row.designs.length; i++) if (row.designs[i][0] === key) return row.designs[i][1];
     return "";
 }
-// Tiles side by side: four fit; five would cut the words, so they go three to a line.
-function columns(count) { return count === 5 ? 3 : Math.max(3, Math.min(4, count)); }
+// Tiles side by side in `width`: all of them when each keeps 130; else four go two and two, five three and two.
+function columns(count, width) {
+    var fit = Math.max(1, Math.floor((width + 8) / 138));
+    if (count <= Math.min(4, fit)) return count;
+    return count === 4 ? Math.min(2, fit) : Math.min(3, fit);
+}

@@ -26,7 +26,7 @@ ShellRoot {
         function s(n) { return vals[n] }
         function setStyle(n, v) { var o = Object.assign({}, vals); o[n] = v; vals = o } }
     QtObject { id: navStub; property bool gestures: true; function set(k, v) { if (k === "navigationGestures") gestures = v } }
-    QtObject { id: polStub; property var p: ({ iconPolicySmart: true }); function option(k) { return p[k] } function set(k, v) { var o = Object.assign({}, p); o[k] = v; p = o } }
+    QtObject { id: polStub; property var preferences: ({}); readonly property var spec: ({ defaults: { iconPolicySmart: true } }); function set(k, v) { var o = Object.assign({}, preferences); o[k] = v; preferences = o } }
     FloatingWindow {
         implicitWidth: 760; implicitHeight: 900; color: "#17181b"
         Rectangle { id: shot; width: 760; height: 900; color: "#17181b"
@@ -84,7 +84,7 @@ ShellRoot {
                 var g = find(gestCard, "switch-Swipe between pages"); if (!g || !g.checked) bad.push("the swipe switch does not show on"); tap(g) },
         () => { if (navStub.gestures !== false) bad.push("the swipe switch did not turn the gesture off");
                 var i = find(iconCard, "switch-Contextual icons"); if (!i || !i.checked) bad.push("the contextual icons switch does not show on"); tap(i) },
-        () => { if (polStub.p.iconPolicySmart !== false) bad.push("the contextual icons switch did not turn them off");
+        () => { if (polStub.preferences.iconPolicySmart !== false) bad.push("the contextual icons switch did not turn them off");
                 console.log("RESULT CHOOSEISLAND " + (bad.length ? bad.join("; ") : "ok")); Qt.quit() }
     ]
     Timer { interval: 400; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }

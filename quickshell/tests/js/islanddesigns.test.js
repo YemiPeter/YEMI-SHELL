@@ -42,4 +42,8 @@ test("off, a saved design and an unknown one", () => {
     assert.strictEqual(D.label(by("music"), "off"), "Off");
 });
 
-test("four tiles to a line, five go three to a line", () => assert.deepStrictEqual([3, 4, 5].map(D.columns), [3, 4, 3]));
+test("tiles to a line: a wide card, and the real page (434 inside)", () => {
+    assert.deepStrictEqual([3, 4, 5].map(n => D.columns(n, 664)), [3, 4, 3]);
+    assert.deepStrictEqual([3, 4, 5].map(n => D.columns(n, 434)), [3, 2, 3]);
+    assert.strictEqual(D.columns(4, 100), 1);
+});
