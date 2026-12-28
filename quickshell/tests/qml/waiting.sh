@@ -10,15 +10,16 @@ mkdir -p "$tmp/qi/services" "$tmp/qi/yemi/notchrest" "$tmp/singletons" "$tmp/qi/
 cp "$qs_root/qi/services/Waiting.qml" "$tmp/qi/services/"
 sed 's/var WAITING_MS = 6000/var WAITING_MS = 600/' "$qs_root/qi/yemi/notchrest/notchrest.js" > "$tmp/qi/yemi/notchrest/notchrest.js"
 one() { printf 'pragma Singleton\nimport QtQuick\nimport Quickshell\nSingleton { %s }\n' "$2" > "$tmp/$1.qml"; }
-one singletons/Flags 'property string islandRestWaiting: "apps"'
+one singletons/Flags 'property string islandRestWaiting: "apps"; property string barStyle: "island"'
 one qi/services/SettingsPreferences 'function canPreview() { return true }'
 one qi/services/LayeredIcons 'function notificationIcon(n) { return "" }'
 one qi/services/IconResolver 'function byName(n) { return "" } function forAppId(n) { return "" }'
-one qi/ui/topbar/statusarea/notifcenter/NotifService 'property var unread: []; property bool dndEnabled: false; function markRead() { unread = [] }'
+one qi/ui/topbar/statusarea/notifcenter/NotifService 'property var unread: []; property bool dndEnabled: false; function markRead() { unread = [] } signal arrived(var notification); function forgetUnread(n) { unread = unread.filter(x => x !== n) }'
 cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
 import qs.qi.services
+import qs.singletons
 import qs.qi.ui.topbar.statusarea.notifcenter
 ShellRoot {
     id: root
@@ -47,7 +48,9 @@ ShellRoot {
         () => { is(false, 3, "quiet in Do Not Disturb"); },
         wait, wait, wait, wait, wait,
         () => { NotifService.dndEnabled = false; },
-        () => { is(true, 3, "after Do Not Disturb"); face.ready = false; },
+        () => { is(true, 3, "after Do Not Disturb");
+                Waiting.read("Chat", "Ada 4"); is(true, 3, "used alone, an answered preview still counts");
+                Flags.barStyle = "mac"; is(false, 3, "on the Mac style the bar's bell has them"); Flags.barStyle = "island"; face.ready = false; },
         wait, wait, wait, wait, wait, wait,
         () => { is(true, 3, "something else took the island: it keeps its moment"); Waiting.clear(); face.ready = true; },
         () => { is(false, 0, "cleared"); Waiting.preview(5); },

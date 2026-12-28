@@ -1,5 +1,5 @@
 // YEMI-Shell: the bar beside the island in the Mac style (owner, 2026-12-28; docs/BAR.md). On the left the open apps,
-// on the right the controls button and the date and time. Its size is in bar.js. The bar that was here before (logo, app menus, tray, a button for each thing) is kept in quickshell/attic/old-bar.
+// on the right the controls button, the bell, and the date and time. Its size is in bar.js. The bar that was here before (logo, app menus, tray, a button for each thing) is kept in quickshell/attic/old-bar.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -10,6 +10,7 @@ import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "../barclock" as BarClock
 import "bar.js" as B
+import "bell.js" as BellJs
 
 Item {
     id: bar
@@ -72,28 +73,44 @@ Item {
                 if (about) QsServices.BarControls.open(bar.screenName, about); else QsServices.BarControls.toggle(bar.screenName);
             }
         }
-        Item {
-            objectName: "menubar-date"
-            width: clock.implicitWidth + 16; height: B.HEIGHT
-            readonly property bool date: ShellConfig.options.topbar.clockTextVisible
-            readonly property bool time: ShellConfig.options.topbar.clockVisible
-            // gone while the island shows them
-            visible: (date || time) && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
-            opacity: press.containsMouse ? 0.7 : 1
-            Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
-
-            SystemClock { id: tick; precision: SystemClock.Minutes }
-            BarClock.BarClock {
-                id: clock
-                anchors.centerIn: parent
-                look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont
-                now: tick.date; showDate: parent.date; showTime: parent.time; locale: Qt.locale(I18n.localeName)
-                color: bar.ink
+        // the bell and the date stand together, 3 px apart; without a bell the date is alone
+        Row {
+            height: B.HEIGHT
+            BarBell {
+                id: bell
+                objectName: "bar-bell"
+                count: Waiting.count
+                barInk: bar.ink; mode: TopBarStyle.colorMode
+                moving: ShellMotion.motionScale > 0 && !bar.away && bar.y > -bar.height
+                gap: date.visible ? BellJs.gap(clock.design) : 0
+                z: 1                          // it stands over the empty edge of the date
+                onPressed: { QsServices.BarControls.close(); IslandSvc.IslandState.toggleRequested("notifications") }      // until the board is built (docs/BAR.md, step 6)
+                Connections { target: Waiting; function onRang() { bell.ring() } }
             }
-            MouseArea {
-                id: press
-                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                onClicked: { QsServices.BarControls.close(); IslandSvc.IslandState.toggleRequested("calendar") }
+            Item {
+                id: date
+                objectName: "menubar-date"
+                width: clock.implicitWidth + 2 * BellJs.EDGE; height: B.HEIGHT
+                readonly property bool day: ShellConfig.options.topbar.clockTextVisible
+                readonly property bool time: ShellConfig.options.topbar.clockVisible
+                // gone while the island shows them
+                visible: (day || time) && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
+                opacity: press.containsMouse ? 0.7 : 1
+                Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
+
+                SystemClock { id: tick; precision: SystemClock.Minutes }
+                BarClock.BarClock {
+                    id: clock
+                    anchors.centerIn: parent
+                    look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont
+                    now: tick.date; showDate: parent.day; showTime: parent.time; locale: Qt.locale(I18n.localeName)
+                    color: bar.ink
+                }
+                MouseArea {
+                    id: press
+                    anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                    onClicked: { QsServices.BarControls.close(); IslandSvc.IslandState.toggleRequested("calendar") }
+                }
             }
         }
     }

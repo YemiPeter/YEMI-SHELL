@@ -242,6 +242,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (same page, shows for plain only) |
       | A pill behind the bar's controls | `barBackground` | on, off (Settings → Menu Bar → Background) |
       | The number inside the bar's battery | `barBatteryPercent` | on, off (Settings → Menu Bar → Battery percentage) |
+      | Who says the quick messages: Wi-Fi, Bluetooth, charger, low battery (Mac style; **asked for by the owner on 2026-12-29, not built yet**) | (none yet) | the bar's controls button, the island |
       | The open apps on the bar's left side | `barAppIcons` | on, off (Settings → Menu Bar → Open apps) |
       | The app in use shows its name there | `barAppName` | on, off (Settings → Menu Bar → App name) |
       | The controls panel's buttons | `barControlsAnimated` | animated, simple (Settings → Menu Bar → Animated buttons) |

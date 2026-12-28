@@ -60,6 +60,15 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the bell (2026-12-29)
+
+- [x] A notification that is only passing through (a song title) counted as waiting once it had closed, because its saved copy forgot what it
+  was (`NotifService.archiveClosed`). Fixed; this was so on the island too, so it changes there as well.
+- [x] A message answered, opened or closed on the island's preview went on counting as unread. Fixed for the Mac style (`Waiting.read()`).
+- [ ] The same in the island style: left as it was (used alone the island stays unchanged). Ask at the island step.
+- [ ] Settings -> Island designs -> "Notifications waiting" does nothing in the Mac style now; its line says "The bell on the bar shows these".
+- [ ] The bell beside the real island's preview was not tried on the owner's desktop: the test has the real list, bar and island logic, without its window.
+
 ### From the button that speaks (2026-12-28)
 
 - [x] Bluetooth switched off and on again was announced as "TWS disconnected", although nothing had just left (`services/BtEvents.qml` kept

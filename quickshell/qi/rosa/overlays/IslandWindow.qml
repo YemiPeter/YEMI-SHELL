@@ -2506,7 +2506,7 @@ PanelWindow {
                     onNotifReply: (on) => win.hub.replyOn = on ? win.modelData.name : ""
                     onNotifDone: win.hub.doneNotif()
                     onNotifScroll: (step) => win.hub.scrollNotif(step) // YEMI-Shell: notif pop
-                    onNotifClear: { win.hub.dropNotif(); win.hub.dismiss() }
+                    onNotifClear: { for (const e of win.hub.notifStack) NativeSettings.Waiting.read(e.live && e.live.appName || e.app, e.live && e.live.summary || e.summary); win.hub.dropNotif(); win.hub.dismiss() }
                     notifPage: win.hub.notifIndex
                     notifTotal: win.hub.notifTotal
                     call: win.hub.call

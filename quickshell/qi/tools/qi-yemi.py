@@ -5422,6 +5422,17 @@ patch('rosa/overlays/IslandPill.qml', swapped(
 patch('rosa/overlays/IslandWindow.qml', swapped(
     ('NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name)\n', 'NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name) && !(IslandConfig.besideBar && win.hub.kind === "low") // YEMI-Shell: a low battery shows over a full-screen app\n')))
 
+# The bell on the bar (owner, 2026-12-28, docs/BAR.md, step 3: "the bell rings the same time as the island moves to the notification"):
+# the list says when one comes in that may make itself heard, not one Do not disturb keeps quiet nor an app that is muted.
+patch('ui/topbar/statusarea/notifcenter/NotifService.qml', swapped(
+    ('    signal notificationActivated()\n', '    signal notificationActivated()\n    signal arrived(var notification) // YEMI-Shell: the bar\'s bell rings\n'),
+    ('        _centerModel.append({ notifObj: notification, receivedAt: Date.now() })\n', '        if(!root.centerOpened && Number(rule.mutedUntil || 0)<=Date.now() && root.passesDnd(notification))root.arrived(notification) // YEMI-Shell: the bar\'s bell rings\n        _centerModel.append({ notifObj: notification, receivedAt: Date.now() })\n'),
+    # closed by the sender or the preview, a passing one ("transient": a song) forgot that it was one, and counted as waiting from then on
+    ("            property int urgency: 1\n            property var actions: []\n", "            property int urgency: 1\n            property var hints: ({}) // YEMI-Shell: only `transient`\n            property var actions: []\n"),
+    ("                urgency: notification.urgency\n            })\n", "                urgency: notification.urgency,\n                hints: { transient: notification.transient === true || !!(notification.hints || {}).transient } // YEMI-Shell\n            })\n")))
+patch('rosa/overlays/IslandWindow.qml', swapped(
+    ('onNotifClear: { win.hub.dropNotif();', 'onNotifClear: { for (const e of win.hub.notifStack) NativeSettings.Waiting.read(e.live && e.live.appName || e.app, e.live && e.live.summary || e.summary); win.hub.dropNotif();')))
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

@@ -3,6 +3,7 @@
 // edit key of its own, because there is no open card to put one on: what the closed island shows in each situation, and how
 // a notification arrives. The open cards' designs are in notchdesign/carddesigns.js. First design = the default.
 // Tested in tests/js/islanddesigns.test.js, which checks every key against the island's own lists.
+//   mac    said in place of `when` in the Mac style, where the bar does it and the design counts for the island alone
 //   kind   which sample FaceSample.qml draws;  off: may be turned off (setting "off")
 var ROWS = [
     { kind: "clock", name: "Clock", when: "Nothing is going on", flag: "islandRestClock", off: true,
@@ -29,7 +30,7 @@ var ROWS = [
       designs: [["who", "App"], ["badges", "Badges"], ["capsule", "Capsule"], ["mute", "Mute key"]] },
     { kind: "progress", name: "Something in progress", when: "A copy, a download or an update", flag: "islandRestProgress", off: true,
       designs: [["bits", "Falling bits"], ["ring", "Ring"], ["parcel", "Parcel"], ["file", "File"]] },
-    { kind: "waiting", name: "Notifications waiting", when: "Some you have not seen yet", flag: "islandRestWaiting", off: true,
+    { kind: "waiting", name: "Notifications waiting", when: "Some you have not seen yet", mac: "The bell on the bar shows these", flag: "islandRestWaiting", off: true,
       designs: [["apps", "App icons"], ["message", "Newest message"], ["clear", "Clear key"]] },
     { kind: "dnd", name: "Do Not Disturb", when: "It is on", flag: "islandRestDnd", off: true,
       designs: [["sky", "Night sky"], ["button", "Turn off key"], ["switch", "Switch"], ["bell", "Sleeping bell"]] },

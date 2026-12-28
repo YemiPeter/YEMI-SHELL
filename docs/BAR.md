@@ -60,6 +60,10 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   speed, `services/BarSpeech.qml` listens (one list for all screens), `BarSpeaker.qml` draws. A press while it speaks opens the card it is
   about. On the Mac style the island leaves these out (`BarSpeech.quiet()`, patches at the end of `qi-yemi.py`); with the Controls
   switched off in Settings, and in the island style, the island says them as before.
+- **The bell** (2026-12-29, step 3; not live yet), 3 px left of the date's pill: `bar/BarBell.qml`, its shape and swing in `bar/bell.js` (the
+  owner's own icon can take its place there). It pops up with the first notification nobody has seen, swings in the moment the island opens
+  its preview, and its red number rolls on: 1, 2, 3 ... 99+. All read, it leaves. The number and who may ring come from
+  `qi/services/Waiting.qml` (`count`, `rang()`). A press opens the island's Notifications page until the board is there (step 6).
 - **A speaker** (owner: "we could have had speaker also") is a bold box with its cones, like the earbuds and the headset.
 - **The battery's two looks** (`BarBattery.qml`): the number cut out of a filled battery, or a grey outline with the level inside
   (Settings → Menu Bar → Battery percentage). Red at 15 % and below.
@@ -114,6 +118,10 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   goes by once. Wi-Fi that drops and comes back is one thing. At 5 % "Plug in now" goes by three times, and again every minute until the
   charger is in. "No internet" goes by twice and does not stay. While the controls are open only a low battery is said. Without
   movement the words stand still in the window, one after another when they do not fit.
+- The bell counts what the island's waiting symbol counted: not the unimportant ones nor those only passing through (a song title). Do not
+  disturb and a muted app: it counts without ringing; what Do not disturb lets through rings. Pressing anything on the preview (reply,
+  Open, X, Remind me later) reads that sender's messages; a preview that closes by itself stays unread. Behind the open island or the
+  overview, and without movement, the bell does not swing, only the number changes.
 - A low battery is never missed: with the bar hidden, or under a full-screen app, the island comes out for it (in the Mac style only; until
   then a full-screen app hid that warning too). Behind the open island it waits. The rest is not said again: with "Hide when not in
   use" on, a device that connects while the bar is hidden is not announced.
@@ -138,7 +146,7 @@ style) keeps everything exactly as it is. Each step is shown to the owner before
 - [x] 2. The button speaks, sliding by in a small window two or three times ("TWS connected 80%", "Wi-Fi off", "Charging 64%", "Battery low 10%"), one thing at a
       time, the most important first; a press then opens that card. The island is quiet about these on the Mac style, but not
       when the controls button is switched off, nor for a low battery while the bar is hidden or covered. 5 % comes back every minute.
-- [ ] 3. The bell, its own button 3 px left of the date: pops up and rings in the same moment as the island's preview, with the number 1, 2,
+- [x] 3. The bell, its own button 3 px left of the date: pops up and rings in the same moment as the island's preview, with the number 1, 2,
       3; gone when all are read. Do not disturb: no ringing. The island's own waiting symbol stays off on the Mac style.
 - [ ] 4. The Bluetooth card: a search button that shows it is looking, Forget (pressed twice), all devices by scrolling.
 - [ ] 5. The small button beside the battery opens a Power card ("like the island-powered cards, but way better"); a Settings button
@@ -152,5 +160,9 @@ looks when only the island is used.
 
 ## Waiting for the owner
 
+- [ ] Who says the quick messages. The owner, 2026-12-29, after step 2: "making that control center display ... is [not] a really good idea ...
+      it's supposed to be rendered by the island itself. But don't let that stop the work. We could add the button later to switch it from
+      the control center bar to the main island." So: a switch in Settings (the bar's button, or the island); the design is theirs. All
+      of it hangs on `BarSpeech.talks` and `BarSpeech.quiet()`. Ask then which one is on from the start: they lean to the island.
 - [ ] The Y button on the left and what it opens.
 - [ ] A key that opens the controls (none is set).

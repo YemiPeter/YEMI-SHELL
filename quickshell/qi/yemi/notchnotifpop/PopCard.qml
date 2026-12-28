@@ -7,6 +7,7 @@ import Quickshell
 import QtQuick.Controls.Basic
 import QtQuick.Effects
 import Quickshell.Widgets
+import qs.qi.services
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "../notchnotif" as NN
@@ -38,7 +39,7 @@ Item {
     // a sign-in code: shown big with Copy code (owner, 2026-12-26, "code card"); copied only on the key
     readonly property var code: P.findCode(card.summary, card.body)
     property var run: (cmd) => Quickshell.execDetached(cmd)   // tests swap this
-    function copyCode() { if (card.code) card.run(["wl-copy", card.code.copy]); card.done(); }
+    function copyCode() { if (card.code) card.run(["wl-copy", card.code.copy]); card.seen(); card.done(); }
     // progress apps send (a bar), favourite people (a warm edge, the star), Remind me later
     readonly property real progress: P.progressOf(card.live ? card.live.hints : null)
     readonly property string sender: P.plain(card.summary)
@@ -47,6 +48,7 @@ Item {
     onSummaryChanged: laterOpen = false
     function later(key) {
         NE.EventMemory.later({ app: card.app, summary: card.summary, body: card.body, image: card.image, icon: card.icon }, P.laterAt(key, Date.now()));
+        card.seen();
         card.done();
     }
     readonly property bool canReply: !card.code && !!card.live && card.live.hasInlineReply === true
@@ -54,7 +56,12 @@ Item {
     readonly property real pad: 14 * u
     implicitHeight: pad * 2 + head.height + 8 * u + (card.code ? codeText.implicitHeight + 4 * u : 0) + (words.text !== "" ? words.implicitHeight + 12 * u : 4 * u) + (card.progress >= 0 ? 14 * u : 0) + 30 * u
 
+    // Something was pressed here: this sender's messages are read, so the bar's bell no longer counts them (qi/services/Waiting.qml).
+    // First of all: an action or an answer may close the notification at once. What the island shows can be hidden ("Notification"), so
+    // the names are the notification's own.
+    function seen() { const n = card.live; Waiting.read(n && n.appName || card.app, n && n.summary || card.summary) }
     function open() {
+        card.seen();
         const a = P.opener(card.live ? card.live.actions : null);
         if (a) a.invoke();
         card.done();
@@ -62,6 +69,7 @@ Item {
     function send() {
         const t = field.text.trim();
         if (t === "" || !card.live) return;
+        card.seen();
         card.live.sendInlineReply(t);
         field.text = "";
         card.reply(false);
@@ -107,7 +115,7 @@ Item {
                 NW.RaisedKey { objectName: "popLater"; anchors.verticalCenter: parent.verticalCenter; size: 24 * card.u; filled: card.laterOpen; accent: card.accent
                                glyph: "\u{f0150}"; Accessible.name: "Remind me later"; onPressed: card.laterOpen = !card.laterOpen }
                 NW.RaisedKey { objectName: "popClose"; anchors.verticalCenter: parent.verticalCenter; size: 24 * card.u; filled: false; glyph: "\u{f0156}"
-                               Accessible.name: "Dismiss"; onPressed: card.done() }
+                               Accessible.name: "Dismiss"; onPressed: { card.seen(); card.done() } }
             }
         }
         T {
@@ -182,7 +190,7 @@ Item {
             anchors.bottom: parent.bottom; spacing: 8 * card.u
             NN.NotifPill { objectName: "popOpen"; u: card.u; accent: card.accent; lit: true; text: "Open"; onPressed: card.open() }
             Repeater { model: card.acts
-                NN.NotifPill { required property var modelData; u: card.u; accent: card.accent; text: modelData.text; onPressed: { modelData.invoke(); card.done() } } }
+                NN.NotifPill { required property var modelData; u: card.u; accent: card.accent; text: modelData.text; onPressed: { card.seen(); modelData.invoke(); card.done() } } }
         }
     }
 }

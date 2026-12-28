@@ -16,6 +16,9 @@ plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/q" "$tmp/home" "$tmp/state/quickshell"
 cp -a "$qs_root/." "$tmp/q/"
+# this computer's own battery may be low just now, which has a face of its own: the copy does not look at it
+grep -q "low: !!RestUP.UPower" "$tmp/q/qi/rosa/overlays/IslandPill.qml" || { echo "the island looks at the battery in another way now"; exit 1; }
+sed -i "s/low: !!RestUP.UPower/low: false \&\& !!RestUP.UPower/" "$tmp/q/qi/rosa/overlays/IslandPill.qml"
 echo '{"barStyle":"mac","schemaVersion":1,"islandRestCharge":"off","islandRestLow":"off","islandRestWaiting":"off","islandRestHot":"chip","islandRestDnd":"switch"}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick

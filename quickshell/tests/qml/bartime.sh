@@ -2,7 +2,7 @@
 # The date and time are on the bar's right side or on the island, never both (owner, 2026-12-28; Flags.islandShowsTime).
 #  - bar has them: no closed-island face, in any design, draws a clock, and each still draws the rest of itself;
 #  - island has them: the clocks are back and the bar's date is gone;
-#  - the bar's right side holds the controls button and, at the far right, the date; on the left are the open apps
+#  - the bar's right side holds the controls button, the bell (barbell.sh; not there with nothing to say) and, at the far right, the date; on the left are the open apps
 #    (barapps.sh); a click on the date closes the controls and asks the island for its Calendar card;
 #  - the Settings switch moves them both ways and picks the clock with the day;
 #  - on their page in Settings a tap changes the bar, and the fonts show for "No pill" only;
@@ -119,7 +119,7 @@ ShellRoot {
                 else { Svc.BarControls.open("", ""); tc.mouseClick(d); if (asked !== "calendar") bad.push("click: asked '" + asked + "'");
                        if (Svc.BarControls.opened) bad.push("the date leaves the controls open");
                        var gap = bar.width - d.mapToItem(bar, d.width, 0).x; if (gap !== 12) bad.push("the date is not at the far right: " + gap);
-                       var row = d.parent; if (bar.children.length !== 2 || bar.children[0].objectName !== "bar-apps" || row.children.length !== 2) bad.push("the bar holds more than the controls and the date: " + row.children.length);
+                       var pair = d.parent, row = pair.parent; if (bar.children.length !== 2 || bar.children[0].objectName !== "bar-apps" || row.objectName !== "bar-right" || row.children.length !== 2 || pair.children.length !== 2 || find(bar, "bar-bell").visible) bad.push("the bar holds more than the controls, the bell and the date: " + row.children.length + ", " + pair.children.length);
                        if (words(bar).replace(/\u{f140b}/gu, "") !== "82" + words(d)) bad.push("the bar says " + words(bar)) }     // (the number in the battery, without the charging bolt)
                 if (find(card, "islandTime").checked) bad.push("the switch starts on");
                 snap("bar-has-time") },

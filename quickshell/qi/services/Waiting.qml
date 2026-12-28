@@ -14,6 +14,16 @@ import "../../singletons" as QsSingletons
 import "../yemi/notchrest/notchrest.js" as R
 Singleton {
     id: root
+    // On the Mac style the bar's bell does this (owner, 2026-12-28; docs/BAR.md, step 3; qi/yemi/bar/BarBell.qml), and the island never
+    // shows its symbol. `count` is the bell's number; rang(): a new one that may make itself heard, in the moment its preview opens.
+    readonly property bool bell: QsSingletons.Flags.barStyle === "mac"
+    readonly property int count: pretend >= 0 ? pretend : unseen
+    signal rang()
+    Connections { target: NotifService; function onArrived(notification) { if (R.waits(notification)) root.rang() } }
+    // The preview was answered, opened or closed: this sender's messages are read. Used alone the island keeps counting them, as before.
+    function read(app, summary) {
+        if (bell) for (const n of NotifService.unread.filter(n => (n.appName || "") === app && (n.summary || "") === summary)) NotifService.forgetUnread(n);
+    }
     readonly property bool enabled: QsSingletons.Flags.islandRestWaiting !== "off"
     property int pretend: -1
     readonly property bool words: SettingsPreferences.canPreview()
@@ -31,7 +41,7 @@ Singleton {
     Connections { target: NotifService; function onDndEnabledChanged() { if (!NotifService.dndEnabled && root.unseen > 0) root.show(); } }
     Timer { id: arrive; interval: 250; onTriggered: if (root.unseen > 0) root.show() }   // its card opens first: no flicker of the symbol before it
     Timer { id: leave; interval: R.WAITING_MS; onTriggered: { root.fresh = false; root.pretend = -1 } }
-    readonly property bool resting: items.length > 0 && (pretend >= 0 || (fresh && !NotifService.dndEnabled))
+    readonly property bool resting: !bell && items.length > 0 && (pretend >= 0 || (fresh && !NotifService.dndEnabled))
 
     // the app's picture, found as NotifIcon.qml finds it; "" when there is none
     function iconFor(icon, app) {
@@ -48,6 +58,6 @@ Singleton {
         return de && de.icon && de.icon.startsWith("/") ? "file://" + de.icon : "";
     }
     function clear() { if (pretend >= 0) pretend = -1; else NotifService.markRead(); }
-    function preview(n) { pretend = Math.max(-1, n); if (pretend >= 0) previewEnd.restart(); return pretend; }
+    function preview(n) { pretend = Math.max(-1, n); if (pretend >= 0) previewEnd.restart(); if (pretend > 0) rang(); return pretend; }
     Timer { id: previewEnd; interval: 20000; onTriggered: root.pretend = -1 }
 }

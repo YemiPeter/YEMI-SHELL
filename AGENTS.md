@@ -131,6 +131,7 @@ bash quickshell/tests/qml/notchface.sh                 # the island's face on th
 bash quickshell/tests/qml/barapps.sh                   # the open apps on the bar's left side (pretend apps): in use, names, too many, each switch; the real list is only read
 bash quickshell/tests/qml/barbutton.sh                 # the bar's controls button: bouncy Wi-Fi and Bluetooth icons (connect, weak, off, earbuds, headset), its battery with and without the number, charging, no movement, every background
 bash quickshell/tests/qml/barspeaks.sh                 # the controls button says what changed (pretend devices, network, battery) beside the real island: the sliding words, order, presses, who says it
+bash quickshell/tests/qml/barbell.sh                   # the bell beside the date (pretend messages, real list): rings with the preview, 1, 2, 3, 99+, Do not disturb, muted, read, gone
 bash quickshell/tests/qml/barpanel.sh                  # the bar's controls panel (stand-ins only): both pages, long press, all seven cards, buttons hidden in Settings, no movement
 bash quickshell/tests/qml/desktopparts.sh              # what stayed of the old launcher (wallpaper layer, clipboard record) and the desktop without widgets, real windows on an invisible screen
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
@@ -180,7 +181,7 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
   style no pill window runs at all; pill-screen keys and `qs ipc call pill ...` are routed to island tabs in
   `Ipc.qml` (`lib/keys.js`). The owner's island to-do list is `docs/ISLAND.md`.
 - The Mac style's bar is the owner's own (2026-12-28, `docs/BAR.md`: what they decided and what still waits for them): `qi/yemi/bar/`,
-  the open apps on the left (`services/RunningApps.qml`, shared with the first bar), one controls button and the date and time on the right. All sizes are in `bar/bar.js`; the resting
+  the open apps on the left (`services/RunningApps.qml`, shared with the first bar), one controls button, the bell and the date and time on the right. All sizes are in `bar/bar.js`; the resting
   island takes its height and place from there too. The old bar is kept, never loaded, in `quickshell/attic/old-bar/` (README there). Nothing in the shell may refer to `attic/`; `tests/qml/bartime.sh` checks it.
 - The Mac style has one launcher (`modules/island/launcher`, docs/LAUNCHER.md) and no widgets panel (owner, 2026-12-28): Quickintosh's
   Spotlight and widgets are in `attic/old-launcher` and `attic/old-widgets`; `tests/test_attic.py` keeps them out, and also its

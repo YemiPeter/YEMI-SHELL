@@ -169,6 +169,7 @@ Singleton {
         return DesktopEntries.applications.values.find(entry => String(entry.name || '').toLowerCase() === name) || null
     }
     signal notificationActivated()
+    signal arrived(var notification) // YEMI-Shell: the bar's bell rings
 
     function senderIdentities(notification) {
         if (!notification) return []
@@ -271,6 +272,7 @@ Singleton {
             property string body: ''
             property string image: ''
             property int urgency: 1
+            property var hints: ({}) // YEMI-Shell: only `transient`
             property var actions: []
             property bool hasInlineReply: false
             property bool tracked: true
@@ -294,7 +296,8 @@ Singleton {
                 summary: String(notification.summary || ''),
                 body: String(notification.body || ''),
                 image: String(notification.image || ''),
-                urgency: notification.urgency
+                urgency: notification.urgency,
+                hints: { transient: notification.transient === true || !!(notification.hints || {}).transient } // YEMI-Shell
             })
             _centerModel.setProperty(i, 'notifObj', archived)
             root.unread = root.unread.map(item => item === notification ? archived : item)
@@ -335,6 +338,7 @@ Singleton {
         if(!root.dndEnabled)Rosa.VoiceCalls.receiveNotification(notification)
         if(!root.centerOpened)root.unread=root.unread.concat([notification])
         if(!root.centerOpened && root.dndEnabled && !present)root.held=root.held.concat([notification])
+        if(!root.centerOpened && Number(rule.mutedUntil || 0)<=Date.now() && root.passesDnd(notification))root.arrived(notification) // YEMI-Shell: the bar's bell rings
         _centerModel.append({ notifObj: notification, receivedAt: Date.now() })
         root.rebuild()
         const destination='island' /* YEMI-Shell: notif pop: every notification through rosa's island */

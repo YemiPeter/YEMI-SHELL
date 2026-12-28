@@ -112,6 +112,8 @@ ShellRoot {
     Timer { interval: 900; running: true; repeat: true; onTriggered: { var s = root.step++; if (s < root.steps.length) root.steps[s]() } }
 }
 QML
+# always about one in the afternoon: just after midnight "today" would hold none of the samples
+export TZ="T$(( 10#$(date -u +%H) - 13 ))"
 log="$(cd "$tmp" && HOME="$h" XDG_CACHE_HOME="$h/.cache" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_OPENGL=es2 timeout 60 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 errors="$(printf '%s\n' "$log" | grep -E 'notchai/' | grep -E 'is not a type|ReferenceError|TypeError|is not defined|unavailable|Unable to assign|Cannot assign|Cannot read' || true)"
 fail=0

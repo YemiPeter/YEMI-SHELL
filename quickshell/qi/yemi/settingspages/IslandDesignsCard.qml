@@ -49,7 +49,7 @@ Look.Section {
                     Accessible.name: row.modelData.name + ": " + D.label(row.modelData, row.design)
                     Column { x: 12; anchors.verticalCenter: parent.verticalCenter; spacing: 2; width: parent.width - row.strip - 68
                         Word { width: parent.width; text: row.modelData.name }
-                        Word { width: parent.width; text: row.modelData.when; color: card.lk.textDim; font.pixelSize: card.lk.size.sm; font.weight: Font.Normal } }
+                        Word { width: parent.width; text: QsSingletons.Flags.barStyle === "mac" && row.modelData.mac || row.modelData.when; color: card.lk.textDim; font.pixelSize: card.lk.size.sm; font.weight: Font.Normal } }
                     Text { id: arrow; anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: "\u{f0140}"; rotation: row.open ? 180 : 0
                         color: card.lk.textDim; font.family: card.lk.iconFont; font.pixelSize: 20; Behavior on rotation { NumberAnimation { duration: 200 } } }
                     DesignPreview {
