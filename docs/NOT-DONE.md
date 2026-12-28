@@ -117,6 +117,12 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
 - [ ] Python helpers beside the shell take about 108 MB together; `islandd` (Rust) takes about 1 MB per job. Rewriting them in Rust, the
   biggest first, is what Rust could save here (the owner asked). The windows and animations are QML, drawn by Qt.
 
+### From the cursor jumping when switching apps (2026-12-28)
+
+- [x] Going to an app from the bar's open apps moved the pointer to the middle of the window: Hyprland's default
+      `cursor:no_warps = false`, never set in our config. Now `no_warps = true` in `hypr/modules/input.lua` (owner: never jump).
+      Read back live with `hyprctl getoption cursor:no_warps`; the owner has not yet tried it by hand.
+
 ### From the rename to YEMI SHELL (2026-12-28)
 
 - [x] Right after a start the bar lit none of the open apps (seen live 2026-12-28): Hyprland's `activeToplevel` stays empty until the

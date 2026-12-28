@@ -20,6 +20,9 @@ hl.config({
 
     cursor = {
         no_hardware_cursors = true,
+        -- Never move the pointer by itself: not when the bar, Alt+Tab or a
+        -- key focuses a window (owner, 2026-12-28).
+        no_warps            = true,
     },
 })
 
