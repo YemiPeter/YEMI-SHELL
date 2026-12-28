@@ -42,6 +42,20 @@ One source for everything: the panel reads and changes the same services as the 
 `qi/services/KeepAwake.qml`, `NightShift.qml`...) and reuses the island's logic (`notchnet.js`, `notchcontrols.js`,
 `notchawake.js`, `dndlevels.js`). Its own rules are in plain `.js` files, tested with Node.
 
+How it is put together: `BarModel.qml` is the one place that reads and changes things, so the button, the panel and its cards
+cannot disagree; tests hand it stand-ins (`tests/qml/fakes/BarStandIns.qml`). Everything that moves reads one clock
+(`BarPanel.t`), which runs only while the panel is open: closed, the panel costs nothing; open, about a third of one processor
+core. With "reduce motion" or Game mode nothing moves and every button is still there. The Wi-Fi password is typed into the
+field, handed to the network service and forgotten.
+
+**Small choices made while building** (not in the drawing; the owner is told):
+
+- The radar names the six best networks; up to six more are small dots that say their name when pointed at or pressed.
+- Bluetooth shows up to six other devices, and none that has no name. It looks for new ones only while its card is open.
+- Volume shows up to five outputs; the one in use is always among them.
+- Without a screen brightness, a battery or Bluetooth, the parts for it are not shown.
+- The panel closes when the island opens on the same screen, on a press outside, and when the workspace changes.
+
 ## Waiting for the owner
 
 - [ ] The left side: the Y button and what it opens, and the open apps.

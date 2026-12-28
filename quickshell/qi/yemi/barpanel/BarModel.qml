@@ -59,8 +59,7 @@ Item {
     readonly property bool headphones: devices.some(d => d.connected && N.isAudio(d.icon))
     property string btBusy: ""                // the address being connected or paired
     property string btFailed: ""
-    readonly property bool btWaiting: btBusy !== "" && devices.some(d => d.address === btBusy && !d.connected)
-    onBtWaitingChanged: if (!btWaiting && btBusy && !pairing.running) btBusy = ""
+    onDevicesChanged: if (btBusy && !pairing.running && devices.some(d => d.address === btBusy && d.connected)) btBusy = ""
     function setBluetooth(on) { if (btThere) adapter.enabled = on }
     function look(on) { if (btThere && adapter.discovering !== on && (btOn || !on)) adapter.discovering = on; if (on) lookEnd.restart(); else lookEnd.stop() }
     function press(d) {                       // disconnect, connect or pair, whichever it needs

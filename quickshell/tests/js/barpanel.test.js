@@ -93,3 +93,25 @@ test("every icon a button, mode or device names is there", () => {
     for (const m of P.MODES) assert.ok(P.ICONS[m.icon], m.icon);
     for (const w of ["Headphones", "Mouse", "Keyboard", "Game controller", "Phone", "Watch", "Speaker", "Computer", "Device"]) assert.ok(P.ICONS[P.deviceIcon(w)], w);
 });
+
+test("the coffee stays inside the cup, stands as high as the time left, and its wave repeats every 60 px", () => {
+    const pts = p => p.slice(1, -1).split("L").map(q => q.split(" ").map(Number));
+    for (const fill of [0, 0.05, 0.3, 1]) for (const shift of [0, 17, 44]) {
+        const list = pts(P.coffee(fill, shift));
+        for (const [x, y] of list) assert.ok(x >= 20 && x <= 106 && y >= 50 && y <= P.cupFloor(x) + 0.01, fill + ": " + x + "," + y);
+    }
+    const top = fill => Math.min(...pts(P.coffee(fill, 0)).map(q => q[1]));
+    assert.ok(top(1) < 54 && top(0.5) > 82 && top(0.5) < 90 && top(0) > 115);
+    assert.strictEqual(P.coffee(0.6, 60), P.coffee(0.6, 0)); assert.notStrictEqual(P.coffee(0.6, 20), P.coffee(0.6, 0));
+    assert.ok(Math.abs(P.cupFloor(63) - 128) < 1e-9 && Math.abs(P.cupFloor(20) - 94) < 1e-9);
+});
+
+test("with many outputs the first ones show, and the one in use always does", () => {
+    const o = JSON.parse(JSON.stringify([P.fewOuts(["a", "b", "c"], "b", 2), P.fewOuts(["a", "b", "c"], "c", 2), P.fewOuts(["a"], "a", 5), P.fewOuts(["a", "b", "c"], "x", 2)]));
+    assert.deepStrictEqual(o, [["a", "b"], ["a", "c"], ["a"], ["a", "b"]]);
+});
+
+test("a network listed twice is one dot", () => {
+    const n = (ssid, pct) => ({ ssid, pct });
+    assert.strictEqual(P.dots([n("Home", 80), n("Cafe", 50), n("Home", 40)]).map(d => d.net.ssid + d.net.pct).sort().join(), "Cafe50,Home80");
+});

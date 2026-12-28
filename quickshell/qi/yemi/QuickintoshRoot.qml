@@ -18,6 +18,7 @@ import "../../modules/island" as FirstIsland
 import "bar" as YemiBar
 import "bar/bar.js" as BarSize
 import "barpanel" as YemiPanel
+import "../rosa/services" as Rosa
 import Quickshell.Services.Notifications
 import qs.qi.services
 import qs.qi.ui.topbar.statusarea.ai
@@ -114,6 +115,11 @@ Scope {
     Connections {
         target: QsServices.BarControls
         function onOpenedChanged() { if (QsServices.BarControls.opened) StatusMenuState.activate(controlsOwner); else StatusMenuState.release(controlsOwner) }
+    }
+    YemiPanel.BarPanelWindow { model: barModel }
+    Connections {                             // the island opens on the same screen: the controls make way
+        target: Rosa.IslandBus
+        function onExpandedScreensChanged() { if (QsServices.BarControls.opened && Rosa.IslandBus.expandedScreens[QsServices.BarControls.screen] === true) QsServices.BarControls.close() }
     }
     IntelligenceEdgeGlow{}
     EmojiPicker{}

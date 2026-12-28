@@ -8,8 +8,10 @@ pragma Singleton
 //   stage    the back of a window or of the island; cards sit on it
 //   card*    a lifted card: lit from the top (cardTop) to cardBottom, a soft shadow
 //   well     a sunk area inside a card (a row, a field); pill / pillHover: raised pills and keys
+//   groove   a dark hole in a card: the empty part of a slider, a field to type in, the inside of a cup
 //   track    empty switches, bars and rings; text / textDim / textFaint: three levels of text
-//   accent   the wallpaper's colour (accentInk: text on it; lit: a card in its light, for something that is on);
+//            (textSoft: a second line that lies over a picture)
+//   accent   the wallpaper's colour (accentInk: text on it; accentPale: the accent as light; lit: a card in its light, for something that is on);
 //            good, warn, bad
 // Shared parts that read only from here: quickshell/look/ (Card, Choice, Toggle, ...).
 import QtQuick
@@ -30,11 +32,13 @@ Singleton {
     readonly property color pill: IslandTint.pill
     readonly property color pillHover: IslandTint.pillHover
     readonly property color track: IslandTint.track
+    readonly property color groove: Qt.darker(IslandTint.island, 1.35)
     readonly property color line: "#14ffffff"          // a hairline between rows
     readonly property color rim: "#1effffff"           // the faint light along a card's top edge
 
     // text
     readonly property color text: ST.C.text
+    readonly property color textSoft: Qt.rgba(text.r, text.g, text.b, 0.84)   // a second line over a picture
     readonly property color textDim: ST.C.textDim
     readonly property color textFaint: ST.C.textFaint
     readonly property color ink: ST.C.ink
@@ -43,6 +47,7 @@ Singleton {
     readonly property color accent: Dyn.schemeValid ? Dyn.primary : "#ff6b4a"
     readonly property color accentInk: accent.hslLightness > 0.62 ? "#111111" : "#ffffff"
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, 0.2)
+    readonly property color accentPale: Qt.tint(accent, "#99ffffff")           // the accent as light: a glow, a spark, a splash
     readonly property color lit: Qt.tint(cardTop, Qt.rgba(accent.r, accent.g, accent.b, 0.3))   // a card with something on
     readonly property color good: ST.C.good
     readonly property color warn: ST.C.warn

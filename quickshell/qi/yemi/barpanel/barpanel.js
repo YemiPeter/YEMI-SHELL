@@ -57,7 +57,8 @@ var RADAR = { w: 344, h: 262, cx: 172, cy: 131, rings: [40, 67, 94, 120], named:
 // The dots: the first six (n comes sorted: saved ones, then the strongest) carry their names, spread evenly round the
 // circle in name order, so a dot keeps its place between scans; up to six more sit between them, further out, and say
 // their name when pointed at. Stronger is nearer the middle.
-function dots(list) {
+function dots(all) {
+    var seen = {}, list = all.filter(function (n) { var twice = seen[n.ssid]; seen[n.ssid] = true; return !twice; });
     var named = list.slice(0, RADAR.named), more = list.slice(RADAR.named, RADAR.named + RADAR.more), out = [];
     function put(group, turn, near, far, tell) {
         var order = group.map(function (n) { return n.ssid; }).sort();
@@ -106,6 +107,8 @@ function bars(n) {
 }
 function driftMs(level) { return Math.round((5 - 3 * clamp01(level)) * 1000); }      // louder: the waves behind run faster
 // Which speaker is meant by a tap: the drawing has Speakers and Headphones; a computer has any number of devices.
+// The first n outputs, the one in use always among them.
+function fewOuts(list, cur, n) { var few = list.slice(0, n); if (list.indexOf(cur) >= n) few[n - 1] = cur; return few; }
 function outKind(k) { return k === "bluetooth" || k === "headphones" || k === "usb" ? "head" : "speaker"; }
 
 // ── Stay awake: 5-minute steps up to 4 hours ───────────────────────
@@ -123,6 +126,19 @@ function awakeBig(endless, minutes) {
 function awakeLine(on, until) { return !on ? "The screen sleeps as usual" : until > 0 ? "Awake until " + clock(until) : "Awake until you stop it"; }
 // How full the cup is (0..1): the time still to go, a full cup being 4 hours or no end.
 function cupFill(endless, minutes) { return endless ? 1 : clamp01(minutes / (STEP_MIN * STEPS)); }
+var COFFEE = "#d2af9d", MILK = "#ecd9cf";      // the colours of this card
+// The cup's picture, 140 x 150: its inside is 86 wide from (20, 50) down to 128, its lower corners 34 round.
+var CUP = { body: "M20 50h86v44a34 34 0 0 1-34 34H54a34 34 0 0 1-34-34z", handle: "M104 66h9a16 16 0 0 1 0 32h-11", saucer: "M10 142h106", steam: [42, 62, 82] };
+function cupFloor(x) { var d = x < 54 ? 54 - x : x > 72 ? x - 72 : 0; return 94 + Math.sqrt(Math.max(0, 34 * 34 - d * d)); }
+// The coffee in it as a path: a wave on top that has moved `shift` px (one wave is 60), the cup's round inside below.
+function coffee(fill, shift) {
+    var top = 56 + 66 * (1 - clamp01(fill)), up = [], down = [];
+    for (var x = 20; x <= 106; x += 2) {
+        var y = Math.max(50, top - 3.5 * Math.sin((x - shift) * Math.PI / 30)), floor = cupFloor(x);
+        if (y < floor) { up.push(x + " " + y.toFixed(2)); down.unshift(x + " " + floor.toFixed(2)); }
+    }
+    return up.length > 1 ? "M" + up.concat(down).join("L") + "Z" : "";
+}
 
 // ── Do not disturb ─────────────────────────────────────────────────
 function quietLine(on, held) { return !on ? "Everything pops up" : held === 1 ? "1 notification held back" : held > 1 ? held + " notifications held back" : "Nothing held back"; }
