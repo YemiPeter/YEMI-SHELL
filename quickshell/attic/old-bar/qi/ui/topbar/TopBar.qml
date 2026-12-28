@@ -26,7 +26,6 @@ Rectangle {
     signal toggleBluetooth(int xPos)
     signal toggleBattery(int xPos)
     signal toggleVolume(int xPos)
-    signal toggleQuick(int xPos) // YEMI-Shell: quick controls
 
     property var hostWindow: null
     property var notifServer: null
@@ -125,7 +124,6 @@ Rectangle {
                 onToggleBluetooth: (x) => root.toggleBluetooth(x)
                 onToggleBattery:    (x) => root.toggleBattery(x)
                 onToggleVolume:    (x) => root.toggleVolume(x)
-                onToggleQuick:     (x) => root.toggleQuick(x)
             }
         }
     }

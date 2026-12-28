@@ -23,7 +23,6 @@ Singleton {
         const sample=root.samples[name]
         return sample ? sample[side || 'right'] : Theme.isLight ? '#17171a' : '#fafafa'
     }
-    function logoColor(screen) {return ShellConfig.options.topbar.logoColorMode==='custom' ? ShellConfig.options.topbar.logoColor : root.colorFor(screen,'left')}
     function refresh() {if(root.colorMode!=='auto' || !root.wallpaperPath)return; if(probe.running)root.pending=true;else probe.running=true}
     onWallpaperPathChanged:debounce.restart()
     onScreenSpecChanged:debounce.restart()

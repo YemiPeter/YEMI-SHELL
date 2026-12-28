@@ -3,7 +3,6 @@ pragma Singleton
 import QtQml
 QtObject {
     property var activeMenu:null
-    property var openedPanels:({})
     function activate(menu) {
         if(activeMenu===menu)return
         const previous=activeMenu

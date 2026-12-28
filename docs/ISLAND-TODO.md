@@ -329,6 +329,11 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 ## The Mac style's bar (owner, 2026-12-28: one side at a time, right side first)
 
+**Stripped bare (owner, 2026-12-28): only the date and time at the far right.** The owner builds something of their own here
+next; do not design it for them. The live bar is `quickshell/qi/yemi/bar/Bar.qml`; the old one, whole, is in
+`quickshell/attic/old-bar/` (README there; the working version is commit `79cfb90`). What the notes below say about other bar
+buttons is history. Gone from the bar with no other place yet: app tray icons, app menus, the logo menu, the wired-network menu.
+
 **The rule for every button on the bar: what the bar shows, the closed island does not repeat.** The imported "Menu Bar"
 Settings page stays as it is and is not released; the owner wants their own later.
 
@@ -341,9 +346,6 @@ Settings page stays as it is and is not released; the owner wants their own late
   saved layout and pictures. `qi/tools/qi-yemi.py` (CONTROL_CENTER) removes them again after an import. The menus of the bar's
   Wi-Fi, Bluetooth and wired icons stay (`statusarea/controlcenter/panels/`). Open: what takes its place on the right, if anything
   (offered 2026-12-28: a controls page on the island, a panel of its own, or a second island growing from the right pill).
-- [x] Quick controls (owner, 2026-12-28): one button for Wi-Fi, Bluetooth, brightness and volume, without opening the island
-  (`qi/yemi/barquick/`, `Flags.barQuick`, switch on the Menu Bar page). Only these four; its changes do not pop up on the island.
-- [ ] Still open: the look of the bar's own Wi-Fi and Bluetooth icons and what a click on them opens (six looks shown 2026-12-28).
 - [x] Assistant (question mark) button removed (owner, 2026-12-28: "of no use"), and its "IA" switch on the Menu Bar page.
 - [ ] Notifications: the date no longer opens the notification centre at all (owner, 2026-12-28); the island's Notifications
   page has them. A button on the bar only if the owner asks for one.

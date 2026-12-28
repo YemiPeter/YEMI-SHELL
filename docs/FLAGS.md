@@ -27,7 +27,7 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (139)
+## Keys (138)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
@@ -103,7 +103,6 @@ Keys are read directly from the file by shell scripts too (marked
 | `islandTime` | bool | `false` | Mac style: `true` = the closed island shows the date and time and the bar's right side does not; `false` = only the bar shows them. With the resting clock `off`, or the island hidden, the bar keeps them. No effect in the Dynamic Island style (no bar). Switch: Settings → Dynamic Island → Date and time. | quickshell/singletons/Flags.qml (`islandShowsTime`) |
 | `barClock` | string | `"twotone"` | The date and time on the Mac style's bar: `twotone` (one island pill, bright hours, softer minutes), `tiles` (flip-clock tiles), `light` (thin, 12-hour), `badge` (the day in a badge of the accent), `split` (a pill each), `plain` (no pill). Pictures: Settings → Menu Bar → Date and time. | quickshell/qi/yemi/barclock/BarClock.qml |
 | `barClockFont` | string | `"grotesk"` | The font of `barClock` = `plain`: `grotesk` (Space Grotesk), `oxanium`, `condensed` (Roboto Condensed), `mono` (JetBrains Mono). | quickshell/qi/yemi/barclock/barclock.js |
-| `barQuick` | bool | `true` | The quick controls button on the Mac style's bar: Wi-Fi, Bluetooth, brightness and volume in a small panel, without opening the island. | quickshell/qi/yemi/barquick/BarQuickPanel.qml |
 | `islandRestBattery` | bool | `false` | The resting island shows the battery on the right: bold, the level inside it (laptops only). Off for now (owner, 2026-12-26: the clock only until Settings has the battery options). | quickshell/qi/yemi/notchrest/RestFace.qml |
 | `islandRestSmartBattery` | bool | `false` | Smart battery: the resting island's battery stays hidden and pops up for a few seconds on a plug change, past each tens mark down and every 15 minutes, and stays while at 20 % or less. A gesture or key to show it comes later. | quickshell/qi/yemi/notchrest/RestFace.qml |
 | `islandRestMusic` | string | `"clock"` | The resting island while music plays: `clock` (1: a spinning disc, the clock, the bars), `song` (2: a still cover, title and artist), `record` (3: a spinning record with a progress ring and the title), `glow` (4: the island takes the album colour; disc, clock, bars), `small` (6: disc and bars), or `off` (rosa's own). No Settings switch yet. | quickshell/qi/yemi/notchrest/MusicFace.qml |

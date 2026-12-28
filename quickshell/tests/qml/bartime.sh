@@ -2,7 +2,7 @@
 # The date and time are on the bar's right side or on the island, never both (owner, 2026-12-28; Flags.islandShowsTime).
 #  - bar has them: no closed-island face, in any design, draws a clock, and each still draws the rest of itself;
 #  - island has them: the clocks are back and the bar's date is gone;
-#  - a click on the bar's date asks the island for its Calendar card, and never opens the notification centre, right click included;
+#  - the bar holds the date and nothing else, at the far right; a click on it asks the island for its Calendar card;
 #  - the Settings switch moves them both ways and picks the clock with the day;
 #  - the bar page has one row that opens the designs' own page (no pictures there); on that page a tap changes the bar,
 #    and the fonts show for "No pill" only;
@@ -17,17 +17,13 @@ plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # before
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/q" "$tmp/home" "$tmp/state/quickshell"
 cp -a "$qs_root/." "$tmp/q/"
-# off-screen there are no panel windows: the tray, the device list and the sharing light (their menus are) are stand-ins
-printf 'import QtQuick\nItem { property var hostWindow; property real maxWidth }\n' > "$tmp/q/qi/ui/topbar/statusarea/systemtray/SystemTray.qml"
-printf 'import QtQuick\nItem { }\n' > "$tmp/q/qi/ui/topbar/statusarea/systemtray/BTDeviceTray.qml"
-printf 'import QtQuick\nItem { property var hostWindow }\n' > "$tmp/q/qi/ui/topbar/statusarea/ScreenSharingIndicator.qml"
 echo '{"barStyle":"quickintosh","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick
 import QtTest
 import Quickshell
-import qs.qi.ui.topbar.statusarea
 import qs.qi.services
+import "qi/yemi/bar" as YemiBar
 import "qi/yemi/settingspages" as SP
 import "qi/yemi/settingspages/islanddesigns.js" as D
 import "modules/island/services" as IslandSvc
@@ -36,13 +32,12 @@ ShellRoot {
     id: root
     property var bad: []
     property string asked: ""
-    property int notif: 0
     property string opened: ""
     Connections { target: IslandSvc.IslandState; function onToggleRequested(tab) { root.asked = tab } }
     FloatingWindow {
         id: w; implicitWidth: 900; implicitHeight: 1570; color: "#0b0c0e"
         Rectangle { id: shot; width: 900; height: 1570; color: "#175a7a"
-            StatusArea { id: bar; x: 200; y: 4; hostWindow: w; barWidth: 900; onToggleNotifCenter: root.notif++ }
+            Item { width: 900; height: 40; YemiBar.Bar { id: bar; anchors.topMargin: 4; hostWindow: w } }
             SP.DateTimeCard { id: card; x: 20; y: 50; width: 486 }
             SP.BarButtonsCard { id: buttons; x: 20; y: 160; width: 486; onOpenPage: page => root.opened = page }
             SP.BarDateTimeCards { id: page; x: 20; y: 260; width: 486 }
@@ -79,7 +74,7 @@ ShellRoot {
         var min = Qt.formatTime(now, "mm"), day = now.toLocaleString(Qt.locale("en_US"), "ddd d").replace(/\s/g, "");
         if (t.indexOf(day) < 0 || t.indexOf(min) < 0 || (t.match(/:/g) || []).length !== 1) bad.push(key + " shows '" + t + "'");
         if (c.implicitWidth < 80 || c.implicitWidth > 220 || c.implicitHeight > 28) bad.push(key + " is " + c.implicitWidth + "x" + c.implicitHeight);
-        if (c.parent.width < c.implicitWidth - 1) bad.push(key + " is wider than its place on the bar");
+        if (find(bar, "menubar-date").width < c.implicitWidth - 1) bad.push(key + " is wider than its place on the bar");
         if (find(find(buttons, "barDesignLink"), "linkValue").text !== find(page, "barDesign-" + key).modelData.label) bad.push("the row does not name " + key);
         if (!find(page, "barDesign-" + key).on) bad.push(key + " is not marked in Settings");
         if (find(page, "barFonts").visible !== (key === "plain")) bad.push("fonts with " + key);
@@ -95,8 +90,10 @@ ShellRoot {
         () => { each((s, who) => { if (clocks(s)) bad.push("still a clock: " + who); });
                 var d = find(bar, "menubar-date");
                 if (!d || !d.visible) bad.push("the bar has no date");
-                else { tc.mouseClick(d); if (asked !== "calendar" || notif) bad.push("click: asked '" + asked + "', notif " + notif);
-                       tc.mouseClick(d, d.width / 2, d.height / 2, Qt.RightButton); if (notif) bad.push("a right click opened the notification centre") }
+                else { tc.mouseClick(d); if (asked !== "calendar") bad.push("click: asked '" + asked + "'");
+                       var gap = bar.width - d.x - d.width; if (gap < 8 || gap > 40) bad.push("the date is not at the far right: " + gap);
+                       if (words(bar) !== words(d)) bad.push("the bar shows more than the date: " + words(bar));
+                       if (bar.children.length !== 1) bad.push("the bar holds " + bar.children.length + " things") }
                 if (find(card, "islandTime").checked) bad.push("the switch starts on");
                 snap("bar-has-time") },
         () => find(card, "islandTime").toggled(true),
@@ -159,13 +156,13 @@ pill="$qs_root/qi/rosa/overlays/IslandPill.qml"
 a="$(grep -c '^                now: tick.date$' "$pill")"; b="$(grep -c 'showTime: QsSingletons.Flags.islandShowsTime' "$pill")"
 [ "$a" = "$b" ] && [ "$a" -ge 12 ] || { echo "faces with a clock: $a, told about the rule: $b"; fail=1; }
 grep -q 'YemiCards.DateTimeCard' "$qs_root/qi/ui/settings/pages/RosaPage.qml" || { echo "Settings does not show the card"; fail=1; }
-# no assistant (question mark) button on the bar, and no switch for it (owner, 2026-12-28)
-# the owner, 2026-12-28: no Control Center; the menus of the bar's Wi-Fi, Bluetooth and wired icons stay
-grep -rlE "controlcenter-menubar|toggleCC|ccOpened|ControlCatalog\.|options\.controlCenter|\"id\": \"controlcenter\"" "$qs_root/qi" --include='*.qml' --include='*.json' && { echo "the Control Center is back"; fail=1; }
-ls "$qs_root"/qi/ui/topbar/statusarea/controlcenter/*.qml 2>/dev/null && { echo "the Control Center's files are back"; fail=1; }
-for f in CCWifiPanel CCBluetoothPanel EthernetPanel; do
-    grep -q "$f {" "$qs_root/qi/yemi/QuickintoshRoot.qml" && [ -f "$qs_root/qi/ui/topbar/statusarea/controlcenter/panels/$f.qml" ] || { echo "the bar lost its $f"; fail=1; }
-done
-grep -lE "assistant-menubar|topbar\.showAI" "$qs_root/qi/ui/topbar/statusarea/StatusArea.qml" "$qs_root/qi/ui/settings/pages/TopBarPage.qml" && { echo "the assistant button or its switch is back"; fail=1; }
+# the owner, 2026-12-28: the old bar is stripped; its files are in attic/old-bar and nothing in the shell refers to it
+attic="$qs_root/attic/old-bar/qi"
+[ -f "$attic/ui/topbar/TopBar.qml" ] && [ -f "$attic/ui/topbar/menubar/MenuBar.qml" ] || { echo "the old bar is not in the attic"; fail=1; }
+while read -r f; do [ -e "$qs_root/qi/${f#./}" ] && { echo "old bar file is back: $f"; fail=1; }; done < <(cd "$attic" && find . -type f)
+used="$(grep -rnE "attic/|[^A-Za-z](StatusArea|TopBar|MenuBar|StatusSubMenuWindow|BarQuickPanel|AppleMenuWindow|AboutWindow|LogoSettings|CC(Wifi|Bluetooth)Panel|EthernetPanel|BatteryPanel|VolumePanel|MenuCoordinator|NativeAppMenus) *[{.]|options\.topbar\.(show|logo|battery|volume|tray|clockBadge|clockFormat)|barQuick" \
+    "$qs_root"/{qi,modules,services,singletons,look} "$qs_root/shell.qml" "$qs_root/qi-settings.qml" --include='*.qml' --include='*.js' | grep -vE '\.(qml|js):[0-9]+: *//|// .*attic/old-bar')"
+[ -z "$used" ] || { echo "still refers to the old bar:"; echo "$used" | cut -c1-200; fail=1; }
+grep -q "YemiBar.Bar {" "$qs_root/qi/yemi/QuickintoshRoot.qml" || { echo "the Mac style has no bar"; fail=1; }
 [ "$fail" = 0 ] && echo "bartime: ok"
 exit "$fail"

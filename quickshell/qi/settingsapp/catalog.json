@@ -326,13 +326,7 @@
    "Icon size",
    "Grid spacing",
    "Widgets",
-   "Desktop Widgets",
-   "Logo",
-   "Choose Logo",
-   "Custom image",
-   "Logo size",
-   "Logo color",
-   "Custom color"
+   "Desktop Widgets"
   ]
  },
  {
@@ -341,23 +335,11 @@
   "icon": "../settings-png/menubar.png",
   "legacy": "TopBarPage",
   "group": 3,
-  "keywords": "status clock linux logo tray notifications barra menus logotipo maçã maca cantos Ethernet cabo cable",
+  "keywords": "clock barra menus cantos",
   "terms": [
    "Automatically hide and show the menu bar",
-   "Éléments affichés",
-   "Bluetooth",
-   "Wi-Fi",
-   "Ethernet",
-   "Show Sound in Menu Bar",
-   "Icônes système (tray)",
-   "Show system tray icons only on arrow click",
-   "Spotlight",
    "Horloge",
    "Afficher la date",
-   "Afficher le badge de notification",
-   "Batterie",
-   "Afficher la batterie",
-   "Afficher le texte",
    "Menu bar background",
    "Show background",
    "Background color",
@@ -367,10 +349,7 @@
    "Blur background",
    "Blur strength",
    "Menu bar colors",
-   "Text and icons",
-   "Menu bar logo",
-   "Show logo",
-   "Logo"
+   "Text and icons"
   ]
  },
  {
@@ -1049,9 +1028,7 @@
    "Current Date",
    "Time Zone",
    "Automatic Time",
-   "Clock Synchronization",
-   "Date & Time Format",
-   "Custom Format"
+   "Clock Synchronization"
   ]
  },
  {

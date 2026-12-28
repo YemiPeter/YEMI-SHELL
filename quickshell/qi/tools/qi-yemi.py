@@ -4639,23 +4639,6 @@ def rosavoicetime(s):
 
 patch('rosa/overlays/VoiceView.qml', rosavoicetime)
 
-def bardate(s):
-    s = add_import(s, 'import "../../../../modules/island/services" as IslandSvc')
-    s = add_import(s, 'import "../../../../singletons" as QsSingletons')
-    if 'YEMI-Shell: bar date' not in s:
-        old = '            visible: ShellConfig.options.topbar.clockVisible\n'
-        assert s.count(old) == 1, 'clock visible'
-        s = s.replace(old, '            // YEMI-Shell: bar date (gone while the island shows the date and time)\n'
-                           '            objectName: "menubar-date"\n'
-                           '            visible: ShellConfig.options.topbar.clockVisible && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)\n')
-        old = '                onClicked:    root.toggleNotifCenter()\n'
-        assert s.count(old) == 1, 'clock click'
-        # the owner, 2026-12-28: the date opens the calendar only, never the notification centre
-        s = s.replace(old, '                onClicked: IslandSvc.IslandState.toggleRequested("calendar")\n')
-    return s
-
-patch('ui/topbar/statusarea/StatusArea.qml', bardate)
-
 def rosadatetimecard(s):
     if 'YemiCards.DateTimeCard' in s:
         return s
@@ -4665,16 +4648,6 @@ def rosadatetimecard(s):
                      '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }\n' + a)
 
 patch('ui/settings/pages/RosaPage.qml', rosadatetimecard)
-
-def barnoai(s):
-    # the owner, 2026-12-28: no assistant (question mark) button on the bar
-    if 'id: aiBtn' in s:
-        a = s.index('        Item {\n            id: aiBtn\n'); b = s.index('        Item {\n            id: _clockWrap\n')
-        assert a < b and 'root.toggleAI()' in s[a:b], 'assistant button'
-        s = s[:a] + '        // YEMI-Shell: no assistant (question mark) button here\n\n' + s[b:]
-    return s
-
-patch('ui/topbar/statusarea/StatusArea.qml', barnoai)
 
 def barnoaiswitch(s):
     if 'topbar.showAI' in s:
@@ -4765,25 +4738,6 @@ def rosasolidblack(s):
     return s
 
 patch('rosa/overlays/IslandDashboard.qml', rosasolidblack)
-
-def barclock(s):
-    # the owner's designs for the date and time, in place of Quickintosh's line of text (Clock.qml)
-    s = add_import(s, 'import "../../../yemi/barclock" as YemiBar')
-    if 'YemiBar.BarClock' not in s:
-        old = '            Clock {\n                id: _clock\n                anchors.verticalCenter:parent.verticalCenter\n            }\n'
-        assert s.count(old) == 1, 'bar clock'
-        s = s.replace(old, '            // YEMI-Shell: the date and time in the island\'s design\n'
-                           '            SystemClock { id: barTick; precision: SystemClock.Minutes }\n'
-                           '            YemiBar.BarClock {\n                id: _clock\n                anchors.verticalCenter: parent.verticalCenter\n'
-                           '                look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont\n'
-                           '                now: barTick.date; showDate: ShellConfig.options.topbar.clockTextVisible; locale: Qt.locale(I18n.localeName)\n'
-                           '                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")\n            }\n')
-        old = '            implicitWidth: _clock.implicitWidth\n            implicitHeight: 24\n'
-        assert s.count(old) == 1, 'bar clock height'
-        s = s.replace(old, '            implicitWidth: _clock.implicitWidth\n            implicitHeight: _clock.implicitHeight\n')
-    return s
-
-patch('ui/topbar/statusarea/StatusArea.qml', barclock)
 
 def bardatetimepage(s):
     # the bar's date and time designs: a page of their own under Menu Bar (owner, 2026-12-28)
@@ -4877,8 +4831,7 @@ def notifmorph(s):
 patch('rosa/overlays/IslandWindow.qml', notifmorph)
 
 # The owner, 2026-12-28: no Control Center ("wasted space and wasted code"; the island has our own controls). The button, the
-# panel, its gallery, its catalog, its Settings page and its pictures go. The menus of the bar's Wi-Fi, Bluetooth and wired
-# icons live in its folder (controlcenter/panels) and stay. An import brings the files back, so they are removed here.
+# panel, its gallery, its catalog, its Settings page and its pictures go. An import brings the files back, so they are removed here.
 CONTROL_CENTER = (
     ['ui/topbar/statusarea/controlcenter/' + f for f in ('ControlActions.qml', 'ControlCenter.qml', 'ControlGallery.qml',
         'ControlPreview.qml', 'ControlPrivacy.qml', 'panels/ThemeFan.qml')]
@@ -4901,16 +4854,6 @@ def without(*cuts):
         return s
     return fn
 
-def statusnocc(s):
-    if 'id:controlCenterButton' in s:
-        a = s.index('        MouseArea {\n            id:controlCenterButton\n')
-        b = s.index('        // YEMI-Shell: no assistant (question mark) button here\n')
-        assert a < b, 'Control Center button'
-        s = s[:a] + '        // YEMI-Shell: no Control Center button here\n\n' + s[b:]
-    return s.replace('    signal toggleCC()\n', '')
-
-patch('ui/topbar/statusarea/StatusArea.qml', statusnocc)
-patch('ui/topbar/TopBar.qml', without(('    signal toggleCC()\n', ''), ('                onToggleCC:        root.toggleCC()\n', '')))
 patch('ui/settings/pages/TopBarPage.qml', without(("""        ConfigSwitch {
             text: I18n.tr("Control Center")
             checked: ShellConfig.options.topbar.showControlCenter
@@ -5039,53 +4982,72 @@ def alarmpicture(s):
 
 patch('island-shelf/ShelfIcon.qml', alarmpicture)
 
-def barquick(s):
-    # the owner, 2026-12-28: one button for Wi-Fi, Bluetooth, brightness and volume (yemi/barquick)
-    if 'signal toggleQuick' not in s:
-        for old, new in (
-            ('    signal toggleVolume(int xPos)\n', '    signal toggleVolume(int xPos)\n    signal toggleQuick(int xPos)\n'),
-            ('        // YEMI-Shell: no Control Center button here\n', """        // YEMI-Shell: no Control Center button here
+# The owner, 2026-12-28: the bar is stripped to the date and time (yemi/bar/Bar.qml), to build something of their own. All
+# that only the old bar used is in quickshell/attic/old-bar (README there). An import brings those files back: this names
+# them and leaves the choice to whoever runs it.
+OLD_BAR = os.path.join(os.path.dirname(QI), 'attic', 'old-bar', 'qi')
+for d, _, names in os.walk(OLD_BAR):
+    for n in names:
+        rel = os.path.relpath(os.path.join(d, n), OLD_BAR)
+        if os.path.exists(os.path.join(QI, rel)): print('old bar file is back:', rel)
 
-        // YEMI-Shell: quick controls (yemi/barquick/BarQuickPanel.qml)
-        Item {
-            objectName: "menubar-target-quickOpened"
-            implicitWidth: 16 + 2 * MenuBarMetrics.controlPadding
-            implicitHeight: MenuBarMetrics.controlHeight
-            Layout.alignment: Qt.AlignVCenter
-            visible: QsSingletons.Flags.barQuick
-            Accessible.role: Accessible.Button
-            Accessible.name: "Quick controls"
-            BarMenuHighlight { active: StatusMenuState.openedPanels.quickOpened === true }
-            Text {
-                anchors.centerIn: parent
-                text: "\\u{f062e}"
-                font.family: QsSingletons.Look.iconFont; font.pixelSize: 17
-                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")
-            }
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.toggleQuick(parent.mapToItem(null, parent.width / 2, 0).x)
-            }
-        }
-""")):
-            assert s.count(old) == 1, 'quick controls: ' + old[:40]
-            s = s.replace(old, new)
+def cutout(first, last, new=''):
+    """Takes out the text from `first` up to and with `last`, once; gone already is fine."""
+    def fn(s):
+        if first not in s:
+            return s
+        assert s.count(first) == 1, 'old bar: ' + first[:40]
+        a = s.index(first); b = s.find(last, a)
+        assert last and b > 0, 'old bar: end of ' + first[:40]
+        return s[:a] + new + s[b + len(last):]
+    return fn
+
+BAR_PAGE = 'ui/settings/pages/TopBarPage.qml'
+patch(BAR_PAGE, cutout('import "../../../components/logo/LogoCatalog.js" as LogoCatalog', '\n'))
+patch(BAR_PAGE, cutout('    ContentSection {\n        title: I18n.tr("Éléments affichés")\n', '\n    }\n'))
+patch(BAR_PAGE, cutout('\n        ConfigSwitch {\n            text: I18n.tr("Afficher le badge de notification")\n', '\n        }\n'))
+patch(BAR_PAGE, cutout('    ContentSection {\n        title: I18n.tr("Batterie")\n', '\n    }\n'))
+patch(BAR_PAGE, cutout('    SettingsCard{title:I18n.tr("Menu bar logo")\n', '\n    }\n'))
+patch('ui/settings/pages/DockPage.qml', cutout('    LogoSettings{}', '\n'))
+patch('services/TopBarStyle.qml', cutout('    function logoColor(screen)', '\n'))
+patch('services/StatusMenuState.qml', cutout('    property var openedPanels:({})', '\n'))
+patch('services/MenuBarMetrics.qml', cutout('    // Whitelist: native anchored status menus.', '\n    }\n'))
+
+def bareoptions(s):
+    # the old bar's own options (its icons, logo, battery text and clock format)
+    a = s.index('            property JsonObject topbar: JsonObject {'); b = s.index('\n            }\n', a)
+    gone = r'(trayOnArrowOnly|logo\w+|clockBadgeVisible|clockFormat|volumeVisible|battery\w+|show\w+)'
+    return s[:a] + re.sub(r'\n+ *property \w+ +' + gone + r' *:[^\n]*', '', s[a:b]) + s[b:]
+
+patch('services/ShellConfig.qml', bareoptions)
+
+def bareclockcard(s):
+    # the old clock's format: the bar's date and time have designs of their own (Menu Bar → Date and time)
+    s = cutout("   result.push(card('Clock Display',[choice('Date & Time Format',", '\n', "   result.push(card('Clock Display',[nav('menubar')]))\n")(s)
+    for first in (' property bool customClockFormat:false', ' readonly property var clockFormats:', "  if(name==='clock-format-preset')", "  if(name==='clock-format')"):
+        s = cutout(first, '\n')(s)
     return s
 
-patch('ui/topbar/statusarea/StatusArea.qml', barquick)
+patch('settingsapp/SettingsContent.qml', bareclockcard)
 
-def barquickbar(s):
-    if 'toggleQuick' not in s:
-        for old, new in (
-            ('    signal toggleVolume(int xPos)\n', '    signal toggleVolume(int xPos)\n    signal toggleQuick(int xPos) // YEMI-Shell: quick controls\n'),
-            ('                onToggleVolume:    (x) => root.toggleVolume(x)\n', '                onToggleVolume:    (x) => root.toggleVolume(x)\n                onToggleQuick:     (x) => root.toggleQuick(x)\n')):
-            assert s.count(old) == 1, 'quick controls: ' + old[:40]
-            s = s.replace(old, new)
-    return s
+def bareterms(s):
+    # what the Settings search may no longer find
+    def page(s, pid, terms, words=()):
+        a = s.index('"id": "%s"' % pid); b = s.index('\n }', a); t = s[a:b]
+        for x in terms:
+            t = re.sub(r'\n   "' + re.escape(x) + r'",?(?=\n)', '', t)
+        t = re.sub(r',(\n  \])', r'\1', t)
+        for w in words:
+            t = re.sub(r'("keywords": "[^"]*?) ?\b' + w + r'\b', r'\1', t)
+        return s[:a] + t + s[b:]
+    s = page(s, 'menubar', ['Éléments affichés', 'Bluetooth', 'Wi-Fi', 'Ethernet', 'Show Sound in Menu Bar', 'Icônes système (tray)',
+        'Show system tray icons only on arrow click', 'Spotlight', 'Afficher le badge de notification', 'Batterie', 'Afficher la batterie',
+        'Afficher le texte', 'Menu bar logo', 'Show logo', 'Logo'], ['status', 'linux', 'logo', 'tray', 'notifications', 'logotipo', 'maçã', 'maca', 'Ethernet', 'cabo', 'cable'])
+    s = page(s, 'datetime', ['Date & Time Format', 'Custom Format'])
+    s = s.replace('"keywords": " clock', '"keywords": "clock')
+    return page(s, 'desktop', ['Logo', 'Choose Logo', 'Custom image', 'Logo size', 'Logo color', 'Custom color'])
 
-patch('ui/topbar/TopBar.qml', barquickbar)
-patch('services/MenuBarMetrics.qml', lambda s: s if "'quickOpened'" in s else s.replace("'volumeOpened'].includes", "'volumeOpened','quickOpened'].includes"))
+patch('settingsapp/catalog.json', bareterms)
 
 # (kept last, so every change above is checked)
 if fails:

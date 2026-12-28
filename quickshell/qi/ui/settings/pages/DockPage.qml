@@ -244,7 +244,6 @@ ConfigSwitch {
         ConfigSlider{text:I18n.tr("Icon size");from:32;to:128;decimals:0;value:WidgetState.iconSize;onMoved:v=>WidgetState.resizeDesktopIcons(v)}
         ConfigSlider{text:I18n.tr("Grid spacing");from:16;to:96;decimals:0;value:WidgetState.iconSpacing;onMoved:v=>WidgetState.iconSpacing=Math.round(v)}
     }
-    LogoSettings{}
     SettingsCard{title:I18n.tr("Widgets")
    SettingsRow{label:I18n.tr("Desktop Widgets");kind:'navigate';onActivated:root.navigate('widgets');separator:false}
   }

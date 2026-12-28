@@ -1,5 +1,4 @@
 // From Quickintosh (GPL-3.0-or-later), ui/settings/pages/TopBarPage.qml @ assembled; see qi/NOTICE.
-import "../../../components/logo/LogoCatalog.js" as LogoCatalog
 import qs.qi.settingsapp
 import QtQuick
 import QtQuick.Controls
@@ -31,58 +30,6 @@ ContentPage {
         }
     }
     ContentSection {
-        title: I18n.tr("Éléments affichés")
-
-        ConfigSwitch {
-            text: I18n.tr("Bluetooth")
-            checked: ShellConfig.options.topbar.showBluetooth
-            onToggled: function(v) { ShellConfig.options.topbar.showBluetooth = v }
-        }
-
-        ConfigSwitch {
-            text: I18n.tr("Wi-Fi")
-            checked: ShellConfig.options.topbar.showWifi
-            onToggled: function(v) { ShellConfig.options.topbar.showWifi = v }
-        }
-
-        ConfigSwitch {
-            objectName: "menubar-ethernet-visibility"
-            text: "Ethernet"
-            checked: ShellConfig.options.topbar.showEthernet
-            onToggled: value => ShellConfig.options.topbar.showEthernet = value
-        }
-
-        ConfigSwitch {
-            objectName: "menubar-volume-visibility"
-            text: I18n.tr("Show Sound in Menu Bar")
-            checked: ShellConfig.options.topbar.volumeVisible
-            onToggled: value => ShellConfig.options.topbar.volumeVisible = value
-        }
-
-        ConfigSwitch {
-            text: I18n.tr("Icônes système (tray)")
-            checked: ShellConfig.options.topbar.showSystemTray
-            onToggled: function(v) { ShellConfig.options.topbar.showSystemTray = v }
-        }
-
-        ConfigSwitch {
-            objectName: "menubar-tray-reveal"
-            text: I18n.tr("Show system tray icons only on arrow click")
-            description: I18n.tr("Keep the arrow visible even with few icons.")
-            enabled: ShellConfig.options.topbar.showSystemTray
-            checked: ShellConfig.options.topbar.trayOnArrowOnly
-            onToggled: value => ShellConfig.options.topbar.trayOnArrowOnly = value
-        }
-
-        // YEMI-Shell: no switch for the assistant button, it is gone from the bar
-
-        ConfigSwitch {
-            text: I18n.tr("Spotlight")
-            checked: ShellConfig.options.topbar.showSpotlight
-            onToggled: function(v) { ShellConfig.options.topbar.showSpotlight = v }
-        }
-    }
-    ContentSection {
         title: I18n.tr("Horloge")
 
         ConfigSwitch {
@@ -96,36 +43,6 @@ ContentPage {
             enabled: ShellConfig.options.topbar.clockVisible
             checked: ShellConfig.options.topbar.clockTextVisible
             onToggled: function(v) { ShellConfig.options.topbar.clockTextVisible = v }
-        }
-
-        ConfigSwitch {
-            text: I18n.tr("Afficher le badge de notification")
-            enabled: ShellConfig.options.topbar.clockVisible
-            checked: ShellConfig.options.topbar.clockBadgeVisible
-            onToggled: function(v) { ShellConfig.options.topbar.clockBadgeVisible = v }
-        }
-    }
-    ContentSection {
-        title: I18n.tr("Batterie")
-
-        ConfigSwitch {
-            text: I18n.tr("Afficher la batterie")
-            checked: ShellConfig.options.topbar.batteryVisible
-            onToggled: function(v) { ShellConfig.options.topbar.batteryVisible = v }
-        }
-
-        ConfigSwitch {
-            text: I18n.tr("Afficher le texte")
-            enabled: ShellConfig.options.topbar.batteryVisible
-            checked: ShellConfig.options.topbar.batteryTextVisible
-            onToggled: function(v) { ShellConfig.options.topbar.batteryTextVisible = v }
-        }
-
-        ConfigSwitch {
-            text: I18n.tr("Afficher l'icône")
-            enabled: ShellConfig.options.topbar.batteryVisible
-            checked: ShellConfig.options.topbar.batteryIconVisible
-            onToggled: function(v) { ShellConfig.options.topbar.batteryIconVisible = v }
         }
     }
 
@@ -161,10 +78,6 @@ ContentPage {
         
     }
 
-    SettingsCard{title:I18n.tr("Menu bar logo")
-        SettingsRow{label:I18n.tr("Show logo");kind:"switch";checked:ShellConfig.options.topbar.logoVisible;onToggled:value=>ShellConfig.options.topbar.logoVisible=value}
-        SettingsRow{label:I18n.tr('Logo');kind:'button';buttonText:'Change…';onActivated:root.navigate('desktop')}
-    }
 
 
 

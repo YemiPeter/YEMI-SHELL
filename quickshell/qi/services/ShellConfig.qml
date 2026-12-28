@@ -87,38 +87,16 @@ Singleton {
                 property string lastSaveDirectory:""
             }
             property JsonObject topbar: JsonObject {
-                property bool trayOnArrowOnly:false
                 property bool backgroundEnabled:false
                 property bool blurEnabled:false
                 property string backgroundColor:"#242428"
                 property real backgroundOpacity:0.65
                 property string foregroundMode:"auto"
                 property string foregroundColor:"#fafafa"
-                property bool logoVisible:true
-                property string logoType:"quickintosh"
-                property string logoSource:""
-                property string logoText:""
-                property string logoColorMode:"follow"
-                property string logoColor:"#fafafa"
-                property int logoSize:18
                 property string islandProvider: "native" // YEMI-Shell: notch first
                 property bool notchVisible:      true
                 property bool clockVisible:      true
                 property bool clockTextVisible:  true
-                property bool clockBadgeVisible: true
-
-                property bool volumeVisible:true
-                property bool batteryVisible:      true
-                property bool batteryTextVisible:  true
-                property bool batteryIconVisible:  true
-
-                property bool showBluetooth:  true
-                property bool showEthernet: true
-                property bool showWifi:       true
-                property bool showSystemTray: true
-                property bool showAI:            true
-                property bool showSpotlight:     true
-                property string clockFormat:  "ddd d MMM HH:mm"
                 property int    barHeight:    30
             }
 

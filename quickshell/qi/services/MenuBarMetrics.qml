@@ -34,9 +34,4 @@ QtObject {
     }
     readonly property color menuBorder: Theme.isLight ? '#29000000' : '#35ffffff'
     readonly property color selectedFill: Theme.isLight ? '#35000000' : '#40ffffff'
-    // Whitelist: native anchored status menus. Search, Siri-like AI, clock,
-    // custom stats and privacy indicators do not inherit a generic pill.
-    function supportsHighlight(key) {
-        return ['wifiOpened','ethernetOpened','bluetoothOpened','batteryOpened','volumeOpened','quickOpened'].includes(key)
-    }
 }

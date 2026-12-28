@@ -71,7 +71,6 @@ class QiSafety(unittest.TestCase):
         "tahoedock/special-toggle.sh": "toggles a special workspace when the user clicks a notification for a window in it",
         "ui/dock/Dock.qml": "focuses or launches what the user clicks in the dock",
         "ui/switcher/WindowSwitcher.qml": "focuses the window the user picks",
-        "ui/topbar/statusarea/ScreenSharingIndicator.qml": "focuses the shared window when the user clicks the indicator",
         "ui/topbar/statusarea/ai/AiTools.qml": "commands from their AI assistant run only after the user approves each one; dangerous ones (sudo, userdel, passwd...) are blocked",
         "ui/topbar/statusarea/spotlight/SpotlightWindow.qml": "only checks whether a typed command starts with sudo",
         "yemi/notchevents/notchevents.js": "the updates card's Update key (owner's tap) opens kitty, which shows sudo pacman -Syu and runs it only after Enter; the owner types the password",
@@ -119,6 +118,8 @@ class QiSafety(unittest.TestCase):
                   if l.strip() and not l.startswith("#")}
         bad = []
         for root, _, files in os.walk(icons):
+            if os.sep + "attic" in root:  # the old bar, kept and never loaded
+                continue
             for f in files:
                 rel = os.path.relpath(os.path.join(root, f), icons)
                 if rel == "yemi-generated.txt" or rel in listed:
@@ -137,6 +138,8 @@ class QiSafety(unittest.TestCase):
         root = os.path.normpath(os.path.join(QI, ".."))
         seen = {}
         for d, _, files in os.walk(root):
+            if os.sep + "attic" in d:  # the old bar, kept and never loaded
+                continue
             rel = os.path.relpath(d, root).split(os.sep)
             if "tests" in rel or "tools" in rel:
                 continue
@@ -201,6 +204,8 @@ class QiSafety(unittest.TestCase):
         root = os.path.normpath(os.path.join(QI, ".."))
         used = set()
         for d, _, files in os.walk(root):
+            if os.sep + "attic" in d:  # the old bar, kept and never loaded
+                continue
             rel = os.path.relpath(d, root).split(os.sep)
             if "tests" in rel or "tools" in rel:
                 continue

@@ -1,4 +1,4 @@
-// YEMI-Shell: Settings → Menu Bar, the first card (owner, 2026-12-28): one row per button of the bar's right side, each
+// YEMI-Shell: Settings → Menu Bar, the first card (owner, 2026-12-28): one row per thing on the bar, each
 // opening its own page of designs and options. Never pictures here. Date and time is the first; its page is
 // BarDateTimePage.qml. The switch that moves them to the island is on the Dynamic Island page (DateTimeCard.qml).
 import QtQuick
@@ -18,12 +18,5 @@ Look.Section {
         label: "Date and time"
         value: QsSingletons.Flags.islandShowsTime ? "On the island" : B.label(QsSingletons.Flags.barClock)
         onOpened: card.openPage("bar-datetime")
-    }
-    Look.SwitchTile {
-        objectName: "barQuickSwitch"
-        label: "Quick controls"
-        hint: "One button for Wi-Fi, Bluetooth, brightness and volume"
-        checked: QsSingletons.Flags.barQuick
-        onToggled: on => QsSingletons.Flags.barQuick = on
     }
 }

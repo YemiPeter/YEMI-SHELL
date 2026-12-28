@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 used = set()
 for d, _, files in os.walk(ROOT):
     rel = os.path.relpath(d, ROOT).split(os.sep)
-    if "tests" in rel or "tools" in rel:
+    if "tests" in rel or "tools" in rel or "attic" in rel:
         continue
     for f in files:
         if f.endswith(".qml"):

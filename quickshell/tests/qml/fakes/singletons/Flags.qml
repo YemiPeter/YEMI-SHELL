@@ -36,7 +36,6 @@ Singleton {
     property string islandRestClock: "twotone"
     property bool islandTime: false
     property string barClock: "twotone"
-    property bool barQuick: true
     property string barClockFont: "grotesk"
     readonly property bool islandShowsTime: barStyle !== "quickintosh" || (islandTime && islandRestClock !== "off")
     property bool islandRestBattery: false
