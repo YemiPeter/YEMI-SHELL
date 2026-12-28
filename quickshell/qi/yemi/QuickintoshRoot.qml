@@ -14,6 +14,7 @@ import QtQuick
 import ".."
 import "../../singletons" as QsSingletons
 import "../../modules/island" as FirstIsland
+import "barquick"
 import Quickshell.Services.Notifications
 import qs.qi.services
 import qs.qi.ui.topbar.statusarea
@@ -96,11 +97,12 @@ Scope {
     property var macKeyboard: MacKeyboard
     // YEMI-Shell: no audio-share router (intelligence/share_audio.py reroutes the microphone)
 
-    function publishMenuButtons(){StatusMenuState.openedPanels=({wifiOpened:appRoot.wifiOpened,ethernetOpened:appRoot.ethernetOpened,bluetoothOpened:appRoot.bluetoothOpened,batteryOpened:appRoot.batteryOpened,volumeOpened:appRoot.volumeOpened})}
+    function publishMenuButtons(){StatusMenuState.openedPanels=({wifiOpened:appRoot.wifiOpened,ethernetOpened:appRoot.ethernetOpened,bluetoothOpened:appRoot.bluetoothOpened,batteryOpened:appRoot.batteryOpened,volumeOpened:appRoot.volumeOpened,quickOpened:appRoot.quickOpened})}
     Connections {target:appRoot
         function onWifiOpenedChanged(){appRoot.publishMenuButtons()}
         function onEthernetOpenedChanged(){appRoot.publishMenuButtons()}
         function onBluetoothOpenedChanged(){appRoot.publishMenuButtons()}
+        function onQuickOpenedChanged(){appRoot.publishMenuButtons()}
         function onBatteryOpenedChanged(){appRoot.publishMenuButtons()}
         function onVolumeOpenedChanged(){appRoot.publishMenuButtons()}
         Component.onCompleted:appRoot.publishMenuButtons()
@@ -143,14 +145,14 @@ Scope {
     CaptureIntegration {
         enabled:appRoot.interfaceShown
         locked:lockScreen.locked
-        onCaptured: {appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.volumeOpened=false;NotchState.close()}
+        onCaptured: {appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.volumeOpened=false;appRoot.quickOpened=false;NotchState.close()}
     }
     Connections{
         target:MenuCoordinator
         function onOpening(){
             appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false
             appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false
-            appRoot.volumeOpened=false;appRoot.spotlightOpened=false;appRoot.aiOpened=false;NotchState.close()
+            appRoot.volumeOpened=false;appRoot.quickOpened=false;appRoot.spotlightOpened=false;appRoot.aiOpened=false;NotchState.close()
         }
     }
     onAnySubmenuOpenedChanged:if(appRoot.anySubmenuOpened)MenuCoordinator.close()
@@ -305,6 +307,8 @@ Scope {
     property int  batteryX:          0
     property bool volumeOpened:      false
     property int  volumeX:           0
+    property bool quickOpened:       false
+    property int  quickX:            0
     property bool interfaceShown:    false
     property bool startupDecided:    false
 
@@ -321,13 +325,14 @@ Scope {
             appRoot.bluetoothOpened   = false
             appRoot.batteryOpened     = false
             appRoot.volumeOpened      = false
+            appRoot.quickOpened       = false
             NotchState.close()
         }
     }
 
     readonly property bool anySubmenuOpened: appleMenuOpened || aboutOpened ||
         spotlightOpened || aiOpened || notifCenterOpened || wifiOpened || ethernetOpened || bluetoothOpened ||
-        batteryOpened || volumeOpened || NotchState.expanded
+        batteryOpened || volumeOpened || quickOpened || NotchState.expanded
 
     Variants {
         model: appRoot.interfaceShown && appRoot.riceBarVisible ? Quickshell.screens : []
@@ -459,6 +464,7 @@ Scope {
                 onToggleEthernet:         (x) => { appRoot.ethernetX = x; appRoot.ethernetOpened = !appRoot.ethernetOpened }
                 onToggleBluetooth:    (x) => { appRoot.bluetoothX = x; appRoot.bluetoothOpened = !appRoot.bluetoothOpened }
                 onToggleBattery:      (x) => { appRoot.batteryX = x; appRoot.batteryOpened = !appRoot.batteryOpened }
+                onToggleQuick:        (x) => { appRoot.quickX = x; appRoot.quickOpened = !appRoot.quickOpened }
                 onToggleVolume:       (x) => { appRoot.volumeX = x; appRoot.volumeOpened = !appRoot.volumeOpened }
             }
         }
@@ -525,7 +531,7 @@ Scope {
     OSD {
         id: _osd
         blocked: rosaIsland.osdActive || appRoot.wifiOpened || appRoot.ethernetOpened
-                 || appRoot.bluetoothOpened
+                 || appRoot.bluetoothOpened || appRoot.quickOpened
                  || appRoot.aiOpened
                  || appRoot.notifCenterOpened
                  || appRoot.spotlightOpened
@@ -583,6 +589,16 @@ Scope {
     }
 
     Component.onCompleted: { ShelfState.desktop=true; appRoot.decideStartup() }
+
+    // YEMI-Shell: the bar's quick controls (Wi-Fi, Bluetooth, brightness, volume)
+    StatusSubMenuWindow {
+        opened: appRoot.quickOpened
+        xPos: appRoot.quickX
+        onCloseRequested: appRoot.quickOpened = false
+        contentComponent: Component {
+            BarQuickPanel { opened: appRoot.quickOpened }
+        }
+    }
 
     StatusSubMenuWindow {
         opened: appRoot.wifiOpened

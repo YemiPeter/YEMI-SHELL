@@ -19,4 +19,11 @@ Look.Section {
         value: QsSingletons.Flags.islandShowsTime ? "On the island" : B.label(QsSingletons.Flags.barClock)
         onOpened: card.openPage("bar-datetime")
     }
+    Look.SwitchTile {
+        objectName: "barQuickSwitch"
+        label: "Quick controls"
+        hint: "One button for Wi-Fi, Bluetooth, brightness and volume"
+        checked: QsSingletons.Flags.barQuick
+        onToggled: on => QsSingletons.Flags.barQuick = on
+    }
 }

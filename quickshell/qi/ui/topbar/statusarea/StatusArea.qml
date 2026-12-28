@@ -29,6 +29,7 @@ RowLayout {
     signal toggleBluetooth(int xPos)
     signal toggleBattery(int xPos)
     signal toggleVolume(int xPos)
+    signal toggleQuick(int xPos)
 
     property var hostWindow: null
     property int notifUnreadCount: 0
@@ -206,6 +207,29 @@ RowLayout {
         }
 
         // YEMI-Shell: no Control Center button here
+
+        // YEMI-Shell: quick controls (yemi/barquick/BarQuickPanel.qml)
+        Item {
+            objectName: "menubar-target-quickOpened"
+            implicitWidth: 16 + 2 * MenuBarMetrics.controlPadding
+            implicitHeight: MenuBarMetrics.controlHeight
+            Layout.alignment: Qt.AlignVCenter
+            visible: QsSingletons.Flags.barQuick
+            Accessible.role: Accessible.Button
+            Accessible.name: "Quick controls"
+            BarMenuHighlight { active: StatusMenuState.openedPanels.quickOpened === true }
+            Text {
+                anchors.centerIn: parent
+                text: "\u{f062e}"
+                font.family: QsSingletons.Look.iconFont; font.pixelSize: 17
+                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.toggleQuick(parent.mapToItem(null, parent.width / 2, 0).x)
+            }
+        }
 
         // YEMI-Shell: no assistant (question mark) button here
 

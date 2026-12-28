@@ -5039,6 +5039,54 @@ def alarmpicture(s):
 
 patch('island-shelf/ShelfIcon.qml', alarmpicture)
 
+def barquick(s):
+    # the owner, 2026-12-28: one button for Wi-Fi, Bluetooth, brightness and volume (yemi/barquick)
+    if 'signal toggleQuick' not in s:
+        for old, new in (
+            ('    signal toggleVolume(int xPos)\n', '    signal toggleVolume(int xPos)\n    signal toggleQuick(int xPos)\n'),
+            ('        // YEMI-Shell: no Control Center button here\n', """        // YEMI-Shell: no Control Center button here
+
+        // YEMI-Shell: quick controls (yemi/barquick/BarQuickPanel.qml)
+        Item {
+            objectName: "menubar-target-quickOpened"
+            implicitWidth: 16 + 2 * MenuBarMetrics.controlPadding
+            implicitHeight: MenuBarMetrics.controlHeight
+            Layout.alignment: Qt.AlignVCenter
+            visible: QsSingletons.Flags.barQuick
+            Accessible.role: Accessible.Button
+            Accessible.name: "Quick controls"
+            BarMenuHighlight { active: StatusMenuState.openedPanels.quickOpened === true }
+            Text {
+                anchors.centerIn: parent
+                text: "\\u{f062e}"
+                font.family: QsSingletons.Look.iconFont; font.pixelSize: 17
+                color: TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null, "right")
+            }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.toggleQuick(parent.mapToItem(null, parent.width / 2, 0).x)
+            }
+        }
+""")):
+            assert s.count(old) == 1, 'quick controls: ' + old[:40]
+            s = s.replace(old, new)
+    return s
+
+patch('ui/topbar/statusarea/StatusArea.qml', barquick)
+
+def barquickbar(s):
+    if 'toggleQuick' not in s:
+        for old, new in (
+            ('    signal toggleVolume(int xPos)\n', '    signal toggleVolume(int xPos)\n    signal toggleQuick(int xPos) // YEMI-Shell: quick controls\n'),
+            ('                onToggleVolume:    (x) => root.toggleVolume(x)\n', '                onToggleVolume:    (x) => root.toggleVolume(x)\n                onToggleQuick:     (x) => root.toggleQuick(x)\n')):
+            assert s.count(old) == 1, 'quick controls: ' + old[:40]
+            s = s.replace(old, new)
+    return s
+
+patch('ui/topbar/TopBar.qml', barquickbar)
+patch('services/MenuBarMetrics.qml', lambda s: s if "'quickOpened'" in s else s.replace("'volumeOpened'].includes", "'volumeOpened','quickOpened'].includes"))
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

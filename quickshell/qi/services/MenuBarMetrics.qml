@@ -37,6 +37,6 @@ QtObject {
     // Whitelist: native anchored status menus. Search, Siri-like AI, clock,
     // custom stats and privacy indicators do not inherit a generic pill.
     function supportsHighlight(key) {
-        return ['wifiOpened','ethernetOpened','bluetoothOpened','batteryOpened','volumeOpened'].includes(key)
+        return ['wifiOpened','ethernetOpened','bluetoothOpened','batteryOpened','volumeOpened','quickOpened'].includes(key)
     }
 }

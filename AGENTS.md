@@ -123,6 +123,7 @@ bash quickshell/tests/qml/notchlive.sh                 # island Live activities:
 bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)
 bash quickshell/tests/qml/notifpop.sh                  # a notification arriving on the island: drop card (default), glance, stack; banners off
 bash quickshell/tests/qml/bartime.sh                   # Mac style: date and time on the bar or the island, never both; the date opens the island's Calendar
+bash quickshell/tests/qml/barquick.sh                   # Mac style: the bar's quick controls (stand-ins only): Wi-Fi, Bluetooth, brightness, volume; the island stays quiet
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
 ```
 
