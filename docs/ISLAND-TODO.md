@@ -10,6 +10,10 @@ v1.0.0-beta.2 is the island release, not finished yet. The order from here: (1) 
 (2) the whole Mac-style desktop, (3) redesign Settings, (4) back to the original pill bar and its
 redesign. Then the setup is complete.
 
+**Update (owner, 2026-12-28), the order now:** (1) the bar, almost done: the owner gives a series of things to polish and a series of
+rules (logic) for how it behaves; (2) polish the island itself; (3) Settings, page by page: the owner tells how each thing behaves and
+moves, and the page gets the buttons for it. Nothing is polished or decided ahead of the owner's list.
+
 ## The one design for the whole island
 
 Every card and pop-up on the island follows the **Widget Strip design** (look C, owner 2026-12-24; details
