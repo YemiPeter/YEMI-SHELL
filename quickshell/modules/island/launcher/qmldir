@@ -1,5 +1,6 @@
 LauncherRoot 1.0 LauncherRoot.qml
 LauncherWindow 1.0 LauncherWindow.qml
+LauncherView 1.0 LauncherView.qml
 AppsPage 1.0 AppsPage.qml
 WallpapersPage 1.0 WallpapersPage.qml
 WallpaperGrid 1.0 WallpaperGrid.qml

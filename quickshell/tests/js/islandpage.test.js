@@ -80,7 +80,7 @@ test("every pop-up on the page has a real sender", () => {
         assert.match(read(SENDER[e.id][0]), SENDER[e.id][1], e.id);
     }
     // and our apps really tell the island
-    for (const f of ["modules/island/dock/DockWindow.qml", "modules/island/launcher/LauncherWindow.qml", "qi/tahoedock/TahoeDockSurface.qml", "qi/ui/topbar/statusarea/spotlight/SpotlightWindow.qml"])
+    for (const f of ["modules/island/dock/DockWindow.qml", "modules/island/launcher/LauncherView.qml", "qi/tahoedock/TahoeDockSurface.qml", "qi/ui/topbar/statusarea/spotlight/SpotlightWindow.qml"])
         assert.match(read(f), /AppLaunches\.tell\(/, f);
     assert.match(read("qi/services/ShelfState.qml"), /utilityWatch:FileView/);
 });

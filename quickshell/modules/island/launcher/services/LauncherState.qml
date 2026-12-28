@@ -33,6 +33,7 @@ Singleton {
         root.pane = p === "walls" ? "walls" : "apps";
         root.query = "";
         root.selected = 0;
+        root.pointed = false;
         if (root.pane === "walls")
             Wallpapers.rescan();
         // The picker opens on the wallpaper in use, not on the first one.
@@ -55,6 +56,16 @@ Singleton {
     readonly property var matches: Match.sortApps(Apps.all, Apps.counts, root.query)
     property int selected: 0
     onMatchesChanged: selected = 0
+    // The keys are on an app: marked, and Enter opens it. Nothing is marked when the launcher opens or a page is turned by hand.
+    property bool pointed: false
+    onQueryChanged: pointed = query.trim() !== ""
+    readonly property int appPages: Math.max(1, Math.ceil(matches.length / appPageSize))
+    function turnPage(dir) {
+        const to = Match.turn(appPage, appPages, dir);
+        if (to === appPage) return;
+        pointed = false;
+        selected = to * appPageSize;
+    }
     readonly property int appPageSize: Settings.appsCols * Settings.appsRows
     readonly property int appPage: appPageSize > 0 ? Math.floor(selected / appPageSize) : 0
     readonly property bool warmingApps: false
@@ -150,8 +161,9 @@ Singleton {
     // ---------- keyboard ----------
     function navigate(dx, dy) {
         if (pane === "apps") {
+            if (!pointed) { pointed = matches.length > 0; return; }     // the first press only shows where the keys are
             selected = dy !== 0
-                ? Match.vMove(selected, matches.length, Settings.appsCols, Settings.appsRows, dy)
+                ? Match.rowMove(selected, matches.length, Settings.appsCols, Settings.appsRows, dy)
                 : Match.hMove(selected, matches.length, dx);
         } else if (Settings.wallpaperStyle !== "grid") {
             moveCarousel(dy !== 0 ? dy : dx);
@@ -167,7 +179,7 @@ Singleton {
             const w = wallpaperMatches[wallpaperSelected];
             if (w)
                 root.wallpaperRequested(w);
-        } else if (matches.length) {
+        } else if (matches.length && pointed) {
             root.launchRequested(matches[selected]);
         }
     }

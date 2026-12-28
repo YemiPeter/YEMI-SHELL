@@ -22,6 +22,12 @@ Singleton {
         return Quickshell.iconPath(name, true);
     }
 
+    // App icons are all drawn at one size, so an icon drawn once (LauncherRoot prepares them) is there at once the next time.
+    readonly property int drawn: 112
+    // An icon of the theme is drawn on the main thread, a file of its own in the background. KDE's icon library is not made for two
+    // threads: drawing one in the background while the shell looks another one up crashed the whole shell (2026-12-28).
+    function background(url: string): bool { return !url.startsWith("image://"); }
+
     // codepoints looked up by hand from Material Symbols' own cmap - Private
     // Use Area codepoints carry no standard meaning outside this font.
 }

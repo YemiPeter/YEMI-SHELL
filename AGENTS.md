@@ -84,6 +84,7 @@ bash quickshell/tests/qml/capslights.sh              # caps-lock lights: pretend
 bash quickshell/tests/qml/bar-style-startup.sh          # no pill flash at start-up in island style
 bash quickshell/tests/qml/launcher-adapters.sh          # island launcher state and wallpapers on Walls
 bash quickshell/tests/qml/launcher-load.sh              # island launcher window and pages load
+bash quickshell/tests/qml/launcher.sh                   # the launcher of the island and Mac styles (docs/LAUNCHER.md): 45 pretend apps, pages, keys, search, presses
 bash quickshell/tests/qml/dock-load.sh                  # island dock shelf and its hover wave
 bash quickshell/tests/qml/qi-foundation.sh              # YEMI SHELL layer (qi/): motion, theme, settings, glass
                                                          #   (needs the native plugin: qi/tools/build-native.sh)

@@ -167,3 +167,25 @@ function launchpadPose(t) {
     function r(v) { return Math.round(v * 1e6) / 1e6; }
     return { scale: r(1.06 - 0.06 * t), opacity: r(t) };
 }
+
+// The app grid on a screen of this size, measured on the owner's picture (a 1920 x 1080 screen): the search field's middle at 6 % of
+// the height, the first row of icons at 20 %, the last at 82 %, the dots under them; eight columns of a little over a tenth of the
+// width. tile: the icon's square, never bigger than its place.
+function launchGrid(w, h) {
+    var cols = 8, rows = 5, cellW = w * 0.107, cellH = h * 0.155;
+    var tile = Math.round(Math.max(24, Math.min(80 / 1080 * h, cellW * 0.6, cellH - 58)));
+    return { cellW: cellW, cellH: cellH, tile: tile, left: (w - cols * cellW) / 2, top: h * 0.2 - tile / 2 - 12,
+             search: h * 0.06, dots: h * 0.965, bottom: h * 0.2 - tile / 2 - 12 + rows * cellH };
+}
+
+// The page `dir` pages on, never past the first or the last.
+function turn(page, pages, dir) { return Math.max(0, Math.min(pages - 1, page + dir)); }
+
+// Up and down in the app grid stay on the page, as on a Mac: the column's end is the end.
+function rowMove(sel, count, cols, rows, dir) {
+    if (!count) return 0;
+    var r = Math.floor(sel % (cols * rows) / cols) + dir, to = sel + dir * cols;
+    if (r < 0 || r >= rows) return sel;
+    if (to < count) return to;
+    return Math.floor(sel / cols) < Math.floor((count - 1) / cols) ? count - 1 : sel;       // a shorter last row: its last app
+}

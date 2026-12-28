@@ -86,3 +86,34 @@ test("launchpadPose: open = normal size, fully shown; closed = 6% bigger, invisi
     assert.deepEqual(plain(M.launchpadPose(0)), { scale: 1.06, opacity: 0 });
     assert.deepEqual(plain(M.launchpadPose(0.5)), { scale: 1.03, opacity: 0.5 });
 });
+
+test("launchGrid: eight by five fits every screen, in the middle, above the dots", () => {
+    for (const [w, h] of [[1920, 1080], [1366, 768], [2560, 1440], [3840, 2160], [1280, 800], [1080, 1920], [3440, 1440]]) {
+        const g = M.launchGrid(w, h), at = w + "x" + h;
+        assert.ok(Math.abs(g.left * 2 + 8 * g.cellW - w) < 0.01, at + ": in the middle");
+        assert.ok(g.top > g.search + 17, at + ": under the search field");
+        assert.ok(g.top + 4 * g.cellH + 12 + g.tile + 30 < g.dots - 12, at + ": the last name is above the dots");
+        assert.ok(g.tile <= g.cellW * 0.6 && 12 + g.tile + 30 <= g.cellH, at + ": an icon stays in its place");
+        assert.ok(g.tile >= 24, at);
+    }
+    assert.equal(M.launchGrid(1920, 1080).tile, 80);
+});
+
+test("turn: pages stop at both ends", () => {
+    assert.equal(M.turn(0, 3, 1), 1);
+    assert.equal(M.turn(2, 3, 1), 2);
+    assert.equal(M.turn(0, 3, -1), 0);
+    assert.equal(M.turn(0, 1, 1), 0);
+});
+
+test("rowMove: up and down stay on the page; a shorter last row takes its last app", () => {
+    // 8 x 5 = 40 on a page, 45 apps
+    assert.equal(M.rowMove(0, 45, 8, 5, 1), 8);
+    assert.equal(M.rowMove(8, 45, 8, 5, -1), 0);
+    assert.equal(M.rowMove(3, 45, 8, 5, -1), 3);
+    assert.equal(M.rowMove(35, 45, 8, 5, 1), 35);      // not on to the next page
+    assert.equal(M.rowMove(41, 45, 8, 5, -1), 41);     // nor back to the one before
+    assert.equal(M.rowMove(41, 45, 8, 5, 1), 41);      // the only row there
+    assert.equal(M.rowMove(6, 12, 8, 5, 1), 11);
+    assert.equal(M.rowMove(0, 0, 8, 5, 1), 0);
+});

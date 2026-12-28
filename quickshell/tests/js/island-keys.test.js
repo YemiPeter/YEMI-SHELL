@@ -26,4 +26,7 @@ test("launcherPaneFor: the launcher and wallpaper keys open their own full-scree
     assert.equal(K.launcherPaneFor("wallpaper"), "walls");
     for (const s of ["clipboard", "settings", "power", "", undefined])
         assert.equal(K.launcherPaneFor(s), "");
+    // the Mac style has the launcher, not the wallpaper picker
+    assert.equal(K.launcherPaneFor("launcher", "mac"), "apps");
+    assert.equal(K.launcherPaneFor("wallpaper", "mac"), "");
 });

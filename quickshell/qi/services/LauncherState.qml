@@ -6,7 +6,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import "../../modules/island/launcher/services" as YemiLauncher
-import "../../singletons" as QsSingletons
 
 Singleton {
     id: root
@@ -15,10 +14,7 @@ Singleton {
     signal requested()
 
     function openApplications() {
-        root.pendingAction = "applications"
-        // Island style: the shell's launcher. Mac style: their Launchpad answers `requested`.
-        if (QsSingletons.Flags.barStyle === "island")
-            YemiLauncher.LauncherState.open("apps", Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
-        root.requested()
+        // The same launcher in both styles (owner, 2026-12-28; docs/LAUNCHER.md). Spotlight still answers `requested`.
+        YemiLauncher.LauncherState.open("apps", Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
     }
 }

@@ -15,6 +15,8 @@ import ".."
 import "../../singletons" as QsSingletons
 import "../../services" as QsServices
 import "../../modules/island" as FirstIsland
+import "../../modules/island/launcher" as YemiLauncher
+import "../../modules/island/launcher/services" as LauncherSvc
 import "bar" as YemiBar
 import "bar/bar.js" as BarSize
 import "barpanel" as YemiPanel
@@ -117,6 +119,18 @@ Scope {
         function onOpenedChanged() { if (QsServices.BarControls.opened) StatusMenuState.activate(controlsOwner); else StatusMenuState.release(controlsOwner) }
     }
     YemiPanel.BarPanelWindow { model: barModel }
+    // YEMI-Shell: the full-screen launcher, the island style's own (docs/LAUNCHER.md); the panels and a screenshot make way for it
+    YemiLauncher.LauncherRoot { walls: false; motion: ShellMotion.motionScale > 0 ? 1 : 0 }
+    QtObject { id: launcherOwner; function closeRequested() { LauncherSvc.LauncherState.close() } }
+    Connections {
+        target: LauncherSvc.LauncherState
+        function onShownChanged() {
+            if (!LauncherSvc.LauncherState.shown) { StatusMenuState.release(launcherOwner); return }
+            StatusMenuState.activate(launcherOwner)
+            if (CaptureState.opened) CaptureState.cancel()
+        }
+    }
+    Component.onDestruction: LauncherSvc.LauncherState.close()
     Connections {                             // the island opens on the same screen: the controls make way
         target: Rosa.IslandBus
         function onExpandedScreensChanged() { if (QsServices.BarControls.opened && Rosa.IslandBus.expandedScreens[QsServices.BarControls.screen] === true) QsServices.BarControls.close() }
@@ -267,6 +281,7 @@ Scope {
         function keepAwake(): void { KeepAwake.toggle() }
         function closePanels(): void {
             EmojiState.close()
+            LauncherSvc.LauncherState.close()
             QsServices.BarControls.close()
             appRoot.spotlightOpened = false
             appRoot.notifCenterOpened = false
@@ -290,6 +305,7 @@ Scope {
         target: WorkspaceWatcher
 
         function onChanged() {
+            LauncherSvc.LauncherState.close()
             QsServices.BarControls.close()
             appRoot.spotlightOpened   = false
             appRoot.aiOpened          = false
@@ -495,6 +511,7 @@ Scope {
     Connections {
         target: lockScreen
         function onLockedChanged() {
+            if (lockScreen.locked) LauncherSvc.LauncherState.close()
             if (!lockScreen.locked && appRoot.startupDecided) appRoot.interfaceShown = true
         }
     }

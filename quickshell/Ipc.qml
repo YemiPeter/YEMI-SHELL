@@ -34,7 +34,13 @@ Scope {
     // island (docs/ISLAND.md items 3 and 4).
     readonly property bool islandStyle: Style.normalizeBarStyle(QsSingletons.Flags.barStyle) === "island"
 
+    readonly property bool macStyle: Style.normalizeBarStyle(QsSingletons.Flags.barStyle) === "mac"
+
     function toggleSurface(mon, surface) {
+        if (macStyle && Keys.launcherPaneFor(surface, "mac") !== "") {
+            IslandLauncher.LauncherState.toggle(Keys.launcherPaneFor(surface, "mac"), monitorOr(mon));
+            return;
+        }
         if (islandStyle) {
             var pane = Keys.launcherPaneFor(surface);
             if (pane !== "") {

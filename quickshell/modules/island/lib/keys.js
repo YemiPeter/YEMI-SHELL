@@ -19,12 +19,13 @@ function islandTabFor(surface) {
 
 // The launcher and the wallpaper picker are full-screen windows of their own
 // (modules/island/launcher), each on its own key: this gives the page a pill
-// screen request opens there, or "".
+// screen request opens there, or "". The Mac style has the launcher only.
 var PANES = {
     launcher: "apps",
     wallpaper: "walls"
 };
 
-function launcherPaneFor(surface) {
+function launcherPaneFor(surface, style) {
+    if (style === "mac" && surface !== "launcher") return "";
     return Object.prototype.hasOwnProperty.call(PANES, surface) ? PANES[surface] : "";
 }

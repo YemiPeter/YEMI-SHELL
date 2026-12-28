@@ -8,8 +8,8 @@ import Quickshell
 // now (keyboard and mouse); the island's own settings tab can take these
 // over later.
 Singleton {
-    readonly property int appsCols: 6
-    readonly property int appsRows: 4
+    readonly property int appsCols: 8
+    readonly property int appsRows: 5
     readonly property int wallsCols: 3
     readonly property int wallsRows: 3
     readonly property int wallsVisible: 7

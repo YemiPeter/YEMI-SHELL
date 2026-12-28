@@ -114,6 +114,9 @@ What that changes from today:
 
 ## 5. Launcher and wallpaper picker from the owner's reference repo
 
+**Since 2026-12-28 the launcher looks different and is the Mac style's too: `docs/LAUNCHER.md`.** What follows is its history, and the
+wallpaper picker as it still is.
+
 - **Asked:** the pill has things that make the desktop complete that the island does not: a launcher, a wallpaper
   section and a settings card. The island's launcher will be **different** from the pill's. The owner has another
   repo to use as the reference, and takes **exactly two things** from it: the **launcher** and the **wallpaper
