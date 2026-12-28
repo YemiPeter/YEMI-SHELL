@@ -75,8 +75,17 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
       battery numbers, menus...; "SF Pro" is named in 125 files). The bar's date has the owner's own fonts now.
 - [ ] **The installed Manrope cannot be used** (2026-12-28): it is split into subsets with the same family name
       ("Manrope ExtraLight"), and Qt falls back to Noto Sans.
-- [ ] **`tests/qml/flags-shared.sh` is listed in AGENTS.md but is not in the repo** (2026-12-28): flags.json shared by two
-      processes has no test. Find it or write it again.
+- [x] **Settings changed quickly, or several at once, undid each other** (found and fixed 2026-12-28). When Quickshell has written
+      `flags.json` it puts the *written* values back into the settings, so whatever changed while the write was on its way was undone:
+      in a test 133 of 400 quick changes were lost, and the second of three changes made in one go every time (the face's scripts
+      "came back", a card moved twice went back). Reading the file also dropped the settings a version does not know. Now
+      `singletons/Flags.qml` reads and writes the file as text and takes changes in one setting at a time (`flagsfile.js`): 0 of 400
+      lost, unknown settings stay, a value of the wrong kind in the file is ignored, and a change in Settings reaches the shell in
+      about 20 ms. `tests/qml/flags-shared.sh` (written again; it had been lost) and `tests/js/flagsfile.test.js` check it.
+- [ ] **`tests/qml/idle-life.sh` was lost** in the revert `56fe468` (2026-12-28): AGENTS.md listed it, the repo does not have it. The
+      resting island's own states are checked by `notchrest.sh` and `notchface.sh`; the idle glances and the light sweep have no test.
+- [ ] **"Hide when not in use" is one switch** (2026-12-28): the page before it had four choices (always, on the desktop only, in
+      full screen only, never). The two in between still work if they are in the settings file, but no button sets them.
 - [ ] Two at once on the resting island (2026-12-28): a Pomodoro has no circle of its own, so when a pop-up, a timer or a meeting has the island it is out of sight until that ends (rosa's left circle only knows the timer kind).
 - [ ] With a song playing, a recording has no Stop key on the resting island (only the dot): stop it from Extensions → Screen record or Live activities.
 - [x] Settings → Dynamic Island, every button pressed in a sealed copy of the shell (2026-12-28). Three faults, fixed: "Swipe between pages" and
@@ -361,8 +370,8 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   Center (rosa's widget grid, page 8) is to be switched to the owner's design later (owner: "leave that
   for now"); more cards to come in the same card language (Notifications, Audio, Files). Found while
   building: a list read back from flags.json is list-like, not a JS Array (`Array.isArray` is false), and
-  quick successive writes can be undone by the file re-reading an older write; `services/WidgetStrip.qml`
-  keeps its own copy and saves it again.
+  quick successive writes could be undone by the file re-reading an older write (`services/WidgetStrip.qml`
+  kept its own copy and saved it again; not needed since 2026-12-28, `singletons/flagsfile.js`).
   Also found: at the owner's Dashboard width (scale about 0.77) the strip's island was scaled whole,
   margins included, so the cards were taller than their space and their tops were cut flat; now only the
   cards scale (`notchhome.js` VIEWS.widgets.margin).
@@ -428,7 +437,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] 15 flags.json keys are stored but never read (see docs/FLAGS.md "Unused keys"); remove in a future schema version
 - [ ] `manualHue` / `manualDark` / `manualSat` have no UI or reader; the manual-palette feature looks unfinished
 - [ ] Flags values are defaults for a moment at boot (blockLoading does not block before first access); possible first-frame flash
-- [ ] A flags.json from a newer shell is left alone on load, but any setting change in the older shell rewrites it and drops unknown keys
+- [x] A flags.json from a newer shell is left alone on load, but any setting change in the older shell rewrites it and drops unknown keys (fixed 2026-12-28: it keeps them)
 - [x] `~/.config/skwd-wall-v2/config.json` is now tracked (the stale `skwd-wall/` allowlist entry was replaced). Templates and `.bak` stay untracked
 - [ ] `~/.config/skwd-wall-v2/matugen/templates/*` look dead: theme policy is `off` and nothing in the config references them. Confirm, then drop or track
 - [ ] skwd is pinned to nothing: the AUR `-bin` packages float to whatever upstream ships. The manifest should pin a tested version (currently 1.0.0_beta.17)
@@ -459,7 +468,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [x] Owner (2026-12-21, later): rosa's island stays small, its own size (26 px tall, 92 px minimum; the pill bar size is undone); the time stays bold in the pill bar's font. It is frosted glass now with the island's glass switch (`Flags.islandGlass`): 55% see-through body, no goo (its blobs threshold the alpha and made the body solid), no drop shadow, Hyprland blur rule `rosa-island-blur` (namespace `qs-island`) in `hypr/modules/shell-layers.lua`; the blur needs a Hyprland reload.
 - [x] Owner (2026-12-21): no reflection on the resting island: rosa's `sheen` (the gloss on the resting pill) and `glint` default off (`qi-yemi.py` `islandconfigdefaults`). Still switchable in rosa's own config.
 - [x] Owner (2026-12-21): "the animations lag behind and skip" and "behind it is still the resting pill". Recorded 25 s at 120 Hz (wf-recorder): no dropped frames (every motion at 8.3 ms per frame), so not a frame-rate problem. The frames showed the cause: rosa's own resting content (music note, its clock) stayed drawn under the idle life's eyes and time and was cut off as the pill narrowed, and rosa's dashboard (its own window) grew over the resting pill, which stayed visible through the glass. Fixed ("one body", `qi-yemi.py` `islandwindowmorph`): rosa's resting content fades out while the idle life shows; the resting pill fades out while the dashboard is open. `test_qi_safety.py` checks both.
-- [ ] The Settings window and the shell both write `flags.json`. A Settings window started before an update keeps old code: on 2026-12-21 one from 10:51 had written last (it dropped `idleClock24`, which it did not know) and the owner's idle switches were back on. Not reproduced in a test (`tests/qml/flags-shared.sh` shows re-reads never write back). Reopen Settings after an update; a restart of the shell could restart an open Settings window too.
+- [x] (fixed 2026-12-28 for every window started from now on: settings it does not know stay in the file, and it writes only what changed) The Settings window and the shell both write `flags.json`. A Settings window started before an update keeps old code: on 2026-12-21 one from 10:51 had written last (it dropped `idleClock24`, which it did not know) and the owner's idle switches were back on. Not reproduced in a test (`tests/qml/flags-shared.sh` shows re-reads never write back). Reopen Settings after an update; a restart of the shell could restart an open Settings window too.
 - [x] Owner (2026-12-21): recorded every style and switch live (pill; island style with the first island and with rosa; Mac style with both). Frame pacing smooth everywhere, switching clean (no doubled or left-over island). Found: the first island drew the idle life (eyes, date) over its own date and clock, showing through its glass; now its own content fades out under it (one body, like rosa). Its clock is 12-hour like the pill and rosa ("2:54 PM"; 24-hour with `idleClock24`).
 - [x] Owner (2026-12-21): Quickintosh's glass tuned to the owner's reference (frosted widgets, not a concave lens): `qi/yemi/frost.js`, on with `Flags.glassFrost`. No lens (magnify 0), no colour fringes (rgb drift 0), blur radius 6 (was 1), thin bright rim; white frost in Light appearance, tinted dark in Dark. A value set for one element in Settings still wins. Settings, Appearance: "Glass" Frosted / Clear / Tinted. The island's own glass (rosa: Hyprland blur) is not this glass yet.
 - [ ] **Shell crashes (2026-12-21, 18:28-18:31): cause found in Quickshell, auto-restart in place.** Quickshell died three times within ~20 s of starting. Two core dumps (18:30:08, 18:31:10, SIGSEGV); the first is inside Quickshell itself: `qs::hyprland::ipc::HyprlandIpc::refreshToplevels` -> `Qt::endPropertyUpdateGroup` (Hyprland window tracking, runs on window open/close). It also happened in a run without the island glass, so the island glass is not proven to be the cause; it is off again anyway (the two islands use their previous fill) until this is understood. `skwd-helm` (wallpaper) aborted today at 14:45, 14:56, 18:21 and 18:27. Since 18:31:30 the shell has stayed up. Next: read the core dumps with debug symbols, find which QML reacts to Hyprland's window list during an update, and supervise the shell (systemd user service, `Restart=on-failure`; needs the owner's OK).

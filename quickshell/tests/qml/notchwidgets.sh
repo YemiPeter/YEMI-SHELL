@@ -84,6 +84,10 @@ ShellRoot {
                 S.done();
                 if (S.editing || S.adding) bad.push("done did not end editing");
                 if (S.layout.width !== W.viewWidth(S.cards, false)) bad.push("width at rest " + S.layout.width);
+                QsS.Flags.islandWidgets = ["music", "weather"];             // Settings, another program, changes the list too
+                break;
+            case 5:
+                if (JSON.stringify(order()) !== JSON.stringify(["music", "weather"])) bad.push("a change made in Settings does not show: " + order());
                 console.log("RESULT NOTCHWIDGETS " + (bad.length ? bad.join("; ") : "ok"));
                 Qt.quit();
             }

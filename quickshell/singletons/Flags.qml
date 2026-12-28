@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../modules/island/lib/style.js" as Style
+import "flagsfile.js" as Shared
 
 /**
  * Shared session flags persisted to a small JSON file and watched for
@@ -216,22 +217,60 @@ Singleton {
     // saved value (the bar style) wait for this.
     property bool loaded: false
 
+    // The file is read whole once, at the start (`file`). From then on `disk` reads and writes it as text and the settings are
+    // taken over one by one (flagsfile.js): Quickshell's own writing puts the written values back when it is done, which undid
+    // whatever had changed in the meantime, and dropped the settings this version does not know.
+    property var known: ({})            // the file as it was last read or written
+    property bool taking: false         // settings coming in from the file: nothing to write
+    function mine() {
+        const out = {};
+        for (const k in adapter)
+            if (k !== "objectName" && typeof adapter[k] !== "function") out[k] = adapter[k];
+        return out;
+    }
+    function take(text) {
+        const now = Shared.parse(text);
+        if (!now)
+            return;
+        const news = Shared.news(now, known, mine());
+        taking = true;
+        for (const k in news)
+            adapter[k] = news[k];
+        taking = false;
+        known = now;
+    }
+    Timer {
+        id: save
+        interval: 0                     // everything that changes in one go is one write
+        onTriggered: {
+            root.known = Shared.whole(root.known, root.mine());
+            disk.setText(Shared.text(root.known));
+        }
+    }
+    FileView {
+        id: disk
+        path: file.path
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.take(text())
+        onSaveFailed: function(error) { console.warn("[Flags] could not write flags.json: " + error); }
+    }
+
     FileView {
         id: file
         path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell/flags.json"
         blockLoading: true
-        watchChanges: true
         printErrors: false
 
-        onFileChanged: reload()
-        onAdapterUpdated: writeAdapter()
-        onLoaded: { root.migrate(); root.loaded = true; }
+        onAdapterUpdated: if (!root.taking) save.restart()
+        onLoaded: { root.known = Shared.parse(text()) || {}; root.migrate(); root.loaded = true; }
         onLoadFailed: function(error) {
             root.loaded = true;
             if (error === FileViewError.FileNotFound) {
                 // Fresh install: nothing to migrate, start at the current layout.
                 adapter.schemaVersion = root.currentSchema;
-                writeAdapter();
+                save.restart();
             }
         }
 

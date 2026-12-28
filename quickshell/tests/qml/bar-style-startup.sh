@@ -9,7 +9,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/singletons" "$tmp/modules/island/lib" "$tmp/state/quickshell"
-cp "$qs_root/singletons/Flags.qml" "$tmp/singletons/"
+cp "$qs_root/singletons/Flags.qml" "$qs_root/singletons/flagsfile.js" "$tmp/singletons/"
 echo "singleton Flags 1.0 Flags.qml" > "$tmp/singletons/qmldir"
 cp "$qs_root/modules/island/lib/style.js" "$tmp/modules/island/lib/"
 printf '{ "schemaVersion": 1, "barStyle": "island" }\n' > "$tmp/state/quickshell/flags.json"

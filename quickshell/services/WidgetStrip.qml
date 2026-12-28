@@ -11,30 +11,14 @@ import "../qi/yemi/notchwidgets/notchwidgets.js" as W
 
 Singleton {
     id: root
-    // The list this session set last: flags.json re-reads itself when it changes on disk, and a re-read
-    // of an older write (quick taps) must not bring a removed card back, so this copy wins and is saved
-    // again (resync).
-    property var local: null
-    readonly property var cards: W.normalize(local !== null ? local : QsSingletons.Flags.islandWidgets)
+    readonly property var cards: W.normalize(QsSingletons.Flags.islandWidgets)
     readonly property var addable: W.available(cards)
     property bool editing: false
     property bool adding: false
     // what the strip shows ({list, addCard, width}); the island takes `width` (notchhome.js viewSize)
     readonly property var layout: W.layout(cards, editing, adding)
 
-    function save(list) { local = list; QsSingletons.Flags.islandWidgets = list }
-    Connections {
-        target: QsSingletons.Flags
-        function onIslandWidgetsChanged() { if (root.local !== null) resync.restart() }
-    }
-    Timer {
-        id: resync
-        interval: 400
-        onTriggered: {
-            if (JSON.stringify(W.normalize(QsSingletons.Flags.islandWidgets)) !== JSON.stringify(root.cards))
-                QsSingletons.Flags.islandWidgets = root.cards;
-        }
-    }
+    function save(list) { QsSingletons.Flags.islandWidgets = list }
     function remove(key) { save(W.remove(cards, key)) }
     function add(key) { save(W.add(cards, key)); if (W.available(W.add(cards, key)).length === 0) adding = false }
     function move(from, to) { save(W.move(cards, from, to)) }
