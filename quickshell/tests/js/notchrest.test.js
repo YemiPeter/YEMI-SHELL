@@ -259,7 +259,7 @@ test("in progress: the looks, which job shows, its words", () => {
 });
 
 test("notifications waiting: the looks, who counts, the words, the apps", () => {
-    const T = {}; vm.runInNewContext(src + "\nthis.R={WAITINGS,normWaiting,waits,waitingItem,waitingApps,waitingCount,waitingPretend};", T);
+    const T = {}; vm.runInNewContext(src + "\nthis.R={WAITINGS,normWaiting,waits,waitingItem,waitingApps,waitingCount,waitingPretend,waitingReturns,WAITING_MS};", T);
     const X = T.R;
     assert.deepStrictEqual([...X.WAITINGS], ["apps", "message", "clear"]);
     assert.strictEqual(X.normWaiting("off"), "apps");
@@ -274,6 +274,8 @@ test("notifications waiting: the looks, who counts, the words, the apps", () => 
     assert.strictEqual(X.waitingApps([{ app: "a", n: 1 }, { app: "a", n: 2 }])[0].n, 1, "the newest of an app");
     assert.strictEqual(X.waitingCount(99), "99"); assert.strictEqual(X.waitingCount(100), "99+");
     assert.strictEqual(X.waitingPretend(5).length, 5);
+    assert.strictEqual(X.WAITING_MS, 6000);
+    assert.deepStrictEqual([[0, 1], [1, 2], [2, 2], [2, 1], [1, 0]].map(p => X.waitingReturns(p[0], p[1])), [true, true, false, false, false]);
 });
 
 test("two or more at once: what sends music to the circle, where a press goes", () => {

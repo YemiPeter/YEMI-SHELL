@@ -118,6 +118,7 @@ Item {
     readonly property bool waitingShown: QsSingletons.Flags.islandRestWaiting !== "off" && Native.Waiting.resting && !pill.netHeld && !pill.progressShown && !pill.hotShown && !pill.lowShown && !pill.dndShown && !pill.awakeShown
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
+    onWaitingShownChanged: Native.Waiting.onIsland(pill.waitingShown) // YEMI-Shell: waiting leaves
     function hitsWaitingClear(p) { return pill.waitingShown && !pill.faceUp && waitingFace.hitsClear(p) } // YEMI-Shell: under the held Wi-Fi strip nothing can be pressed
     // YEMI-Shell: charge face (plugged in while the island rests)
     readonly property var chargeInfo: chargeFace // YEMI-Shell: charge info

@@ -319,6 +319,9 @@ function waitingApps(items) {
     for (var i = 0; i < items.length && out.length < 3; i++) if (!seen["a:" + items[i].app]) { seen["a:" + items[i].app] = true; out.push(items[i]); }
     return out;
 }
+// how long the island shows them (owner: "a few seconds"), and what brings them back: one more, never one fewer
+var WAITING_MS = 6000;
+function waitingReturns(before, now) { return now > before; }
 function waitingCount(n) { return n > 99 ? "99+" : String(n); }
 function waitingPretend(n) {
     var one = [{ app: "Discord", who: "Ada", what: "See you at eight?" }, { app: "Mail", who: "Weekly report", what: "Here are this week's numbers" }, { app: "Calendar", who: "Team sync", what: "In 10 minutes" }], out = [];

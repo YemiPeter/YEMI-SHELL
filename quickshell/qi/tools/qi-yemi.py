@@ -5174,6 +5174,15 @@ def rosafacewindow(s):
 patch('rosa/overlays/IslandPill.qml', rosaface)
 patch('rosa/overlays/IslandWindow.qml', rosafacewindow)
 
+# 2026-12-28 (owner: the waiting symbol "should stay for a few seconds and go back"): the service counts only while it shows
+def waitingleaves(s):
+    if 'YEMI-Shell: waiting leaves' in s: return s
+    old = '    function hitsWaitingClear(p)'
+    assert s.count(old) == 1, 'waiting leaves'
+    return s.replace(old, '    onWaitingShownChanged: Native.Waiting.onIsland(pill.waitingShown) // YEMI-Shell: waiting leaves\n' + old)
+
+patch('rosa/overlays/IslandPill.qml', waitingleaves)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

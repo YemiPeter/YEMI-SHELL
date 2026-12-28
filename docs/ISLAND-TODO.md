@@ -315,7 +315,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
          `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland progress 64` (pretend, 20 s; -1 = percentage not known)
       15. Notifications waiting. **Built 2026-12-27:** the apps' icons, the clock and a red count (default), the newest one in
          words, how many wait with a Clear key. Clear only marks them seen; a tap opens the Notifications page, and seeing it
-         ends the state. `Flags.islandRestWaiting`; try it:
+         ends the state. **It comes and goes (2026-12-28):** after the card has gone it shows in the centre for 6 seconds and
+         leaves; the next one brings it back, counting them all (`qi/services/Waiting.qml`, `WAITING_MS`). `Flags.islandRestWaiting`; try it:
          `qs ipc -p ~/.config/quickshell/shell.qml call rosaIsland waiting 5` (pretend, 20 s)
       16. Two or more at once. **Built 2026-12-28 (the owner's own design: "like before I started redesigning the island"):**
          music goes to the original round circle at the right of the island while something else runs (timer, stopwatch,
@@ -410,7 +411,8 @@ Resting island:
   button look, turn it off from the island.
 - [ ] 14. In progress. Download something big (the MB so far), copy a file over 20 MB from a file manager and with cp to
   another disk (a percentage), run a system update (packages done).
-- [ ] 15. Notifications waiting. Let one or two come in and wait for the pop-up to go: the icons and the count; tap the island
+- [ ] 15. Notifications waiting. Let one or two come in and wait for the pop-up to go: the icons and the count, gone after
+  6 seconds, back with a higher count at the next one; tap the island
   (the Notifications page opens, the count goes); with the clear look, press Clear (they stay on the page).
 - [ ] 16. Two or more at once. Play a song and start a timer: the song goes to the circle at the right; change the volume: the
   timer goes to the circle at the left. Press the island: Home. Let the timer ring, silence it, press within 30 seconds: the

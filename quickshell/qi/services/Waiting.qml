@@ -2,7 +2,11 @@ pragma Singleton
 // YEMI-Shell (not from Quickintosh): the notifications nobody has seen yet, for the resting island (Flags.islandRestWaiting).
 // They come from the shell's one list (NotifService.unread), which empties when the island's Notifications page is seen, when
 // one is opened or dismissed, or with clear(). clear() only marks them seen: they stay on the Notifications page.
-// preview(n) pretends for 20 seconds, -1 ends it.
+// It comes and goes (owner, 2026-12-28: "it won't stay there permanently"): after a new one's card has gone it shows for
+// R.WAITING_MS, then the island is clean again; the next one brings it back with them all counted. The time runs only while
+// the island really shows it (onIsland), so the card or a recording never uses it up. Reading or clearing some never brings
+// it back; the end of Do Not Disturb does, when something came in meanwhile.
+// preview(n) pretends (it leaves the same way, after 20 seconds at most), -1 ends it.
 import QtQuick
 import Quickshell
 import qs.qi.ui.topbar.statusarea.notifcenter
@@ -16,7 +20,18 @@ Singleton {
     // newest first
     readonly property var items: pretend >= 0 ? R.waitingPretend(pretend).map(i => Object.assign({ icon: root.iconFor("", i.app) }, i))
         : !enabled ? [] : NotifService.unread.filter(R.waits).reverse().map(n => R.waitingItem(n, root.words, root.iconFor(LayeredIcons.notificationIcon(n), n.appName)))
-    readonly property bool resting: items.length > 0 && (pretend >= 0 || !NotifService.dndEnabled)
+    readonly property int unseen: NotifService.unread.filter(R.waits).length
+    property int before: 0
+    property bool fresh: false               // one came in and has not had its moment on the island yet
+    property bool seen: false                // the island is showing it now
+    function show() { fresh = true; if (seen) leave.restart(); }
+    function onIsland(on) { seen = on; if (on) leave.restart(); else leave.stop(); }
+    onUnseenChanged: { if (R.waitingReturns(before, unseen)) arrive.restart(); before = unseen; }
+    Component.onCompleted: { before = unseen; if (unseen > 0) show(); }
+    Connections { target: NotifService; function onDndEnabledChanged() { if (!NotifService.dndEnabled && root.unseen > 0) root.show(); } }
+    Timer { id: arrive; interval: 250; onTriggered: if (root.unseen > 0) root.show() }   // its card opens first: no flicker of the symbol before it
+    Timer { id: leave; interval: R.WAITING_MS; onTriggered: { root.fresh = false; root.pretend = -1 } }
+    readonly property bool resting: items.length > 0 && (pretend >= 0 || (fresh && !NotifService.dndEnabled))
 
     // the app's picture, found as NotifIcon.qml finds it; "" when there is none
     function iconFor(icon, app) {
