@@ -138,10 +138,11 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 
 - **One look for the whole shell (2026-12-26):** `singletons/Look.qml` holds the colours, corners and shadows every
   surface uses (its surfaces come from `IslandTint`, so the island material changes them all), and `quickshell/look/`
-  holds the shared parts that read only from it (Card, Section, Choice, Toggle, SwitchTile). New UI on the island, in
+  holds the shared parts that read only from it (Card, Section, Choice, Toggle, SwitchTile, LinkRow). New UI on the island, in
   Settings, on the bar or the desktop uses these, never its own colours: a new material (glass) is then one change.
   The Settings window's frame (ported) is restyled through a patch in `qi/tools/qi-yemi.py` (settingslook); its pages
-  are the owner's to design, so do not restyle them unasked.
+  are the owner's to design, so do not restyle them unasked. A Settings page shows one tidy row per feature; its designs and
+  previews open on a page of their own (LinkRow, and an entry with a `parent` in qi/settingsapp/catalog.json).
 
 - Theme pipeline: wallpaper set → `scripts/after-wall.sh` → `scripts/dominance-engine.py` →
   `~/.cache/yemi-shell/colors.json` → `scripts/theme-targets.py` (a registry of targets: kitty, ghostty,

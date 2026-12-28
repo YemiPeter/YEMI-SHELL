@@ -4791,6 +4791,43 @@ def barclock(s):
 
 patch('ui/topbar/statusarea/StatusArea.qml', barclock)
 
+def bardatetimepage(s):
+    # the bar's date and time designs: a page of their own under Dynamic Island (owner, 2026-12-28)
+    if '"id": "bar-datetime"' not in s:
+        assert s.rstrip().endswith('}\n]'), 'catalog end'
+        s = s.rstrip()[:-2] + """,
+ {
+  "id": "bar-datetime",
+  "title": "Date and time on the bar",
+  "icon": "../settings-png/datetime.png",
+  "parent": "island",
+  "legacy": "../../../yemi/settingspages/BarDateTimePage",
+  "keywords": "clock date time menu bar design font pill ",
+  "terms": [
+   "Two tones",
+   "Flip tiles",
+   "Thin",
+   "Day badge",
+   "Two pills",
+   "No pill",
+   "Font"
+  ]
+ }
+]
+"""
+    return s
+
+patch('settingsapp/catalog.json', bardatetimepage)
+
+def bardatetimelink(s):
+    if 'onOpenDesigns' not in s:
+        old = 'YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }'
+        assert s.count(old) == 1, 'date and time card'
+        s = s.replace(old, old[:-2] + '; onOpenDesigns: root.navigate("bar-datetime") }')
+    return s
+
+patch('ui/settings/pages/RosaPage.qml', bardatetimelink)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

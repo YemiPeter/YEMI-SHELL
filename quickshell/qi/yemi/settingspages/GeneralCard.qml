@@ -3,7 +3,6 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../look" as Look
-import "../../../singletons" as QsSingletons
 
 Look.Section {
     id: card
@@ -12,7 +11,6 @@ Look.Section {
     property var prefs: null
     property var topbar: null
     signal openWeather()
-    readonly property var lk: QsSingletons.Look
     title: "General"
     Look.SwitchTile {
         label: "Show the island"
@@ -26,13 +24,5 @@ Look.Section {
         checked: !!card.prefs && card.prefs.sfxEnabled === true
         onToggled: on => { card.prefs.set("sfxEnabled", on); if (on) card.config.setStyle("sfx", true) }
     }
-    Rectangle {
-        objectName: "weatherLink"
-        Layout.fillWidth: true; implicitHeight: 46; radius: 14; color: hov.hovered ? card.lk.pill : card.lk.well
-        Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: "Weather settings"; color: card.lk.text; font.family: card.lk.font; font.pixelSize: card.lk.size.lg; font.weight: Font.DemiBold }
-        Text { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: "\u{f0142}"; color: card.lk.textDim; font.family: card.lk.iconFont; font.pixelSize: 20 }
-        HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
-        TapHandler { onTapped: card.openWeather() }
-        Accessible.role: Accessible.Button; Accessible.name: "Weather settings"
-    }
+    Look.LinkRow { objectName: "weatherLink"; Layout.fillWidth: true; label: "Weather settings"; onOpened: card.openWeather() }
 }

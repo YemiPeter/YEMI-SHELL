@@ -17,8 +17,9 @@ var FONTS = [
 ];
 function pick(list, key) { for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i]; return list[0]; }
 function design(key) { return pick(DESIGNS, key).key; }
+function label(key) { return pick(DESIGNS, key).label; }
 function font(key) { return pick(FONTS, key); }
 // the narrow designs leave the month out
 function dateFormat(key) { var d = design(key); return d === "light" || d === "badge" ? "ddd d" : "ddd d MMM"; }
 
-if (typeof module !== "undefined") module.exports = { DESIGNS: DESIGNS, FONTS: FONTS, design: design, font: font, dateFormat: dateFormat };
+if (typeof module !== "undefined") module.exports = { DESIGNS: DESIGNS, FONTS: FONTS, design: design, label: label, font: font, dateFormat: dateFormat };

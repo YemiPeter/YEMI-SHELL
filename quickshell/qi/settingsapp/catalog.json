@@ -1190,5 +1190,22 @@
    "Application Exceptions",
    "Add Exception"
   ]
+ },
+ {
+  "id": "bar-datetime",
+  "title": "Date and time on the bar",
+  "icon": "../settings-png/datetime.png",
+  "parent": "island",
+  "legacy": "../../../yemi/settingspages/BarDateTimePage",
+  "keywords": "clock date time menu bar design font pill ",
+  "terms": [
+   "Two tones",
+   "Flip tiles",
+   "Thin",
+   "Day badge",
+   "Two pills",
+   "No pill",
+   "Font"
+  ]
  }
 ]
