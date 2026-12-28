@@ -76,7 +76,6 @@ Scope {
                         if (root.state.opened) {
                             page.selectedAddress = ""
                             pointer.previous = null
-                            page.nearTop = false
                             page.shownKey = ""
                             page.entered = false
                         } else {
@@ -89,8 +88,7 @@ Scope {
                 }
                 property bool draggingWindow: false
                 property string reordering: ""
-                property bool nearTop: false
-                readonly property bool spread: draggingWindow || !!reordering || nearTop
+                readonly property bool spread: true // YEMI-Shell: always open (owner)
                 // One reversible timeline drives the strip, tiles and window layout.
                 property real revealProgress: spread ? 1 : 0
                 Behavior on revealProgress {
@@ -155,12 +153,10 @@ Scope {
                         const last = previous
                         previous = Qt.point(pos.x, pos.y)
                         if (!page.expanded || !last || (last.x === pos.x && last.y === pos.y)) return
-                        page.nearTop = pos.y <= header.height + 8
                         page.selectedAddress = ""
                     }
                     onHoveredChanged: if (!hovered) {
                         previous = null
-                        page.nearTop = false
                         page.selectedAddress = ""
                     }
                 }

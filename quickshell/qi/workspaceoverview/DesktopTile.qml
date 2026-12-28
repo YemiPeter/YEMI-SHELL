@@ -2,7 +2,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
-import Quickshell.Io
 import qs.qi.components
 import qs.qi.services
 import "OverviewModel.js" as Model
@@ -12,53 +11,9 @@ Item {
     id: root
     property var desktop: null
     property var monitor: null
-    readonly property string revision: JSON.stringify(desktop?.windows.map(w => [w.address, w.at, w.size, w.floating]) ?? [])
-    // A geometry change can reuse the last frame. A window that moved away
-    // must disappear immediately, even if its old capture is still in flight.
-    readonly property string membership: JSON.stringify([desktop?.key, desktop?.name, desktop?.hasFull,
-        desktop?.windows.map(w => w.address).sort() ?? []])
-    property int generation: 0
     property bool expanded: false
     signal sorting(point position)
     signal sorted(point position)
-    property bool pending: false
-    onMembershipChanged: {
-        generation++
-        plane.source = ""
-        scheduleCapture()
-    }
-    onExpandedChanged: if (expanded) scheduleCapture()
-    onRevisionChanged: scheduleCapture()
-    Component.onCompleted: {
-        if (desktop?.windows.length)
-            plane.source = WorkspaceOverviewState.thumbnail(membership)
-        scheduleCapture()
-    }
-    function scheduleCapture() {
-        pending = true
-        Qt.callLater(startCapture)
-    }
-    function startCapture() {
-        if (!expanded || !pending || capture.running) return
-        pending = false
-        if (desktop?.hasFull || !desktop?.windows.length || !WorkspaceOverviewState.opened) return
-        capture.generation = generation
-        capture.running = true
-    }
-    Process {
-        id: capture
-        property int generation: -1
-        onExited: if (root.pending) Qt.callLater(root.startCapture)
-        command: [Quickshell.shellPath("qi/workspaceoverview/capture"), String(root.desktop?.name ?? "")]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                if (capture.generation !== root.generation || !root.desktop?.windows.length || !text.trim()) return
-                const source = "data:image/png;base64," + text.trim()
-                plane.source = source
-                WorkspaceOverviewState.remember(root.membership, source)
-            }
-        }
-    }
     property string wallpaper: ""
     property real tileHeight: 110
     property real reveal: 1
@@ -90,17 +45,17 @@ Item {
         visible: root.reveal > 0
         opacity: root.reveal
         Repeater {
-            model: root.expanded && root.desktop?.hasFull && !root.desktop.full && root.monitor ? root.desktop.windows : []
+            model: root.expanded && root.desktop && !root.desktop.full && root.monitor ? root.desktop.windows : []
             WindowPreview {
                 required property var modelData
                 readonly property var box: Model.miniature(modelData, root.monitor, face.width, face.height)
                 x: box.x; y: box.y; width: box.width; height: box.height
-                z: 1
+                z: modelData.floating ? 2 : 1
                 address: modelData.address
             }
         }
         WindowPreview {
-            z: 2
+            z: 3
             anchors.fill: parent
             visible: !!root.desktop?.full && root.expanded
             address: visible ? root.desktop.full : ""
@@ -119,14 +74,6 @@ Item {
             sourceSize.height: 240
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
-        }
-        Image {
-            id: plane
-            visible: !root.desktop?.hasFull
-            objectName: "workspace-plane-" + root.desktop?.key
-            anchors.fill: parent
-            mipmap: true
-            cache: false
         }
         GalleryPngIcon {
             visible: root.fresh

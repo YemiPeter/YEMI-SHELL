@@ -5342,6 +5342,27 @@ def aipageretired(s):
 
 patch('settingsapp/catalog.json', aipageretired)
 
+# Mission Control (owner, 2026-12-28, picking from three pictures: "The second one, that's the one we're keeping"): the strip with a small
+# picture of each workspace is always open, it no longer waits for the pointer. The small pictures came from a compiled helper
+# (workspaceoverview/capture) that is not in this repo, so they were blank; they are drawn from the windows, like the big ones.
+patch('workspaceoverview/WorkspaceOverview.qml', cuts(
+    ('                            page.nearTop = false\n                            page.shownKey', ' = ""\n', '                            page.shownKey = ""\n'),
+    ('                property bool nearTop: false\n', '|| nearTop\n', '                readonly property bool spread: true // YEMI-Shell: always open (owner)\n'),
+    ('                        page.nearTop = pos.y', '\n'),
+    ('                        page.nearTop = false\n', '\n')))
+patch('workspaceoverview/DesktopTile.qml', cuts(
+    ('import Quickshell.Io\n', '\n'),
+    ('    readonly property string revision: JSON', '    property int generation: 0\n'),
+    ('    property bool pending: false\n', '    property string wallpaper: ""\n', '    property string wallpaper: ""\n'),
+    ('root.expanded && root.desktop?.hasFull && !root.desktop.full && root.monitor ?', ' ?', 'root.expanded && root.desktop && !root.desktop.full && root.monitor ?'),
+    ('                z: 1\n                address', 'address', '                z: modelData.floating ? 2 : 1\n                address'),
+    ('            z: 2\n            anchors.fill', 'fill', '            z: 3\n            anchors.fill'),
+    ('        Image {\n            id: plane\n', '\n        }\n')))
+patch('services/WorkspaceOverviewState.qml', cuts(
+    ('    // Only retain small strip images in memory', '    Timer { id: expireThumbnails; interval: 30000; onTriggered: root.thumbnails = [] }\n\n'),
+    ('            // A cached inventory can briefly predate', '                root.thumbnails = []\n'),
+    ('                root.thumbnails = []', '\n')))
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

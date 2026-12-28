@@ -70,8 +70,13 @@ remove, the one I have originally would be used and repurpose".
   Settings page ("Intelligence & Assistant"), and with the panel its hot corner action.
 - [ ] The AI window's own files stay where they were: `~/.config/macos-shell/ai.json` and an empty `ai-chats` folder. Nothing reads them now.
 - [ ] The owner will repurpose Alt+Tab: wait for their design.
-- [ ] Mission Control (`qi/workspaceoverview`) works (pictures sent to the owner, 2026-12-28), but its window cards ask for `WorkspaceGlass.frag.qsb`,
-  which is not in the repo: no glass edge or shadow is drawn around them, only a warning in the log. Keep, key or remove: owner decides.
+- [x] Mission Control (`qi/workspaceoverview`): kept, in the look the owner picked from three pictures (2026-12-28): the strip with a small
+  picture of each workspace is always open. Those pictures were blank, because they came from a compiled helper that is not in the repo;
+  they are now drawn from the windows. `tests/test_mission_control.py`.
+- [ ] Mission Control has no key or button yet (`qs ipc call workspaces toggle`); the owner picks one. Super+Tab is "next window".
+- [ ] Its window cards ask for `WorkspaceGlass.frag.qsb`, which is not in the repo either: no glass edge or shadow, only a warning in the log.
+- [ ] More files the imported code asks for that are not there: `services/genie.*.qsb` (window genie), `components/icon-style.frag.qsb` (icon
+  styles), `emoji/catalog.json` (emoji picker), `tahoedock/icons.json` (dock icons), some pictures in `assets/`. Not checked what each breaks.
 
 ### From taking off the widgets panel and the second launcher (2026-12-28)
 
@@ -84,7 +89,7 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
 - [ ] The two saved widget lists in `~/.config/yemi-shell/core/widgets.json` are kept, unread (a music and a lyrics sticker).
 - [ ] The old search's list `~/.cache/yemi-shell/spotlight_file_index.txt` is no longer written or read; it can be deleted (owner's OK).
 - [ ] The wallpaper is drawn twice: by skwd (`skwd-paper`) and by `WallpaperLayer.qml` right above it. One would do; which one is the owner's call.
-- [ ] Still loaded with no button or key on this desktop: the power confirmation window, Mission Control, Stage
+- [ ] Still loaded with no button or key on this desktop: the power confirmation window, Stage
   Manager, Quick Note, action ring and selection actions, hot corners, the hidden music panel (it has Super+M), the drag basket. The
   owner was given the list on 2026-12-28 and decides.
 - [ ] Python helpers beside the shell take about 108 MB together; `islandd` (Rust) takes about 1 MB per job. Rewriting them in Rust, the
