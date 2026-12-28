@@ -38,3 +38,14 @@ test("the bar shows what fits, always with the app in use", () => {
     // the strip never reaches the island: 8 around, the icons, the number, the longest name
     for (const s of [1280, 1366, 1920, 2560]) { const f = B.fit(Array.from({ length: 90 }, (_, i) => "x" + i), "x0", B.room(s), true); assert.ok(8 + 32 * (f.show.length + 1) - 2 + B.NAME + 16 <= s / 2 - 330 - 12); }
 });
+
+test("just after the shell starts Hyprland has not said which window is in use: the window's own word counts", () => {
+    const win = (address, appId, activated) => ({ address, activated: false, wayland: { appId, activated }, workspace: { id: 1 } });
+    const tls = [win("a", "web", false), win("b", "term", true), win("c", "term", false)], ws = [{ id: 1 }];
+    const use = active => R.group(tls, active, ws, false).filter(a => a.focused).map(a => a.appId);
+    assert.deepStrictEqual(Array.from(use(null)), ["term"]);
+    assert.deepStrictEqual(Array.from(use(tls[0])), ["web"]);                                   // once it has, that is the answer
+    assert.strictEqual(R.target({ toplevels: [tls[1], tls[2]] }, null, false).address, "c");    // a press on the app in use: its next window
+    tls[1].wayland.activated = false;
+    assert.deepStrictEqual(Array.from(use(null)), []);                                          // an empty workspace
+});

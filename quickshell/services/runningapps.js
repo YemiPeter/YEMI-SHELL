@@ -16,8 +16,11 @@ function wsId(tl) {
     var o = tl.lastIpcObject;
     return o && o.workspace ? o.workspace.id : undefined;
 }
+// Hyprland only says which window is in use at the next switch, so right after the shell starts (active is still empty) the window's
+// own word counts.
 function focused(tl, active, niri) {
-    if (!tl || !active) return false;
+    if (!tl) return false;
+    if (!active) return !niri && !!tl.wayland && tl.wayland.activated === true;
     if (niri) return (active.id != null && tl.id != null && String(active.id) === String(tl.id)) || tl.is_focused === true || tl.is_active === true;
     return tl.activated === true || (!!active.address && !!tl.address && String(active.address) === String(tl.address));
 }

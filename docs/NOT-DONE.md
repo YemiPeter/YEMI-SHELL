@@ -62,6 +62,9 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ### From the rename to YEMI SHELL (2026-12-28)
 
+- [x] Right after a start the bar lit none of the open apps (seen live 2026-12-28): Hyprland's `activeToplevel` stays empty until the
+  first switch of windows. `services/runningapps.js` then takes the window's own word (`wayland.activated`). Other readers of
+  `Compositor.activeToplevel` still have that gap after a start.
 - [x] The window tests ran in the user's real home: they made and changed files in `~/.config/quickintosh` (island, widgets,
       notes). Now every one switches to a throwaway home first (`tests/qml/throwaway-home.inc`).
 - [x] Settings → Software Update ran the original project's own updater (`~/.cache/yemi-qi/quickintosh/arch/update.py`), which
