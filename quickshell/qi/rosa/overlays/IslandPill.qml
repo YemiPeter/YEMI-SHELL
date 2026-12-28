@@ -277,7 +277,7 @@ Item {
         pill.hasStack ? Math.round(pill.inner * 0.86) : 0
 
     // YEMI-Shell: net strip: no internet / sign-in stays on the resting island until fixed
-    readonly property bool netHeld: QsSvcBt.NetEvents.holding && pill.flashKind === "" && (pill.kind === "clock" || pill.kind === "")
+    readonly property bool netHeld: QsSvcBt.NetEvents.holding && !QsSvcBt.BarSpeech.quiet("net") && pill.flashKind === "" && (pill.kind === "clock" || pill.kind === "")
     readonly property real netW: NotchWifiJs.stripWidth(QsSvcBt.NetEvents.last, QsSvcBt.StatsHistory.today.rx + QsSvcBt.StatsHistory.today.tx)
     readonly property real eventW: {
         if (pill.netHeld)

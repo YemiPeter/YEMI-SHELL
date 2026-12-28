@@ -187,6 +187,7 @@ Scope {
         target: QsSvc.BtEvents
         function onChanged(on) {
             src.hub.btOn = on;
+            if (QsSvc.BarSpeech.quiet("bt")) return; // YEMI-Shell: the bar says it
             const d = QsSvc.BtEvents.last;
             src.hub.flash("bt", "", d ? d.name : "", -1, true);
         }
@@ -209,15 +210,18 @@ Scope {
     Connections {
         target: QsSvc.PowerAlerts
         function onPlugChanged(plugged) {
+            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it
             const pw = QsSvc.PowerAlerts;
             if (plugged) src.hub.poured(pw.pct / 100);
             src.hub.flash("power", "", pw.pct + "%", pw.pct / 100, true);
         }
         function onFullyCharged() {
+            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it
             const pw = QsSvc.PowerAlerts;
             src.hub.flash("power", "", pw.pct + "%", 1, true);
         }
         function onWarn(step) {
+            if (QsSvc.BarSpeech.quiet("low")) return; // YEMI-Shell: the bar says it
             const pw = QsSvc.PowerAlerts;
             src.hub.flash("low", "", pw.pct + "%", pw.pct / 100, true);
         }
@@ -274,6 +278,7 @@ Scope {
     Connections {
         target: QsSvc.NetEvents
         function onChanged() {
+            if (QsSvc.BarSpeech.quiet("net")) return; // YEMI-Shell: the bar says it
             const e = QsSvc.NetEvents.last;
             src.hub.flash("net", "", e ? e.name : "", -1, true);
         }

@@ -33,4 +33,5 @@ singleton NetEvents NetEvents.qml
 singleton WidgetStrip WidgetStrip.qml
 singleton QuickTools QuickTools.qml
 singleton BarControls BarControls.qml
+singleton BarSpeech BarSpeech.qml
 singleton RunningApps RunningApps.qml

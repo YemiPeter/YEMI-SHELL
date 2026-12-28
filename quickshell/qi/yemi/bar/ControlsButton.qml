@@ -1,11 +1,13 @@
 // YEMI-Shell: the bar's one button for Wi-Fi, Bluetooth and battery (owner, 2026-12-28; docs/BAR.md): a press opens the controls
 // panel (qi/yemi/barpanel), another closes it. Settings, Menu Bar, Background takes the pill away and leaves the icons.
+// When something changes it opens a little and the words slide by (BarSpeaker.qml); a press then opens the card it is about (Bar.qml).
 // What it shows and its colours: bar.js. `model` is the panel's own BarModel, so the button and the panel always agree.
 import QtQuick
 import qs.qi.services
 import "../../../singletons" as QsSingletons
 import "../barpanel" as Panel
 import "bar.js" as B
+import "speak.js" as S
 
 Item {
     id: key
@@ -26,16 +28,26 @@ Item {
     Behavior on ink { ColorAnimation { duration: ShellMotion.duration(180) } }
     property color hole: B.hole(paint, backed, open)
     Behavior on hole { ColorAnimation { duration: ShellMotion.duration(180) } }
+    property var saying: null                 // what it says now (speak.js)
+    property bool hurry: false                // more waits to be said
+    signal said(var item)                     // it went by often enough
     signal pressed()
 
-    implicitWidth: row.implicitWidth + 28; implicitHeight: B.HEIGHT
+    implicitWidth: row.implicitWidth + 28 + speaker.wide; implicitHeight: B.HEIGHT
     Rectangle {
         anchors.fill: parent; radius: height / 2; color: key.paint.back
         Behavior on color { ColorAnimation { duration: ShellMotion.duration(180) } }
     }
+    BarSpeaker {
+        id: speaker
+        objectName: "bar-speaker"
+        x: 14; height: parent.height; opacity: row.opacity
+        saying: key.saying; hurry: key.hurry; onFinished: item => key.said(item); moving: key.moving; ink: key.ink; alarm: key.lit ? key.ink : B.tone(0, false, key.paint.ink)
+    }
     Row {
         id: row
-        anchors.centerIn: parent; spacing: 12
+        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+        spacing: 12
         opacity: press.containsMouse ? 0.75 : 1
         Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(120) } }
         Item {
@@ -58,6 +70,6 @@ Item {
     }
     MouseArea { id: press; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: key.pressed() }
     Accessible.role: Accessible.Button
-    Accessible.name: B.words(link, model.wifiName, model.btThere ? model.blue : null, model.device ? model.device.name : "", model.batteryThere ? model.battery.pct : -1, model.battery.charging)
+    Accessible.name: (saying ? S.words(saying) + ". " : "") + B.words(link, model.wifiName, model.btThere ? model.blue : null, model.device ? model.device.name : "", model.batteryThere ? model.battery.pct : -1, model.battery.charging)
     Accessible.onPressAction: key.pressed()
 }

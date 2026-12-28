@@ -60,6 +60,16 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the button that speaks (2026-12-28)
+
+- [x] Bluetooth switched off and on again was announced as "TWS disconnected", although nothing had just left (`services/BtEvents.qml` kept
+  the list from before). It now forgets the list when Bluetooth goes off. This was so on the island too.
+- [x] A full-screen app hid the island, and with it every low battery warning. In the Mac style it now comes out for that one thing.
+- [ ] The same in the island style: left as it was (the owner wants the island alone unchanged). Ask at the island step.
+- [ ] The resting island's charging and low battery faces (`islandRestCharge`, `islandRestLow`) are on for a new user in the Mac style too,
+  beside a bar that shows the battery already. Off on the owner's laptop. Decide at the island step.
+- [ ] A low battery over a real full-screen app was not tried on the owner's desktop: only the pieces are tested.
+
 ### From taking off the notification panel, the AI window and the second Alt+Tab (2026-12-28)
 
 Owner, from the list of what had no button: "Notification Center side panel remove", "AI chat window remove", "A second Alt+Tab switcher

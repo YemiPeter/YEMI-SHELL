@@ -89,7 +89,7 @@ Scope {
             return "remind";
         if (IslandConfig.on("call") && root.callState === "ring")
             return "call";
-        if (QsSvc.PowerAlerts.critical) // YEMI-Shell: power: 5 % holds the low card
+        if (QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) // YEMI-Shell: power: 5 % holds the low card
             return "low";
         if (Jarvis.active)
             return "jarvis";

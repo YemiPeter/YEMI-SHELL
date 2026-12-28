@@ -130,6 +130,7 @@ bash quickshell/tests/qml/bartime.sh                   # Mac style: date and tim
 bash quickshell/tests/qml/notchface.sh                 # the island's face on the real resting island (pretend music, call, heat, timer): all 28 expressions, reacts then makes way, looks at the controls, gives way to the clock or battery
 bash quickshell/tests/qml/barapps.sh                   # the open apps on the bar's left side (pretend apps): in use, names, too many, each switch; the real list is only read
 bash quickshell/tests/qml/barbutton.sh                 # the bar's controls button: bouncy Wi-Fi and Bluetooth icons (connect, weak, off, earbuds, headset), its battery with and without the number, charging, no movement, every background
+bash quickshell/tests/qml/barspeaks.sh                 # the controls button says what changed (pretend devices, network, battery) beside the real island: the sliding words, order, presses, who says it
 bash quickshell/tests/qml/barpanel.sh                  # the bar's controls panel (stand-ins only): both pages, long press, all seven cards, buttons hidden in Settings, no movement
 bash quickshell/tests/qml/desktopparts.sh              # what stayed of the old launcher (wallpaper layer, clipboard record) and the desktop without widgets, real windows on an invisible screen
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)

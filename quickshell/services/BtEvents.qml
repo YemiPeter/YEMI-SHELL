@@ -39,6 +39,9 @@ Singleton {
         onTriggered: root.rescan()
     }
 
+    // Bluetooth switched off takes every device along: nothing left to report when it is switched on again
+    Connections { target: root.adapter; function onEnabledChanged() { if (!root.adapter.enabled) root.connectedNow = [] } }
+
     function rescan() {
         const now = root.snapshot();
         const d = B.diff(root.connectedNow, now);

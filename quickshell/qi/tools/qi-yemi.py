@@ -5397,6 +5397,31 @@ patch('ui/desktop/DesktopLayer.qml', cutout(' && (!SettingsPreferences.stageMana
 patch('tahoedock/TahoeDockSurface.qml', cutout('  if (StageManagerState.selectAddress(address)) return', '\n'))
 patch('settingsapp/catalog.json', cuts(('   "Stage Manager",', '\n'), ('   "Windows & Apps",\n   "Customize…",', '\n', '   "Windows & Apps",\n')))
 
+# The button speaks (owner, 2026-12-28, docs/BAR.md: "on Mac, there's no need for the island to render Bluetooth, Wi-Fi, all these petty
+# things"): where the bar's controls button says it (services/BarSpeech.qml quiet()), the island leaves out its Bluetooth, Wi-Fi and
+# charger strips and the low battery card. Used alone it shows them as before. What feeds the services (NetEvents.moved, .vpn) stays.
+def swapped(*pairs):
+    """Each (old, new) once; done already is fine."""
+    def fn(s):
+        for old, new in pairs:
+            if new not in s: s = _once(s, old, new, 'bar speaks: ' + old.strip()[:40])
+        return s
+    return fn
+
+patch('rosa/overlays/IslandSources.qml', swapped(
+    ('            src.hub.btOn = on;\n', '            src.hub.btOn = on;\n            if (QsSvc.BarSpeech.quiet("bt")) return; // YEMI-Shell: the bar says it\n'),
+    ('        function onPlugChanged(plugged) {\n', '        function onPlugChanged(plugged) {\n            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it\n'),
+    ('        function onFullyCharged() {\n', '        function onFullyCharged() {\n            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it\n'),
+    ('        function onWarn(step) {\n', '        function onWarn(step) {\n            if (QsSvc.BarSpeech.quiet("low")) return; // YEMI-Shell: the bar says it\n'),
+    ('            const e = QsSvc.NetEvents.last;\n', '            if (QsSvc.BarSpeech.quiet("net")) return; // YEMI-Shell: the bar says it\n            const e = QsSvc.NetEvents.last;\n')))
+patch('rosa/overlays/Island.qml', swapped(
+    ('        if (QsSvc.PowerAlerts.critical) //', '        if (QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) //')))
+patch('rosa/overlays/IslandPill.qml', swapped(
+    ('netHeld: QsSvcBt.NetEvents.holding && pill', 'netHeld: QsSvcBt.NetEvents.holding && !QsSvcBt.BarSpeech.quiet("net") && pill')))
+# A full-screen app hides the bar and the island both: beside the bar the island still comes out for a low battery, so it is never missed.
+patch('rosa/overlays/IslandWindow.qml', swapped(
+    ('NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name)\n', 'NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name) && !(IslandConfig.besideBar && win.hub.kind === "low") // YEMI-Shell: a low battery shows over a full-screen app\n')))
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

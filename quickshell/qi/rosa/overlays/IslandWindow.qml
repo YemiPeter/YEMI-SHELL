@@ -54,7 +54,7 @@ PanelWindow {
         IslandConfig.s("where") === "all"
         || (Focus.screen && Focus.screen.name === modelData.name)
 
-    readonly property bool blocked: NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name)
+    readonly property bool blocked: NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name) && !(IslandConfig.besideBar && win.hub.kind === "low") // YEMI-Shell: a low battery shows over a full-screen app
 
     readonly property bool presentationWanted:win.mine && win.wanted && IslandConfig.s("enabled") && !win.blocked && !IslandBus.locked
     property real presentationProgress:presentationWanted ? 1:0

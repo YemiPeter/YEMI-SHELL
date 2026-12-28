@@ -158,6 +158,8 @@ function modeLine(key) { for (var i = 0; i < MODES.length; i++) if (MODES[i].key
 
 // ── the line icons, in a 24 x 24 box (the drawing's) ───────────────
 var BUDS = "M6 4.2a4.3 4.3 0 0 1 4.6 4.3V19a1.7 1.7 0 0 1-3.4 0V12.9A4.4 4.4 0 1 1 6 4.2zM18 4.2a4.3 4.3 0 0 0-4.6 4.3V19a1.7 1.7 0 0 0 3.4 0V12.9A4.4 4.4 0 1 0 18 4.2z";
+// The speaker is a box with its cones cut out, so it is filled like the earbuds (owner, 2026-12-28: "we could have had speaker also").
+var SPEAKER = "M8.2 2.5h7.6a3.2 3.2 0 0 1 3.2 3.2v12.6a3.2 3.2 0 0 1-3.2 3.2H8.2A3.2 3.2 0 0 1 5 18.3V5.7a3.2 3.2 0 0 1 3.2-3.2zM7.7 14.6a4.3 4.3 0 1 0 8.6 0 4.3 4.3 0 1 0-8.6 0zM10.3 14.6a1.7 1.7 0 1 0 3.4 0 1.7 1.7 0 1 0-3.4 0zM10.5 6.6a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0z";
 var ICONS = {
     wifi: "M3 9.5a13 13 0 0 1 18 0M6.5 13.2a8 8 0 0 1 11 0M10 16.8a3 3 0 0 1 4 0", wifi2: "M6.5 13.2a8 8 0 0 1 11 0M10 16.8a3 3 0 0 1 4 0",
     cable: "M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-6 6 6 6 0 0 1-6-6zM12 18v3",
@@ -168,7 +170,7 @@ var ICONS = {
     cup: "M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h2a2 2 0 0 1 0 5h-2M9 3v3M13 3v3",
     battery: "M3 8h15v8H3zM21 11v2M6 11v2M9 11v2", leaf: "M5 19C5 9 11 5 20 5c0 9-4 14-12 14M5 19c2-5 5-8 9-9", bolt: "M13 3L5 14h6l-1 7 8-11h-6z",
     head: "M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z", keys: "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
-    phone: "M7 3h10v18H7zM11 18h2", speaker: "M6 3h12v18H6zM12 7h.01M15 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    phone: "M7 3h10v18H7zM11 18h2", speaker: SPEAKER,
     mouse: "M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM12 8v3", watch: "M8 8h8v8H8zM9 8l1-4h4l1 4M9 16l1 4h4l1-4", pad: "M7 8h10a4 4 0 0 1 4 5l-1 4-4-3H8l-4 3-1-4a4 4 0 0 1 4-5zM8 11h2M16 11h.01",
     buds: BUDS,
     computer: "M4 5h16v11H4zM2 20h20", sliders: "M4 7h9M19 7h1M4 17h1M11 17h9M18.6 7a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0M10.6 17a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0",
@@ -177,8 +179,16 @@ var ICONS = {
 // A Bluetooth device's icon from its kind (notchnet.js kindWord).
 var KINDS = { Headphones: "head", Speaker: "speaker", Mouse: "mouse", Keyboard: "keys", "Game controller": "pad", Phone: "phone", Watch: "watch", Computer: "computer" };
 // Bluetooth calls earbuds and headphones the same thing, so earbuds are known by their name: "Buds Pro", "AirPods", "TWS".
-function isBuds(name) { var n = String(name || ""); return /(buds?|pods?)\d*\b|\btws|earphone|\bear\b/i.test(n) && !/speaker|homepod|ipod/i.test(n); }
-function deviceIcon(word, name) { return (word === "Headphones" || word === "Speaker") && isBuds(name) ? "buds" : KINDS[word] || "bluetooth"; }
+function isBuds(name) { var n = String(name || ""); return /(buds?|pods?)\d*\b|\btws|earphone|\bear\b/i.test(n) && !/speaker|homepod|ipod|\b(on|over|around)[- ]ear/i.test(n); }
+// Many speakers also say they are a headset; those are known by their name too. "SoundLink On-Ear" are headphones after all.
+function isSpeaker(name) {
+    var n = String(name || "");
+    return /speaker|sound ?bar|sound ?link|home ?pod|party ?box|boom(box)?\b|\bsrs-|\becho (dot|pop|show|studio)|\bjbl (flip|charge|go|clip|xtreme|pulse)\b/i.test(n) && !/headphone|headset|\b(on|over|around)[- ]ear/i.test(n);
+}
+function deviceIcon(word, name) {
+    var sound = word === "Headphones" || word === "Speaker";
+    return sound && isBuds(name) ? "buds" : sound && isSpeaker(name) ? "speaker" : KINDS[word] || "bluetooth";
+}
 // The filled parts of an icon, for the bar's bold ones; WHOLE: those that are only that, without the lines.
-var WHOLE = { buds: true };
-var SOLID = { buds: BUDS, head: "M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" };
+var WHOLE = { buds: true, speaker: true };
+var SOLID = { buds: BUDS, speaker: SPEAKER, head: "M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z" };

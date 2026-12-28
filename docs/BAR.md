@@ -52,6 +52,15 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   `barpanel/`, used by the button and by both pages of the panel, so they always agree. The Wi-Fi's three parts spring up one after
   another when it connects, the outer ones bounce out on a poor signal, a line springs across when it is off. Bluetooth turns into
   what is connected: earbuds, a headset, a mouse... No speaker on the button any more. The springs: `Spring.qml`, `motion.js`.
+- **The button speaks** (2026-12-28, step 2; not live yet), like a billboard. The owner, on the first version, which grew as wide as
+  its words: "I don't want the bar for that battery to be as wide as that ... like a billboard, it swipes in, it moves in and it goes ...
+  two, 3 times, then it disappears. So you click on the control center to see the percentage itself or the details". So a window of 84 px
+  opens left of the icons, always the same size, and the words slide through it: "TWS connected 80%", "Wi-Fi off", "Joined Home",
+  "Charging 64%", "Battery low 10%". Twice, a low battery three times, then it closes. `bar/speak.js` has the words, the order and the
+  speed, `services/BarSpeech.qml` listens (one list for all screens), `BarSpeaker.qml` draws. A press while it speaks opens the card it is
+  about. On the Mac style the island leaves these out (`BarSpeech.quiet()`, patches at the end of `qi-yemi.py`); with the Controls
+  switched off in Settings, and in the island style, the island says them as before.
+- **A speaker** (owner: "we could have had speaker also") is a bold box with its cones, like the earbuds and the headset.
 - **The battery's two looks** (`BarBattery.qml`): the number cut out of a filled battery, or a grey outline with the level inside
   (Settings → Menu Bar → Battery percentage). Red at 15 % and below.
 - **The controls panel** (`qi/yemi/barpanel/`): 372 px wide under the button, two pages for the same things. *Animated*: a
@@ -100,6 +109,14 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
 - While the controls are open the face looks at them (drawn); a reaction is finished first.
 - Bluetooth calls earbuds and headphones the same thing, so earbuds are known by their name (buds, pods, TWS, earphones); any other name
   gets the headset. A signal has to pass 30 or 60 % by five before a part of the Wi-Fi moves, so a wavering one does not bounce all day.
+- Many speakers tell Bluetooth they are a headset, so a speaker is known by its name too (JBL Flip, SoundLink, Soundbar, "speaker"...).
+- What the button says: one thing at a time, in the order it happened, a low battery first; at most four wait, and while others wait each
+  goes by once. Wi-Fi that drops and comes back is one thing. At 5 % "Plug in now" goes by three times, and again every minute until the
+  charger is in. "No internet" goes by twice and does not stay. While the controls are open only a low battery is said. Without
+  movement the words stand still in the window, one after another when they do not fit.
+- A low battery is never missed: with the bar hidden, or under a full-screen app, the island comes out for it (in the Mac style only; until
+  then a full-screen app hid that warning too). Behind the open island it waits. The rest is not said again: with "Hide when not in
+  use" on, a device that connects while the bar is hidden is not announced.
 - The number in the battery is in the colour behind the button; without a pill it is black or white, the opposite of the bar's text.
 - The bar's battery: the green is darker where the bar's text is dark (a light pill, or no pill on a light wallpaper), and while the
   controls are open the button is lit and all of it, the battery too, is in the lit button's own colour. The bolt stands beside the
@@ -118,9 +135,9 @@ On the Mac style the bar takes over the small things, so the island does not hav
 style) keeps everything exactly as it is. Each step is shown to the owner before the next; steps 5 and 6 begin with a drawing.
 
 - [x] 1. The button's icons: bouncy Wi-Fi and Bluetooth, the battery from the owner's pictures, no speaker, the percentage switch.
-- [ ] 2. The button speaks: it grows for about 3 s ("TWS connected 80%", "Wi-Fi off", "Charging 64%", "Battery low 10%"), one thing at a
+- [x] 2. The button speaks, sliding by in a small window two or three times ("TWS connected 80%", "Wi-Fi off", "Charging 64%", "Battery low 10%"), one thing at a
       time, the most important first; a press then opens that card. The island is quiet about these on the Mac style, but not
-      when the controls button is switched off, nor for a low battery while the bar is hidden or covered. 5 % stays until plugged in.
+      when the controls button is switched off, nor for a low battery while the bar is hidden or covered. 5 % comes back every minute.
 - [ ] 3. The bell, its own button 3 px left of the date: pops up and rings in the same moment as the island's preview, with the number 1, 2,
       3; gone when all are read. Do not disturb: no ringing. The island's own waiting symbol stays off on the Mac style.
 - [ ] 4. The Bluetooth card: a search button that shows it is looking, Forget (pressed twice), all devices by scrolling.

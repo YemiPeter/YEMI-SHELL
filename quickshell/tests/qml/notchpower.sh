@@ -95,7 +95,7 @@ o="$qs_root/qi/rosa/overlays"
 grep -qF "'power','low' /* YEMI-Shell: power */" "$qs_root/qi/island-shelf/ActivityData.qml" \
   && grep -qF 'win.hub.kind === "low" && QsSvc.PowerAlerts.critical' "$o/IslandWindow.qml" \
   && grep -qF 'NotchPower.LowCard' "$o/IslandBody.qml" && grep -qF 'NotchPower.PowerStrip' "$o/IslandPill.qml" \
-  && grep -qF 'target: QsSvc.PowerAlerts' "$o/IslandSources.qml" && grep -qF 'QsSvc.PowerAlerts.critical) // YEMI-Shell' "$o/Island.qml" \
+  && grep -qF 'target: QsSvc.PowerAlerts' "$o/IslandSources.qml" && grep -qF 'QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) // YEMI-Shell' "$o/Island.qml" \
   && [ ! -e "$o/cards/PowerCard.qml" ] && ! grep -qF 'src.warnedLow' "$o/IslandSources.qml" \
   || { echo "power displays: a rosa patch is missing (qi-yemi.py rosapower*)"; echo "DONE bad=1"; exit 1; }
 echo "DONE bad=0"

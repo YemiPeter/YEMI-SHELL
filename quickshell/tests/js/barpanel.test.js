@@ -97,6 +97,10 @@ test("every icon a button, mode or device names is there", () => {
 test("earbuds are known by their name: Bluetooth calls them headphones", () => {
     for (const n of ["Buds Pro", "Galaxy Buds2", "AirPods Pro", "TWS", "TWS-i12", "Redmi Buds 4", "Nothing Ear (2)", "soundcore Liberty earphones", "OnePlus earbud"]) assert.strictEqual(P.deviceIcon("Headphones", n), "buds", n);
     for (const n of ["WH-1000XM5", "JBL Tune 510BT", "Heart Beats", "Podium", "", undefined]) assert.strictEqual(P.deviceIcon("Headphones", n), "head", n);
+    // a speaker is one by its kind, or by its name when it says it is a headset
+    for (const n of ["JBL Flip 6", "JBL Charge 5", "Bose SoundLink Mini", "Sony SRS-XB13", "Wonderboom", "Samsung Soundbar", "Living room speaker", "HomePod mini", "Echo Dot"]) assert.strictEqual(P.deviceIcon("Headphones", n), "speaker", n);
+    for (const n of ["Bose SoundLink On-Ear", "SoundLink around-ear II", "Boomers", "JBL Tune 510BT"]) assert.strictEqual(P.deviceIcon("Headphones", n), "head", n);
+    assert.strictEqual(P.deviceIcon("Speaker", "Anything"), "speaker"); assert.strictEqual(P.deviceIcon("Speaker", "Echo Buds"), "buds"); assert.strictEqual(P.deviceIcon("Mouse", "Boom"), "mouse"); assert.ok(P.WHOLE.speaker && P.SOLID.speaker);
     assert.strictEqual(P.deviceIcon("Mouse", "Buds mouse"), "mouse"); assert.notStrictEqual(P.deviceIcon("Speaker", "HomePod mini"), "buds");
     assert.ok(P.ICONS.buds && P.SOLID.buds && P.SOLID.head);
 });

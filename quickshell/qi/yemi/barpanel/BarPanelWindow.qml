@@ -45,7 +45,7 @@ Scope {
             MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: QsServices.BarControls.close() }
             BarPanel {
                 id: panel
-                model: root.model
+                model: root.model; card: QsServices.BarControls.card
                 opened: win.opened || win.shown > 0
                 moving: win.moving
                 x: win.width - width - B.SIDE; y: B.ZONE + 10

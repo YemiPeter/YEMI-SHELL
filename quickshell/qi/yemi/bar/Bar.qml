@@ -23,6 +23,16 @@ Item {
     readonly property bool islandOver: ShellConfig.options.topbar.notchVisible && Rosa.IslandConfig.s("enabled") && Rosa.IslandConfig.s("barTakeover")
         && !!screen && Rosa.IslandBus.expandedScreens[screen.name] === true
     readonly property bool away: islandOver || overviewVisible
+    // Can the bar be read? "": no, it is hidden, or a full-screen app covers it; "behind": in a moment, the open island or the
+    // overview is in front of it; else "seen". What the button has to say depends on it (services/BarSpeech.qml).
+    readonly property string sight: !screen || y <= -height || PrivacyPresentation.fullscreen(screen.name) ? "" : away ? "behind" : "seen"
+    readonly property string screenName: screen ? screen.name : ""
+    onSightChanged: tell()
+    onScreenNameChanged: tell()
+    Component.onCompleted: tell()
+    Component.onDestruction: QsServices.BarSpeech.bar(told, "")
+    property string told: ""
+    function tell() { if (told !== screenName) QsServices.BarSpeech.bar(told, ""); told = screenName; QsServices.BarSpeech.bar(told, sight) }
     // the charging battery stands still when nobody has been there for a while, and while the bar is away or hidden
     IdleMonitor { id: nobody; enabled: !!bar.model && bar.model.battery.charging; timeout: 90; respectInhibitors: true }
     implicitHeight: B.ZONE
@@ -53,7 +63,14 @@ Item {
             model: bar.model; barInk: bar.ink; mode: TopBarStyle.colorMode
             moving: ShellMotion.motionScale > 0 && !nobody.isIdle && !bar.away && bar.y > -bar.height
             open: QsServices.BarControls.opened && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
-            onPressed: QsServices.BarControls.toggle(bar.screen ? bar.screen.name : "")
+            saying: QsServices.BarSpeech.now
+            hurry: QsServices.BarSpeech.list.length > 1
+            onSaid: item => QsServices.BarSpeech.over(item)
+            onPressed: {
+                const about = saying && !open ? saying.at : "";
+                QsServices.BarSpeech.done();
+                if (about) QsServices.BarControls.open(bar.screenName, about); else QsServices.BarControls.toggle(bar.screenName);
+            }
         }
         Item {
             objectName: "menubar-date"

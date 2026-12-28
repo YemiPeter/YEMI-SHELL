@@ -38,8 +38,9 @@ Item {
     width: P.WIDTH
     height: stage.height + 2 * P.PAD
     Behavior on height { enabled: panel.moving && panel.steady; NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: M.GROW } }
-    onOpenedChanged: if (opened) start("")
-    Component.onCompleted: start("")
+    property string card: ""                  // the card it opens on, "" the controls
+    onOpenedChanged: if (opened) start(card)
+    Component.onCompleted: start(card)
     FrameAnimation { id: clock; running: panel.opened && panel.moving }
 
     RectangularShadow { anchors.fill: parent; radius: P.RADIUS; offset.y: 18; blur: 40; color: "#73000000" }
