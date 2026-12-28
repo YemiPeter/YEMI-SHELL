@@ -19,4 +19,3 @@ singleton GlassPrewarm GlassPrewarm.qml
 
 AnimatedBackdrop AnimatedBackdrop.qml
 
-EditPillGlass EditPillGlass.qml

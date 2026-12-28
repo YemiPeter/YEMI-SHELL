@@ -15,7 +15,7 @@ Singleton {
             if (["sound", "displays", "keyboard", "shortcuts"].includes(page)) SettingsLauncher.open(page)
         }
         function desktop(action: string): void {
-            if (!DesktopFiles.desktopFocused || DesktopFiles.renaming !== "" || WidgetState.typing || !DesktopFiles.selection.length) return
+            if (!DesktopFiles.desktopFocused || DesktopFiles.renaming !== "" || !DesktopFiles.selection.length) return
             if (action === "trash") DesktopFiles.trashMany(DesktopFiles.selection.slice())
             if (action === "preview") QuickLookState.show(DesktopFiles.selection.slice(), 0, "desktop")
         }

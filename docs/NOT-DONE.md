@@ -60,6 +60,23 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From taking off the widgets panel and the second launcher (2026-12-28)
+
+Owner: "remove the quick touch widgets panel, remove everything ... remove the app launcher. I don't want to have two app launcher running."
+
+- [x] Both are in `quickshell/attic/` (`old-widgets`, `old-launcher`, a README each), with their Settings pages, commands, hot corner
+  actions and options. Weather, which was behind the Widgets page, has its own row in the sidebar. `tests/test_attic.py` keeps them out.
+- [x] Find: the old launcher's window file also drew the wallpaper and kept the clipboard history the island shows. Both live on in
+  `qi/yemi/desktop/`. It also went through the whole home folder every 5 minutes for its file search, and kept a spare wallpaper loaded.
+- [ ] The two saved widget lists in `~/.config/yemi-shell/core/widgets.json` are kept, unread (a music and a lyrics sticker).
+- [ ] The old search's list `~/.cache/yemi-shell/spotlight_file_index.txt` is no longer written or read; it can be deleted (owner's OK).
+- [ ] The wallpaper is drawn twice: by skwd (`skwd-paper`) and by `WallpaperLayer.qml` right above it. One would do; which one is the owner's call.
+- [ ] Still loaded with no button or key on this desktop: Notification Center panel, AI window, the imported Alt+Tab, Mission Control, Stage
+  Manager, Quick Note, action ring and selection actions, hot corners, the hidden music panel (it has Super+M), the drag basket. The
+  owner was given the list on 2026-12-28 and decides.
+- [ ] Python helpers beside the shell take about 108 MB together; `islandd` (Rust) takes about 1 MB per job. Rewriting them in Rust, the
+  biggest first, is what Rust could save here (the owner asked). The windows and animations are QML, drawn by Qt.
+
 ### From the rename to YEMI SHELL (2026-12-28)
 
 - [x] Right after a start the bar lit none of the open apps (seen live 2026-12-28): Hyprland's `activeToplevel` stays empty until the
@@ -478,7 +495,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] **Quickintosh desktop style (2026-12-20):** their whole desktop as `barStyle = "quickintosh"`. Not yet checked live screen by screen; the owner will adjust it. Open: their keybind editor needs their Hyprland bridge (not loaded); their global shortcuts (Spotlight, Launchpad, clipboard) need `global, quickintosh:<name>` binds in the owner's Hyprland config; their power menu calls `hyprshutdown` (falls back to systemctl); their AI window calls whatever provider is configured; their lock screen is replaced by qylock.
 - [x] **Live check of the Quickintosh style (2026-12-20):** menu bar, Apple menu, control centre, notification centre, Spotlight, Launchpad (the owner's apps), dock, desktop icons and rosa's island all open and render; log clean. Fixed on the way: ControlGallery set `maximumSize` on a PanelWindow (not in this Quickshell); the temporary WidgetState bridge left their widget editor open (their real WidgetState now); the wallpaper bridge lacked calls their screens make; missing Quick Look and sharing icons; connection icons asked for `.png`.
 - [x] An SVG failed to parse at start-up in the Quickintosh style (`qt.quick.vectorimage: Expected token numeric literal`). Not seen since the Apple-menu and place icons were redrawn; every SVG in `qi/` (464) loads off-screen. Which file it was is not known.
-- [ ] Spotlight looks for `/usr/share/icons/Humanity/devices/48/printer.svg` (an app's icon resolved through a theme that is not installed). A system icon-cache matter, not the shell.
+- [x] (gone with Spotlight, 2026-12-28) Spotlight looks for `/usr/share/icons/Humanity/devices/48/printer.svg` (an app's icon resolved through a theme that is not installed). A system icon-cache matter, not the shell.
 - [ ] `qi-all.sh` cannot see errors inside PanelWindow files off-screen (ControlGallery's `maximumSize` slipped through); the live log is the check for those.
 - [ ] `qi-deps.py` misses types from a file's own folder (lock screen `mac/`, settings `pages/`); `qi-all.sh` catches them.
 - [x] Quickshell lists a folder's types for one another only when the root imports that folder; `qi/ui/settings/pages` is loaded by path, so `qi-register.py` registers it explicitly.
@@ -709,7 +726,7 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
 - [ ] **Size:** `qi/` is about 111k of 166k lines and 1,848 of 2,690 tracked files. `shell.qml` imports all 45 `qs.qi.*` modules even in pill style (needed for the Loader, but every start pays for it). Decide which Quickintosh parts stay for v1
 - [ ] About 147 MB of video in `screenshots/`: `hero.mp4` is byte-identical to `2026-07-23 18-33-37.mp4` (40 MB), and `2026-07-23 18-33-37.mp4` and `2026-09-16 14-38-59.mp4` (67 MB) are referenced by nothing. Every clone (and the installer) downloads them. Drop the duplicates, or move videos to release assets
 - [ ] The AI window (`qi/ui/topbar/statusarea/ai/AiTools.qml`) runs shell commands from the model's reply with `sh -c`. Each needs a click (`approveCurrent`), and a short list of banned patterns blocks the worst ones; nothing else limits it. Decide whether it stays for v1
-- [ ] Screenshot "Search with Google Lens" (`qi/capture/backend.py`, also in `SpotlightWindow.qml`) uploads the image to uguu.se. It asks first; just know it is there
+- [ ] Screenshot "Search with Google Lens" (`qi/capture/backend.py`) uploads the image to uguu.se. It asks first; just know it is there
 - [ ] Still dead: 5 services with no user (ScreenTime, MemoryPressureService, SystemInfo, WallpaperListener, Logger; the other 4 from the earlier list are used now), `quickshell/config.d/50-startup.kdl`, `quickshell/scripts/start-quickshell.sh`; `hypr/scripts/cliphist-thumbs.sh` still does not exist
 - [ ] `yemi-shell.service` hard-codes `%h/.config/quickshell/scripts/run-shell.sh`, so it ignores `RICE_HOME`
 - [ ] Quickintosh state files missing at start (warnings, not errors): `qi/emoji/catalog.json`, `qi/tahoedock/icons.json`, `qi/layered-icons/bank.json`, plus several `~/.local/state/quickintosh/...` files. Check whether they should be generated or shipped

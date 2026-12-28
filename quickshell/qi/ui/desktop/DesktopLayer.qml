@@ -11,15 +11,6 @@ import qs.qi.components.glass
 
 Scope {
     id: root
-    Connections {
-        target: WorkspaceWatcher
-        function onChanged() {
-            if (WidgetState.galleryZone === "desktop" || WidgetState.resizingId !== "") {
-                if (WidgetState.editingZone === "desktop") WidgetState.editingId = ""
-                WidgetState.closeGallery()
-            }
-        }
-    }
     Component.onCompleted:{KeepAwake.claimOwner(root);ShelfState.claimStatistics(root)}
     Component.onDestruction:{KeepAwake.releaseOwner(root);ShelfState.releaseStatistics(root)}
 
@@ -27,14 +18,13 @@ Scope {
     visible: !Startup.Gate.pending
 
         id: win
-        Shortcut{sequence:"Escape";context:Qt.ApplicationShortcut;enabled:WidgetState.resizingId!=="";onActivated:WidgetState.resizingId=""}
         mask: DesktopInputMask {output:win.screen}
 
         screen: Quickshell.screens[0]
 
         WlrLayershell.namespace: "quickshell:desktop"
-        WlrLayershell.layer:GameMode.enabled ? WlrLayer.Bottom:WidgetState.resizingId!=="" || WidgetState.galleryZone==="desktop" ? WlrLayer.Top:WlrLayer.Bottom
-        WlrLayershell.keyboardFocus:GameMode.enabled ? WlrKeyboardFocus.None: QuickLookState.returnToDesktop || WidgetState.resizingId!=="" ? WlrKeyboardFocus.Exclusive : DesktopFiles.renaming !== "" || WidgetState.typing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
+        WlrLayershell.layer:WlrLayer.Bottom
+        WlrLayershell.keyboardFocus:GameMode.enabled ? WlrKeyboardFocus.None: QuickLookState.returnToDesktop ? WlrKeyboardFocus.Exclusive : DesktopFiles.renaming !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         anchors { top: true; right: true; bottom: true; left: true }
@@ -42,17 +32,6 @@ Scope {
         IdleInhibitor {
             window: win
             enabled: KeepAwake.enabled
-        }
-
-        GlassBackdrop {
-            visible:!GameMode.enabled
-            id:desktopWidgetBackdrop; element:"widgets"
-            needed:WidgetState.desktop.length>0 || WidgetState.galleryZone!=="" || WidgetState.galleryDrag!==null || WidgetState.resizingId!==""
-            Component.onCompleted:WidgetState.desktopBackdrop=desktopWidgetBackdrop
-            Component.onDestruction:if(WidgetState.desktopBackdrop===desktopWidgetBackdrop)WidgetState.desktopBackdrop=null
-            captureWindows: false
-            gateEnabled: false
-            showDesktopWidgets: false
         }
 
         Item {
@@ -81,11 +60,10 @@ const skip={}
                 function onTransferFailed(token){const next=Object.assign({},stage.pendingFileDrops);delete next[token];stage.pendingFileDrops=next}
             }
             focus: true
-            Connections{target:WidgetState;function onResizingIdChanged(){if(WidgetState.resizingId!=="")Qt.callLater(()=>stage.forceActiveFocus())}}
 
             Keys.onPressed: function(event) {
                 if(!WidgetState.showDesktopIcons){event.accepted=false;return}
-                if(DesktopFiles.renaming!=="" || WidgetState.typing){event.accepted=false;return}
+                if(DesktopFiles.renaming!==""){event.accepted=false;return}
                 if(event.matches(StandardKey.Copy)){DesktopFiles.copySelection(false);event.accepted=true;return}
                 if(event.matches(StandardKey.Cut)){DesktopFiles.copySelection(true);event.accepted=true;return}
                 if(event.matches(StandardKey.Paste)){DesktopFiles.pasteSelection();event.accepted=true;return}
@@ -98,21 +76,20 @@ const skip={}
                 if(event.modifiers===Qt.ControlModifier && event.key===Qt.Key_O && DesktopFiles.selection.length){for(const path of DesktopFiles.selection)DesktopFiles.open(path,DesktopFiles.nameOfPath(path));event.accepted=true;return}
                 if(event.key===Qt.Key_F2 && DesktopFiles.selection.length===1){DesktopFiles.renaming=DesktopFiles.selection[0];event.accepted=true;return}
 
-                if(event.key===Qt.Key_Escape && WidgetState.resizingId!==""){WidgetState.resizingId="";event.accepted=true;return}
-                if(event.matches(StandardKey.SelectAll) && DesktopFiles.renaming==="" && !WidgetState.typing){
+                if(event.matches(StandardKey.SelectAll) && DesktopFiles.renaming===""){
                     const paths=[]
                     for(let i=0;i<DesktopFiles.model.count;i++)paths.push(DesktopFiles.model.get(i,"filePath"))
                     DesktopFiles.selectMany(paths);event.accepted=true
                 }
             }
             Keys.onSpacePressed: function(event) {
-                if(DesktopFiles.renaming!=="" || WidgetState.typing || !DesktopFiles.selection.length){event.accepted=false;return}
+                if(DesktopFiles.renaming!=="" || !DesktopFiles.selection.length){event.accepted=false;return}
                 let paths=DesktopFiles.selection.slice();let index=0
                 if(paths.length===1){const chosen=paths[0];paths=[];for(let i=0;i<DesktopFiles.model.count;i++)paths.push(DesktopFiles.model.get(i,"filePath"));index=Math.max(0,paths.indexOf(chosen))}
                 QuickLookState.show(paths,index,"desktop");event.accepted=true
             }
             Keys.onDeletePressed: function(event) {
-                if (DesktopFiles.renaming !== "" || WidgetState.typing || DesktopFiles.selection.length === 0) {
+                if (DesktopFiles.renaming !== "" || DesktopFiles.selection.length === 0) {
                     event.accepted = false
                     return
                 }
@@ -124,8 +101,8 @@ const skip={}
             Connections {
                 target: DesktopFiles
                 function onSelectionChanged() {
-                    if (DesktopFiles.selection.length > 0 && DesktopFiles.renaming === "" && !WidgetState.typing)
-                        {WidgetState.resizingId="";DesktopFiles.desktopFocused=true;stage.forceActiveFocus()}
+                    if (DesktopFiles.selection.length > 0 && DesktopFiles.renaming === "")
+                        {DesktopFiles.desktopFocused=true;stage.forceActiveFocus()}
                 }
             }
             anchors.fill: parent
@@ -383,18 +360,6 @@ const skip={}
                 function onIconPositionsChanged() { stage.relayout() }
             }
 
-            Binding {
-                target: WidgetState
-                property: "areaWidth"
-                value: stage.width
-            }
-
-            Binding {
-                target: WidgetState
-                property: "areaHeight"
-                value: stage.height
-            }
-
             MouseArea {
                 id: backdrop
 
@@ -433,7 +398,7 @@ onWheel: function(event) {
             if(delta){WidgetState.resizeDesktopIcons(WidgetState.iconSize+(delta>0 ? 4:-4));event.accepted=true}
         }
                         onPressed: function(mouse) {
-                    {WidgetState.resizingId="";DesktopFiles.desktopFocused=true;stage.forceActiveFocus()}
+                    {DesktopFiles.desktopFocused=true;stage.forceActiveFocus()}
                     DesktopFiles.renaming = ""
                     if (mouse.button === Qt.RightButton) {
                         DesktopFiles.clearSelection()
@@ -499,141 +464,6 @@ onWheel: function(event) {
                 }
             }
 
-            Repeater {
-                model: ScriptModel {
-                    values: WidgetState.desktop
-                    objectProp: "id"
-                }
-
-                delegate: Item {
-                    id: slot
-                    visible:WidgetState.showDesktopWidgets || WidgetState.galleryZone==="desktop"
-
-                    required property var modelData
-                    readonly property var spec: WidgetState.entryOf("desktop", slot.modelData.id) || slot.modelData
-                    readonly property var dims: WidgetState.sizeOf(slot.spec)
-
-                    property bool resizing:false
-                    property real resizeWidth:0
-                    property real resizeHeight:0
-                    property bool dragging: false
-                    property bool freePlacement:false
-                    property real dragDX: 0
-                    property real dragDY: 0
-
-                    x: slot.spec.x + slot.dragDX
-                    y: slot.spec.y + slot.dragDY
-                    z:slot.spec.locked===true ? -1:(slot.dragging || slot.resizing ? 500:20)
-                    enabled:slot.spec.locked!==true
-                    width:slot.resizing ? slot.resizeWidth:slot.dims.w
-                    height:slot.resizing ? slot.resizeHeight:slot.dims.h
-                    scale: slot.dragging ? 1.04 : 1
-
-                    Behavior on x {
-                        enabled: stage.settled && !slot.dragging && !slot.resizing
-                        NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                    }
-                    Behavior on y {
-                        enabled: stage.settled && !slot.dragging && !slot.resizing
-                        NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                    }
-                    Behavior on scale {
-                        NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                    }
-
-                    MouseArea{anchors.fill:parent;z:-1;acceptedButtons:Qt.LeftButton}
-                    WidgetView {
-                        id:liveWidget
-                        interactionPaused:slot.dragging && RenderingState.options.cacheWidgetDrag
-                        desktopWidget:true
-                        width:slot.width;height:slot.height
-                        widgetData: slot.spec
-                    }
-                    GalleryAddBadge {
-                        visible:WidgetState.galleryZone==="desktop" && !slot.dragging
-                        removeOnly:true
-                        anchors.leftMargin:-7
-                        anchors.topMargin:-7
-                        color:"#303034"
-                        border.width:1
-                        border.color:"#50ffffff"
-                        z:1100
-                        added:true
-                        hovered:false
-                        onActivated:WidgetState.removeWidget("desktop",slot.spec.id)
-                    }
-                    WidgetResizeHandles{
-                        anchors.fill:parent;slot:parent;stage:parent.parent
-                        visible:['personalclock','image','musicsticker','textsticker','lyricssticker','notes','shortcuts','microphone','display','storageinfo','systeminfo'].includes(slot.spec.type) && (WidgetState.galleryZone==='desktop' || WidgetState.resizingId===slot.spec.id || active)
-                    }
-                    ShaderEffectSource{
-                        anchors.fill:parent;sourceItem:liveWidget
-                        live:false;hideSource:slot.dragging && RenderingState.options.cacheWidgetDrag;visible:slot.dragging && RenderingState.options.cacheWidgetDrag
-                        onVisibleChanged:if(visible)scheduleUpdate()
-                    }
-
-                    DragHandler {
-                        enabled:!slot.resizing
-                        target: null
-                        acceptedModifiers:Qt.NoModifier
-                        acceptedButtons: Qt.LeftButton
-                        onActiveChanged: {
-                            if (active) {
-                                slot.freePlacement=false
-                                slot.dragging = true
-                                return
-                            }
-                            var nx = slot.x
-                            var ny = slot.y
-                            WidgetState.moveWidget(slot.modelData.id, nx, ny, slot.freePlacement)
-                            slot.dragDX = 0
-                            slot.dragDY = 0
-                            slot.dragging = false
-                        }
-                        onCentroidChanged: {
-                            if (!active) return
-                            slot.dragDX = Math.max(-slot.width,Math.min(stage.width,slot.spec.x+centroid.scenePosition.x-centroid.scenePressPosition.x))-slot.spec.x
-                            slot.dragDY = Math.max(-slot.height,Math.min(stage.height,slot.spec.y+centroid.scenePosition.y-centroid.scenePressPosition.y))-slot.spec.y
-                        }
-                    }
-
-                    DragHandler {
-                        enabled:!slot.resizing
-                        target: null
-                        acceptedModifiers:Qt.ControlModifier
-                        acceptedButtons: Qt.LeftButton
-                        onActiveChanged: {
-                            if (active) {
-                                slot.freePlacement=true
-                                slot.dragging = true
-                                return
-                            }
-                            var nx = slot.x
-                            var ny = slot.y
-                            WidgetState.moveWidget(slot.modelData.id, nx, ny, slot.freePlacement)
-                            slot.dragDX = 0
-                            slot.dragDY = 0
-                            slot.dragging = false
-                        }
-                        onCentroidChanged: {
-                            if (!active) return
-                            slot.dragDX = Math.max(-slot.width,Math.min(stage.width,slot.spec.x+centroid.scenePosition.x-centroid.scenePressPosition.x))-slot.spec.x
-                            slot.dragDY = Math.max(-slot.height,Math.min(stage.height,slot.spec.y+centroid.scenePosition.y-centroid.scenePressPosition.y))-slot.spec.y
-                        }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        acceptedButtons: Qt.RightButton
-                        onPressed: function(mouse) {
-                            menu.target = { kind: "widget", id: slot.modelData.id }
-                            var p = mapToItem(menu, mouse.x, mouse.y)
-                            menu.openAt(p.x, p.y, WidgetState.menuEntries("desktop", slot.spec))
-                        }
-                    }
-                }
-            }
-
             Rectangle {
                 id: band
                 visible: backdrop.banding
@@ -642,35 +472,6 @@ onWheel: function(event) {
                 border.color: Qt.rgba(Theme.accent.r,Theme.accent.g,Theme.accent.b,0.75)
                 radius: 3
                 z: 50
-            }
-
-            Rectangle {
-                id: dropGuide
-                property var shape: null
-                property real gx: 0
-                property real gy: 0
-                property bool active: false
-                x: dropGuide.gx
-                y: dropGuide.gy
-                width: dropGuide.shape ? dropGuide.shape.w : 0
-                height: dropGuide.shape ? dropGuide.shape.h : 0
-                radius: 22
-                color: Qt.rgba(Theme.accent.r,Theme.accent.g,Theme.accent.b,0.18)
-                border.width: 2
-                border.color: Qt.rgba(Theme.accent.r,Theme.accent.g,Theme.accent.b,0.75)
-                opacity: dropGuide.active ? 1 : 0
-                visible: opacity > 0
-                Behavior on x {
-                    enabled: dropGuide.opacity > 0.5
-                    NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                }
-                Behavior on y {
-                    enabled: dropGuide.opacity > 0.5
-                    NumberAnimation { duration: ShellMotion.spatial(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.spatialCurve }
-                }
-                Behavior on opacity {
-                    NumberAnimation { duration: ShellMotion.fade(); easing.type: Easing.BezierSpline; easing.bezierCurve: ShellMotion.effectsCurve }
-                }
             }
 
             DropArea {
@@ -695,50 +496,6 @@ stage.pendingFileDrops=next
                 }
             }
 
-            Item{
-                readonly property var dragSpec:WidgetState.galleryDrag
-                visible:!!dragSpec && dragSpec.outside && dragSpec.screen===win.screen.name
-                x:dragSpec ? WidgetState.snap(dragSpec.size,dragSpec.x-WidgetState.sizeOf(dragSpec.size).w/2,dragSpec.y-WidgetState.sizeOf(dragSpec.size).h/2).x:0
-                y:dragSpec ? WidgetState.snap(dragSpec.size,dragSpec.x-WidgetState.sizeOf(dragSpec.size).w/2,dragSpec.y-WidgetState.sizeOf(dragSpec.size).h/2).y:0
-                width:dragSpec ? WidgetState.sizeOf(dragSpec.size).w:0;height:dragSpec ? WidgetState.sizeOf(dragSpec.size).h:0
-                opacity:.65;z:500
-                WidgetView{visible:!!parent.dragSpec;widgetData:parent.dragSpec || ({type:'personalclock',size:'s',theme:'transparent'})}
-            }
-            DropArea {
-                anchors.fill: parent
-                keys: ["text/plain"]
-
-                function parse(drag) {
-                    if (!drag.hasText || drag.text.indexOf("widget:") !== 0) return null
-                    var parts = drag.text.split(":")
-                    return { type: parts[1], size: parts[2], variant: parts[3] || "", theme: parts[4] || "glass" }
-                }
-
-                function track(drag) {
-                    var spec = parse(drag)
-                    if (!spec) return
-                    var d = WidgetState.sizeOf(spec.size)
-                    var p = WidgetState.snap(spec.size, drag.x - d.w / 2, drag.y - d.h / 2)
-                    dropGuide.shape = d
-                    dropGuide.gx = p.x
-                    dropGuide.gy = p.y
-                    dropGuide.active = true
-                }
-
-                onEntered: function(drag) {
-                    drag.accepted = WidgetState.galleryZone === "desktop" && parse(drag) !== null
-                    if (drag.accepted) track(drag)
-                }
-                onPositionChanged: function(drag) { track(drag) }
-                onExited: dropGuide.active = false
-                onDropped: function(drop) {
-                    var spec = parse(drop)
-                    dropGuide.active = false
-                    if (!spec) return
-                    drop.accept(Qt.CopyAction)
-                    WidgetState.addWidgetAt("desktop", spec.type, spec.size, spec.variant, dropGuide.gx, dropGuide.gy, spec.theme)
-                }
-            }
         }
 
         Item {
@@ -825,15 +582,7 @@ stage.pendingFileDrops=next
             property var target: ({ kind: "desktop" })
 
             onChosen: function(action) {
-                if (menu.target.kind === "widget") {
-                    const id=menu.target.id
-                    Qt.callLater(function(){
-                        if(!WidgetState.entryOf("desktop",id))return
-                        DesktopFiles.desktopFocused=true
-                        WidgetState.applyAction("desktop",id,action)
-                    })
-                }
-                else DesktopFiles.handle(action, menu.target)
+                DesktopFiles.handle(action, menu.target)
             }
         }
     }

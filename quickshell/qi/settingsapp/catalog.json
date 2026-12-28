@@ -152,7 +152,6 @@
    "Wallpaper colors in Finder and GTK apps",
    "Wallpaper colors for folders and file icons",
    "Icons & Widgets",
-   "Transparent widgets",
    "Layer material intensity",
    "Restore Defaults",
    "Interface",
@@ -325,8 +324,7 @@
    "Desktop",
    "Icon size",
    "Grid spacing",
-   "Widgets",
-   "Desktop Widgets"
+   "Widgets"
   ]
  },
  {
@@ -346,27 +344,6 @@
    "Colours",
    "Buttons",
    "Animated buttons"
-  ]
- },
- {
-  "id": "widgets",
-  "title": "Widgets",
-  "icon": "../settings-png/widgets.png",
-  "group": 3,
-  "legacy": "WidgetsPage",
-  "keywords": "desktop widgets gallery clock photo media lyrics weather layout edit",
-  "terms": [
-   "Desktop Widgets",
-   "Show Widgets",
-   "Appearance",
-   "Surface",
-   "Dim Widgets",
-   "Free Placement with Control",
-   "Avoid Desktop Icons",
-   "Widget Gallery",
-   "Notification Center",
-   "Personalization",
-   "Weather"
   ]
  },
  {
@@ -410,34 +387,6 @@
    "Advanced",
    "Position",
    "Reset the island"
-  ]
- },
- {
-  "id": "spotlight",
-  "title": "Spotlight",
-  "icon": "../settings-png/spotlight.png",
-  "legacy": "SpotlightPage",
-  "group": 3,
-  "keywords": "search index clipboard launchpad applications ",
-  "terms": [
-   "Sources de résultats",
-   "Applications",
-   "Fichiers",
-   "Actions système",
-   "Presse-papier",
-   "Historique du texte copié",
-   "Historique des images copiées",
-   "Raccourcis rapides",
-   "Calculatrice",
-   "Recherche web",
-   "Emoji",
-   "Commande shell",
-   "Tâches",
-   "Indexation des fichiers",
-   "Dossiers exclus de la recherche",
-   "Réindexation incrémentale",
-   "Toutes les ",
-   "Réindexation complète"
   ]
  },
  {
@@ -1119,7 +1068,6 @@
   "id": "weather",
   "title": "Weather",
   "icon": "../settings-png/weather.png",
-  "parent": "widgets",
   "group": 2,
   "keywords": "weather location city forecast alerts ",
   "terms": [

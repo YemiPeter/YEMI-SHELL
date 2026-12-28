@@ -219,7 +219,6 @@ ColumnLayout {
  ColumnLayout{
   Layout.fillWidth:true;visible:root.advanced;spacing:20
   SettingsCard{title:I18n.tr('Icons & Widgets')
-   SettingsRow{label:I18n.tr('Transparent widgets');kind:'switch';checked:WidgetState.widgetStyle==='transparent';onToggled:value=>WidgetState.widgetStyle=value ? 'transparent':'auto'}
    SettingsRow{label:I18n.tr('Layer material intensity');kind:'slider';number:root.options.iconTreatmentStrength;minimum:0;maximum:1;step:.05;value:Math.round(root.options.iconTreatmentStrength*100)+'%';separator:false;onCommitted:value=>root.options.iconTreatmentStrength=value}
    ShelfButton{objectName:'reset-icons-widgets';Layout.alignment:Qt.AlignRight;text:I18n.tr('Restore Defaults');onClicked:{RenderingState.applyPreset('native');RenderingState.set('renderer','auto');RenderingState.set('measureFrames',false)}}
   }

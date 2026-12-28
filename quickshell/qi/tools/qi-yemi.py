@@ -4980,11 +4980,13 @@ patch('island-shelf/ShelfIcon.qml', alarmpicture)
 # The owner, 2026-12-28: the bar is stripped to the date and time (yemi/bar/Bar.qml), to build something of their own. All
 # that only the old bar used is in quickshell/attic/old-bar (README there). An import brings those files back: this names
 # them and leaves the choice to whoever runs it.
-OLD_BAR = os.path.join(os.path.dirname(QI), 'attic', 'old-bar', 'qi')
-for d, _, names in os.walk(OLD_BAR):
-    for n in names:
-        rel = os.path.relpath(os.path.join(d, n), OLD_BAR)
-        if os.path.exists(os.path.join(QI, rel)): print('old bar file is back:', rel)
+ATTIC = os.path.join(os.path.dirname(QI), 'attic')
+for piece in ('old-bar', 'old-launcher', 'old-widgets'):
+    top = os.path.join(ATTIC, piece, 'qi')
+    for d, _, names in os.walk(top):
+        for n in names:
+            rel = os.path.relpath(os.path.join(d, n), top)
+            if os.path.exists(os.path.join(QI, rel)): print(piece + ' file is back:', rel)
 
 def cutout(first, last, new=''):
     """Takes out the text from `first` up to and with `last`, once; gone already is fine."""
@@ -5230,6 +5232,97 @@ def lyricsagent(s):
     return s.replace('ua="yemi-shell/1.0 (https://github.com/Quickintosh/quickintosh)"', 'ua="yemi-shell/1.0"')
 
 patch('ui/lockscreen/mac/MacNowPlaying.qml', lyricsagent)
+
+# The owner, 2026-12-28: "remove the quick touch widgets panel, remove everything ... remove the app launcher. I don't want to
+# have two app launcher running." The panel (gallery, editor, widgets on the desktop and in the notification panel) is in
+# attic/old-widgets, the launcher (Spotlight) in attic/old-launcher. What others needed of the launcher is in yemi/desktop:
+# the wallpaper layer and the clipboard record.
+def cuts(*spans):
+    def fn(s):
+        for span in spans: s = cutout(*span)(s)
+        return s
+    return fn
+
+patch('ui/desktop/DesktopLayer.qml', cuts(
+    ('    Connections {\n        target: WorkspaceWatcher\n', '\n    }\n'),
+    ('        Shortcut{sequence:"Escape";context:Qt.ApplicationShortcut;enabled:WidgetState.resizingId', '\n'),
+    ('WlrLayershell.layer:GameMode.enabled ? WlrLayer.Bottom:WidgetState.', '\n', 'WlrLayershell.layer:WlrLayer.Bottom\n'),
+    (' || WidgetState.resizingId!=="" ? WlrKeyboardFocus.Exclusive : DesktopFiles', 'WidgetState.typing', ' ? WlrKeyboardFocus.Exclusive : DesktopFiles.renaming !== ""'),
+    ('        GlassBackdrop {\n            visible:!GameMode.enabled\n            id:desktopWidgetBackdrop', '\n        }\n\n'),
+    ('            Connections{target:WidgetState;function onResizingIdChanged()', '\n'),
+    ('                if(event.key===Qt.Key_Escape && WidgetState.resizingId', '\n'),
+    ('            Repeater {\n                model: ScriptModel {\n                    values: WidgetState.desktop\n', '\n            }\n\n'),
+    ('            Rectangle {\n                id: dropGuide\n', '\n            }\n\n'),
+    ('            Item{\n                readonly property var dragSpec:WidgetState.galleryDrag\n', '\n            }\n'),
+    ('            DropArea {\n                anchors.fill: parent\n                keys: ["text/plain"]\n', '\n            }\n'),
+    ('            Binding {\n                target: WidgetState\n                property: "areaWidth"\n', '\n            }\n\n'),
+    ('            Binding {\n                target: WidgetState\n                property: "areaHeight"\n', '\n            }\n\n'),
+    ('                if (menu.target.kind === "widget") {\n', '                else DesktopFiles.handle', '                DesktopFiles.handle')))
+patch('ui/desktop/DesktopLayer.qml', lambda s: s.replace('{WidgetState.resizingId="";DesktopFiles', '{DesktopFiles')
+      .replace('(DesktopFiles.renaming!=="" || WidgetState.typing)', '(DesktopFiles.renaming!=="")').replace(' && !WidgetState.typing', '').replace(' || WidgetState.typing', ''))
+patch('services/MacKeyboard.qml', lambda s: s.replace(' || WidgetState.typing', ''))
+patch('components/glass/DesktopSnapshot.qml', cutout('    Item {\n        visible: root.widgetsShown\n', '\n    }\n\n'))
+
+def iconstateonly(s):
+    """WidgetState keeps the desktop icons and the icon style. The two widget lists stay in the file, unread, so none is lost."""
+    s = cuts(('    property var pendingConfiguration:({})\n', '    property string resizingId:""\n\n'),
+             ('    property alias desktopMenuMaterial:', '    property alias avoidDesktopIcons:widgetsAdapter.avoidDesktopIcons\n\n'),
+             ('    property alias desktop: widgetsAdapter.desktop\n', '    property alias notifCenter: widgetsAdapter.notifCenter\n'),
+             ('    property alias showDesktopWidgets:', '\n'), ('    property alias dimWidgets:', '\n'),
+             ('    property string editingId:""\n', '    readonly property int gap: 14\n    readonly property int step: root.cell + root.gap\n'),
+             ('            property list<var> notifCenter: [\n', '\n            ]\n', '            property list<var> notifCenter: []\n'),
+             ('            property bool showDesktopWidgets:true\n', '            property bool avoidDesktopIcons:true\n'),
+             ('            property string dimWidgets:"auto"\n', '\n'),
+             ('    function sizeOf(size) {\n', '\n    function iconPosition(name) {\n', '    function iconPosition(name) {\n'))(s)
+    note = '            // YEMI-Shell: the widgets of attic/old-widgets, only kept in the file\n'
+    return s if note in s else s.replace('            property list<var> desktop: []\n', note + '            property list<var> desktop: []\n', 1)
+
+patch('services/WidgetState.qml', iconstateonly)
+patch('services/DesktopFiles.qml', cuts(
+    ("        const locks=WidgetState.desktop.filter(", '\n'),
+    ("            { separator: true },\n            ...(locks.length", '            { label: I18n.tr("Edit Widgets…"), action: "edit" }\n'),
+    ("        if(action.indexOf('unlock-widget:')===0)", '\n'),
+    ('        else if (action === "edit") WidgetState.openGallery', '\n')))
+patch('ui/topbar/statusarea/notifcenter/NotifCenter.qml', cuts(
+    ('import "NotificationGrid.js"', '\n'), ('import qs.qi.ui.widgets', '\n'),
+    ('        if (!root.opened) {\n            if (WidgetState.galleryZone', '\n        }\n'),
+    ('                            _widgetFlow.finish(false)\n                            _widgetMenu.close()', '_widgetMenu.close()\n'),
+    ('WidgetState.galleryZone === "notifCenter" ? galleryMask : ', 'galleryMask : '),
+    ('                Region {\n                    id: galleryMask\n', '\n                }\n\n'),
+    ('                    DropArea {\n                        anchors.fill: parent\n                        keys: ["text/plain"]\n', '\n                    }\n\n'),
+    ('                            Item {\n                                id: _widgetFlow\n', '\n                            }\n\n'),
+    ('                            Item {\n                                Layout.fillWidth: true\n                                Layout.preferredHeight: 28\n\n                                EditPillGlass', '\n                            }\n\n'),
+    ('                WidgetContextMenu {\n                    id: _widgetMenu\n', '\n                }\n\n')))
+patch('components/glass/qmldir', cutout('EditPillGlass ', '\n'))
+patch('ui/settings/pages/DockPage.qml', cutout('    SettingsCard{title:I18n.tr("Widgets")\n', '\n  }\n'))
+patch('ui/settings/pages/AppearanceControls.qml', cutout("   SettingsRow{label:I18n.tr('Transparent widgets')", '\n'))
+patch('components/HotCornersSettings.qml', lambda s: s.replace("'spotlight','notifications','widgets',", "'notifications',")
+      .replace("'Spotlight','Notification Center','Edit Widgets',", "'Notification Center',"))
+patch('services/ShelfState.qml', cutout("  {key:'spotlight',title:I18n.tr('Spotlight')", '\n'))
+patch('island-shelf/WidgetLibrary.qml', cutout("  {key:'spotlight',title:I18n.tr('Spotlight')", '\n'))
+patch('services/Theme.qml', cutout('        { id: "spotlight", name:', '\n'))
+patch('services/SettingsCatalog.qml', lambda s: s.replace("['widgets','capture'", "['capture'").replace("'displays','spotlight','wallpaper'", "'displays','weather','wallpaper'"))
+patch('settingsapp/native_glass.py', cuts((" {'id':'spotlight',", '\n'), (" {'id':'widgets',", '\n'), (" {'id':'editor',", '\n')))
+patch('settingsapp/backend.py', lambda s: s.replace("    'Spotlight', 'Launchpad',", "    'Launchpad',").replace("'Emoji picker', 'Command runner',", "'Emoji picker',").replace(", 'Edit desktop widgets',", ","))
+
+def launcheroptions(s):
+    # of the old launcher's options only the wallpaper folder is still read (services/WallpaperLibrary.qml)
+    return cutout('            property JsonObject spotlight: JsonObject {\n                property string hotkey', '\n            }\n',
+        '            property JsonObject spotlight: JsonObject {\n                property JsonObject indexing: JsonObject {\n'
+        '                    property string wallpaperDir: "~/Pictures/Wallpapers" // YEMI-Shell: the rest went with the old launcher\n                }\n            }\n')(s)
+
+patch('services/ShellConfig.qml', launcheroptions)
+
+def pagesretired(s):
+    # Settings → Widgets and Settings → Spotlight are gone; Weather was behind Widgets and stands on its own now
+    import json
+    pages = [p for p in json.loads(s) if p['id'] not in ('widgets', 'spotlight')]
+    for p in pages:
+        if p['id'] == 'weather' and p.get('parent') == 'widgets': del p['parent']
+        if 'terms' in p: p['terms'] = [t for t in p['terms'] if t not in ('Desktop Widgets', 'Transparent widgets', 'Spotlight', 'Edit Widgets')]
+    return json.dumps(pages, indent=1, ensure_ascii=False) + '\n'
+
+patch('settingsapp/catalog.json', pagesretired)
 
 # (kept last, so every change above is checked)
 if fails:

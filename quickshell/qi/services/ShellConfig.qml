@@ -184,38 +184,9 @@ Singleton {
             }
 
             property JsonObject spotlight: JsonObject {
-                property string hotkey: "Super"
-
-                property JsonObject aliases: JsonObject {
-                    property string calc:     "="
-                    property string search:   "?"
-                    property string wall:     "~"
-                    property string emoji:    ":"
-                    property string sh:       "$"
-                    property string todo:     "+"
-                }
-
-                property JsonObject sources: JsonObject {
-                    property bool applications: true
-                    property bool files:        true
-                    property bool actions:      true
-                    property bool webSearch:    true
-                }
-
-                property JsonObject clipboard: JsonObject {
-                    property bool enableText:  true
-                    property bool enableImage: true
-                    property int  maxEntries:  60
-                }
-
                 property JsonObject indexing: JsonObject {
-                    property string wallpaperDir:       "~/Pictures/Wallpapers"
-                    property list<string> excludePaths: ["node_modules", "target", "dist", "build", "vendor", "venv", "__pycache__"]
-                    property int fullReindexHours:       24
-                    property int incrementalMinutes:     5
+                    property string wallpaperDir: "~/Pictures/Wallpapers" // YEMI-Shell: the rest went with the old launcher
                 }
-
-                property list<string> disabledActions: []
             }
 
             property JsonObject notifications: JsonObject {

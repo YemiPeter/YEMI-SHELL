@@ -40,11 +40,10 @@ import qs.qi.ui.topbar.notch.activities as QiModule22
 import qs.qi.ui.topbar.notch.dashboard as QiModule23
 import qs.qi.ui.topbar.statusarea.ai as QiModule24
 import qs.qi.ui.topbar.statusarea.notifcenter as QiModule25
-import qs.qi.ui.topbar.statusarea.spotlight as QiModule26
-import qs.qi.ui.widgets as QiModule27
-import qs.qi.ui.widgets.types as QiModule28
-import qs.qi.workspaceoverview as QiModule29
-import qs.qi.yemi as QiModule30
+import qs.qi.ui.widgets as QiModule26
+import qs.qi.ui.widgets.types as QiModule27
+import qs.qi.workspaceoverview as QiModule28
+import qs.qi.yemi as QiModule29
 import "modules/pill/Singletons"
 import "modules/background" as Background
 import "modules/island/lib/style.js" as Style

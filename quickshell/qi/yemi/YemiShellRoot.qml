@@ -20,6 +20,8 @@ import "../../modules/island/launcher/services" as LauncherSvc
 import "bar" as YemiBar
 import "bar/bar.js" as BarSize
 import "barpanel" as YemiPanel
+import "desktop" as YemiDesktop
+import "../../modules/island/services" as IslandSvc
 import "../rosa/services" as Rosa
 import Quickshell.Services.Notifications
 import qs.qi.services
@@ -27,13 +29,11 @@ import qs.qi.ui.topbar.statusarea.ai
 import qs.qi.ui.topbar.statusarea.notifcenter
 import qs.qi.ui.topbar.menubar.applemenu
 import qs.qi.ui.dock
-import qs.qi.ui.topbar.statusarea.spotlight
 import qs.qi.ui.osd
 import qs.qi.ui.switcher
 import qs.qi.workspaceoverview
 import qs.qi.ui.lockscreen
 import qs.qi.ui.desktop
-import qs.qi.ui.widgets
 
 // From Quickintosh (GPL-3.0-or-later), shell.qml @ assembled, built by qi/tools/qi-root.py; see qi/NOTICE.
 // The Mac desktop style (Flags.barStyle "mac"): their whole desktop, as they ship it.
@@ -108,7 +108,6 @@ Scope {
     Connections {
         target:appRoot
         function onNotifCenterOpenedChanged(){appRoot.syncTopBarPanel("notifCenterOpened")}
-        function onSpotlightOpenedChanged(){appRoot.syncTopBarPanel("spotlightOpened")}
         function onAiOpenedChanged(){appRoot.syncTopBarPanel("aiOpened")}
     }
     // YEMI-Shell: the bar's controls (qi/yemi/barpanel): one of these panels at a time
@@ -150,14 +149,13 @@ Scope {
     FullscreenPrivacy{}
     Binding{target:AudioFeedback;property:"nativeVisible";value:_osd._visible}
     // YEMI-Shell: no SettingsRuntime (applies Hyprland input settings and its own auto-lock)
-    WidgetSettings{}
     QuickLookIntegration {enabled:appRoot.interfaceShown;locked:lockScreen.locked}
     // YEMI-Shell: no WallpaperTheming (the shell's theme pipeline sets Hyprland and GTK colours)
-    GlobalShortcut {appid:"yemi-shell";name:"clipboard";description:I18n.tr("Open clipboard history");onPressed:{LauncherState.pendingAction="clipboard";LauncherState.requested()}}
+    GlobalShortcut {appid:"yemi-shell";name:"clipboard";description:I18n.tr("Open clipboard history");onPressed:IslandSvc.IslandState.toggleRequested("clipboard")}
     CaptureIntegration {
         enabled:appRoot.interfaceShown
         locked:lockScreen.locked
-        onCaptured: {QsServices.BarControls.close();appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false}
+        onCaptured: {QsServices.BarControls.close();appRoot.aiOpened=false;appRoot.notifCenterOpened=false}
     }
     ScreenEdges{enabled:appRoot.interfaceShown && !lockScreen.locked}
     QuickNote{id:quickNote}
@@ -167,9 +165,7 @@ Scope {
             if(lockScreen.locked)return
             if(action==="notifications")appRoot.notifCenterOpened=true
             else if(action==="launchpad")LauncherState.openApplications()
-            else if(action==="spotlight"){LauncherState.pendingAction="spotlight";LauncherState.requested()}
-            else if(action==="clipboard"){LauncherState.pendingAction="clipboard";LauncherState.requested()}
-            else if(action==="widgets")WidgetState.galleryZone="desktop"
+            else if(action==="clipboard")IslandSvc.IslandState.toggleRequested("clipboard")
             else if(action==="quickNote")quickNote.open()
             else if(action==="focus")NotifService.dndEnabled=!NotifService.dndEnabled
             else if(action==="lock")lockScreen.lock()
@@ -182,15 +178,9 @@ Scope {
                  && QsSingletons.Flags.islandKindUsed === "rosa" /* YEMI-Shell: Flags.islandKind */
         locked: lockScreen.locked
         brightness: _osd.brtValue
-        onSettingsOpening: { QsServices.BarControls.close(); appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false }
+        onSettingsOpening: { QsServices.BarControls.close(); appRoot.notifCenterOpened = false }
     }
 
-    GlobalShortcut {
-        appid: "yemi-shell"
-        name: "spotlight"
-        description: I18n.tr("Open Spotlight")
-        onPressed: { LauncherState.pendingAction = "spotlight"; LauncherState.requested() }
-    }
     GlobalShortcut {
         appid: "yemi-shell"
         name: "launchpad"
@@ -242,22 +232,20 @@ Scope {
             Qt.callLater(appRoot.riceReload)
         }
         function state(): string {
-            return JSON.stringify({ launcher: appRoot.spotlightOpened,
+            return JSON.stringify({ launcher: LauncherSvc.LauncherState.shown,
                 notifications: appRoot.notifCenterOpened,
                 bar: appRoot.riceBarVisible,
                 dock: ShellConfig.options.dockAppearance.enable,
-                theme: ShellConfig.options.appearance.mode, widgets: WidgetState.galleryZone,
+                theme: ShellConfig.options.appearance.mode,
                 dnd: NotifService.dndEnabled, ai: appRoot.aiOpened,
                 gameMode: GameMode.enabled, keepAwake: KeepAwake.enabled,
                 nightlight: NightShift.enabled, locked: lockScreen.locked })
         }
         function prepareStop(): void { if (GameMode.enabled) GameMode.disable() }
-        function clipboard(): void { LauncherState.pendingAction = "clipboard"; LauncherState.requested() }
-        function emoji(): void { appRoot.spotlightOpened=false;appRoot.notifCenterOpened=false;EmojiState.toggle() }
-        function command(): void { LauncherState.pendingAction = "command"; LauncherState.requested() }
+        function clipboard(): void { IslandSvc.IslandState.toggleRequested("clipboard") }
+        function emoji(): void { appRoot.notifCenterOpened=false;EmojiState.toggle() }
         function launchpad(): void { LauncherState.openApplications() }
-        function spotlight(): void { LauncherState.pendingAction = "spotlight"; LauncherState.requested() }
-        function launcher(): void { appRoot.spotlightOpened = !appRoot.spotlightOpened }
+        function launcher(): void { if (LauncherSvc.LauncherState.shown) LauncherSvc.LauncherState.close(); else LauncherState.openApplications() }
         function notifications(): void { appRoot.notifCenterOpened = !appRoot.notifCenterOpened }
         function bar(): void { appRoot.riceBarVisible = !appRoot.riceBarVisible }
         // YEMI-Shell: the bar's controls on the screen in use, for a key: qs ipc call rice controls
@@ -273,8 +261,6 @@ Scope {
         function wallpaper(): void { SettingsLauncher.open("WallpaperPage") }
         function theme(): void { ShellConfig.options.appearance.mode = Theme.isDark ? "light" : "dark" }
         function nightlight(): void { NightShift.toggle() }
-        function widgetGallery(zone: string): void { WidgetState.galleryZone = ["desktop", "notifCenter"].includes(zone) ? zone : "" }
-        function widgets(): void { WidgetState.galleryZone = WidgetState.galleryZone === "desktop" ? "" : "desktop" }
         function dnd(): void { NotifService.dndEnabled = !NotifService.dndEnabled }
         function ai(): void {if(AiConfig.provider==='chatgpt'){appRoot.openAccountAssistant('voice')}else appRoot.aiOpened=!appRoot.aiOpened}
         function gameMode(): void { GameMode.toggle() }
@@ -283,15 +269,12 @@ Scope {
             EmojiState.close()
             LauncherSvc.LauncherState.close()
             QsServices.BarControls.close()
-            appRoot.spotlightOpened = false
             appRoot.notifCenterOpened = false
             appRoot.aiOpened = false
-            WidgetState.galleryZone = ""
         }
     }
 
     // YEMI-Shell: no Control Center (owner, 2026-12-28)
-    property bool spotlightOpened:   false
 
     function openAccountAssistant(mode) {
         IntelligencePopupState.present(mode)
@@ -307,13 +290,12 @@ Scope {
         function onChanged() {
             LauncherSvc.LauncherState.close()
             QsServices.BarControls.close()
-            appRoot.spotlightOpened   = false
             appRoot.aiOpened          = false
             appRoot.notifCenterOpened = false
         }
     }
 
-    readonly property bool anySubmenuOpened: spotlightOpened || aiOpened || notifCenterOpened || QsServices.BarControls.opened
+    readonly property bool anySubmenuOpened: aiOpened || notifCenterOpened || QsServices.BarControls.opened
 
     Variants {
         model: appRoot.interfaceShown && appRoot.riceBarVisible ? Quickshell.screens : []
@@ -437,16 +419,13 @@ Scope {
         }
     }
     LazyLoader { id: bootDesktop; activeAsync: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {} }
-    WidgetGallery {}
     LazyLoader { id: bootDock; activeAsync: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {} }
     WindowSwitcher {}
     WorkspaceOverview { id: missionControl }
     StageManager {}
-    SpotlightWindow {
-        opened: appRoot.spotlightOpened
-        onCloseRequested: appRoot.spotlightOpened = false
-    	onOpenRequested:  appRoot.spotlightOpened = true
-    }
+    // YEMI-Shell: no Spotlight and no widgets panel (owner, 2026-12-28; attic/old-launcher, attic/old-widgets)
+    YemiDesktop.WallpaperLayer {}
+    YemiDesktop.ClipboardRecord {}
     AiWindow {
         opened: appRoot.aiOpened
         onClosing: appRoot.aiOpened = false
@@ -469,7 +448,6 @@ Scope {
         id: _osd
         blocked: rosaIsland.osdActive || appRoot.aiOpened
                  || appRoot.notifCenterOpened
-                 || appRoot.spotlightOpened
         batteryShowing: _batteryOSD.isShowing
     }
 

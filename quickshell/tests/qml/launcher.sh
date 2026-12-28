@@ -94,7 +94,7 @@ ShellRoot {
                 ipc.toggleSurface("SCREEN-1", "launcher"); is("Super+Space in the Mac style", [st.shown, st.pane, st.screenName], [true, "apps", "SCREEN-1"]);
                 ipc.toggleSurface("SCREEN-1", "launcher"); is("again closes", st.shown, false);
                 ipc.toggleSurface("SCREEN-1", "wallpaper"); is("not the wallpaper key", st.shown, false);
-                Qi.LauncherState.openApplications(); is("the dock's icon", [st.shown, st.pane, Qi.LauncherState.pendingAction], [true, "apps", ""]); st.close() },
+                Qi.LauncherState.openApplications(); is("the dock's icon", [st.shown, st.pane], [true, "apps"]); st.close() },
         () => { started.reload(); is("what was started", started.text().trim().split("\n"), ["43", "07"]) }
     ]
     property int step: 0

@@ -315,7 +315,6 @@ Singleton {
     }
 
     function desktopMenu() {
-        const locks=WidgetState.desktop.filter(w=>w.locked===true).map(w=>({label:I18n.tr(WidgetRegistry.resolve(w).title || w.type),action:'unlock-widget:'+w.id,checkable:true,checked:true}))
         var s = WidgetState.desktopSort
         return [
             { label: I18n.tr("New Folder"), action: "new-folder" },
@@ -336,9 +335,6 @@ Singleton {
             ] },
             {label:I18n.tr(WidgetState.showDesktopIcons ? "Hide Desktop Items":"Show Desktop Items"),action:"desktop-items"},
             { label: I18n.tr("Show Hidden Files"), action: "hidden", checkable: true, checked: WidgetState.showHidden },
-            { separator: true },
-            ...(locks.length ? [{label:I18n.tr('Locked Widgets'),children:locks}] : []),
-            { label: I18n.tr("Edit Widgets…"), action: "edit" }
         ]
     }
 
@@ -420,7 +416,6 @@ Singleton {
         if(action==='undo-files' || action==='redo-files'){root.undoFiles(action==='redo-files');return}
         if(action==='copy-files' || action==='cut-files'){root.fileCommand(action==='cut-files' ? 'cut':'copy',root.targetsOf(target));return}
 
-        if(action.indexOf('unlock-widget:')===0){WidgetState.applyAction('desktop',action.slice(14),'lock');return}
         if(action==="desktop-options"){SettingsLauncher.open("DockPage");return}
         if(action==="desktop-snap"){WidgetState.snapDesktopIcons=!WidgetState.snapDesktopIcons;return}
         if (action === "new-folder") root.newFolder()
@@ -428,7 +423,6 @@ Singleton {
         else if (action === "wallpaper") root.openSettings()
         else if (action === "cleanup") root.cleanUp()
         else if (action === "hidden") WidgetState.showHidden = !WidgetState.showHidden
-        else if (action === "edit") WidgetState.openGallery("desktop")
         else if (action.indexOf("sort:") === 0) root.setSort(action.slice(5))
         else if (action === "reveal") root.reveal(target.path)
         else if (action === "rename") root.renaming = target.path

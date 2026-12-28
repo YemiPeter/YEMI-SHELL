@@ -25,9 +25,9 @@ Singleton{
  })
  readonly property var groups:[ // YEMI-Shell: island first, with the bar
   ['island','menubar'],['account'],['wifi','bluetooth','network','vpn','battery'],
-  ['general','accessibility','appearance','ai','desktop','displays','spotlight','wallpaper'],
+  ['general','accessibility','appearance','ai','desktop','displays','weather','wallpaper'],
   ['notifications','sound','focus','activity'],['lock','privacy','passwords','users','accounts'],
-  ['keyboard','trackpad','mouse','printers'],['widgets','capture','compositor','about']
+  ['keyboard','trackpad','mouse','printers'],['capture','compositor','about']
  ]
  // the first group's name, while both of its pages are listed (the single island and the Pill have no bar)
  readonly property string firstSection:groups[0].every(id=>page(id)) ? 'Bar & Island':''

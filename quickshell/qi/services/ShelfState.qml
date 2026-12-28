@@ -94,7 +94,6 @@ Singleton {
   {key:'shotScroll',title:I18n.tr('Scrolling'),capture:'scroll',vector:'island-shelf/icons/ring/scroll.svg'},
   {key:'shotElement',title:I18n.tr('Element'),capture:'element',vector:'island-shelf/icons/ring/scan.svg'},
   {key:'shotColor',title:I18n.tr('Color picker'),capture:'color',vector:'island-shelf/icons/ring/pipette.svg'},
-  {key:'spotlight',title:I18n.tr('Spotlight'),icon:'search',ipc:'spotlight'},
   {key:'files',title:I18n.tr('Files'),icon:'inbox',page:6},
   {key:'clipboard',title:I18n.tr('Clipboard'),icon:'clipboard',page:7},
   {key:'media',title:I18n.tr('Now Playing'),icon:'music',page:3},

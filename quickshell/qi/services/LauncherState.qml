@@ -10,11 +10,8 @@ import "../../modules/island/launcher/services" as YemiLauncher
 Singleton {
     id: root
 
-    property string pendingAction: ""
-    signal requested()
-
     function openApplications() {
-        // The same launcher in both styles (owner, 2026-12-28; docs/LAUNCHER.md). Spotlight still answers `requested`.
+        // The same launcher in both styles (owner, 2026-12-28; docs/LAUNCHER.md).
         YemiLauncher.LauncherState.open("apps", Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
     }
 }

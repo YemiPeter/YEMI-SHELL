@@ -111,7 +111,6 @@ Singleton {
     readonly property var glassElements: [
         { id: "*", name: I18n.tr("All") },
         { id: "dock", name: I18n.tr("Dock") },
-        { id: "spotlight", name: I18n.tr("Spotlight") },
         { id: "notifcenter", name: I18n.tr("Notifications") },
         { id: "notifpopup", name: I18n.tr("Banners", "glass") },
         { id: "osd", name: I18n.tr("OSD and alerts") },

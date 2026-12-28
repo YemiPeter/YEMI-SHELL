@@ -14,7 +14,7 @@ it on the Mac too"). Code: `quickshell/modules/island/launcher/`. The pill style
 - Escape, a press beside the apps, or the same key again closes it. Nothing moves with "reduce motion" or Game mode (Mac style).
 - The apps opened most come first, then by name (as before).
 - In the Mac style it opens with Super+Space, the dock's Launchpad icon, a hot corner, the "launchpad" shortcut and `rice launchpad`. It
-  took the place of the app grid inside Spotlight; Spotlight itself is as it was. The wallpaper picker (Super+W) stays an island thing.
+  is the only launcher: Spotlight went to `quickshell/attic/old-launcher` (owner, 2026-12-28: "I don't want to have two app launcher running"). The wallpaper picker (Super+W) stays an island thing.
 
 ## The owner's decisions (2026-12-28)
 
@@ -22,6 +22,7 @@ it on the Mac too"). Code: `quickshell/modules/island/launcher/`. The pill style
 - **Icons:** the owner is getting an icon set and will hand over the files, to be arranged then. Until then: the desktop's icon theme.
 - **Folders** (Art, Social, Work... in the picture): not decided; the question was answered with the icons. Not built.
 - **Round button at the top right:** the owner adds it. Not built.
+- **Another launcher** later, of the owner's own design, not for the Mac style.
 
 ## For the next agent
 

@@ -22,7 +22,6 @@ Item {
   {key:'textCapture',title:I18n.tr('Text Capture'),icon:'file-text',command:['yemi-shell','ipc','call','capture','textCapture']},
   {key:'calculator',title:I18n.tr('Calculator'),icon:'calculator',widget:'calculator'},
   {key:'emoji',title:I18n.tr('Emoji Picker'),icon:'emoji-face',command:['yemi-shell','ipc','call','emoji','openFromIsland']},
-  {key:'spotlight',title:I18n.tr('Spotlight'),icon:'search',command:['yemi-shell','ipc','call','rice','spotlight']},
   {key:'applications',title:I18n.tr('Applications'),icon:'applications-a',command:['yemi-shell','ipc','call','rice','launchpad']},
   {key:'settings',title:I18n.tr('Settings'),icon:'settings',command:['yemi-shell','ipc','call','rice','settings']}]
  // Hearts pin Command Center entries ahead of recency, preserving each group's
