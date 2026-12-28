@@ -481,12 +481,6 @@ def dashboardesc(s):
         assert n == 1, 'dashboard keyboardFocus not found'
     return s
 
-def controlgallery(s):
-    if 'YEMI-Shell: no maximumSize' not in s:
-        s, n = re.subn(r'                maximumSize: Qt\.size\(820, 600\)\n', '                // YEMI-Shell: no maximumSize (PanelWindow has none in this Quickshell)\n', s, count=1)
-        assert n == 1, 'ControlGallery maximumSize not found'
-    return s
-
 patch('rosa/overlays/Island.qml', rosaislandipc)
 def trashconfirm(s):
     if 'yemi/trash-full.svg' not in s:
@@ -494,7 +488,6 @@ def trashconfirm(s):
         assert n == 1, 'trash icon not found'
     return s
 
-patch('ui/topbar/statusarea/controlcenter/ControlGallery.qml', controlgallery)
 def placeicons(s):
     if 'YEMI-Shell: places' not in s:
         s, n = re.subn(r"'/assets/icons_desktop/MacTahoe-(?:light|dark)/places/scalable/'", "'/assets/icons/yemi/places/' /* YEMI-Shell: places, not MacTahoe */", s, count=1)
@@ -4881,6 +4874,85 @@ def notifmorph(s):
     return s
 
 patch('rosa/overlays/IslandWindow.qml', notifmorph)
+
+# The owner, 2026-12-28: no Control Center ("wasted space and wasted code"; the island has our own controls). The button, the
+# panel, its gallery, its catalog, its Settings page and its pictures go. The menus of the bar's Wi-Fi, Bluetooth and wired
+# icons live in its folder (controlcenter/panels) and stay. An import brings the files back, so they are removed here.
+CONTROL_CENTER = (
+    ['ui/topbar/statusarea/controlcenter/' + f for f in ('ControlActions.qml', 'ControlCenter.qml', 'ControlGallery.qml',
+        'ControlPreview.qml', 'ControlPrivacy.qml', 'panels/ThemeFan.qml')]
+    + ['ui/settings/pages/ControlCenterPage.qml', 'services/ControlCatalog.qml', 'services/ExtraControls.qml',
+       'components/GalleryFrame.qml', 'components/PlayerBtn.qml', 'assets/icons/control-center.svg',
+       'assets/icons/settings/menubar/controlCenter.svg', 'assets/icons/settings-png/controlcenter.png',
+       'assets/icons/settings-png/controlcenter-menubar.png']
+    + ['assets/icons/settings-png/controls/' + n + 'Widget.png' for n in ('ad', 'alarm', 'bt', 'calc', 'dark', 'display', 'focus',
+       'gameMode', 'music', 'share', 'stageManager', 'stage', 'stopwatch', 'timer', 'volume', 'workspaces')])
+for rel in CONTROL_CENTER:
+    if os.path.exists(os.path.join(QI, rel)):
+        os.remove(os.path.join(QI, rel)); print('removed', rel)
+
+def without(*cuts):
+    """A change that takes each (text, replacement) out once; one already gone is fine, one there twice is not."""
+    def fn(s):
+        for old, new in cuts:
+            assert s.count(old) <= 1, 'Control Center: ' + old[:40]
+            s = s.replace(old, new)
+        return s
+    return fn
+
+def statusnocc(s):
+    if 'id:controlCenterButton' in s:
+        a = s.index('        MouseArea {\n            id:controlCenterButton\n')
+        b = s.index('        // YEMI-Shell: no assistant (question mark) button here\n')
+        assert a < b, 'Control Center button'
+        s = s[:a] + '        // YEMI-Shell: no Control Center button here\n\n' + s[b:]
+    return s.replace('    signal toggleCC()\n', '')
+
+patch('ui/topbar/statusarea/StatusArea.qml', statusnocc)
+patch('ui/topbar/TopBar.qml', without(('    signal toggleCC()\n', ''), ('                onToggleCC:        root.toggleCC()\n', '')))
+patch('ui/settings/pages/TopBarPage.qml', without(("""        ConfigSwitch {
+            text: I18n.tr("Control Center")
+            checked: ShellConfig.options.topbar.showControlCenter
+            onToggled: function(v) { ShellConfig.options.topbar.showControlCenter = v }
+        }
+
+""", '')))
+patch('ui/settings/pages/PrivacyIndicatorsPage.qml', without(("   SettingsRow{label:I18n.tr('Control Center');kind:'switch';checked:PrivacyPreferences.controlCenter;onToggled:value=>PrivacyPreferences.controlCenter=value}\n", '')))
+patch('services/PrivacyPreferences.qml', without((' property alias controlCenter:adapter.controlCenter\n', ''), ('   property bool controlCenter:true\n', '')))
+patch('services/MediaCaptureState.qml', without((' readonly property bool controlCenterActive:active && PrivacyPreferences.controlCenter\n', '')))
+patch('services/MenuBarMetrics.qml', without(("['ccOpened','wifiOpened'", "['wifiOpened'")))
+patch('services/WorkspaceOverviewState.qml', without(('    property bool tileShown: false\n\n', '\n'), ('tracking: opened || tileShown', 'tracking: opened')))
+patch('services/Theme.qml', without(('        { id: "cc", name: I18n.tr("Control Center") },\n', ''), ('"spotlight", "cc", "statusmenu"', '"spotlight", "statusmenu"')))
+patch('services/SettingsCatalog.qml', without(("['controlcenter','widgets'", "['widgets'")))
+patch('components/HotCornersSettings.qml', without(("'spotlight','controlCenter','notifications'", "'spotlight','notifications'"), ("'Spotlight','Control Center','Notification Center'", "'Spotlight','Notification Center'")))
+# the imported lock screen's own little panel read its tile size from the catalog
+patch('ui/lockscreen/LockControlCenter.qml', without(('ControlCatalog.boxMargin', '10'), ('ControlCatalog.box\n', '65\n')))
+for f in ('settings.qml', 'settingsapp/SettingsWindow.qml'):
+    patch(f, without((";if(item.hasOwnProperty('goToControlCenterPage'))item.goToControlCenterPage.connect(()=>window.navigate('controlcenter'))", '')))
+
+def confignocc(s):
+    if 'property JsonObject controlCenter: JsonObject' in s:
+        s, n = re.subn(r'\n            property JsonObject controlCenter: JsonObject \{\n.*?\n            \}\n', '\n', s, count=1, flags=re.S)
+        assert n == 1, 'controlCenter settings'
+        for f in ('ccWidgetVisible(type)', 'seedKeepAwake()', 'setCcWidgetVisible(type, visible)'):
+            a = s.index('    function ' + f + ' {\n'); b = s.index('\n    }\n', a) + len('\n    }\n')
+            s = s[:a] + s[b:].lstrip('\n')
+        s = s.replace('            root.seedKeepAwake()\n', '').replace('                property bool showControlCenter: true\n', '', 1)
+        assert 'Cc' not in s.replace('CcW', 'Cc') and 'options.controlCenter' not in s, 'controlCenter use'
+    return s
+
+patch('services/ShellConfig.qml', confignocc)
+
+def catalognocc(s):
+    import json
+    if '"id": "controlcenter"' in s:
+        a = s.index(' {\n  "id": "controlcenter"'); b = s.index('\n },\n', a) + len('\n },\n')
+        s = s[:a] + s[b:]
+    s = s.replace('   "Control Center",\n', '')
+    json.loads(s)
+    return s
+
+patch('settingsapp/catalog.json', catalognocc)
 
 # (kept last, so every change above is checked)
 if fails:

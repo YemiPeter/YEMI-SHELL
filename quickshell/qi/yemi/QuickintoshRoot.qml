@@ -23,7 +23,6 @@ import qs.qi.ui.topbar.statusarea.volume
 import qs.qi.ui.topbar.statusarea.controlcenter.panels
 import qs.qi.ui.topbar.statusarea.notifcenter
 import qs.qi.ui.topbar
-import qs.qi.ui.topbar.statusarea.controlcenter
 import qs.qi.ui.topbar.menubar.applemenu
 import qs.qi.ui.dock
 import qs.qi.ui.topbar.statusarea.spotlight
@@ -97,9 +96,8 @@ Scope {
     property var macKeyboard: MacKeyboard
     // YEMI-Shell: no audio-share router (intelligence/share_audio.py reroutes the microphone)
 
-    function publishMenuButtons(){StatusMenuState.openedPanels=({ccOpened:appRoot.ccOpened,wifiOpened:appRoot.wifiOpened,ethernetOpened:appRoot.ethernetOpened,bluetoothOpened:appRoot.bluetoothOpened,batteryOpened:appRoot.batteryOpened,volumeOpened:appRoot.volumeOpened})}
+    function publishMenuButtons(){StatusMenuState.openedPanels=({wifiOpened:appRoot.wifiOpened,ethernetOpened:appRoot.ethernetOpened,bluetoothOpened:appRoot.bluetoothOpened,batteryOpened:appRoot.batteryOpened,volumeOpened:appRoot.volumeOpened})}
     Connections {target:appRoot
-        function onCcOpenedChanged(){appRoot.publishMenuButtons()}
         function onWifiOpenedChanged(){appRoot.publishMenuButtons()}
         function onEthernetOpenedChanged(){appRoot.publishMenuButtons()}
         function onBluetoothOpenedChanged(){appRoot.publishMenuButtons()}
@@ -117,7 +115,6 @@ Scope {
     }
     Connections {
         target:appRoot
-        function onCcOpenedChanged(){appRoot.syncTopBarPanel("ccOpened")}
         function onNotifCenterOpenedChanged(){appRoot.syncTopBarPanel("notifCenterOpened")}
         function onAppleMenuOpenedChanged(){appRoot.syncTopBarPanel("appleMenuOpened")}
         function onSpotlightOpenedChanged(){appRoot.syncTopBarPanel("spotlightOpened")}
@@ -136,7 +133,7 @@ Scope {
     readonly property var notificationAudio:NotificationAudio
     LazyLoader{active:appRoot.interfaceShown;DesktopMenuLayer{}}
     FullscreenPrivacy{}
-    Binding{target:AudioFeedback;property:"panelOpen";value:appRoot.volumeOpened || appRoot.ccOpened}
+    Binding{target:AudioFeedback;property:"panelOpen";value:appRoot.volumeOpened}
     Binding{target:AudioFeedback;property:"nativeVisible";value:_osd._visible}
     // YEMI-Shell: no SettingsRuntime (applies Hyprland input settings and its own auto-lock)
     WidgetSettings{}
@@ -146,12 +143,12 @@ Scope {
     CaptureIntegration {
         enabled:appRoot.interfaceShown
         locked:lockScreen.locked
-        onCaptured: {appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.ccOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.volumeOpened=false;NotchState.close()}
+        onCaptured: {appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.volumeOpened=false;NotchState.close()}
     }
     Connections{
         target:MenuCoordinator
         function onOpening(){
-            appRoot.ccOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false
+            appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false
             appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false
             appRoot.volumeOpened=false;appRoot.spotlightOpened=false;appRoot.aiOpened=false;NotchState.close()
         }
@@ -164,8 +161,7 @@ Scope {
         onActionRequested:action=>{
             MenuCoordinator.close()
             if(lockScreen.locked)return
-            if(action==="controlCenter")appRoot.ccOpened=true
-            else if(action==="notifications")appRoot.notifCenterOpened=true
+            if(action==="notifications")appRoot.notifCenterOpened=true
             else if(action==="launchpad")LauncherState.openApplications()
             else if(action==="spotlight"){LauncherState.pendingAction="spotlight";LauncherState.requested()}
             else if(action==="clipboard"){LauncherState.pendingAction="clipboard";LauncherState.requested()}
@@ -182,7 +178,7 @@ Scope {
                  && QsSingletons.Flags.islandKindUsed === "rosa" /* YEMI-Shell: Flags.islandKind */
         locked: lockScreen.locked
         brightness: _osd.brtValue
-        onSettingsOpening: { appRoot.ccOpened = false; appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false; NotchState.close() }
+        onSettingsOpening: { appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false; NotchState.close() }
     }
 
     GlobalShortcut {
@@ -243,7 +239,7 @@ Scope {
         }
         function state(): string {
             return JSON.stringify({ launcher: appRoot.spotlightOpened,
-                controlCenter: appRoot.ccOpened, notifications: appRoot.notifCenterOpened,
+                notifications: appRoot.notifCenterOpened,
                 session: appRoot.appleMenuOpened, bar: appRoot.riceBarVisible,
                 dock: ShellConfig.options.dockAppearance.enable,
                 theme: ShellConfig.options.appearance.mode, widgets: WidgetState.galleryZone,
@@ -253,12 +249,11 @@ Scope {
         }
         function prepareStop(): void { if (GameMode.enabled) GameMode.disable() }
         function clipboard(): void { LauncherState.pendingAction = "clipboard"; LauncherState.requested() }
-        function emoji(): void { appRoot.spotlightOpened=false;appRoot.ccOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;EmojiState.toggle() }
+        function emoji(): void { appRoot.spotlightOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;EmojiState.toggle() }
         function command(): void { LauncherState.pendingAction = "command"; LauncherState.requested() }
         function launchpad(): void { LauncherState.openApplications() }
         function spotlight(): void { LauncherState.pendingAction = "spotlight"; LauncherState.requested() }
         function launcher(): void { appRoot.spotlightOpened = !appRoot.spotlightOpened }
-        function controlCenter(): void { appRoot.ccOpened = !appRoot.ccOpened }
         function notifications(): void { appRoot.notifCenterOpened = !appRoot.notifCenterOpened }
         function session(): void { appRoot.appleMenuOpened = !appRoot.appleMenuOpened }
         function bar(): void { appRoot.riceBarVisible = !appRoot.riceBarVisible }
@@ -283,7 +278,6 @@ Scope {
         function closePanels(): void {
             EmojiState.close()
             appRoot.spotlightOpened = false
-            appRoot.ccOpened = false
             appRoot.notifCenterOpened = false
             appRoot.appleMenuOpened = false
             appRoot.aiOpened = false
@@ -291,9 +285,7 @@ Scope {
         }
     }
 
-    onCcOpenedChanged: { if (ccOpened) notifCenterOpened = false }
-    onNotifCenterOpenedChanged: { if (notifCenterOpened) ccOpened = false }
-    property bool ccOpened:          false
+    // YEMI-Shell: no Control Center (owner, 2026-12-28)
     property bool appleMenuOpened:   false
     property bool aboutOpened:       false
     property bool spotlightOpened:   false
@@ -320,7 +312,6 @@ Scope {
         target: WorkspaceWatcher
 
         function onChanged() {
-            appRoot.ccOpened          = false
             appRoot.appleMenuOpened   = false
             appRoot.spotlightOpened   = false
             appRoot.aiOpened          = false
@@ -334,7 +325,7 @@ Scope {
         }
     }
 
-    readonly property bool anySubmenuOpened: ccOpened || appleMenuOpened || aboutOpened ||
+    readonly property bool anySubmenuOpened: appleMenuOpened || aboutOpened ||
         spotlightOpened || aiOpened || notifCenterOpened || wifiOpened || ethernetOpened || bluetoothOpened ||
         batteryOpened || volumeOpened || NotchState.expanded
 
@@ -460,7 +451,6 @@ Scope {
                 appleMenuOpened:  appRoot.appleMenuOpened
                 spotlightOpened:  appRoot.spotlightOpened
                 notifUnreadCount: NotifService.unreadCount
-                onToggleCC:           appRoot.ccOpened           = !appRoot.ccOpened
                 onToggleAppleMenu:    appRoot.appleMenuOpened    = !appRoot.appleMenuOpened
                 onToggleSpotlight:    appRoot.spotlightOpened    = !appRoot.spotlightOpened
                 onToggleAI:{if(AiConfig.provider==='chatgpt'){appRoot.openAccountAssistant('text')}else appRoot.aiOpened=!appRoot.aiOpened}
@@ -503,11 +493,6 @@ Scope {
         opened: appRoot.aboutOpened
         onCloseRequested: appRoot.aboutOpened = false
     }
-    ControlCenter {
-        opened: appRoot.ccOpened
-        onClosing: appRoot.ccOpened = false
-    }
-    ControlGallery {}
     LazyLoader { id: bootDesktop; activeAsync: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {} }
     WidgetGallery {}
     LazyLoader { id: bootDock; activeAsync: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {} }
@@ -539,8 +524,7 @@ Scope {
 
     OSD {
         id: _osd
-        blocked: rosaIsland.osdActive || appRoot.ccOpened
-                 || appRoot.wifiOpened || appRoot.ethernetOpened
+        blocked: rosaIsland.osdActive || appRoot.wifiOpened || appRoot.ethernetOpened
                  || appRoot.bluetoothOpened
                  || appRoot.aiOpened
                  || appRoot.notifCenterOpened

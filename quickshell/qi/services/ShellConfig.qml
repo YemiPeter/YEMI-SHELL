@@ -41,7 +41,6 @@ Singleton {
             root.ready = true
             root.seedWallpaper() // YEMI-Shell
             if (configAdapter.spotlight.indexing.wallpaperDir === "~/Pictures/wallpaper") configAdapter.spotlight.indexing.wallpaperDir = "~/Pictures/Wallpapers"
-            root.seedKeepAwake()
             root.seedCaptureWindows()
             root.seedAutoDarken()
         }
@@ -117,7 +116,6 @@ Singleton {
                 property bool showEthernet: true
                 property bool showWifi:       true
                 property bool showSystemTray: true
-                property bool showControlCenter: true
                 property bool showAI:            true
                 property bool showSpotlight:     true
                 property string clockFormat:  "ddd d MMM HH:mm"
@@ -364,23 +362,6 @@ Singleton {
                 property string nightTo: "07:00"
             }
 
-            property JsonObject controlCenter: JsonObject {
-                property bool keepAwakeSeeded: true
-                property list<var> items: [
-                    { "uid": "wifiWidget", "type": "wifiWidget", "x": 0, "y": 0 },
-                    { "uid": "btWidget", "type": "btWidget", "x": 2, "y": 0 },
-                    { "uid": "adWidget", "type": "adWidget", "x": 3, "y": 0 },
-                    { "uid": "musicWidget", "type": "musicWidget", "x": 0, "y": 1 },
-                    { "uid": "focusWidget", "type": "focusWidget", "x": 2, "y": 1 },
-                    { "uid": "stageWidget", "type": "stageWidget", "x": 2, "y": 2 },
-                    { "uid": "shareWidget", "type": "shareWidget", "x": 3, "y": 2 },
-                    { "uid": "darkWidget", "type": "darkWidget", "x": 0, "y": 3 },
-                    { "uid": "calcWidget", "type": "calcWidget", "x": 2, "y": 3 },
-                    { "uid": "gameModeWidget", "type": "gameModeWidget", "x": 3, "y": 3 },
-                    { "uid": "displayWidget", "type": "displayWidget", "x": 0, "y": 4 },
-                    { "uid": "volumeWidget", "type": "volumeWidget", "x": 0, "y": 5 }
-                ]
-            }
         }
     }
 
@@ -404,14 +385,6 @@ Singleton {
     readonly property var pinnedApps:  options.dock.pinnedApps
     readonly property var pinnedFiles: options.dock.pinnedFiles
 
-    function ccWidgetVisible(type) {
-        var list = root.options.controlCenter.items
-        for (var i = 0; i < list.length; i++) {
-            if (list[i].type === type) return true
-        }
-        return false
-    }
-
     function seedAutoDarken() {
         if (root.options.appearance.glassAutoDarkenSeeded) return
         root.options.appearance.glassAutoDarken = true
@@ -422,23 +395,6 @@ Singleton {
         if (root.options.glass.captureWindowsSeeded) return
         root.options.glass.captureWindows = true
         root.options.glass.captureWindowsSeeded = true
-    }
-
-    function seedKeepAwake() {
-        if (root.options.controlCenter.keepAwakeSeeded) return
-        root.setCcWidgetVisible("keepAwakeWidget", true)
-        root.options.controlCenter.keepAwakeSeeded = true
-    }
-
-    function setCcWidgetVisible(type, visible) {
-        var list = root.options.controlCenter.items.slice()
-        if (visible) {
-            if (root.ccWidgetVisible(type)) return
-            list.push({ uid: type + "_" + Date.now(), type: type })
-        } else {
-            list = list.filter(function(item) { return item.type !== type })
-        }
-        root.options.controlCenter.items = list
     }
 
     readonly property string powerProfile: options.battery.powerProfile

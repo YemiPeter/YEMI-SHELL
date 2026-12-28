@@ -74,12 +74,6 @@ ContentPage {
             onToggled: value => ShellConfig.options.topbar.trayOnArrowOnly = value
         }
 
-        ConfigSwitch {
-            text: I18n.tr("Control Center")
-            checked: ShellConfig.options.topbar.showControlCenter
-            onToggled: function(v) { ShellConfig.options.topbar.showControlCenter = v }
-        }
-
         // YEMI-Shell: no switch for the assistant button, it is gone from the bar
 
         ConfigSwitch {

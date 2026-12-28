@@ -112,7 +112,6 @@ Singleton {
         { id: "*", name: I18n.tr("All") },
         { id: "dock", name: I18n.tr("Dock") },
         { id: "spotlight", name: I18n.tr("Spotlight") },
-        { id: "cc", name: I18n.tr("Control Center") },
         { id: "notifcenter", name: I18n.tr("Notifications") },
         { id: "notifpopup", name: I18n.tr("Banners", "glass") },
         { id: "osd", name: I18n.tr("OSD and alerts") },
@@ -410,7 +409,7 @@ Singleton {
         return "{ " + parts.join(", ") + " }"
     }
 
-    readonly property var blurLayerNamespaces: ["dock", "globalmenu", "applemenu", "notifcenter", "notifpopup", "ai", "spotlight", "cc", "statusmenu", "about", "power", "reload-popup", "osd", "btbattery", "batteryosd", "switcher"]
+    readonly property var blurLayerNamespaces: ["dock", "globalmenu", "applemenu", "notifcenter", "notifpopup", "ai", "spotlight", "statusmenu", "about", "power", "reload-popup", "osd", "btbattery", "batteryosd", "switcher"]
 
     function layerIgnoreEffective() {
         var lowest = root.glassValue("*", "surfaceAlpha")

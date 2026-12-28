@@ -17,7 +17,6 @@ Rectangle {
     id: root
     property bool overviewVisible: false
     readonly property bool themed: false
-    signal toggleCC()
     signal toggleAppleMenu()
     signal toggleSpotlight()
     signal toggleAI()
@@ -117,7 +116,6 @@ Rectangle {
                 hostWindow:        root.hostWindow
                 notifUnreadCount:  root.notifUnreadCount
                 barWidth:          root.width
-                onToggleCC:        root.toggleCC()
                 onToggleSpotlight: root.toggleSpotlight()
                 onToggleAI:        root.toggleAI()
                 onToggleNotifCenter: root.toggleNotifCenter()

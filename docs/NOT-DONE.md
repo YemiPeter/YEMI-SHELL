@@ -60,6 +60,9 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- [ ] **No way in for three things since the Control Center went** (2026-12-28): setting an alarm (only its panel called
+      `AlarmState.addAlarm`; the island only rings, snoozes and dismisses), Game Mode (only the `gameMode` command is left), and the
+      KDE Connect button (it opened the phone app). Each needs a place on the island, or its code can go too.
 - [ ] **The Mac style asks for "SF Pro Text", which is not installed** (2026-12-28): it draws in Noto Sans instead (volume and
       battery numbers, menus...; "SF Pro" is named in 125 files). The bar's date has the owner's own fonts now.
 - [ ] **The installed Manrope cannot be used** (2026-12-28): it is split into subsets with the same family name

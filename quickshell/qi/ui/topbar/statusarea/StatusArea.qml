@@ -21,7 +21,6 @@ import "../../../yemi/barclock" as YemiBar
 RowLayout {
     id: root
     spacing: MenuBarMetrics.controlGap
-    signal toggleCC()
     signal toggleSpotlight()
     signal toggleAI()
     signal toggleNotifCenter()
@@ -206,31 +205,7 @@ RowLayout {
             }
         }
 
-        MouseArea {
-            id:controlCenterButton
-            objectName:"menubar-target-ccOpened"
-            width:16 + 2 * MenuBarMetrics.controlPadding
-            height:MenuBarMetrics.controlHeight
-            BarMenuHighlight{active:StatusMenuState.openedPanels.ccOpened===true}
-            Layout.alignment: Qt.AlignVCenter
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            visible: ShellConfig.options.topbar.showControlCenter
-            onClicked: root.toggleCC()
-
-            Image {
-        // Keep icon textures above physical resolution without reducing the existing 64px budget.
-        layer.mipmap: true
-
-                anchors.centerIn: parent
-                width: 16
-                height: 16
-                source: Qt.resolvedUrl((Quickshell.shellDir + "/qi") + "/assets/icons/settings-png/controlcenter-menubar.png")
-                sourceSize: Qt.size(256,256); fillMode:Image.PreserveAspectFit; smooth: true; mipmap: true
-                layer.enabled: true;layer.smooth: true;layer.textureSize: Qt.size(Math.ceil(width*Screen.devicePixelRatio*4), Math.ceil(height*Screen.devicePixelRatio*4))
-                layer.effect:ShaderEffect {property var source;property color tint:TopBarStyle.colorFor(QsWindow.window ? QsWindow.window.screen : null,"right");fragmentShader:(Quickshell.shellDir + "/qi")+"/components/bar-tint.frag.qsb"}
-            }
-        }
+        // YEMI-Shell: no Control Center button here
 
         // YEMI-Shell: no assistant (question mark) button here
 

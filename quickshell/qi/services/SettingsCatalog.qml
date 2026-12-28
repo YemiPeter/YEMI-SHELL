@@ -27,7 +27,7 @@ Singleton{
   ['island'],['account'],['wifi','bluetooth','network','vpn','battery'],
   ['general','accessibility','appearance','menubar','ai','desktop','displays','spotlight','wallpaper'],
   ['notifications','sound','focus','activity'],['lock','privacy','passwords','users','accounts'],
-  ['keyboard','trackpad','mouse','printers'],['controlcenter','widgets','capture','compositor','about']
+  ['keyboard','trackpad','mouse','printers'],['widgets','capture','compositor','about']
  ]
  readonly property var sidebar:{
   const rows=[]

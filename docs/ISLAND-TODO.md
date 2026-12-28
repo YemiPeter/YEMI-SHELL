@@ -337,6 +337,10 @@ Settings page stays as it is and is not released; the owner wants their own late
   `qi/yemi/barclock/`, picked on their own page: Settings → Menu Bar → Date and time.
 - **Rule for every bar button (owner, 2026-12-28):** a Settings page shows one row per feature (`look/LinkRow.qml`: name, current pick,
   arrow); its designs, previews and options live on a page of their own behind that row (catalog.json, `parent: "menubar"`; the rows are in `BarButtonsCard.qml`, never on the Dynamic Island page).
+- [x] Control Center removed (owner, 2026-12-28: "wasted space and wasted code"): the button, panel, editing gallery, Settings page,
+  saved layout and pictures. `qi/tools/qi-yemi.py` (CONTROL_CENTER) removes them again after an import. The menus of the bar's
+  Wi-Fi, Bluetooth and wired icons stay (`statusarea/controlcenter/panels/`). Open: what takes its place on the right, if anything
+  (offered 2026-12-28: a controls page on the island, a panel of its own, or a second island growing from the right pill).
 - [x] Assistant (question mark) button removed (owner, 2026-12-28: "of no use"), and its "IA" switch on the Menu Bar page.
 - [ ] Notifications: the date no longer opens the notification centre at all (owner, 2026-12-28); the island's Notifications
   page has them. A button on the bar only if the owner asks for one.

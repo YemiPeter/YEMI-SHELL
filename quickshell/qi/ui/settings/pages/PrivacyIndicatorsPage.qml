@@ -20,7 +20,6 @@ ScrollView{
   SettingsCard{title:I18n.tr('Privacy Indicators')
    SettingsRow{label:I18n.tr('Show privacy indicators');kind:'switch';checked:PrivacyPreferences.enabled;onToggled:value=>PrivacyPreferences.enabled=value}
    SettingsRow{label:I18n.tr('Dynamic Island');kind:'switch';checked:PrivacyPreferences.island;onToggled:value=>PrivacyPreferences.island=value}
-   SettingsRow{label:I18n.tr('Control Center');kind:'switch';checked:PrivacyPreferences.controlCenter;onToggled:value=>PrivacyPreferences.controlCenter=value}
    SettingsRow{label:I18n.tr('Hide indicator in full screen');kind:'switch';checked:PrivacyPreferences.hideFullscreen;onToggled:value=>PrivacyPreferences.hideFullscreen=value}
    SettingsRow{label:I18n.tr('Show while Dynamic Island is expanded');kind:'switch';checked:PrivacyPreferences.showExpanded;separator:false;onToggled:value=>PrivacyPreferences.showExpanded=value}
   }

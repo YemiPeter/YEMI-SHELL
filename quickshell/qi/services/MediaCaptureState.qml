@@ -25,7 +25,6 @@ Singleton {
  readonly property var entries:PrivacyPreferences.kinds.map(kind=>({kind:kind,label:PrivacyPreferences.titles[kind],apps:Array.from(new Set(visibleDetails.filter(e=>e.kind===kind).map(e=>e.app))),color:PrivacyPreferences.category(kind).color,priority:PrivacyPreferences.category(kind).priority})).filter(entry=>entry.apps.length>0).sort((a,b)=>a.priority-b.priority)
  readonly property bool active:entries.length>0
  readonly property bool islandActive:active && PrivacyPreferences.island
- readonly property bool controlCenterActive:active && PrivacyPreferences.controlCenter
  readonly property color indicatorColor:entries.length ? entries[0].color:'#ff9f0a'
  readonly property string summary:entries.map(entry=>entry.label+' · '+entry.apps.join(', ')).join('   •   ')
  property string captureSignature:""

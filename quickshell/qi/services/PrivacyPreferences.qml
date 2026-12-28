@@ -8,7 +8,6 @@ Singleton{
  property bool ready:false
  property alias enabled:adapter.enabled
  property alias island:adapter.island
- property alias controlCenter:adapter.controlCenter
  property alias hideFullscreen:adapter.hideFullscreen
  property alias showExpanded:adapter.showExpanded
  property alias categories:adapter.categories
@@ -30,7 +29,6 @@ Singleton{
   JsonAdapter{id:adapter
    property bool enabled:true
    property bool island:true
-   property bool controlCenter:true
    property bool hideFullscreen:false
    property bool showExpanded:false
    property var categories:({})

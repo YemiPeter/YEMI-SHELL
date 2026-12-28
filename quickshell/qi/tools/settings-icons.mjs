@@ -14,7 +14,7 @@ const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "asset
 // page id -> [Lucide icon, tile colour]. Add a row when a page is added to the catalog.
 const TILES = {
     general: ["settings", "#8E8E93"], appearance: ["palette", "#3A3A3C"], wallpaper: ["image", "#32ADE6"],
-    desktop: ["app-window", "#5856D6"], controlcenter: ["toggle-right", "#8E8E93"], widgets: ["layout-dashboard", "#0A84FF"],
+    desktop: ["app-window", "#5856D6"], widgets: ["layout-dashboard", "#0A84FF"],
     weather: ["cloud-sun", "#0A84FF"], island: ["panels-top-left", "#1C1C1E"], notifications: ["bell", "#FF3B30"],
     sound: ["volume-2", "#FF2D55"], "sound-advanced": ["volume-1", "#FF2D55"], focus: ["moon", "#5E5CE6"],
     lock: ["lock", "#48484A"], "auto-lock": ["lock-keyhole", "#48484A"], wifi: ["wifi", "#0A84FF"],

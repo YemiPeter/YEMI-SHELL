@@ -48,17 +48,16 @@ import qs.qi.ui.topbar.statusarea.ai as QiModule30
 import qs.qi.ui.topbar.statusarea.battery as QiModule31
 import qs.qi.ui.topbar.statusarea.bluetooth as QiModule32
 import qs.qi.ui.topbar.statusarea.clock as QiModule33
-import qs.qi.ui.topbar.statusarea.controlcenter as QiModule34
-import qs.qi.ui.topbar.statusarea.controlcenter.panels as QiModule35
-import qs.qi.ui.topbar.statusarea.notifcenter as QiModule36
-import qs.qi.ui.topbar.statusarea.spotlight as QiModule37
-import qs.qi.ui.topbar.statusarea.systemtray as QiModule38
-import qs.qi.ui.topbar.statusarea.volume as QiModule39
-import qs.qi.ui.topbar.statusarea.wifi as QiModule40
-import qs.qi.ui.widgets as QiModule41
-import qs.qi.ui.widgets.types as QiModule42
-import qs.qi.workspaceoverview as QiModule43
-import qs.qi.yemi as QiModule44
+import qs.qi.ui.topbar.statusarea.controlcenter.panels as QiModule34
+import qs.qi.ui.topbar.statusarea.notifcenter as QiModule35
+import qs.qi.ui.topbar.statusarea.spotlight as QiModule36
+import qs.qi.ui.topbar.statusarea.systemtray as QiModule37
+import qs.qi.ui.topbar.statusarea.volume as QiModule38
+import qs.qi.ui.topbar.statusarea.wifi as QiModule39
+import qs.qi.ui.widgets as QiModule40
+import qs.qi.ui.widgets.types as QiModule41
+import qs.qi.workspaceoverview as QiModule42
+import qs.qi.yemi as QiModule43
 import "modules/pill/Singletons"
 import "modules/background" as Background
 import "modules/island/lib/style.js" as Style

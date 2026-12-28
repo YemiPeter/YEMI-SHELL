@@ -160,6 +160,12 @@ a="$(grep -c '^                now: tick.date$' "$pill")"; b="$(grep -c 'showTim
 [ "$a" = "$b" ] && [ "$a" -ge 12 ] || { echo "faces with a clock: $a, told about the rule: $b"; fail=1; }
 grep -q 'YemiCards.DateTimeCard' "$qs_root/qi/ui/settings/pages/RosaPage.qml" || { echo "Settings does not show the card"; fail=1; }
 # no assistant (question mark) button on the bar, and no switch for it (owner, 2026-12-28)
+# the owner, 2026-12-28: no Control Center; the menus of the bar's Wi-Fi, Bluetooth and wired icons stay
+grep -rlE "controlcenter-menubar|toggleCC|ccOpened|ControlCatalog\.|options\.controlCenter|\"id\": \"controlcenter\"" "$qs_root/qi" --include='*.qml' --include='*.json' && { echo "the Control Center is back"; fail=1; }
+ls "$qs_root"/qi/ui/topbar/statusarea/controlcenter/*.qml 2>/dev/null && { echo "the Control Center's files are back"; fail=1; }
+for f in CCWifiPanel CCBluetoothPanel EthernetPanel; do
+    grep -q "$f {" "$qs_root/qi/yemi/QuickintoshRoot.qml" && [ -f "$qs_root/qi/ui/topbar/statusarea/controlcenter/panels/$f.qml" ] || { echo "the bar lost its $f"; fail=1; }
+done
 grep -lE "assistant-menubar|topbar\.showAI" "$qs_root/qi/ui/topbar/statusarea/StatusArea.qml" "$qs_root/qi/ui/settings/pages/TopBarPage.qml" && { echo "the assistant button or its switch is back"; fail=1; }
 [ "$fail" = 0 ] && echo "bartime: ok"
 exit "$fail"

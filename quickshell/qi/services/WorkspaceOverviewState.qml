@@ -50,9 +50,8 @@ Singleton {
     // The output is fixed while open, so focus changes cannot move the overview.
     property string output: ""
     property int menuBarZone: 0
-    property bool tileShown: false
 
-    readonly property bool tracking: opened || tileShown
+    readonly property bool tracking: opened
     onTrackingChanged: GlassTracker.inventoryUsers = Math.max(0, GlassTracker.inventoryUsers + (tracking ? 1 : -1))
 
     // Only retain small strip images in memory between nearby openings.

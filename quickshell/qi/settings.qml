@@ -246,7 +246,7 @@ FloatingWindow{
        Timer{id:fadeHighlight;interval:1100;onTriggered:highlight.visible=false}
       }
       source:window.route==='accounts' ? (Quickshell.shellDir + "/qi")+'/settingsapp/CloudDrivesPage.qml':window.route==='activity' ? (Quickshell.shellDir + "/qi")+'/settingsapp/ActivityPage.qml':window.route==='about' ? (Quickshell.shellDir + "/qi")+'/settingsapp/AboutPage.qml':window.route==='glass' ? (Quickshell.shellDir + "/qi")+'/settingsapp/NativeGlassPage.qml':window.route==='compositor' ? (Quickshell.shellDir + "/qi")+'/settingsapp/CompositorPage.qml':!window.page ? '':window.route==='weather' ? (Quickshell.shellDir + "/qi")+'/settingsapp/WeatherPage.qml':window.page.legacy ? (Quickshell.shellDir + "/qi")+'/ui/settings/pages/'+window.page.legacy+'.qml':(Quickshell.shellDir + "/qi")+'/settingsapp/SettingsContent.qml'
-      onLoaded:{if(item.hasOwnProperty('pageId'))item.pageId=Qt.binding(()=>window.route);if(item.navigate && item.navigate.connect)item.navigate.connect(id=>window.navigate(id));if(item.hasOwnProperty('goToControlCenterPage'))item.goToControlCenterPage.connect(()=>window.navigate('controlcenter'))}
+      onLoaded:{if(item.hasOwnProperty('pageId'))item.pageId=Qt.binding(()=>window.route);if(item.navigate && item.navigate.connect)item.navigate.connect(id=>window.navigate(id))}
      }
      ColumnLayout{
       visible:loader.status===Loader.Error;Layout.fillWidth:true;Layout.fillHeight:true;spacing:12

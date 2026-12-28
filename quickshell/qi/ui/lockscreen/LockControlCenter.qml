@@ -17,8 +17,8 @@ Item {
     property Item glassBackdrop: null
     property bool open: false
 
-    readonly property int box: ControlCatalog.box
-    readonly property int boxMargin: ControlCatalog.boxMargin
+    readonly property int box: 65
+    readonly property int boxMargin: 10
     readonly property int cols: 4
     readonly property int rows: hasBacklight ? 3 : 2
 

@@ -351,7 +351,6 @@
    "Show Sound in Menu Bar",
    "Icônes système (tray)",
    "Show system tray icons only on arrow click",
-   "Control Center",
    "Spotlight",
    "Horloge",
    "Afficher la date",
@@ -372,19 +371,6 @@
    "Menu bar logo",
    "Show logo",
    "Logo"
-  ]
- },
- {
-  "id": "controlcenter",
-  "title": "Control Center",
-  "icon": "../settings-png/controlcenter.png",
-  "legacy": "ControlCenterPage",
-  "group": 3,
-  "keywords": "controls tiles gallery quick settings ",
-  "terms": [
-   "Connectivity",
-   "Sound & Display",
-   "Tools"
   ]
  },
  {
@@ -1180,7 +1166,6 @@
    "Privacy Indicators",
    "Show privacy indicators",
    "Dynamic Island",
-   "Control Center",
    "Hide indicator in full screen",
    "Show while Dynamic Island is expanded",
    "Show indicator",
