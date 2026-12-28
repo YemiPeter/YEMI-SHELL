@@ -60,6 +60,17 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From taking off the notification panel, the AI window and the second Alt+Tab (2026-12-28)
+
+Owner, from the list of what had no button: "Notification Center side panel remove", "AI chat window remove", "A second Alt+Tab switcher
+remove, the one I have originally would be used and repurpose".
+
+- [x] In `quickshell/attic/` (`old-notification-panel`, `old-ai`, `old-switcher`). The notification service, the island's Notifications and
+  AI cards and the owner's Alt+Tab (`modules/altswitcher`) are untouched. With the AI window went its ChatGPT popup, edge glow and
+  Settings page ("Intelligence & Assistant"), and with the panel its hot corner action.
+- [ ] The AI window's own files stay where they were: `~/.config/macos-shell/ai.json` and an empty `ai-chats` folder. Nothing reads them now.
+- [ ] The owner will repurpose Alt+Tab: wait for their design.
+
 ### From taking off the widgets panel and the second launcher (2026-12-28)
 
 Owner: "remove the quick touch widgets panel, remove everything ... remove the app launcher. I don't want to have two app launcher running."
@@ -71,7 +82,7 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
 - [ ] The two saved widget lists in `~/.config/yemi-shell/core/widgets.json` are kept, unread (a music and a lyrics sticker).
 - [ ] The old search's list `~/.cache/yemi-shell/spotlight_file_index.txt` is no longer written or read; it can be deleted (owner's OK).
 - [ ] The wallpaper is drawn twice: by skwd (`skwd-paper`) and by `WallpaperLayer.qml` right above it. One would do; which one is the owner's call.
-- [ ] Still loaded with no button or key on this desktop: Notification Center panel, AI window, the imported Alt+Tab, Mission Control, Stage
+- [ ] Still loaded with no button or key on this desktop: the power confirmation window, Mission Control, Stage
   Manager, Quick Note, action ring and selection actions, hot corners, the hidden music panel (it has Super+M), the drag basket. The
   owner was given the list on 2026-12-28 and decides.
 - [ ] Python helpers beside the shell take about 108 MB together; `islandd` (Rust) takes about 1 MB per job. Rewriting them in Rust, the

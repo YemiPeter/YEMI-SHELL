@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # What stayed of the old launcher, and the desktop without the widgets panel (docs/NOT-DONE.md, attic/): the clipboard
 # record starts one watcher for text and one for pictures (a stand-in wl-paste, throwaway home) and keeps what it gets; the
-# desktop, the notification panel, the wallpaper layer and the settings of Desktop & Dock load without a missing name.
+# desktop, the notification banners, the wallpaper layer and the settings of Desktop & Dock load without a missing name.
 # The windows are real ones, on an invisible screen of its own (KWin's virtual one, private session and folders): nothing
 # shows on the user's desktop. Without KWin the test is skipped.
 #   bash quickshell/tests/qml/desktopparts.sh     exit 0 = pass
@@ -31,7 +31,7 @@ ShellRoot {
     D.ClipboardRecord {}
     D.WallpaperLayer {}
     DesktopLayer {}
-    NotifCenter { opened: true; notifServer: null }
+    NotifPopup { notifServer: null }
     Loader { Component.onCompleted: setSource("qi/ui/settings/pages/DockPage.qml"); onStatusChanged: if (status === Loader.Error) console.log("RESULT FAIL dock page") }
     Timer { interval: 3500; running: true; onTriggered: {
         var labels = []; (function walk(l) { l.forEach(e => { labels.push(e.label || "-"); if (e.children) walk(e.children) }) })(DesktopFiles.desktopMenu());

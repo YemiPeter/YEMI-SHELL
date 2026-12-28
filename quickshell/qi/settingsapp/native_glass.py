@@ -7,11 +7,9 @@ TARGETS=[
  {'id':'menubar','label':'Menu bar','namespaces':['quickshell']},
  {'id':'menus','label':'Menus and popovers','namespaces':['quickshell:applemenu','quickshell:globalmenu','quickshell:traymenu','quickshell:statusmenu','quickshell:dockmenu','yemi-shell-status-popover','yemi-shell-sharing-panel','yemi-shell:desktop-menu'],'threshold':.18},
  {'id':'cc','label':'Control Center','namespaces':['quickshell:cc']},
- {'id':'notifications','label':'Notification Center','namespaces':['quickshell:notifcenter']},
  {'id':'banners','label':'Notification banners','namespaces':['yemi-shell:notification-banners']},
  {'id':'island','label':'Dynamic Island panels','namespaces':['yemi-shell-island-dashboard'],'base':'yemi-shell-island','threshold':.004},
  {'id':'quickshot','label':'QuickShot controls','namespaces':['yemi-shell-quickshot-controls']},
- {'id':'assistant','label':'Assistant','namespaces':['quickshell:ai']},
  {'id':'power','label':'Power and about panels','namespaces':['quickshell:power','quickshell:about']},
  {'id':'osd','label':'Volume and brightness indicators','namespaces':['quickshell:osd','quickshell:batteryosd','quickshell:btbattery']},
 ]

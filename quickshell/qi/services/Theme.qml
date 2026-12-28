@@ -114,7 +114,6 @@ Singleton {
         { id: "notifcenter", name: I18n.tr("Notifications") },
         { id: "notifpopup", name: I18n.tr("Banners", "glass") },
         { id: "osd", name: I18n.tr("OSD and alerts") },
-        { id: "ai", name: I18n.tr("AI Assistant") },
         { id: "menus", name: I18n.tr("Menus") },
         { id: "power", name: I18n.tr("Power") }
     ]

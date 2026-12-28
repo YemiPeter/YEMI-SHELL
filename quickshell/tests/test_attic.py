@@ -1,12 +1,14 @@
-"""What the owner had taken off the Mac desktop (2026-12-28) stays off: the imported widgets panel and its app
-launcher (Spotlight). They are kept in quickshell/attic and nothing in the shell may refer to them.
+"""What the owner had taken off the Mac desktop (2026-12-28) stays off: the imported widgets panel, app launcher
+(Spotlight), notification side panel, AI chat window and second Alt+Tab. They are kept in quickshell/attic and nothing in the shell may refer to them.
     python3 -m unittest discover -s quickshell/tests -v"""
 import json, os, pathlib, re, subprocess, tempfile, unittest
 
 QS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QI = os.path.join(QS, "qi")
 ATTIC = os.path.join(QS, "attic")
-PIECES = {"old-launcher": "ui/topbar/statusarea/spotlight/SpotlightWindow.qml", "old-widgets": "ui/widgets/WidgetGallery.qml"}
+PIECES = {"old-launcher": "ui/topbar/statusarea/spotlight/SpotlightWindow.qml", "old-widgets": "ui/widgets/WidgetGallery.qml",
+          "old-notification-panel": "ui/topbar/statusarea/notifcenter/NotifCenter.qml",
+          "old-ai": "ui/topbar/statusarea/ai/AiWindow.qml", "old-switcher": "ui/switcher/WindowSwitcher.qml"}
 
 
 def kept(piece):
@@ -35,10 +37,10 @@ class Attic(unittest.TestCase):
 
     def test_nothing_refers_to_them(self):
         types = {os.path.splitext(os.path.basename(f))[0] for p in PIECES for f in kept(p) if f.endswith((".qml", ".js"))}
-        types -= {"Search", "NotificationGrid"}  # everyday words; services/NotificationGrid.js is another file
+        types = {t for t in types if t[0].isupper()} - {"Search", "Popup", "NotificationGrid"}  # no everyday words; services/NotificationGrid.js is another file
         self.assertGreater(len(types), 15)
         use = re.compile(r"(?<![\w.'\"-])(?:%s)(?=\s*[{.(])" % "|".join(sorted(types)))
-        gone = re.compile(r"statusarea[./]spotlight|galleryZone|spotlightOpened|LauncherState\.(?:pendingAction|requested)|widgetGallery")
+        gone = re.compile(r"statusarea[./]spotlight|galleryZone|spotlightOpened|LauncherState\.(?:pendingAction|requested)|widgetGallery|function onRequested\(\)\{if\(CaptureState|aiOpened|notifCenterOpened|openAccountAssistant|qi/intelligence|statusarea\.ai\b")
         bad = []
         for rel, text in sources():
             for i, line in enumerate(text.split("\n"), 1):
@@ -51,6 +53,7 @@ class Attic(unittest.TestCase):
         pages = {p["id"]: p for p in json.loads(pathlib.Path(QI, "settingsapp/catalog.json").read_text(encoding="utf-8"))}
         self.assertNotIn("widgets", pages)
         self.assertNotIn("spotlight", pages)
+        self.assertNotIn("ai", pages)
         self.assertNotIn("parent", pages["weather"])  # it was behind Widgets
         catalog = pathlib.Path(QI, "services/SettingsCatalog.qml").read_text(encoding="utf-8")
         groups = catalog[catalog.index("readonly property var groups:"):catalog.index("readonly property string firstSection")]
@@ -60,11 +63,13 @@ class Attic(unittest.TestCase):
 
     def test_desktop_still_has_its_parts(self):
         root = pathlib.Path(QI, "yemi/YemiShellRoot.qml").read_text(encoding="utf-8")
-        for part in ("YemiDesktop.WallpaperLayer {}", "YemiDesktop.ClipboardRecord {}", "YemiLauncher.LauncherRoot {", "DesktopLayer {}"):
+        for part in ("YemiDesktop.WallpaperLayer {}", "YemiDesktop.ClipboardRecord {}", "YemiLauncher.LauncherRoot {", "DesktopLayer {}", "NotchBridge {", "NotifPopup {"):
             self.assertEqual(root.count(part), 1, part)
         layer = pathlib.Path(QI, "ui/desktop/DesktopLayer.qml").read_text(encoding="utf-8")
         self.assertIn("model: WidgetState.showDesktopIcons", layer)
         self.assertIn("DesktopFiles.handle(action, menu.target)", layer)
+        shell = pathlib.Path(QS, "shell.qml").read_text(encoding="utf-8")
+        self.assertIn('source: "modules/altswitcher/AltSwitcher.qml"', shell)  # the owner's own Alt+Tab
 
     def test_only_what_is_left_is_asked_for(self):
         # asking a trimmed service for something it no longer has is silent in QML

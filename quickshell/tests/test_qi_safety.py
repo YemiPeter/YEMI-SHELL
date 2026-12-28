@@ -70,8 +70,6 @@ class QiSafety(unittest.TestCase):
         "tahoedock/TahoeDockSurface.qml": "unhides a window the user clicks in the dock (no-op without their window manager)",
         "tahoedock/special-toggle.sh": "toggles a special workspace when the user clicks a notification for a window in it",
         "ui/dock/Dock.qml": "focuses or launches what the user clicks in the dock",
-        "ui/switcher/WindowSwitcher.qml": "focuses the window the user picks",
-        "ui/topbar/statusarea/ai/AiTools.qml": "commands from their AI assistant run only after the user approves each one; dangerous ones (sudo, userdel, passwd...) are blocked",
         "yemi/notchevents/notchevents.js": "the updates card's Update key (owner's tap) opens kitty, which shows sudo pacman -Syu and runs it only after Enter; the owner types the password",
         "yemi/YemiShellRoot.qml": "hot corner 'sleep' (dpms off) and the power menu (power off, restart, log out) run only on the user's action and confirmation",
     }

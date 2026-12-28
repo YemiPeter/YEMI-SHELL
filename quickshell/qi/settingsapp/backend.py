@@ -396,14 +396,13 @@ def shortcut_overrides():
 EDITABLE_LUA_SHORTCUTS = {
     'Launchpad', 'Clipboard history', 'Emoji picker',
     'Control center', 'Toggle bar', 'Toggle dock', 'Open shell settings', 'Session menu',
-    'Lock screen', 'Shell AI assistant', 'Toggle shell game mode', 'Toggle keep awake',
+    'Lock screen', 'Toggle shell game mode', 'Toggle keep awake',
     'Shell profiles', 'Activate notch item', 'Notch information', 'Wallpaper panel',
     'Toggle dark mode', 'Toggle night light', 'Turn off monitors',
     'Screenshot menu (freeze, select: Copy/Save/Editor/OCR/Lens)', 'Capture / Quickshot',
     'OCR (region selector)', 'Fullscreen markup/annotation',
     'Capture display under pointer (save + clipboard)', 'Toggle do not disturb',
     'Volume up', 'Volume down', 'Mute audio', 'Brightness up', 'Brightness down',
-    'Notification center',
 }
 
 

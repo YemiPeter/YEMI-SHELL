@@ -4981,7 +4981,7 @@ patch('island-shelf/ShelfIcon.qml', alarmpicture)
 # that only the old bar used is in quickshell/attic/old-bar (README there). An import brings those files back: this names
 # them and leaves the choice to whoever runs it.
 ATTIC = os.path.join(os.path.dirname(QI), 'attic')
-for piece in ('old-bar', 'old-launcher', 'old-widgets'):
+for piece in ('old-bar', 'old-launcher', 'old-widgets', 'old-notification-panel', 'old-ai', 'old-switcher'):
     top = os.path.join(ATTIC, piece, 'qi')
     for d, _, names in os.walk(top):
         for n in names:
@@ -5323,6 +5323,24 @@ def pagesretired(s):
     return json.dumps(pages, indent=1, ensure_ascii=False) + '\n'
 
 patch('settingsapp/catalog.json', pagesretired)
+
+# The owner, 2026-12-28: "Notification Center side panel remove", "AI chat window remove", "A second Alt+Tab switcher remove, the one I
+# have originally would be used". Only the panel went, not the notification service; the AI window went with its popup, glow and page.
+patch('services/SettingsCatalog.qml', lambda s: s.replace("'appearance','ai','desktop'", "'appearance','desktop'"))
+patch('components/HotCornersSettings.qml', lambda s: s.replace("'launchpad','notifications','clipboard'", "'launchpad','clipboard'")
+      .replace("'Applications','Notification Center','Clipboard'", "'Applications','Clipboard'"))
+patch('settingsapp/native_glass.py', cuts((" {'id':'notifications','label':'Notification Center'", '\n'), (" {'id':'assistant',", '\n')))
+patch('settingsapp/backend.py', lambda s: s.replace(" 'Shell AI assistant',", "").replace("    'Notification center',\n", ""))
+patch('services/Theme.qml', cutout('        { id: "ai", name:', '\n'))
+
+# the old launcher's signal; the launcher cancels a screenshot itself (yemi/YemiShellRoot.qml)
+patch('capture/CaptureIntegration.qml', cutout(' Connections {target:LauncherState;function onRequested()', '\n'))
+
+def aipageretired(s):
+    import json
+    return json.dumps([p for p in json.loads(s) if p['id'] != 'ai'], indent=1, ensure_ascii=False) + '\n'
+
+patch('settingsapp/catalog.json', aipageretired)
 
 # (kept last, so every change above is checked)
 if fails:

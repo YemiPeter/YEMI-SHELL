@@ -182,7 +182,8 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
   the open apps on the left (`services/RunningApps.qml`, shared with the first bar), one controls button and the date and time on the right. All sizes are in `bar/bar.js`; the resting
   island takes its height and place from there too. The old bar is kept, never loaded, in `quickshell/attic/old-bar/` (README there). Nothing in the shell may refer to `attic/`; `tests/qml/bartime.sh` checks it.
 - The Mac style has one launcher (`modules/island/launcher`, docs/LAUNCHER.md) and no widgets panel (owner, 2026-12-28): Quickintosh's
-  Spotlight and widgets are in `attic/old-launcher` and `attic/old-widgets`; `tests/test_attic.py` keeps them out. The wallpaper layer and
+  Spotlight and widgets are in `attic/old-launcher` and `attic/old-widgets`; `tests/test_attic.py` keeps them out, and also its
+  notification side panel, AI chat window and second Alt+Tab (`old-notification-panel`, `old-ai`, `old-switcher`). The wallpaper layer and
   the clipboard record that sat inside Spotlight are in `qi/yemi/desktop/`.
 - Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
   whole config if a key combination is bound twice.
