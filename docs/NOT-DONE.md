@@ -673,6 +673,12 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
 - [ ] A third state folder: `quickshell/state/` inside the config (`shell.qml` `statePath`, music panel position, gif index), next to `~/.local/state/quickshell/` and `~/.local/state/yemi-shell/`; and Quickintosh adds `~/.local/state/quickintosh/` and `~/.config/quickintosh/core/`
 - [ ] Docs drift: `AGENTS.md` "Known open items" still says nothing supervises Quickshell, and `AGENTS.md`'s test list does not mention that the three qi suites fail
 
+- **Folders open in a code editor on the owner's computer (2026-12-28).** The default app for `inode/directory` is
+  `antigravity-ide.desktop` (`xdg-mime query default inode/directory`), so everything that opens a folder through the default app does
+  that: `xdg-open` in `qi/services/DesktopFiles.qml:237,299` and `services/recentmusic.js:40`. The file manager they use (Super+E) is
+  started by `~/.config/hypr/scripts/file-manager.sh`. To fix it the shell should use that script when it exists, or the owner
+  picks a default file manager; ask which.
+
 ## Next up
 - [ ] Finish the original plan: A to I are done; J and K are on hold for the owner's design. Hand-over notes for the next agent are in `AGENTS.md`
 - [ ] Then your redesigns and new features: see `docs/FEATURES.md` (4 bar designs, launcher from your repos, widgets, music panel as a widget, more pill features)
