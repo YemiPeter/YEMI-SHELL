@@ -1,9 +1,10 @@
 // YEMI-Shell: the date and time on the bar, in the island's design (owner, 2026-12-28; Flags.barClock, Flags.barClockFont;
 // designs and fonts in barclock.js). The pills take the island's material and its own clocks (RestFace); "No pill" writes
-// straight on the bar in the bar's colour. The Settings picker draws its pictures with this too.
+// straight on the bar in the bar's colour. A pill is as high as the controls button beside it (owner, 2026-12-28). The Settings picker draws its pictures with this too.
 import QtQuick
 import "../../../singletons" as QsSingletons
 import "../notchrest" as NotchRest
+import "../bar/bar.js" as Bar
 import "barclock.js" as B
 
 Item {
@@ -21,11 +22,12 @@ Item {
     readonly property color accent: QsSingletons.Theme.vermLit
     objectName: "barClock-" + design
     implicitWidth: row.implicitWidth
-    implicitHeight: 26
+    implicitHeight: Bar.HEIGHT
 
     component Pill: Rectangle {
         default property alias content: inner.data
-        height: 26; radius: 13; width: inner.implicitWidth + 24
+        objectName: "barPill"
+        height: Bar.HEIGHT; radius: height / 2; width: inner.implicitWidth + 28
         color: QsSingletons.IslandTint.pop
         Row { id: inner; anchors.centerIn: parent; height: parent.height; spacing: 9 }
     }
@@ -33,7 +35,7 @@ Item {
         text: bc.day; textFormat: Text.PlainText; anchors.verticalCenter: parent ? parent.verticalCenter : undefined
         color: "#a8aaa8"; font.family: "Inter Display"; font.pixelSize: 13; font.weight: Font.Medium; font.features: { "tnum": 1 }
     }
-    component Time: NotchRest.RestFace { h: 26; now: bc.now; accent: bc.accent; showBattery: false }
+    component Time: NotchRest.RestFace { h: 26; anchors.verticalCenter: parent ? parent.verticalCenter : undefined; now: bc.now; accent: bc.accent; showBattery: false }
 
     Row {
         id: row

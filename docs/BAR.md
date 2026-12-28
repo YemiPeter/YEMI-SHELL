@@ -39,7 +39,7 @@ Live on the owner's desktop since 2026-12-28 (`d07db5e`, then `b5bc741` with the
 open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL rename.
 
 - **The bar** (`qi/yemi/bar/`): 8 px from the top, 12 px from the sides, 36 px high; 44 px kept free for it. Right side: the
-  controls button (Wi-Fi or cable, volume, battery and its level), then the date and time. Settings → Background off leaves
+  controls button (Wi-Fi or cable, volume, battery and its level), then the date and time (its pill as high as the controls button, 36). Settings → Background off leaves
   only the icons, the button and the date.
 - **The open apps** (`BarApps.qml`, 2026-12-28), left side, as drawn: a strip with an icon for each open app, the one in use lit and
   with its name. In the order of the workspaces, as on the owner's first bar; a press goes to the app, pressed again to its next window.

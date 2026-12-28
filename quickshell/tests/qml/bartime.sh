@@ -76,10 +76,18 @@ ShellRoot {
         if (!c) { bad.push("the bar does not show the design " + key); return }
         var min = Qt.formatTime(now, "mm"), day = now.toLocaleString(Qt.locale("en_US"), "ddd d").replace(/\s/g, "");
         if (t.indexOf(day) < 0 || t.indexOf(min) < 0 || (t.match(/:/g) || []).length !== 1) bad.push(key + " shows '" + t + "'");
-        if (c.implicitWidth < 80 || c.implicitWidth > 220 || c.implicitHeight > 28) bad.push(key + " is " + c.implicitWidth + "x" + c.implicitHeight);
+        if (c.implicitWidth < 80 || c.implicitWidth > 220 || c.implicitHeight !== 36) bad.push(key + " is " + c.implicitWidth + "x" + c.implicitHeight);
         if (find(bar, "menubar-date").width < c.implicitWidth - 1) bad.push(key + " is wider than its place on the bar");
         if (!find(page, "barDesign-" + key).on) bad.push(key + " is not marked in Settings");
         if (find(page, "barFonts").visible !== (key === "plain")) bad.push("fonts with " + key);
+    }
+    // the pills behind the date and time: as high as the controls button, on the same line, what they hold in their middle
+    function pills(item) { if (!item || !item.visible) return []; var o = item.objectName === "barPill" ? [item] : []; for (var c of item.children || []) o = o.concat(pills(c)); return o }
+    function checkPills(key) {
+        var b = find(bar, "bar-controls"), at = b.mapToItem(bar, 0, 0).y, l = pills(find(bar, "barClock-" + key));
+        if (l.length !== (key === "plain" ? 0 : key === "split" ? 2 : 1)) bad.push(key + " has " + l.length + " pills");
+        for (var p of l) { if (p.height !== b.height || p.radius !== b.height / 2 || p.mapToItem(bar, 0, 0).y !== at) bad.push(key + ": a pill of " + p.height + " at " + p.mapToItem(bar, 0, 0).y + ", the controls " + b.height + " at " + at);
+            for (var c of p.children[0].children) if (c.visible && Math.abs(c.y + c.height / 2 - p.height / 2) > 1) bad.push(key + ": not in the middle of its pill: " + (c.y + c.height / 2)) }
     }
     // the date alone, the clock alone, neither, and both again; each checked a moment after it was set
     property real wide: 0
@@ -129,7 +137,7 @@ ShellRoot {
         () => { if (!find(bar, "menubar-date").visible || S.Flags.islandShowsTime) bad.push("the switch did not bring them back");
                 if (!find(page, "barDesign-twotone").on) bad.push("design 1 is not the default") }
     ].concat([].concat.apply([], designs.map(k => [
-        () => tc.mouseClick(find(page, "barDesign-" + k)), () => { checkDesign(k); snap("design-" + k) }, ...halves(k)]))).concat([
+        () => tc.mouseClick(find(page, "barDesign-" + k)), () => { checkDesign(k); checkPills(k); snap("design-" + k) }, ...halves(k)]))).concat([
         () => tc.mouseClick(find(page, "barDesign-plain")),
         () => { if (find(bar, "barTimePlain").font.family !== "Space Grotesk") bad.push("first font is not the default"); tc.mouseClick(find(page, "barFont-oxanium")) },
         () => { if (find(bar, "barTimePlain").font.family !== "Oxanium" || find(bar, "barDayPlain").font.family !== "Oxanium") bad.push("the font pick did not reach the bar");
