@@ -60,6 +60,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the cursor jumping when switching apps (2026-12-28)
+
+- [x] Going to an app from the bar's open apps moved the pointer to the middle of the window: Hyprland's default
+      `cursor:no_warps = false`, never set in our config. Now `no_warps = true` in `hypr/modules/input.lua` (owner: never jump).
+      Read back live with `hyprctl getoption cursor:no_warps`; the owner has not yet tried it by hand.
+
 ### From the rename to YEMI SHELL (2026-12-28)
 
 - [x] Right after a start the bar lit none of the open apps (seen live 2026-12-28): Hyprland's `activeToplevel` stays empty until the
