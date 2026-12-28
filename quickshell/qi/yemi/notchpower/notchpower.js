@@ -51,3 +51,10 @@ function batteryTone(pct, plugged) {
     var p = Math.round(+pct || 0)
     return p <= 15 ? "red" : p <= 25 ? "amber" : "cream"
 }
+
+// How that battery moves while it charges, at a moment t (seconds), for a place that draws it picture by picture (the bar,
+// qi/yemi/bar/BarBattery.qml): the shine crosses the level, from -0.3 to 1.3 of it, in 1.2 s and rests 0.4 s; the bolt beats
+// between 1 and 1.2 every 0.8 s. Both start over every ROUND seconds.
+var ROUND = 1.6
+function shine(t) { var at = (t % ROUND) / 1.2; return at >= 1 ? 1.3 : -0.3 + 0.8 * (1 - Math.cos(Math.PI * at)) }
+function beat(t) { var at = (t % 0.8) / 0.4; return at < 1 ? 1.2 - 0.2 * Math.pow(1 - at, 3) : 1.2 - 0.2 * Math.pow(at - 1, 3) }

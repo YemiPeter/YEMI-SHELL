@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchpower/notchpower.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.P={STEPS,lowStep,shouldWarn,minutesText,lowText,lowLife,batteryTone,AUTO_SAVER_MS,autoSaver};", C);
+vm.runInNewContext(src + "\nthis.P={STEPS,lowStep,shouldWarn,minutesText,lowText,lowLife,batteryTone,AUTO_SAVER_MS,autoSaver,shine,beat};", C);
 const P = C.P;
 
 test("warning steps: 20, 10, 5; none plugged in or without a battery", () => {
@@ -66,4 +66,13 @@ test("the safety net: an ignored 10 % or 5 % warning turns power saver on after 
     assert.strictEqual(P.autoSaver(10, true, false, false), false);    // plugged in
     assert.strictEqual(P.autoSaver(10, false, true, false), false);    // already on
     assert.strictEqual(P.autoSaver(5, false, false, true), false);     // the owner chose
+});
+
+test("the charging movement at a moment: the shine crosses the level and rests, the bolt beats", () => {
+    const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + " is not " + b);
+    near(P.shine(0), -0.3); near(P.shine(0.6), 0.5); near(P.shine(1.2), 1.3); near(P.shine(1.59), 1.3); near(P.shine(1.6), -0.3);
+    near(P.beat(0), 1); near(P.beat(0.4), 1.2); near(P.beat(0.8), 1); near(P.beat(1.2), 1.2);
+    let was = P.shine(0);
+    for (let t = 0.05; t < 1.6; t += 0.05) { const now = P.shine(t); assert.ok(now >= was - 1e-9 && now - was < 0.12, "a jump at " + t); was = now; }
+    for (let t = 0; t < 1.6; t += 0.05) { const b = P.beat(t); assert.ok(b >= 1 - 1e-9 && b <= 1.2 + 1e-9, "beat " + b); }
 });

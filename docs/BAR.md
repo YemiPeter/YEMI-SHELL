@@ -19,6 +19,7 @@ their own OK.
 | Internet by cable or phone | The bar's Wi-Fi icon turns into a cable |
 | The clock put on the island | The face makes way for it |
 | The new bar is taller | Built at the drawn size, so windows start 12 px lower |
+| The bar's battery while the laptop charges | "when charging that battery bar should charge also. Should use my own charge animation", but their animation grows when plugged in: "Instead of it to expand and show the green all over. It just instantly turn green" |
 
 So the **left side stays empty** and its Settings rows (Menu button, Open apps, App name, Menu) wait with it.
 
@@ -33,12 +34,17 @@ for the old bar page, not for the island. So then I say categorizing bar and the
 
 ## What is built
 
-Live on the owner's desktop since 2026-12-28 (`d07db5e`); seen there: the bar, the face, the controls panel's first page. The
-corrected Settings pages came after that.
+Live on the owner's desktop since 2026-12-28 (`d07db5e`); seen there: the bar, the face, the controls panel's first page. Built after
+that and **not live yet, because the owner said to wait** ("Don't put live yet", 2026-12-28): the corrected Settings pages and the
+bar's charging battery.
 
 - **The bar** (`qi/yemi/bar/`): 8 px from the top, 12 px from the sides, 36 px high; 44 px kept free for it. Right side: the
   controls button (Wi-Fi or cable, volume, battery and its level), then the date and time. Settings → Background off leaves
   only the icons, the button and the date.
+- **Its battery charges** (`BarBattery.qml`, 2026-12-28) as the owner's own battery does (`modules/bar/components/Battery.qml`; the
+  island has it as `notchpower/NotchBattery.qml`), without the part where it grows: plugged in, the battery and its number are
+  green in that very moment, in their place; while it charges a shine crosses the level and the bolt beats; full, it stays green
+  and still. The island keeps the whole animation, with the growing part.
 - **The controls panel** (`qi/yemi/barpanel/`): 372 px wide under the button, two pages for the same things. *Animated*: a
   tile each for Wi-Fi, Bluetooth, Display, Volume, Stay awake, Quiet and Battery; a press grows the tile into its card, a
   long press (450 ms) switches the thing on or off. *Simple*: buttons and sliders. The cards open in the panel, not on the
@@ -59,7 +65,9 @@ How it is put together: `BarModel.qml` is the one place that reads and changes t
 cannot disagree; tests hand it stand-ins (`tests/qml/fakes/BarStandIns.qml`). Everything that moves reads one clock
 (`BarPanel.t`), which runs only while the panel is open: closed, the panel costs nothing; open, about a third of one processor
 core. With "reduce motion" or Game mode nothing moves and every button is still there. The Wi-Fi password is typed into the
-field, handed to the network service and forgotten.
+field, handed to the network service and forgotten. The bar's battery is drawn twenty times a second while it charges (about 2 % of
+one core), and stands still, green, when it is full, in Game mode, with "reduce motion", after 90 seconds without anybody there and
+while the bar is away or hidden.
 
 **The face** (`notchface/`): `faces.js` holds the 28 drawings, how they move, the scripts and the rule for when it shows
 (`react()`); `FacePlayer.qml` asks that rule and `FaceView.qml` draws. The resting island (patch `rosaface` in `qi-yemi.py`)
@@ -81,6 +89,9 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   for them ("Off" in Island designs) and their script repeats.
 - The face makes way for a clock or a battery on the island; Resting look "Off" is an empty island, without a face.
 - While the controls are open the face looks at them (drawn); a reaction is finished first.
+- The bar's battery: the green is darker where the bar's text is dark (a light pill, or no pill on a light wallpaper), and while the
+  controls are open the button is lit and all of it, the battery too, is in the lit button's own colour. The bolt is dark where it
+  lies on the level and light beside it, so it is whole at every level.
 - Settings: the words under the rows are mine. "Buttons" is the drawing's second "Controls" row (two rows had the same name). "Hide
   when not in use" is on or off; the page before it had four choices. The date and the clock have a switch each on their own page.
   The other desktop styles have no bar, so there Menu Bar, Face and the section's name are not listed.

@@ -349,6 +349,7 @@ Settings page is gone; the page of that name, Settings → Menu Bar, now holds t
   current pick, arrow); its designs, previews and options live on a page of their own behind that row (catalog.json, `parent`). A bar
   button's row goes on the Menu Bar page (`BarPage.qml`), never on the island's.
 - [x] The controls button and its panel (2026-12-28): `qi/yemi/bar/ControlsButton.qml`, `qi/yemi/barpanel/`.
+- [x] The battery on that button charges with the owner's own animation, without the growing part (2026-12-28): `qi/yemi/bar/BarBattery.qml`.
 - [x] Settings → Menu Bar holds the new bar's settings (2026-12-28), beside Dynamic Island in one section of the sidebar.
 - [x] Control Center removed (owner, 2026-12-28: "wasted space and wasted code"): the button, panel, editing gallery, Settings page,
   saved layout and pictures. `qi/tools/qi-yemi.py` (CONTROL_CENTER) removes them again after an import. The menus of the bar's
@@ -380,6 +381,8 @@ Resting island:
   the pills on light and dark wallpapers; a click on each still opens the Calendar.
 - [ ] **The bar's controls button**: the Wi-Fi arcs follow the signal; plug in a network cable or a phone (a cable shows); mute (the
   speaker is crossed out); on battery at 20 % or less; Settings → Menu Bar → Background off leaves only the icons.
+- [ ] **The bar's battery, charging**: plug in: it is green at once and does not grow; the shine passes and the bolt beats; full: green
+  and still; unplug: back to the bar's colour at once; also with the controls open, Background off and Colours Dark.
 - [ ] **The controls panel**: open it with the button and close it with a press outside, the button and Esc; press each button (it grows
   into its card, Back returns), hold each one (it switches); Animated buttons off: the simple buttons and sliders. The cards: join a
   Wi-Fi network, also one with a password; connect the earbuds; brightness and Night light; volume and another output; Stay awake;

@@ -1,4 +1,5 @@
 .pragma library
+.import "../notchpower/notchpower.js" as P
 // YEMI-Shell: the Mac style's bar (owner, 2026-12-28; docs/BAR.md): its size, read by the bar, by the space kept free for
 // windows (QuickintoshRoot) and by the resting island, so they always sit on one line; and what its controls button shows.
 // Tests: tests/js/bar.test.js.
@@ -26,7 +27,7 @@ function charge(pct) { return Math.max(1.5, Math.min(16, 16 * (+pct || 0) / 100)
 
 // What sits behind the button. The bar's text can be light or dark (Settings, Colours): a dark text needs a light pill.
 function lum(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
-function needsLightPill(r, g, b) { return lum(r, g, b) < 0.4; }
+function dark(c) { return lum(c.r, c.g, c.b) < 0.4; }
 // The button's two colours. mode: the bar's colour choice (auto, light, dark, custom); bar: the bar's own text colour;
 // lk: the shell's look. Following the wallpaper, the pill is the shell's own dark one with light text. No pill: only the
 // icons, in the bar's text colour, as the date and time are.
@@ -34,13 +35,19 @@ function paint(open, backed, mode, bar, lk) {
     if (open) return backed ? { back: lk.accent, ink: lk.accentInk } : { back: lk.stage, ink: lk.text };
     if (!backed) return { back: "transparent", ink: bar };
     if (mode !== "dark" && mode !== "custom") return { back: lk.stage, ink: lk.text };
-    return { back: needsLightPill(bar.r, bar.g, bar.b) ? "#f3f4f6" : lk.stage, ink: bar };
+    return { back: dark(bar) ? "#f3f4f6" : lk.stage, ink: bar };
 }
 
+// Plugged in the battery is green at once: the owner's own charging colour, or a darker one where the bar's text is dark (on a
+// light pill, on a light wallpaper), so that it can be read. onIt: the bolt's colour on that green.
+var GREEN_DARK = "#0f766e";
+function green(ink) { return dark(ink) ? GREEN_DARK : P.TEAL; }
+function onIt(fill) { return dark(fill) ? "#ffffff" : "#000000"; }
+
 // What the button says to a screen reader.
-function words(net, name, muted, volume, pct) {
+function words(net, name, muted, volume, pct, charging) {
     var out = [net.kind === "cable" ? "Cable connected" : net.off ? "Not connected" : "Wi-Fi " + (name || "connected")];
     out.push(muted ? "sound off" : "volume " + Math.round(volume) + " percent");
-    if (pct >= 0) out.push("battery " + pct + " percent");
+    if (pct >= 0) out.push("battery " + pct + " percent" + (charging ? ", charging" : ""));
     return "Controls: " + out.join(", ");
 }

@@ -126,6 +126,7 @@ bash quickshell/tests/qml/notchawake.sh                # island Stay awake: rule
 bash quickshell/tests/qml/notifpop.sh                  # a notification arriving on the island: drop card (default), glance, stack; banners off
 bash quickshell/tests/qml/bartime.sh                   # Mac style: date and time on the bar or the island, never both; the date opens the island's Calendar; nothing of the old bar is back
 bash quickshell/tests/qml/notchface.sh                 # the island's face on the real resting island (pretend music, call, heat, timer): all 28 expressions, reacts then makes way, looks at the controls, gives way to the clock or battery
+bash quickshell/tests/qml/barbutton.sh                 # the bar's controls button: its battery charging (green at once, shine, bolt, full, no movement), cable, weak, muted, no battery, every background
 bash quickshell/tests/qml/barpanel.sh                  # the bar's controls panel (stand-ins only): both pages, long press, all seven cards, buttons hidden in Settings, no movement
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
 ```

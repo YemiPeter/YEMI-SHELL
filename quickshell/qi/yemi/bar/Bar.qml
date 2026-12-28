@@ -3,6 +3,7 @@
 // before (logo, app menus, tray, a button for each thing) is kept in quickshell/attic/old-bar.
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import qs.qi.services
 import qs.qi.rosa.services as Rosa
 import "../../../modules/island/services" as IslandSvc
@@ -22,6 +23,8 @@ Item {
     readonly property bool islandOver: ShellConfig.options.topbar.notchVisible && Rosa.IslandConfig.s("enabled") && Rosa.IslandConfig.s("barTakeover")
         && !!screen && Rosa.IslandBus.expandedScreens[screen.name] === true
     readonly property bool away: islandOver || overviewVisible
+    // the charging battery stands still when nobody has been there for a while, and while the bar is away or hidden
+    IdleMonitor { id: nobody; enabled: !!bar.model && bar.model.battery.charging; timeout: 90; respectInhibitors: true }
     implicitHeight: B.ZONE
     anchors { top: parent.top; left: parent.left; right: parent.right }
 
@@ -37,6 +40,7 @@ Item {
             objectName: "bar-controls"
             visible: QsSingletons.Flags.barControls
             model: bar.model; barInk: bar.ink; mode: TopBarStyle.colorMode
+            moving: ShellMotion.motionScale > 0 && !nobody.isIdle && !bar.away && bar.y > -bar.height
             open: QsServices.BarControls.opened && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
             onPressed: QsServices.BarControls.toggle(bar.screen ? bar.screen.name : "")
         }

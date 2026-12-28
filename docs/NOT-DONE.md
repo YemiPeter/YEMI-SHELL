@@ -84,10 +84,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
       about 20 ms. `tests/qml/flags-shared.sh` (written again; it had been lost) and `tests/js/flagsfile.test.js` check it.
 - [ ] **`tests/qml/idle-life.sh` was lost** in the revert `56fe468` (2026-12-28): AGENTS.md listed it, the repo does not have it. The
       resting island's own states are checked by `notchrest.sh` and `notchface.sh`; the idle glances and the light sweep have no test.
-- [ ] **The new bar went live without its last checks** (the owner's choice, 2026-12-28). Still to do: a test of its own for the bar's
-      controls button (`qi/yemi/bar/ControlsButton.qml`: cable, weak, muted, battery, Background off); the cable icon with a real
-      network cable or phone (`services/Network.qml` `wired`, only tried with stand-ins); the face's low-battery and controls reaction
-      with the real battery and pointer.
+- [ ] **The new bar went live without its last checks** (the owner's choice, 2026-12-28). Since then the controls button has a test of
+      its own (`tests/qml/barbutton.sh`). Still to do: the cable icon with a real network cable or phone (`services/Network.qml`
+      `wired`, only tried with stand-ins); the face's low-battery and controls reaction with the real battery and pointer; the moment
+      of plugging in and out on the real bar (the charging look was tried with the real battery at 99 %, the rest with a pretend one).
 - [x] **The island's Settings page was taken apart** (2026-12-28, my mistake): the new bar's settings and the island's were built as one
       page with five tabs, live for some hours. The owner wanted two pages in one section (docs/BAR.md). The island's page is back:
       all its 683 parts in the same place as in `5a3ea04`, only the Face row added; their saved settings were never touched.
