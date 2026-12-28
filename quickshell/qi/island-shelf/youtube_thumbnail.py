@@ -93,7 +93,7 @@ def download(ident):
             break
         url = f'https://i.ytimg.com/vi/{ident}/{quality}.jpg'
         try:
-            request = Request(url, headers={'User-Agent':'Quickintosh public artwork', 'Accept':'image/*'})
+            request = Request(url, headers={'User-Agent':'YEMI SHELL public artwork', 'Accept':'image/*'})
             with opener.open(request, timeout=min(1.8,max(.1,deadline-time.monotonic()))) as response:
                 if response.geturl() != url:
                     continue
@@ -179,7 +179,7 @@ def resolve(bus, title, url):
         ident = unique_title_video(owner_profiles(bus),title)
     if not ident:
         return ''
-    cache = Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'quickintosh/youtube-thumbnails'
+    cache = Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'yemi-shell/youtube-thumbnails'
     return cached_thumbnail(ident,cache)
 
 

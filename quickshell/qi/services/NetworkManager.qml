@@ -74,7 +74,7 @@ Singleton {
     }
     FileView {
         id: demo
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/quickintosh-wifi-demo"
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/yemi-shell-wifi-demo"
         blockLoading: true
         watchChanges: true
         onFileChanged: reload()

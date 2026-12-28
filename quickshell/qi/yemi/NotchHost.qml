@@ -1,4 +1,4 @@
-// YEMI-Shell (not imported): hosts Quickintosh's notch (qi/ui/topbar/notch) in
+// YEMI-Shell (not imported): hosts YEMI SHELL's notch (qi/ui/topbar/notch) in
 // a top strip of its own, one per screen, until their menu bar comes in
 // (docs/QUICKINTOSH-IMPORT.md, phase 6). The notch block follows their
 // ui/topbar/TopBar.qml: same sizes, radii, motion curves and fade loaders.

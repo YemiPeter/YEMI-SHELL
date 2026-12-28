@@ -20,7 +20,7 @@ printf 'import QtQuick\nItem { property var hostWindow }\n' > "$tmp/q/qi/ui/topb
 for c in brightnessctl nmcli bluetoothctl wpctl pactl rfkill; do
     printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n' "$c" "$tmp" > "$tmp/bin/$c"; chmod +x "$tmp/bin/$c"
 done
-echo '{"barStyle":"quickintosh","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
+echo '{"barStyle":"mac","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick
 import QtTest
@@ -89,7 +89,7 @@ fail=0
 printf '%s\n' "$out" | grep -E "BARQUICK|yemi/barquick.*(Error|Cannot|not a type)|Failed to load|caused by" | cut -c1-900
 printf '%s\n' "$out" | grep -q "BARQUICK PASS" || fail=1
 # the panel's window and its closing with the other menus
-r="$qs_root/qi/yemi/QuickintoshRoot.qml"
+r="$qs_root/qi/yemi/YemiShellRoot.qml"
 [ "$(grep -c 'quickOpened *= *false' "$r")" -ge 4 ] && grep -q 'BarQuickPanel {' "$r" && grep -q 'onToggleQuick' "$r" && grep -q 'onToggleQuick' "$qs_root/qi/ui/topbar/TopBar.qml" \
     || { echo "the panel is not wired to the bar"; fail=1; }
 [ "$fail" = 0 ] && echo "barquick: ok"

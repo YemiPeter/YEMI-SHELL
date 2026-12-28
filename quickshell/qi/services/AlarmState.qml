@@ -12,7 +12,7 @@ Singleton {
 
     reloadableId: "alarmState"
 
-    readonly property string filePath: Quickshell.env("HOME") + "/.config/quickintosh/core/alarms.json"
+    readonly property string filePath: Quickshell.env("HOME") + "/.config/yemi-shell/core/alarms.json"
     property alias alarms: alarmAdapter.list
 
     property string firingAlarmId: ""

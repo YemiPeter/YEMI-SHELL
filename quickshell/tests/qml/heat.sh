@@ -4,6 +4,7 @@
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"; qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "${tmp:?}"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/services" "$tmp/singletons" "$tmp/scripts" "$tmp/qi/yemi/notchrest" "$tmp/hw/hwmon0" "$tmp/tz"
 sed 's/interval: 5000; repeat/interval: 200; repeat/' "$qs_root/services/Heat.qml" > "$tmp/services/Heat.qml"
 echo "singleton Heat 1.0 Heat.qml" > "$tmp/services/qmldir"

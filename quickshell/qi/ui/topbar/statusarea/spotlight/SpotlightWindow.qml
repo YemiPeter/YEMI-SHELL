@@ -96,7 +96,7 @@ Scope {
         }
         return "\\( " + parts.join(" -o ") + " \\) -prune -o"
     }
-    readonly property string fileIndexCache: "~/.cache/quickintosh/spotlight_file_index.txt"
+    readonly property string fileIndexCache: "~/.cache/yemi-shell/spotlight_file_index.txt"
 
     readonly property int fileIndexHead: 300
     function applyIndexOutput(text) {
@@ -139,7 +139,7 @@ Scope {
     Process {
         id: indexProc
         command: ["bash", "-c",
-            "idx=" + root.fileIndexCache + "; mkdir -p ~/.cache/quickintosh; " +
+            "idx=" + root.fileIndexCache + "; mkdir -p ~/.cache/yemi-shell; " +
             "find ~ " + root.findExcludes + " -type f -printf '%T@ %p\\n' 2>/dev/null | sort -rn | cut -d' ' -f2- > \"$idx\"; head -n " + root.fileIndexHead + " \"$idx\""
         ]
         stdout: StdioCollector { id: indexOut }
@@ -149,7 +149,7 @@ Scope {
     Process {
         id: incrementalIndexProc
         command: ["bash", "-c",
-            "idx=" + root.fileIndexCache + "; mkdir -p ~/.cache/quickintosh; touch \"$idx\"; " +
+            "idx=" + root.fileIndexCache + "; mkdir -p ~/.cache/yemi-shell; touch \"$idx\"; " +
             "new=$(find ~ " + root.findExcludes + " -type f -mmin -6 -printf '%T@ %p\\n' 2>/dev/null | sort -rn | cut -d' ' -f2-); " +
             "if [ -n \"$new\" ]; then " +
             "tmp=$(mktemp); printf '%s\\n' \"$new\" > \"$tmp\"; " +
@@ -270,7 +270,7 @@ Scope {
         var imageB64 = root.toBase64(imageScript)
         var lensB64  = root.toBase64(lensScript)
         clipScriptWriteProc.command = ["bash", "-c",
-            "mkdir -p ~/.cache/quickintosh && " +
+            "mkdir -p ~/.cache/yemi-shell && " +
             "echo " + textB64 + " | base64 -d > ~/.cache/quickshell/spotlight_clip_watch.sh && " +
             "echo " + imageB64 + " | base64 -d > ~/.cache/quickshell/spotlight_clip_watch_img.sh && " +
             "echo " + lensB64 + " | base64 -d > ~/.cache/quickshell/spotlight_lens.sh && " +
@@ -350,7 +350,7 @@ Scope {
     Process {
         id: userActionsProc
         running: true
-        command: ["bash", "-c", "dir=~/.config/quickintosh/spotlight/actions; mkdir -p \"$dir\"; find \"$dir\" -maxdepth 1 -type f -executable -printf '%f\\n' 2>/dev/null | sort"]
+        command: ["bash", "-c", "dir=~/.config/yemi-shell/spotlight/actions; mkdir -p \"$dir\"; find \"$dir\" -maxdepth 1 -type f -executable -printf '%f\\n' 2>/dev/null | sort"]
         stdout: StdioCollector { id: userActionsOut }
         onExited: {
             var lines = userActionsOut.text.trim().split("\n")
@@ -359,7 +359,7 @@ Scope {
                 var fname = lines[i]
                 if (!fname) continue
                 var name = fname.replace(/\.[^.]+$/, "")
-                out.push({ title: name, description: I18n.tr("Action perso: >") + name.toLowerCase(), icon: "system-run", cmd: "~/.config/quickintosh/spotlight/actions/" + fname, keywords: [name.toLowerCase()] })
+                out.push({ title: name, description: I18n.tr("Action perso: >") + name.toLowerCase(), icon: "system-run", cmd: "~/.config/yemi-shell/spotlight/actions/" + fname, keywords: [name.toLowerCase()] })
             }
             root.userActions = out
         }
@@ -550,7 +550,7 @@ Scope {
         var script = "#!/usr/bin/env bash\n" + cmd + "\nstatus=$?\necho\nif [ $status -eq 0 ]; then echo '[terminé]'; else echo \"[erreur, code $status]\"; fi\nread -p 'Appuyez sur Entrée pour fermer'\n"
         var scriptB64 = root.toBase64(script)
         shellExecProc.command = ["bash", "-c",
-            "mkdir -p ~/.cache/quickintosh && echo " + scriptB64 + " | base64 -d > ~/.cache/quickshell/spotlight_shell_run.sh && chmod +x ~/.cache/quickshell/spotlight_shell_run.sh && " +
+            "mkdir -p ~/.cache/yemi-shell && echo " + scriptB64 + " | base64 -d > ~/.cache/quickshell/spotlight_shell_run.sh && chmod +x ~/.cache/quickshell/spotlight_shell_run.sh && " +
             "term=$(command -v foot || command -v kitty || command -v alacritty || command -v wezterm || command -v xterm); " +
             "\"$term\" -e ~/.cache/quickshell/spotlight_shell_run.sh"
         ]
@@ -565,7 +565,7 @@ Scope {
         counts[key] = (counts[key] || 0) + 1
         root.appUsage = counts
         var b64 = root.toBase64(JSON.stringify(counts))
-        usageSaveProc.command = ["sh", "-c", "mkdir -p ~/.cache/quickintosh && echo " + b64 + " | base64 -d > ~/.cache/quickshell/spotlight_app_usage.json"]
+        usageSaveProc.command = ["sh", "-c", "mkdir -p ~/.cache/yemi-shell && echo " + b64 + " | base64 -d > ~/.cache/quickshell/spotlight_app_usage.json"]
         usageSaveProc.running = true
     }
 

@@ -6,6 +6,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/services" "$tmp/modules/pill/Singletons" "$tmp/bin" "$tmp/state/yemi-shell"
 cp "$qs_root/services/Reminders.qml" "$qs_root/services/reminders.js" "$qs_root/services/repeats.js" "$tmp/services/"
 cat > "$tmp/services/OnlineCalendars.qml" <<'QML'

@@ -1,7 +1,7 @@
 // From Quickintosh (GPL-3.0-or-later), components/glass/AnimatedBackdrop.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
 import QtMultimedia
-import Quickintosh.Render
+import YemiShell.Render
 import qs.qi.services
 import qs.qi.components.glass
 Item {

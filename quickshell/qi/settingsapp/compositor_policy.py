@@ -5,7 +5,7 @@ try:
  import native_glass
 except ModuleNotFoundError:
  import importlib.util
- _spec=importlib.util.spec_from_file_location('quickintosh_native_glass',Path(__file__).with_name('native_glass.py'))
+ _spec=importlib.util.spec_from_file_location('yemi_shell_native_glass',Path(__file__).with_name('native_glass.py'))
  native_glass=importlib.util.module_from_spec(_spec);_spec.loader.exec_module(native_glass)
 GLASS_OPTIONS = native_glass.OPTIONS
 from pathlib import Path
@@ -105,7 +105,7 @@ def rule_table(rule,index):
  if any(ord(c)<32 for c in app+title):raise ValueError('Control characters are not supported')
  match={'class':'^'+re.escape(app)+'$','title':'.*'}
  if title:match['title']='^'+re.escape(title)+'$'
- data={'name':'quickintosh-user-'+str(index),'match':match,'enabled':True}
+ data={'name':'yemi-shell-user-'+str(index),'match':match,'enabled':True}
  for k,spec in RULE_FIELDS.items():
   if k in rule:typed(rule[k],spec)
  if 'activeOpacity' in rule or 'inactiveOpacity' in rule:data['opacity']=f"{rule.get('activeOpacity',1):.3f} {rule.get('inactiveOpacity',1):.3f}"
@@ -117,7 +117,7 @@ def rule_commands(rules,previous=0):
  if not isinstance(rules,list) or len(rules)>100:raise ValueError('At most 100 rules are supported')
  commands=[]
  for i in range(max(len(rules),previous)):
-  name='quickintosh-user-'+str(i)
+  name='yemi-shell-user-'+str(i)
   if i<len(rules):
    table=rule_table(rules[i],i);commands.append('hl.window_rule('+lua(table)+')')
    style=rules[i].get('glass','inherit')
@@ -300,9 +300,9 @@ def query(api):
   if isinstance(values.get(key),str):
    parts=values[key].split();values[key]=int(parts[0]) if parts and len(set(parts))==1 else None
  clients=json.loads(api.run(['hyprctl','clients','-j']))
- try:mode=(Path(api.os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(api.os.getuid())))/'quickintosh-window-mode').read_text().strip()
+ try:mode=(Path(api.os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(api.os.getuid())))/'yemi-shell-window-mode').read_text().strip()
  except OSError:mode='tiled'
- return {'windowMode':mode,'values':values,'options':OPTIONS,'rules':read_config(api.HOME/'.config/quickintosh/core/compositor.json').get('rules',[]),
+ return {'windowMode':mode,'values':values,'options':OPTIONS,'rules':read_config(api.HOME/'.config/yemi-shell/core/compositor.json').get('rules',[]),
          'applications':sorted({c.get('class','') for c in clients if c.get('class')}),
          'workspaceNative':native_workspace_values(api), 'windowNative':native_window_values(api), 'hyprimate':hyprimate,'animationFields':HYPRIMATE_FIELDS if hyprimate else []}
 
@@ -310,7 +310,7 @@ def apply_rules(api,rules=None,restore=False):
  path=api.STATE/'compositor-rules-runtime.json';record=api.read_json(path)
  instance=api.os.environ.get('HYPRLAND_INSTANCE_SIGNATURE','')
  if record.get('instance')!=instance:record={'instance':instance,'count':0}
- if rules is None:rules=read_config(api.HOME/'.config/quickintosh/core/compositor.json').get('rules',[])
+ if rules is None:rules=read_config(api.HOME/'.config/yemi-shell/core/compositor.json').get('rules',[])
  if restore:rules=[]
  command=rule_commands(rules,record.get('count',0))
  if command:
@@ -320,7 +320,7 @@ def apply_rules(api,rules=None,restore=False):
 
 def save_rules(api,rules):
  rule_commands(rules)
- previous=read_config(api.HOME/'.config/quickintosh/core/compositor.json')
+ previous=read_config(api.HOME/'.config/yemi-shell/core/compositor.json')
  apply_rules(api,rules)
- api.write_json(api.HOME/'.config/quickintosh/core/compositor.json',dict(previous,rules=rules))
+ api.write_json(api.HOME/'.config/yemi-shell/core/compositor.json',dict(previous,rules=rules))
  return query(api)

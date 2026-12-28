@@ -2,7 +2,7 @@
 from audio_graph import graph as read_graph, links
 import json,os,selectors,signal,subprocess,sys,time,shutil
 from stream_gain import owned_stream
-ROUTER_ID='org.quickintosh.Intelligence.AudioRouter'
+ROUTER_ID='org.yemishell.Intelligence.AudioRouter'
 
 def pactl(*args):
  return subprocess.check_output(['pactl',*map(str,args)],text=True,stderr=subprocess.DEVNULL,timeout=3).strip()
@@ -18,7 +18,7 @@ def run(pid,share=True,listen=False):
   props='"application.id='+ROUTER_ID+' media.role=filter"'
   return load('module-loopback','source='+source,'sink='+sink,'latency_msec=60','rate=48000','source_dont_move=true','sink_dont_move=true','source_output_properties='+props,'sink_input_properties='+props)
  try:
-  output=pactl('get-default-sink');tag='quickintosh_voice_'+str(pid);sink=tag+'_output'
+  output=pactl('get-default-sink');tag='yemi_shell_voice_'+str(pid);sink=tag+'_output'
   sink_id=None
   if not direct:
    load('module-null-sink','sink_name='+sink,'rate=48000','sink_properties=device.description=Inteligence_Voice')
@@ -63,7 +63,7 @@ def run(pid,share=True,listen=False):
     for source in matching:
      pair=(source['id'],target['id'])
      if pair in existing:continue
-     result=subprocess.run(['pw-link','-P','-p',json.dumps({'quickintosh.voice.owner':str(pid)}),str(pair[0]),str(pair[1])],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
+     result=subprocess.run(['pw-link','-P','-p',json.dumps({'yemi-shell.voice.owner':str(pid)}),str(pair[0]),str(pair[1])],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
      if result.returncode==0:direct_links.add(pair)
   def reconcile():
    for row in rows('sink-inputs'):
@@ -107,7 +107,7 @@ def run(pid,share=True,listen=False):
    try:
     graph=json.loads(subprocess.check_output(['pw-dump'],text=True,timeout=3))
     for link in graph:
-     if link.get('type')=='PipeWire:Interface:Link' and str(link.get('info',{}).get('props',{}).get('quickintosh.voice.owner'))==str(pid):
+     if link.get('type')=='PipeWire:Interface:Link' and str(link.get('info',{}).get('props',{}).get('yemi-shell.voice.owner'))==str(pid):
       subprocess.run(['pw-link','-d',str(link['id'])],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
    except (OSError,subprocess.SubprocessError,ValueError):pass
   for kind,records,listing,target in [('source-output',moved,'source-outputs','source'),('sink-input',playback,'sink-inputs','sink')]:

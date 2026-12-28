@@ -44,7 +44,7 @@ Singleton {
         property int workspaceQueryEpoch: 0
         onRunningChanged: if (running) workspaceQueryEpoch = root.workspaceEpoch
 
-        command:[(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "$out/.missing/quickintoshQuery/bin/quickintosh-query" : "hyprctl"),"clients","-j"]
+        command:[(Quickshell.env("YEMI_SHELL_ISOLATED")==="1" ? "$out/.missing/yemiShellQuery/bin/yemi-shell-query" : "hyprctl"),"clients","-j"]
         onFinished:text=>{
                 try{
                     const data=JSON.parse(text),signature=JSON.stringify(data)
@@ -70,7 +70,7 @@ Singleton {
         id: monitorQuery
         queries: ["monitors"]
         onExited:if(root.monitorQueryAgain){root.monitorQueryAgain=false;Qt.callLater(function(){monitorQuery.running=true})}
-        command: [(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "$out/.missing/quickintoshQuery/bin/quickintosh-query" : "hyprctl"), "monitors", "-j"]
+        command: [(Quickshell.env("YEMI_SHELL_ISOLATED")==="1" ? "$out/.missing/yemiShellQuery/bin/yemi-shell-query" : "hyprctl"), "monitors", "-j"]
         onFinished:text=>{
                 try { const data=JSON.parse(text);if(JSON.stringify(data)!==JSON.stringify(root.monitorSnapshots))root.monitorSnapshots=data }
                 catch (error) { console.warn("Glass monitor query:", error) }

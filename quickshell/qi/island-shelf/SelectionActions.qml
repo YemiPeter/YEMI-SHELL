@@ -20,7 +20,7 @@ PanelWindow{
  anchors{left:true;top:true}
  margins.left:Math.round(Math.max(4,Math.min(screen.width-width-4,ShelfState.selectionPosition.x-screen.x+8)))
  margins.top:Math.round(Math.max(4,Math.min(screen.height-height-4,ShelfState.selectionPosition.y-screen.y+16)))
- WlrLayershell.namespace:'quickintosh-selection-actions';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+ WlrLayershell.namespace:'yemi-shell-selection-actions';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
  mask:Region{item:body;radius:22}
  Item{id:body;anchors.fill:parent;opacity:backdrop.captureSettled || !RenderingState.glassEnabled ? 1:0;Behavior on opacity{NumberAnimation{duration:80}}
   LiquidGlassBackdrop{id:backdrop;element:'menus';ready:win.visible;instantReveal:true;wallpaperPath:GlassWallpaper.path;screenSize:Qt.size(win.screen.width,win.screen.height);monitorName:win.screen.name;windowPosition:Qt.point(win.margins.left,win.margins.top);captureWindows:ShellConfig.options.glass.captureWindows;captureInterval:ShellConfig.options.glass.captureIntervalMs;blurRadius:26}

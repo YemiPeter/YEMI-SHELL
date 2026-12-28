@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Builds rosa's islandd (Rust, GPL-3.0) the way Quickintosh's Nix build does (modules/rice.nix,
+# Builds rosa's islandd (Rust, GPL-3.0) the way YEMI SHELL's Nix build does (modules/rice.nix,
 # rosaIslandd: their two patches, default features, so no Jarvis voice assistant) and installs it
 # to ~/.local/share/yemi-shell/bin/islandd, where qi/rosa/services read it. Needs cargo; the first
 # build downloads its crates from crates.io into ~/.cargo.
-#   bash quickshell/qi/tools/build-islandd.sh <rosa checkout @ 1944500> <quickintosh checkout>
+#   bash quickshell/qi/tools/build-islandd.sh <rosa checkout @ 1944500> <yemi-shell checkout>
 set -euo pipefail
-rosa="${1:?rosa checkout}"; qi="${2:?quickintosh checkout}"
+rosa="${1:?rosa checkout}"; qi="${2:?yemi-shell checkout}"
 work="${XDG_CACHE_HOME:-$HOME/.cache}/yemi-qi/islandd-build"
 dest="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/bin"
 rm -rf "$work"; mkdir -p "$work" "$dest"

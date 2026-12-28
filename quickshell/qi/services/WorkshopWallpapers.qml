@@ -80,7 +80,7 @@ Singleton {
     property var afterInstall: null
     property var download: null
     readonly property string tools: (Quickshell.shellDir + "/qi") + "/tools/engine/"
-    readonly property string bin: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/quickintosh/engine/package/bin/"
+    readonly property string bin: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/yemi-shell/engine/package/bin/"
     function scan() {
         if (scanner.running) {rescan=true;return}
         scanner.command = ["/usr/bin/python3",tools+"catalog.py"].concat(WallpaperSettings.options.engineFolders)

@@ -12,7 +12,7 @@ def foreground(rgb):
 
 def sample(path,screens):
     expanded=os.path.expanduser(urllib.parse.unquote(path[7:]) if path.startswith('file://') else path)
-    try:expanded=str(palette_image(expanded,Path.home()/'.local/state/quickintosh/theming/video-frames'))
+    try:expanded=str(palette_image(expanded,Path.home()/'.local/state/yemi-shell/theming/video-frames'))
     except (OSError,ValueError,subprocess.SubprocessError):return {'path':path,'screens':{}}
     out={}
     for screen in screens:

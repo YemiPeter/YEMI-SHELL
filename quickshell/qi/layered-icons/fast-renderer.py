@@ -6,7 +6,7 @@ relief and specular fields. Original source content hashes invalidate schemas.
 import os,sys,json,hashlib,time,threading,collections,subprocess,io
 from pathlib import Path
 from urllib.parse import unquote,urlparse
-CACHE=Path.home()/'.cache/quickintosh/icon-materials-v2';CACHE.mkdir(parents=True,exist_ok=True)
+CACHE=Path.home()/'.cache/yemi-shell/icon-materials-v2';CACHE.mkdir(parents=True,exist_ok=True)
 RSVG=sys.argv[1];SIZE=192;VERSION='material-schema-8'
 lock=threading.Condition();output_lock=threading.Lock();queue=collections.deque();epoch=None;stopping=False;prepared=collections.OrderedDict()
 try:

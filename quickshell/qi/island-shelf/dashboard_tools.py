@@ -27,7 +27,7 @@ def mapping(value):
 
 class DashboardTools:
     def __init__(self, root=None):
-        self.root=Path(root or Path.home()/'.local/state/quickintosh/dashboard-tools')
+        self.root=Path(root or Path.home()/'.local/state/yemi-shell/dashboard-tools')
         self.path=self.root/'preferences.json'
         self.deadline=time.monotonic()+45
     def load(self):
@@ -64,8 +64,8 @@ class DashboardTools:
         args=[binary]
         if remove:args+=['clear']
         elif value is None:args+=['lookup']
-        else:args+=['store','--label=Quickintosh shelf '+tool]
-        args+=['application','quickintosh-shelf','item',tool]
+        else:args+=['store','--label=YEMI SHELL shelf '+tool]
+        args+=['application','yemi-shell-shelf','item',tool]
         try:r=subprocess.run(args,input=value,text=True,capture_output=True,timeout=10)
         except subprocess.TimeoutExpired:raise ValueError('Unlock your login keyring before saving credentials.') from None
         if value is not None and r.returncode:raise ValueError('The login keyring did not save the credential.')
@@ -80,7 +80,7 @@ class DashboardTools:
         # Only adapters construct URLs; no arbitrary URL fetch action is exposed.
         remaining=self.deadline-time.monotonic()
         if remaining<=0:raise ValueError('Provider refresh time limit reached.')
-        request=Request(url,data=None if payload is None else json.dumps(payload).encode(),headers=dict({'User-Agent':'Quickintosh-Shelf/1.0','Accept':'application/json'},**(headers or {})))
+        request=Request(url,data=None if payload is None else json.dumps(payload).encode(),headers=dict({'User-Agent':'YEMI-SHELL-Shelf/1.0','Accept':'application/json'},**(headers or {})))
         try:
             with urlopen(request,timeout=min(12,remaining)) as response:
                 raw=response.read(2_000_001)

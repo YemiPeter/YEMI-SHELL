@@ -5,7 +5,7 @@ import Quickshell
 import Quickshell.Io
 
 // YEMI-Shell: the island's capture tools (owner, 2026-12-26), with the native tools only, so no second overlay
-// opens over the island (the Quickintosh capture overlay did, and needed Esc to leave):
+// opens over the island (the YEMI SHELL capture overlay did, and needed Esc to leave):
 //   record  scripts/screen-record.sh (slurp + wf-recorder); rosa's recording pill shows it while it runs
 //   colour  hyprpicker: one click on any pixel, copied as #RRGGBB
 // It lives here, not in the island card, so a pick finishes after the island has folded away.

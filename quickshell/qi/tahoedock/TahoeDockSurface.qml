@@ -80,7 +80,7 @@ Scope {
    exclusionMode:ExclusionMode.Ignore
    color:"transparent"
    mask:Region{}
-   WlrLayershell.namespace:"quickintosh-dock-drag"
+   WlrLayershell.namespace:"yemi-shell-dock-drag"
    WlrLayershell.layer:WlrLayer.Overlay
    WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
    DockTile {
@@ -235,13 +235,13 @@ Scope {
   else if(destination==='recent')send({action:'recentDrop',urls:urls})
   else QuickLookState.transfer(urls,destination,operation)
  }
- function operationFor(drop){const fmt='application/x-quickintosh-file-action';const value=drop.formats.indexOf(fmt)!==-1 ? drop.getDataAsString(fmt):'';return ['copy','move','link'].includes(value) ? value:drop.proposedAction===Qt.MoveAction ? 'move':drop.proposedAction===Qt.LinkAction ? 'link':'copy'}
+ function operationFor(drop){const fmt='application/x-yemi-shell-file-action';const value=drop.formats.indexOf(fmt)!==-1 ? drop.getDataAsString(fmt):'';return ['copy','move','link'].includes(value) ? value:drop.proposedAction===Qt.MoveAction ? 'move':drop.proposedAction===Qt.LinkAction ? 'link':'copy'}
  function fileAction(operation,entries,name,destination){
   const paths=entries.map(e=>e.trashUri || e.path)
   if(operation==='open'){QuickLookState.show(entries.map(e=>e.path),0,'stack')}
   else if(operation==='preview'){QuickLookState.show(entries.map(e=>e.path),0,'stack')}
   else if(operation==='chooseApp' && entries.length){QuickLookState.send({action:'chooseApp',path:entries[0].path});root.stackOpen=false}
-  else if(operation==='reveal'){Quickshell.execDetached(['quickintosh-finder','--select'].concat(paths));root.stackOpen=false}
+  else if(operation==='reveal'){Quickshell.execDetached(['yemi-shell-finder','--select'].concat(paths));root.stackOpen=false}
   else if(operation==='removeRecent'){send({action:'removeRecentFiles',paths:entries.map(e=>e.path)});stackRefresh.restart();previewsDelay.restart()}
   else QuickLookState.fileAction(operation,paths,name,destination)
  }
@@ -266,7 +266,7 @@ Scope {
    const hidden=entry.instances.filter(w=>!WindowManager.rank(w.wsName))
    const appHidden=hidden.find(w=>/^0x[0-9a-f]+$/i.test(w.address) && String(w.wsName).startsWith('special:hidden_') && !controller.hiddenDestinations[w.address])
    if(appHidden && WindowManager.macKeys){
-    Quickshell.execDetached(['hyprctl','eval','local s=hl._quickintoshMacState;if s and s.unhide then s.unhide('+JSON.stringify(appHidden.address)+') end'])
+    Quickshell.execDetached(['hyprctl','eval','local s=hl._yemiShellMacState;if s and s.unhide then s.unhide('+JSON.stringify(appHidden.address)+') end'])
     return
    }
    if(hidden.length){controller.cycleWindow(entry.key,hidden);return}
@@ -367,7 +367,7 @@ Scope {
   implicitWidth:1;implicitHeight:1
   color:"transparent"
   mask:Region{}
-  WlrLayershell.namespace:"quickintosh:dock-inset"
+  WlrLayershell.namespace:"yemi-shell:dock-inset"
   exclusiveZone:options.hoverToReveal || controller.fullscreenActive ? 0 : root.thickness+8
  }
  PanelWindow {
@@ -510,7 +510,7 @@ DropArea{id:stackDrop;anchors.fill:parent;enabled:slot.modelData.kind==='stack'
        onPositionChanged:drag=>root.trackDrag(trashDrop,drag)
        onExited:root.finishDragLens()
        onEntered:drag=>{root.trackDrag(trashDrop,drag);drag.accepted=drag.hasUrls && drag.urls.every(u=>String(u).startsWith('file://')) && (drag.supportedActions & Qt.MoveAction)!==0;if(drag.accepted){root.revealed=true;hideDelay.stop()}}
-       onDropped:drop=>{root.finishDragLens();if(drop.hasUrls && drop.urls.every(u=>String(u).startsWith('file://')) && (drop.supportedActions & Qt.MoveAction)!==0){root.send({action:'trash',urls:drop.urls.map(u=>u.toString())});if(drop.formats.indexOf('application/x-quickintosh-desktop')!==-1)DesktopFiles.clearSelection();drop.accept(Qt.MoveAction)}else drop.accepted=false}
+       onDropped:drop=>{root.finishDragLens();if(drop.hasUrls && drop.urls.every(u=>String(u).startsWith('file://')) && (drop.supportedActions & Qt.MoveAction)!==0){root.send({action:'trash',urls:drop.urls.map(u=>u.toString())});if(drop.formats.indexOf('application/x-yemi-shell-desktop')!==-1)DesktopFiles.clearSelection();drop.accept(Qt.MoveAction)}else drop.accepted=false}
       }
       Rectangle{anchors.centerIn:tile;width:root.actualSize+10;height:width;radius:12;color:'#26ffffff';border.color:'#28ffffff';border.width:1;visible:false}
       DockTooltip{visible:!resizeArea.resizing && root.hoverLabel!=='' && root.hoveredIndex===slot.index && !root.dockDragging && !trashDrop.containsDrag;text:root.label(slot.modelData);position:root.options.position;pointerX:width/2-shift

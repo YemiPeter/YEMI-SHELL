@@ -34,7 +34,7 @@ Singleton {
 
     FileView {
         id: file
-        path: (Quickshell.env("HOME") + "/.config/quickintosh/rosa/" + "notification-history.json")
+        path: (Quickshell.env("HOME") + "/.config/yemi-shell/rosa/" + "notification-history.json")
         blockLoading: true
         watchChanges: false
 

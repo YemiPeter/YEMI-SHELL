@@ -85,13 +85,13 @@ bash quickshell/tests/qml/bar-style-startup.sh          # no pill flash at start
 bash quickshell/tests/qml/launcher-adapters.sh          # island launcher state and wallpapers on Walls
 bash quickshell/tests/qml/launcher-load.sh              # island launcher window and pages load
 bash quickshell/tests/qml/dock-load.sh                  # island dock shelf and its hover wave
-bash quickshell/tests/qml/qi-foundation.sh              # Quickintosh layer (qi/): motion, theme, settings, glass
+bash quickshell/tests/qml/qi-foundation.sh              # YEMI SHELL layer (qi/): motion, theme, settings, glass
                                                          #   (needs the native plugin: qi/tools/build-native.sh)
 bash quickshell/tests/qml/qi-services.sh                # qi services use ours (player, night light, keep awake...)
-bash quickshell/tests/qml/qi-island.sh                  # Quickintosh notch as the island: dashboard, keys, notifications
+bash quickshell/tests/qml/qi-island.sh                  # YEMI SHELL notch as the island: dashboard, keys, notifications
 bash quickshell/tests/qml/qi-settings.sh                # Settings window (qi-settings.qml): pages load, backend refuses system changes
 bash quickshell/tests/qml/qi-rosa.sh                    # Rosa's island: every rosa/shelf file compiles, brightness bridge, no Jarvis
-bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ compiles (the Quickintosh desktop style)
+bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ compiles (the Mac desktop style)
 bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two programs: quick changes stay, the other's arrive, unknown settings are kept
 bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style Home (docs/ISLAND-DASHBOARD.md): top row parts load
 bash quickshell/tests/qml/notchosd.sh                  # island volume/brightness: 16-step strip from keys, side pill from the island
@@ -142,6 +142,12 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 
 ## Key architecture (so you do not have to rediscover it)
 
+- **The name is YEMI SHELL everywhere (owner, 2026-12-28).** What was called YEMI SHELL is renamed by `qi/tools/rename.py`
+  (on screen, folders `~/.config|.local/state|.cache/yemi-shell`, window names, `YEMI_SHELL_*`, the plugin `YemiShell.Render`;
+  the desktop style's value is `mac`). `qi-yemi.py` runs it first, so run that after any import. Only the credits keep the
+  old name (GPL-3.0: file headers, `qi/NOTICE`, licences). `tests/test_names.py` checks it.
+- **Tests never use the real home:** every `tests/qml/*.sh` sources `throwaway-home.inc` right after making `$tmp`.
+
 - **One look for the whole shell (2026-12-26):** `singletons/Look.qml` holds the colours, corners and shadows every
   surface uses (its surfaces come from `IslandTint`, so the island material changes them all), and `quickshell/look/`
   holds the shared parts that read only from it (Card, Section, Choice, PickRow, Toggle, SwitchTile, LinkRow, Slider, Key). New UI on the island, in
@@ -180,7 +186,7 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 ## Known open items (full list in `docs/NOT-DONE.md`)
 
 Main work from the 2026-12-22 review (details in `docs/NOT-DONE.md`, "From the full review"):
-Quickintosh code calls tools under a hard-coded `/home/yemi/.cache/yemi-qi/...` that does not exist;
+Code in `qi/` calls tools under a hard-coded `/home/yemi/.cache/yemi-qi/...` that does not exist;
 the installer knows nothing of `islandd`, the native plugin, the patched Quickshell or the service.
 Older open items: tray not in the bar; multi-monitor and Niri untested; installer never run on a fresh
 machine; Media/Osd/Pill still carry their own copies of the player-pick rule; the AltSwitcher state machine

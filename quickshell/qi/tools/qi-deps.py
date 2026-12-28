@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""List what the imported Quickintosh files (quickshell/qi) still need from an assembled tree.
+"""List what the imported YEMI SHELL files (quickshell/qi) still need from an assembled tree.
 
     python3 qi/tools/qi-deps.py <assembled tree>
 

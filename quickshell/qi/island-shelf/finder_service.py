@@ -13,8 +13,8 @@ def main():
     values=selection(os.environ,[a for a in sys.argv[1:] if a!='--floating'])
     if not values:return 0
     encoded=base64.b64encode(json.dumps(values,ensure_ascii=True).encode()).decode()
-    result=subprocess.run(['quickintosh','ipc','call','shelf','addFloatingFiles' if floating else 'addFiles',encoded],capture_output=True,text=True,timeout=15)
-    if result.returncode:raise RuntimeError('Could not reach the Quickintosh file tray')
+    result=subprocess.run(['yemi-shell','ipc','call','shelf','addFloatingFiles' if floating else 'addFiles',encoded],capture_output=True,text=True,timeout=15)
+    if result.returncode:raise RuntimeError('Could not reach the YEMI SHELL file tray')
     return 0
 
 if __name__=='__main__':

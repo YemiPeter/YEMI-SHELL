@@ -22,7 +22,7 @@ PanelWindow {
  visible:opened
  anchors{left:true;right:true;top:true;bottom:true}
  color:'transparent';exclusiveZone:-1
- WlrLayershell.namespace:'quickintosh:dock-confirm';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive
+ WlrLayershell.namespace:'yemi-shell:dock-confirm';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive
  GlassBackdrop{element:'menus'}
  readonly property color foreground:Theme.isLight ? '#202127':'#f7f7fa'
  MouseArea{anchors.fill:parent;onClicked:window.cancelled()}

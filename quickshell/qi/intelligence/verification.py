@@ -20,7 +20,7 @@ class Verification(QMainWindow):
   self.requests=PrivateRequests(connection,self.profile);self.profile.setUrlRequestInterceptor(self.requests)
   self.view.setPage(QWebEnginePage(self.profile,self.view));self.setCentralWidget(self.view)
   base=QUrl('http://127.0.0.1:'+str(connection['port']))
-  cookie=QNetworkCookie(b'quickintosh_access',connection['access'].encode());cookie.setHttpOnly(True);cookie.setPath('/');self.profile.cookieStore().setCookie(cookie,base)
+  cookie=QNetworkCookie(b'yemi_shell_access',connection['access'].encode());cookie.setHttpOnly(True);cookie.setPath('/');self.profile.cookieStore().setCookie(cookie,base)
   self.view.setUrl(base.resolved(QUrl('/verification.html?lang='+shell_language())))
 if __name__=='__main__':
  app=QApplication(sys.argv);window=Verification(ensure());window.show();sys.exit(app.exec())

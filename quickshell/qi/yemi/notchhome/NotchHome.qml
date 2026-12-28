@@ -10,7 +10,7 @@
 //          comes near that corner and tuck back in after it leaves; a click on the arrow pins them out.
 // Body, left column: now playing (the shell's active player, as the pill and media keys pick it) and the
 // month calendar (today circled, a dot under days with an event from the pill's Events). Middle column:
-// weather (rosa's WeatherState, handed in by rosa's dashboard as `weather`; Quickintosh's colour weather
+// weather (rosa's WeatherState, handed in by rosa's dashboard as `weather`; YEMI SHELL's colour weather
 // pictures) and Up Next (the pill's Events: the next three, a Join button for a meeting link). The
 // Right column: the timer (rosa's Timers, handed in as `timers`, so a timer started here also counts down
 // in rosa's resting island): 5m / 15m / 25m chips, then the countdown with pause and cancel, then

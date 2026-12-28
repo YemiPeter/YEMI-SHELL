@@ -684,7 +684,7 @@ onWheel: function(event) {
                     if(!drop.hasUrls)return
                     const operation=DesktopFiles.dropOperation(drop)
                     if(!operation){drop.accepted=false;return}
-                    if(drop.formats.indexOf("application/x-quickintosh-desktop")!==-1 && operation==='move' && DesktopFiles.selection.length){
+                    if(drop.formats.indexOf("application/x-yemi-shell-desktop")!==-1 && operation==='move' && DesktopFiles.selection.length){
                         stage.dropIcon(DesktopFiles.nameOfPath(DesktopFiles.selection[0]),drop.x,drop.y)
                         drop.accept(Qt.MoveAction);return
                     }

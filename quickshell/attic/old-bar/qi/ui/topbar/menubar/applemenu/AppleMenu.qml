@@ -21,7 +21,7 @@ Item {
     FontMetrics{id:appleLabelMetrics;font.family:"SF Pro Text";font.pixelSize:13}
     readonly property int menuWidth:{
         let width=MenuBarMetrics.actionMenuWidth
-        for(const key of ['About Quickintosh','System Settings…','Apps','Installateur Quickintosh…','Recent Items','Force Quit…','Sleep','Restart…','Shut Down…','Log Out…','Lock Screen'])
+        for(const key of ['About YEMI SHELL','System Settings…','Apps','Installateur YEMI SHELL…','Recent Items','Force Quit…','Sleep','Restart…','Shut Down…','Log Out…','Lock Screen'])
             width=Math.max(width,Math.ceil(appleLabelMetrics.advanceWidth(I18n.tr(key))+102))
         return width
     }
@@ -196,7 +196,7 @@ Item {
         spacing: 2
 
         MenuRow {
-            label: I18n.tr('About Quickintosh')
+            label: I18n.tr('About YEMI SHELL')
             icon: "branding/about-laptop.png"
             onActivated: {
                 root.openAbout()
@@ -224,7 +224,7 @@ Item {
         }
 
         MenuRow {
-            label: I18n.tr("Installateur Quickintosh…")
+            label: I18n.tr("Installateur YEMI SHELL…")
             icon: "dropdown/installer.svg"
             onActivated: {
                 InstallerLauncher.open("")

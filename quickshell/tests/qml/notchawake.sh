@@ -12,6 +12,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 cp -a "$qs_root/." "$tmp/"
 cp "$qs_root/tests/qml/fakes/services/IdleInhibitor.qml" "$tmp/services/IdleInhibitor.qml"   # never the real switch

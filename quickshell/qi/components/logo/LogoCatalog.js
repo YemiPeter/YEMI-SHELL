@@ -6,12 +6,12 @@ var SIZE = 512
 
 // "mono" marks are a single colour by design and follow the text around them.
 var presets = [
-    {key: "quickintosh", name: "Quickintosh", file: "components/logo/quickintosh.png", mono: true},
+    {key: "yemi-shell", name: "YEMI SHELL", file: "components/logo/yemi-shell.png", mono: true},
     {key: "linux", name: "Linux", file: "assets/pngs/linux-logo.png", mono: true}
 ]
 
 function effectiveType(type) {
-    return type === "image" || type === "linux" ? type : "quickintosh"
+    return type === "image" || type === "linux" ? type : "yemi-shell"
 }
 
 function url(path) {
@@ -22,7 +22,7 @@ function maxBarSize(type) {
     return type === "linux" ? 20 : 28
 }
 
-// Older choices resolve to Quickintosh without modifying the stored source.
+// Older choices resolve to YEMI SHELL without modifying the stored source.
 function source(options, shell, inBar = false, pixels = 0, home = "") {
     const type = effectiveType(options && options.logoType)
     if (type === "image" && options.logoSource) {

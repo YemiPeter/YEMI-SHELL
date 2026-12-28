@@ -159,10 +159,10 @@ class ActivityStore:
                 if status=='active':events.append(dict(common,data=data))
                 afk.append(dict(common,data={'status':'afk' if status=='idle' else 'not-afk'}))
         buckets={}
-        for name,kind,items in [('quickintosh-window','currentwindow',events),('quickintosh-afk','afkstatus',afk)]:
-            buckets[name]={'id':name,'name':name,'type':kind,'client':'quickintosh','hostname':'local','created':datetime.now(timezone.utc).isoformat(),'events':items}
+        for name,kind,items in [('yemi-shell-window','currentwindow',events),('yemi-shell-afk','afkstatus',afk)]:
+            buckets[name]={'id':name,'name':name,'type':kind,'client':'yemi-shell','hostname':'local','created':datetime.now(timezone.utc).isoformat(),'events':items}
         # Same bucket/event JSON structure as ActivityWatch exports; no web service required.
-        fd,tmp=tempfile.mkstemp(prefix='.quickintosh-activity-',dir=destination.parent)
+        fd,tmp=tempfile.mkstemp(prefix='.yemi-shell-activity-',dir=destination.parent)
         try:
             with os.fdopen(fd,'w') as out:json.dump({'buckets':buckets},out,ensure_ascii=False)
             os.replace(tmp,destination)

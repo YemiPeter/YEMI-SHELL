@@ -49,10 +49,10 @@ var KIND_GLYPH = { bluetooth: "\u{f02cb}", hdmi: "\u{f0379}", usb: "\u{f02cb}", 
 function kindLine(k) { return KIND_LINE[k] || KIND_LINE.speaker; }
 function kindGlyph(k) { return KIND_GLYPH[k] || KIND_GLYPH.speaker; }
 
-// An app's name as the owner reads it: rosa calls the shell's own sounds "Quickintosh".
+// An app's name as the owner reads it: rosa calls the shell's own sounds "YEMI SHELL".
 function appName(group) {
     var n = group ? String(group.name || "") : "";
-    return n === "Quickintosh" ? "Shell sounds" : (n || "App");
+    return n === "YEMI SHELL" ? "Shell sounds" : (n || "App");
 }
 // Volumes: 0..1, or 0..2 with the boost on.
 function maxVolume(boost) { return boost ? 2 : 1; }

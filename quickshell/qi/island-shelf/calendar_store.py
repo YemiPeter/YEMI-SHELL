@@ -128,7 +128,7 @@ def create_synced_item(event):
  priority=event.get('priority',0)
  if type(priority) is not int or priority not in (0,1,2,3):raise ValueError('Choose a valid priority')
  calendar=Calendar()
- calendar.add('PRODID','-//Quickintosh//Calendar//EN')
+ calendar.add('PRODID','-//YEMI SHELL//Calendar//EN')
  calendar.add('VERSION','2.0')
  todo=Event() if event.get('kind')=='event' else Todo()
  identifier=str(uuid.uuid4())
@@ -143,7 +143,7 @@ def create_synced_item(event):
  calendar.add_component(todo)
  temporary=None
  try:
-  with tempfile.NamedTemporaryFile(dir=agenda['directory'],prefix='.quickintosh-',delete=False) as stream:
+  with tempfile.NamedTemporaryFile(dir=agenda['directory'],prefix='.yemi-shell-',delete=False) as stream:
    temporary=Path(stream.name)
    stream.write(calendar.to_ical())
    stream.flush()
@@ -158,7 +158,7 @@ def update_synced_item(event):
  row=next((item for item in rows if item['id']==event.get('id')),None)
  if row is None:raise ValueError('Task no longer exists. Refresh the calendar.')
  path=row['path']
- with path.with_suffix(path.suffix+'.quickintosh-lock').open('a') as lock:
+ with path.with_suffix(path.suffix+'.yemi-shell-lock').open('a') as lock:
   fcntl.flock(lock,fcntl.LOCK_EX)
   data=path.read_bytes()
   if hashlib.sha256(data).hexdigest()!=event.get('revision'):
@@ -199,7 +199,7 @@ def update_synced_item(event):
     todo.add('COMPLETED',datetime.now(timezone.utc))
   temporary=None
   try:
-   with tempfile.NamedTemporaryFile(dir=path.parent,prefix='.quickintosh-',delete=False) as stream:
+   with tempfile.NamedTemporaryFile(dir=path.parent,prefix='.yemi-shell-',delete=False) as stream:
     temporary=Path(stream.name)
     stream.write(calendar.to_ical())
     stream.flush()
@@ -211,7 +211,7 @@ def update_synced_item(event):
 
 class CalendarStore:
  def __init__(self,root=None):
-  self.root=Path(root or Path.home()/'.local/state/quickintosh/island-shelf');self.root.mkdir(mode=0o700,parents=True,exist_ok=True)
+  self.root=Path(root or Path.home()/'.local/state/yemi-shell/island-shelf');self.root.mkdir(mode=0o700,parents=True,exist_ok=True)
   self.db=sqlite3.connect(self.root/'calendar.sqlite',timeout=3);self.db.row_factory=sqlite3.Row
   self.db.execute('PRAGMA foreign_keys=ON');self.db.executescript('''CREATE TABLE IF NOT EXISTS lists(id TEXT PRIMARY KEY,name TEXT NOT NULL,color TEXT NOT NULL,visible INTEGER NOT NULL DEFAULT 1);
 CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY,list_id TEXT NOT NULL REFERENCES lists(id),kind TEXT NOT NULL,title TEXT NOT NULL,day TEXT NOT NULL,time TEXT NOT NULL,end_day TEXT NOT NULL,end_time TEXT NOT NULL,all_day INTEGER NOT NULL,completed INTEGER NOT NULL DEFAULT 0,priority INTEGER NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT '',revision INTEGER NOT NULL DEFAULT 1);

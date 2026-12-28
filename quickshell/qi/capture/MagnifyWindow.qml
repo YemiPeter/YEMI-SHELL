@@ -16,7 +16,7 @@ PanelWindow {
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     anchors { left:true; right:true; top:true; bottom:true }
-    WlrLayershell.namespace: 'quickintosh:magnify'
+    WlrLayershell.namespace: 'yemi-shell:magnify'
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     property real zoom: 2

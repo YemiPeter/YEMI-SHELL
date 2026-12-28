@@ -15,9 +15,9 @@ Singleton{
   command:['sh','-c','for b in /sys/class/power_supply/*; do [ "$(cat "$b/type" 2>/dev/null)" = Battery ] && [ "$(cat "$b/scope" 2>/dev/null)" != Device ] && exit 0; done; exit 1']
   onExited:code=>root.internalBattery=code===0
  }
- // YEMI-Shell: pages shown. Quickintosh style (Flags.barStyle): all of theirs, like upstream when
- // Quickintosh is the active desktop. Pill and island styles: SETTINGS_PAGES (qi/tools/qi-yemi.py).
- readonly property bool allPages:QsSingletons.Flags.barStyle==="quickintosh"
+ // YEMI-Shell: pages shown. Mac style (Flags.barStyle): all of theirs, like upstream when
+ // YEMI SHELL is the active desktop. Pill and island styles: SETTINGS_PAGES (qi/tools/qi-yemi.py).
+ readonly property bool allPages:QsSingletons.Flags.barStyle==="mac"
  readonly property var yemiPages:['appearance','notifications','sound','sound-advanced','focus','wifi','bluetooth','weather','about','island']
  readonly property var pages:rawPages.filter(page=>allPages || yemiPages.includes(page.id)).map(page=>{
   const desktop=page.id==='battery' && !hasBattery

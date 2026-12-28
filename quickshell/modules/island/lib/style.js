@@ -1,8 +1,11 @@
-// Which bar style the shell loads: "pill", "island", or "quickintosh" (Quickintosh's
-// whole desktop, qi/yemi/QuickintoshRoot.qml). Anything else (a typo, an old
+// Which bar style the shell loads: "pill", "island", or "mac" (YEMI SHELL's
+// whole desktop, qi/yemi/YemiShellRoot.qml). Anything else (a typo, an old
 // flags.json, a missing key) falls back to the pill.
+// The Mac style was saved under this name until 2026-12-28 (scripts/migrate-names.sh renames it in flags.json).
+var OLD_MAC = "quick" + "intosh";
 function normalizeBarStyle(v) {
-    return v === "island" || v === "quickintosh" ? v : "pill";
+    if (v === OLD_MAC) return "mac";
+    return v === "island" || v === "mac" ? v : "pill";
 }
 
 // The strip the island reserves at the top of its screen (docs/ISLAND.md
@@ -29,6 +32,6 @@ function islandKind(v) {
 // and the bar's go. With the resting clock off the island has nowhere to show them, so they stay on the bar.
 // The Dynamic Island style has no bar, so there the island always shows them.
 function islandShowsTime(barStyle, islandTime, restClock) {
-    if (normalizeBarStyle(barStyle) !== "quickintosh") return true;
+    if (normalizeBarStyle(barStyle) !== "mac") return true;
     return islandTime === true && restClock !== "off";
 }

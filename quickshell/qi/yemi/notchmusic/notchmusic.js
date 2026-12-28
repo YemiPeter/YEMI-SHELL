@@ -4,7 +4,7 @@
 // output. The output key opens the volume and the speakers under the card; the lyrics key opens a panel
 // beside it. Plain logic here so Node can test it (tests/js/notchmusic.test.js).
 
-var CARD_W = 376        // the card itself; with the padding exactly the Quickintosh player's 420 x 162 (owner)
+var CARD_W = 376        // the card itself; with the padding exactly the YEMI SHELL player's 420 x 162 (owner)
 var CARD_H = 118
 var CARD_SQ = 210      // the card squeezed beside the lyrics (title cut, output hidden)
 var LYRICS_W = 290      // the lyrics panel beside it (with the divider)
@@ -85,7 +85,7 @@ function lineOpacity(index, current) {
     return d === 0 ? 1 : d === 1 ? 0.35 : d === 2 ? 0.15 : 0
 }
 
-var RADIUS = 32         // the corners, as the Quickintosh player (rosa's own rule rounds up to 52)
+var RADIUS = 32         // the corners, as the YEMI SHELL player (rosa's own rule rounds up to 52)
 
 // Looks for the idle card's record and keys (owner, 2026-12-24: 3D now; clay or glass to pick later).
 // key: the round keys (top and bottom of the face, the rim light, the shadow); main: the play key;

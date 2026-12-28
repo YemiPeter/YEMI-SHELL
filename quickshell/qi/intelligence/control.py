@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json,os,sys
 HERE=Path(__file__).resolve().parent
-RUNTIME=Path(os.environ.get('XDG_RUNTIME_DIR','/tmp/quickintosh-'+str(os.getuid())))/'quickintosh-intelligence'
+RUNTIME=Path(os.environ.get('XDG_RUNTIME_DIR','/tmp/yemi-shell-'+str(os.getuid())))/'yemi-shell-intelligence'
 
 def request(connection,path,body=None):
     import urllib.request,urllib.error
@@ -65,7 +65,7 @@ def ensure():
         log=RUNTIME/'service.log'
         with log.open('ab') as stream:
             os.chmod(log,0o600)
-            process=subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_NODE','node'),str(HERE/'server.mjs')],stdout=stream,stderr=stream,start_new_session=True)
+            process=subprocess.Popen([os.environ.get('YEMI_SHELL_INTELLIGENCE_NODE','node'),str(HERE/'server.mjs')],stdout=stream,stderr=stream,start_new_session=True)
         for _ in range(60):
             connection=existing()
             if connection:return connection
@@ -89,7 +89,7 @@ def main():
         print(json.dumps(request(connection,'/api/web-catalog',{} if args.value=='refresh' else None)));return
     if args.action=='web-login':
         import subprocess
-        subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(HERE/'web_login.py')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+        subprocess.Popen([os.environ.get('YEMI_SHELL_INTELLIGENCE_PYTHON',sys.executable),str(HERE/'web_login.py')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
         print(json.dumps({'status':'pending'}));return
     if args.action in ['web-status','web-logout']:
         if args.action=='web-logout':
@@ -107,7 +107,7 @@ def main():
             if action in ['create','clear'] and data is None:data={}
         result=request(connection,path,data)
         if args.action=='history-export' and not result.get('error'):
-            output=Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh/intelligence/exports';output.mkdir(parents=True,exist_ok=True,mode=0o700)
+            output=Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'yemi-shell/intelligence/exports';output.mkdir(parents=True,exist_ok=True,mode=0o700)
             target=output/(result['chat']['id']+'.json');target.write_text(json.dumps(result,ensure_ascii=False,indent=2));target.chmod(0o600);result={'path':str(target)}
         if args.action in ['history-select','history-create']:
             from popup_ipc import command

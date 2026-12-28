@@ -1,4 +1,4 @@
-"""Conservative Linux cache maintenance for Quickintosh-derived media."""
+"""Conservative Linux cache maintenance for YEMI-SHELL-derived media."""
 from contextlib import ExitStack
 import fcntl
 import hashlib
@@ -9,7 +9,7 @@ import signal
 import stat
 import time
 
-ATTR = "user.quickintosh.derivative.v1"
+ATTR = "user.yemi-shell.derivative.v1"
 LIMIT = 256 * 1024 * 1024
 MIN_IDLE = 31 * 86400  # Daily access updates may lag by up to one day.
 

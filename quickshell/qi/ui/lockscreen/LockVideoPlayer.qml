@@ -1,7 +1,7 @@
 // From Quickintosh (GPL-3.0-or-later), ui/lockscreen/LockVideoPlayer.qml @ assembled; see qi/NOTICE.
 import QtQuick
 import QtMultimedia
-import Quickintosh.Render
+import YemiShell.Render
 
 // One decoder feeds the primary lock surface; other displays relay its frames.
 // The owning Loader destroys this object as soon as the session unlocks.

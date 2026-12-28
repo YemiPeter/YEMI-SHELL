@@ -24,7 +24,7 @@ Singleton{
    input:'Input settings are unavailable. Check the Hyprland session.',
    shortcuts:'Shortcuts are unavailable. Check the Hyprland session.',
    compositor:'Window settings are unavailable. Check the Hyprland session.',
-   main:'The Quickintosh session is unavailable.'
+   main:'The YEMI SHELL session is unavailable.'
   }
   return I18n.tr(labels[failedQuery] || 'Unable to load these settings. Check the service and try again.')
  }
@@ -54,7 +54,7 @@ Singleton{
  function bytes(value){if(value===null || value===undefined)return 'Not available';const units=['B','KB','MB','GB','TB'];let number=Number(value),index=0;while(number>=1024 && index<4){number/=1024;index++}return number.toFixed(index>1 ? 1:0)+' '+units[index]}
  function open(command){Quickshell.execDetached(command)}
  FileView{
-  id:runtimeStatus;path:Quickshell.env('HOME')+'/.local/state/quickintosh/settings/runtime-status.json';watchChanges:true
+  id:runtimeStatus;path:Quickshell.env('HOME')+'/.local/state/yemi-shell/settings/runtime-status.json';watchChanges:true
   onFileChanged:reload()
   onLoaded:{try{const status=JSON.parse(text());if(status.error)root.error=status.error}catch(error){}}
  }

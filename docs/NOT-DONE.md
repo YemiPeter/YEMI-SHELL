@@ -60,6 +60,18 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the rename to YEMI SHELL (2026-12-28)
+
+- [x] The window tests ran in the user's real home: they made and changed files in `~/.config/quickintosh` (island, widgets,
+      notes). Now every one switches to a throwaway home first (`tests/qml/throwaway-home.inc`).
+- [x] Settings → Software Update ran the original project's own updater (`~/.cache/yemi-qi/quickintosh/arch/update.py`), which
+      would install their desktop over this shell. Disconnected; the page says there is no updater yet.
+- [ ] YEMI SHELL needs an updater of its own (or the Software Update page goes): the owner decides when we reach that page.
+- [ ] The logo (`qi/components/logo/yemi-shell.png`, a bitten leaf; start-up screen) is still the original project's drawing.
+      The owner has to give one.
+- [ ] Some keys call a command that has never existed on this machine (`quickintosh ipc ...`, now `yemi-shell ipc ...`):
+      `island-shelf/WidgetLibrary.qml`, `services/ShelfState.qml`, `ui/settings/pages/WidgetsPage.qml` (Edit Widgets), the backend.
+
 - [ ] **The night light check starts programs every second** (2026-12-28): once an island page that shows the night light has been
       opened, `services/Hyprsunset.qml` runs `bash`, `sleep` and `pgrep` each second until the shell restarts, only to see
       whether `hyprsunset` is still there. Seen running live. The bar's controls load it at their first opening, not at start.

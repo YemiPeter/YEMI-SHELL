@@ -47,7 +47,7 @@ Scope {
    anchors{left:true;right:true;top:true;bottom:true}
    exclusionMode:ExclusionMode.Ignore
    WlrLayershell.layer:win.nativeDialogVisible ? WlrLayer.Bottom:WlrLayer.Overlay
-   WlrLayershell.namespace:'quickintosh:widget-editor'
+   WlrLayershell.namespace:'yemi-shell:widget-editor'
    WlrLayershell.keyboardFocus:win.nativeDialogVisible ? WlrKeyboardFocus.None:WlrKeyboardFocus.Exclusive
    mask:Region{item:win.nativeDialogVisible ? null:win.contentItem}
    property real editorOffsetX:0

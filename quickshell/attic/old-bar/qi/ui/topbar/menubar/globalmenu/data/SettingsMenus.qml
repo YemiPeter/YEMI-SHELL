@@ -9,8 +9,8 @@ Item {
  property bool canBack:false
  property bool canForward:false
  function refresh(){if(!stateQuery.running)stateQuery.running=true}
- Process{id:stateQuery;command:[Quickshell.env('QUICKINTOSH_QS') || 'qs','-p',Quickshell.shellPath('qi/settings.qml'),'ipc','call','settingsWindow','state'];stdout:StdioCollector{onStreamFinished:{try{const state=JSON.parse(text);root.canBack=state.position>0;root.canForward=state.position<state.history.length-1}catch(_){root.canBack=false;root.canForward=false}}}}
- function item(label,action){return {label:I18n.tr(label),command:[Quickshell.env('QUICKINTOSH_QS') || 'qs','-p',Quickshell.shellPath('qi/settings.qml'),'ipc','call','settingsWindow','menu',action]}}
+ Process{id:stateQuery;command:[Quickshell.env('YEMI_SHELL_QS') || 'qs','-p',Quickshell.shellPath('qi/settings.qml'),'ipc','call','settingsWindow','state'];stdout:StdioCollector{onStreamFinished:{try{const state=JSON.parse(text);root.canBack=state.position>0;root.canForward=state.position<state.history.length-1}catch(_){root.canBack=false;root.canForward=false}}}}
+ function item(label,action){return {label:I18n.tr(label),command:[Quickshell.env('YEMI_SHELL_QS') || 'qs','-p',Quickshell.shellPath('qi/settings.qml'),'ipc','call','settingsWindow','menu',action]}}
  readonly property var menus:[
   {label:I18n.tr('File'),items:[item('Close Window','close')]},
   {label:I18n.tr('Edit'),items:[item('Search','search')]},

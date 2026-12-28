@@ -212,7 +212,7 @@ Singleton {
 
     FileView {
         id: store
-        path: (Quickshell.env("HOME") + "/.config/quickintosh/rosa/" + "weather.json")
+        path: (Quickshell.env("HOME") + "/.config/yemi-shell/rosa/" + "weather.json")
         onLoaded: {
             if (root.ready || cache.text === "")
                 return;

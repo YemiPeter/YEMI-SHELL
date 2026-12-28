@@ -569,7 +569,7 @@ Item {
         lyrProc.running = true;
     }
     readonly property string lyrScript: [
-        'a="$1"; t="$2"; al="$3"; d="${4:-0}"; c="$HOME/.cache/quickintosh/lyrics"; mkdir -p "$c"',
+        'a="$1"; t="$2"; al="$3"; d="${4:-0}"; c="$HOME/.cache/yemi-shell/lyrics"; mkdir -p "$c"',
         'k=$(printf "%s|%s" "$a" "$t" | md5sum | cut -c1-16); f="$c/$k.json"',
         '[ -s "$f" ] && { cat "$f"; exit 0; }',
         'tmp=$(mktemp); answered=0; r=""',
@@ -581,7 +581,7 @@ Item {
         '  l=$(jq -r ".lrc.lyric // empty" "$tmp"); case "$l" in *"[0"*|*"[1"*) ;; *) return 1;; esac',
         '  r=$(jq -nc --arg l "$l" "{syncedLyrics: \\$l}"); }',
         'ne "$a $bare" || ne "$bare"',
-        'ua="quickintosh/1.0 (https://github.com/Quickintosh/quickintosh)"; api=https://lrclib.net/api',
+        'ua="yemi-shell/1.0"; api=https://lrclib.net/api',
         'req() { n=0; while [ $n -lt 2 ]; do code=$(curl -s --max-time 8 -A "$ua" -o "$tmp" -w "%{http_code}" -G "$@"); case "$code" in 200) answered=1; return 0;; 404) answered=1; return 1;; 429) n=$((n+1)); sleep 1.5;; *) return 1;; esac; done; return 1; }',
         'pick=\'[.[] | select(.syncedLyrics != null or .plainLyrics != null) | select($d == 0 or (((.duration // 0) - $d) | fabs) <= 4)] | ([.[] | select(.syncedLyrics != null)][0] // .[0]) // empty\'',
         'lsearch() { req "$api/search" "$@" && r=$(jq -c --argjson d "$d" "$pick" "$tmp"); }',

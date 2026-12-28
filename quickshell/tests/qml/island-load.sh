@@ -7,6 +7,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/modules" "$tmp/singletons" "$tmp/services"
 cp -r "$qs_root/modules/island" "$tmp/modules/island"
 # Lyrics come from lrclib.net through curl: a fake curl answers offline.

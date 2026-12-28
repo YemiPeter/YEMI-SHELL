@@ -166,7 +166,7 @@ Item {
         anchors {left:true;right:true;top:true;bottom:true}
         color:'transparent';exclusionMode:ExclusionMode.Ignore
         WlrLayershell.layer:WlrLayer.Overlay
-        WlrLayershell.namespace:'quickintosh:desktop-menu'
+        WlrLayershell.namespace:'yemi-shell:desktop-menu'
         WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive
         
         Shortcut{sequence:'Escape';onActivated:root.close()}

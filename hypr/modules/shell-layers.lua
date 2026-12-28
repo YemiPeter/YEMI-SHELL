@@ -37,7 +37,7 @@ hl.layer_rule({
     animation = "fade",
 })
 
--- Settings window (class org.yemishell.Settings, quickshell/qi-settings.qml, Quickintosh's
+-- Settings window (class org.yemishell.Settings, quickshell/qi-settings.qml, YEMI SHELL's
 -- Settings app): a floating, centred window like macOS System Settings, at its own size
 -- (760×680, SettingsWindow.qml) instead of being tiled.
 hl.window_rule({
@@ -56,13 +56,13 @@ hl.window_rule({
     center = true,
 })
 
--- Rosa's island dashboard (namespace quickintosh-island-dashboard, quickshell/qi/rosa/overlays/
+-- Rosa's island dashboard (namespace yemi-shell-island-dashboard, quickshell/qi/rosa/overlays/
 -- IslandDashboard.qml): the island grows into it in QML, one black shape out of the notch. The
 -- global layersIn (bounce + slide) made it pop up over the notch instead; no animation at all here,
 -- the QML morph is the only motion.
 hl.layer_rule({
     name    = "qi-dashboard-anim",
-    match   = { namespace = "quickintosh-island-dashboard" },
+    match   = { namespace = "yemi-shell-island-dashboard" },
     no_anim = true,
 })
 

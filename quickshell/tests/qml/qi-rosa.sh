@@ -14,6 +14,7 @@ plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # read b
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/modules/pill" "$tmp/state" "$tmp/home"
 cp -r "$qs_root/qi" "$tmp/qi"
 cp -r "$here/fakes/singletons" "$tmp/singletons"

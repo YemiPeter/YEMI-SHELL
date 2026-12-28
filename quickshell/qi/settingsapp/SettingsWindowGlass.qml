@@ -7,7 +7,7 @@ import qs.qi.components.glass
 LiquidGlassBackdrop{
  id:root
  required property var host
- readonly property var own:Hyprland.toplevels.values.map(item=>item.lastIpcObject).find(item=>item && item.pid===SettingsState.ownerPid && item['class']==='org.quickintosh.Settings') || ({})
+ readonly property var own:Hyprland.toplevels.values.map(item=>item.lastIpcObject).find(item=>item && item.pid===SettingsState.ownerPid && item['class']==='org.yemishell.Settings') || ({})
  readonly property var monitor:GlassTracker.monitorSnapshots.find(item=>item.id===root.own.monitor) || ({x:0,y:0})
  readonly property real coordinateScale:1/Number(Quickshell.env("QT_SCALE_FACTOR") || 1)
  property bool precision:false

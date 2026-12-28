@@ -7,7 +7,7 @@ Singleton {
     id: root
     property bool opened: false
     property bool stateReady: false
-    readonly property string statePath:(Quickshell.env('XDG_RUNTIME_DIR') || '/tmp/quickintosh-'+Quickshell.env('UID'))+'/quickintosh-intelligence/popup-state.json'
+    readonly property string statePath:(Quickshell.env('XDG_RUNTIME_DIR') || '/tmp/yemi-shell-'+Quickshell.env('UID'))+'/yemi-shell-intelligence/popup-state.json'
     Process {
         running:true
         command:["/usr/bin/python3",'-S',(Quickshell.shellDir + "/qi")+'/intelligence/popup_state_init.py',root.statePath]
@@ -44,7 +44,7 @@ Singleton {
         id: socketFactory
         Socket {
             id: socket
-            path: (Quickshell.env('XDG_RUNTIME_DIR') || '/tmp/quickintosh-'+Quickshell.env('UID'))+'/quickintosh-intelligence/window.sock'
+            path: (Quickshell.env('XDG_RUNTIME_DIR') || '/tmp/yemi-shell-'+Quickshell.env('UID'))+'/yemi-shell-intelligence/window.sock'
             onConnectedChanged: if (connected) root.send()
             onError: {
                 if (root.channel!==socket) return

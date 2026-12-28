@@ -25,7 +25,7 @@ PanelWindow {
  anchors { left:true; top:true }
  margins.left: Math.round(Math.max(4,Math.min(screen.width-width-4,ShelfState.ringPosition.x-screen.x-width/2)))
  margins.top: Math.round(Math.max(4,Math.min(screen.height-height-4,ShelfState.ringPosition.y-screen.y-height/2)))
- WlrLayershell.namespace: 'quickintosh-action-ring'
+ WlrLayershell.namespace: 'yemi-shell-action-ring'
  WlrLayershell.layer: WlrLayer.Overlay
  WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
  mask: Region { item:disc; radius:disc.width/2 }

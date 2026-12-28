@@ -30,7 +30,7 @@ Scope {
         return root.addresses.some(address => !now.includes(address))
     }
 
-    readonly property bool direct: Quickshell.env("QUICKINTOSH_ISOLATED") === "1"
+    readonly property bool direct: Quickshell.env("YEMI_SHELL_ISOLATED") === "1"
     property bool ready: false
     Component.onCompleted: { ready = true; start() }
     onRunningChanged: start()

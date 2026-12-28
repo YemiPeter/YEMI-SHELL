@@ -12,7 +12,7 @@ Singleton {
 
     property var localItems: []
     readonly property var nativeTimer: Native.TimerState.totalMs > 0 ? ({
-        id: "quickintosh", label: I18n.tr("Quickintosh timer"), total: Native.TimerState.totalMs / 1000,
+        id: "yemi-shell", label: I18n.tr("YEMI SHELL timer"), total: Native.TimerState.totalMs / 1000,
         endsAt: Native.TimerState.endsAtMs, left: Native.TimerState.remainingMs / 1000,
         running: Native.TimerState.running, ringing: Native.TimerState.firing, muted: false
     }) : null
@@ -110,7 +110,7 @@ Singleton {
 
     function pause(id) {
         if (id === "stopwatch") { Native.StopwatchState.stop(); return }
-        if (id === "quickintosh") { Native.TimerState.pause(); return }
+        if (id === "yemi-shell") { Native.TimerState.pause(); return }
         const t = root.find(id);
         if (!t || !t.running)
             return;
@@ -121,7 +121,7 @@ Singleton {
 
     function resume(id) {
         if (id === "stopwatch") { Native.StopwatchState.start(); return }
-        if (id === "quickintosh") { Native.TimerState.resume(); return }
+        if (id === "yemi-shell") { Native.TimerState.resume(); return }
         const t = root.find(id);
         if (!t || t.running || t.ringing)
             return;
@@ -133,7 +133,7 @@ Singleton {
 
     function toggle(id) {
         if (id === "stopwatch") { Native.StopwatchState.toggle(); return }
-        if (id === "quickintosh") { if(Native.TimerState.firing) Native.TimerState.dismissFiring(); else if(Native.TimerState.running) Native.TimerState.pause(); else Native.TimerState.resume(); return }
+        if (id === "yemi-shell") { if(Native.TimerState.firing) Native.TimerState.dismissFiring(); else if(Native.TimerState.running) Native.TimerState.pause(); else Native.TimerState.resume(); return }
         const t = root.find(id);
         if (!t)
             return;
@@ -146,7 +146,7 @@ Singleton {
     }
 
     function nudge(id, seconds) {
-        if (id === "quickintosh") { Native.TimerState.start(Math.max(1000,Native.TimerState.remainingMs + seconds*1000)); return }
+        if (id === "yemi-shell") { Native.TimerState.start(Math.max(1000,Native.TimerState.remainingMs + seconds*1000)); return }
         const t = root.find(id);
         if (!t)
             return;
@@ -171,7 +171,7 @@ Singleton {
 
     function restart(id) {
         if (id === "stopwatch") { Native.StopwatchState.reset(); Native.StopwatchState.start(); return }
-        if (id === "quickintosh") { Native.TimerState.start(Native.TimerState.totalMs); return }
+        if (id === "yemi-shell") { Native.TimerState.start(Native.TimerState.totalMs); return }
         const t = root.find(id);
         if (!t)
             return;
@@ -188,7 +188,7 @@ Singleton {
     function cancel(id) {
         if(id === "native-alarm") { Native.AlarmState.dismissFiringAlarm(); return }
         if (id === "stopwatch") { Native.StopwatchState.reset(); return }
-        if (id === "quickintosh") { Native.TimerState.cancel(); return }
+        if (id === "yemi-shell") { Native.TimerState.cancel(); return }
         const t = root.find(id);
         if (t)
             root.silence(t);
@@ -207,7 +207,7 @@ Singleton {
     function dismiss(id) {
         if(id === "native-alarm") { Native.AlarmState.dismissFiringAlarm(); return }
         if (id === "stopwatch") { Native.StopwatchState.reset(); return }
-        if (id === "quickintosh") { Native.TimerState.dismissFiring(); return }
+        if (id === "yemi-shell") { Native.TimerState.dismissFiring(); return }
         const t = root.find(id);
         if (!t)
             return;
@@ -223,7 +223,7 @@ Singleton {
 
     function snooze(id, seconds) {
         if(id === "native-alarm") { Native.AlarmState.snoozeFiringAlarm(Math.max(1,Math.round((seconds||300)/60))); return }
-        if (id === "quickintosh") { Native.TimerState.start(Math.max(1,seconds || Prefs.timerSnoozeSec)*1000); return }
+        if (id === "yemi-shell") { Native.TimerState.start(Math.max(1,seconds || Prefs.timerSnoozeSec)*1000); return }
         const t = root.find(id);
         if (!t)
             return;
@@ -454,7 +454,7 @@ Singleton {
     FileView {
         id: view
 
-        path: (Quickshell.env("HOME") + "/.config/quickintosh/rosa/" + "timers.json")
+        path: (Quickshell.env("HOME") + "/.config/yemi-shell/rosa/" + "timers.json")
         watchChanges: false
         onLoaded: root.restore()
         onLoadFailed: (error) => {

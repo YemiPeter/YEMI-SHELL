@@ -32,7 +32,7 @@ Scope{
      anchors{top:!zone.bottom;bottom:zone.bottom;left:!zone.right;right:zone.right}
      implicitWidth:2;implicitHeight:2;color:'transparent';exclusiveZone:-1
      exclusionMode:ExclusionMode.Ignore
-     WlrLayershell.namespace:'quickintosh-hot-corner-'+modelData
+     WlrLayershell.namespace:'yemi-shell-hot-corner-'+modelData
      WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
      visible:root.enabled && root.cfg.hotCorners && cfg[modelData+'Action']!=='none' && !(cfg.hideHotCornersFullscreen && full)
      CornerTrigger{

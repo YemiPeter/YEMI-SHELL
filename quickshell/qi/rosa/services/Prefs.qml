@@ -75,7 +75,7 @@ Singleton {
 
         property bool loaded: false
 
-        path: (Quickshell.env("HOME") + "/.config/quickintosh/rosa/" + "config.json")
+        path: (Quickshell.env("HOME") + "/.config/yemi-shell/rosa/" + "config.json")
         watchChanges: true
         onFileChanged: view.reload()
         onLoaded: view.loaded = true

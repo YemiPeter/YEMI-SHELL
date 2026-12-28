@@ -23,9 +23,9 @@ Singleton {
  function remove(){if(profiles.length<2)return;prefs.profiles=profiles.filter(p=>p.id!==profile.id);select(profiles[0].id)}
  function permits(notification){
   const hints=notification.hints || {}
-  const sender=hints['sender'] || hints['x-quickintosh-sender'] || ''
+  const sender=hints['sender'] || hints['x-yemi-shell-sender'] || ''
   const critical=Number(notification.urgency)===2
-  return Policy.permits(profile,notification.appName,sender,critical,!!hints['x-quickintosh-time-sensitive'])
+  return Policy.permits(profile,notification.appName,sender,critical,!!hints['x-yemi-shell-time-sensitive'])
  }
  function tick(){
   if(!SettingsPreferences.ready || SettingsPreferences.locked)return

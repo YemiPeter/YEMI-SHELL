@@ -38,7 +38,7 @@ Scope {
    required property var modelData
    screen:modelData;anchors{top:true;bottom:true;left:true;right:true}
    exclusionMode:ExclusionMode.Ignore;exclusiveZone:-1
-   WlrLayershell.namespace:'quickintosh-screen-corners';WlrLayershell.layer:WlrLayer.Overlay
+   WlrLayershell.namespace:'yemi-shell-screen-corners';WlrLayershell.layer:WlrLayer.Overlay
    WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
    color:'transparent';mask:Region{}
    visible:root.enabled && !(root.cfg.hideCornersFullscreen && root.fullscreen(modelData))

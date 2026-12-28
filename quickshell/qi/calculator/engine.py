@@ -94,7 +94,7 @@ def convert(value,category,source,target):
  return x*D(str(units[source]))/D(str(units[target]))
 class Engine:
  def __init__(self,path=None,*,shelf=False):
-  self.path=Path(path or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh'/('calculator-shelf.json' if shelf else 'calculator.json')
+  self.path=Path(path or os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'yemi-shell'/('calculator-shelf.json' if shelf else 'calculator.json')
   self.expression='';self.value='0';self.error='';self.history=[];self.notes='';self.mode='basic';self.degrees=True;self.base=10;self.bits=64;self.rpn=False;self.stack=[];self.memory=D(0);self.done=False;self.repeat=None;self.undo=[];self.redo=[]
   try:
    d=json.loads(self.path.read_text());d=d if isinstance(d,dict) else {};rows=d.get('history',[]);self.history=[v for v in rows[:200] if isinstance(v,dict) and isinstance(v.get('expression'),str) and isinstance(v.get('result'),str) and isinstance(v.get('time'),(int,float))] if isinstance(rows,list) else [];self.notes=str(d.get('notes',''))[:16000]

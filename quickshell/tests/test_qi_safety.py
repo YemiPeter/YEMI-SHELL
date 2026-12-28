@@ -1,4 +1,4 @@
-"""The Quickintosh layer (quickshell/qi) must not change the live desktop by itself.
+"""The YEMI SHELL layer (quickshell/qi) must not change the live desktop by itself.
 
 Upstream, its Theme sends blur rules to Hyprland (`hyprctl eval`) and rewrites
 GTK/icon theme settings whenever it loads. YEMI-Shell keeps all of that off with
@@ -25,7 +25,7 @@ class QiSafety(unittest.TestCase):
 
     def test_settings_live_in_the_shells_state_folder(self):
         text = open(os.path.join(QI, "services", "ShellConfig.qml"), encoding="utf-8").read()
-        self.assertNotIn('"/.config/quickintosh', text)
+        self.assertNotIn('"/.config/yemi-shell', text)
         self.assertIn('"/island-config.json"', text)
 
 
@@ -53,7 +53,7 @@ class QiSafety(unittest.TestCase):
         "settingsapp/cursor_settings.py": "reached only from backend.py runtime, refused",
         "settingsapp/native_glass.py": "reached only from backend.py runtime, refused",
         "settingsapp/printing.py": "reached only from backend.py printer actions, refused",
-        # Rosa's island and the Quickintosh shelf (2026-12-20).
+        # Rosa's island and the YEMI SHELL shelf (2026-12-20).
         "services/BatteryHealthState.qml": "setChargeLimit() only when the user sets a limit; pkexec asks for the password",
         "services/WorkspaceOverviewState.qml": "focuses a workspace when the user clicks it",
         "island-shelf/WorkspaceIndicators.qml": "focuses a workspace when the user clicks it",
@@ -62,7 +62,7 @@ class QiSafety(unittest.TestCase):
         "island-shelf/ensure_ring_shortcut.py": "never run: ShelfState's call is removed (test below)",
         "rosa/helpers/print/print-doctor.sh": "only from Printing.doctor(), which nothing calls; sudo -n never prompts",
         "rosa/overlays/Island.qml": "only reads a command name ('sudo' prefix), runs nothing",
-        # The Quickintosh bar style (their whole desktop, 2026-12-20).
+        # The Mac desktop style (their whole desktop, 2026-12-20).
         "emoji/paste.py": "pastes the emoji the user picked",
         "services/GeneralState.qml": "edits an autostart .desktop file only when the user switches that login item",
         "quicklook/backend.py": "places the Quick Look window the user opened",
@@ -74,7 +74,7 @@ class QiSafety(unittest.TestCase):
         "ui/topbar/statusarea/ai/AiTools.qml": "commands from their AI assistant run only after the user approves each one; dangerous ones (sudo, userdel, passwd...) are blocked",
         "ui/topbar/statusarea/spotlight/SpotlightWindow.qml": "only checks whether a typed command starts with sudo",
         "yemi/notchevents/notchevents.js": "the updates card's Update key (owner's tap) opens kitty, which shows sudo pacman -Syu and runs it only after Enter; the owner types the password",
-        "yemi/QuickintoshRoot.qml": "hot corner 'sleep' (dpms off) and the power menu (power off, restart, log out) run only on the user's action and confirmation",
+        "yemi/YemiShellRoot.qml": "hot corner 'sleep' (dpms off) and the power menu (power off, restart, log out) run only on the user's action and confirmation",
     }
 
     def test_system_commands_are_reviewed(self):
@@ -103,14 +103,14 @@ class QiSafety(unittest.TestCase):
         action = text[text.index("def action(name, args):"):]
         self.assertTrue(action.split("\n", 2)[1].strip().startswith("if name not in YEMI_ACTIONS"),
                         "action() must refuse first")
-        # ...unless the Quickintosh desktop style is on, like upstream's own "active desktop" check
-        self.assertIn("get('barStyle') == 'quickintosh'", text)
+        # ...unless the Mac desktop style is on, like upstream's own "active desktop" check
+        self.assertIn("get('barStyle') == 'mac'", text)
         query = text[text.index("def query(page, args=None):"):]
         self.assertTrue(query.split("\n", 2)[1].strip().startswith("if page not in YEMI_QUERIES"),
                         "query() must refuse first")
 
     def test_icons_are_ours_or_reviewed(self):
-        # Much of Quickintosh's assets/icons is Apple artwork. Every icon file here must be in a
+        # Much of YEMI SHELL's assets/icons is Apple artwork. Every icon file here must be in a
         # reviewed open folder (Feather in notch/, Material in menu-actions/, plain media glyphs in music/),
         # under yemi/, or drawn by qi/tools/qi-icons.mjs (listed in yemi-generated.txt).
         icons = os.path.join(QI, "assets", "icons")

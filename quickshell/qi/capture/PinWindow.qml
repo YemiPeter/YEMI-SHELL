@@ -14,7 +14,7 @@ PanelWindow {
  anchors {top:true;bottom:true;left:true;right:true}
  color:'transparent';exclusiveZone:-1
  mask:Region {item:picture}
- WlrLayershell.namespace:'quickintosh:pinned-capture'
+ WlrLayershell.namespace:'yemi-shell:pinned-capture'
  WlrLayershell.layer:WlrLayer.Overlay
  WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
  // Stable compositor surface: move only the scene-graph quad, never reconfigure

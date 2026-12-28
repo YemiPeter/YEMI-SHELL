@@ -12,6 +12,7 @@ qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
 plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"
 colours="${XDG_CACHE_HOME:-$HOME/.cache}/yemi-shell/colors.json"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/q" "$tmp/home/.cache/yemi-shell" "$tmp/state/quickshell" "$tmp/bin"
 cp -a "$qs_root/." "$tmp/q/"
@@ -19,7 +20,7 @@ cp -a "$qs_root/." "$tmp/q/"
 for c in brightnessctl nmcli bluetoothctl wpctl pactl rfkill hyprsunset powerprofilesctl; do
     printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n' "$c" "$tmp" > "$tmp/bin/$c"; chmod +x "$tmp/bin/$c"
 done
-echo '{"barStyle":"quickintosh","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
+echo '{"barStyle":"mac","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick
 import QtTest

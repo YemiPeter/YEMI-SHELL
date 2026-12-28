@@ -2,7 +2,7 @@
 
 The list of what is left on the island, and the one design every card follows: `docs/ISLAND-TODO.md`.
 
-**Rosa's island** (Quickintosh's, `quickshell/qi/rosa/`) gets a new Home: click the island and it **morphs**
+**Rosa's island** (`quickshell/qi/rosa/`) gets a new Home: click the island and it **morphs**
 (one shape, like the owner's pill) into a wide dashboard modelled on the NotchBar reference. (The first
 island, latto's `modules/island/`, gets a different design later; step 1 was first built there by mistake
 and taken back out.)
@@ -147,7 +147,7 @@ Polish (the fancier layout)
 | 1 Frame | done (owner approved, 2026-12-23) |
 | 2 Smart reveal | done (owner approved, 2026-12-23). Settings and Stats hide behind the arrow (Stats does nothing until step 6) |
 | 3 Home left | done (owner approved, 2026-12-23). Player: the shell's `Players.active`; event dots: the pill's `Events`; the waveform is four animated bars (no cava process) |
-| 4 Home middle | done (owner approved, 2026-12-23; the owner sets the weather place). Weather: rosa's WeatherState and Quickintosh's colour weather pictures; Up Next: the pill's Events (next three, Join for a meeting link; events have no place field yet) |
+| 4 Home middle | done (owner approved, 2026-12-23; the owner sets the weather place). Weather: rosa's WeatherState and YEMI SHELL's colour weather pictures; Up Next: the pill's Events (next three, Join for a meeting link; events have no place field yet) |
 | 5 Home right | done (2026-12-23). Timer: rosa's Timers, 5m/15m/25m chips, countdown with Pause/Resume and cancel, Time's up with Dismiss. Claude usage ring (owner's choice): session %, time left, weekly %, from `scripts/claude-usage-statusline.sh` (Claude Code's status line saves only its `rate_limits` to `~/.cache/yemi-shell/claude-usage.json`; no network, no credentials). Needs `statusLine` in `~/.claude/settings.json` |
 | 6 Stats card | done (owner approved, 2026-12-23). The Stats button morphs the island to a 560x290 card (CPU % with a one-minute line, memory % with used / total and a bar); the Home tab morphs back; CPU and memory are sampled only while it shows |
 | 7 More buttons | done (2026-12-23, owner: buttons only, no new cards or tabs): Wi-Fi, Bluetooth and Sound open that Settings page, Do not disturb toggles the shell's DND (lit while on), Lock runs the qylock lock; all behind the arrow with Settings and Stats |

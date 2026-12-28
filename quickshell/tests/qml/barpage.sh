@@ -16,11 +16,12 @@ qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
 plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # before HOME is a throwaway
 colours="${XDG_CACHE_HOME:-$HOME/.cache}/yemi-shell/colors.json"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/q" "$tmp/home/.cache/yemi-shell" "$tmp/state/quickshell"
 cp -a "$qs_root/." "$tmp/q/"
 [ -n "${SHOT:-}" ] && [ -f "$colours" ] && cp "$colours" "$tmp/home/.cache/yemi-shell/"
-echo '{"barStyle":"quickintosh","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
+echo '{"barStyle":"mac","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
 # the Settings app's own file with the test in place of its window: Quickshell must see its list of modules
 sed '/^ShellRoot {/,$d' "$qs_root/qi-settings.qml" > "$tmp/q/shell.qml"
 cat >> "$tmp/q/shell.qml" <<'QML'
@@ -115,7 +116,7 @@ ShellRoot {
         // ── the other desktop styles have no bar ──
         [20, () => { fl.barStyle = "island" }], [() => !list.page("menubar"), () => { is("no bar pages", ["menubar", "bar-controls", "bar-datetime", "bar-colours", "island-face"].filter(id => list.page(id)), []); is("the section alone", [sidebar(), list.firstSection], [["Dynamic Island"], ""]); win.navigate("island") }],
         [80, () => { is("the island's page there", win.route, "island"); is("no face", has("yemiFace"), false); is("no title", has("firstSection"), false) }], ["island-style"],
-        [20, () => { fl.barStyle = "quickintosh" }], [() => !!list.page("menubar"), () => is("and back", sidebar(), ["Dynamic Island", "Menu Bar"])]])
+        [20, () => { fl.barStyle = "mac" }], [() => !!list.page("menubar"), () => is("and back", sidebar(), ["Dynamic Island", "Menu Bar"])]])
     property int step: 0
     property int waited: 0
     Timer { id: run; interval: 700; running: true; onTriggered: {

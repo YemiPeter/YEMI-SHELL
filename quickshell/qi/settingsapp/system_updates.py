@@ -1,41 +1,18 @@
-"""Settings adapter for the Quickintosh generation updater."""
-import importlib.util
-from pathlib import Path
-import subprocess
-import sys
-
-TOOL = Path('/home/yemi/.cache/yemi-qi/quickintosh/arch/update.py')
-if str(TOOL).startswith('@'):
-    TOOL = Path(__file__).resolve().parents[3] / 'arch/update.py'
-spec = importlib.util.spec_from_file_location('quickintosh_updates', TOOL)
-updater = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(updater)
+"""Settings adapter for updates. YEMI-Shell: no updater of its own yet; the original one would install the
+desktop these files came from over this shell, so nothing here runs anything."""
 
 
 def status():
-    try:
-        return updater.status()
-    except RuntimeError as error:
-        return dict(provider='quickintosh', supported=False, error=str(error), phase='unavailable', pending={})
+    return dict(provider='yemi-shell', supported=False, error='YEMI SHELL has no updater yet.', phase='unavailable', pending={})
 
 
 def check(cached=None):
-    return updater.check(True)
-
-
-def start(action):
-    if action not in ('install', 'download', 'apply'):
-        raise ValueError('Unknown Quickintosh update action.')
-    subprocess.run([sys.executable, '-I', str(TOOL), 'launch', action], check=True, capture_output=True, text=True)
-    return dict(started=True)
-
-
-def configure(enabled):
-    if not isinstance(enabled, bool):
-        raise ValueError('Automatic downloads must be on or off.')
-    updater.write(updater.UPDATES / 'preferences.json', dict(autoDownload=enabled))
     return status()
 
 
-if __name__ == '__main__':
-    raise SystemExit(updater.main(['launch', 'install']))
+def start(action):
+    raise RuntimeError('YEMI SHELL has no updater yet.')
+
+
+def configure(enabled):
+    raise RuntimeError('YEMI SHELL has no updater yet.')

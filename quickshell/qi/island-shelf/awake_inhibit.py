@@ -21,7 +21,7 @@ class Inhibitor:
         result, descriptors = connection.call_with_unix_fd_list_sync(
             'org.freedesktop.login1', '/org/freedesktop/login1',
             'org.freedesktop.login1.Manager', 'Inhibit',
-            GLib.Variant('(ssss)', ('idle', 'Quickintosh', 'User requested Stay Awake', 'block')),
+            GLib.Variant('(ssss)', ('idle', 'YEMI SHELL', 'User requested Stay Awake', 'block')),
             GLib.VariantType.new('(h)'), Gio.DBusCallFlags.NONE, 3000, None, None)
         if descriptors is None:
             raise RuntimeError('No inhibitor descriptor')

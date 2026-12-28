@@ -1,4 +1,4 @@
-// YEMI-Shell (not imported): connects Quickintosh's notch to the shell.
+// YEMI-Shell (not imported): connects YEMI SHELL's notch to the shell.
 //  - Notifications: the shell's one notification server (pill Singletons/Notifs)
 //    hands each kept notification to their NotifService and the notch, as their
 //    shell.qml / TopBar.qml do with their own server (never a second server).

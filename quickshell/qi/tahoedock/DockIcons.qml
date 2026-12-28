@@ -8,7 +8,7 @@ Singleton {
  id:root
  property var icons:({})
  FileView {path:(Quickshell.shellDir + "/qi")+'/tahoedock/icons.json';onLoaded:{try{root.icons=JSON.parse(text())}catch(e){console.warn('Dock icons:',e)}}}
- function hiddenApp(value){return /kde.?connect|org\.quickintosh\.Finder\.FileChooser|(?:quickintosh|quickintosh)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
+ function hiddenApp(value){return /kde.?connect|org\.yemishell\.Finder\.FileChooser|(?:yemi-shell|yemi-shell)[ ._-]*quick[ ._-]*look/i.test(String(value || ''))}
  function appArtwork(key,name,icon){
   return overrideFor(key) || (LayeredIcons.appearance==='tinted'
       ? LayeredIcons.resolve(icon || '',key || name,true) : icon || '')
@@ -16,8 +16,8 @@ Singleton {
  function pinnedPng(app){
   const command=String(app.cmd || '').toLowerCase()
   const key=AppIdentity.discordKey(command) || AppIdentity.discordKey(app.name)
-      || (command==='quickintosh-finder' ? 'org.gnome.nautilus'
-          : command==='quickintosh-app-store' ? 'io.github.kolunmi.bazaar'
+      || (command==='yemi-shell-finder' ? 'org.gnome.nautilus'
+          : command==='yemi-shell-app-store' ? 'io.github.kolunmi.bazaar'
           : command==='__launchpad__' ? 'launchpad'
           : command==='__settings-app__' || (!command && app.name==='Settings') ? 'settings-app' : command)
   const icon=key==='launchpad' ? LayeredIcons.resolve('file://'+(Quickshell.shellDir + "/qi")+'/assets/pngs/launchpad.png','launchpad')

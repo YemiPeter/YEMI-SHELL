@@ -36,7 +36,7 @@ PanelWindow {
  Binding{target:root.contentItem;property:'opacity';value:root.presented ? 1:0}
  Region{id:basketInput;item:basketBody;radius:28}
  Region{id:noInput}
- WlrLayershell.namespace:'quickintosh-drag-basket'
+ WlrLayershell.namespace:'yemi-shell-drag-basket'
  WlrLayershell.layer:WlrLayer.Overlay
  WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
  mask:root.presented ? basketInput:noInput

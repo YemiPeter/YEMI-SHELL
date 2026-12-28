@@ -18,7 +18,7 @@ Singleton {
     // Hyprland discards empty workspaces. Keep explicit additions across shell reloads.
     FileView {
         id: session
-        path: Quickshell.env("XDG_RUNTIME_DIR") + "/quickintosh-desktops-" + Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/yemi-shell-desktops-" + Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
         printErrors: false
         onLoaded: {
             try {

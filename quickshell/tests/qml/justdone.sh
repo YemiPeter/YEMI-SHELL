@@ -5,6 +5,7 @@
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"; qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "${tmp:?}"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/qi/services" "$tmp/qi/rosa/services" "$tmp/qi/yemi/notchrest"
 cp "$qs_root/qi/services/JustDone.qml" "$tmp/qi/services/"
 sed 's/var FINISHED_MS = 30000/var FINISHED_MS = 900/' "$qs_root/qi/yemi/notchrest/notchrest.js" > "$tmp/qi/yemi/notchrest/notchrest.js"

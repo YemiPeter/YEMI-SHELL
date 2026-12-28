@@ -11,10 +11,11 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "${tmp:?}"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/q" "$tmp/state/quickshell" "$tmp/home"
 cp -a "$qs_root/." "$tmp/q/"
 file="$tmp/state/quickshell/flags.json"
-echo '{"schemaVersion": 1, "barStyle": "quickintosh", "islandRestClock": "light"}' > "$file"
+echo '{"schemaVersion": 1, "barStyle": "mac", "islandRestClock": "light"}' > "$file"
 cat > "$tmp/other.py" <<'PY'
 # the other program: changes one setting the way FileView does (a new file in its place)
 import json, os, sys

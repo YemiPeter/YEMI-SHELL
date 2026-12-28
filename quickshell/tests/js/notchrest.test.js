@@ -83,7 +83,7 @@ test("timers: ring by default, the countdown, the tiles, the last ten seconds, t
     assert.ok(X.urgent(7, true) && X.urgent(10, true));
     assert.ok(!X.urgent(11, true) && !X.urgent(7, false) && !X.urgent(0, true));
     assert.strictEqual(X.timerName("Tea"), "Tea");
-    assert.strictEqual(X.timerName("Quickintosh timer"), "Timer");
+    assert.strictEqual(X.timerName("YEMI SHELL timer"), "Timer");
     assert.strictEqual(X.timerName(""), "Timer");
 });
 

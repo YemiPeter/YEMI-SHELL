@@ -33,11 +33,11 @@ class Login(QMainWindow):
     def check(self):
         if self.pending or (self.view.url().host()!='chatgpt.com' or self.view.url().scheme()!='https'):return
         self.pending=True
-        self.view.page().runJavaScript("fetch('/api/auth/session',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(v=>{window.__quickintoshSession=v?.accessToken?{accessToken:v.accessToken,expires:v.expires}:null}).catch(()=>{});",lambda _:QTimer.singleShot(300,self.collect))
+        self.view.page().runJavaScript("fetch('/api/auth/session',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(v=>{window.__yemiShellSession=v?.accessToken?{accessToken:v.accessToken,expires:v.expires}:null}).catch(()=>{});",lambda _:QTimer.singleShot(300,self.collect))
     def collect(self):
         if self.closed:return
         if (self.view.url().host()!='chatgpt.com' or self.view.url().scheme()!='https'):self.pending=False;return
-        self.view.page().runJavaScript('(()=>{const value=window.__quickintoshSession;delete window.__quickintoshSession;return JSON.stringify(value || null)})()',self.receive)
+        self.view.page().runJavaScript('(()=>{const value=window.__yemiShellSession;delete window.__yemiShellSession;return JSON.stringify(value || null)})()',self.receive)
     def receive(self,value):
         try:data=json.loads(value or 'null')
         except (ValueError,TypeError):data=None

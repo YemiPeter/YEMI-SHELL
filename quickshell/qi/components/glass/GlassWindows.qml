@@ -10,7 +10,7 @@ Item {
     id: root
     property string excludedAddress: ""
     property int excludedPid: 0
-    function excludes(ipc) {return ipc && ((root.excludedPid>0 && (ipc.pid===root.excludedPid || String(ipc.title || "").startsWith("Quickintosh Quick Look"))) || (root.excludedAddress!=="" && root.addressOf(ipc.address)===root.addressOf(root.excludedAddress)))}
+    function excludes(ipc) {return ipc && ((root.excludedPid>0 && (ipc.pid===root.excludedPid || String(ipc.title || "").startsWith("YEMI SHELL Quick Look"))) || (root.excludedAddress!=="" && root.addressOf(ipc.address)===root.addressOf(root.excludedAddress)))}
 
     readonly property real coordinateScale: 1 / Number(Quickshell.env("QT_SCALE_FACTOR") || 1)
     function normalizedIpc(client) {

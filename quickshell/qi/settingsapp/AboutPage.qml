@@ -17,8 +17,8 @@ ContentPage {
    Layout.fillWidth:true;implicitHeight:174
    ColumnLayout{
     anchors.centerIn:parent;spacing:8
-    Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:62;Layout.preferredHeight:62;source:(Quickshell.shellDir + "/qi")+'/assets/branding/quickintosh.png';layer.enabled:false;layer.effect:MultiEffect{brightness:1} fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
-    Text{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('Quickintosh');font.family:'SF Pro Text';font.pixelSize:22;font.weight:Font.DemiBold;color:Theme.textPrimary}
+    Image{Layout.alignment:Qt.AlignHCenter;Layout.preferredWidth:62;Layout.preferredHeight:62;source:(Quickshell.shellDir + "/qi")+'/assets/branding/yemi-shell.png';layer.enabled:false;layer.effect:MultiEffect{brightness:1} fillMode:Image.PreserveAspectFit;smooth:true;mipmap:true}
+    Text{Layout.alignment:Qt.AlignHCenter;text:I18n.tr('YEMI SHELL');font.family:'SF Pro Text';font.pixelSize:22;font.weight:Font.DemiBold;color:Theme.textPrimary}
     Text{Layout.alignment:Qt.AlignHCenter;text:root.system.os || 'Linux';font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary}
    }
   }
@@ -34,8 +34,8 @@ ContentPage {
   SettingsRow{visible:root.details;label:I18n.tr('Armazenamento');kind:'navigate';onActivated:root.navigate('storage')}
  }
  SettingsCard{
-  SettingsRow{label:I18n.tr('Configuração');value:'~/.config/quickintosh'}
-  SettingsRow{label:I18n.tr('Abrir pasta de configuração');kind:'button';buttonText:I18n.tr('Abrir');onActivated:Qt.openUrlExternally('file://'+Quickshell.env('HOME')+'/.config/quickintosh')}
+  SettingsRow{label:I18n.tr('Configuração');value:'~/.config/yemi-shell'}
+  SettingsRow{label:I18n.tr('Abrir pasta de configuração');kind:'button';buttonText:I18n.tr('Abrir');onActivated:Qt.openUrlExternally('file://'+Quickshell.env('HOME')+'/.config/yemi-shell')}
  }
  SettingsCard{
   SettingsRow{label:I18n.tr('Atualização de software');description:I18n.tr('Consulte as atualizações pelo fluxo existente do sistema.');kind:'button';buttonText:I18n.tr('Abrir…');onActivated:root.navigate('updates')}

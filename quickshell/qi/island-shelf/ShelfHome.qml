@@ -85,17 +85,17 @@ Flickable {
     // Disabled previews also need a hover surface: MouseArea's own enabled
     // property is distinct from its inherited Item input state.
     MouseArea{objectName:'home-preview-shield';visible:ShelfState.editing;anchors.fill:preview;z:15;hoverEnabled:true;acceptedButtons:Qt.AllButtons;preventStealing:true;cursorShape:Qt.ArrowCursor;onWheel:event=>event.accepted=true}
-    DropArea{id:slotDrop;enabled:ShelfState.editing;anchors.fill:parent;keys:['application/x-quickintosh-shelf-slot','application/x-quickintosh-widget'];onDropped:drop=>{
-     const key=drop.source?.widgetKey || drop.getDataAsString('application/x-quickintosh-widget');if(key){IslandConfig.setStyle('shelfSlot'+(slot.index+1),key);drop.acceptProposedAction();return}
+    DropArea{id:slotDrop;enabled:ShelfState.editing;anchors.fill:parent;keys:['application/x-yemi-shell-shelf-slot','application/x-yemi-shell-widget'];onDropped:drop=>{
+     const key=drop.source?.widgetKey || drop.getDataAsString('application/x-yemi-shell-widget');if(key){IslandConfig.setStyle('shelfSlot'+(slot.index+1),key);drop.acceptProposedAction();return}
      root.dropSlot=slot.index
-     const from=drop.source?.slotIndex!==undefined ? drop.source.slotIndex:Number(drop.getDataAsString('application/x-quickintosh-shelf-slot'));const to=slot.index
+     const from=drop.source?.slotIndex!==undefined ? drop.source.slotIndex:Number(drop.getDataAsString('application/x-yemi-shell-shelf-slot'));const to=slot.index
      if(Number.isInteger(from) && from>=0 && from<4 && from!==to){const old=IslandConfig.s('shelfSlot'+(to+1)),moving=IslandConfig.s('shelfSlot'+(from+1));Qt.callLater(()=>{IslandConfig.setStyle('shelfSlot'+(to+1),moving);IslandConfig.setStyle('shelfSlot'+(from+1),old)})}drop.acceptProposedAction()
     }}
     ShelfButton{visible:ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;implicitWidth:24;implicitHeight:24;icon:'notch/minus.svg';anchors.topMargin:4;anchors.rightMargin:4;z:22;onClicked:IslandConfig.setStyle('shelfSlot'+(slot.index+1),'none')}
     Rectangle{visible:ShelfState.editing;anchors.horizontalCenter:parent.horizontalCenter;anchors.top:parent.top;anchors.topMargin:2;width:42;height:14;radius:7;color:'transparent';z:20
      Rectangle{anchors.centerIn:parent;width:24;height:3;radius:1.5;color:reorderMouse.containsMouse || reorderMouse.pressed ? '#b3ffffff':'#38ffffff'}
      MouseArea{id:reorderMouse;objectName:'reorder-'+slot.index;anchors.fill:parent;hoverEnabled:true;preventStealing:true;drag.target:reorderProxy;onPressed:event=>{reorderProxy.x=width/2;reorderProxy.y=height/2;root.startCardDrag(slot,reorderMouse,event)}onPositionChanged:event=>root.moveCardDrag(slot,reorderMouse,event);onReleased:{reorderProxy.Drag.drop();root.finishCardDrag()}onCanceled:if(typeof root!=='undefined'){root.finishCardDrag(true);reorderProxy.Drag.cancel()}cursorShape:pressed ? Qt.ClosedHandCursor:Qt.OpenHandCursor}
-     Item{id:reorderProxy;property int slotIndex:slot.index;width:1;height:1;Drag.source:reorderProxy;Drag.keys:['application/x-quickintosh-shelf-slot'];Drag.active:reorderMouse.drag.active;Drag.dragType:Drag.Internal;Drag.supportedActions:Qt.MoveAction;Drag.proposedAction:Qt.MoveAction;Drag.mimeData:({'application/x-quickintosh-shelf-slot':String(slot.index)});Drag.onDragFinished:{x=0;y=0}}
+     Item{id:reorderProxy;property int slotIndex:slot.index;width:1;height:1;Drag.source:reorderProxy;Drag.keys:['application/x-yemi-shell-shelf-slot'];Drag.active:reorderMouse.drag.active;Drag.dragType:Drag.Internal;Drag.supportedActions:Qt.MoveAction;Drag.proposedAction:Qt.MoveAction;Drag.mimeData:({'application/x-yemi-shell-shelf-slot':String(slot.index)});Drag.onDragFinished:{x=0;y=0}}
     }
     Item{objectName:'home-resize-handle';visible:ShelfState.editing;anchors.right:parent.right;anchors.top:parent.top;anchors.topMargin:36;anchors.bottom:parent.bottom;width:12;z:20
      property real startX:0;property int original:1

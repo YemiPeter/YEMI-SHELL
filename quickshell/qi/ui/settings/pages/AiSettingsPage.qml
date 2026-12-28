@@ -129,7 +129,7 @@ ContentPage {
  IntelligenceSheet{
   id:intelligenceTunnelGuide;owner:root;modal:true;width:Math.min(520,parent.width-48);title:I18n.tr('Connect ChatGPT');standardButtons:Dialog.Close
   contentItem:ColumnLayout{spacing:14
-   Label{visible:IntelligenceState.harness.tunnel==='ready';Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textPrimary;text:I18n.tr('The tunnel is running. In ChatGPT, create a connector named Codex Quickintosh, choose your tunnel and set Authentication to None.')}
+   Label{visible:IntelligenceState.harness.tunnel==='ready';Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textPrimary;text:I18n.tr('The tunnel is running. In ChatGPT, create a connector named Codex YEMI SHELL, choose your tunnel and set Authentication to None.')}
    Label{visible:IntelligenceState.harness.tunnel==='ready';Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textSecondary;text:I18n.tr('Keep this connection open while creating the connector. If ChatGPT reports a rate limit, wait before trying again.')}
    Label{visible:IntelligenceState.harness.tunnel!=='ready';Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textSecondary;text:IntelligenceState.harness.tunnel==='connecting'?I18n.tr('Connecting…'):I18n.tr(IntelligenceState.harness.tunnelError || 'Not connected')}
    Label{Layout.fillWidth:true;wrapMode:Text.Wrap;color:Theme.textSecondary;text:I18n.tr('The setup connection stays available for 15 minutes. Project tasks reconnect automatically.')}

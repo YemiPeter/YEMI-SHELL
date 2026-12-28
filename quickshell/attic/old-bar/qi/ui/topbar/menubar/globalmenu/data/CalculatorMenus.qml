@@ -3,7 +3,7 @@ pragma Singleton
 import QtQuick
 import qs.qi.services
 QtObject {
- function item(label,action){return {label:I18n.tr(label),command:['quickintosh-calculator',action]}}
+ function item(label,action){return {label:I18n.tr(label),command:['yemi-shell-calculator',action]}}
  readonly property var menus:[
   {label:I18n.tr('Edit'),items:[item('Copy Result','copy'),item('Paste','paste'),{separator:true},item('Clear','clear')]},
   {label:I18n.tr('View'),items:[item('Basic','basic'),item('Scientific','scientific'),item('Programmer','programmer'),{separator:true},item('Convert','convert'),item('RPN Mode','rpn'),item('Show History','history'),item('Math Notes','notes')]},

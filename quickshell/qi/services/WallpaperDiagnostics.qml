@@ -24,7 +24,7 @@ ColumnLayout {
  Timer{id:firstReport;interval:120;onTriggered:stats.reload()}
  FileView{
   id:stats;watchChanges:true
-  path:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/quickintosh/settings/wallpaper-playback.json'
+  path:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/yemi-shell/settings/wallpaper-playback.json'
   onFileChanged:reload()
   onLoaded:{try{const data=JSON.parse(text());if(data.instance===Quickshell.env('HYPRLAND_INSTANCE_SIGNATURE') && Date.now()-data.time<4000){root.received=true;root.snapshot=(data.streams || []).map(stream=>Object.assign({name:stream.name},stream.frames))}}catch(_){}}
  }

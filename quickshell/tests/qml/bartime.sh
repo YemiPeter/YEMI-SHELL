@@ -15,10 +15,11 @@ here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
 plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # before HOME is a throwaway
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/q" "$tmp/home" "$tmp/state/quickshell"
 cp -a "$qs_root/." "$tmp/q/"
-echo '{"barStyle":"quickintosh","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
+echo '{"barStyle":"mac","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick
 import QtTest
@@ -100,7 +101,7 @@ ShellRoot {
     function each(f) { for (var c of faces.children) if (c.sample) f(c.sample, c.modelData.join(" ")) }
     property int step: 0
     property var steps: [
-        () => { each((s, who) => root.setTime(s, true)); if (S.Flags.barStyle !== "quickintosh") bad.push("not the Mac style: " + S.Flags.barStyle) },
+        () => { each((s, who) => root.setTime(s, true)); if (S.Flags.barStyle !== "mac") bad.push("not the Mac style: " + S.Flags.barStyle) },
         () => { var n = 0; each((s, who) => { if (clocks(s)) n++; if (who.startsWith("clock") && who !== "clock tiles" && !clocks(s)) bad.push("no clock when the island has the time: " + who) });
                 if (n < 12) bad.push("only " + n + " faces show a clock when the island has the time");
                 each((s, who) => root.setTime(s, false)) },
@@ -158,6 +159,6 @@ while read -r f; do [ -e "$qs_root/qi/${f#./}" ] && { echo "old bar file is back
 used="$(grep -rnE "attic/|[^A-Za-z](StatusArea|TopBar|MenuBar|StatusSubMenuWindow|BarQuickPanel|TopBarPage|AppleMenuWindow|AboutWindow|LogoSettings|CC(Wifi|Bluetooth)Panel|EthernetPanel|BatteryPanel|VolumePanel|MenuCoordinator|NativeAppMenus) *[{.]|options\.topbar\.(show|logo|battery|volume|tray|clockBadge|clockFormat)|barQuick" \
     "$qs_root"/{qi,modules,services,singletons,look} "$qs_root/shell.qml" "$qs_root/qi-settings.qml" --include='*.qml' --include='*.js' | grep -vE '\.(qml|js):[0-9]+: *//|// .*attic/old-bar')"
 [ -z "$used" ] || { echo "still refers to the old bar:"; echo "$used" | cut -c1-200; fail=1; }
-grep -q "YemiBar.Bar {" "$qs_root/qi/yemi/QuickintoshRoot.qml" || { echo "the Mac style has no bar"; fail=1; }
+grep -q "YemiBar.Bar {" "$qs_root/qi/yemi/YemiShellRoot.qml" || { echo "the Mac style has no bar"; fail=1; }
 [ "$fail" = 0 ] && echo "bartime: ok"
 exit "$fail"

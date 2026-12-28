@@ -116,7 +116,7 @@ Scope {
         const value = JSON.stringify(address), selector = JSON.stringify("address:" + address)
         // The plain dispatches serve a compositor still running an older policy.
         Quickshell.execDetached(["hyprctl", "eval",
-            "local wm=hl._quickintoshWM;if wm and wm.activate then wm.activate(" + value + ") else " +
+            "local wm=hl._yemiShellWM;if wm and wm.activate then wm.activate(" + value + ") else " +
             "hl.dispatch(hl.dsp.focus({window=" + selector + "}));" +
             "hl.dispatch(hl.dsp.window.alter_zorder({mode=\"top\",window=" + selector + "})) end"])
     }

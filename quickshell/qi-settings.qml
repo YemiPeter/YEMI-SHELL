@@ -1,5 +1,5 @@
 //@ pragma AppId org.yemishell.Settings
-// Quickintosh's Settings app (quickshell/qi/settingsapp/SettingsWindow.qml) as its own Quickshell
+// YEMI SHELL's Settings app (quickshell/qi/settingsapp/SettingsWindow.qml) as its own Quickshell
 // instance, so a failing page never touches the running shell. Started by
 //   qs ipc call settings open [page]      (or: quickshell -p ~/.config/quickshell/qi-settings.qml)
 // It quits five seconds after its window closes. See docs/QUICKINTOSH-IMPORT.md, phase 4.

@@ -11,7 +11,7 @@ Singleton {
  property var pending:({})
  property var queue:[]
  signal completed(int token,bool success,string message)
- function report(message){Quickshell.execDetached(['notify-send','--app-name=Quickintosh',I18n.tr('Unable to complete action'),I18n.tr(message)])}
+ function report(message){Quickshell.execDetached(['notify-send','--app-name=YEMI SHELL',I18n.tr('Unable to complete action'),I18n.tr(message)])}
  function request(action){
   const token=++serial
   if(Object.keys(pending).length>=16){root.report('Too many pending actions');return 0}

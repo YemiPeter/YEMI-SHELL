@@ -14,5 +14,5 @@ QtObject{
  function find(key){return choices.find(item=>item.key===key)}
  function set(key,value){ShelfState.send({action:'utilityPreferences',values:{[key]:value}})}
  function pin(index,key){const saved=(ShelfState.utilityPreferences.navigationFavorites || []).slice(0,4);while(saved.length<4)saved.push('');const existing=saved.indexOf(key);if(key && existing>=0 && existing!==index)saved[existing]='';saved[index]=key;set('navigationFavorites',saved)}
- function activate(key){const item=find(key);if(!item)return;if(item.desktop){ShelfState.closeRequested();item.desktop.execute()}else if(item.ipc){ShelfState.closeRequested();Quickshell.execDetached(['quickintosh','ipc','call','rice',item.ipc])}else if(item.command){ShelfState.closeRequested();Quickshell.execDetached([item.command])}else if(item.widget)ShelfState.openDetail(item.widget);else ShelfState.reveal(item.page)}
+ function activate(key){const item=find(key);if(!item)return;if(item.desktop){ShelfState.closeRequested();item.desktop.execute()}else if(item.ipc){ShelfState.closeRequested();Quickshell.execDetached(['yemi-shell','ipc','call','rice',item.ipc])}else if(item.command){ShelfState.closeRequested();Quickshell.execDetached([item.command])}else if(item.widget)ShelfState.openDetail(item.widget);else ShelfState.reveal(item.page)}
 }

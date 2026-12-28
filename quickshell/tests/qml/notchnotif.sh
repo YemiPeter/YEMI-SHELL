@@ -11,6 +11,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 cp -a "$qs_root/." "$tmp/"
 mkdir -p "$tmp/state"
@@ -135,7 +136,7 @@ ShellRoot {
     }
 }
 QML
-mkdir -p "$tmp/home/.config/quickintosh/core"      # never the real settings (a notification adds its app to a list there)
+mkdir -p "$tmp/home/.config/yemi-shell/core"      # never the real settings (a notification adds its app to a list there)
 log="$(cd "$tmp" && HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 60 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 errors="$(printf '%s\n' "$log" | grep -E 'notchnotif/|NotchBridge' | grep -E 'is not a type|ReferenceError|TypeError|is not defined|unavailable|Unable to assign|Cannot assign|Cannot read' || true)"
 fail=0

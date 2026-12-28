@@ -8,8 +8,8 @@ function discordKey(value) {
 }
 function same(a,b) {
     if(!a || !b)return false;
-    // Only Quickintosh Settings aliases share this identity; never substring-match them.
-    const settingsAliases=['settings-app','org.quickintosh.settings','__settings-app__'];
+    // Only YEMI SHELL Settings aliases share this identity; never substring-match them.
+    const settingsAliases=['settings-app','org.yemishell.settings','__settings-app__'];
     const leftSettings=settingsAliases.includes(String(a).toLowerCase());
     const rightSettings=settingsAliases.includes(String(b).toLowerCase());
     if(leftSettings || rightSettings)return leftSettings && rightSettings;

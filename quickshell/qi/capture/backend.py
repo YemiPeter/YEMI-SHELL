@@ -35,7 +35,7 @@ def emit(kind,**data):print(json.dumps(dict(type=kind,**data),ensure_ascii=False
 def notify(title,body='',path=None):
     def worker():
         try:
-            args=['notify-send','-a','Quickintosh Capture',title,body]
+            args=['notify-send','-a','YEMI SHELL Capture',title,body]
             if path:args[1:1]=['--action=default=Show in folder']
             result=subprocess.run(args,capture_output=True,text=True,timeout=30)
             if path and result.stdout.strip()=='default':
@@ -209,7 +209,7 @@ class Worker:
                 image.load();size=image.size
                 if image.width*image.height>100_000_000:raise ValueError('Image is too large to pin')
                 target=self.root/('import-'+uuid.uuid4().hex+'.png');image.convert('RGBA').save(target)
-            if source.parent==Path(os.environ.get('XDG_RUNTIME_DIR','/nonexistent')) and source.name.startswith('quickintosh-camera-'):source.unlink(missing_ok=True)
+            if source.parent==Path(os.environ.get('XDG_RUNTIME_DIR','/nonexistent')) and source.name.startswith('yemi-shell-camera-'):source.unlink(missing_ok=True)
             self.pins.add(str(target));emit('pinned',path=str(target),id=uuid.uuid4().hex,width=min(600,size[0]),height=min(600,size[0])*size[1]/size[0],monitor=self.meta['monitor'] if self.meta else '')
             return
         if action=='colorResult':
@@ -379,7 +379,7 @@ def main():
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
     parent=os.getppid();ctypes.CDLL(None).prctl(1,signal.SIGTERM,0,0,0)
     if parent==1 or os.getppid()!=parent:return
-    with tempfile.TemporaryDirectory(prefix='quickintosh-shot-',dir=os.environ.get('XDG_RUNTIME_DIR')) as directory:
+    with tempfile.TemporaryDirectory(prefix='yemi-shell-shot-',dir=os.environ.get('XDG_RUNTIME_DIR')) as directory:
         worker=Worker(directory);emit('ready')
         try:
             for line in sys.stdin:

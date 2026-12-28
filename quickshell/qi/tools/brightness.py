@@ -1,7 +1,7 @@
-"""Backlight/DDC control shared by Quickintosh panels and shortcuts."""
+"""Backlight/DDC control shared by YEMI SHELL panels and shortcuts."""
 import fcntl,json,os,subprocess,sys,time
 from pathlib import Path
-state=Path(os.environ.get('XDG_RUNTIME_DIR',f'/tmp/quickintosh-{os.getuid()}'))/'quickintosh-brightness'
+state=Path(os.environ.get('XDG_RUNTIME_DIR',f'/tmp/yemi-shell-{os.getuid()}'))/'yemi-shell-brightness'
 state.mkdir(mode=0o700,exist_ok=True)
 def run(args):
  p=subprocess.run(args,capture_output=True,text=True,timeout=10,check=True)

@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's CalendarState API on top of
+// YEMI-Shell bridge (not imported): YEMI SHELL's CalendarState API on top of
 // the shell's own events (modules/pill/Singletons/Events.qml), so the island and
 // the pill show the same calendar. Upstream reads khal instead (not used).
 // Events for today and the next two days, in their shape:

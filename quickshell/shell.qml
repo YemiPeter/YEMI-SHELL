@@ -10,7 +10,7 @@ import QtQuick 6.10
 import "services" as QsServices
 import "singletons" as QsSingletons
 import "modules/pill" as Pill
-// Quickintosh layer (qi/): Quickshell only registers a qs.* folder as a module when
+// YEMI SHELL layer (qi/): Quickshell only registers a qs.* folder as a module when
 // this root file imports it; the island style is loaded later by a Loader and cannot
 // register new ones. Private names, never used here. Every qs.qi module used
 // anywhere must be listed (tests/test_qi_safety.py checks).
@@ -103,12 +103,12 @@ ShellRoot {
         source: "modules/island/IslandRoot.qml"
     }
 
-    // "quickintosh": Quickintosh's whole desktop (menu bar, control centre, dock,
+    // "mac": the Mac style, the whole desktop (menu bar, control centre, dock,
     // Spotlight, widgets...), built from their shell.qml by qi/tools/qi-root.py.
     LazyLoader {
-        id: quickintoshLoader
-        active: root.barStyle === "quickintosh"
-        source: "qi/yemi/QuickintoshRoot.qml"
+        id: yemiShellLoader
+        active: root.barStyle === "mac"
+        source: "qi/yemi/YemiShellRoot.qml"
     }
 
 

@@ -38,7 +38,7 @@ ColumnLayout {
         label: I18n.tr('Shortcut Profile')
         available: !SettingsState.changing && !!page.dataSet.profile
         kind: 'choice'
-        choices: ['macOS', I18n.tr('Quickintosh Classic')]
+        choices: ['macOS', I18n.tr('YEMI SHELL Classic')]
         selection: page.classic ? 1 : 0
         onPicked: i => SettingsState.change('keyboard-profile', {profile:i ? 'legacy':'macos'})
     }

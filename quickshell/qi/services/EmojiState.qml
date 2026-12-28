@@ -71,7 +71,7 @@ Singleton {
   save.restart();pendingPaste={value:value,target:destination};close()
  }
  FileView {path:(Quickshell.shellDir + "/qi")+'/emoji/catalog.json';onLoaded:{try{root.items=JSON.parse(text()).items;root.refresh()}catch(e){console.warn('Emoji catalog:',e)}}}
- FileView {id:history;path:Quickshell.env('HOME')+'/.local/state/quickintosh/emoji/recent.json'
+ FileView {id:history;path:Quickshell.env('HOME')+'/.local/state/yemi-shell/emoji/recent.json'
   onLoaded:{try{const data=JSON.parse(text());root.recent=Array.isArray(data.recent) ? data.recent.filter(e=>typeof e==='string').slice(0,80):[];root.columns=Math.max(6,Math.min(10,Math.round(Number(data.columns)||8)));root.aliases=data.aliases && typeof data.aliases==="object" && !Array.isArray(data.aliases) ? data.aliases:{};root.tone=Math.max(0,Math.min(5,Number(data.tone)||0));root.refresh()}catch(_){}}
  }
  Timer{id:save;interval:100;onTriggered:history.setText(JSON.stringify({recent:root.recent,tone:root.tone,columns:root.columns,aliases:root.aliases}))}

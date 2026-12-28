@@ -8,9 +8,9 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-UNIT = 'quickintosh-cups.service'
-ROOT = Path(os.environ.get('XDG_STATE_HOME', Path.home()/'.local/state'))/'quickintosh/printing'
-SOCKET = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/'+str(os.getuid())))/'quickintosh-cups/cups.sock'
+UNIT = 'yemi-shell-cups.service'
+ROOT = Path(os.environ.get('XDG_STATE_HOME', Path.home()/'.local/state'))/'yemi-shell/printing'
+SOCKET = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/'+str(os.getuid())))/'yemi-shell-cups/cups.sock'
 
 
 def command(argv, timeout=12):
@@ -58,7 +58,7 @@ def serve():
     files = ROOT/'cups-files.conf'
     config = ROOT/'cupsd.conf'
     # IPP devices advertising PDF can consume it without a conversion filter.
-    (ROOT/"quickintosh.convs").write_text("application/pdf application/vnd.cups-pdf 0 -\n")
+    (ROOT/"yemi-shell.convs").write_text("application/pdf application/vnd.cups-pdf 0 -\n")
     files.write_text(f"""ServerRoot {ROOT}
 ServerBin {daemon.parent.parent}/lib/cups
 StateDir {ROOT}/state
@@ -108,7 +108,7 @@ def start():
         result = command(['systemctl','start','cups.service'], timeout=90)
     else:
         result = command(['systemd-run','--user','--collect','--unit='+UNIT,
-                          '--property=RuntimeDirectory=quickintosh-cups','--property=RuntimeDirectoryMode=0700',
+                          '--property=RuntimeDirectory=yemi-shell-cups','--property=RuntimeDirectoryMode=0700',
                           '--setenv=PATH='+os.environ['PATH'], sys.executable, __file__])
     if result.returncode == 0:
         for _ in range(40):

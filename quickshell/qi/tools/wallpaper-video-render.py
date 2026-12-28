@@ -18,7 +18,7 @@ def prepare(request, cache=None, maintenance=None):
     stat = source.stat()
     identity = f'v1|{source}|{stat.st_mtime_ns}|{stat.st_size}|{height}|{fps}'
     key = hashlib.sha256(identity.encode()).hexdigest()
-    directory = Path(cache or os.environ.get('XDG_CACHE_HOME', str(Path.home()/'.cache'))) / 'quickintosh/wallpaper-render'
+    directory = Path(cache or os.environ.get('XDG_CACHE_HOME', str(Path.home()/'.cache'))) / 'yemi-shell/wallpaper-render'
     directory.mkdir(parents=True, exist_ok=True)
     target = directory / (key+'.mp4')
     with (directory/(key+'.lock')).open('a') as lock:

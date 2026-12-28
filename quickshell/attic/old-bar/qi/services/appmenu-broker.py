@@ -41,7 +41,7 @@ class Registrar:
   self.bus.signal_subscribe(None,'com.canonical.dbusmenu',None,None,None,Gio.DBusSignalFlags.NONE,self.changed)
   self.bus.signal_subscribe('org.freedesktop.DBus','org.freedesktop.DBus','NameOwnerChanged',None,None,Gio.DBusSignalFlags.NONE,self.owner_changed)
  def start_electron(self):
-  runtime=Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())));path=runtime/'quickintosh-appmenu.sock'
+  runtime=Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())));path=runtime/'yemi-shell-appmenu.sock'
   self.menu_socket=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
   if path.exists():
    probe=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)

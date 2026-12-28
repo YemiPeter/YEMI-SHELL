@@ -18,7 +18,7 @@ Item{
     ShelfChoice {
      required property int index
      Layout.fillWidth:true
-     model:[I18n.tr('Ring %1').arg(index+1),I18n.tr('Capture'),I18n.tr('Quickintosh'),I18n.tr('Utilities'),I18n.tr('System'),I18n.tr('Widgets')]
+     model:[I18n.tr('Ring %1').arg(index+1),I18n.tr('Capture'),I18n.tr('YEMI SHELL'),I18n.tr('Utilities'),I18n.tr('System'),I18n.tr('Widgets')]
      currentIndex:0
      onActivated:{
       if(!currentIndex)return

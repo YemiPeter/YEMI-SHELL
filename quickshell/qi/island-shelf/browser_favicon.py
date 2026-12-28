@@ -149,7 +149,7 @@ def fetch_origin_icon(url):
  def fetch(target,limit):
   if origin(target)!=site or time.monotonic()>=deadline:return b''
   try:
-   request=Request(target,headers={'User-Agent':'Quickintosh favicon','Accept':'image/*,text/html;q=0.5'})
+   request=Request(target,headers={'User-Agent':'YEMI SHELL favicon','Accept':'image/*,text/html;q=0.5'})
    with opener.open(request,timeout=min(1.2,max(.1,deadline-time.monotonic()))) as response:
     data=response.read(limit+1);return data if len(data)<=limit else b''
   except Exception:return b''
@@ -218,7 +218,7 @@ def resolve(bus,title,url):
  appid=next((x.split(b'=',1)[1].decode() for x in environment if x.startswith(b'FLATPAK_ID=')),None)
  if appid:args.append('--flatpak-id='+appid)
  config_root=next((x.split(b'=',1)[1].decode() for x in environment if x.startswith(b'XDG_CONFIG_HOME=')),None)
- cache=Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'quickintosh/media-favicons'
+ cache=Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'yemi-shell/media-favicons'
  candidates=[];sites=[]
  for profile in profiles(Path.home(),args,str(props.get('Identity','')),str(props.get('DesktopEntry','')),executable,config_root):
   image=lookup(profile,title,url,sites)

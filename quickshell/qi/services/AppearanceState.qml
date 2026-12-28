@@ -56,5 +56,5 @@ Singleton {
  function syncAccent(){if(options.accentMode==='auto' && String(Theme.accent)!==String(wallpaperAccent))Theme.setAccent(String(wallpaperAccent))}
  Connections{target:root.options;function onAccentModeChanged(){root.syncAccent()}}
  onWallpaperAccentChanged:syncAccent()
- FileView{path:Quickshell.env('HOME')+'/.local/state/quickintosh/theming/palette.json';watchChanges:true;onFileChanged:reload();onLoaded:{try{root.palette=JSON.parse(text());root.syncAccent()}catch(error){}}}
+ FileView{path:Quickshell.env('HOME')+'/.local/state/yemi-shell/theming/palette.json';watchChanges:true;onFileChanged:reload();onLoaded:{try{root.palette=JSON.parse(text());root.syncAccent()}catch(error){}}}
 }

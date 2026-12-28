@@ -74,13 +74,13 @@ Scope {
 
     property var pinnedApps: [
         { name: "Launchpad", cmd: "__launchpad__", icon: "", iconPath: "", autostart: false },
-        { name: "Filer",   cmd: "quickintosh-finder",   icon: "system-file-manager", iconPath: "", autostart: false },
+        { name: "Filer",   cmd: "yemi-shell-finder",   icon: "system-file-manager", iconPath: "", autostart: false },
         { name: "Terminal", cmd: "kitty",      icon: "kitty",               iconPath: "", autostart: false },
         { name: "Browser",  cmd: "brave",      icon: "brave-browser",      iconPath: "", autostart: false },
         { name: "Settings", cmd: "__settings-app__", icon: "preferences-system", iconPath: "", autostart: false }
     ]
 
-    readonly property string _stateDir:  "$HOME/.config/quickintosh/dock"
+    readonly property string _stateDir:  "$HOME/.config/yemi-shell/dock"
     readonly property string _statePath: dockRoot._stateDir + "/dock-state.json"
     property bool _stateLoaded: false
     property bool _launchpadSeeded: false
@@ -148,13 +148,13 @@ Scope {
     }
 
     function resolveAppId(c) {
-        if((c.title || c.initialTitle)==="Quickintosh Calculator")return "org.quickintosh.Calculator"
+        if((c.title || c.initialTitle)==="YEMI SHELL Calculator")return "org.yemishell.Calculator"
         const process=tahoeSurface.processIdentities[String(c.pid)];if(process)return process.key
         var cls    = c.cls          || ""
         var icls   = c.initialClass || ""
         var ititle = c.initialTitle || ""
         var clsLow = cls.toLowerCase()
-        if (clsLow === "org.quickintosh.settings" ||
+        if (clsLow === "org.yemishell.settings" ||
             (clsLow.indexOf("org.quickshell") === 0 &&
              ["Settings", I18n.tr("Réglages"), "Ajustes", "Configurações"].indexOf(c.title || ititle) !== -1)) return "settings-app"
         var electronLike = (clsLow === "electron" ||
@@ -248,7 +248,7 @@ Scope {
     CompositorQuery {
         id: _hyprActive
         queries: ["activewindow"]
-        command: (Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? ["$out/.missing/quickintoshQuery/bin/quickintosh-query","activewindow","-j"] : ["sh", "-c", "hyprctl activewindow -j 2>/dev/null"])
+        command: (Quickshell.env("YEMI_SHELL_ISOLATED")==="1" ? ["$out/.missing/yemiShellQuery/bin/yemi-shell-query","activewindow","-j"] : ["sh", "-c", "hyprctl activewindow -j 2>/dev/null"])
         onFinished: text => dockRoot._parseActiveWindow(text)
     }
 
@@ -368,7 +368,7 @@ Scope {
             for (var i = 0; i < data.length; i++) {
                 var c = data[i]
                 if(AppRegistry.lookup(c.class || c.initialClass)?.utility)continue
-                if(/^(?:Quickintosh|Quickintosh) Quick Look(?: —|$)/.test(String(c.title || c.initialTitle || "")))continue
+                if(/^(?:YEMI SHELL|YEMI SHELL) Quick Look(?: —|$)/.test(String(c.title || c.initialTitle || "")))continue
                 if (!c.class || c.class === "") continue
                 result.push({
                     cls:          c.class,
@@ -444,7 +444,7 @@ Scope {
         var cmd = entry.cmd ? entry.cmd.toLowerCase() : ""
         if (cmd === "__settings-app__" || (cmd === "" && entry.name === "Settings")) return "settings-app"
         if (cmd === "__launchpad__") return "launchpad"
-        return cmd === "quickintosh-finder" ? "org.gnome.nautilus" : cmd === "quickintosh-app-store" ? "io.github.kolunmi.bazaar" : cmd
+        return cmd === "yemi-shell-finder" ? "org.gnome.nautilus" : cmd === "yemi-shell-app-store" ? "io.github.kolunmi.bazaar" : cmd
     }
 
     function pinnedGroupInstances(entry) {
@@ -527,7 +527,7 @@ Scope {
 
     Process {
         id: _loginItems
-        command: ["sh", "-c", 'm="$XDG_RUNTIME_DIR/quickintosh-login-items-$HYPRLAND_INSTANCE_SIGNATURE"; [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && [ ! -e "$m" ] && : > "$m"']
+        command: ["sh", "-c", 'm="$XDG_RUNTIME_DIR/yemi-shell-login-items-$HYPRLAND_INSTANCE_SIGNATURE"; [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && [ ! -e "$m" ] && : > "$m"']
         onExited: code => { if (code === 0) for (const entry of dockRoot.pinnedApps) if (entry.autostart && !dockRoot.pinnedGroupInstances(entry).length) tahoeSurface.launchApplication(entry) }
     }
     // The first client inventory tells which of them are already open.

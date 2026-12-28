@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Quickintosh layer's services (qi/services) use YEMI-Shell's own services
+# The YEMI SHELL layer's services (qi/services) use YEMI-Shell's own services
 # where both exist (docs/QUICKINTOSH-IMPORT.md, phase 2). Runs a real Quickshell
 # against fakes of ours, with a throwaway state folder, and checks:
 #  - the player follows the shell's player-pick rule (services/Players): with
@@ -15,6 +15,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 cp -r "$qs_root/qi" "$tmp/qi"
 cp -r "$here/fakes/singletons" "$tmp/singletons"
 cp -r "$here/fakes/services" "$tmp/services"
@@ -83,7 +84,7 @@ ShellRoot {
     }
 }
 QML
-log="$(cd "$tmp" && QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 20 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
+log="$(cd "$tmp" && XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 20 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|is not defined|Type .* unavailable|failed to load|Unable to assign' || true)"
 if ! printf '%s\n' "$log" | grep -q 'RESULT QISVC ok'; then
     printf '%s\n' "$log" | grep -E 'RESULT QISVC|ERROR' | head -20

@@ -48,7 +48,7 @@ Item {
         }
         onLoadingChanged: info => {
             if (info.status===WebEngineView.LoadSucceededStatus && root.dismissed)
-                browser.runJavaScript('window.quickintoshClose?.()')
+                browser.runJavaScript('window.yemiShellClose?.()')
         }
         onContextMenuRequested: request => { request.accepted = true }
     }

@@ -14,7 +14,7 @@ PanelWindow {
  screen:Quickshell.screens.find(s=>s.name===CaptureState.frame.monitor) || Quickshell.screens[0]
  anchors {top:true;bottom:true;left:true;right:true}
  color:"transparent";exclusiveZone:-1
- WlrLayershell.namespace:"quickintosh:capture"
+ WlrLayershell.namespace:"yemi-shell:capture"
  WlrLayershell.layer:WlrLayer.Overlay
  WlrLayershell.keyboardFocus:visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
  property var selection:({x:0,y:0,w:0,h:0})
@@ -153,7 +153,7 @@ PanelWindow {
   visible:win.visible && (win.chosen || CaptureState.resultTitle !== "" || lensConfirm.visible || saveDialog.visible)
   color:'transparent'
   exclusiveZone:-1
-  WlrLayershell.namespace:'quickintosh-quickshot-controls'
+  WlrLayershell.namespace:'yemi-shell-quickshot-controls'
   WlrLayershell.layer:WlrLayer.Overlay
   WlrLayershell.keyboardFocus:lensConfirm.visible || saveDialog.visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask:Region {

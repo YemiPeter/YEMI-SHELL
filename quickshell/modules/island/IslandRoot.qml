@@ -9,7 +9,7 @@ import "../../singletons" as QsSingletons
 
 // The island bar style. Loaded by shell.qml only while Flags.barStyle is
 // "island" (see lib/style.js). The island is the first island (FirstIsland: latto's, with the
-// owner's media card), or rosa's island when Flags.islandKind is "rosa". (Quickintosh's notch
+// owner's media card), or rosa's island when Flags.islandKind is "rosa". (YEMI SHELL's notch
 // was the island from phase 3 until the owner swapped it back, 2026-12-21.) The launcher,
 // wallpaper picker and dock below are YEMI-Shell's.
 Item {
@@ -41,7 +41,7 @@ Item {
         FirstIsland {}
     }
     // The bridge feeds the notification service rosa's island reads; island keys are not sent to
-    // Quickintosh's notch any more (RosaBridge answers them in rosa mode).
+    // YEMI SHELL's notch any more (RosaBridge answers them in rosa mode).
     Qi.NotchBridge {
         keys: false
     }

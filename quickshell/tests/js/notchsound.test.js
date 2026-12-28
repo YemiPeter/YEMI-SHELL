@@ -50,7 +50,7 @@ test("devices: outputs or mics, the current one first, no monitors", () => {
 });
 
 test("names and volumes", () => {
-    assert.strictEqual(S.appName({ name: "Quickintosh" }), "Shell sounds");
+    assert.strictEqual(S.appName({ name: "YEMI SHELL" }), "Shell sounds");
     assert.strictEqual(S.appName({ name: "Spotify" }), "Spotify");
     assert.strictEqual(S.appName(null), "App");
     assert.strictEqual(S.maxVolume(false), 1);

@@ -8,6 +8,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/singletons" "$tmp/modules/island/lib" "$tmp/state/quickshell"
 cp "$qs_root/singletons/Flags.qml" "$qs_root/singletons/flagsfile.js" "$tmp/singletons/"
 echo "singleton Flags 1.0 Flags.qml" > "$tmp/singletons/qmldir"

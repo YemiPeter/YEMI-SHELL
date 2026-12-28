@@ -77,7 +77,7 @@ Item {
             implicitHeight: screen.height
             exclusiveZone: -1
             color: "transparent"
-            WlrLayershell.namespace: "quickintosh-sharing-panel"
+            WlrLayershell.namespace: "yemi-shell-sharing-panel"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             property bool entered: false

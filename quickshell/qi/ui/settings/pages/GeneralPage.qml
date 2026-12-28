@@ -599,7 +599,7 @@ Item {
                     spacing: 10
 
                     CFText {font.family:'SF Pro Text';
-                        text: I18n.tr("Installateur Quickintosh")
+                        text: I18n.tr("Installateur YEMI SHELL")
                         font.pixelSize: 14
                         color: Theme.textPrimary
                         elide: Text.ElideRight

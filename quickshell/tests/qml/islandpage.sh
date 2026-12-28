@@ -8,6 +8,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/qi/yemi/notchevents"
 cp -r "$qs_root/look" "$tmp/look"

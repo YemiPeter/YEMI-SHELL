@@ -1,6 +1,6 @@
 """Fetch the engine lazily. The closure is a per-user GC root, separate from the shell.
 
-The compiled engine only ever comes from the Quickintosh cache: building it here
+The compiled engine only ever comes from the YEMI SHELL cache: building it here
 would take hours. Until it is available the ready-made release does the job, with
 the same picture but a copy of every frame. An engine that already works is never
 waited for: it stays in use while its successor arrives in the background.

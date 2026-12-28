@@ -22,7 +22,7 @@ function classify(nodes) {
   const info=node.info || {},p=props(node),kind=p['media.class'] || ''
   if(info.state!=='running' || truth(p['node.disabled']) || !kind.startsWith('Stream/Input/'))continue
   const client=props(byId[String(p['client.id'])]),binary=String(p['application.process.binary'] || client['application.process.binary'] || ''),raw=String(p['application.name'] || client['application.name'] || binary || p['node.name'] || '')
-  if(/cava|quickintosh.*spectrum/i.test(raw+' '+binary))continue
+  if(/cava|yemi[- ]shell.*spectrum/i.test(raw+' '+binary))continue
   let name=raw || 'Application'
   if(/equibop/i.test(binary+' '+raw))name='Equibop'
   else if(/discord|discord_capture/i.test(binary+' '+raw))name=/canary/i.test(binary+' '+raw) ? 'Discord Canary':/ptb/i.test(binary+' '+raw) ? 'Discord PTB':'Discord'

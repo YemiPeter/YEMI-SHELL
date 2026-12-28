@@ -28,7 +28,7 @@ class VaultOperations:
                 # Detect external edits so the UI cannot silently overwrite Obsidian.
                 expected=event.get('modified')
                 if path.exists() and expected is not None and str(path.stat().st_mtime_ns)!=str(expected):raise ValueError('This note changed in another app. Reopen it before saving.')
-                fd,tmp=tempfile.mkstemp(dir=path.parent,prefix='.quickintosh-note-')
+                fd,tmp=tempfile.mkstemp(dir=path.parent,prefix='.yemi-shell-note-')
                 try:
                     with os.fdopen(fd,'w') as stream:stream.write(text)
                     Path(tmp).replace(path)

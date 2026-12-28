@@ -184,7 +184,7 @@ Scope {
     readonly property bool avatarDetectionDone:ProfileState.ready
 
     property string currentText: ""
-    readonly property bool nativeArchPam: Quickshell.env("QUICKINTOSH_PLATFORM") === "arch"
+    readonly property bool nativeArchPam: Quickshell.env("YEMI_SHELL_PLATFORM") === "arch"
     property bool unlockInProgress: false
     property bool authServiceError: false
 
@@ -210,7 +210,7 @@ Scope {
             const result = nativeAuth.reply
             if (!nativeAuth.received || !result || result.kind === "service-error") {
                 root.authServiceError = true
-                root.lockMessage = I18n.tr("Authentication service unavailable. Run Quickintosh Doctor.")
+                root.lockMessage = I18n.tr("Authentication service unavailable. Run YEMI SHELL Doctor.")
                 root.showFailure = false
             } else if (result.success === true) {
                 root.failCount = 0
@@ -263,7 +263,7 @@ Scope {
         if (root.nativeArchPam) nativeAuth.running = true
         else if (!pam.start()) {
             root.unlockInProgress = false; root.authServiceError = true
-            root.lockMessage = I18n.tr("Authentication service unavailable. Run Quickintosh Doctor.")
+            root.lockMessage = I18n.tr("Authentication service unavailable. Run YEMI SHELL Doctor.")
         }
     }
 
@@ -297,13 +297,13 @@ Scope {
         id: pam
 
         configDirectory: "/etc/pam.d"
-        config: Quickshell.env("QUICKINTOSH_PAM_SERVICE") || "quickintosh-lock"
+        config: Quickshell.env("YEMI_SHELL_PAM_SERVICE") || "yemi-shell-lock"
 
         onError: error => {
             if (root.nativeArchPam) return
             root.unlockInProgress = false
             root.authServiceError = true
-            root.lockMessage = I18n.tr("Authentication service unavailable. Run Quickintosh Doctor.")
+            root.lockMessage = I18n.tr("Authentication service unavailable. Run YEMI SHELL Doctor.")
         }
         // PAM conversation text is transient; only the final auth result may change UI feedback.
         onMessageChanged: {}
@@ -347,7 +347,7 @@ Scope {
         id: fprint
 
         configDirectory: "/etc/pam.d"
-        config: Quickshell.env("QUICKINTOSH_PAM_FPRINT_SERVICE") || "quickintosh-lock-fprint"
+        config: Quickshell.env("YEMI_SHELL_PAM_FPRINT_SERVICE") || "yemi-shell-lock-fprint"
 
         onResponseRequiredChanged: {
             if (responseRequired) respond("")

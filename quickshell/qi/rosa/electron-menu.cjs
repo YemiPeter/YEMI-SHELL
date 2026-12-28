@@ -1,12 +1,12 @@
-/* Quickintosh native menu bridge. Main-process menu metadata/actions only. */
+/* YEMI SHELL native menu bridge. Main-process menu metadata/actions only. */
 module.exports=function install(electron){
- const {app,Menu,BrowserWindow}=electron;if(!app || app.__quickintoshMenus)return;app.__quickintoshMenus=true;
+ const {app,Menu,BrowserWindow}=electron;if(!app || app.__yemiShellMenus)return;app.__yemiShellMenus=true;
  const net=require('node:net'),path=require('node:path');
  let fallback,socket,timer,items=new Map(),last='',lastWindow=null;
- const socketPath=path.join(process.env.XDG_RUNTIME_DIR || '/run/user/'+process.getuid(),'quickintosh-appmenu.sock');
+ const socketPath=path.join(process.env.XDG_RUNTIME_DIR || '/run/user/'+process.getuid(),'yemi-shell-appmenu.sock');
  const roles=new Set(['undo','redo','cut','copy','paste','pasteandmatchstyle','delete','selectall','close','quit','minimize','zoom','togglefullscreen','reload','forcereload','resetzoom','zoomin','zoomout','toggledevtools','about']);
  function window(){const focused=BrowserWindow.getFocusedWindow();if(focused && !focused.isDestroyed?.())lastWindow=focused;return lastWindow && !lastWindow.isDestroyed?.() ? lastWindow:null}
- function current(){return window()?.__quickintoshMenu || Menu.getApplicationMenu() || (fallback ||= Menu.buildFromTemplate([{label:'File',submenu:[{role:'close'},{role:'quit'}]},{label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},{label:'View',submenu:[{role:'reload'},{role:'forceReload'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]},{label:'Window',submenu:[{role:'minimize'}]}]))}
+ function current(){return window()?.__yemiShellMenu || Menu.getApplicationMenu() || (fallback ||= Menu.buildFromTemplate([{label:'File',submenu:[{role:'close'},{role:'quit'}]},{label:'Edit',submenu:[{role:'undo'},{role:'redo'},{type:'separator'},{role:'cut'},{role:'copy'},{role:'paste'},{role:'selectAll'}]},{label:'View',submenu:[{role:'reload'},{role:'forceReload'},{role:'resetZoom'},{role:'zoomIn'},{role:'zoomOut'},{role:'togglefullscreen'}]},{label:'Window',submenu:[{role:'minimize'}]}]))}
  function serialize(menu,owner,depth=0,target=window()){
   if(!menu || depth>8)return [];
   return menu.items.filter(item=>item.visible!==false).map(item=>{
@@ -38,7 +38,7 @@ module.exports=function install(electron){
   else if(role==='zoomin' || role==='zoomout')wc.setZoomLevel(wc.getZoomLevel()+(role==='zoomin' ? .5:-.5));
  }
  const original=Menu.setApplicationMenu;Menu.setApplicationMenu=function(...args){const value=original.apply(this,args);publish();return value};
- const setMenu=BrowserWindow.prototype.setMenu;BrowserWindow.prototype.setMenu=function(menu){this.__quickintoshMenu=menu;const value=setMenu.call(this,menu);publish();return value};
+ const setMenu=BrowserWindow.prototype.setMenu;BrowserWindow.prototype.setMenu=function(menu){this.__yemiShellMenu=menu;const value=setMenu.call(this,menu);publish();return value};
  app.on('browser-window-focus',publish);app.on('browser-window-created',(_event,w)=>w.on('focus',publish));
  function connect(){
   socket=net.createConnection(socketPath);let buffer='';socket.on('connect',()=>{last='';publish()});

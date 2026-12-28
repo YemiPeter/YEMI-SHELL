@@ -68,7 +68,7 @@ def main():
     fd=libc.inotify_init1(os.O_NONBLOCK|os.O_CLOEXEC)
     if fd<0:raise OSError(ctypes.get_errno(),'inotify_init1')
     # The dedicated watcher supersedes the legacy shell-owned guard.
-    service='quickintosh-discord-watch.service'
+    service='yemi-shell-discord-watch.service'
     if os.environ.get('QI_DISCORD_WATCH_OWNER')!='1' and any(p.exists() for p in (
             Path.home()/'.config/systemd/user'/service,Path('/etc/systemd/user')/service)):
         try:

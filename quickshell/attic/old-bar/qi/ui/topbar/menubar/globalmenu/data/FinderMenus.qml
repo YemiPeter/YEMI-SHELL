@@ -14,7 +14,7 @@ Singleton {
  function item(label,mods,key,action,disabled){return {label:I18n.tr(label),mods:mods,key:key,desktopAction:action || '',disabled:!!disabled}}
  function path(label,value){return command(label,['rice-file-manager',value])}
  readonly property var applicationMenu:[
-  {label:I18n.tr('About Quickintosh'),finderAction:'about'},
+  {label:I18n.tr('About YEMI SHELL'),finderAction:'about'},
   command('Settings…',['gapplication','action','org.gnome.Nautilus','preferences']),
   {separator:true},{label:I18n.tr('Desktop & Dock Settings…'),finderAction:'settings'}
  ]
@@ -61,7 +61,7 @@ Singleton {
    item('Next Tab','CTRL','Page_Down','',desktop),item('Previous Tab','CTRL','Page_Up','',desktop)
   ]},
   {label:I18n.tr('Help'),items:[
-   {label:I18n.tr('Quickintosh Help'),helpAction:'quickintosh'},
+   {label:I18n.tr('YEMI SHELL Help'),helpAction:'yemi-shell'},
    {label:I18n.tr('Finder Help'),helpAction:'finder'}
   ]}
  ]
@@ -77,7 +77,7 @@ Singleton {
   else if(action==='paste')DesktopFiles.pasteSelection()
   else if(action==='copy' || action==='cut')DesktopFiles.fileCommand(action,selection)
   else if(action==='go-folder')goFolder.open()
-  else if(action==='about')MenuActions.command(['quickintosh','ipc','call','rice','about'])
+  else if(action==='about')MenuActions.command(['yemi-shell','ipc','call','rice','about'])
   else if(action==='settings')SettingsLauncher.open('desktop')
   else if(action==='view-options'){if(root.desktop)SettingsLauncher.open('desktop');else MenuActions.command(['gapplication','action','org.gnome.Nautilus','preferences'])}
   else if(action==='reload')DesktopFiles.scanLaunchers()

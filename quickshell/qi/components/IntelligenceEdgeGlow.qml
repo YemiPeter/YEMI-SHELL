@@ -29,7 +29,7 @@ Scope {
       color:'transparent';exclusionMode:ExclusionMode.Ignore;exclusiveZone:-1
       WlrLayershell.layer:WlrLayer.Overlay
       WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
-      WlrLayershell.namespace:'quickintosh-inteligence-glow'
+      WlrLayershell.namespace:'yemi-shell-inteligence-glow'
       mask:Region{}
       anchors{top:true;bottom:true;left:true;right:true}
       readonly property real thickness:Math.min(56,output.monitor.height/4)

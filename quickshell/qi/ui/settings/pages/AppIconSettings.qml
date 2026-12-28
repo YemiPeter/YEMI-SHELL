@@ -79,7 +79,7 @@ ColumnLayout {
             seen.add(key)
             let name = app.name || app.id
             if (key === "app:org.gnome.calculator") name = I18n.tr("Calculator") + " (GNOME)"
-            if (key === "app:org.quickintosh.calculator") name = I18n.tr("Calculator") + " (Quickintosh)"
+            if (key === "app:org.yemishell.calculator") name = I18n.tr("Calculator") + " (YEMI SHELL)"
             rows.push({key, name, id:app.id, entry:app})
         }
         return rows.slice(0,2).concat(rows.slice(2).sort((a,b)=>a.name.localeCompare(b.name)))

@@ -29,7 +29,7 @@ Singleton{
  Timer{id:save;interval:150;onTriggered:file.writeAdapter()}
  Timer{id:reload;interval:100;onTriggered:file.reload()}
  FileView{
-  id:file;path:Quickshell.env('HOME')+'/.config/quickintosh/core/settings-preferences.json';watchChanges:true
+  id:file;path:Quickshell.env('HOME')+'/.config/yemi-shell/core/settings-preferences.json';watchChanges:true
   onFileChanged:reload.restart()
   onLoaded:root.ready=true
   onLoadFailed:error=>{if(error===FileViewError.FileNotFound){root.ready=true;file.writeAdapter()}}

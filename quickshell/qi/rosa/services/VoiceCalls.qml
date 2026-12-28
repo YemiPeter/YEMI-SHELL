@@ -21,7 +21,7 @@ Singleton {
     property var callNotification:null
     function receiveNotification(notification){
         const category=String(notification.hints?.category || '')
-        if(!['call.incoming','x-quickintosh.call.incoming'].includes(category))return
+        if(!['call.incoming','x-yemi-shell.call.incoming'].includes(category))return
         const actions=Array.from(notification.actions || [])
         const answer=actions.find(a=>['accept','answer','call.accept'].includes(a.identifier))
         const decline=actions.find(a=>['reject','decline','call.reject'].includes(a.identifier))

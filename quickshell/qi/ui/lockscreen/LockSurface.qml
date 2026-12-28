@@ -5,7 +5,7 @@ import qs.qi.services as RenderPolicy
 import QtQuick
 import QtQuick.Effects
 import QtMultimedia
-import Quickintosh.Render
+import YemiShell.Render
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -45,7 +45,7 @@ WlSessionLockSurface {
         Component.onDestruction: GlassRegistry.unregister(lockBackdrop)
     }
     readonly property bool reduceMotion: ShellConfig.options.appearance.reduceMotion || SettingsPreferences.accessibility.reduceMotion
-    // Quickintosh/Tahoe sizes the complete login stack from a 1200 px reference.
+    // YEMI SHELL/Tahoe sizes the complete login stack from a 1200 px reference.
     // Keep the lock controls proportional on laptop and scaled displays.
     readonly property real lockRasterScale:2*Math.max(1,root.screen?.devicePixelRatio || 1)
     readonly property real layoutScale: Math.max(0.6, height / 1200)
@@ -247,7 +247,7 @@ WlSessionLockSurface {
             readonly property var clockStyle: LockClockStyle.styleAt(clockCfg.clockStyle)
             readonly property int clockWeightQt: LockClockStyle.weightFor(clockCfg.clockWeight, clockStyle.family)
 
-            // Follow the Tahoe/Quickintosh lock-screen scale: the clock is a focal
+            // Follow the Tahoe/YEMI SHELL lock-screen scale: the clock is a focal
             // element and should scale with display height, not stop at 92 px.
             readonly property int baseDigitSize: Math.round(172 * Math.max(0.6, root.height / 1200))
             readonly property int targetDigitSize: Math.round((clockCfg.clockLarge ? baseDigitSize : baseDigitSize * 0.58) * (1 - 0.46 * macPlayer.squash))

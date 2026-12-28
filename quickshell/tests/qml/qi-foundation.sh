@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Loads the Quickintosh foundation (qi/: motion, theme, settings, glass) in a
+# Loads the YEMI SHELL foundation (qi/: motion, theme, settings, glass) in a
 # real Quickshell against fakes, with a throwaway state folder, and checks:
 #  - nothing fails to load;
 #  - the theme never touches Hyprland or system settings (applyToCompositor off);
@@ -10,6 +10,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 cp -r "$qs_root/qi" "$tmp/qi"
 cp -r "$here/fakes/singletons" "$tmp/singletons"
 mkdir -p "$tmp/state"
@@ -43,7 +44,7 @@ ShellRoot {
     }
 }
 QML
-log="$(cd "$tmp" && QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 20 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
+log="$(cd "$tmp" && XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 20 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|Cannot |is not defined|Type .* unavailable|failed to load|Unable to assign|Failed to|shader' | grep -v 'Cannot open' | grep -v 'VDPAU backend' || true)"
 if ! printf '%s\n' "$log" | grep -q 'RESULT QI ok'; then
     printf "%s\n" "$log" | grep -E "RESULT QI|ERROR" | head -40

@@ -22,9 +22,9 @@ QtObject {
 
     readonly property string currentText: currentIndex >= 0 ? lines[currentIndex].text : ""
 
-    // Cards outside the island bar style that show lyrics (the Quickintosh media card and lyrics page,
+    // Cards outside the island bar style that show lyrics (the YEMI SHELL media card and lyrics page,
     // the NotchBar music card, via qi/services/LyricsState.qml) watch while they are open, so lyrics
-    // are fetched in the Quickintosh style too (owner, 2026-12-23: they never came there).
+    // are fetched in the Mac style too (owner, 2026-12-23: they never came there).
     property int watchers: 0
     property string fetchedKey: ""
     readonly property string trackKey: Media.artist + "\n" + Media.title

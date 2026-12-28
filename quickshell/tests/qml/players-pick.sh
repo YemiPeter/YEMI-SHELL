@@ -6,6 +6,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 src="$here/../../services/Players.qml"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/S"
 cp "$src" "$tmp/S/Players.qml"
 echo "singleton Players Players.qml" > "$tmp/S/qmldir"

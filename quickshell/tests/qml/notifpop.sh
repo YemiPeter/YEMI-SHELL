@@ -10,6 +10,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 cp -a "$qs_root/." "$tmp/"
 mkdir -p "$tmp/state"
@@ -196,6 +197,6 @@ grep -qF "'notif' /* YEMI-Shell: notif pop */" "$qs_root/qi/island-shelf/Activit
   || { echo "rosa's island is not patched for the notification pop-up (run qi/tools/qi-yemi.py)"; fail=1; }
 grep -qF "const destination='island'" "$qs_root/qi/ui/topbar/statusarea/notifcenter/NotifService.qml" \
   || { echo "notifications are not sent to rosa's island"; fail=1; }
-grep -qF 'active: !rosaIsland.enabled' "$qs_root/qi/yemi/QuickintoshRoot.qml" \
+grep -qF 'active: !rosaIsland.enabled' "$qs_root/qi/yemi/YemiShellRoot.qml" \
   || { echo "the corner banners still show with rosa's island"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notifpop" || { echo "FAIL notifpop"; exit 1; }

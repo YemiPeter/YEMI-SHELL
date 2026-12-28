@@ -217,7 +217,7 @@ SettingsCard {
     }
     SettingsRow {
         label: I18n.tr('Logo color')
-        description: I18n.tr('The logo also appears while Quickintosh starts.')
+        description: I18n.tr('The logo also appears while YEMI SHELL starts.')
         kind: 'choice'
         choices: ['Follow text and icons', 'Original image colors', 'Custom color']
         selection: ['follow', 'original', 'custom'].indexOf(root.options.logoColorMode)

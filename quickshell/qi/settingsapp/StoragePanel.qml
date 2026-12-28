@@ -150,7 +150,7 @@ ColumnLayout {
         SettingsRow { label:I18n.tr('Caches and Logs'); kind:'navigate'; onActivated:panel.list('cleanup') }
         SettingsRow { label:I18n.tr('Project outputs'); kind:'navigate'; onActivated:folder.open() }
         SettingsRow { label:I18n.tr('Applications'); kind:'navigate'; onActivated:panel.list('apps') }
-        SettingsRow { label:I18n.tr('Trash'); kind:'navigate'; onActivated:SettingsState.open(['quickintosh-finder','trash:///']) }
+        SettingsRow { label:I18n.tr('Trash'); kind:'navigate'; onActivated:SettingsState.open(['yemi-shell-finder','trash:///']) }
         SettingsRow { label:I18n.tr('Nix generations'); kind:'navigate'; onActivated:panel.list('generations') }
     }
     Text {
@@ -253,7 +253,7 @@ ColumnLayout {
                 TahoeButton {
                     visible:!!item.modelData.path
                     text:I18n.tr('Finder')
-                    onClicked:SettingsState.open(['quickintosh-finder',item.modelData.path])
+                    onClicked:SettingsState.open(['yemi-shell-finder',item.modelData.path])
                 }
                 TahoeButton {
                     visible:panel.fileMode || panel.section==='cleanup' || !!item.modelData.removable

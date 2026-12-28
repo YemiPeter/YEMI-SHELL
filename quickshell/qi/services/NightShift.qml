@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's NightShift API on top of the
+// YEMI-Shell bridge (not imported): YEMI SHELL's NightShift API on top of the
 // shell's own night light (services/Hyprsunset.qml), so only one hyprsunset is
 // ever started and the pill and the island show the same state. The warmth is
 // remembered in the island settings (session.nightTemperature), as upstream.

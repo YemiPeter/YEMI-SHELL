@@ -3,7 +3,7 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import qs.qi.services
-import Quickintosh.Render
+import YemiShell.Render
 Item{
  id:root
  objectName:'shelf-notes'

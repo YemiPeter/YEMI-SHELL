@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's LyricsState API on top of the
+// YEMI-Shell bridge (not imported): YEMI SHELL's LyricsState API on top of the
 // shell's own lyrics (modules/island/services/Lyrics.qml: lrclib with the
 // search fallback, the Settings "Lyrics" switch, one fetch per track). Lines
 // are mapped to their shape ({ t, text }). Word-by-word timing is not carried
@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     property int watchers: 0
-    // Watching also makes the island's lyrics fetch in the Quickintosh style (see Lyrics.watch).
+    // Watching also makes the island's lyrics fetch in the Mac style (see Lyrics.watch).
     function watch(on) { watchers = Math.max(0, watchers + (on ? 1 : -1)); IslandSvc.Lyrics.watch(on) }
 
     readonly property var lines: (IslandSvc.Lyrics.lines || []).map(l => ({ t: l.time, text: l.text }))

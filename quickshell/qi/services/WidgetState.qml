@@ -38,7 +38,7 @@ Singleton {
 
     reloadableId: "widgetState"
 
-    readonly property string filePath: Quickshell.env("HOME") + "/.config/quickintosh/core/widgets.json"
+    readonly property string filePath: Quickshell.env("HOME") + "/.config/yemi-shell/core/widgets.json"
 
     property alias desktop: widgetsAdapter.desktop
     property alias notifCenter: widgetsAdapter.notifCenter

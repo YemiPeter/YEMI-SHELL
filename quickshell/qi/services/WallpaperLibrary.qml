@@ -18,7 +18,7 @@ Singleton {
  property double refreshed:0
  property string refreshedDirectory:''
  readonly property string userDir:ShellConfig.options.spotlight.indexing.wallpaperDir
- readonly property string cache:(Quickshell.env('XDG_CACHE_HOME') || Quickshell.env('HOME')+'/.cache')+'/quickintosh/wallpapers'
+ readonly property string cache:(Quickshell.env('XDG_CACHE_HOME') || Quickshell.env('HOME')+'/.cache')+'/yemi-shell/wallpapers'
  function send(data){if(ready)worker.write(JSON.stringify(data)+'\n')}
  function refresh(){if(!ready || !ShellConfig.ready)return;if(root.loaded && root.refreshedDirectory===root.userDir && Date.now()-root.refreshed<1500)return;root.refreshed=Date.now();root.refreshedDirectory=root.userDir;send({action:'scan',group:'shipped',directory:(Quickshell.shellDir + "/qi")+'/assets/wallpapers'});send({action:'scan',group:'personal',directory:userDir,directories:ShellConfig.options.wallpaper.folders})}
  function request(path){if(!path || thumbnails[path]!==undefined || pending[path])return;pending[path]=true;queued[path]=true;queueTimer.restart()}

@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's "open the applications" goes
+// YEMI-Shell bridge (not imported): YEMI SHELL's "open the applications" goes
 // to the shell's own launcher (modules/island/launcher, pibble's, kept by the
 // owner), on the focused screen.
 import QtQuick
@@ -16,7 +16,7 @@ Singleton {
 
     function openApplications() {
         root.pendingAction = "applications"
-        // Island style: the shell's launcher. Quickintosh style: their Launchpad answers `requested`.
+        // Island style: the shell's launcher. Mac style: their Launchpad answers `requested`.
         if (QsSingletons.Flags.barStyle === "island")
             YemiLauncher.LauncherState.open("apps", Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "")
         root.requested()

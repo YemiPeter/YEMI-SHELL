@@ -291,7 +291,7 @@ Singleton {
 
     FileView {
         id: view
-        path: (Quickshell.env("HOME") + "/.config/quickintosh/rosa/" + "reminders.json")
+        path: (Quickshell.env("HOME") + "/.config/yemi-shell/rosa/" + "reminders.json")
         watchChanges: false
         onLoaded: root.restore()
         onLoadFailed: (error) => {

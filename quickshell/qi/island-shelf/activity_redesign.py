@@ -44,7 +44,7 @@ def integrate(root):
  for original, english in {
   'Нічний експрес': 'Night Express',
   'Остров · демо': 'Island · Demo',
-  'Остров': 'Quickintosh',
+  'Остров': 'YEMI SHELL',
   'Так выглядит уведомление: заголовок, текст в две строки и цвет приложения.': 'A notification with a title, two lines of text and an app color.',
   'Почта': 'Mail',
   '#general · Лёша': '#general · Alex',

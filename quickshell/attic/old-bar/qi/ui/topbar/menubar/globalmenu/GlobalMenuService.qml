@@ -26,7 +26,7 @@ Item {
     Connections{target:MenuCoordinator;function onOwnerChanged(){if(!MenuCoordinator.owner)focusRefresh.restart()}}
     function refreshFocus(){if(focusQuery.running)root.focusQueryAgain=true;else focusQuery.running=true}
     Timer{id:focusRefresh;interval:16;onTriggered:root.refreshFocus()}
-    CompositorQuery{id:focusQuery;queries: ["activewindow"];command:[(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "$out/.missing/quickintoshQuery/bin/quickintosh-query" : "hyprctl"),"activewindow","-j"]
+    CompositorQuery{id:focusQuery;queries: ["activewindow"];command:[(Quickshell.env("YEMI_SHELL_ISOLATED")==="1" ? "$out/.missing/yemiShellQuery/bin/yemi-shell-query" : "hyprctl"),"activewindow","-j"]
         onFinished:text=>{try{const next=JSON.parse(text);root.acceptWindowSnapshot(next);if(root.reclaimAppFocus && next.address){DesktopFiles.desktopFocused=false;root.reclaimAppFocus=false}}catch(error){console.warn("Menubar focus query:",error)}}
         onExited:if(root.focusQueryAgain){root.focusQueryAgain=false;focusRefresh.restart()}
     }
@@ -38,7 +38,7 @@ Item {
     readonly property bool desktopMode:DesktopFiles.desktopFocused || !root.currentWindowVisible
     readonly property bool hasWindow: true
     readonly property string appId: root.currentWayland ? (root.currentWayland.appId ? root.currentWayland.appId : "") : ""
-    readonly property string category:root.desktopMode ? "filemanager":root.currentWayland?.title==="Quickintosh Calculator" ? "calculator":root.classify(root.appId)
+    readonly property string category:root.desktopMode ? "filemanager":root.currentWayland?.title==="YEMI SHELL Calculator" ? "calculator":root.classify(root.appId)
     readonly property list<var> menus: !root.desktopMode && NativeAppMenus.menus.length ? NativeAppMenus.menus : root.menusFor(root.category)
 
     Connections {
@@ -66,7 +66,7 @@ Item {
     Component.onDestruction:GlassTracker.inventoryUsers=Math.max(0,GlassTracker.inventoryUsers-1)
 
     function classify(id) {
-        if (/^org\.quickintosh\.settings$/i.test(id)) return "settings"
+        if (/^org\.yemishell\.settings$/i.test(id)) return "settings"
         if (!id) return "fallback"
         if (/^(ardia|dev\.ardia\.Ardia)$/i.test(id)) return "ardia"
         for (var i = 0; i < Categories.matchers.length; i++) {

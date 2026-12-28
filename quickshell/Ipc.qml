@@ -101,7 +101,7 @@ Scope {
 
     // toggle: legacy entry point (WelcomeDialog, older binds), opens the settings
     // pill surface on the focused monitor.
-    // open [page]: the Settings window (Quickintosh's Settings app, its own
+    // open [page]: the Settings window (YEMI SHELL's Settings app, its own
     // instance; scripts/open-settings.sh). Pages: appearance, notifications,
     // sound, focus, wifi, bluetooth, weather, about.
     IpcHandler {
@@ -113,12 +113,12 @@ Scope {
         }
     }
 
-    // Usage: qs ipc call barStyle set <pill|island|quickintosh>   (or: get)
+    // Usage: qs ipc call barStyle set <pill|island|mac>   (or: get)
     IpcHandler {
         target: "barStyle"
 
         function set(style: string): void {
-            if (["pill", "island", "quickintosh"].includes(style)) QsSingletons.Flags.barStyle = style;
+            if (["pill", "island", "mac"].includes(style)) QsSingletons.Flags.barStyle = style;
         }
         function get(): string { return Style.normalizeBarStyle(QsSingletons.Flags.barStyle); }
     }

@@ -25,6 +25,6 @@ Item{
     }
    }
   }
-  Text{Layout.fillWidth:true;text:I18n.tr('Run a task with quickintosh-run --title "Build" -- your-command. Only title, duration and exit status are saved.');wrapMode:Text.Wrap;color:'#9999a3';font.family:ShelfStyle.textFamily;font.pixelSize:11}
+  Text{Layout.fillWidth:true;text:I18n.tr('Run a task with yemi-shell-run --title "Build" -- your-command. Only title, duration and exit status are saved.');wrapMode:Text.Wrap;color:'#9999a3';font.family:ShelfStyle.textFamily;font.pixelSize:11}
  }
 }

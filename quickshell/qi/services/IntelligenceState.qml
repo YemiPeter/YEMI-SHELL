@@ -9,7 +9,7 @@ Singleton {
  property var session:({status:'unauthenticated'})
  property var features:({voiceVolume:150,shareVoice:false,listenComputer:false,microphoneDevice:'',responseDisplay:'both',agentEnabled:false,backgroundDesktop:false,accessMode:'ask',workspace:'',approval:'on-request',microphone:true,replySpeech:true,speakApprovals:true,screen:false,control:false,systemAudio:false,screenFps:1,screenWidth:1280,audioSeconds:8,edgeGlow:true,edgeDuration:1600,edgeIntensity:0.7,history:true,contextBudget:90000,mcp:[]})
  property var microphoneDevices:[]
- Process{id:microphoneList;command:['pactl','--format=json','list','sources'];stdout:StdioCollector{onStreamFinished:{try{root.microphoneDevices=JSON.parse(text).filter(item=>!item.name.endsWith('.monitor') && !item.name.startsWith('quickintosh_voice_')).map(item=>({name:item.name,label:item.description || item.name}))}catch(e){root.microphoneDevices=[]}}}}
+ Process{id:microphoneList;command:['pactl','--format=json','list','sources'];stdout:StdioCollector{onStreamFinished:{try{root.microphoneDevices=JSON.parse(text).filter(item=>!item.name.endsWith('.monitor') && !item.name.startsWith('yemi_shell_voice_')).map(item=>({name:item.name,label:item.description || item.name}))}catch(e){root.microphoneDevices=[]}}}}
  function refreshMicrophones(){if(!microphoneList.running)microphoneList.running=true}
  property var catalog:({state:'idle',models:[]})
  readonly property var currentModel:(catalog.models || []).find(model=>model.id===features.agentModel) || null
@@ -89,7 +89,7 @@ Singleton {
   onExited:{root.current=null;Qt.callLater(()=>root.next())}
  }
  FileView {
-  path:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/quickintosh/intelligence/features.json'
+  path:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/yemi-shell/intelligence/features.json'
   watchChanges:true;onFileChanged:reload()
   onLoaded:{try{root.features=Object.assign({},root.features,JSON.parse(text()))}catch(error){}}
  }

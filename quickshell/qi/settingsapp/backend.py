@@ -1,4 +1,4 @@
-"""Linux capabilities behind Quickintosh Settings. No arbitrary command execution."""
+"""Linux capabilities behind YEMI SHELL Settings. No arbitrary command execution."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import configparser
@@ -25,11 +25,11 @@ import system_updates
 import printing
 
 HOME = Path.home()
-STATE = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickintosh/settings'
-PREFERENCES = HOME / '.config/quickintosh/core/settings-preferences.json'
+STATE = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'yemi-shell/settings'
+PREFERENCES = HOME / '.config/yemi-shell/core/settings-preferences.json'
 OUTPUT = threading.Lock()
-# YEMI-Shell: allowed requests. In the Quickintosh desktop style everything, like upstream when
-# Quickintosh is the active desktop. In the pill and island styles only what their pages need;
+# YEMI-Shell: allowed requests. In the Mac desktop style everything, like upstream when
+# YEMI SHELL is the active desktop. In the pill and island styles only what their pages need;
 # the rest (Hyprland options and rules, keybinds, autostart, Flatpak, printers, updates, cloud)
 # is refused.
 YEMI_QUERIES = {'apps', 'audio', 'system', 'audio-advanced'}
@@ -37,7 +37,7 @@ YEMI_ACTIONS = {'audio-volume', 'audio-route', 'audio-mute', 'audio-option', 'au
 def yemi_full():
     path = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickshell/flags.json'
     try:
-        return json.loads(path.read_text()).get('barStyle') == 'quickintosh'
+        return json.loads(path.read_text()).get('barStyle') == 'mac'
     except (OSError, ValueError, AttributeError):
         return False
 import compositor_policy
@@ -228,7 +228,7 @@ def input_values(keys):
 
 @lru_cache(maxsize=1)
 def keyboard_layouts():
-    paths = [Path(os.environ.get('QUICKINTOSH_XKB_RULES', '/usr/share/X11/xkb/rules/evdev.xml')),
+    paths = [Path(os.environ.get('YEMI_SHELL_XKB_RULES', '/usr/share/X11/xkb/rules/evdev.xml')),
              Path('/run/current-system/sw/share/X11/xkb/rules/evdev.xml')]
     for path in paths:
         try:
@@ -344,7 +344,7 @@ def keyboard_profile():
 
 
 def reload_shortcuts(check=True, *, retry=False):
-    command = ['hyprctl', 'eval', 'assert(hl._quickintoshReloadBindings, "missing shortcut bridge")()']
+    command = ['hyprctl', 'eval', 'assert(hl._yemiShellReloadBindings, "missing shortcut bridge")()']
     for attempt in range(2):
         try:
             result = run(command, check=check)
@@ -352,7 +352,7 @@ def reload_shortcuts(check=True, *, retry=False):
                 raise RuntimeError(result)
             return 'ok'
         except (RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
-            print(f'Quickintosh shortcut reload: {exc}', file=sys.stderr)
+            print(f'YEMI SHELL shortcut reload: {exc}', file=sys.stderr)
             if not check:
                 return
             if 'missing shortcut bridge' in str(exc):
@@ -386,7 +386,7 @@ def set_keyboard_profile(profile):
 
 
 def shortcut_path():
-    return Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'quickintosh/core/shortcuts.tsv'
+    return Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config')) / 'yemi-shell/core/shortcuts.tsv'
 
 
 def shortcut_overrides():
@@ -409,8 +409,8 @@ EDITABLE_LUA_SHORTCUTS = {
 
 def shortcut_defaults():
     config = Path(os.environ.get('XDG_CONFIG_HOME', HOME / '.config'))
-    directory = config / ('quickintosh/hypr' if os.environ.get('QUICKINTOSH_ISOLATED') == '1' else 'hypr')
-    path = directory / 'quickintosh-shortcut-defaults.tsv'
+    directory = config / ('yemi-shell/hypr' if os.environ.get('YEMI_SHELL_ISOLATED') == '1' else 'hypr')
+    path = directory / 'yemi-shell-shortcut-defaults.tsv'
     # Preserve a trailing tab for actions with no assigned default.
     try:
         lines = path.read_text().splitlines()
@@ -793,7 +793,7 @@ def activity_preferences():
 
 def query(page, args=None):
     if page not in YEMI_QUERIES and not yemi_full():
-        raise ValueError('This page is available in the Quickintosh desktop style.')
+        raise ValueError('This page is available in the Mac desktop style.')
     if page in {'cloud','cloud-auth'}:
         from cloud import query as cloud_query
         return cloud_query(args)
@@ -825,7 +825,7 @@ def query(page, args=None):
         if len(periods)>1:report['periodReports']=[period for period in periods if period is not report]
         return report
     if page == 'main':
-        return json.loads(run([os.environ.get('QUICKINTOSH_CLI','quickintosh'), 'ipc', 'call', 'rice', 'state']))
+        return json.loads(run([os.environ.get('YEMI_SHELL_CLI','yemi-shell'), 'ipc', 'call', 'rice', 'state']))
     if page == 'permissions':
         return permissions(args['app'])
     if page not in handlers:
@@ -835,10 +835,10 @@ def query(page, args=None):
 
 def action(name, args):
     if name not in YEMI_ACTIONS and not yemi_full():
-        raise RuntimeError('Switch to the Quickintosh desktop style to change this setting.')
-    if name == 'quickintosh-update':
+        raise RuntimeError('Switch to the Mac desktop style to change this setting.')
+    if name == 'yemi-shell-update':
         return system_updates.start(args.get('action'))
-    if name == 'quickintosh-update-auto':
+    if name == 'yemi-shell-update-auto':
         return system_updates.configure(args.get('enabled'))
     if name.startswith('cloud-'):
         from cloud import action as cloud_action
@@ -847,7 +847,7 @@ def action(name, args):
         enabled = args.get('enabled')
         if not isinstance(enabled, bool):
             raise ValueError('Game Mode must be on or off.')
-        cli = os.environ.get('QUICKINTOSH_CLI', 'quickintosh')
+        cli = os.environ.get('YEMI_SHELL_CLI', 'yemi-shell')
         current = json.loads(run([cli, 'ipc', 'call', 'rice', 'state']))
         if bool(current.get('gameMode')) != enabled:
             run([cli, 'ipc', 'call', 'rice', 'gameMode'])
@@ -860,7 +860,7 @@ def action(name, args):
             raise ValueError('Unknown window mode.')
         directory=HOME/'.local/state/infinite-desktop'
         directory.mkdir(parents=True,exist_ok=True)
-        scripts=Path(os.environ.get('QUICKINTOSH_BIN',str(HOME/'.local/share/quickintosh/bin'))).parent/'scripts'
+        scripts=Path(os.environ.get('YEMI_SHELL_BIN',str(HOME/'.local/share/yemi-shell/bin'))).parent/'scripts'
         if not (scripts/'infinite-desktop-toggle.sh').is_file():scripts=HOME/'scripts'
         run([str(scripts/'infinite-desktop-toggle.sh'),mode],timeout=20)
         return {'mode':mode}
@@ -930,7 +930,7 @@ def action(name, args):
                 if not isinstance(args['value'], bool):
                     raise ValueError('Invalid mute state.')
                 command=['wpctl', 'set-mute', token, '1' if args['value'] else '0']
-        run([os.environ.get('QUICKINTOSH_CLI','quickintosh'),'ipc','call','audioFeedback','manual'],check=False)
+        run([os.environ.get('YEMI_SHELL_CLI','yemi-shell'),'ipc','call','audioFeedback','manual'],check=False)
         run(command)
     elif name in {'network-up', 'network-down'}:
         if args['uuid'] not in {p['uuid'] for p in network_info()['profiles']}:
@@ -977,7 +977,7 @@ def action(name, args):
         parsed = urlsplit(url)
         if parsed.scheme not in {'sftp', 'smb', 'dav', 'davs', 'ftp'} or not parsed.hostname or parsed.password:
             raise ValueError('Use a server address without an embedded password.')
-        subprocess.Popen(['quickintosh-finder', url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        subprocess.Popen(['yemi-shell-finder', url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
     else:
         raise ValueError('Unknown settings action.')
     return {}

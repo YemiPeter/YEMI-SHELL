@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge for Quickintosh's BrightnessController (rosa's brightness, the shelf):
+// YEMI-Shell bridge for YEMI SHELL's BrightnessController (rosa's brightness, the shelf):
 // reads and sets the shell's own services/Brightness instead of polling their
 // tools/brightness.py every 30 s. Same interface: available, value (0-1), set(), change().
 import QtQuick

@@ -1,6 +1,6 @@
 // From Quickintosh (GPL-3.0-or-later), settings.qml @ assembled; see qi/NOTICE. Renamed: the window is a
 // component here, started by quickshell/qi-settings.qml.
-//@ pragma AppId org.quickintosh.Settings
+//@ pragma AppId org.yemishell.Settings
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
@@ -125,7 +125,7 @@ FloatingWindow{
  }
  function back(){if(wallpaperPage?.canGoBack){wallpaperPage.back();return}if(canBack){historyIndex--;navigate(history[historyIndex],false)}}
  function forward(){if(wallpaperPage?.canGoForward){wallpaperPage.forward();return}if(canForward){historyIndex++;navigate(history[historyIndex],false)}}
- function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
+ function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('YEMI_SHELL_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
  Component.onCompleted:{Quickshell.watchFiles=false;/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */initialize()}
  Connections{target:SettingsPreferences;function onReadyChanged(){window.initialize()}}
  Connections{target:SettingsCatalog;function onPagesChanged(){window.initialize()}}

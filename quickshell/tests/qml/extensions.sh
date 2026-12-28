@@ -11,9 +11,10 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 cp -a "$qs_root/." "$tmp/"
-mkdir -p "$tmp/state" "$tmp/home/.config/quickintosh/core"
+mkdir -p "$tmp/state" "$tmp/home/.config/yemi-shell/core"
 cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell

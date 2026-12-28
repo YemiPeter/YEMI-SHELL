@@ -44,5 +44,5 @@ def history(directory,limit,cache):
   finally:Path(temporary).unlink(missing_ok=True)
  return rows
 if __name__=='__main__':
- cache=Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'quickintosh/performance/clipboard-index.json'
+ cache=Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'yemi-shell/performance/clipboard-index.json'
  for row in history(sys.argv[1],sys.argv[2],cache):print('\t'.join(row))

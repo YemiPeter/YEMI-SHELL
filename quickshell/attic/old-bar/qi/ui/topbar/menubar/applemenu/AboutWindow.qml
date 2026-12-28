@@ -19,7 +19,7 @@ Scope {
     Binding on visible { when: Startup.Gate.pending; value: false }
 
             id: window
-            title: I18n.tr('About Quickintosh')
+            title: I18n.tr('About YEMI SHELL')
             visible: root.opened
             implicitWidth: root.winWidth
             implicitHeight: root.winHeight
@@ -31,7 +31,7 @@ Scope {
             AboutCard {
                 hostWindow: window
                 anchors.fill: parent
-                logo: (Quickshell.shellDir + "/qi") + '/assets/branding/quickintosh.png'
+                logo: (Quickshell.shellDir + "/qi") + '/assets/branding/yemi-shell.png'
                 facts: [{label:I18n.tr('Processor'),value:cpu.result},
                         {label:I18n.tr('Graphics'),value:gpu.result},
                         {label:I18n.tr('Memory'),value:ram.result},

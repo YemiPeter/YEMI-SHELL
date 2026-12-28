@@ -50,7 +50,7 @@ def merge(previous,current,now):
  return result[:40]
 
 def snapshot(monitor=False):
- result=inventory();directory=Path.home()/'.local/state/quickintosh/island-shelf';directory.mkdir(parents=True,exist_ok=True,mode=0o700);file=directory/'battery-cache.json'
+ result=inventory();directory=Path.home()/'.local/state/yemi-shell/island-shelf';directory.mkdir(parents=True,exist_ok=True,mode=0o700);file=directory/'battery-cache.json'
  try:previous=json.loads(file.read_text())
  except (ValueError,OSError):previous=[]
  if not isinstance(previous,list):previous=[]
@@ -82,4 +82,4 @@ if __name__=='__main__':
  print(json.dumps(result),flush=True)
  # Do not consume an alert if the shell became locked/quiet during inventory.
  if monitor and select.select([sys.stdin],[],[],3)[0] and sys.stdin.readline(16).strip()=='accept':
-  commit_alert_state(Path.home()/'.local/state/quickintosh/island-shelf',state)
+  commit_alert_state(Path.home()/'.local/state/yemi-shell/island-shelf',state)

@@ -1,7 +1,7 @@
 .pragma library
 .import "../notchpower/notchpower.js" as P
 // YEMI-Shell: the Mac style's bar (owner, 2026-12-28; docs/BAR.md): its size, read by the bar, by the space kept free for
-// windows (QuickintoshRoot) and by the resting island, so they always sit on one line; and what its controls button shows.
+// windows (YemiShellRoot) and by the resting island, so they always sit on one line; and what its controls button shows.
 // Tests: tests/js/bar.test.js.
 
 var TOP = 8;                        // from the screen's top edge

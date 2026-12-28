@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Opens Quickintosh's Settings window (quickshell/qi-settings.qml, its own Quickshell instance)
+# Opens YEMI SHELL's Settings window (quickshell/qi-settings.qml, its own Quickshell instance)
 # off-screen with a throwaway home and state folder, and checks over IPC:
 #  - exactly the pages YEMI-Shell shows are listed (qi/tools/qi-yemi.py SETTINGS_PAGES);
 #  - every page loads, with nothing failing in the log (missing types, files or pictures);
 #  - the backend starts, and refuses a Hyprland change while answering a read-only query;
-#  - in the Quickintosh desktop style (flags.json barStyle) the backend allows changes.
+#  - in the Mac desktop style (flags.json barStyle) the backend allows changes.
 #   bash quickshell/tests/qml/qi-settings.sh        exit 0 = pass
 set -u
 plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # read before HOME is a throwaway
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"
+. "$(dirname "$0")/throwaway-home.inc"
 qs_pid=""
 cleanup() { [ -n "$qs_pid" ] && kill "$qs_pid" 2>/dev/null; rm -rf "$tmp"; }
 trap cleanup EXIT
@@ -56,16 +57,16 @@ kill "$qs_pid" 2>/dev/null; wait "$qs_pid" 2>/dev/null; qs_pid=""
 # The backend on its own: refuses a Hyprland change, answers a read-only query.
 reply="$(printf '%s\n' '{"kind":"action","name":"runtime","args":{},"token":1}' '{"kind":"query","name":"system","token":2}' \
     | (cat; sleep 2) | HOME="$tmp/home" XDG_STATE_HOME="$tmp/state" python3 "$tmp/qi/settingsapp/backend.py" --worker 2>&1)"
-printf '%s' "$reply" | grep -q '"token": 1, "name": "runtime", "message": "Switch to the Quickintosh desktop style to change this setting."' \
+printf '%s' "$reply" | grep -q '"token": 1, "name": "runtime", "message": "Switch to the Mac desktop style to change this setting."' \
     || { echo "backend did not refuse a Hyprland change: $reply"; fail=1; }
 printf '%s' "$reply" | grep -q '"token": 2, "name": "system", "kind": "query"' || { echo "backend query failed: $reply"; fail=1; }
-# In the Quickintosh desktop style everything is allowed, like upstream (a harmless action:
+# In the Mac desktop style everything is allowed, like upstream (a harmless action:
 # clearing the app-usage file in the throwaway state folder).
-mkdir -p "$tmp/state/quickshell"; printf '{"barStyle":"quickintosh"}' > "$tmp/state/quickshell/flags.json"
+mkdir -p "$tmp/state/quickshell"; printf '{"barStyle":"mac"}' > "$tmp/state/quickshell/flags.json"
 reply="$(printf '%s\n' '{"kind":"action","name":"usage-clear","args":{},"token":3}' \
     | (cat; sleep 2) | HOME="$tmp/home" XDG_STATE_HOME="$tmp/state" python3 "$tmp/qi/settingsapp/backend.py" --worker 2>&1)"
 printf '%s' "$reply" | grep -q '"type": "result", "token": 3, "name": "usage-clear"' \
-    || { echo "backend refused an action in the Quickintosh style: $reply"; fail=1; }
+    || { echo "backend refused an action in the Mac style: $reply"; fail=1; }
 
 log="$(sed -E 's/\x1b\[[0-9;]*m//g' "$tmp/log.txt")"
 bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|Cannot open|is not defined|Type .* unavailable|failed to load|Unable to assign|Failed to load|not installed|Expected token' || true)"

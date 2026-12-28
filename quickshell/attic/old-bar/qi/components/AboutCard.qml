@@ -16,7 +16,7 @@ Rectangle {
  color:Theme.isLight ? '#e2e1df':'#2b2b2e'
  border.width:1
  border.color:Theme.isLight ? '#30000000':'#29ffffff'
- Accessible.name:I18n.tr('About Quickintosh')
+ Accessible.name:I18n.tr('About YEMI SHELL')
  WindowControls {
   x:14;y:8;buttonSize:12;window:root.hostWindow;showMaximize:false
   onCloseRequested:root.closeRequested()
@@ -28,7 +28,7 @@ Rectangle {
  }
  Text {
   x:24;y:158;width:parent.width-48;height:30
-  text:I18n.tr('Quickintosh');horizontalAlignment:Text.AlignHCenter
+  text:I18n.tr('YEMI SHELL');horizontalAlignment:Text.AlignHCenter
   color:Theme.textPrimary;font.family:'SF Pro Display';font.pixelSize:23;font.weight:Font.Bold
  }
  Column {

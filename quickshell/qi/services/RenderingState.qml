@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.qi.components.glass
-import Quickintosh.Render as Native
+import YemiShell.Render as Native
 Singleton {
  id:root
  readonly property var options:ShellConfig.options.performance

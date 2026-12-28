@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Quickintosh's notch as the island style (docs/QUICKINTOSH-IMPORT.md, phase 3).
+# YEMI SHELL's notch as the island style (docs/QUICKINTOSH-IMPORT.md, phase 3).
 # Real Quickshell, fakes of the shell's services, throwaway state folder. Checks:
 #  - the dashboard (with the owner's media card and the Settings tab) loads with
 #    no errors, and the notch host has no error other than "no PanelWindow
@@ -12,6 +12,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/modules/pill" "$tmp/state"
 cp -r "$qs_root/qi" "$tmp/qi"
 cp -r "$here/fakes/singletons" "$tmp/singletons"
@@ -84,7 +85,7 @@ ShellRoot {
 }
 QML
 } > "$tmp/shell.qml"
-log="$(cd "$tmp" && QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml" XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 25 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
+log="$(cd "$tmp" && XDG_STATE_HOME="$tmp/state" QT_QPA_PLATFORM=offscreen timeout 25 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 bad="$(printf '%s\n' "$log" | grep -E 'is not a type|ReferenceError|TypeError|is not defined|Type .* unavailable|failed to load|Unable to assign|host error' || true)"
 if ! printf '%s\n' "$log" | grep -q 'RESULT QIISLAND ok'; then
     printf '%s\n' "$log" | grep -E 'RESULT QIISLAND|ERROR|host error' | awk '!s[$0]++' | head -20

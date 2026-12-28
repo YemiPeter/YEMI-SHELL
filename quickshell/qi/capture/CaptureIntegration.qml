@@ -15,13 +15,13 @@ Scope {
  signal captured()
  Binding {target:CaptureState;property:"enabled";value:root.enabled && !root.locked}
  GlobalShortcut {
-  appid:"quickintosh"
+  appid:"yemi-shell"
   name:"screenshot-region"
   description:I18n.tr("Open Quickshot screenshot selection")
   onPressed:CaptureState.open('region')
  }
  GlobalShortcut {
-  appid:"quickintosh"
+  appid:"yemi-shell"
   name:"screenshot-fullscreen"
   description:I18n.tr("Capture the display immediately")
   onPressed:CaptureState.open('fullscreen')
@@ -29,8 +29,8 @@ Scope {
  Connections {target:LauncherState;function onRequested(){if(CaptureState.opened)CaptureState.cancel()}}
  Connections {target:CaptureState;function onScreenshotSaved(path){
    if(Rosa.IslandConfig.s('enabled') && Rosa.IslandConfig.on('shot'))Rosa.IslandBus.screenshotSaved(path)
-   else if(!Rosa.IslandConfig.s('enabled'))Quickshell.execDetached(['notify-send','-a','Quickintosh Capture','Screenshot saved',path])
-  } function onCaptured(){root.captured()} function onError(message){console.warn("Capture:",message);Quickshell.execDetached(['notify-send','-a','Quickintosh Capture','Screenshot',message])}}
+   else if(!Rosa.IslandConfig.s('enabled'))Quickshell.execDetached(['notify-send','-a','YEMI SHELL Capture','Screenshot saved',path])
+  } function onCaptured(){root.captured()} function onError(message){console.warn("Capture:",message);Quickshell.execDetached(['notify-send','-a','YEMI SHELL Capture','Screenshot',message])}}
  CameraMirror {}
  PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -38,7 +38,7 @@ Scope {
   visible:CaptureState.recording
   anchors{bottom:true}
   margins.bottom:30;implicitWidth:260;implicitHeight:46;exclusiveZone:-1;color:'transparent'
-  WlrLayershell.namespace:'quickintosh:recording-control';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+  WlrLayershell.namespace:'yemi-shell:recording-control';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
   Rectangle {anchors.fill:parent;radius:14;color:'#f01c1c1f';border.color:'#444449';border.width:1
    Text {anchors.left:parent.left;anchors.leftMargin:15;anchors.verticalCenter:parent.verticalCenter;text:I18n.tr('●  ')+CaptureState.recordTime;color:Theme.accent;font.pixelSize:15}
    Rectangle {anchors.right:parent.right;anchors.rightMargin:8;anchors.verticalCenter:parent.verticalCenter;width:105;height:32;radius:9;color:Theme.accent;Text{anchors.centerIn:parent;text:I18n.tr('Stop recording');color:'white';font.pixelSize:12}MouseArea{anchors.fill:parent;onClicked:CaptureState.send({action:'stopRecord'})}}
@@ -55,7 +55,7 @@ Scope {
   anchors.bottom:true
   margins.bottom:18
   exclusionMode:ExclusionMode.Ignore
-  WlrLayershell.namespace:"quickintosh:scroll-tools"
+  WlrLayershell.namespace:"yemi-shell:scroll-tools"
   WlrLayershell.layer:WlrLayer.Overlay
   WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
   Rectangle {
@@ -91,7 +91,7 @@ Scope {
   anchors{top:true;bottom:true;left:true;right:true}
   color:'#22ffffff';exclusiveZone:-1
   mask:Region{}
-  WlrLayershell.namespace:'quickintosh:capture-flash';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+  WlrLayershell.namespace:'yemi-shell:capture-flash';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
  }
  IpcHandler {
   target:'capture'

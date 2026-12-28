@@ -6,10 +6,10 @@
 function appKind(key) {
     const text = String(key || '').toLowerCase();
     if (text === 'launchpad' || text === '__launchpad__') return 'launchpad';
-    if (['settings-app', '__settings-app__', 'org.quickintosh.settings'].includes(text)) return 'settings';
-    if (['org.gnome.nautilus', 'quickintosh-finder', 'nautilus'].includes(text)) return 'finder';
-    if (text === 'org.quickintosh.calculator' || text === 'quickintosh-calculator') return 'calculator';
-    if (text === 'ardia' || text === 'quickintosh-ardia') return 'ardia';
+    if (['settings-app', '__settings-app__', 'org.yemishell.settings'].includes(text)) return 'settings';
+    if (['org.gnome.nautilus', 'yemi-shell-finder', 'nautilus'].includes(text)) return 'finder';
+    if (text === 'org.yemishell.calculator' || text === 'yemi-shell-calculator') return 'calculator';
+    if (text === 'ardia' || text === 'yemi-shell-ardia') return 'ardia';
     return '';
 }
 

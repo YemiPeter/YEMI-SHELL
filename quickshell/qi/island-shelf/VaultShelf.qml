@@ -4,7 +4,7 @@ import qs.qi.services
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import QtQuick.Dialogs
-import Quickintosh.Render
+import YemiShell.Render
 Item{
  id:root;objectName:'shelf-vault'
  property string note:''

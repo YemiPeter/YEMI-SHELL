@@ -3,11 +3,11 @@ import argparse,json,os,signal,subprocess,sys,time,uuid
 from pathlib import Path
 
 def report(event):
-    try:subprocess.run(['quickintosh','ipc','call','shelf','activity',json.dumps(event)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
+    try:subprocess.run(['yemi-shell','ipc','call','shelf','activity',json.dumps(event)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
     except (OSError,subprocess.SubprocessError):pass
 
 def save_summary(title,seconds,code):
-    folder=Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh/island-shelf'
+    folder=Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'yemi-shell/island-shelf'
     folder.mkdir(parents=True,exist_ok=True,mode=0o700)
     path=folder/'job-history.jsonl'
     # No command text, arguments, output, file content or environment is stored.
@@ -44,7 +44,7 @@ def main():
         report(dict(id=identifier,title=title,subtitle='Completed' if code==0 else f'Exited with code {code}',progress=1 if code==0 else None,ttl=8))
         save_summary(title,seconds,code)
         if options.notify:
-            subprocess.run(['notify-send','--app-name=Quickintosh',title,'Completed' if code==0 else f'Exited with code {code}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
+            subprocess.run(['notify-send','--app-name=YEMI SHELL',title,'Completed' if code==0 else f'Exited with code {code}'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
         return code if code>=0 else 128-code
     finally:
         for number,handler in previous.items():signal.signal(number,handler)

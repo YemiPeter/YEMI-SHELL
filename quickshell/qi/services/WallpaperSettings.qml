@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's WallpaperSettings API on top of YEMI-Shell's own
+// YEMI-Shell bridge (not imported): YEMI SHELL's WallpaperSettings API on top of YEMI-Shell's own
 // wallpaper system (skwd, singletons/WallpaperState, scripts/set-wallpaper.sh). The shell sets
 // wallpapers; their screens read the current one here, and choosing a picture in their wallpaper
 // screens sets it through the shell's set-wallpaper.sh. No video or Wallpaper Engine wallpapers,

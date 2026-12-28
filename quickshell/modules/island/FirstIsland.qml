@@ -5,7 +5,7 @@ import "services"
 // The first island (latto's, with the owner's media card): one IslandWindow per screen and the
 // services it needs running. Shown when Flags.islandKind is not "rosa" (the Settings "Island"
 // choice; the old "notch" value means this one too), in the island style (IslandRoot) and in the
-// Mac style (qi/yemi/QuickintoshRoot), where it sits in the menu bar instead of reserving a strip.
+// Mac style (qi/yemi/YemiShellRoot), where it sits in the menu bar instead of reserving a strip.
 Item {
     id: root
 

@@ -16,7 +16,7 @@ Scope {
    visible:QuickLookState.context!=='external' && QuickLookState.presenting && Boolean(QuickLookState.geometry.address) && !CaptureState.busy && !CaptureState.opened
    color:'transparent';exclusionMode:ExclusionMode.Ignore
    anchors{top:true;bottom:true;left:true;right:true}
-   WlrLayershell.namespace:'quickintosh-quicklook-modal'
+   WlrLayershell.namespace:'yemi-shell-quicklook-modal'
    WlrLayershell.layer:WlrLayer.Overlay
    WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
    readonly property var preview:QuickLookState.geometry

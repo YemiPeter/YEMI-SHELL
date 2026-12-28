@@ -15,7 +15,7 @@ import subprocess
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--watch-fd',type=int,required=True);parser.add_argument('--folder',type=Path,required=True);parser.add_argument('--socket',type=Path,required=True);parser.add_argument('command',nargs=argparse.REMAINDER);args=parser.parse_args()
     command=args.command[1:] if args.command and args.command[0]=='--' else args.command
-    state=Path(os.environ.get('XDG_STATE_HOME',Path.home()/'.local/state'))/'quickintosh/cloud/pending'
+    state=Path(os.environ.get('XDG_STATE_HOME',Path.home()/'.local/state'))/'yemi-shell/cloud/pending'
     if args.folder.parent!=state or not args.folder.name.startswith('auth-') or args.folder.is_symlink() or args.folder.stat().st_uid!=os.getuid():return 2
     read,write=os.pipe2(os.O_CLOEXEC|os.O_NONBLOCK)
     def stop(*_):

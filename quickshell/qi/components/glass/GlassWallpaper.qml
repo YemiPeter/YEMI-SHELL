@@ -1,7 +1,7 @@
 pragma Singleton
 // From Quickintosh (GPL-3.0-or-later), components/glass/GlassWallpaper.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
-import Quickintosh.Render
+import YemiShell.Render
 import Quickshell
 import qs.qi.services
 

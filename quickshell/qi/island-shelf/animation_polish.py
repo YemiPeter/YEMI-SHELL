@@ -70,5 +70,5 @@ def integrate(root):
  if capture.is_symlink():
   original=capture.resolve();capture.unlink();capture.mkdir()
   for entry in original.iterdir():(capture/entry.name).symlink_to(entry,target_is_directory=entry.is_dir())
- edit(root,'capture/CaptureIntegration.qml',lambda s:s.replace("else Quickshell.execDetached(['notify-send','-a','Quickintosh Capture','Screenshot saved',path])", "else if(!Rosa.IslandConfig.s('enabled'))Quickshell.execDetached(['notify-send','-a','Quickintosh Capture','Screenshot saved',path])"))
+ edit(root,'capture/CaptureIntegration.qml',lambda s:s.replace("else Quickshell.execDetached(['notify-send','-a','YEMI SHELL Capture','Screenshot saved',path])", "else if(!Rosa.IslandConfig.s('enabled'))Quickshell.execDetached(['notify-send','-a','YEMI SHELL Capture','Screenshot saved',path])"))
 

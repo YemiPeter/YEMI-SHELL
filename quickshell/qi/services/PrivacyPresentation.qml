@@ -28,7 +28,7 @@ Singleton {
  CompositorQuery {
   id:query
   queries:['activewindow','monitors']
-  command:[(Quickshell.env("QUICKINTOSH_ISOLATED")==="1" ? "$out/.missing/quickintoshQuery/bin/quickintosh-query" : "hyprctl"),'-j','--batch','activewindow;monitors']
+  command:[(Quickshell.env("YEMI_SHELL_ISOLATED")==="1" ? "$out/.missing/yemiShellQuery/bin/yemi-shell-query" : "hyprctl"),'-j','--batch','activewindow;monitors']
   onFinished:text=>{ // YEMI-Shell: read by fullscreenfocus.js
    const next=Focus.focused(text)
    if(!next)return // no answer: keep the last known state

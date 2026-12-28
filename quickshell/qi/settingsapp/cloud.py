@@ -1,4 +1,4 @@
-"""Quickintosh managed cloud drives. rclone owns provider protocols and authentication.
+"""YEMI SHELL managed cloud drives. rclone owns provider protocols and authentication.
 
 Credentials use a separate 0600 rclone config per drive, never Settings preferences,
 command arguments, public status JSON or the general-purpose rclone config.
@@ -26,14 +26,14 @@ import time
 from urllib.parse import urlparse
 import uuid
 
-RCLONE = os.environ.get('QUICKINTOSH_RCLONE', '/usr/bin/rclone')
-FUSERMOUNT = os.environ.get('QUICKINTOSH_FUSERMOUNT', '/usr/bin/fusermount3')
-CLOUD_COMMAND = os.environ.get('QUICKINTOSH_CLOUD_COMMAND', '/home/yemi/.cache/yemi-qi/assembled/.missing/quickintoshCloud/bin/quickintosh-cloud')
+RCLONE = os.environ.get('YEMI_SHELL_RCLONE', '/usr/bin/rclone')
+FUSERMOUNT = os.environ.get('YEMI_SHELL_FUSERMOUNT', '/usr/bin/fusermount3')
+CLOUD_COMMAND = os.environ.get('YEMI_SHELL_CLOUD_COMMAND', '/home/yemi/.cache/yemi-qi/assembled/.missing/yemiShellCloud/bin/yemi-shell-cloud')
 HOME = Path.home()
-CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', HOME/'.config'))/'quickintosh/cloud'
-STATE = Path(os.environ.get('XDG_STATE_HOME', HOME/'.local/state'))/'quickintosh/cloud'
-CACHE = Path(os.environ.get('XDG_CACHE_HOME', HOME/'.cache'))/'quickintosh/cloud'
-RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'))/'quickintosh-cloud'
+CONFIG = Path(os.environ.get('XDG_CONFIG_HOME', HOME/'.config'))/'yemi-shell/cloud'
+STATE = Path(os.environ.get('XDG_STATE_HOME', HOME/'.local/state'))/'yemi-shell/cloud'
+CACHE = Path(os.environ.get('XDG_CACHE_HOME', HOME/'.cache'))/'yemi-shell/cloud'
+RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR', f'/run/user/{os.getuid()}'))/'yemi-shell-cloud'
 REGISTRY = CONFIG/'accounts.json'
 
 class CloudError(Exception):
@@ -103,7 +103,7 @@ def account(value):
 def config_path(ident):return CONFIG/'remotes'/(account_id(ident)+'.conf')
 def cache_path(ident):return CACHE/account_id(ident)
 def mount_socket(ident):return RUNTIME/('m-'+account_id(ident)[:20]+'.sock')
-def unit_name(ident):return 'quickintosh-cloud-'+account_id(ident)+'.service'
+def unit_name(ident):return 'yemi-shell-cloud-'+account_id(ident)+'.service'
 
 
 def mounted_paths():
@@ -186,19 +186,19 @@ def providers():
 
 
 def systemd_available():
-    if os.environ.get('QUICKINTOSH_CLOUD_NO_SYSTEMD')=='1':return False
+    if os.environ.get('YEMI_SHELL_CLOUD_NO_SYSTEMD')=='1':return False
     try:return run(['systemctl','--user','show-environment'],timeout=2,check=False).returncode==0
     except CloudError:return False
 
 
 def launcher():
     """Stable entry point follows package updates; old store paths are not embedded in units."""
-    target=HOME/'.local/share/quickintosh/cloud/runner';private_dir(target.parent)
+    target=HOME/'.local/share/yemi-shell/cloud/runner';private_dir(target.parent)
     command=Path(CLOUD_COMMAND)
     if not command.is_absolute() or not command.is_file():raise CloudError('cloud_service_unavailable')
     # A user-profile command is preferred because it is advanced atomically by updates.
-    stable=HOME/'.local/bin/quickintosh-cloud'
-    candidates=[stable,Path('/run/current-system/sw/bin/quickintosh-cloud'),HOME/'.nix-profile/bin/quickintosh-cloud']
+    stable=HOME/'.local/bin/yemi-shell-cloud'
+    candidates=[stable,Path('/run/current-system/sw/bin/yemi-shell-cloud'),HOME/'.nix-profile/bin/yemi-shell-cloud']
     source=next((p for p in candidates if p.is_file()),command)
     import shlex
     script='#!/bin/sh\nexec '+shlex.quote(str(source))+' "$@"\n'
@@ -214,14 +214,14 @@ def systemd_quote(value):return '"'+str(value).replace('\\','\\\\').replace('"',
 def install_service(item):
     ident=account_id(item['id']);runner=launcher()
     if not systemd_available():
-        autostart=Path(os.environ.get('XDG_CONFIG_HOME',HOME/'.config'))/'autostart/quickintosh-cloud.desktop'
+        autostart=Path(os.environ.get('XDG_CONFIG_HOME',HOME/'.config'))/'autostart/yemi-shell-cloud.desktop'
         autostart.parent.mkdir(parents=True,exist_ok=True)
-        autostart.write_text('[Desktop Entry]\nType=Application\nName=Quickintosh Cloud Drives\nExec='+systemd_quote(runner)+' restore\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n')
+        autostart.write_text('[Desktop Entry]\nType=Application\nName=YEMI SHELL Cloud Drives\nExec='+systemd_quote(runner)+' restore\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n')
         start_fallback(item)
         return
     directory=Path(os.environ.get('XDG_CONFIG_HOME',HOME/'.config'))/'systemd/user';directory.mkdir(parents=True,exist_ok=True)
     unit=directory/unit_name(ident)
-    unit.write_text('[Unit]\nDescription=Quickintosh cloud drive\nAfter=network-online.target\nStartLimitIntervalSec=0\n\n[Service]\nType=notify\nNotifyAccess=all\nExecStart='+systemd_quote(runner)+' mount '+ident+'\nExecStopPost='+systemd_quote(runner)+' cleanup '+ident+'\nRestart=on-failure\nRestartSec=15\nTimeoutStartSec=90\nTimeoutStopSec=15\nKillSignal=SIGTERM\nUMask=0077\n\n[Install]\nWantedBy=default.target\n')
+    unit.write_text('[Unit]\nDescription=YEMI SHELL cloud drive\nAfter=network-online.target\nStartLimitIntervalSec=0\n\n[Service]\nType=notify\nNotifyAccess=all\nExecStart='+systemd_quote(runner)+' mount '+ident+'\nExecStopPost='+systemd_quote(runner)+' cleanup '+ident+'\nRestart=on-failure\nRestartSec=15\nTimeoutStartSec=90\nTimeoutStopSec=15\nKillSignal=SIGTERM\nUMask=0077\n\n[Install]\nWantedBy=default.target\n')
     unit.chmod(0o600)
     run(['systemctl','--user','daemon-reload'])
     run(['systemctl','--user','enable','--now','--no-block',unit.name])
@@ -433,7 +433,7 @@ class CloudManager:
             for key in saved_secrets:
                 if not values.get(key):values.pop(key,None)
             if provider['type']=='drive':
-                for key,env in [('client_id','QUICKINTOSH_GOOGLE_CLIENT_ID'),('client_secret','QUICKINTOSH_GOOGLE_CLIENT_SECRET')]:
+                for key,env in [('client_id','YEMI_SHELL_GOOGLE_CLIENT_ID'),('client_secret','YEMI_SHELL_GOOGLE_CLIENT_SECRET')]:
                     if not values.get(key) and os.environ.get(env):values[key]=os.environ[env]
             allowed={v['name'] for v in provider['fields']}
             if any(k not in allowed for k in values):raise CloudError('cloud_invalid_answer')
@@ -488,7 +488,7 @@ class CloudManager:
         with self.lock:
             session=self.get(ident);url=session.auth_url;parsed=urlparse(url)
             if parsed.scheme!='http' or parsed.hostname!='127.0.0.1' or parsed.path!='/auth' or not parsed.port:raise CloudError('cloud_invalid_answer')
-            browser=os.environ.get('QUICKINTOSH_CLOUD_BROWSER','xdg-open')
+            browser=os.environ.get('YEMI_SHELL_CLOUD_BROWSER','xdg-open')
             subprocess.Popen([browser,url],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
         return {'opened':True}
 
@@ -535,7 +535,7 @@ def action(name,args):
     if name=='cloud-open':
         item=account(args['id'])
         if item['mount'] not in mounted_paths():raise CloudError('cloud_not_mounted')
-        subprocess.Popen(['quickintosh-finder',item['mount']],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);return {'opened':True}
+        subprocess.Popen(['yemi-shell-finder',item['mount']],stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True);return {'opened':True}
     raise CloudError('cloud_invalid_answer')
 
 

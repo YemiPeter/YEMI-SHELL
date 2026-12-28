@@ -2,8 +2,8 @@ try{require('./electron-menu.cjs')(require('electron'))}catch{}
 /* Local metadata companion; no client credentials or messages are accessed. */
 const {app,webContents} = require('electron');
 const fs=require('node:fs'),path=require('node:path');
-if(app && !app.__quickintoshVoiceCompanion){
- app.__quickintoshVoiceCompanion=true;
+if(app && !app.__yemiShellVoiceCompanion){
+ app.__yemiShellVoiceCompanion=true;
  const attached=new WeakSet();
  function inject(contents){
   if(contents.isDestroyed())return;
@@ -12,7 +12,7 @@ if(app && !app.__quickintoshVoiceCompanion){
    if(url.protocol!=='https:' || !['discord.com','canary.discord.com','ptb.discord.com'].includes(url.hostname))return;
    const source=fs.readFileSync(path.join(__dirname,'discord-bridge.js'),'utf8');
    const name=app.getName().toLowerCase();const client=name.includes('canary')?'canary':name.includes('ptb')?'ptb':name.includes('equibop')?'equibop':'stable';
-   contents.executeJavaScript('globalThis.__quickintoshVoiceClient='+JSON.stringify(client)+';\n'+source).catch(()=>{});
+   contents.executeJavaScript('globalThis.__yemiShellVoiceClient='+JSON.stringify(client)+';\n'+source).catch(()=>{});
   }catch{}
  }
  function attach(contents){

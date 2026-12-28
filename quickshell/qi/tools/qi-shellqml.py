@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The shell.qml step of Quickintosh's build (rice.nix builtins.replaceStrings), for qi-assemble.py."""
+"""The shell.qml step of YEMI SHELL's build (rice.nix builtins.replaceStrings), for qi-assemble.py."""
 import sys
 src, ipc, dst = sys.argv[1:]
 s = open(src, encoding='utf-8').read()

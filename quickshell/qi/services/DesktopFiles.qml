@@ -57,7 +57,7 @@ Singleton {
         function allowed(mode){return mode==='move' ? !!(supported & Qt.MoveAction):mode==='copy' ? !!(supported & Qt.CopyAction):mode==='link' ? !!(supported & Qt.LinkAction):false}
         if(drop.modifiers & Qt.ControlModifier)return allowed('copy') ? 'copy':''
         if(drop.modifiers & Qt.AltModifier)return allowed('link') ? 'link':''
-        const format='application/x-quickintosh-file-action'
+        const format='application/x-yemi-shell-file-action'
         const requested=drop.formats.indexOf(format)!==-1 ? drop.getDataAsString(format):''
         if(['copy','move','link'].includes(requested))return allowed(requested) ? requested:''
         if(allowed('move'))return 'move'

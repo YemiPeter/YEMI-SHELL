@@ -36,7 +36,7 @@ def poster(value):
  p=local(value)
  if p.suffix.lower() not in VIDEO or not p.is_file():return {'poster':''}
  stat=p.stat();key=hashlib.sha256((str(p)+str(stat.st_size)+str(stat.st_mtime_ns)).encode()).hexdigest()
- cache=Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'quickintosh/widget-posters';cache.mkdir(mode=0o700,parents=True,exist_ok=True)
+ cache=Path(os.environ.get('XDG_CACHE_HOME',str(Path.home()/'.cache')))/'yemi-shell/widget-posters';cache.mkdir(mode=0o700,parents=True,exist_ok=True)
  dest=cache/(key+'.jpg')
  if not dest.exists():
   fd,name=tempfile.mkstemp(suffix='.jpg',dir=cache);os.close(fd)

@@ -54,7 +54,7 @@ Item {
         MouseArea {
             id: folderMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
             onClicked: {
-                Quickshell.execDetached(["quickintosh-finder", root.folder])
+                Quickshell.execDetached(["yemi-shell-finder", root.folder])
                 root.dismissed()
             }
         }

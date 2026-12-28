@@ -253,7 +253,7 @@ Singleton {
     property var style: ({})
 
     // YEMI-Shell: the Mac style, where the island rests in the middle of the bar
-    readonly property bool besideBar: QsSingletons.Flags.barStyle === "quickintosh"
+    readonly property bool besideBar: QsSingletons.Flags.barStyle === "mac"
     function s(name) {
         if (root.style && root.style[name] !== undefined)
             return root.style[name];
@@ -305,7 +305,7 @@ Singleton {
 
     FileView {
         id: file
-        path: Quickshell.env("HOME") + "/.config/quickintosh/rosa/island.json"
+        path: Quickshell.env("HOME") + "/.config/yemi-shell/rosa/island.json"
         watchChanges: true
         onFileChanged: reload()
 

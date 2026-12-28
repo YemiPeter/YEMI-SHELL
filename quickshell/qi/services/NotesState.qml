@@ -11,7 +11,7 @@ Singleton {
 
     reloadableId: "notesState"
 
-    readonly property string filePath: Quickshell.env("HOME") + "/.config/quickintosh/core/notes.json"
+    readonly property string filePath: Quickshell.env("HOME") + "/.config/yemi-shell/core/notes.json"
     property alias notes: notesAdapter.list
 
     FileView {

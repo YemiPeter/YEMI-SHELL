@@ -24,7 +24,7 @@ Dialog {
         onParentWindowChanged: if (task.requested && parentWindow) Qt.callLater(task.present)
         parentWindow: task.owner?.QsWindow.window ?? null
         Binding { target:frame.contentItem.Window.window; property:"modality"; value:Qt.WindowModal; when:!!target }
-        title: task.title || "Quickintosh"
+        title: task.title || "YEMI SHELL"
         color: Theme.isLight ? "#ffffff" : "#2b2b2d"
         implicitWidth: Math.max(1,Math.ceil(task.width))
         implicitHeight: Math.max(1,Math.ceil(task.height))

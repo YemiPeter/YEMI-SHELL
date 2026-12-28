@@ -264,7 +264,7 @@ Singleton {
 
     // Every notification this server keeps (not the suppressed start-up
     // wallpaper toasts), for other views of the same notifications: the island
-    // style's Quickintosh notch forwards it to its notification service.
+    // style's YEMI SHELL notch forwards it to its notification service.
     signal received(var notification)
 
     NotificationServer {

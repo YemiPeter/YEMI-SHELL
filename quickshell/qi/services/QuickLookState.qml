@@ -42,7 +42,7 @@ Singleton {
  property string error:''
  property int openedSnapshot:0
  function addressOf(value){return String(value || '').replace(/^0x/i,'').toLowerCase()}
- readonly property var previewClient:presenting && GlassTracker.snapshotSerial>=openedSnapshot ? GlassTracker.clientsSnapshot.find(c=>c.pid===root.ownerPid && c.mapped!==false && !c.hidden && /^(?:Quickintosh|Quickintosh) Quick Look/.test(String(c.title || ''))) || null:null
+ readonly property var previewClient:presenting && GlassTracker.snapshotSerial>=openedSnapshot ? GlassTracker.clientsSnapshot.find(c=>c.pid===root.ownerPid && c.mapped!==false && !c.hidden && /^(?:YEMI SHELL|YEMI SHELL) Quick Look/.test(String(c.title || ''))) || null:null
  // Closed Quickshell toplevels can retain their last IPC object. Match the
  // current compositor client first, so reopening never selects the old surface.
  readonly property var previewToplevel:previewClient ? Hyprland.toplevels.values.find(t=>root.addressOf(t.address)===root.addressOf(previewClient.address)) || null:null

@@ -31,10 +31,10 @@ class Bridge(QObject):
         self.window.refreshLanguage()
         if self.window.queuedMusic:
             track=self.window.queuedMusic;self.window.queuedMusic=None
-            self.window.runJavaScript('window.quickintoshMusic?.('+json.dumps(track)+')')
+            self.window.runJavaScript('window.yemiShellMusic?.('+json.dumps(track)+')')
         if self.window.queuedText:
             text=self.window.queuedText;send=self.window.queuedSubmit;self.window.queuedText='';self.window.queuedSubmit=False
-            self.window.runJavaScript('window.quickintoshQueuedType?.('+json.dumps(text)+','+json.dumps(send)+')')
+            self.window.runJavaScript('window.yemiShellQueuedType?.('+json.dumps(text)+','+json.dumps(send)+')')
     @Slot()
     def hide(self):self.window.hideNow()
     @Slot(str)
@@ -53,11 +53,11 @@ class Bridge(QObject):
     @Slot()
     def openVerification(self):
         import subprocess
-        subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(Path(__file__).with_name('verification.py'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+        subprocess.Popen([os.environ.get('YEMI_SHELL_INTELLIGENCE_PYTHON',sys.executable),str(Path(__file__).with_name('verification.py'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
     @Slot()
     def openWebLogin(self):
         import subprocess
-        subprocess.Popen([os.environ.get('QUICKINTOSH_INTELLIGENCE_PYTHON',sys.executable),str(Path(__file__).with_name('web_login.py'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+        subprocess.Popen([os.environ.get('YEMI_SHELL_INTELLIGENCE_PYTHON',sys.executable),str(Path(__file__).with_name('web_login.py'))],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
     @Slot(QUrl,result=bool)
     def allowNavigation(self,url):
         return url.toString()=='about:blank' or url.host()=='127.0.0.1' and url.port()==self.window.url.port()
@@ -75,7 +75,7 @@ class Bridge(QObject):
         height=max(52,min(600,height));self.window.resize(350,height)
         if self.window.popup:
             from shiboken6 import getCppPointer
-            self.window.popup.quickintosh_popup_resize(getCppPointer(self.window)[0],height)
+            self.window.popup.yemi_shell_popup_resize(getCppPointer(self.window)[0],height)
 class Window(QQuickView):
     def voiceShareFinished(self,*_):
         restart=self.voiceShareStopping and self.voiceShareWanted
@@ -94,13 +94,13 @@ class Window(QQuickView):
         self.setTitle('Inteligence');self.setFlags(Qt.Tool|Qt.FramelessWindowHint|Qt.NoDropShadowWindowHint);self.setColor(QColor('transparent'))
         self.resize(350,52);self.setMinimumWidth(350);self.setMaximumWidth(350);self.setResizeMode(QQuickView.SizeRootObjectToView)
         self.popup=None
-        library=os.environ.get('QUICKINTOSH_INTELIGENCE_POPUP')
+        library=os.environ.get('YEMI_SHELL_INTELIGENCE_POPUP')
         if library and os.environ.get('QT_QPA_PLATFORM','wayland').startswith('wayland'):
             from shiboken6 import getCppPointer
             self.popup=ctypes.CDLL(library)
-            self.popup.quickintosh_popup_attach.argtypes=[ctypes.c_void_p];self.popup.quickintosh_popup_attach.restype=ctypes.c_bool
-            self.popup.quickintosh_popup_resize.argtypes=[ctypes.c_void_p,ctypes.c_int];self.popup.quickintosh_popup_resize.restype=None
-            if not self.popup.quickintosh_popup_attach(getCppPointer(self)[0]):raise RuntimeError('Unable to create Inteligence popup')
+            self.popup.yemi_shell_popup_attach.argtypes=[ctypes.c_void_p];self.popup.yemi_shell_popup_attach.restype=ctypes.c_bool
+            self.popup.yemi_shell_popup_resize.argtypes=[ctypes.c_void_p,ctypes.c_int];self.popup.yemi_shell_popup_resize.restype=None
+            if not self.popup.yemi_shell_popup_attach(getCppPointer(self)[0]):raise RuntimeError('Unable to create Inteligence popup')
         else:
             screen=QGuiApplication.primaryScreen().availableGeometry();self.setPosition(screen.right()-self.width()-13,screen.top()+43)
         self.voiceShareWanted=False;self.voiceShareStopping=False;self.voiceRoutingOptions=(False,False)
@@ -113,12 +113,12 @@ class Window(QQuickView):
         self.profile=QQuickWebEngineProfile(self);self.profile.setPersistentCookiesPolicy(QQuickWebEngineProfile.NoPersistentCookies)
         self.bridge=Bridge(self);self.page=self
         origin=QUrl('http://127.0.0.1:'+str(connection['port']));self.url=QUrl(origin.toString()+'/?mode='+mode+'&lang='+shell_language())
-        for path in os.environ.get('QUICKINTOSH_INTELIGENCE_QML_IMPORTS','').split(os.pathsep):
+        for path in os.environ.get('YEMI_SHELL_INTELIGENCE_QML_IMPORTS','').split(os.pathsep):
             if path:self.engine().addImportPath(path)
         self.rootContext().setContextProperty('assistantProfile',self.profile);self.rootContext().setContextProperty('nativeBridge',self.bridge)
         self.setSource(QUrl.fromLocalFile(str(Path(__file__).with_name('Popup.qml'))))
         if self.status()==QQuickView.Error:raise RuntimeError('Unable to load Inteligence surface: '+'; '.join(error.toString() for error in self.errors()))
-        cookie=QNetworkCookie(b'quickintosh_access',connection['access'].encode());cookie.setHttpOnly(True);cookie.setPath('/')
+        cookie=QNetworkCookie(b'yemi_shell_access',connection['access'].encode());cookie.setHttpOnly(True);cookie.setPath('/')
         self.profile.cookieStore().cookieAdded.connect(self.loaded_cookie);self.profile.cookieStore().setCookie(cookie,origin)
         self.idleTimer=QTimer(self);self.idleTimer.setSingleShot(True);self.idleTimer.timeout.connect(self.retire)
         self.cleanupTimer=QTimer(self);self.cleanupTimer.setSingleShot(True);self.cleanupTimer.timeout.connect(self.forceRetire)
@@ -133,7 +133,7 @@ class Window(QQuickView):
     def load(self):
         if not self.loaded:self.loaded=True;self.rootObject().setProperty('pageUrl',self.url)
     def loaded_cookie(self,cookie):
-        if bytes(cookie.name())==b'quickintosh_access':self.load()
+        if bytes(cookie.name())==b'yemi_shell_access':self.load()
     def runJavaScript(self,script,callback=None):
         identifier=''
         if callback:self.serial+=1;identifier=str(self.serial);self.callbacks[identifier]=callback
@@ -150,13 +150,13 @@ class Window(QQuickView):
     def dismiss(self):
         if not self.isVisible() and self.closing:return
         self.hideNow()
-        self.runJavaScript('window.quickintoshClose?.()')
+        self.runJavaScript('window.yemiShellClose?.()')
     def finishDismiss(self):
         self.cleanupTimer.stop()
         if self.isVisible():return  # An old cleanup must never hide a reopen.
         self.closing=False;self.rootObject().setProperty('suspended',True)
         retention=20000
-        if os.environ.get('QUICKINTOSH_REVIEW_DIR'):retention=int(os.environ.get('QUICKINTOSH_REVIEW_IDLE_MS','0'))
+        if os.environ.get('YEMI_SHELL_REVIEW_DIR'):retention=int(os.environ.get('YEMI_SHELL_REVIEW_IDLE_MS','0'))
         self.idleTimer.start(retention)
     def forceRetire(self):
         # A stuck cleanup must not leave a hidden microphone/renderer behind.
@@ -173,7 +173,7 @@ class Window(QQuickView):
         self.idleTimer.stop();self.cleanupTimer.stop();self.closing=False;self.shownMode=mode
         self.rootObject().setProperty('dismissed',False);self.rootObject().setProperty('suspended',False)
         self.show();self.requestActivate()
-        self.runJavaScript('window.quickintoshReopen?.('+json.dumps(mode)+')')
+        self.runJavaScript('window.yemiShellReopen?.('+json.dumps(mode)+')')
     def readIntent(self,*args):
         try:value=json.loads((RUNTIME/'popup-intent.json').read_text())
         except (OSError,ValueError):return
@@ -194,13 +194,13 @@ class Window(QQuickView):
         self.refreshLanguage()
         action=value.get('action');mode=value.get('mode','text')
         if action=='refresh':
-            if self.isVisible():self.runJavaScript('window.quickintoshRefresh?.()')
+            if self.isVisible():self.runJavaScript('window.yemiShellRefresh?.()')
             return
         if action=='music':
             track=value.get('track')
             if not isinstance(track,dict) or not isinstance(track.get('title'),str):return
             if not self.isVisible():self.reopen('voice')
-            if self.inputReady:self.runJavaScript('window.quickintoshMusic?.('+json.dumps(track)+')')
+            if self.inputReady:self.runJavaScript('window.yemiShellMusic?.('+json.dumps(track)+')')
             else:self.queuedMusic=track
             return
         if action=='close':self.dismiss()
@@ -208,7 +208,7 @@ class Window(QQuickView):
             if self.isVisible():
                 # The microphone button can change modes without a native
                 # reopen. Let the actual frontend mode decide toggle/switch.
-                script='(()=>{if(window.quickintoshToggle){window.quickintoshToggle('+json.dumps(mode)+');return true}return false})()'
+                script='(()=>{if(window.yemiShellToggle){window.yemiShellToggle('+json.dumps(mode)+');return true}return false})()'
                 self.runJavaScript(script,lambda handled:None if handled else self.dismiss())
             else:self.reopen(mode)
     def event(self,event):
@@ -228,7 +228,7 @@ def configurePopupEnvironment():
 def main():
     p=argparse.ArgumentParser();p.add_argument('--mode',choices=['voice','text'],default='voice');args=p.parse_args()
     QGuiApplication.setAttribute(Qt.AA_ShareOpenGLContexts);configurePopupEnvironment()
-    app=QGuiApplication(sys.argv);app.setDesktopFileName('org.quickintosh.Intelligence');app.setApplicationName('Inteligence');app.setQuitOnLastWindowClosed(False)
+    app=QGuiApplication(sys.argv);app.setDesktopFileName('org.yemishell.Intelligence');app.setApplicationName('Inteligence');app.setQuitOnLastWindowClosed(False)
     if '--no-sandbox' in os.environ.get('QTWEBENGINE_CHROMIUM_FLAGS',''):raise RuntimeError('Chromium sandbox must remain enabled')
     # Check the cheap local socket before touching the account service.
     from popup_ipc import send_intent

@@ -24,7 +24,7 @@ ClippingRectangle {
     // Settings runs separately from the Dock. Observe its saved order while this preview is open.
     property var pins: ShellConfig.pinnedApps
     FileView {
-        path: Quickshell.env("HOME") + "/.config/quickintosh/dock/dock-state.json"
+        path: Quickshell.env("HOME") + "/.config/yemi-shell/dock/dock-state.json"
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {

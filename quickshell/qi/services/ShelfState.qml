@@ -143,7 +143,7 @@ Singleton {
   if(!valid)return
   const action=ringAction(index)
   if(action.capture){ringCapture.mode=action.capture;ringCapture.restart()}
-  else if(action.ipc)Quickshell.execDetached(['quickintosh','ipc','call','rice',action.ipc])
+  else if(action.ipc)Quickshell.execDetached(['yemi-shell','ipc','call','rice',action.ipc])
   else if(action.command)Quickshell.execDetached([action.command])
   else if(action.widget)openDetail(action.widget)
   else reveal(action.page)
@@ -159,7 +159,7 @@ Singleton {
  property point basketPosition:Qt.point(0,0)
  property bool basketOpen:false
  readonly property bool trayShakeEnabled:IslandConfig.s('trayShakeEnabled')!==false
- Connections{target:Hyprland;enabled:root.desktop;function onRawEvent(event){if(event.name==='configreloaded')return; /* YEMI-Shell: no ring shortcut; it added a Hyprland keybind on its own */if(event.name==="quickintosh-drag-end"){basketDismiss.restart();return}if(event.name!=="quickintosh-drag-shake" || !root.trayShakeEnabled || IslandBus.locked)return;const point=event.data.split(",");root.basketPosition=Qt.point(Number(point[0]),Number(point[1]));root.basketOpen=true}}
+ Connections{target:Hyprland;enabled:root.desktop;function onRawEvent(event){if(event.name==='configreloaded')return; /* YEMI-Shell: no ring shortcut; it added a Hyprland keybind on its own */if(event.name==="yemi-shell-drag-end"){basketDismiss.restart();return}if(event.name!=="yemi-shell-drag-shake" || !root.trayShakeEnabled || IslandBus.locked)return;const point=event.data.split(",");root.basketPosition=Qt.point(Number(point[0]),Number(point[1]));root.basketOpen=true}}
  Timer{id:basketDismiss;interval:300;onTriggered:root.basketOpen=false}
  property bool transformOpen:false
  property var transformPaths:[]
@@ -194,7 +194,7 @@ Singleton {
  property var utilityPreferences:({})
  // YEMI-Shell: watch utilities (another program, Settings, may change them)
  property bool utilitySeen:false
- property FileView utilityWatch:FileView{path:root.utilitySeen ? Quickshell.env("HOME")+"/.local/state/quickintosh/island-shelf/utilities.json":"";watchChanges:true;printErrors:false;onFileChanged:{reload();if(root.ready)root.send({action:"utilityPreferences",values:{}})}}
+ property FileView utilityWatch:FileView{path:root.utilitySeen ? Quickshell.env("HOME")+"/.local/state/yemi-shell/island-shelf/utilities.json":"";watchChanges:true;printErrors:false;onFileChanged:{reload();if(root.ready)root.send({action:"utilityPreferences",values:{}})}}
  property string translationText:""
  property var capabilities:({})
  property var installedApps:[]

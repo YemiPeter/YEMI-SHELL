@@ -6,6 +6,7 @@
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/services" "$tmp/leds/input4::capslock"
 echo 0 > "$tmp/leds/input4::capslock/brightness"
 sed "s#/sys/class/leds#$tmp/leds#" "${KEYBOARD:-$here/../../qi/rosa/services/Keyboard.qml}" > "$tmp/services/Keyboard.qml"

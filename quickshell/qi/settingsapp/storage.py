@@ -18,7 +18,7 @@ from cleanup_ops import CleanupOperations
 from app_ops import AppOperations
 
 HOME = Path.home()
-CACHE = Path(os.environ.get('XDG_CACHE_HOME', HOME/'.cache'))/'quickintosh/storage'
+CACHE = Path(os.environ.get('XDG_CACHE_HOME', HOME/'.cache'))/'yemi-shell/storage'
 REMOTE = {'9p','cifs','smb3','nfs','nfs4','ceph','davfs','autofs','virtiofs','afs'}
 LOCAL = {'ext2','ext3','ext4','btrfs','xfs','zfs','f2fs','exfat','vfat','ntfs','ntfs3',
          'bcachefs','overlay','iso9660','udf','squashfs','tmpfs'}
@@ -66,7 +66,7 @@ def classify(path):
     if p.startswith('/home/') and not path.is_relative_to(HOME): return 'Other users'
     if '/.local/share/trash/' in p: return 'Trash'
     if parts & {'backups','backup','.backup','timeshift'}: return 'Backups'
-    if parts & {'quickintosh','quickintosh-updates'}: return 'Quickintosh'
+    if parts & {'yemi-shell','yemi-shell-updates'}: return 'YEMI SHELL'
     if parts & {'steam','steamapps','compatdata','games','.steam','heroic','lutris'}: return 'Games'
     if parts & {'docker','containers','libvirt','virtualbox vms','.local-vms'} or p.endswith(('.qcow2','.vdi','.vmdk')): return 'Virtual machines'
     if parts & {'node_modules','.git','projects','target','.cargo','.gradle','.venv','__pycache__','build'}: return 'Development'
@@ -180,8 +180,8 @@ def safe_file(path):
     if (not path.is_absolute() or not path.is_relative_to(HOME) or path.resolve(strict=True)!=path
             or not path.is_file() or path.stat().st_uid != os.getuid()
             or any(part.casefold() in PROTECTED | CLOUD for part in path.parts)
-            or any('backup' in part.casefold() or 'quickintosh' in part.casefold() for part in path.relative_to(HOME).parts)
-            or classify(path) in {'Quickintosh','Backups','Trash','Snapshots'}
+            or any('backup' in part.casefold() or 'yemi-shell' in part.casefold() for part in path.relative_to(HOME).parts)
+            or classify(path) in {'YEMI SHELL','Backups','Trash','Snapshots'}
             or path.is_relative_to(CACHE)):
         raise ValueError('Protected or unavailable file')
     return path
@@ -242,11 +242,11 @@ def management(action,args):
         project = args.get('project')
         data = review.cleanup_review(dict(projects=[project] if project else [],scopes=[] if project else ['cache','logs']))
         data['items'] = sorted((row for row in data['items'] if row['size'] and
-                                not any(part.casefold() in PROTECTED | CLOUD or 'quickintosh' in part.casefold()
+                                not any(part.casefold() in PROTECTED | CLOUD or 'yemi-shell' in part.casefold()
                                         for part in Path(row['path']).parts)),key=lambda r:-r['size'])
         return data
     if action == 'clean':
-        if any('quickintosh' in part.casefold() or 'backup' in part.casefold()
+        if any('yemi-shell' in part.casefold() or 'backup' in part.casefold()
                or part.casefold() in PROTECTED | CLOUD for part in Path(args['path']).parts):
             raise ValueError('Protected or unavailable file')
         result = review.cleanup_apply(dict(confirmed=args.get('confirmed'),token=args['token'],paths=[args['path']]))

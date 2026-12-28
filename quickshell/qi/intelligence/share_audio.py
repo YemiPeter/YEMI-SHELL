@@ -14,7 +14,7 @@ import sys
 from audio_graph import graph, links
 
 
-SHELL = re.compile(r'\.?quickshell(?:-wrapped)?|org\.quickshell(?:\.quickshell)?|org\.quickintosh\.Shell', re.I)
+SHELL = re.compile(r'\.?quickshell(?:-wrapped)?|org\.quickshell(?:\.quickshell)?|org\.yemishell\.Shell', re.I)
 
 
 def streams(rows):
@@ -35,7 +35,7 @@ def streams(rows):
         if not pid.isdigit() or not name or props.get('media.role') == 'filter':
             continue
         node = str(props.get('node.name', ''))
-        if ('quickintosh_voice' in node or node.startswith(('input.qi-send-', 'output.qi-send-'))
+        if ('yemi_shell_voice' in node or node.startswith(('input.qi-send-', 'output.qi-send-'))
                 or props.get('node.virtual') in (True, 'true')):
             continue
         binary = props.get('application.process.binary')
@@ -43,7 +43,7 @@ def streams(rows):
         fallback = name if binary in ('electron', 'python', 'python3', 'pw-cat', 'pw-play', 'pw-record') else binary
         app = props.get('application.id') or props.get('pipewire.access.portal.app_id') or fallback or name
         if any(SHELL.fullmatch(value) for value in (app, name, binary or '', node)):
-            name, app = 'Quickintosh', 'org.quickintosh.Shell'
+            name, app = 'YEMI SHELL', 'org.yemishell.Shell'
         detail = ' '.join(str(props.get(field, '')) for field in
                           ('application.id', 'application.name', 'application.process.binary', 'node.name', 'media.name')).lower()
         if 'discord_capture' in detail or 'discord-capture' in detail:
@@ -263,13 +263,13 @@ def policies(mixes):
 
 def serve():
     # The owning shell holds stdin open. Settings clients can come and go.
-    path = Path(os.environ.get('XDG_CONFIG_HOME', Path.home()/'.config'))/'quickintosh/audio-mixes.json'
+    path = Path(os.environ.get('XDG_CONFIG_HOME', Path.home()/'.config'))/'yemi-shell/audio-mixes.json'
     try:
         mixes = preferences(json.loads(path.read_text()))
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         mixes = {}
     runtime = Path(os.environ['XDG_RUNTIME_DIR'])
-    address = runtime / ('quickintosh-audio-' + os.environ.get('WAYLAND_DISPLAY', 'default').split('/')[-1])
+    address = runtime / ('yemi-shell-audio-' + os.environ.get('WAYLAND_DISPLAY', 'default').split('/')[-1])
     import fcntl
     lock = address.with_suffix('.lock').open('w')
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

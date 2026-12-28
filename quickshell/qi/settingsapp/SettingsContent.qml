@@ -27,7 +27,7 @@ ScrollView{
  }
 
  Timer{interval:1500;repeat:true;running:root.pageId==='updates' && root.visible && SettingsState.ready;onTriggered:SettingsState.query('updates',true)}
- Connections{target:SettingsState;function onCompleted(name,result){if(name==='game-mode')SettingsState.query('main',true);if(name==='quickintosh-update' || name==='quickintosh-update-auto')SettingsState.query('updates',true)}}
+ Connections{target:SettingsState;function onCompleted(name,result){if(name==='game-mode')SettingsState.query('main',true);if(name==='yemi-shell-update' || name==='yemi-shell-update-auto')SettingsState.query('updates',true)}}
  property string selectedApp:''
  property string selectedPermissionApp:''
  property string serverName:''
@@ -93,8 +93,8 @@ ScrollView{
    ]))
    result.push(card('Sign-In & Security',[button('Login Password','Change Password…','password'),nav('users'),nav('passwords')],'Your local Linux account is used here. Apple Account and iCloud sign-in require macOS.'))
   }else if(pageId==='about'){
-   result.push(card('YEMI-Shell',[ // YEMI-Shell: About
-    info('Desktop','YEMI-Shell (with parts of Quickintosh, GPL-3.0)'),
+   result.push(card('YEMI SHELL',[ // YEMI-Shell: About
+    info('Desktop','YEMI SHELL'),
     button('Configuration folder','Open…','folder',{target:Quickshell.shellDir})
    ]))
    result.push(card('Hardware',[info('Model',sys.model || sys.vendor),info('Processor',sys.cpu),info('Memory',SettingsState.bytes(sys.memory)),info('Architecture',sys.architecture)]))
@@ -111,12 +111,12 @@ ScrollView{
      info('Prepared Version',update.pending.revision.slice(0,12)),
      ...(update.pending.partiallyApplied ? [info('Applied Now',I18n.tr('Shell and compatible components'))]:[]),
      ...reasons.map(reason=>info(reason,I18n.tr('Will apply at next login'))),
-     ...(update.canApplyPrepared && requiresLogin ? [button('Apply Compatible Components','Apply Now','quickintosh-update-apply',{available:!busy})]:[]),
-     ...(update.pending.systemSetup ? [button('System Integration',update.pending.rebootRequired?'Restart Required':'Prepare System…','quickintosh-update-setup',{available:!busy && !update.pending.rebootRequired})]:requiresLogin ? [button('Finish Updating','Open Session Menu','quickintosh-update-session',{available:!busy})]:[button('Apply Prepared Update','Apply Now','quickintosh-update-apply',{available:!busy})])
+     ...(update.canApplyPrepared && requiresLogin ? [button('Apply Compatible Components','Apply Now','yemi-shell-update-apply',{available:!busy})]:[]),
+     ...(update.pending.systemSetup ? [button('System Integration',update.pending.rebootRequired?'Restart Required':'Prepare System…','yemi-shell-update-setup',{available:!busy && !update.pending.rebootRequired})]:requiresLogin ? [button('Finish Updating','Open Session Menu','yemi-shell-update-session',{available:!busy})]:[button('Apply Prepared Update','Apply Now','yemi-shell-update-apply',{available:!busy})])
     ],update.pending.partiallyApplied ? 'The shell and compatible components are already updated. Sign out and back in to finish the desktop update.':requiresLogin ? 'The download is complete. Sign out and back in to finish. Checking again will not apply this pending update. Save your work before signing out.':'The download is complete. Apply now without signing out.'))
    }
-   const labels={checking:'Checking for Quickintosh updates…',downloading:'Downloading Quickintosh…',validating:'Verifying Quickintosh…',applying:'Applying Quickintosh…',ready:pending && update.pending.reasons?.length ? 'Ready for next login':'Ready to apply now',installed:'Quickintosh is up to date',error:'Update failed',unavailable:'Updater unavailable'}
-   result.push(card('Quickintosh Update',[
+   const labels={checking:'Checking for YEMI SHELL updates…',downloading:'Downloading YEMI SHELL…',validating:'Verifying YEMI SHELL…',applying:'Applying YEMI SHELL…',ready:pending && update.pending.reasons?.length ? 'Ready for next login':'Ready to apply now',installed:'YEMI SHELL is up to date',error:'Update failed',unavailable:'Updater unavailable'}
+   result.push(card('YEMI SHELL Update',[
     info('Installed Version',update.installed ? update.installed.slice(0,12):I18n.tr('Local build')),
     info('Last Checked',update.checkedAt || I18n.tr('Not checked')),
     info('Status',I18n.tr(((update.available && !busy && update.phase!=='error' && !pending) ? 'Update available':labels[update.phase]) || (update.available ? 'Update available':'Check for updates to see available versions'))),
@@ -124,16 +124,16 @@ ScrollView{
     ...(pending ? [info('Prepared Version',update.pending.revision.slice(0,12))]:[]),
     ...(update.error ? [info('Details',I18n.tr(update.error))]:[]),
     button('Check for Updates',busy?'Working…':'Check Now','check-updates',{available:!busy && update.supported}),
-    ...(!pending ? [button('Update Quickintosh','Update Now','quickintosh-update-install',{available:!busy && !!update.available})]:[]),
-    ...(!pending ? [button('Prepare for Next Login','Download in Background','quickintosh-update-download',{available:!busy && !!update.available})]:[]),
-    toggle('Download Updates Automatically',!!update.autoDownload,'quickintosh-update-auto',{available:update.supported})
-   ],pending && update.pending.rebootRequired ? 'System integration prepared. Restart the computer to apply Quickintosh.':pending && update.pending.systemSetup ? 'The download is complete. Prepare the required NixOS system integration, then restart when convenient.':pending?'Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.':'Updates the complete Quickintosh desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.'))
+    ...(!pending ? [button('Update YEMI SHELL','Update Now','yemi-shell-update-install',{available:!busy && !!update.available})]:[]),
+    ...(!pending ? [button('Prepare for Next Login','Download in Background','yemi-shell-update-download',{available:!busy && !!update.available})]:[]),
+    toggle('Download Updates Automatically',!!update.autoDownload,'yemi-shell-update-auto',{available:update.supported})
+   ],pending && update.pending.rebootRequired ? 'System integration prepared. Restart the computer to apply YEMI SHELL.':pending && update.pending.systemSetup ? 'The download is complete. Prepare the required NixOS system integration, then restart when convenient.':pending?'Update prepared. Sign out and back in when convenient. Applications can stay open while the download runs.':'Updates the complete YEMI SHELL desktop and its bundled components. Compatible updates restart the shell automatically. Compositor changes are applied at the next login.'))
    if(pending && update.pending.reasons?.length)result.push(card('Next Login',update.pending.reasons.map(reason=>info(reason,I18n.tr('Update prepared')))))
   }else if(pageId==='storage'){
    // StoragePanel owns a cancellable worker independent of SettingsState.
   }else if(pageId==='defaults'){
    const labels={'x-scheme-handler/http':'Default web browser','x-scheme-handler/mailto':'Email','text/plain':'Text documents','application/pdf':'PDF documents','image/png':'PNG images','video/mp4':'MP4 videos','audio/mpeg':'MP3 audio'}
-   result.push(card('Default Applications',Object.keys(labels).map(mime=>choice(labels[mime],handlers(mime).map(a=>a.name),handlers(mime).findIndex(a=>a.id===stateData.apps?.defaults?.[mime]),'default-app',{mime:mime,available:handlers(mime).length>0})), 'These application associations belong to the Quickintosh desktop profile.'))
+   result.push(card('Default Applications',Object.keys(labels).map(mime=>choice(labels[mime],handlers(mime).map(a=>a.name),handlers(mime).findIndex(a=>a.id===stateData.apps?.defaults?.[mime]),'default-app',{mime:mime,available:handlers(mime).length>0})), 'These application associations belong to the YEMI SHELL desktop profile.'))
   }else if(pageId==='login'){
    result.push(card('Open at Login',(stateData.login?.items || []).map(item=>toggle(item.name,item.enabled,'login-toggle',{target:item.id,description:item.description})), 'Choose which applications start when you sign in. The original login-item preferences are restored when leaving this rice.'))
    if(!stateData.login?.items?.length)result.push(card('Login Items',[info('Applications','No desktop autostart entries found')]))
@@ -235,7 +235,7 @@ ScrollView{
    ],'These accessibility preferences apply to this shell.'))
   }else if(pageId==='activity'){
    result.push(card('App Activity',[
-    pref('App Activity','activity','enabled','switch',{description:I18n.tr('Count time spent in the foreground app while Quickintosh is active.')}),
+    pref('App Activity','activity','enabled','switch',{description:I18n.tr('Count time spent in the foreground app while YEMI SHELL is active.')}),
     button('Activity History','Clear History…','usage-clear',{available:SettingsPreferences.activity.enabled || Object.keys(stateData.usage || {}).length>0})
    ],'Only application identifiers and durations are stored locally. Window titles and browsing history are not recorded.'))
    const today=I18n.date(new Date(),'yyyy-MM-dd'),usage=stateData.usage?.[today] || {}
@@ -251,7 +251,7 @@ ScrollView{
   }else if(pageId==='app-permissions'){
    const flatpaks=stateData.privacy?.flatpaks || [],id=selectedPermissionApp || flatpaks[0]?.id || '',permissions=stateData.permissions?.app===id ? stateData.permissions.context || {}:{}
    const shares=String(permissions.shared || '').split(';'),files=String(permissions.filesystems || '').split(';')
-   result.push(card('Sandboxed Applications',[choice('Application',flatpaks.map(a=>a.name),flatpaks.findIndex(a=>a.id===id),'permission-app',{available:flatpaks.length>0})], 'User overrides are isolated to the Quickintosh rice and restored when leaving it.'))
+   result.push(card('Sandboxed Applications',[choice('Application',flatpaks.map(a=>a.name),flatpaks.findIndex(a=>a.id===id),'permission-app',{available:flatpaks.length>0})], 'User overrides are isolated to the YEMI SHELL rice and restored when leaving it.'))
    if(id)result.push(card('Access',[
     toggle('Network',!!stateData.permissions?.grants?.network,'permission',{permission:'network',target:id}),
     toggle('Home Folder',!!stateData.permissions?.grants?.home,'permission',{permission:'home',target:id}),
@@ -259,7 +259,7 @@ ScrollView{
    ],'Restart the application after changing sandbox permissions.'))
    else result.push(card('Applications',[info('Flatpak',I18n.tr('No sandboxed application is installed'))]))
   }else if(pageId==='passwords'){
-   result.push(card('Passwords & Keys',[button('Your Keyring','Open Passwords…','passwords',{available:cap.passwords}),button('Login Password','Change Password…','password')], 'Credentials remain in the system keyring. Quickintosh does not copy or display saved passwords.'))
+   result.push(card('Passwords & Keys',[button('Your Keyring','Open Passwords…','passwords',{available:cap.passwords}),button('Login Password','Change Password…','password')], 'Credentials remain in the system keyring. YEMI SHELL does not copy or display saved passwords.'))
   }else if(pageId==='accounts'){
    result.push(card('Connected Servers',Array.from(SettingsPreferences.servers).reduce((rows,server,index)=>rows.concat([row(server.name,'navigate',{action:'server-open',target:server.url,value:server.url}),button(I18n.tr('Remove %1').arg(server.name),'Remove','server-remove',{target:index})]),[]), 'Connect to SFTP, SMB or WebDAV servers through Finder. Authentication is handled by the file manager.'))
    result.push(card('Add a Server',[
@@ -313,7 +313,7 @@ ScrollView{
      input('Scrolling Speed','input:touchpad:scroll_factor','slider',{minimum:.1,maximum:3,step:.1})
     ]))
    }
-   result.push(card('Profile',[button(pageId==='keyboard' ? 'Restore Keyboard Settings':pageId==='trackpad' ? 'Restore Trackpad Settings':'Restore Mouse Settings',I18n.tr('Restore Original Settings'),'input-reset',{available:Object.keys(SettingsPreferences.inputOverrides).some(key=>pageId==='trackpad' ? key.startsWith('input:touchpad:'):pageId==='keyboard' ? key.startsWith('input:kb_') || key.startsWith('input:repeat_'):(key.startsWith('cursor:') || key.startsWith('qi-cursor:')) || ['input:sensitivity','input:accel_profile','input:natural_scroll','input:scroll_factor'].includes(key))})],'Input overrides are active only in Quickintosh and are restored when switching to another rice.'))
+   result.push(card('Profile',[button(pageId==='keyboard' ? 'Restore Keyboard Settings':pageId==='trackpad' ? 'Restore Trackpad Settings':'Restore Mouse Settings',I18n.tr('Restore Original Settings'),'input-reset',{available:Object.keys(SettingsPreferences.inputOverrides).some(key=>pageId==='trackpad' ? key.startsWith('input:touchpad:'):pageId==='keyboard' ? key.startsWith('input:kb_') || key.startsWith('input:repeat_'):(key.startsWith('cursor:') || key.startsWith('qi-cursor:')) || ['input:sensitivity','input:accel_profile','input:natural_scroll','input:scroll_factor'].includes(key))})],'Input overrides are active only in YEMI SHELL and are restored when switching to another rice.'))
   }else if(pageId==='shortcuts'){
    // A dedicated viewport owns the search field and recycled delegates.
   }else if(pageId==='printers'){
@@ -352,7 +352,7 @@ ScrollView{
    result.push(card('Automatic Locking',[
     pref('Lock Automatically When Idle','session','autoLock','switch'),
     pref('Start After','session','lockAfter','slider',{minimum:60,maximum:3600,step:60,available:SettingsPreferences.session.autoLock,value:Math.round(SettingsPreferences.session.lockAfter/60)+' min',description:Math.round(SettingsPreferences.session.lockAfter/60)+' minutes'})
-   ],'This timer applies while Quickintosh is running. Any independent system idle policy still applies.'))
+   ],'This timer applies while YEMI SHELL is running. Any independent system idle policy still applies.'))
   }else if(pageId==='appearance'){
    result.push(card('Appearance',[
     choice('Appearance',['Light','Dark','Automatic'],SettingsPreferences.profile.autoAppearance ? 2:Theme.isLight ? 0:1,'appearance'),
@@ -400,7 +400,7 @@ ScrollView{
   if(name==='input-layout'){const next=Object.assign({},SettingsPreferences.inputOverrides);const layouts=(stateData.input?.layouts || []).slice();const current=SettingsPreferences.inputOverrides['input:kb_layout'] || stateData.input?.values?.['input:kb_layout'] || 'us';if(!layouts.some(v=>v.id===current))layouts.unshift({id:current,label:current});if(!layouts[value])return;next['input:kb_layout']=layouts[value].id;next['input:kb_variant']='';SettingsPreferences.inputOverrides=next;return}
   if(name==='input-variant'){const layout=SettingsPreferences.inputOverrides['input:kb_layout'] || stateData.input?.values?.['input:kb_layout'] || 'us';const variants=(stateData.input?.layouts?.find(v=>v.id===layout)?.variants || [{id:'',label:I18n.tr('Default')}]).slice();if(variants[value])SettingsPreferences.input('input:kb_variant',variants[value].id);return}
   if(name==='input-accel'){SettingsPreferences.input('input:accel_profile',value===1 ? 'adaptive':'flat');return}
-  if(name==='folder'){SettingsState.open(['quickintosh-finder',row.target]);return}
+  if(name==='folder'){SettingsState.open(['yemi-shell-finder',row.target]);return}
   if(name==='holiday-region'){SettingsPreferences.holidayRegion=['auto','BR','US','ES','PT','MX','GB','CA'][value];return}
   if(name==='language'){ShellConfig.options.general.language=['auto','en','es','pt_BR'][value];return}
   if(name==='call-ringtone'){SettingsPreferences.notifications.callRingtone=['opening','reflection','custom'][value];return}
@@ -431,10 +431,10 @@ ScrollView{
   if(name==='default-app'){const app=handlers(row.mime)[value];if(app)SettingsState.change('default-app',{mime:row.mime,app:app.id});return}
   if(name==='keyboard-profile'){SettingsState.change('keyboard-profile',{profile:value===1 ? 'legacy':'macos'});return}
   if(name==='check-updates'){SettingsState.error='';SettingsState.query('update-check',true);return}
-  if(name==='quickintosh-update-auto'){SettingsState.change('quickintosh-update-auto',{enabled:value});return}
-  if(name==='quickintosh-update-session'){SettingsState.open(['rice-shell','action','session']);return}
-  if(name==='quickintosh-update-setup'){SettingsState.open(['kitty','--hold','--title','Quickintosh Update','-e','/usr/bin/python3','-I','/home/yemi/.cache/yemi-qi/quickintosh/arch/update.py','setup']);return}
-  if(name.startsWith('quickintosh-update-')){SettingsState.change('quickintosh-update',{action:name.slice('quickintosh-update-'.length)});return}
+  if(name==='yemi-shell-update-auto'){SettingsState.change('yemi-shell-update-auto',{enabled:value});return}
+  if(name==='yemi-shell-update-session'){SettingsState.open(['rice-shell','action','session']);return}
+  if(name==='yemi-shell-update-setup')return /* YEMI-Shell: no updater */
+  if(name.startsWith('yemi-shell-update-')){SettingsState.change('yemi-shell-update',{action:name.slice('yemi-shell-update-'.length)});return}
   if(name==='login-toggle'){SettingsState.change(name,{id:row.target,enabled:value});return}
   if(name==='network-profile'){SettingsState.change(value ? 'network-up':'network-down',{uuid:row.target});return}
   if(name==='audio-output' || name==='audio-input'){const list=name==='audio-output' ? liveAudio.snapshot.outputs:liveAudio.snapshot.inputs;if(list?.[value])SettingsState.change('audio-default',{id:list[value].id});return}

@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import "components/logo"
 Scope {
  id: boot
- readonly property bool restarting: Quickshell.env("QUICKINTOSH_SPLASH_MODE") === "restart"
+ readonly property bool restarting: Quickshell.env("YEMI_SHELL_SPLASH_MODE") === "restart"
  property real progress: 0
  IpcHandler {
   target: "startup"
@@ -25,7 +25,7 @@ Scope {
    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
    mask: boot.restarting ? emptyInput : null
    Region { id: emptyInput }
-   WlrLayershell.namespace: "quickintosh:startup"
+   WlrLayershell.namespace: "yemi-shell:startup"
    Rectangle {
     color: "black"
     anchors.fill: parent
@@ -50,7 +50,7 @@ Scope {
  }
  Process {
   id: probe
-  command: ["timeout", "2", Quickshell.env("QUICKINTOSH_BOOT_QS") || "qs",
+  command: ["timeout", "2", Quickshell.env("YEMI_SHELL_BOOT_QS") || "qs",
             "-p", (Quickshell.shellDir + "/qi"), "ipc", "call", "rice", "bootProgress"]
   stdout: StdioCollector {
    onStreamFinished: {

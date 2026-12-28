@@ -26,7 +26,7 @@ Item {
  PanelWindow{
     Binding on visible { when: Startup.Gate.pending; value: false }
 id:sharePopup;objectName:'nearby-share-popup';visible:false;color:'transparent';implicitWidth:424;implicitHeight:470;exclusionMode:ExclusionMode.Ignore
-  WlrLayershell.namespace:'quickintosh-nearby-share';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:visible ? WlrKeyboardFocus.OnDemand:WlrKeyboardFocus.None
+  WlrLayershell.namespace:'yemi-shell-nearby-share';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:visible ? WlrKeyboardFocus.OnDemand:WlrKeyboardFocus.None
   mask:Region{item:shareBody;radius:22}
   function open(){visible=true}
   function close(){visible=false}
@@ -95,7 +95,7 @@ id:sharePopup;objectName:'nearby-share-popup';visible:false;color:'transparent';
       ShelfMenuItem{visible:tile.modelData.directory;height:visible ? implicitHeight:0;symbol:'notch/eye.svg';text:tile.modelData.tracked ? I18n.tr('Stop tracking folder'):I18n.tr('Track folder');onTriggered:root.act('track')}
       ShelfMenuItem{symbol:'notch/copy.svg';text:I18n.tr('Copy');onTriggered:root.act('copy')}
       ShelfMenuItem{symbol:'notch/send.svg';text:ShelfState.capabilities.kdeconnect ? I18n.tr('Share with KDE Connect'):I18n.tr('Share with LocalSend');visible:!!ShelfState.capabilities.share;height:visible ? implicitHeight:0;onTriggered:root.act('share')}
-      ShelfMenuItem{symbol:'notch/folder.svg';text:I18n.tr('Show in Finder');onTriggered:Quickshell.execDetached(['quickintosh-finder','--select',tile.modelData.path])}
+      ShelfMenuItem{symbol:'notch/folder.svg';text:I18n.tr('Show in Finder');onTriggered:Quickshell.execDetached(['yemi-shell-finder','--select',tile.modelData.path])}
       ShelfMenuItem{symbol:'notch/trash-2.svg';text:I18n.tr('Remove from tray');onTriggered:root.act('remove')}
      }
     }

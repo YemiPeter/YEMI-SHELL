@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# YEMI-Shell: screen recording for the island's Extensions (owner, 2026-12-26: the Quickintosh capture overlay
+# YEMI-Shell: screen recording for the island's Extensions (owner, 2026-12-26: the YEMI SHELL capture overlay
 # opened a second island on top of the first). Uses the native tools only: slurp to drag an area, wf-recorder to
 # record. While it records, wf-recorder's process id sits in rosa's pid file, so rosa's own recording pill on the
 # island (rosa/services/Recorder.qml) shows the red dot and the time, and its Stop works.

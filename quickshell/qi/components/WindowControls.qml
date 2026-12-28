@@ -1,4 +1,4 @@
-// YEMI-Shell bridge for Quickintosh's WindowControls (the traffic lights). Theirs minimizes and
+// YEMI-Shell bridge for YEMI SHELL's WindowControls (the traffic lights). Theirs minimizes and
 // maximizes through their own Hyprland window manager and a window-state helper YEMI-Shell does
 // not run, so only closing is kept: red closes, yellow and green show as inactive. The functions
 // the Settings window calls (restore, minimize, focusWindow) are kept and do nothing.

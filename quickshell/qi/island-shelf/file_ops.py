@@ -74,7 +74,7 @@ class FileOperations(MediaOperations):
             if str(target) not in allowed or not target.is_dir() or target.is_symlink():raise ValueError('Choose a folder in the tray')
         else:
             folder=Path.home()/'Downloads';folder.mkdir(parents=True,exist_ok=True)
-            target=Path(tempfile.mkdtemp(prefix='Quickintosh-folder-',dir=folder))
+            target=Path(tempfile.mkdtemp(prefix='YEMI-SHELL-folder-',dir=folder))
         total=0
         for src in sources:
             if src.is_symlink():raise ValueError('Copy symbolic links in Finder')

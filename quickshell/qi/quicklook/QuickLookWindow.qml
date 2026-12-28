@@ -14,7 +14,7 @@ FloatingWindow {
 
  id:window
  visible:window.contentPresented
- title:I18n.tr('Quickintosh Quick Look — ')+(window.info.name || '')
+ title:I18n.tr('YEMI SHELL Quick Look — ')+(window.info.name || '')
  onClosed:QuickLookState.close()
  color:'transparent';implicitWidth:Math.min(880,(window.screen?.width || 940)-60);implicitHeight:Math.min(650,(window.screen?.height || 710)-60);minimumSize:Qt.size(460,320)
  // Decode inside the existing preview before mapping its native window.
@@ -90,7 +90,7 @@ FloatingWindow {
   CaptureState.editFile(file)
   QuickLookState.close()
  }
- function reveal(){if(fileReady)Quickshell.execDetached(['quickintosh-finder','--select',filePath])}
+ function reveal(){if(fileReady)Quickshell.execDetached(['yemi-shell-finder','--select',filePath])}
  function closePreview(){QuickLookState.close()}
  function timeText(ms){const s=Math.floor(ms/1000);return (s>=3600 ? Math.floor(s/3600)+':':'')+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
  function sizeText(n){return n>=1048576 ? (n/1048576).toFixed(1)+' MB':n>=1024 ? (n/1024).toFixed(1)+' KB':n+' B'}

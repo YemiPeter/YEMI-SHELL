@@ -91,7 +91,7 @@ function tileDigits(sec) {
 // The timer's name: its own, but never a borrowed app name.
 function timerName(label) {
     var s = String(label || "").trim();
-    return !s || /quickintosh/i.test(s) ? "Timer" : s;
+    return !s || /yemi[- ]shell/i.test(s) ? "Timer" : s;
 }
 
 // ---- a stopwatch running on the resting island (owner, 2026-12-26) ---------------------------------

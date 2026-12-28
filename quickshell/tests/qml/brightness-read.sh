@@ -7,6 +7,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/services"
 cp "$qs_root/services/Brightness.qml" "$tmp/services/"
 echo "singleton Brightness 1.0 Brightness.qml" > "$tmp/services/qmldir"

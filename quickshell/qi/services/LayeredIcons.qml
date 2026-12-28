@@ -11,7 +11,7 @@ Singleton {
  property Image appsImage: Image { source: root.importedIcon(ShellConfig.options.appearance.appsIconSource) }
  property Image storeImage: Image { source: root.importedIcon(ShellConfig.options.appearance.appStoreIconSource) }
  function importedIcon(path){
-  const folder=Quickshell.env("HOME")+"/.config/quickintosh/logo/"
+  const folder=Quickshell.env("HOME")+"/.config/yemi-shell/logo/"
   return typeof path==='string' && path.startsWith(folder) && /^[a-f0-9]{16}\.png$/.test(path.slice(folder.length)) ? "file://"+path : ""
  }
  readonly property bool customApps:appsImage.status===Image.Ready
@@ -98,7 +98,7 @@ Singleton {
   if(mode!=='clear' && ['qt6ct','preferences-desktop-theme'].includes(IconAliases.normalize(name)))
    return (Quickshell.shellDir + "/qi")+'/assets/icons/settings-png/appearance.png'
   const match=IconAliases.lookup(table,source,name)
-  const finderNames=['finder','finder-dark','finder-material','finder-clear','finder-tinted','quickintosh-finder','system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo']
+  const finderNames=['finder','finder-dark','finder-material','finder-clear','finder-tinted','yemi-shell-finder','system-file-manager','file-manager','org.gnome.nautilus','nautilus','nemo']
   if((match && match===table.finder) || finderNames.includes(IconAliases.normalize(name)) ||
      finderNames.includes(IconAliases.normalize(source))){
    // Glass needs a brighter relief map. Tinting needs a deeper crease at the tab.
@@ -108,7 +108,7 @@ Singleton {
    return (Quickshell.shellDir + "/qi")+'/assets/icons/'+file
   }
   const storeNames=['app-store','app-store-classic','app-store-dark','app-store-clear','app-store-tinted',
-                    'io.github.kolunmi.bazaar','bazaar','quickintosh-app-store']
+                    'io.github.kolunmi.bazaar','bazaar','yemi-shell-app-store']
   if(storeNames.includes(IconAliases.normalize(name)) || storeNames.includes(IconAliases.normalize(source))){
    if(customStore)return customStore
    // Supply the new glyph's relief to the shared glass and tint renderer.
@@ -125,7 +125,7 @@ Singleton {
    if(root.importedIcon(String(source || '').replace(/^file:\/\//,'')))return source
   }
   let path=String(source || '')
-  if(path.indexOf('/icons/Quickintosh-Wallpaper-')>=0)return source
+  if(path.indexOf('/icons/YEMI-SHELL-Wallpaper-')>=0)return source
   const wallpaperFile=WallpaperFiles.forSource(source) || WallpaperFiles.resolve(String(name || ''))
   if(wallpaperFile)return wallpaperFile
   if(path.indexOf('/icon-materials-v2/')>=0)path=root.origins[path] || path

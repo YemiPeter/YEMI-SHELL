@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's KeepAwake API (on for a while
+// YEMI-Shell bridge (not imported): YEMI SHELL's KeepAwake API (on for a while
 // or until turned off) on top of the shell's own idle inhibitor
 // (services/IdleInhibitor.qml), so the pill's caffeine and the island's keep
 // awake are the same switch. Upstream's Python sleep-inhibit helper is not used.

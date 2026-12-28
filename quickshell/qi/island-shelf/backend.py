@@ -13,7 +13,7 @@ from transcribe_backend import LANGUAGES as TRANSCRIBE_LANGUAGES
 
 class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations):
     def __init__(self,root=None):
-        self.root=Path(root or Path.home()/'.local/state/quickintosh/island-shelf')
+        self.root=Path(root or Path.home()/'.local/state/yemi-shell/island-shelf')
         self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
         self.file=self.root/'tray.json'
         self.activities={}
@@ -70,7 +70,7 @@ class Shelf(FileOperations,AppOperations,CleanupOperations,VaultOperations):
                 if len(files)>=10000 or total>2*1024**3:raise ValueError('Selection is too large; archive it in Finder')
                 files.append((p,str(Path(base.name)/p.relative_to(base)) if base.is_dir() else base.name))
         folder=Path.home()/'Downloads';folder.mkdir(exist_ok=True)
-        fd,tmp=tempfile.mkstemp(prefix='Quickintosh-',suffix='.zip',dir=folder)
+        fd,tmp=tempfile.mkstemp(prefix='YEMI-SHELL-',suffix='.zip',dir=folder)
         try:
             with os.fdopen(fd,'wb') as f:
                 with zipfile.ZipFile(f,'w',zipfile.ZIP_DEFLATED,compresslevel=1) as z:

@@ -199,7 +199,7 @@ Scope {
     }
 
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "lock"
         description: I18n.tr("Lock the session")
         onPressed: root.lock()

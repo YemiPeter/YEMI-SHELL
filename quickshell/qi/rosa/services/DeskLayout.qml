@@ -246,7 +246,7 @@ Singleton {
 
     FileView {
         id: file
-        path: (Quickshell.env("HOME") + "/.config/quickintosh/rosa/" + "desk.json")
+        path: (Quickshell.env("HOME") + "/.config/yemi-shell/rosa/" + "desk.json")
 
         onLoaded: {
             const list = [];

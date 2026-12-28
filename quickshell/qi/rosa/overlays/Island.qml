@@ -1090,7 +1090,7 @@ Scope {
             break;
         case "notif":
             root.demoAfterComet = IslandConfig.s("comet");
-            root.arrive({ app: "Telegram", summary: "Quickintosh", image: "",
+            root.arrive({ app: "Telegram", summary: "YEMI SHELL", image: "",
                           body: "A notification with a title, two lines of text and an app color.",
                           icon: "org.telegram.desktop", live: null });
             if (root.demoAfterComet) {

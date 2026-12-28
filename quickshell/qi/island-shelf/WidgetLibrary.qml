@@ -18,13 +18,13 @@ Item {
  readonly property int columns:ShelfState.utilityPreferences.commandColumns || 7
  function favorite(key){const next=favoriteKeys.slice();const index=next.indexOf(key);if(index<0)next.push(key);else next.splice(index,1);ShelfState.send({action:'utilityPreferences',values:{commandFavorites:next}})}
  readonly property var launchers:[
-  {key:'magnify',title:I18n.tr('Magnify'),icon:'eye',command:['quickintosh','ipc','call','capture','magnify']},
-  {key:'textCapture',title:I18n.tr('Text Capture'),icon:'file-text',command:['quickintosh','ipc','call','capture','textCapture']},
+  {key:'magnify',title:I18n.tr('Magnify'),icon:'eye',command:['yemi-shell','ipc','call','capture','magnify']},
+  {key:'textCapture',title:I18n.tr('Text Capture'),icon:'file-text',command:['yemi-shell','ipc','call','capture','textCapture']},
   {key:'calculator',title:I18n.tr('Calculator'),icon:'calculator',widget:'calculator'},
-  {key:'emoji',title:I18n.tr('Emoji Picker'),icon:'emoji-face',command:['quickintosh','ipc','call','emoji','openFromIsland']},
-  {key:'spotlight',title:I18n.tr('Spotlight'),icon:'search',command:['quickintosh','ipc','call','rice','spotlight']},
-  {key:'applications',title:I18n.tr('Applications'),icon:'applications-a',command:['quickintosh','ipc','call','rice','launchpad']},
-  {key:'settings',title:I18n.tr('Settings'),icon:'settings',command:['quickintosh','ipc','call','rice','settings']}]
+  {key:'emoji',title:I18n.tr('Emoji Picker'),icon:'emoji-face',command:['yemi-shell','ipc','call','emoji','openFromIsland']},
+  {key:'spotlight',title:I18n.tr('Spotlight'),icon:'search',command:['yemi-shell','ipc','call','rice','spotlight']},
+  {key:'applications',title:I18n.tr('Applications'),icon:'applications-a',command:['yemi-shell','ipc','call','rice','launchpad']},
+  {key:'settings',title:I18n.tr('Settings'),icon:'settings',command:['yemi-shell','ipc','call','rice','settings']}]
  // Hearts pin Command Center entries ahead of recency, preserving each group's
  // existing ordering. Home slots and the file tray keep their own ordering.
  readonly property var orderedWidgets:{const rows=ShelfState.orderWidgets(widgets.concat(launchers));const pinned=new Set(favoriteKeys);return rows.filter(w=>pinned.has(w.key)).concat(rows.filter(w=>!pinned.has(w.key)))}

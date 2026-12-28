@@ -56,7 +56,7 @@ PanelWindow {
     implicitHeight: Math.min(output.height-Math.max(0,margins.top),Math.max(900,IslandConfig.s("shelfHeight")+180))
     exclusiveZone: -1
     color: 'transparent'
-    WlrLayershell.namespace: 'quickintosh-island-dashboard'
+    WlrLayershell.namespace: 'yemi-shell-island-dashboard'
     WlrLayershell.layer: WlrLayer.Overlay
     // YEMI-Shell: Esc closes the open dashboard (backup for a tap outside); it takes the keyboard while open
     WlrLayershell.keyboardFocus: panel.expanded ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.OnDemand
@@ -296,7 +296,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: panel.geometryExpanded ? panel.targetWidth : Math.min(parent.width, panel.capsuleWidth)
         height: panel.geometryExpanded ? panel.bodyHeight + designRow.extra : panel.capsuleHeight // YEMI-Shell: design edit
-        // YEMI-Shell: NotchBar music corners: the Quickintosh player's 32 on the Music page
+        // YEMI-Shell: NotchBar music corners: the YEMI SHELL player's 32 on the Music page
         // YEMI-Shell: widget strip corners
         radius: panel.page===3 ? Math.min(32,height/2)
               : QsSingletons.Flags.islandDashboard && (panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? Math.min(30,height/2)
@@ -446,7 +446,7 @@ PanelWindow {
     property int musicHeight: 194
     Component { id: notchMusic; NotchMusic.NotchMusic {
         shown: panel.expanded && panel.page===3
-        // YEMI-Shell: NotchBar music fixed size: always the Quickintosh player's size
+        // YEMI-Shell: NotchBar music fixed size: always the YEMI SHELL player's size
         u: 1
         onWantSizeChanged: { panel.musicWidth = wantSize.width; panel.musicHeight = wantSize.height }
         Component.onCompleted: { panel.musicWidth = wantSize.width; panel.musicHeight = wantSize.height }

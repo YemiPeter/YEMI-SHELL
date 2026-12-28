@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's PomodoroState API on top of the
+// YEMI-Shell bridge (not imported): YEMI SHELL's PomodoroState API on top of the
 // shell's own pomodoro (services/TimerService.qml: same notifications, same IPC
 // "timer" target, same state as the pill). Their "work" phase is our "focus".
 import QtQuick

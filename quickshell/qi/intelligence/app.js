@@ -82,7 +82,7 @@ let voiceGain;
 let taskConversation=false,taskReplySuppressed=false,lastSpokenTaskText='',taskSpeech= speechQueue({send:sendSpeech,onTimeout:()=>{agentSpeaking=false;live?.stopSpeaking()}});
 let answerTimer,voiceIntentTimer,voiceIntentId='',voiceIntentSerial=0,saveTimer,agentSpeechTimer,agentSpeaking=false,agentVoiceText='',agentVoiceId='',speechRelay='',lastSubmitted=null;
 const relayedInputs=relayEchoes();
-function relayInput(text){relayedInputs.add(text);live.relayMessage(text,{quickintosh_origin:'quickintosh'})}
+function relayInput(text){relayedInputs.add(text);live.relayMessage(text,{yemi_shell_origin:'yemi-shell'})}
 let voiceInputIdentity;
 const savedTurns=new Map();let historyPending=Promise.resolve();
 function persistTurn(role,text,id){if(!features.history || !activeChat?.id || !text)return;const key=activeChat.id+':'+role+':'+id;savedTurns.set(key,{id:activeChat.id,role,text:cleanAnswer(text),turnId:id});clearTimeout(saveTimer);saveTimer=setTimeout(flushHistory,500)}
@@ -171,23 +171,23 @@ function applyLanguage(value){
  $('voiceLabel').setAttribute('aria-label',t.type);$('messages').setAttribute('aria-label',lang==='pt'?'Respostas':lang==='es'?'Respuestas':'Responses');
  tasks.setLabels(taskLabels(lang));showMode();setState(document.body.dataset.state || 'idle');resize();
 }
-window.quickintoshSetLanguage=applyLanguage;
+window.yemiShellSetLanguage=applyLanguage;
 applyLanguage(lang);
 $('composer').onsubmit=event=>{event.preventDefault();submit($('input').value.trim()).catch(error=>{showError(error);$('errorMessage').textContent=localizeMessage(error.message,lang) || t.error})};
 $('switch').onclick=()=>tasks.active?tasks.stop().catch(showError):setMode(mode==='voice'?'text':'voice');$('voiceLabel').onclick=()=>setMode('text');
 
 $('retry').onclick=async()=>{try{if(!model)await ready();if(!model)return;if(mode==='voice')await setMode('voice');else if(lastText)await submit(lastText)}catch(error){showError(error)}};
 $('typeInstead').onclick=()=>setMode('text');
-window.quickintoshRefresh=async()=>{await flushHistory();const [options,prefs]=await Promise.all([api('features'),api('preferences')]);const microphoneChanged=options.microphone!==features.microphone;features=options;preferences=prefs;native?.setMicrophone(features.microphoneDevice || '');native?.setAudioRouting(features.shareVoice===true,features.listenComputer===true);native?.setVoiceVolume(features.voiceVolume ?? 150);voiceGain?.setLevel(features.voiceVolume ?? 150);await live?.setSystemAudio?.(features.listenComputer===true);displayResponses();if(microphoneChanged)await setMode(features.microphone?'voice':'text')};
-window.quickintoshMode=setMode;
-window.quickintoshToggle=()=>window.quickintoshClose();
+window.yemiShellRefresh=async()=>{await flushHistory();const [options,prefs]=await Promise.all([api('features'),api('preferences')]);const microphoneChanged=options.microphone!==features.microphone;features=options;preferences=prefs;native?.setMicrophone(features.microphoneDevice || '');native?.setAudioRouting(features.shareVoice===true,features.listenComputer===true);native?.setVoiceVolume(features.voiceVolume ?? 150);voiceGain?.setLevel(features.voiceVolume ?? 150);await live?.setSystemAudio?.(features.listenComputer===true);displayResponses();if(microphoneChanged)await setMode(features.microphone?'voice':'text')};
+window.yemiShellMode=setMode;
+window.yemiShellToggle=()=>window.yemiShellClose();
 function resetPopup(){
  clearAnswer();clearError();$('caption').textContent='';$('input').value='';
  lastText='';lastSubmitted=null;voiceTurn=undefined;voiceInputIdentity=undefined;
  agentSpeaking=false;agentVoiceText='';speechRelay='';taskConversation=false;taskReplySuppressed=false;
  setState('idle');
 }
-window.quickintoshClose=async()=>{
+window.yemiShellClose=async()=>{
  if(closing)return;
  closing=true;const turn=++transition;
  popupMotion.cancel();taskSpeech.cancel();clearTimeout(agentSpeechTimer);clearTimeout(voiceIntentTimer);
@@ -196,7 +196,7 @@ window.quickintoshClose=async()=>{
  const saved=flushHistory();void stopVoice();resetPopup();
  await saved;if(turn===transition && closing)native?.close();
 };
-window.quickintoshReopen=async next=>{
+window.yemiShellReopen=async next=>{
  closing=false;const opening=++transition;
  mode=next==='voice'?'voice':'text';resetPopup();showMode();$('input').focus();
  startup=ready(mode).catch(error=>{if(opening===transition && !closing)showError(error)});
@@ -205,6 +205,6 @@ window.quickintoshReopen=async next=>{
 
 $('signin').onclick=async()=>{await bridgeReady;native.openWebLogin();$('signin').disabled=true;clearInterval(poll);poll=setInterval(async()=>{try{if(await ready()){clearInterval(poll);$('signin').disabled=false}}catch(error){showError(error)}},2500);setTimeout(()=>{clearInterval(poll);$('signin').disabled=false},300000)};
 showMode();$('input').focus();setState('idle');startup=ready().catch(showError);
-window.quickintoshQueuedType=(text,send)=>{ $('input').value=text;$('input').focus();if(send)void submit(text).catch(showError) };bridgeReady.then(()=>native.inputReady());
+window.yemiShellQueuedType=(text,send)=>{ $('input').value=text;$('input').focus();if(send)void submit(text).catch(showError) };bridgeReady.then(()=>native.inputReady());
 
-window.quickintoshMusic=async track=>{const opening=startup;await opening;if(opening!==startup || track.pending===true)return;if(closing || !model)return;const result=musicResultMessage(track,lang);await converse(result.message,result.history)};
+window.yemiShellMusic=async track=>{const opening=startup;await opening;if(opening!==startup || track.pending===true)return;if(closing || !model)return;const result=musicResultMessage(track,lang);await converse(result.message,result.history)};

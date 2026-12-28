@@ -1,5 +1,5 @@
 pragma Singleton
-// YEMI-Shell bridge (not imported): Quickintosh's ResourcesState API on top of
+// YEMI-Shell bridge (not imported): YEMI SHELL's ResourcesState API on top of
 // the shell's own system monitor (services/SystemUsage.qml), so CPU, memory,
 // disk and network are read once. The parts only theirs had stay here, and run
 // only while a screen watches: the CPU's name (read once), session network

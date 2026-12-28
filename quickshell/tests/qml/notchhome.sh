@@ -19,6 +19,7 @@ set -u
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/qi/yemi"
 cp -r "$qs_root/qi/yemi/notchhome" "$tmp/qi/yemi/notchhome"
 cp -r "$qs_root/qi/yemi/notchstats" "$tmp/qi/yemi/notchstats"
@@ -66,7 +67,7 @@ ShellRoot {
     }
     property var bad: []
     readonly property var months: ["January","February","March","April","May","June","July","August","September","October","November","December"]
-    // Fake of Quickintosh's ResourcesState over the shell's SystemUsage.
+    // Fake of YEMI SHELL's ResourcesState over the shell's SystemUsage.
     QtObject {
         id: fakeResources
         property int watchers: 0
@@ -531,8 +532,8 @@ done
 grep -qF 'wideKind==="" || wideKind==="media"){toggleDashboardFromPointer()' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && [ ! -e "$qs_root/qi/island-shelf/ShelfMedia.qml" ] && [ ! -e "$qs_root/qi/island-shelf/FloatingMusic.qml" ] && [ ! -e "$qs_root/qi/island-shelf/QueueShelf.qml" ] \
   && ! grep -rqwE "ShelfMedia|FloatingMusic|QueueShelf" --include=*.qml "$qs_root/qi" \
-  || { echo "rosa: tap-to-dashboard patch missing, or Quickintosh's media player is back (qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
-# One Home, Stats and Calendar (owner, 2026-12-24): rosa's and Quickintosh's duplicates stay gone.
+  || { echo "rosa: tap-to-dashboard patch missing, or YEMI SHELL's media player is back (qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
+# One Home, Stats and Calendar (owner, 2026-12-24): rosa's and YEMI SHELL's duplicates stay gone.
 for gone in qi/island-shelf/HomeEditor.qml qi/island-shelf/ShelfStats.qml qi/rosa/panels/SysRings.qml qi/rosa/panels/Procs.qml qi/rosa/panels/Calendar.qml; do
     [ ! -e "$qs_root/$gone" ] || { echo "duplicate is back: $gone (qi-yemi.py onlyowner*)"; echo "DONE bad=1"; exit 1; }
 done
@@ -544,7 +545,7 @@ nav="$(awk '/id:navigation$/{f=1} f&&/HoverHandler/{exit} f' "$dash" | grep -c '
 # The morph (polish): the body waits until the window is on screen, and Hyprland's own pop-in is off for
 # the dashboard, or it pops up over the notch instead of growing out of it.
 grep -qF 'panel.surfaceFrames>=2)geometryExpanded=true' "$dash" || { echo "rosa dashboard: morph patch missing (qi-yemi.py rosanotchmorph)"; echo "DONE bad=1"; exit 1; }
-grep -qF 'namespace = "quickintosh-island-dashboard"' "$qs_root/../hypr/modules/shell-layers.lua" || { echo "hypr: no no_anim rule for the dashboard (shell-layers.lua)"; echo "DONE bad=1"; exit 1; }
+grep -qF 'namespace = "yemi-shell-island-dashboard"' "$qs_root/../hypr/modules/shell-layers.lua" || { echo "hypr: no no_anim rule for the dashboard (shell-layers.lua)"; echo "DONE bad=1"; exit 1; }
 # Hover (owner's bug, traced live 2026-12-23): the reveal must follow the combined cursorNear, not each
 # HoverHandler's own hoveredChanged (that read a stale combined value and closed under a still cursor).
 nh="$qs_root/qi/yemi/notchhome/NotchHome.qml"

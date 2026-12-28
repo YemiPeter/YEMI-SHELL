@@ -15,7 +15,7 @@ Singleton {
   return root.resolve(name)
  }
  FileView{
-  path:Quickshell.env('HOME')+'/.local/state/quickintosh/theming/finder.json'
+  path:Quickshell.env('HOME')+'/.local/state/yemi-shell/theming/finder.json'
   watchChanges:true
   onFileChanged:reload()
   onLoaded:{try{const data=JSON.parse(text());root.sources=data.icons || ({});root.enabled=data.iconsEnabled===true}catch(e){root.sources=({});root.enabled=false}}

@@ -15,7 +15,7 @@ import sys
 import tempfile
 import time
 
-CACHE = Path(os.getenv('XDG_CACHE_HOME', Path.home()/'.cache')) / 'quickintosh/engine'
+CACHE = Path(os.getenv('XDG_CACHE_HOME', Path.home()/'.cache')) / 'yemi-shell/engine'
 BIN = (CACHE/'package/bin').resolve()
 
 
@@ -117,7 +117,7 @@ def command(binary, project, options, screen, work, mailbox=None):
         # Bound GPU readbacks, even when a project runs at high refresh rates.
         args[args.index('--screenshot-delay')+1] = str(max(1,(int(options.get('fps',30))+29)//30))
         args += ['--screenshot-repeat','--screenshot-mailbox',str(mailbox)]
-        if (binary.parent/'share/quickintosh-frame-demand').exists():
+        if (binary.parent/'share/yemi-shell-frame-demand').exists():
             args += ['--screenshot-demand',str(work/'demand')]
     if web:
         args += ['--web-frames','shm']
@@ -347,7 +347,7 @@ if __name__=='__main__':
     fcntl.flock(lock,fcntl.LOCK_EX)
     signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
     prefix = Path(lock.name).stem+'-'
-    runtime = Path(os.getenv('XDG_RUNTIME_DIR',tempfile.gettempdir()))/('quickintosh-engine' if os.getenv('XDG_RUNTIME_DIR') else 'quickintosh-engine-'+str(os.getuid()))
+    runtime = Path(os.getenv('XDG_RUNTIME_DIR',tempfile.gettempdir()))/('yemi-shell-engine' if os.getenv('XDG_RUNTIME_DIR') else 'yemi-shell-engine-'+str(os.getuid()))
     runtime.mkdir(mode=0o700,parents=True,exist_ok=True)
     links = {runtime/(quote(screen,safe='')+suffix):name for suffix,name in (('.lwfm','glass.lwfm'),('.demand','demand'))}
     for link in links:

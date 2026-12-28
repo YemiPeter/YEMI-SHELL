@@ -3,7 +3,7 @@ from pathlib import Path
 import fcntl,json,os,subprocess,sys,tempfile,time,re
 
 def command(*args):
- executable=os.environ.get('QUICKINTOSH_HYPRCTL','hyprctl')
+ executable=os.environ.get('YEMI_SHELL_HYPRCTL','hyprctl')
  try:return subprocess.check_output([executable,*args],text=True,timeout=5)
  except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
   # DBus-activated windows may inherit a signature from the previous login.
@@ -16,7 +16,7 @@ def command(*args):
   return subprocess.check_output([executable,*args],env=env,text=True,timeout=5)
 
 def registry():
- return Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'quickintosh/finder-minimized.json'
+ return Path(os.environ.get('XDG_STATE_HOME',str(Path.home()/'.local/state')))/'yemi-shell/finder-minimized.json'
 
 def save(path,data):
  fd,name=tempfile.mkstemp(dir=path.parent,prefix='.finder-minimized-')
@@ -33,7 +33,7 @@ def move(address,workspace):
  if 'error' in result.lower():raise RuntimeError('Compositor rejected window move')
 
 def current_window_mode():
- try:return (Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())))/'quickintosh-window-mode').read_text().strip()
+ try:return (Path(os.environ.get('XDG_RUNTIME_DIR','/run/user/'+str(os.getuid())))/'yemi-shell-window-mode').read_text().strip()
  except OSError:return 'tiled'
 
 def maximize(pid,title):
@@ -48,7 +48,7 @@ def maximize(pid,title):
  if not re.fullmatch(r'0x[0-9a-fA-F]+',address):raise ValueError('Invalid window address')
  mode=current_window_mode()
  if mode=='macos':
-  result=command('eval','hl._quickintoshWM.zoom('+json.dumps(address)+',false)')
+  result=command('eval','hl._yemiShellWM.zoom('+json.dumps(address)+',false)')
  else:
   result=command('eval','hl.dispatch(hl.dsp.window.fullscreen({mode="maximized",action="toggle",window='+json.dumps('address:'+address)+'}))')
  if 'error' in result.lower():raise RuntimeError('Compositor rejected Finder maximize')
@@ -66,9 +66,9 @@ def minimize_target(pid,title):
  return chosen
 
 def compositor_minimize(chosen):
- cli=os.environ.get('QUICKINTOSH_CLI')
+ cli=os.environ.get('YEMI_SHELL_CLI')
  if not cli and current_window_mode()!='macos':return False
- subprocess.run([cli or 'quickintosh','ipc','call','windowManager','minimize',chosen['address']],check=True,timeout=5)
+ subprocess.run([cli or 'yemi-shell','ipc','call','windowManager','minimize',chosen['address']],check=True,timeout=5)
  return True
 
 def minimize(pid,title):
@@ -139,7 +139,7 @@ def client_inventory():
 def close_hidden(address):
  record=hidden_records().get(address)
  if record is None:raise ValueError('Minimized Finder window is no longer available')
- subprocess.run(['gapplication','action','org.gnome.Nautilus','quickintosh-window','("close",'+json.dumps(record['token'])+')'],check=True,timeout=5)
+ subprocess.run(['gapplication','action','org.gnome.Nautilus','yemi-shell-window','("close",'+json.dumps(record['token'])+')'],check=True,timeout=5)
  forget(record['token'])
 
 def restore_hidden(address):
@@ -152,7 +152,7 @@ def restore_hidden(address):
   monitors=json.loads(command('monitors','-j'))
   if not any(m.get('specialWorkspace',{}).get('name')==name for m in monitors):
    command('eval','hl.dispatch(hl.dsp.workspace.toggle_special('+json.dumps(name.split(':',1)[1])+'))')
- subprocess.run(['gapplication','action','org.gnome.Nautilus','quickintosh-window','("restore",'+json.dumps(record['token'])+')'],check=True,timeout=5)
+ subprocess.run(['gapplication','action','org.gnome.Nautilus','yemi-shell-window','("restore",'+json.dumps(record['token'])+')'],check=True,timeout=5)
  for _ in range(40):
   candidates=[c for c in json.loads(command('clients','-j')) if c.get('pid')==record['pid'] and c['address'] not in before and c.get('class','').lower()=='org.gnome.nautilus']
   if len(candidates)==1:

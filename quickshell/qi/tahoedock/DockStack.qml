@@ -118,7 +118,7 @@ Scope {
   }
   screen:{const m=Hyprland.focusedMonitor;return Quickshell.screens.find(s=>m && s.name===m.name) || Quickshell.screens[0]}
   anchors{left:true;right:true;top:true;bottom:true}
-  WlrLayershell.namespace:'quickintosh:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Top:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !DockDrag.stackDragging && !DockDrag.desktopDragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.namespace:'yemi-shell:dock-stack';WlrLayershell.layer:root.previewing ? WlrLayer.Top:WlrLayer.Overlay;WlrLayershell.keyboardFocus:root.opened && !root.dragging && !DockDrag.stackDragging && !DockDrag.desktopDragging && !root.dropMode && !root.previewing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask:Region{item:root.opened && !root.previewing ? (root.dragging || DockDrag.stackDragging || DockDrag.desktopDragging || root.dropMode ? card:window.contentItem):null}
   LiquidGlassBackdrop {
    id:stackGlass
@@ -132,7 +132,7 @@ Scope {
   SafeFileDrag {id:nativeSource;origin:"stack";width:1;height:1
    active:root.nativeRequested
    supportedActions:root.dragActions;proposedAction:root.dragAction
-   mimeData:({'text/uri-list':root.dragPayload.join('\r\n')+'\r\n','application/x-quickintosh-file-action':root.dragAction===Qt.CopyAction ? 'copy':root.dragAction===Qt.LinkAction ? 'link':'move'})
+   mimeData:({'text/uri-list':root.dragPayload.join('\r\n')+'\r\n','application/x-yemi-shell-file-action':root.dragAction===Qt.CopyAction ? 'copy':root.dragAction===Qt.LinkAction ? 'link':'move'})
    imageSource:root.dragImage;imageSourceSize:Qt.size(80,80);hotSpot:Qt.point(40,40)
    onStarted:{root.dragging=true}
    onFinished:{root.nativeRequested=false;root.dragging=false;if(root.dropMode)Qt.callLater(()=>root.closeRequested())}

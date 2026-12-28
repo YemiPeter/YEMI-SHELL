@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""YEMI-Shell's changes to the imported Quickintosh files (quickshell/qi).
+"""YEMI-Shell's changes to the imported YEMI SHELL files (quickshell/qi).
 
 Run after qi-import.py; safe to run again (each change checks whether it is
 already there). Every change is marked "YEMI-Shell:" in the file.
@@ -10,6 +10,12 @@ import os, re, sys
 
 QI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 fails = []
+
+# First of all the names: everything below looks for YEMI SHELL's names, also in a fresh import.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import rename
+rename.run(QI)
 
 def patch(rel, fn):
     p = os.path.join(QI, rel)
@@ -46,11 +52,11 @@ def theme(s):
 def shellconfig(s):
     s = add_import(s, SINGLETONS)
     if 'island-config.json' not in s:
-        s, n = re.subn(r'command: \["mkdir", "-p", Quickshell\.env\("HOME"\) \+ "/\.config/quickintosh/core"\]',
+        s, n = re.subn(r'command: \["mkdir", "-p", Quickshell\.env\("HOME"\) \+ "/\.config/yemi-shell/core"\]',
             'command: ["mkdir", "-p", root.stateDir]', s, count=1)
         assert n == 1, 'mkdir not found'
-        s, n = re.subn(r'readonly property string filePath: Quickshell\.env\("HOME"\) \+ "/\.config/quickintosh/shell-config\.json"',
-            '// YEMI-Shell: kept with the shell\'s other state, not in ~/.config/quickintosh.\n'
+        s, n = re.subn(r'readonly property string filePath: Quickshell\.env\("HOME"\) \+ "/\.config/yemi-shell/shell-config\.json"',
+            '// YEMI-Shell: kept with the shell\'s other state, not in ~/.config/yemi-shell.\n'
             '    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/quickshell"\n'
             '    readonly property string filePath: root.stateDir + "/island-config.json"', s, count=1)
         assert n == 1, 'filePath not found'
@@ -76,7 +82,7 @@ def shellconfig(s):
         s, n = re.subn(r'(onLoaded: \{[^\n]*\n(?:[^\n]*\n)*?\s*root\.ready = true\n)', r'\1            root.seedWallpaper() // YEMI-Shell\n', s, count=1)
         assert n == 1, 'onLoaded ready not found'
     if 'YEMI-Shell: notch first' not in s:
-        # Quickintosh defaults to rosa's island; YEMI-Shell starts with their own
+        # YEMI SHELL defaults to rosa's island; YEMI-Shell starts with their own
         # notch (owner, 2026-12-19; rosa's island is a later step).
         s, n = re.subn(r'property string islandProvider: "rosa"',
             'property string islandProvider: "native" // YEMI-Shell: notch first', s, count=1)
@@ -235,9 +241,9 @@ def settingscatalog(s):
     s = add_import(s, 'import "../../singletons" as QsSingletons')
     if 'YEMI-Shell: pages' not in s:
         s, n = re.subn(r'readonly property var pages:rawPages\.map\(',
-            '// YEMI-Shell: pages shown. Quickintosh style (Flags.barStyle): all of theirs, like upstream when\n'
-            ' // Quickintosh is the active desktop. Pill and island styles: SETTINGS_PAGES (qi/tools/qi-yemi.py).\n'
-            ' readonly property bool allPages:QsSingletons.Flags.barStyle==="quickintosh"\n'
+            '// YEMI-Shell: pages shown. Mac style (Flags.barStyle): all of theirs, like upstream when\n'
+            ' // YEMI SHELL is the active desktop. Pill and island styles: SETTINGS_PAGES (qi/tools/qi-yemi.py).\n'
+            ' readonly property bool allPages:QsSingletons.Flags.barStyle==="mac"\n'
             ' readonly property var yemiPages:' + repr(SETTINGS_PAGES).replace(' ', '') + '\n'
             ' readonly property var pages:rawPages.filter(page=>allPages || yemiPages.includes(page.id)).map(', s, count=1)
         assert n == 1, 'pages map not found'
@@ -265,8 +271,8 @@ def settingscontent(s):
             "Quickshell.execDetached(['bash',Quickshell.shellDir+'/scripts/reload-shell.sh']);return /* YEMI-Shell: reload */", s, count=1)
         assert n == 1, 'shell scale reload not found'
     if 'YEMI-Shell: About' not in s:
-        s, n = re.subn(r"result\.push\(card\('Quickintosh',\[\n    info\('Desktop','Quickintosh'\),\n    button\('Configuration folder','Open…','folder',\{target:Quickshell\.env\('HOME'\)\+'/\.config/quickintosh'\}\)",
-            "result.push(card('YEMI-Shell',[ // YEMI-Shell: About\n    info('Desktop','YEMI-Shell (with parts of Quickintosh, GPL-3.0)'),\n    button('Configuration folder','Open…','folder',{target:Quickshell.shellDir})", s, count=1)
+        s, n = re.subn(r"result\.push\(card\('YEMI SHELL',\[\n    info\('Desktop','YEMI SHELL'\),\n    button\('Configuration folder','Open…','folder',\{target:Quickshell\.env\('HOME'\)\+'/\.config/yemi-shell'\}\)",
+            "result.push(card('YEMI SHELL',[ // YEMI-Shell: About\n    info('Desktop','YEMI SHELL'),\n    button('Configuration folder','Open…','folder',{target:Quickshell.shellDir})", s, count=1)
         assert n == 1, 'About card not found'
     if 'yemi/settings/general.svg' not in s:
         s, n = re.subn(r"/assets/icons/settings-png/general\.png", "/assets/icons/yemi/settings/general.svg", s, count=1)
@@ -289,8 +295,8 @@ def settingsbackend(s):
     if 'YEMI-Shell: allowed' not in s:
         s, n = re.subn(r"\nOUTPUT = threading\.Lock\(\)\n",
             "\nOUTPUT = threading.Lock()\n"
-            "# YEMI-Shell: allowed requests. In the Quickintosh desktop style everything, like upstream when\n"
-            "# Quickintosh is the active desktop. In the pill and island styles only what their pages need;\n"
+            "# YEMI-Shell: allowed requests. In the Mac desktop style everything, like upstream when\n"
+            "# YEMI SHELL is the active desktop. In the pill and island styles only what their pages need;\n"
             "# the rest (Hyprland options and rules, keybinds, autostart, Flatpak, printers, updates, cloud)\n"
             "# is refused.\n"
             "YEMI_QUERIES = " + repr(set(SETTINGS_QUERIES)) + "\n"
@@ -298,22 +304,22 @@ def settingsbackend(s):
             "def yemi_full():\n"
             "    path = Path(os.environ.get('XDG_STATE_HOME', HOME / '.local/state')) / 'quickshell/flags.json'\n"
             "    try:\n"
-            "        return json.loads(path.read_text()).get('barStyle') == 'quickintosh'\n"
+            "        return json.loads(path.read_text()).get('barStyle') == 'mac'\n"
             "    except (OSError, ValueError, AttributeError):\n"
             "        return False\n", s, count=1)
         assert n == 1, 'OUTPUT lock not found'
         s, n = re.subn(r"(def query\(page, args=None\):\n)",
-            r"\1    if page not in YEMI_QUERIES and not yemi_full():\n        raise ValueError('This page is available in the Quickintosh desktop style.')\n", s, count=1)
+            r"\1    if page not in YEMI_QUERIES and not yemi_full():\n        raise ValueError('This page is available in the Mac desktop style.')\n", s, count=1)
         assert n == 1, 'query() not found'
-        s, n = re.subn(r"    active = read\(Path\(os\.environ\.get\('RICE_SHELL_STATE_DIR'.*?\n    if name != 'runtime-restore' and active != 'quickintosh':\n        raise RuntimeError\([^\n]*\)\n",
-            "    if name not in YEMI_ACTIONS and not yemi_full():\n        raise RuntimeError('Switch to the Quickintosh desktop style to change this setting.')\n", s, count=1, flags=re.S)
+        s, n = re.subn(r"    active = read\(Path\(os\.environ\.get\('RICE_SHELL_STATE_DIR'.*?\n    if name != 'runtime-restore' and active != 'yemi-shell':\n        raise RuntimeError\([^\n]*\)\n",
+            "    if name not in YEMI_ACTIONS and not yemi_full():\n        raise RuntimeError('Switch to the Mac desktop style to change this setting.')\n", s, count=1, flags=re.S)
         assert n == 1, 'action gate not found'
     return s
 
 def audioapps(s):
-    if 'YEMI-Shell: no Quickintosh logo' not in s:
-        s, n = re.subn(r'readonly property string shellIcon: Quickshell\.shellPath\("qi/assets/branding/quickintosh\.png"\)',
-            'readonly property string shellIcon: "" // YEMI-Shell: no Quickintosh logo bundled', s, count=1)
+    if 'YEMI-Shell: no YEMI SHELL logo' not in s:
+        s, n = re.subn(r'readonly property string shellIcon: Quickshell\.shellPath\("qi/assets/branding/yemi-shell\.png"\)',
+            'readonly property string shellIcon: "" // YEMI-Shell: no YEMI SHELL logo bundled', s, count=1)
         assert n == 1, 'shellIcon not found'
     return s
 
@@ -414,9 +420,9 @@ def rosapage(s):
             Text { Layout.fillWidth: true; text: I18n.tr("Desktop style"); color: Theme.textPrimary; font.pixelSize: 13 }
             TahoeCombo {
                 objectName: "yemiBarStyle"
-                model: ["Pill", "Island", "Mac"]   // owner, 2026-12-26: the Quickintosh style is rebranded Mac (the setting stays "quickintosh")
-                currentIndex: Math.max(0, ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle))
-                onActivated: index => QsSingletons.Flags.barStyle = ["pill", "island", "quickintosh"][index]
+                model: ["Pill", "Island", "Mac"]   // owner, 2026-12-26: the Mac style is rebranded Mac (the setting stays "yemi-shell")
+                currentIndex: Math.max(0, ["pill", "island", "mac"].indexOf(QsSingletons.Flags.barStyle))
+                onActivated: index => QsSingletons.Flags.barStyle = ["pill", "island", "mac"][index]
             }
         }
     }
@@ -639,7 +645,7 @@ patch('rosa/overlays/IslandDashboard.qml', rosanotchtimers)
 def rosanotchviews(s):
     # Step 6: NotchHome has views (Home, Stats) of different sizes; the dashboard's body follows its
     # `view` (notchhome.js VIEWS) so the island morphs between them, and tells NotchHome when it is open
-    # (`shown`: closing only shrinks the page, it never hides it). Stats reads Quickintosh's ResourcesState.
+    # (`shown`: closing only shrinks the page, it never hides it). Stats reads YEMI SHELL's ResourcesState.
     if 'YEMI-Shell: NotchBar views' not in s:
         s = add_import(s, 'import "../../yemi/notchhome/notchhome.js" as NHJ')
         n = s.count('Math.min(width,860)')
@@ -992,18 +998,18 @@ patch('rosa/overlays/IslandDashboard.qml', rosanotchmusic)
 # (rosanotchmusiclyrics removed 2026-12-23: the owner dropped the full Lyrics page; see rmlyricspage.)
 
 def rosanotchmusicradius(s):
-    # Owner, 2026-12-23: the music card keeps the Quickintosh player's corners (32), not rosa's 52.
+    # Owner, 2026-12-23: the music card keeps the YEMI SHELL player's corners (32), not rosa's 52.
     if 'YEMI-Shell: NotchBar music corners' not in s:
         old = '        radius: Math.min(52,height/2)\n'
         assert s.count(old) == 1, 'body radius'
-        s = s.replace(old, '        // YEMI-Shell: NotchBar music corners: the Quickintosh player\'s 32 on the Music page\n'
+        s = s.replace(old, '        // YEMI-Shell: NotchBar music corners: the YEMI SHELL player\'s 32 on the Music page\n'
                            '        radius: QsSingletons.Flags.islandDashboard && panel.page===3 ? Math.min(32,height/2):Math.min(52,height/2)\n')
     return s
 
 patch('rosa/overlays/IslandDashboard.qml', rosanotchmusicradius)
 
 def rosanotchmusicfixed(s):
-    # Owner, 2026-12-23: the music card is exactly the Quickintosh player's size (420 x 162); it does not
+    # Owner, 2026-12-23: the music card is exactly the YEMI SHELL player's size (420 x 162); it does not
     # follow the Dashboard width setting (at 640 it shrank the card to about 77%).
     if 'YEMI-Shell: NotchBar music fixed size' not in s:
         old = '        u: panel.notchScale\n        onWantSizeChanged: { panel.musicWidth'
@@ -1011,7 +1017,7 @@ def rosanotchmusicfixed(s):
         s = s.replace(old, '        onWantSizeChanged: { panel.musicWidth', 1)
         old = '        onWantSizeChanged: { panel.musicWidth'
         s = s.replace(old, ''
-                           '        // YEMI-Shell: NotchBar music fixed size: always the Quickintosh player\'s size\n'
+                           '        // YEMI-Shell: NotchBar music fixed size: always the YEMI SHELL player\'s size\n'
                            '        u: 1\n' + old, 1)
     return s
 
@@ -1030,7 +1036,7 @@ def rosatapdashboard(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosatapdashboard)
 
-# Owner, 2026-12-23: Quickintosh's media player is removed (ShelfMedia, FloatingMusic, the Playing Next
+# Owner, 2026-12-23: YEMI SHELL's media player is removed (ShelfMedia, FloatingMusic, the Playing Next
 # queue and its Spotify bridge); the owner's music card (qi/yemi/notchmusic/) takes every place it had.
 def rmplayerdashboard(s):
     if 'YEMI-Shell: one media player' not in s:
@@ -1077,10 +1083,10 @@ def rmplayerroot(s):
     if 'YEMI-Shell: one media player' not in s:
         old = '    FloatingMusic {}\n'
         assert s.count(old) == 1, 'FloatingMusic'
-        s = s.replace(old, '    // YEMI-Shell: one media player (Quickintosh\'s floating player removed)\n')
+        s = s.replace(old, '    // YEMI-Shell: one media player (YEMI SHELL\'s floating player removed)\n')
     return s
 
-patch('yemi/QuickintoshRoot.qml', rmplayerroot)
+patch('yemi/YemiShellRoot.qml', rmplayerroot)
 
 def rmplayerbackend(s):
     if 'YEMI-Shell: one media player' not in s:
@@ -1473,7 +1479,7 @@ patch('rosa/overlays/IslandWindow.qml', rosapowerneutral)
 
 # Owner, 2026-12-24 ("test everything and video"): `qs ipc call island open stats` (and calendar, and the
 # keys routed to them) open the owner's Stats and Calendar cards on the NotchBar dashboard, not
-# Quickintosh's old performance page and rosa's calendar panel (yemi/RosaBridge sends the view).
+# YEMI SHELL's old performance page and rosa's calendar panel (yemi/RosaBridge sends the view).
 def shelfviewrequest(s):
     if 'yemiViewRequest' not in s:
         old = ' property bool yemiDashboardOpen:false\n'
@@ -1712,7 +1718,7 @@ for _old in ('rosa/overlays/cards/NetCard.qml', 'rosa/overlays/cards/VpnCard.qml
 
 
 # Owner, 2026-12-24 ("the card I created, remove rosa's own so I don't have a duplicate"): the owner's
-# Home, Stats and Calendar cards are the only ones. Quickintosh's old Home (HomeEditor) and performance page
+# Home, Stats and Calendar cards are the only ones. YEMI SHELL's old Home (HomeEditor) and performance page
 # (ShelfStats) and rosa's system-rings, processes and calendar panels go; whatever asked for them opens the
 # owner's cards on the NotchBar dashboard instead.
 def onlyownerdashboard(s):
@@ -2874,7 +2880,7 @@ patch('rosa/overlays/IslandDashboard.qml', rosaawake)
 # (qi/yemi/notchnotifpop, looks A drop card / B glance / C stack, Flags.islandNotifPop) in place of rosa's card
 # and of its newer activity card; it tells the island its size, pages through rosa's queue and clears it; the
 # notch turns the island's grey like the other pop-ups. The corner banners are off while rosa's island runs
-# (qi/yemi/QuickintoshRoot.qml).
+# (qi/yemi/YemiShellRoot.qml).
 def rosanotifpopdata(s):
     old = "'bt' /* YEMI-Shell: bt */"
     if 'YEMI-Shell: notif pop' not in s:
@@ -2923,7 +2929,7 @@ def rosanotifpopwindow(s):
 patch('rosa/overlays/IslandWindow.qml', rosanotifpopwindow)
 
 def rosanotifpoproute(s):
-    # Every notification goes to rosa's island (Quickintosh's placement setting said "corner", and the corner
+    # Every notification goes to rosa's island (YEMI SHELL's placement setting said "corner", and the corner
     # banners are off while rosa's island runs); with the island off they still fall back to the banners.
     old = "const destination=rule.placement || prefs.notifications.placement"
     if 'YEMI-Shell: notif pop' not in s:
@@ -3011,7 +3017,7 @@ patch('rosa/services/IslandConfig.qml', rosaeventsdesk)
 
 def rosaeventsshot(s):
     # The screenshot card in the one design (qi/yemi/notchevents/ShotPop.qml): picture (tap opens, drag out),
-    # Edit, Copy, Folder (rosa's folder key called a quickintosh-finder this shell does not have).
+    # Edit, Copy, Folder (rosa's folder key called a yemi-shell-finder this shell does not have).
     old = '        id: shotCard\n        ShotCard {\n'
     if s.count(old) == 1:
         s = s.replace(old, '        id: shotCard\n        NotchEvents.ShotPop { // YEMI-Shell: events: screenshot\n')
@@ -3117,8 +3123,8 @@ def settingslook(s):
          "color:QsSingletons.Look.well\n       border.width:search.activeFocus ? 2:0"),
         ("font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight",
          "font.family:QsSingletons.Look.font;font.pixelSize:22;font.weight:Font.DemiBold;color:QsSingletons.Look.text;elide:Text.ElideRight"),
-        ("Quickshell.env('QUICKINTOSH_PAGE') || SettingsPreferences.lastPage",
-         "Quickshell.env('QUICKINTOSH_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */"),
+        ("Quickshell.env('YEMI_SHELL_PAGE') || SettingsPreferences.lastPage",
+         "Quickshell.env('YEMI_SHELL_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */"),
     ]
     for old, new in reps:
         assert s.count(old) == 1, 'settings look: ' + old[:50]
@@ -3302,9 +3308,9 @@ def rosaislandcard(s):
             Layout.fillWidth: true
             label: "Desktop style"
             hint: root.islandOn ? "Dynamic Island and Mac both show the Dynamic Mac Island" : "The Pill has no Dynamic Island: pick Dynamic Island or Mac to set it up"
-            // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
-            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "quickintosh", label: "Mac" }]
-            current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
+            // the Mac style is called Mac (the rebrand); the setting keeps "yemi-shell"
+            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "mac", label: "Mac" }]
+            current: ["pill", "island", "mac"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
             onPicked: key => QsSingletons.Flags.barStyle = key
         }
     }
@@ -4581,7 +4587,7 @@ def shelfwatchprefs(s):
         assert s.count(old) == 1 and s.count(got) == 1, 'watch utilities'
         s = s.replace(old, old + ' // YEMI-Shell: watch utilities (another program, Settings, may change them)\n'
                       ' property bool utilitySeen:false\n'
-                      ' property FileView utilityWatch:FileView{path:root.utilitySeen ? Quickshell.env("HOME")+"/.local/state/quickintosh/island-shelf/utilities.json":"";watchChanges:true;printErrors:false;'
+                      ' property FileView utilityWatch:FileView{path:root.utilitySeen ? Quickshell.env("HOME")+"/.local/state/yemi-shell/island-shelf/utilities.json":"";watchChanges:true;printErrors:false;'
                       'onFileChanged:{reload();if(root.ready)root.send({action:"utilityPreferences",values:{}})}}\n')
         s = s.replace(got, got + 'root.utilitySeen=true;')
     return s
@@ -4678,7 +4684,7 @@ def rosadatetimecard(s):
     a = '    // YEMI-Shell: every closed-island design, with pictures\n'
     assert s.count(a) == 1, 'island designs card'
     return s.replace(a, '    // YEMI-Shell: date and time, on the bar or on the island (Mac style: the only one with a bar beside the island)\n'
-                     '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }\n' + a)
+                     '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac" }\n' + a)
 
 patch('ui/settings/pages/RosaPage.qml', rosadatetimecard)
 
@@ -4686,10 +4692,10 @@ def rosafacecard(s):
     # the resting island's face has a page of its own (docs/BAR.md); the way to it is one row on the island's page
     if 'YemiCards.FaceCard' in s:
         return s
-    a = '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }\n'
+    a = '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac" }\n'
     assert s.count(a) == 1, 'date and time card'
     return s.replace(a, a + '    // YEMI-Shell: the face it rests with (Mac style): its page is behind this row\n'
-                     '    YemiCards.FaceCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh"; onOpenPage: page => root.navigate(page) }\n')
+                     '    YemiCards.FaceCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac"; onOpenPage: page => root.navigate(page) }\n')
 
 patch('ui/settings/pages/RosaPage.qml', rosafacecard)
 
@@ -5077,7 +5083,7 @@ def barislandheight(s):
         old = '    function s(name) {\n'
         assert s.count(old) == 1, 'island setting'
         s = s.replace(old, '    // YEMI-Shell: the Mac style, where the island rests in the middle of the bar\n'
-            '    readonly property bool besideBar: QsSingletons.Flags.barStyle === "quickintosh"\n' + old)
+            '    readonly property bool besideBar: QsSingletons.Flags.barStyle === "mac"\n' + old)
     return s
 
 def barislandplace(s):
@@ -5182,6 +5188,48 @@ def waitingleaves(s):
     return s.replace(old, '    onWaitingShownChanged: Native.Waiting.onIsland(pill.waitingShown) // YEMI-Shell: waiting leaves\n' + old)
 
 patch('rosa/overlays/IslandPill.qml', waitingleaves)
+
+# Their updater installs their desktop over this shell. Under our own name its "Update Now" key would do that to the
+# owner, so it is not connected any more: YEMI SHELL has no updater yet (2026-12-28).
+def noupdater(s):
+    if 'YEMI-Shell: no updater' in s: return s
+    assert 'spec_from_file_location' in s and 'def configure(enabled):' in s, 'system_updates.py has changed'
+    head = s.split('"""', 1)[0]
+    return head + '''"""Settings adapter for updates. YEMI-Shell: no updater of its own yet; the original one would install the
+desktop these files came from over this shell, so nothing here runs anything."""
+
+
+def status():
+    return dict(provider='yemi-shell', supported=False, error='YEMI SHELL has no updater yet.', phase='unavailable', pending={})
+
+
+def check(cached=None):
+    return status()
+
+
+def start(action):
+    raise RuntimeError('YEMI SHELL has no updater yet.')
+
+
+def configure(enabled):
+    raise RuntimeError('YEMI SHELL has no updater yet.')
+'''
+
+patch('settingsapp/system_updates.py', noupdater)
+
+def noupdatersetup(s):
+    if 'YEMI-Shell: no updater' in s: return s
+    s, n = re.subn(r"if\(name==='yemi-shell-update-setup'\)\{SettingsState\.open\(\[[^\]]*\]\);return\}",
+                   "if(name==='yemi-shell-update-setup')return /* YEMI-Shell: no updater */", s, count=1)
+    assert n == 1, 'update setup action not found'
+    return s
+
+patch('settingsapp/SettingsContent.qml', noupdatersetup)
+
+def lyricsagent(s):
+    return s.replace('ua="yemi-shell/1.0 (https://github.com/Quickintosh/quickintosh)"', 'ua="yemi-shell/1.0"')
+
+patch('ui/lockscreen/mac/MacNowPlaying.qml', lyricsagent)
 
 # (kept last, so every change above is checked)
 if fails:

@@ -31,9 +31,9 @@ ContentPage {
             Layout.fillWidth: true
             label: "Desktop style"
             hint: root.islandOn ? "Dynamic Island and Mac both show the Dynamic Mac Island" : "The Pill has no Dynamic Island: pick Dynamic Island or Mac to set it up"
-            // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
-            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "quickintosh", label: "Mac" }]
-            current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
+            // the Mac style is called Mac (the rebrand); the setting keeps "yemi-shell"
+            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "yemi-shell", label: "Mac" }]
+            current: ["pill", "island", "yemi-shell"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
             onPicked: key => QsSingletons.Flags.barStyle = key
         }
     }
@@ -41,9 +41,9 @@ ContentPage {
     YemiCards.GeneralCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs; topbar: ShellConfig.options.topbar; onOpenWeather: root.navigate("weather") }
     YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     // YEMI-Shell: date and time, on the bar or on the island (Mac style: the only one with a bar beside the island)
-    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }
+    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac" }
     // YEMI-Shell: the face it rests with (Mac style): its page is behind this row
-    YemiCards.FaceCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh"; onOpenPage: page => root.navigate(page) }
+    YemiCards.FaceCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac"; onOpenPage: page => root.navigate(page) }
     // YEMI-Shell: every closed-island design, with pictures
     YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }

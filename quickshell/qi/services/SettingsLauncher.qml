@@ -19,7 +19,7 @@ Singleton {
         onExited: function(code) {
             if (code === 0) return
             var cmd = ["quickshell", "-p", Quickshell.shellDir + "/qi-settings.qml" /* YEMI-Shell: qi-settings.qml */, "--no-duplicate"]
-            if (root.requestedPage) cmd = ["env", "QUICKINTOSH_PAGE=" + root.requestedPage].concat(cmd)
+            if (root.requestedPage) cmd = ["env", "YEMI_SHELL_PAGE=" + root.requestedPage].concat(cmd)
             Quickshell.execDetached(cmd)
         }
     }

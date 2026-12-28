@@ -17,7 +17,7 @@ Scope {
    screen:Quickshell.screens[0]
    anchors {top:true;bottom:true;left:true;right:true}
    color:'transparent';exclusiveZone:-1;mask:Region {item:box}
-   WlrLayershell.namespace:'quickintosh:pinned-capture';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+   WlrLayershell.namespace:'yemi-shell:pinned-capture';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
    property bool flipped:true
    property int device:0
    MediaDevices {id:devices}
@@ -36,7 +36,7 @@ Scope {
     Row {anchors.bottom:parent.bottom;anchors.bottomMargin:10;anchors.horizontalCenter:parent.horizontalCenter;spacing:6
      Button {text:I18n.tr('Flip');onClicked:win.flipped=!win.flipped}
      Button {text:I18n.tr('Camera');enabled:devices.videoInputs.length>1;onClicked:win.device=(win.device+1)%devices.videoInputs.length}
-     Button {text:I18n.tr('Capture');enabled:devices.videoInputs.length>0;onClicked:photo.captureToFile(Quickshell.env('XDG_RUNTIME_DIR')+'/quickintosh-camera-'+Date.now()+'.png')}
+     Button {text:I18n.tr('Capture');enabled:devices.videoInputs.length>0;onClicked:photo.captureToFile(Quickshell.env('XDG_RUNTIME_DIR')+'/yemi-shell-camera-'+Date.now()+'.png')}
      Button {text:I18n.tr('×');onClicked:CaptureState.cameraOpened=false}
     }
    }

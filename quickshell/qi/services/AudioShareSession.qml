@@ -38,7 +38,7 @@ Singleton {
     }
     Socket {
         id: router
-        path: Quickshell.env("XDG_RUNTIME_DIR")+"/quickintosh-audio-"+(Quickshell.env("WAYLAND_DISPLAY") || "default").split("/").pop()
+        path: Quickshell.env("XDG_RUNTIME_DIR")+"/yemi-shell-audio-"+(Quickshell.env("WAYLAND_DISPLAY") || "default").split("/").pop()
         onConnectedChanged: if (!connected) {
             session.pending = 0
             session.routes = {}

@@ -4,8 +4,8 @@ import concurrent.futures, hashlib, json, mimetypes, os, shutil, subprocess, sys
 from pathlib import Path
 from xml.etree import ElementTree
 MAX_TEXT=2*1024*1024
-TITLE='Quickintosh Quick Look'
-CACHE=Path.home()/'.cache/quickintosh/quicklook'
+TITLE='YEMI SHELL Quick Look'
+CACHE=Path.home()/'.cache/yemi-shell/quicklook'
 _output=threading.Lock()
 def emit(kind,**values):
  with _output:print(json.dumps({'type':kind,**values}),flush=True)
@@ -190,7 +190,7 @@ def focus_preview(address):
 
 def thumbnail(value):
  source=local_path(value);stat=source.stat();key=hashlib.sha256((str(source)+str(stat.st_mtime_ns)+str(stat.st_size)).encode()).hexdigest()
- cache=Path.home()/'.cache/quickintosh/dock-thumbnails';cache.mkdir(parents=True,exist_ok=True);target=cache/(key+'.png')
+ cache=Path.home()/'.cache/yemi-shell/dock-thumbnails';cache.mkdir(parents=True,exist_ok=True);target=cache/(key+'.png')
  if target.exists():
   try:
    from PIL import Image

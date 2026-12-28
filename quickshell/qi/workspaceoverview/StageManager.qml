@@ -16,7 +16,7 @@ Scope {
     readonly property var state: StageManagerState
     Binding { target: manager.state; property: "overview"; value: WorkspaceOverviewState.opened }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "stage-manager"
         description: "Stage Manager"
         onPressed: {
@@ -25,37 +25,37 @@ Scope {
         }
     }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "mission-control"
         description: "Mission Control"
         onPressed: WorkspaceOverviewState.toggle()
     }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "app-expose"
         description: "Show application windows"
         onPressed: WorkspaceOverviewState.openApp([])
     }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "space-next"
         description: "Next workspace"
         onPressed: WorkspaceOverviewState.step(1)
     }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "space-previous"
         description: "Previous workspace"
         onPressed: WorkspaceOverviewState.step(-1)
     }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "mission-open"
         description: "Open Mission Control"
         onPressed: WorkspaceOverviewState.open()
     }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "mission-close"
         description: "Close Mission Control"
         onPressed: WorkspaceOverviewState.close()
@@ -95,7 +95,7 @@ Scope {
             readonly property bool showing: space > 0 && (previewsToShow.length > 0 || (front?.windows.length ?? 0) > 1) && !front?.windows.some(c => c.fullscreen)
             color: "transparent"
             exclusiveZone: showing && manager.state.prefs.recents ? implicitWidth : 0
-            WlrLayershell.namespace: "quickintosh:stage-manager"
+            WlrLayershell.namespace: "yemi-shell:stage-manager"
             WlrLayershell.layer: WlrLayer.Top
             mask: Region {
                 y: strip.y

@@ -7,7 +7,7 @@ from pathlib import Path
 from app_catalog import AppCatalog
 from window_navigation import focus_client, dispatch
 from app_identity import ProcessIdentities
-HOME=Path.home();STATE=HOME/'.local/state/quickintosh/dock';STATE.mkdir(parents=True,exist_ok=True)
+HOME=Path.home();STATE=HOME/'.local/state/yemi-shell/dock';STATE.mkdir(parents=True,exist_ok=True)
 
 _output_lock=threading.Lock()
 _recent_lock=threading.RLock()
@@ -51,7 +51,7 @@ def record_recent(path):
   tmp=_recent_file.with_suffix('.tmp');tmp.write_text(json.dumps(data));tmp.replace(_recent_file)
 def thumbnail_path(path,info=None):
  stat=info if info is not None else path.stat();key=hashlib.sha256((str(path)+str(stat.st_mtime_ns)+str(stat.st_size)).encode()).hexdigest()
- out=HOME/'.cache/quickintosh/dock-thumbnails';out.mkdir(parents=True,exist_ok=True)
+ out=HOME/'.cache/yemi-shell/dock-thumbnails';out.mkdir(parents=True,exist_ok=True)
  return out/(key+'.png')
 def make_thumbnail(path,name_hint=None):
  global _deferred
@@ -95,7 +95,7 @@ def fileitem(path,info=None,generate=True,name_hint=None):
  return dict(path=str(path),name=path.name,directory=directory,modified=info.st_mtime,added=info.st_ctime,created=getattr(info,'st_birthtime',info.st_ctime),size=info.st_size,thumbnail=target.as_uri() if exists else '',image=extension in ['.png','.jpg','.jpeg','.webp','.avif'])
 
 def capture_directory():
- try:return Path(json.loads((HOME/'.config/quickintosh/shell-config.json').read_text()).get('capture',{}).get('directory','~/Desktop')).expanduser()
+ try:return Path(json.loads((HOME/'.config/yemi-shell/shell-config.json').read_text()).get('capture',{}).get('directory','~/Desktop')).expanduser()
  except (OSError,ValueError):return HOME/'Desktop'
 def recent(limit=100):
  times={}

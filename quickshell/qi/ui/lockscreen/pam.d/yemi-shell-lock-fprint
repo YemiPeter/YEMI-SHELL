@@ -1,7 +1,7 @@
 #%PAM-1.0
 # Stack PAM pour l'authentification par empreinte digitale (fprintd) du
-# lockscreen quickintosh. Chargé directement par Quickshell, en parallèle
-# du mot de passe (voir quickintosh-lock) — LockContext.qml décide quand
+# lockscreen yemi-shell. Chargé directement par Quickshell, en parallèle
+# du mot de passe (voir yemi-shell-lock) — LockContext.qml décide quand
 # le tenter.
 #
 # Nécessite le service fprintd (NixOS : services.fprintd.enable = true;)

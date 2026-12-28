@@ -1,4 +1,4 @@
-// YEMI-written. Hosts rosa's island (Quickintosh's default island, qi/RosaIntegration.qml) when
+// YEMI-written. Hosts rosa's island (YEMI SHELL's default island, qi/RosaIntegration.qml) when
 // Flags.islandKind is "rosa". Rosa's own window floats over apps (exclusiveZone -1), so this
 // keeps the island's reserved strip at the top of each screen, the same 32 px as the notch
 // (docs/ISLAND.md item 1: windows start below the island, it grows over them when open).

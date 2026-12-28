@@ -21,7 +21,7 @@ Scope {
   anchors{top:true;bottom:true;left:true;right:true}
   exclusionMode:ExclusionMode.Ignore
   WlrLayershell.layer:WlrLayer.Overlay
-  WlrLayershell.namespace:'quickintosh-emoji-picker'
+  WlrLayershell.namespace:'yemi-shell-emoji-picker'
   WlrLayershell.keyboardFocus:EmojiState.opened ? WlrKeyboardFocus.OnDemand:WlrKeyboardFocus.None
   mask:EmojiState.opened ? null:emptyMask
   Region{id:emptyMask}

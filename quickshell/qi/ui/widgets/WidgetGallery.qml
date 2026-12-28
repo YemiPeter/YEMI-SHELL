@@ -35,7 +35,7 @@ Scope {
    }
    anchors{left:true;right:true;top:true;bottom:true}
    color:'transparent';exclusiveZone:-1
-   WlrLayershell.namespace:'quickintosh:widget-gallery';WlrLayershell.layer:WlrLayer.Overlay
+   WlrLayershell.namespace:'yemi-shell:widget-gallery';WlrLayershell.layer:WlrLayer.Overlay
    WlrLayershell.keyboardFocus:WidgetState.typing ? WlrKeyboardFocus.None:WlrKeyboardFocus.Exclusive
    mask:Region{item:WidgetState.galleryDrag ? win.contentItem:panel}
    GlassBackdrop{element:'widget-editor'}

@@ -17,7 +17,7 @@ Singleton {
  onProbesChanged:syncInventory()
  Component.onDestruction:if(subscribed)GlassTracker.inventoryUsers=Math.max(0,GlassTracker.inventoryUsers-1)
  property bool measuring:false
- readonly property string measurementDirectory:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/quickintosh/settings'
+ readonly property string measurementDirectory:(Quickshell.env('XDG_STATE_HOME') || Quickshell.env('HOME')+'/.local/state')+'/yemi-shell/settings'
  function measurement(){return {schema:1,time:Date.now(),instance:Quickshell.env('HYPRLAND_INSTANCE_SIGNATURE'),measuring:measuring,guiMaxGapMs:guiMaxGap,streams:Object.keys(probes).map(path=>({name:path.split('/').pop(),frames:probes[path]?.statistics()}))}}
  function publish(){if(root.measuring && !makeStatsDirectory.running)statsFile.setText(JSON.stringify(root.measurement()))}
  onMeasuringChanged:if(measuring)makeStatsDirectory.running=true

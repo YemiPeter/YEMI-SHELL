@@ -26,14 +26,14 @@ class Transcriber:
         if self.process.returncode:raise ValueError(error.decode(errors='replace')[-700:] or 'Audio processing failed')
     def run(self,event):
         if not isinstance(event,dict):raise ValueError('Choose Record or an audio file')
-        binary=shutil.which('whisper-cli');model=Path(os.environ.get('QUICKINTOSH_WHISPER_MODEL',str(Path.home()/'.local/share/quickintosh/models/ggml-base.bin')))
+        binary=shutil.which('whisper-cli');model=Path(os.environ.get('YEMI_SHELL_WHISPER_MODEL',str(Path.home()/'.local/share/yemi-shell/models/ggml-base.bin')))
         if not binary or not model.is_file():raise ValueError('The local speech model is unavailable')
         language=event.get('language','auto')
         if language not in LANGUAGES:raise ValueError('Choose a supported transcription language')
-        with tempfile.TemporaryDirectory(prefix='quickintosh-transcribe-') as folder:
+        with tempfile.TemporaryDirectory(prefix='yemi-shell-transcribe-') as folder:
             wav=Path(folder)/'audio.wav';output=Path(folder)/'transcript'
             if event.get('action')=='record':
-                environment=dict(os.environ,PULSE_PROP='application.name=Quickintosh-Transcribe media.name=Microphone')
+                environment=dict(os.environ,PULSE_PROP='application.name=YEMI-SHELL-Transcribe media.name=Microphone')
                 self.process=subprocess.Popen(['ffmpeg','-v','error','-nostats','-f','pulse','-i','default','-t','60','-ar','16000','-ac','1','-c:a','pcm_s16le','-y',str(wav)],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,start_new_session=True,env=environment)
                 self.emit(dict(type='phase',value='recording'));selector=selectors.DefaultSelector();selector.register(sys.stdin,selectors.EVENT_READ)
                 started=time.monotonic()

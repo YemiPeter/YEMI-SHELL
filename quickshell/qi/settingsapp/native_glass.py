@@ -3,17 +3,17 @@ import math
 PREFIX='native-glass:'
 TARGETS=[
  {'id':'windows','label':'Application windows','namespaces':[]},
- {'id':'dock','label':'Dock','namespaces':['quickshell:dock'],'base':'quickintosh-dock','threshold':.015},
+ {'id':'dock','label':'Dock','namespaces':['quickshell:dock'],'base':'yemi-shell-dock','threshold':.015},
  {'id':'menubar','label':'Menu bar','namespaces':['quickshell']},
- {'id':'menus','label':'Menus and popovers','namespaces':['quickshell:applemenu','quickshell:globalmenu','quickshell:traymenu','quickshell:statusmenu','quickshell:dockmenu','quickintosh-status-popover','quickintosh-sharing-panel','quickintosh:desktop-menu'],'threshold':.18},
+ {'id':'menus','label':'Menus and popovers','namespaces':['quickshell:applemenu','quickshell:globalmenu','quickshell:traymenu','quickshell:statusmenu','quickshell:dockmenu','yemi-shell-status-popover','yemi-shell-sharing-panel','yemi-shell:desktop-menu'],'threshold':.18},
  {'id':'cc','label':'Control Center','namespaces':['quickshell:cc']},
  {'id':'notifications','label':'Notification Center','namespaces':['quickshell:notifcenter']},
- {'id':'banners','label':'Notification banners','namespaces':['quickintosh:notification-banners']},
+ {'id':'banners','label':'Notification banners','namespaces':['yemi-shell:notification-banners']},
  {'id':'spotlight','label':'Spotlight and Launchpad','namespaces':['quickshell:spotlight']},
  {'id':'widgets','label':'Desktop widgets','namespaces':['quickshell:desktop']},
- {'id':'editor','label':'Widget editor and gallery','namespaces':['quickintosh:widget-editor','quickintosh:widget-gallery']},
- {'id':'island','label':'Dynamic Island panels','namespaces':['quickintosh-island-dashboard'],'base':'quickintosh-island','threshold':.004},
- {'id':'quickshot','label':'QuickShot controls','namespaces':['quickintosh-quickshot-controls']},
+ {'id':'editor','label':'Widget editor and gallery','namespaces':['yemi-shell:widget-editor','yemi-shell:widget-gallery']},
+ {'id':'island','label':'Dynamic Island panels','namespaces':['yemi-shell-island-dashboard'],'base':'yemi-shell-island','threshold':.004},
+ {'id':'quickshot','label':'QuickShot controls','namespaces':['yemi-shell-quickshot-controls']},
  {'id':'assistant','label':'Assistant','namespaces':['quickshell:ai']},
  {'id':'power','label':'Power and about panels','namespaces':['quickshell:power','quickshell:about']},
  {'id':'osd','label':'Volume and brightness indicators','namespaces':['quickshell:osd','quickshell:batteryosd','quickshell:btbattery']},
@@ -62,41 +62,41 @@ def validate(values):
 
 def commands(api,values,previous=()):
  profiles=validate(values)
- commands=['hl.plugin.hyprglass.layer("quickintosh:window-genie",{exclude=true})']
- commands+=['hl.plugin.hyprglass.preset("quickintosh-dock",'+api.lua({'inherits':'pomme','blur_strength':.65,'bevel_strength':.18,'specular_strength':.22,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}})+')']
- commands.append('hl.plugin.hyprglass.preset("quickintosh-island",'+api.lua({'inherits': 'pomme', 'blur_strength': 0.65, 'bevel_strength': 0.18, 'specular_strength': 0.22, 'dark': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}, 'light': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}})+')')
+ commands=['hl.plugin.hyprglass.layer("yemi-shell:window-genie",{exclude=true})']
+ commands+=['hl.plugin.hyprglass.preset("yemi-shell-dock",'+api.lua({'inherits':'pomme','blur_strength':.65,'bevel_strength':.18,'specular_strength':.22,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}})+')']
+ commands.append('hl.plugin.hyprglass.preset("yemi-shell-island",'+api.lua({'inherits': 'pomme', 'blur_strength': 0.65, 'bevel_strength': 0.18, 'specular_strength': 0.22, 'dark': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}, 'light': {'brightness': 1.0, 'contrast': 1.0, 'tint_color': 0}})+')')
  # Keep Finder's native optics in the generated startup/restore profile too.
  # A user-wide window material takes precedence over these default values.
- finder={'inherits':'quickintosh-ui-windows'} if 'windows' in profiles else {'inherits':'pomme','refraction_strength':2.,'blur_strength':1.8,'bevel_strength':.18,'specular_strength':.22,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}}
- commands.append('hl.plugin.hyprglass.preset("quickintosh-finder",'+api.lua(finder)+')')
- commands.append('hl.window_rule('+api.lua({'name':'quickintosh-finder-material','match':{'class':'^org[.]gnome[.]Nautilus$'},'tag':'+hyprglass_preset_quickintosh-finder'})+')')
+ finder={'inherits':'yemi-shell-ui-windows'} if 'windows' in profiles else {'inherits':'pomme','refraction_strength':2.,'blur_strength':1.8,'bevel_strength':.18,'specular_strength':.22,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}}
+ commands.append('hl.plugin.hyprglass.preset("yemi-shell-finder",'+api.lua(finder)+')')
+ commands.append('hl.window_rule('+api.lua({'name':'yemi-shell-finder-material','match':{'class':'^org[.]gnome[.]Nautilus$'},'tag':'+hyprglass_preset_yemi_shell-finder'})+')')
  # hyprglass.layer replaces the whole namespace registry at commit time. Always
- # submit the complete Quickintosh baseline and all currently customized areas.
- layers={ns:{'mask_mode':'contour','mask_threshold':.18,'live_resample':True} for ns in ['quickintosh-quickshot-controls','quickintosh-sharing-panel','quickintosh-status-popover','quickshell:traymenu']}
+ # submit the complete YEMI SHELL baseline and all currently customized areas.
+ layers={ns:{'mask_mode':'contour','mask_threshold':.18,'live_resample':True} for ns in ['yemi-shell-quickshot-controls','yemi-shell-sharing-panel','yemi-shell-status-popover','quickshell:traymenu']}
  # Keep the fade below the dashboard's minimum interior alpha (32/255).
  # A one-level ramp turns the antialiased silhouette into a binary glass mask.
  island_feather=.12
- layers['quickintosh-island-dashboard']={'preset':'quickintosh-island','mask_mode':'alpha','mask_threshold':.004,'mask_feather':island_feather,'live_resample':True}
+ layers['yemi-shell-island-dashboard']={'preset':'yemi-shell-island','mask_mode':'alpha','mask_threshold':.004,'mask_feather':island_feather,'live_resample':True}
  layers['quickshell:traymenu']={'exclude':True}
- layers['quickshell:statusmenu']={'preset':'quickintosh-dock','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
+ layers['quickshell:statusmenu']={'preset':'yemi-shell-dock','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
  # Menus now expose their backdrop. Register the complete menu baseline so
  # they get real compositor optics, rather than only a low-alpha QML fill.
- commands.append('hl.plugin.hyprglass.preset("quickintosh-menu",'+api.lua({'inherits':'pomme','refraction_strength':1.,'blur_strength':1.8,'bevel_strength':.12,'specular_strength':.14,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}})+')')
+ commands.append('hl.plugin.hyprglass.preset("yemi-shell-menu",'+api.lua({'inherits':'pomme','refraction_strength':1.,'blur_strength':1.8,'bevel_strength':.12,'specular_strength':.14,'dark':{'brightness':1.,'contrast':1.,'tint_color':0},'light':{'brightness':1.,'contrast':1.,'tint_color':0}})+')')
  for namespace in next(t['namespaces'] for t in TARGETS if t['id']=='menus'):
   if namespace!='quickshell:traymenu':
-   layers[namespace]={'preset':'quickintosh-menu','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
- layers['quickshell:dock']={'preset':'quickintosh-dock','mask_mode':'region','live_resample':True}
+   layers[namespace]={'preset':'yemi-shell-menu','mask_mode':'alpha','mask_threshold':.004,'mask_feather':.004,'live_resample':True}
+ layers['quickshell:dock']={'preset':'yemi-shell-dock','mask_mode':'region','live_resample':True}
  for t in TARGETS:
-  target=t['id'];p=profiles.get(target);base=t.get('base','pomme');name='quickintosh-ui-'+target
+  target=t['id'];p=profiles.get(target);base=t.get('base','pomme');name='yemi-shell-ui-'+target
   if p is None:
-   if target=='windows' and target in previous:commands+=['hl.plugin.hyprglass.config({default_preset="pomme",windows={live_resample=true}})','hl.window_rule({name="quickintosh-glass-windows-disabled",enabled=false})']
+   if target=='windows' and target in previous:commands+=['hl.plugin.hyprglass.config({default_preset="pomme",windows={live_resample=true}})','hl.window_rule({name="yemi-shell-glass-windows-disabled",enabled=false})']
    continue
   definition={'inherits':p.get('preset',base)};definition.update({k:v for k,v in p.items() if k not in ('preset','enabled','live_resample')})
   if target=='menubar':definition.update(refraction_strength=0,lens_distortion=0,chromatic_aberration=0,fresnel_strength=0,specular_strength=0,bevel_strength=0)
   commands.append('hl.plugin.hyprglass.preset('+api.lua(name)+','+api.lua(definition)+')')
   if target=='windows':
    commands.append('hl.plugin.hyprglass.config('+api.lua({'default_preset':name,'windows':{'live_resample':p.get('live_resample',True)}})+')')
-   commands.append('hl.window_rule('+api.lua({'name':'quickintosh-glass-windows-disabled','enabled':not p.get('enabled',True),'match':{'title':'.*'},'tag':'+hyprglass_disabled'})+')')
+   commands.append('hl.window_rule('+api.lua({'name':'yemi-shell-glass-windows-disabled','enabled':not p.get('enabled',True),'match':{'title':'.*'},'tag':'+hyprglass_disabled'})+')')
   else:
    layer={'preset':name,'mask_mode':'region' if target=='dock' else 'contour','mask_threshold':t.get('threshold',.001),'live_resample':p.get('live_resample',True),'exclude':not p.get('enabled',True)}
    if target=='island':layer.update(mask_mode='alpha',mask_feather=island_feather)

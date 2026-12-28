@@ -18,7 +18,7 @@ Scope {
             implicitWidth: 18; implicitHeight: 18; color: "transparent"
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "quickintosh-fullscreen-privacy"
+            WlrLayershell.namespace: "yemi-shell-fullscreen-privacy"
             mask: Region {}
             Rectangle {
                 anchors.centerIn: parent

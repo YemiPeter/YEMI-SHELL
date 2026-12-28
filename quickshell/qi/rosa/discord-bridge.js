@@ -1,7 +1,7 @@
 // From Quickintosh (GPL-3.0-or-later), rosa/discord-bridge.js @ assembled; see qi/NOTICE.
-/* Quickintosh voice metadata only. No tokens, messages or audio capture; explicit user call controls only. */
+/* YEMI SHELL voice metadata only. No tokens, messages or audio capture; explicit user call controls only. */
 ;(() => {
-    const key = '__quickintoshVoiceBridge';
+    const key = '__yemiShellVoiceBridge';
     const revision='guild-avatars-20261214-v1';
     if (globalThis[key]?.revision===revision) return;
     globalThis[key]?.dispose?.();
@@ -11,7 +11,7 @@
     const subscriptions = [];
     const stores = [];
     let lastSnapshot = "";
-    const nativeChannel=globalThis.__quickintoshVoiceClient || globalThis.DiscordNative?.app?.getReleaseChannel?.();
+    const nativeChannel=globalThis.__yemiShellVoiceClient || globalThis.DiscordNative?.app?.getReleaseChannel?.();
     const client = ['canary','ptb','stable','equibop'].includes(nativeChannel) ? nativeChannel : globalThis.VesktopNative ? 'equibop'
         : location.hostname.startsWith('canary.') ? 'canary'
         : location.hostname.startsWith('ptb.') ? 'ptb' : 'stable';
@@ -139,7 +139,7 @@
         // auxiliary runtimes. Every runtime invokes this callback; retaining
         // only the last one discards the app's already-loaded voice stores.
         const runtimes=[];
-        try{globalThis.webpackChunkdiscord_app?.push([[Symbol('quickintosh-voice')],{},r=>{if(r?.c && !runtimes.includes(r))runtimes.push(r)}]);}catch{}
+        try{globalThis.webpackChunkdiscord_app?.push([[Symbol('yemi-shell-voice')],{},r=>{if(r?.c && !runtimes.includes(r))runtimes.push(r)}]);}catch{}
         const exports=[];
         for(const runtime of runtimes)for(const module of Object.values(runtime.c)){
             const value=module?.exports;if(!value)continue;

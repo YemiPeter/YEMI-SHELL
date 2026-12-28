@@ -40,7 +40,7 @@ ColumnLayout {
   FpsSetting{label:I18n.tr('Window motion FPS');limit:RenderingState.geometryFps;onCommitted:value=>RenderingState.set('geometryFps',value)}
   SettingsRow{label:I18n.tr('Keep panels prepared');kind:'switch';checked:RenderingState.prewarm;onToggled:value=>RenderingState.set('prewarm',value)}
   SettingsRow{label:I18n.tr('Renderer');kind:'choice';choices:['Automatic','Threaded','Basic'];selection:['auto','threaded','basic'].indexOf(RenderingState.options.renderer);onPicked:index=>RenderingState.set('renderer',['auto','threaded','basic'][index])}
-  SettingsRow{visible:RenderingState.options.renderer!==(Quickshell.env('QUICKINTOSH_RENDERER') || 'auto');label:I18n.tr('Apply renderer');kind:'button';buttonText:I18n.tr('Restart shell');onActivated:Quickshell.execDetached(['rice-shell','restart'])}
+  SettingsRow{visible:RenderingState.options.renderer!==(Quickshell.env('YEMI_SHELL_RENDERER') || 'auto');label:I18n.tr('Apply renderer');kind:'button';buttonText:I18n.tr('Restart shell');onActivated:Quickshell.execDetached(['rice-shell','restart'])}
  }
  SettingsCard{title:I18n.tr('Motion')
   SettingsRow{label:I18n.tr('Animations');kind:'switch';checked:!SettingsPreferences.accessibility.reduceMotion;onToggled:value=>SettingsPreferences.accessibility.reduceMotion=!value}

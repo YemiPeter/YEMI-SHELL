@@ -181,7 +181,7 @@ Item {
         active:area.drag.active
         supportedActions:(area.pressModifiers & Qt.ControlModifier) ? Qt.CopyAction:(area.pressModifiers & Qt.AltModifier) ? Qt.LinkAction:Qt.CopyAction | Qt.MoveAction | Qt.LinkAction
         proposedAction:(area.pressModifiers & Qt.ControlModifier) ? Qt.CopyAction:(area.pressModifiers & Qt.AltModifier) ? Qt.LinkAction:Qt.MoveAction
-        mimeData:({'text/uri-list':(root.selected ? DesktopFiles.selection:[root.filePath]).map(path=>'file://'+String(path).split('/').map(encodeURIComponent).join('/')).join('\r\n')+'\r\n','application/x-quickintosh-desktop':'1','application/x-quickintosh-file-action':(area.pressModifiers & Qt.ControlModifier) ? 'copy':(area.pressModifiers & Qt.AltModifier) ? 'link':'move'})
+        mimeData:({'text/uri-list':(root.selected ? DesktopFiles.selection:[root.filePath]).map(path=>'file://'+String(path).split('/').map(encodeURIComponent).join('/')).join('\r\n')+'\r\n','application/x-yemi-shell-desktop':'1','application/x-yemi-shell-file-action':(area.pressModifiers & Qt.ControlModifier) ? 'copy':(area.pressModifiers & Qt.AltModifier) ? 'link':'move'})
         imageSource:glyph.source
         imageSourceSize:Qt.size(80,80)
         hotSpot:Qt.point(40,40)

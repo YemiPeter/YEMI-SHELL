@@ -47,7 +47,7 @@ def store(path):
     image = read(path)
     data = io.BytesIO()
     fit(image).save(data, "PNG")
-    folder = Path(os.environ["HOME"]) / ".config/quickintosh/logo"
+    folder = Path(os.environ["HOME"]) / ".config/yemi-shell/logo"
     folder.mkdir(parents=True, exist_ok=True)
     # A new name per picture keeps the image cache from showing the previous one.
     target = folder / (hashlib.sha256(data.getvalue()).hexdigest()[:16] + ".png")

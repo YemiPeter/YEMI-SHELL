@@ -4,8 +4,8 @@ pragma Singleton
 import Quickshell
 
 Singleton {
-    readonly property string shellId: "org.quickintosh.Shell"
-    readonly property string shellIcon: "" // YEMI-Shell: no Quickintosh logo bundled
+    readonly property string shellId: "org.yemishell.Shell"
+    readonly property string shellIcon: "" // YEMI-Shell: no YEMI SHELL logo bundled
 
     // Match the stable Shell identity used by the PipeWire sharing helper.
     function groups(streams, byApp) {
@@ -22,10 +22,10 @@ Singleton {
                 app = name.toLowerCase().replace(" ", "-")
             }
             const shell = [app, name, binary, node.name].some(value =>
-                /^(\.?quickshell(-wrapped)?|org\.quickshell(\.quickshell)?|org\.quickintosh\.Shell)$/i.test(value))
+                /^(\.?quickshell(-wrapped)?|org\.quickshell(\.quickshell)?|org\.yemishell\.Shell)$/i.test(value))
             const key = shell ? shellId : byApp ? app : node.id
             if (!groups.has(key)) {
-                groups.set(key, {key, name: shell ? "Quickintosh" : name, app: shell ? shellId : app,
+                groups.set(key, {key, name: shell ? "YEMI SHELL" : name, app: shell ? shellId : app,
                     binary, icon: props["application.icon-name"], node: node.name, nodes: []})
             }
             groups.get(key).nodes.push(node)

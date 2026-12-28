@@ -39,7 +39,7 @@ Scope{
    screen:root.displayScreen
    anchors{top:true;right:true}
    implicitWidth:root.popupWidth+40;implicitHeight:Math.max(1,column.implicitHeight+64)
-   WlrLayershell.namespace:'quickintosh:notification-banners';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
+   WlrLayershell.namespace:'yemi-shell:notification-banners';WlrLayershell.layer:WlrLayer.Overlay;WlrLayershell.keyboardFocus:WlrKeyboardFocus.None
    mask:Region{regions:root.inputRegions}
    GlassBackdrop{id:bannerGlass;element:'notifpopup';gateEnabled:false}
    Column{

@@ -75,8 +75,8 @@ Loader {
             break
         }
         case 'settings': SettingsLauncher.open(value); break
-        case 'calculator': Quickshell.execDetached(['quickintosh-calculator', value]); break
-        case 'ardia': Quickshell.execDetached([Quickshell.env('QUICKINTOSH_ARDIA_CLI') || Quickshell.env('HOME') + '/.local/bin/ardia', 'run', value]); break
+        case 'calculator': Quickshell.execDetached(['yemi-shell-calculator', value]); break
+        case 'ardia': Quickshell.execDetached([Quickshell.env('YEMI_SHELL_ARDIA_CLI') || Quickshell.env('HOME') + '/.local/bin/ardia', 'run', value]); break
         case 'player':
             if (!media) break
             if (value === 'toggle') media.togglePlaying()
@@ -85,7 +85,7 @@ Loader {
             break
         case 'keep': controller.toggleKeepInDock(); break
         case 'login': controller.toggleAutostart(); break
-        case 'reveal': Quickshell.execDetached(['sh', '-c', 'IFS=:; for d in "${XDG_DATA_HOME:-$HOME/.local/share}" $XDG_DATA_DIRS; do f="$d/applications/$1.desktop"; [ -e "$f" ] && exec quickintosh-finder --select "$f"; done', '_', value]); break
+        case 'reveal': Quickshell.execDetached(['sh', '-c', 'IFS=:; for d in "${XDG_DATA_HOME:-$HOME/.local/share}" $XDG_DATA_DIRS; do f="$d/applications/$1.desktop"; [ -e "$f" ] && exec yemi-shell-finder --select "$f"; done', '_', value]); break
         case 'assign':
             if (value === 'all') controller.assignAllDesktops()
             else controller.assignThisDesktop()
@@ -97,11 +97,11 @@ Loader {
         case 'hide': controller.hideWindows(); break
         case 'show': controller.unhideWindows(); break
         case 'quit': controller.quitWindows(); break
-        case 'trash-open': Quickshell.execDetached(['quickintosh-finder', 'trash:///']); break
+        case 'trash-open': Quickshell.execDetached(['yemi-shell-finder', 'trash:///']); break
         case 'trash-remove': ShellConfig.options.dockAppearance.showTrash = false; break
         case 'trash-empty': controller.emptyTrash(); break
         case 'file-open': surface.activate(target, 0, null); break
-        case 'file-reveal': Quickshell.execDetached(['quickintosh-finder', '--select', target.path]); break
+        case 'file-reveal': Quickshell.execDetached(['yemi-shell-finder', '--select', target.path]); break
         case 'file-copy': Quickshell.execDetached(['wl-copy', target.path]); break
         case 'file-remove': controller.unpinFile(target.path); break
         }

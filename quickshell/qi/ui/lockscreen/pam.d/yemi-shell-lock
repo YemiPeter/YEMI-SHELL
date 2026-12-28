@@ -1,5 +1,5 @@
 #%PAM-1.0
-# Stack PAM utilisé par le lockscreen quickintosh (LockContext.qml).
+# Stack PAM utilisé par le lockscreen yemi-shell (LockContext.qml).
 #
 # Chargé DIRECTEMENT par Quickshell (Quickshell.Services.Pam / PamContext,
 # via configDirectory + config) : ce n'est pas un raccourci vers

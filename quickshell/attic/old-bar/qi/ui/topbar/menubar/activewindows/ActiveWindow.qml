@@ -15,15 +15,15 @@ Text {
     readonly property var currentWayland:GlobalMenuService.currentWayland
     readonly property string currentAppId: activeWindowText.currentWayland ? (activeWindowText.currentWayland.appId ? activeWindowText.currentWayland.appId : "") : ""
     readonly property string currentTitle: activeWindowText.currentWayland ? (activeWindowText.currentWayland.title ? activeWindowText.currentWayland.title : I18n.tr("")) : ""
-    property string appName:GlobalMenuService.desktopMode ? "Filer":currentTitle==="Quickintosh Calculator" ? I18n.tr("Calculator"):formatName(currentAppId, currentTitle)
+    property string appName:GlobalMenuService.desktopMode ? "Filer":currentTitle==="YEMI SHELL Calculator" ? I18n.tr("Calculator"):formatName(currentAppId, currentTitle)
     property bool appMenuOpen:false
     function closeMenus(){appMenuOpen=false}
     onAppMenuOpenChanged:if(!appMenuOpen)MenuCoordinator.release(activeWindowText)
     Connections{target:GlobalMenuService;function onAppIdChanged(){activeWindowText.appMenuOpen=false}}
     MouseArea{
-        anchors.fill:parent;enabled:['filemanager','settings','calculator'].includes(GlobalMenuService.category) || String(currentAppId).toLowerCase()==='org.quickintosh.activitymonitor'
+        anchors.fill:parent;enabled:['filemanager','settings','calculator'].includes(GlobalMenuService.category) || String(currentAppId).toLowerCase()==='org.yemishell.activitymonitor'
         cursorShape:Qt.PointingHandCursor
-        onClicked:{if(activeWindowText.appMenuOpen)activeWindowText.appMenuOpen=false;else{MenuCoordinator.claim(activeWindowText);const p=activeWindowText.mapToItem(null,0,activeWindowText.height);appMenu.xPos=p.x;appMenu.yPos=36;appMenu.items=GlobalMenuService.category==='filemanager' ? FinderMenus.applicationMenu:GlobalMenuService.category==='settings' ? [SettingsMenus.item('About Quickintosh','about'),{separator:true},SettingsMenus.item('Close Window','close')]:GlobalMenuService.category==='calculator' ? [CalculatorMenus.item('Close Window','close')]:NativeAppMenus.menus.flatMap(menu=>menu.submenu || menu.items || []).filter(item=>item.label===I18n.tr('Close Window'));activeWindowText.appMenuOpen=true}}
+        onClicked:{if(activeWindowText.appMenuOpen)activeWindowText.appMenuOpen=false;else{MenuCoordinator.claim(activeWindowText);const p=activeWindowText.mapToItem(null,0,activeWindowText.height);appMenu.xPos=p.x;appMenu.yPos=36;appMenu.items=GlobalMenuService.category==='filemanager' ? FinderMenus.applicationMenu:GlobalMenuService.category==='settings' ? [SettingsMenus.item('About YEMI SHELL','about'),{separator:true},SettingsMenus.item('Close Window','close')]:GlobalMenuService.category==='calculator' ? [CalculatorMenus.item('Close Window','close')]:NativeAppMenus.menus.flatMap(menu=>menu.submenu || menu.items || []).filter(item=>item.label===I18n.tr('Close Window'));activeWindowText.appMenuOpen=true}}
     }
     PopupMenu{id:appMenu;opened:activeWindowText.appMenuOpen;onCloseRequested:activeWindowText.appMenuOpen=false}
 
@@ -65,13 +65,13 @@ Text {
 
     function formatName(winClass, winTitle) {
         const entry=AppRegistry.lookup(winClass);if(entry?.name)return entry.name
-        const own = {'org.quickintosh.activitymonitor':'Activity Monitor','org.quickintosh.settings':'Settings','org.quickintosh.calculator':'Calculator','org.quickintosh.quicklook':'Quick Look','org.quickintosh.about':'About Quickintosh','org.quickintosh.finder':'Filer'}
+        const own = {'org.yemishell.activitymonitor':'Activity Monitor','org.yemishell.settings':'Settings','org.yemishell.calculator':'Calculator','org.yemishell.quicklook':'Quick Look','org.yemishell.about':'About YEMI SHELL','org.yemishell.finder':'Filer'}
         const id = String(winClass || '').toLowerCase()
         if (own[id]) return I18n.tr(own[id])
 
-        if (/^(org\.)?quickshell$/i.test(String(winClass || ""))) return "Quickintosh"
-        if(String(winClass).toLowerCase()==="org.quickintosh.settings")return I18n.tr("Réglages")
-        if(String(winClass).toLowerCase()==="org.gnome.nautilus" || String(winTitle).startsWith("Quickintosh Quick Look"))return "Filer"
+        if (/^(org\.)?quickshell$/i.test(String(winClass || ""))) return "YEMI SHELL"
+        if(String(winClass).toLowerCase()==="org.yemishell.settings")return I18n.tr("Réglages")
+        if(String(winClass).toLowerCase()==="org.gnome.nautilus" || String(winTitle).startsWith("YEMI SHELL Quick Look"))return "Filer"
         if (!winClass && !winTitle) return activeWindowText.hostname
 
         const commonWord = activeWindowText.findCommonWord(winClass, winTitle)

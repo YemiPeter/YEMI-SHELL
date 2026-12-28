@@ -427,16 +427,16 @@ Singleton {
         var a = root.blurWindowOpacity.toFixed(2)
         var b = root.blurWindowOpacityInactive.toFixed(2)
         var lua = "hl.config({ decoration = { active_opacity = " + a + ", inactive_opacity = " + b + ", blur = " + root._luaTable(root._nest(flat)) + " } })\n"
-            + "pcall(function() if _G.quickintosh_rule then _G.quickintosh_rule:set_enabled(false) end end)\n"
-            + "_G.quickintosh_rule = hl.window_rule({ name = \"quickintosh-blur-@TS@\", match = { class = \".*\" }, opacity = \"" + a + " override " + b + " override 1.0 override\" })\n"
-            + "pcall(function() for _, r in ipairs(_G.quickintosh_layers or {}) do r:set_enabled(false) end end)\n"
-            + "_G.quickintosh_layers = {}\n"
+            + "pcall(function() if _G.yemi_shell_rule then _G.yemi_shell_rule:set_enabled(false) end end)\n"
+            + "_G.yemi_shell_rule = hl.window_rule({ name = \"yemi-shell-blur-@TS@\", match = { class = \".*\" }, opacity = \"" + a + " override " + b + " override 1.0 override\" })\n"
+            + "pcall(function() for _, r in ipairs(_G.yemi_shell_layers or {}) do r:set_enabled(false) end end)\n"
+            + "_G.yemi_shell_layers = {}\n"
         if (ShellConfig.options.appearance.blurLayers) {
             var popups = ShellConfig.options.appearance.blurLayerPopups ? "true" : "false"
             var ignore = root.layerIgnoreEffective().toFixed(2)
             for (var n = 0; n < root.blurLayerNamespaces.length; n++) {
                 var ns = root.blurLayerNamespaces[n]
-                lua += "table.insert(_G.quickintosh_layers, hl.layer_rule({ name = \"quickintosh-layer-" + ns + "-@TS@\", match = { namespace = \"quickshell:" + ns + "\" }, blur = true, blur_popups = " + popups + ", ignore_alpha = " + ignore + " }))\n"
+                lua += "table.insert(_G.yemi_shell_layers, hl.layer_rule({ name = \"yemi-shell-layer-" + ns + "-@TS@\", match = { namespace = \"quickshell:" + ns + "\" }, blur = true, blur_popups = " + popups + ", ignore_alpha = " + ignore + " }))\n"
             }
         }
         return lua
@@ -473,7 +473,7 @@ Singleton {
             + "[ -f \"$q\" ] && sed -i \"s/^icon_theme=.*/icon_theme=$2/\" \"$q\"; done; "
             + "[ -f \"$HOME/.config/kdeglobals\" ] && sed -i \"/^\\[Icons\\]/,/^\\[/ s/^Theme=.*/Theme=$2/\" \"$HOME/.config/kdeglobals\"; "
             + "break; fi; done; "
-            + "[ -f \"$3/tools/quickintosh-colors\" ] && sh \"$3/tools/quickintosh-colors\" \"$4\""
+            + "[ -f \"$3/tools/yemi-shell-colors\" ] && sh \"$3/tools/yemi-shell-colors\" \"$4\""
         systemProc.running = false
         systemProc.command = ["sh", "-c", script, "sh", scheme, root.iconTheme, (Quickshell.shellDir + "/qi"), root.isLight ? "light" : "dark"]
         systemProc.running = true

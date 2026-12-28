@@ -21,7 +21,7 @@ Singleton{
  function allowed(entry){const mode=rule(entry.id,entry.kind,entry.app);return mode==='show' || (mode!=='hide' && category(entry.kind).enabled)}
  Timer{id:save;interval:150;onTriggered:file.writeAdapter()}
  Timer{id:reload;interval:100;onTriggered:file.reload()}
- FileView{id:file;path:Quickshell.env('HOME')+'/.config/quickintosh/core/privacy-indicators.json';watchChanges:true
+ FileView{id:file;path:Quickshell.env('HOME')+'/.config/yemi-shell/core/privacy-indicators.json';watchChanges:true
   onFileChanged:reload.restart()
   onLoaded:root.ready=true
   onLoadFailed:error=>{if(error===FileViewError.FileNotFound){root.ready=true;file.writeAdapter()}}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every QML file of the Quickintosh layer (qi/: the Quickintosh bar style and the parts the other
+# Every QML file of the YEMI SHELL layer (qi/: the Mac desktop style and the parts the other
 # styles use) compiles on its own, plus the island style's root. Real Quickshell, fakes of the
 # shell's services, throwaway home and state. Off-screen there is no layer-shell backend, so
 # "No PanelWindow backend loaded" (and types failing only because of it) is the one error allowed.
@@ -9,6 +9,7 @@ plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"   # read b
 here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$here/../.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+. "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/modules/pill" "$tmp/state" "$tmp/home"
 cp -r "$qs_root/qi" "$tmp/qi"
 cp -r "$here/fakes/singletons" "$tmp/singletons"

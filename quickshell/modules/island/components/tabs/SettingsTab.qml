@@ -39,15 +39,15 @@ Row {
                 checked: root.islandStyle && QsSingletons.Flags.islandKind !== "rosa"
                 onClicked: { QsSingletons.Flags.islandKind = "island"; QsSingletons.Flags.barStyle = "island"; }
             }
-            // Quickintosh's whole desktop (Flags.barStyle "quickintosh").
+            // YEMI SHELL's whole desktop (Flags.barStyle "mac").
             QuickToggle {
-                objectName: "islandBarStyleQuickintosh"
+                objectName: "islandBarStyleMac"
                 icon: "grid"
                 label: "Mac"
-                checked: QsSingletons.Flags.barStyle === "quickintosh"
-                onClicked: QsSingletons.Flags.barStyle = "quickintosh"
+                checked: QsSingletons.Flags.barStyle === "mac"
+                onClicked: QsSingletons.Flags.barStyle = "mac"
             }
-            // Rosa's island (Flags.islandKind), Quickintosh's default island.
+            // Rosa's island (Flags.islandKind), YEMI SHELL's default island.
             QuickToggle {
                 objectName: "islandKindRosa"
                 icon: "grid"
@@ -82,7 +82,7 @@ Row {
                 checked: Settings.showLyrics
                 onClicked: QsSingletons.Flags.islandLyrics = !Settings.showLyrics
             }
-            // The full Settings window (Quickintosh's Settings app; scripts/open-settings.sh).
+            // The full Settings window (YEMI SHELL's Settings app; scripts/open-settings.sh).
             QuickToggle {
                 objectName: "islandOpenSettings"
                 icon: "settings"

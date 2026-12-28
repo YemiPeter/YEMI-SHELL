@@ -5,7 +5,7 @@ from pathlib import Path
 import fcntl,json,os,shutil,struct,time,subprocess,tempfile
 BASE=Path(__file__).parent
 ADDON='\n'+(BASE/'discord-bridge.js').read_text()
-MARKER='__quickintoshVoiceBridge'
+MARKER='__yemiShellVoiceBridge'
 BACKUP=Path.home()/'.local/state/nixos-rice/voice-backup'/time.strftime('%Y%m%d-%H%M%S')
 
 def install_companion(source, destination):
@@ -28,7 +28,7 @@ def backup(path):
 def append(path):
     text=path.read_text()
     if MARKER in text:
-        start=text.find('\n/* Quickintosh voice metadata only.')
+        start=text.find('\n/* YEMI SHELL voice metadata only.')
         if start < 0: raise RuntimeError('Existing voice addon has an unfamiliar layout')
         updated=text[:start]+ADDON
         if updated==text: return False
@@ -54,11 +54,11 @@ def unpack(archive,dest):
 
 def pack_archive(source, destination):
     """Use the pinned public CLI, not a private client's node_modules layout."""
-    configured = os.environ.get('QUICKINTOSH_ASAR')
+    configured = os.environ.get('YEMI_SHELL_ASAR')
     executable = configured or shutil.which('asar')
     if not executable:
         try:
-            installation = json.loads((Path.home()/'.local/state/quickintosh-arch/installation.json').read_text())
+            installation = json.loads((Path.home()/'.local/state/yemi-shell-arch/installation.json').read_text())
             candidate = Path(installation['bundle'])/'runtime/bin/asar'
             if candidate.is_file() and os.access(candidate, os.X_OK):
                 executable = str(candidate)
@@ -71,7 +71,7 @@ def pack_archive(source, destination):
     modules=Path.home()/'Shade/ShadeSelfbot/node_modules/.pnpm'
     legacy=next(modules.glob('@electron+asar*/node_modules/@electron/asar/lib/asar.js'),None)
     if legacy is None:
-        raise RuntimeError('Electron ASAR packager is unavailable; update the Quickintosh bundle')
+        raise RuntimeError('Electron ASAR packager is unavailable; update the YEMI SHELL bundle')
     js="import(process.argv[1]).then(asar=>asar.createPackage(process.argv[2],process.argv[3]))"
     subprocess.run(['node','--input-type=module','-e',js,str(legacy),str(source),str(destination)],check=True)
 
@@ -96,11 +96,11 @@ def official_clients():
             package=json.loads(manifest.read_text())
             if package.get('name')!='discord_desktop_core' or not entry.with_name('core.asar').exists():continue
             original=entry.read_text()
-            marker='\n// quickintosh-voice-companion\n'
+            marker='\n// yemi-shell-voice-companion\n'
             base=original.split(marker)[0]
             if not re.fullmatch(r'''\s*(?:['"]use strict['"];?\s*)?module\.exports\s*=\s*require\(\s*(['"])\./core\.asar\1\s*\)\s*;?\s*''',base):
                 raise RuntimeError('Unrecognized Discord desktop-core bootstrap; existing modifications retained')
-            addon=home/'.local/share/quickintosh/discord-voice';addon.mkdir(parents=True,exist_ok=True)
+            addon=home/'.local/share/yemi-shell/discord-voice';addon.mkdir(parents=True,exist_ok=True)
             for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'):install_companion(BASE/name,addon/name)
             updated=base+marker+'require('+json.dumps(str(addon/'main-hook.cjs'))+');\n'
             if original==updated:continue
@@ -119,7 +119,7 @@ def official_clients():
 def managed_clients():
     # Discover only currently running managed Discord installs, without reading args/environment.
     resources=set()
-    for proc in (() if os.getenv('QUICKINTOSH_ISOLATED')=='1' else Path('/proc').iterdir()):
+    for proc in (() if os.getenv('YEMI_SHELL_ISOLATED')=='1' else Path('/proc').iterdir()):
         if not proc.name.isdigit(): continue
         try: exe=(proc/'exe').resolve(strict=True)
         except (OSError,RuntimeError): continue
@@ -129,7 +129,7 @@ def managed_clients():
     for archive in (Path.home()/'.local/share').glob('*/clients/*/resources/app.asar'):
         if (archive.parent/'bootstrap/manifest.json').exists():resources.add(archive.parent)
     if not resources: return
-    addon=Path.home()/'.local/share/quickintosh/discord-voice'
+    addon=Path.home()/'.local/share/yemi-shell/discord-voice'
     addon.mkdir(parents=True,exist_ok=True)
     for name in ('main-hook.cjs','discord-bridge.js','electron-menu.cjs'): install_companion(BASE/name,addon/name)
     for directory in resources:
@@ -139,15 +139,15 @@ def managed_clients():
             entry=header['files'].get('index.js',{})
             if 'offset' in entry:
                 stream.seek(8+size+int(entry['offset']));code=stream.read(entry['size']).decode()
-                if 'quickintosh-voice-companion' in code:continue
+                if 'yemi-shell-voice-companion' in code:continue
         expected=archive.stat()
-        with tempfile.TemporaryDirectory(prefix='quickintosh-discord-') as temp:
+        with tempfile.TemporaryDirectory(prefix='yemi-shell-discord-') as temp:
             temp=Path(temp); unpack(archive,temp/'app')
             index=temp/'app/index.js';code=index.read_text()
-            if 'quickintosh-voice-companion' in code: continue
+            if 'yemi-shell-voice-companion' in code: continue
             if not code.startswith('// Selfbot managed integration v1'):
                 raise RuntimeError('Unrecognized managed client entry point; not modified')
-            index.write_text(code+'\n// quickintosh-voice-companion\nrequire('+json.dumps(str(addon/'main-hook.cjs'))+');\n')
+            index.write_text(code+'\n// yemi-shell-voice-companion\nrequire('+json.dumps(str(addon/'main-hook.cjs'))+');\n')
             output=temp/'app.asar'
             pack_archive(temp/'app',output)
             current=archive.stat()
@@ -165,11 +165,11 @@ def install_menu(directory):
             if entry in ('main.js','index.js'):patcher=directory/entry
         except (OSError,ValueError,TypeError):pass
     if not patcher.is_file() or not os.access(patcher,os.W_OK):return False
-    companion=directory/'quickintosh-electron-menu.cjs';install_companion(BASE/'electron-menu.cjs',companion)
-    marker='// quickintosh-native-menu'
+    companion=directory/'yemi-shell-electron-menu.cjs';install_companion(BASE/'electron-menu.cjs',companion)
+    marker='// yemi-shell-native-menu'
     text=patcher.read_text()
     if marker not in text:
-        backup(patcher);patcher.write_text(text+'\n'+marker+'\n;require("./quickintosh-electron-menu.cjs")(require("electron"));\n')
+        backup(patcher);patcher.write_text(text+'\n'+marker+'\n;require("./yemi-shell-electron-menu.cjs")(require("electron"));\n')
     return True
 
 def main():
@@ -196,7 +196,7 @@ def main():
     config=Path.home()/'.config/equibop'; state=config/'state.json'
     if not state.exists(): return
     data=json.loads(state.read_text()); current=Path(data.get('equicordDir',''))/'equibop'
-    dest=Path.home()/'.local/share/quickintosh/discord-mod/equibop'
+    dest=Path.home()/'.local/share/yemi-shell/discord-mod/equibop'
     if current.is_dir() and (current/'renderer.js').exists():
         # Keep the currently chosen build including all existing user plugins.
         dest=current

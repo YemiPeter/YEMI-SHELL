@@ -13,16 +13,16 @@ import Quickshell.Wayland
 import QtQuick
 import ".."
 import "../../singletons" as QsSingletons
-import "../../services" as QsServices
 import "../../modules/island" as FirstIsland
-import "bar" as YemiBar
-import "bar/bar.js" as BarSize
-import "barpanel" as YemiPanel
-import "../rosa/services" as Rosa
 import Quickshell.Services.Notifications
 import qs.qi.services
+import qs.qi.ui.topbar.statusarea
 import qs.qi.ui.topbar.statusarea.ai
+import qs.qi.ui.topbar.statusarea.battery
+import qs.qi.ui.topbar.statusarea.volume
+import qs.qi.ui.topbar.statusarea.controlcenter.panels
 import qs.qi.ui.topbar.statusarea.notifcenter
+import qs.qi.ui.topbar
 import qs.qi.ui.topbar.menubar.applemenu
 import qs.qi.ui.dock
 import qs.qi.ui.topbar.statusarea.spotlight
@@ -34,7 +34,7 @@ import qs.qi.ui.desktop
 import qs.qi.ui.widgets
 
 // From Quickintosh (GPL-3.0-or-later), shell.qml @ assembled, built by qi/tools/qi-root.py; see qi/NOTICE.
-// The Quickintosh bar style (Flags.barStyle "quickintosh"): their whole desktop, as they ship it.
+// The Mac desktop style (Flags.barStyle "mac"): their whole desktop, as they ship it.
 Scope {
     id: appRoot
     // YEMI-Shell: the shell's notification server feeds theirs (no second server); the notch
@@ -63,7 +63,7 @@ Scope {
     Process {
         id:bootLayers
         command:["hyprctl","-j","layers"]
-        stdout:StdioCollector {onStreamFinished:if(!text.includes("quickintosh:startup"))appRoot.startupCovered=false}
+        stdout:StdioCollector {onStreamFinished:if(!text.includes("yemi-shell:startup"))appRoot.startupCovered=false}
         onExited:code=>{if(code!==0)appRoot.startupCovered=false}
     }
     readonly property bool dockReady: !ShellConfig.options.dockAppearance.enable ||
@@ -82,19 +82,29 @@ Scope {
     function commitBoot() {
         if (!bootReady && bootStage === 4) {
             bootReady = true
-            if (Quickshell.env("QUICKINTOSH_BOOT_QS")) bootNotify.running = true
+            if (Quickshell.env("YEMI_SHELL_BOOT_QS")) bootNotify.running = true
         }
     }
     onBootStageChanged: if (bootStage === 4) Qt.callLater(commitBoot)
     Process {
         id: bootNotify
-        command: ["timeout", "2", Quickshell.env("QUICKINTOSH_BOOT_QS") || "qs",
+        command: ["timeout", "2", Quickshell.env("YEMI_SHELL_BOOT_QS") || "qs",
                   "-p", (Quickshell.shellDir + "/qi") + "/BootScreen.qml", "ipc", "call", "startup", "finish"]
     }
 
     property var windowManager:WindowManager
     property var macKeyboard: MacKeyboard
     // YEMI-Shell: no audio-share router (intelligence/share_audio.py reroutes the microphone)
+
+    function publishMenuButtons(){StatusMenuState.openedPanels=({wifiOpened:appRoot.wifiOpened,ethernetOpened:appRoot.ethernetOpened,bluetoothOpened:appRoot.bluetoothOpened,batteryOpened:appRoot.batteryOpened,volumeOpened:appRoot.volumeOpened})}
+    Connections {target:appRoot
+        function onWifiOpenedChanged(){appRoot.publishMenuButtons()}
+        function onEthernetOpenedChanged(){appRoot.publishMenuButtons()}
+        function onBluetoothOpenedChanged(){appRoot.publishMenuButtons()}
+        function onBatteryOpenedChanged(){appRoot.publishMenuButtons()}
+        function onVolumeOpenedChanged(){appRoot.publishMenuButtons()}
+        Component.onCompleted:appRoot.publishMenuButtons()
+    }
 
     property var topBarMenuOwners:({})
     function syncTopBarPanel(name) {
@@ -106,20 +116,9 @@ Scope {
     Connections {
         target:appRoot
         function onNotifCenterOpenedChanged(){appRoot.syncTopBarPanel("notifCenterOpened")}
+        function onAppleMenuOpenedChanged(){appRoot.syncTopBarPanel("appleMenuOpened")}
         function onSpotlightOpenedChanged(){appRoot.syncTopBarPanel("spotlightOpened")}
         function onAiOpenedChanged(){appRoot.syncTopBarPanel("aiOpened")}
-    }
-    // YEMI-Shell: the bar's controls (qi/yemi/barpanel): one of these panels at a time
-    YemiPanel.BarModel { id: barModel; live: QsServices.BarControls.opened }
-    QtObject { id: controlsOwner; function closeRequested() { QsServices.BarControls.close() } }
-    Connections {
-        target: QsServices.BarControls
-        function onOpenedChanged() { if (QsServices.BarControls.opened) StatusMenuState.activate(controlsOwner); else StatusMenuState.release(controlsOwner) }
-    }
-    YemiPanel.BarPanelWindow { model: barModel }
-    Connections {                             // the island opens on the same screen: the controls make way
-        target: Rosa.IslandBus
-        function onExpandedScreensChanged() { if (QsServices.BarControls.opened && Rosa.IslandBus.expandedScreens[QsServices.BarControls.screen] === true) QsServices.BarControls.close() }
     }
     IntelligenceEdgeGlow{}
     EmojiPicker{}
@@ -127,29 +126,40 @@ Scope {
     ActionRing {}
     DragBasket {}
     TransformWindow {}
-    // YEMI-Shell: one media player (Quickintosh's floating player removed)
+    // YEMI-Shell: one media player (YEMI SHELL's floating player removed)
     FloatingTray {}
     property var renderPolicy:RenderingState
     readonly property var displayManager:MonitorState
     readonly property var notificationAudio:NotificationAudio
     LazyLoader{active:appRoot.interfaceShown;DesktopMenuLayer{}}
     FullscreenPrivacy{}
+    Binding{target:AudioFeedback;property:"panelOpen";value:appRoot.volumeOpened}
     Binding{target:AudioFeedback;property:"nativeVisible";value:_osd._visible}
     // YEMI-Shell: no SettingsRuntime (applies Hyprland input settings and its own auto-lock)
     WidgetSettings{}
     QuickLookIntegration {enabled:appRoot.interfaceShown;locked:lockScreen.locked}
     // YEMI-Shell: no WallpaperTheming (the shell's theme pipeline sets Hyprland and GTK colours)
-    GlobalShortcut {appid:"quickintosh";name:"clipboard";description:I18n.tr("Open clipboard history");onPressed:{LauncherState.pendingAction="clipboard";LauncherState.requested()}}
+    GlobalShortcut {appid:"yemi-shell";name:"clipboard";description:I18n.tr("Open clipboard history");onPressed:{LauncherState.pendingAction="clipboard";LauncherState.requested()}}
     CaptureIntegration {
         enabled:appRoot.interfaceShown
         locked:lockScreen.locked
-        onCaptured: {QsServices.BarControls.close();appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false}
+        onCaptured: {appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false;appRoot.volumeOpened=false;NotchState.close()}
     }
+    Connections{
+        target:MenuCoordinator
+        function onOpening(){
+            appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false
+            appRoot.wifiOpened=false;appRoot.ethernetOpened=false;appRoot.bluetoothOpened=false;appRoot.batteryOpened=false
+            appRoot.volumeOpened=false;appRoot.spotlightOpened=false;appRoot.aiOpened=false;NotchState.close()
+        }
+    }
+    onAnySubmenuOpenedChanged:if(appRoot.anySubmenuOpened)MenuCoordinator.close()
     ScreenEdges{enabled:appRoot.interfaceShown && !lockScreen.locked}
     QuickNote{id:quickNote}
     HotCorners{
         enabled:appRoot.interfaceShown && !lockScreen.locked
         onActionRequested:action=>{
+            MenuCoordinator.close()
             if(lockScreen.locked)return
             if(action==="notifications")appRoot.notifCenterOpened=true
             else if(action==="launchpad")LauncherState.openApplications()
@@ -168,17 +178,17 @@ Scope {
                  && QsSingletons.Flags.islandKindUsed === "rosa" /* YEMI-Shell: Flags.islandKind */
         locked: lockScreen.locked
         brightness: _osd.brtValue
-        onSettingsOpening: { QsServices.BarControls.close(); appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false }
+        onSettingsOpening: { appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false; NotchState.close() }
     }
 
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "spotlight"
         description: I18n.tr("Open Spotlight")
         onPressed: { LauncherState.pendingAction = "spotlight"; LauncherState.requested() }
     }
     GlobalShortcut {
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "launchpad"
         description: I18n.tr("Open Launchpad")
         onPressed: LauncherState.openApplications()
@@ -210,9 +220,9 @@ Scope {
     }
     GlobalShortcut {
         id: riceReloadShortcut
-        appid: "quickintosh"
+        appid: "yemi-shell"
         name: "reload"
-        description: I18n.tr("Reload Quickintosh")
+        description: I18n.tr("Reload YEMI SHELL")
         onPressed: Qt.callLater(appRoot.riceReload)
     }
     IpcHandler {
@@ -230,7 +240,7 @@ Scope {
         function state(): string {
             return JSON.stringify({ launcher: appRoot.spotlightOpened,
                 notifications: appRoot.notifCenterOpened,
-                bar: appRoot.riceBarVisible,
+                session: appRoot.appleMenuOpened, bar: appRoot.riceBarVisible,
                 dock: ShellConfig.options.dockAppearance.enable,
                 theme: ShellConfig.options.appearance.mode, widgets: WidgetState.galleryZone,
                 dnd: NotifService.dndEnabled, ai: appRoot.aiOpened,
@@ -239,18 +249,18 @@ Scope {
         }
         function prepareStop(): void { if (GameMode.enabled) GameMode.disable() }
         function clipboard(): void { LauncherState.pendingAction = "clipboard"; LauncherState.requested() }
-        function emoji(): void { appRoot.spotlightOpened=false;appRoot.notifCenterOpened=false;EmojiState.toggle() }
+        function emoji(): void { appRoot.spotlightOpened=false;appRoot.notifCenterOpened=false;appRoot.appleMenuOpened=false;EmojiState.toggle() }
         function command(): void { LauncherState.pendingAction = "command"; LauncherState.requested() }
         function launchpad(): void { LauncherState.openApplications() }
         function spotlight(): void { LauncherState.pendingAction = "spotlight"; LauncherState.requested() }
         function launcher(): void { appRoot.spotlightOpened = !appRoot.spotlightOpened }
         function notifications(): void { appRoot.notifCenterOpened = !appRoot.notifCenterOpened }
+        function session(): void { appRoot.appleMenuOpened = !appRoot.appleMenuOpened }
         function bar(): void { appRoot.riceBarVisible = !appRoot.riceBarVisible }
-        // YEMI-Shell: the bar's controls on the screen in use, for a key: qs ipc call rice controls
-        function controls(): void { QsServices.BarControls.toggle(Hyprland.focusedMonitor?.name || (Quickshell.screens.length ? Quickshell.screens[0].name : "")) }
         function dock(): void { ShellConfig.options.dockAppearance.enable = !ShellConfig.options.dockAppearance.enable }
         function quickNote(): void { quickNote.open() }
         function settings(): void { SettingsLauncher.open("") }
+        function about(): void { appRoot.aboutOpened=true }
         function applyBackground(target:string,encoded:string):void {
             const path=decodeURIComponent(encoded)
             if(!path.startsWith("/") || !["wallpaper","lockscreen"].includes(target))return
@@ -267,15 +277,17 @@ Scope {
         function keepAwake(): void { KeepAwake.toggle() }
         function closePanels(): void {
             EmojiState.close()
-            QsServices.BarControls.close()
             appRoot.spotlightOpened = false
             appRoot.notifCenterOpened = false
+            appRoot.appleMenuOpened = false
             appRoot.aiOpened = false
             WidgetState.galleryZone = ""
         }
     }
 
     // YEMI-Shell: no Control Center (owner, 2026-12-28)
+    property bool appleMenuOpened:   false
+    property bool aboutOpened:       false
     property bool spotlightOpened:   false
 
     function openAccountAssistant(mode) {
@@ -283,6 +295,16 @@ Scope {
     }
     property bool aiOpened:          false
     property bool notifCenterOpened: false
+    property bool wifiOpened:        false
+    property bool ethernetOpened:        false
+    property bool bluetoothOpened:   false
+    property int  wifiX:             0
+    property int  ethernetX:             0
+    property int  bluetoothX:        0
+    property bool batteryOpened:     false
+    property int  batteryX:          0
+    property bool volumeOpened:      false
+    property int  volumeX:           0
     property bool interfaceShown:    false
     property bool startupDecided:    false
 
@@ -290,14 +312,22 @@ Scope {
         target: WorkspaceWatcher
 
         function onChanged() {
-            QsServices.BarControls.close()
+            appRoot.appleMenuOpened   = false
             appRoot.spotlightOpened   = false
             appRoot.aiOpened          = false
             appRoot.notifCenterOpened = false
+            appRoot.wifiOpened        = false
+            appRoot.ethernetOpened        = false
+            appRoot.bluetoothOpened   = false
+            appRoot.batteryOpened     = false
+            appRoot.volumeOpened      = false
+            NotchState.close()
         }
     }
 
-    readonly property bool anySubmenuOpened: spotlightOpened || aiOpened || notifCenterOpened || QsServices.BarControls.opened
+    readonly property bool anySubmenuOpened: appleMenuOpened || aboutOpened ||
+        spotlightOpened || aiOpened || notifCenterOpened || wifiOpened || ethernetOpened || bluetoothOpened ||
+        batteryOpened || volumeOpened || NotchState.expanded
 
     Variants {
         model: appRoot.interfaceShown && appRoot.riceBarVisible ? Quickshell.screens : []
@@ -308,7 +338,7 @@ Scope {
             readonly property bool overviewVisible: missionControl.presented && screen?.name === WorkspaceOverviewState.output
             required property var modelData
             property bool _revealed: true
-            readonly property int barHeight: BarSize.ZONE
+            readonly property int barHeight: 32
             screen: modelData
             anchors { top: true; left: true; right: true }
             implicitHeight: 420
@@ -316,11 +346,27 @@ Scope {
             exclusionMode: ExclusionMode.Normal
             exclusiveZone: topBarWindow.hideBar ? 0 : barHeight
             Binding { target: WorkspaceOverviewState; property: "menuBarZone"; when: topBarWindow.screen?.name === WorkspaceOverviewState.output; value: topBarWindow.exclusiveZone }
-            WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: NotchState.expanded ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
-            mask: Region {
+            mask: NotchState.visualState === "idle" ? _barMask : _fullMask
+
+            Region {
+                id: _barMask
                 item: _topBarItem
                 Region { item: _topBarTriggerZone }
+            }
+
+            Region {
+                id: _fullMask
+                item: _topBarItem
+                Region { item: _topBarTriggerZone }
+                Region { item: _topBarItem.notchExpandedPanel }
+            }
+
+            HyprlandFocusGrab {
+                active: NotchState.expanded
+                windows: [topBarWindow]
+                onCleared: NotchState.close()
             }
 
             readonly property bool hideBar: MenuBarMetrics.hides(MenuBarMetrics.hideMode,
@@ -372,14 +418,18 @@ Scope {
                 }
             }
 
+            MenuBarBackground {
+                anchors.fill:_topBarItem
+                overviewVisible: topBarWindow.overviewVisible
+                fullscreen:PrivacyPresentation.fullscreen(topBarWindow.screen.name)
+            }
             // YEMI-Shell: their notch is not used (Flags.islandKind: the first island or rosa)
             Binding { target: ShellConfig.options.topbar; property: "islandProvider"; value: "rosa" }
-            // the owner's own bar (2026-12-28, docs/BAR.md; the old one is in attic/old-bar)
-            YemiBar.Bar {
+            TopBar {
                 id: _topBarItem
-                model: barModel
                 overviewVisible: topBarWindow.overviewVisible
                 hostWindow:       topBarWindow
+                notifServer:      null // YEMI-Shell: NotchBridge feeds the notch
                 anchors.topMargin: (topBarWindow.hideBar && !topBarWindow._revealed) ? -topBarWindow.barHeight : 0
                 Behavior on anchors.topMargin {
                     enabled: topBarWindow.hideBar
@@ -398,10 +448,29 @@ Scope {
                         }
                     }
                 }
+                appleMenuOpened:  appRoot.appleMenuOpened
+                spotlightOpened:  appRoot.spotlightOpened
+                notifUnreadCount: NotifService.unreadCount
+                onToggleAppleMenu:    appRoot.appleMenuOpened    = !appRoot.appleMenuOpened
+                onToggleSpotlight:    appRoot.spotlightOpened    = !appRoot.spotlightOpened
+                onToggleAI:{if(AiConfig.provider==='chatgpt'){appRoot.openAccountAssistant('text')}else appRoot.aiOpened=!appRoot.aiOpened}
+                onToggleNotifCenter:  appRoot.notifCenterOpened  = !appRoot.notifCenterOpened
+                onToggleWifi:         (x) => { appRoot.wifiX = x; appRoot.wifiOpened = !appRoot.wifiOpened }
+                onToggleEthernet:         (x) => { appRoot.ethernetX = x; appRoot.ethernetOpened = !appRoot.ethernetOpened }
+                onToggleBluetooth:    (x) => { appRoot.bluetoothX = x; appRoot.bluetoothOpened = !appRoot.bluetoothOpened }
+                onToggleBattery:      (x) => { appRoot.batteryX = x; appRoot.batteryOpened = !appRoot.batteryOpened }
+                onToggleVolume:       (x) => { appRoot.volumeX = x; appRoot.volumeOpened = !appRoot.volumeOpened }
             }
         }
     }
 
+    AppleMenuWindow {
+        opened: appRoot.appleMenuOpened
+        onCloseRequested: appRoot.appleMenuOpened = false
+        onOpenAbout:      appRoot.aboutOpened     = true
+        onLockRequested:  lockScreen.lock()
+        onPowerRequested: function(action) { PowerState.request(action) }
+    }
     PowerConfirmWindow {
         action: PowerState.action
         onCancelled: PowerState.clear()
@@ -419,6 +488,10 @@ Scope {
             if (cmd.length > 0)
                 Quickshell.execDetached(["sh", "-c", cmd])
         }
+    }
+    AboutWindow {
+        opened: appRoot.aboutOpened
+        onCloseRequested: appRoot.aboutOpened = false
     }
     LazyLoader { id: bootDesktop; activeAsync: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {} }
     WidgetGallery {}
@@ -451,7 +524,9 @@ Scope {
 
     OSD {
         id: _osd
-        blocked: rosaIsland.osdActive || appRoot.aiOpened
+        blocked: rosaIsland.osdActive || appRoot.wifiOpened || appRoot.ethernetOpened
+                 || appRoot.bluetoothOpened
+                 || appRoot.aiOpened
                  || appRoot.notifCenterOpened
                  || appRoot.spotlightOpened
         batteryShowing: _batteryOSD.isShowing
@@ -472,7 +547,7 @@ Scope {
 
     Process {
         id: startupLockCheck
-        command: ["sh", "-c", "m=\"${XDG_RUNTIME_DIR:-/tmp}/quickintosh-startup-lock\"; if [ -e \"$m\" ]; then echo skip; else : > \"$m\"; echo lock; fi"]
+        command: ["sh", "-c", "m=\"${XDG_RUNTIME_DIR:-/tmp}/yemi-shell-startup-lock\"; if [ -e \"$m\" ]; then echo skip; else : > \"$m\"; echo lock; fi"]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (text.trim() === "lock") lockScreen.lock()
@@ -509,4 +584,49 @@ Scope {
 
     Component.onCompleted: { ShelfState.desktop=true; appRoot.decideStartup() }
 
+    StatusSubMenuWindow {
+        opened: appRoot.wifiOpened
+        xPos: appRoot.wifiX
+        onCloseRequested: appRoot.wifiOpened = false
+        contentComponent: Component {
+            CCWifiPanel { opened: appRoot.wifiOpened }
+        }
+    }
+
+    StatusSubMenuWindow {
+        opened: appRoot.ethernetOpened
+        xPos: appRoot.ethernetX
+        onCloseRequested: appRoot.ethernetOpened = false
+        contentComponent: Component {
+            EthernetPanel {}
+        }
+    }
+
+    StatusSubMenuWindow {
+        opened: appRoot.bluetoothOpened
+        xPos: appRoot.bluetoothX
+        onCloseRequested: appRoot.bluetoothOpened = false
+        contentComponent: Component {
+            CCBluetoothPanel { panelOpen: appRoot.bluetoothOpened }
+        }
+    }
+
+    StatusSubMenuWindow {
+        opened: appRoot.batteryOpened
+        xPos: appRoot.batteryX
+        onCloseRequested: appRoot.batteryOpened = false
+        contentComponent: Component {
+            BatteryPanel {}
+        }
+    }
+
+    StatusSubMenuWindow {
+        glassMaterial:true
+        opened: appRoot.volumeOpened
+        xPos: appRoot.volumeX
+        onCloseRequested: appRoot.volumeOpened = false
+        contentComponent: Component {
+            VolumePanel {}
+        }
+    }
 }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Builds qi/yemi/QuickintoshRoot.qml from Quickintosh's assembled shell.qml (the Quickintosh bar style).
+"""Builds qi/yemi/YemiShellRoot.qml from Quickintosh's assembled shell.qml (the Mac desktop style).
 
     python3 quickshell/qi/tools/qi-root.py <assembled tree>
 
 Their root, as it is, with only these changes (each marked "YEMI-Shell:" in the output):
-  - ShellRoot becomes a Scope loaded by quickshell/shell.qml when Flags.barStyle is "quickintosh";
+  - ShellRoot becomes a Scope loaded by quickshell/shell.qml when Flags.barStyle is "mac";
     imports point at qs.qi.*;
   - no NotificationServer: the shell's one server (pill Singletons/Notifs) feeds their notification
     service through yemi/NotchBridge (two servers cannot own the D-Bus name);
@@ -16,10 +16,11 @@ Their root, as it is, with only these changes (each marked "YEMI-Shell:" in the 
   - rosa's island follows Flags.islandKind, like the island style.
 """
 import os, re, sys
+from rename import rename
 
 asm = sys.argv[1]
-src = open(os.path.join(asm, "shell.qml"), encoding="utf-8").read()
-out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "yemi", "QuickintoshRoot.qml")
+src = rename(open(os.path.join(asm, "shell.qml"), encoding="utf-8").read())
+out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "yemi", "YemiShellRoot.qml")
 fails = []
 
 def sub(pattern, repl, s, count=1, flags=0, what=""):
@@ -38,7 +39,7 @@ s = s.replace('Quickshell.shellPath("', 'Quickshell.shellPath("qi/')
 s = s.replace('Quickshell.shellDir + "/BootScreen.qml"', '(Quickshell.shellDir + "/qi") + "/BootScreen.qml"')
 # root
 s = sub(r'^ShellRoot \{\n    id: appRoot\n', '''// From Quickintosh (GPL-3.0-or-later), shell.qml @ assembled, built by qi/tools/qi-root.py; see qi/NOTICE.
-// The Quickintosh bar style (Flags.barStyle "quickintosh"): their whole desktop, as they ship it.
+// The Mac desktop style (Flags.barStyle "mac"): their whole desktop, as they ship it.
 Scope {
     id: appRoot
     // YEMI-Shell: the shell's notification server feeds theirs (no second server); the notch

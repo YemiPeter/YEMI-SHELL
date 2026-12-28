@@ -19,7 +19,7 @@ Scope {
    anchors{left:true;right:true;top:true;bottom:true}
    exclusionMode:ExclusionMode.Ignore;color:'transparent'
    WlrLayershell.layer:WlrLayer.Bottom
-   WlrLayershell.namespace:'quickintosh:desktop-input'
+   WlrLayershell.namespace:'yemi-shell:desktop-input'
    MouseArea {
     anchors.fill:parent;acceptedButtons:Qt.RightButton
     onPressed:mouse=>{DesktopFiles.desktopFocused=true;menu.openAt(mouse.x,mouse.y,DesktopFiles.desktopMenu())}

@@ -98,7 +98,7 @@ Item {
         {id:"photos",title:I18n.tr("Your Photos"),items:[{add:true,name:I18n.tr("Add Photo…")}].concat(photos)},
         {id:"engine",title:"Wallpaper Engine",items:engine},
         {id:"favorites",title:I18n.tr("Favorites"),items:photos.concat(shipped,engine,WallpaperLibrary.personal.filter(p=>p.video)).filter(p=>prefs.favorites.includes(p.path))},
-        {id:"shipped",title:I18n.tr("Quickintosh Collections"),items:shipped.filter(p=>!p.video)},
+        {id:"shipped",title:I18n.tr("YEMI SHELL Collections"),items:shipped.filter(p=>!p.video)},
         {id:"video",title:I18n.tr("Videos"),items:WallpaperLibrary.personal.concat(shipped).filter(p=>p.video)},
         {id:"colors",title:I18n.tr("Colors"),items:["193350", "345991", "4089bd", "8ac6dc", "367a76", "8db389", "e4b64d", "e27547", "c44a65", "855a98", "332d4e", "222222", "767676", "e5e5e5"].map(c=>({color:"#"+c,name:"#"+c,path:(Quickshell.shellDir + "/qi")+"/assets/colors/"+c+".png"}))}
     ].filter(c=>c.items.length || c.id==="engine")

@@ -21,7 +21,7 @@ set -u
 # Export so the shell and every QML/script reading RICE_HOME sees one value.
 export RICE_HOME="${RICE_HOME:-$HOME/.config}"
 # Native QML plugins built for the island style (qi/tools/build-native.sh:
-# Quickintosh.Render). Prepended so a system copy of the same module never wins.
+# YemiShell.Render). Prepended so a system copy of the same module never wins.
 YEMI_QML="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"
 [ -d "$YEMI_QML" ] && export QML_IMPORT_PATH="$YEMI_QML${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
 CONFIG_DIR="$RICE_HOME/quickshell"
@@ -139,6 +139,7 @@ for attempt in 1 2; do
         systemctl --user reset-failed yemi-shell.service >/dev/null 2>&1
         systemctl --user start yemi-shell.service >>"$LOG" 2>&1 || log "WARN: systemctl start yemi-shell.service failed"
     else
+        bash "$CONFIG_DIR/scripts/migrate-names.sh"
         setsid --fork quickshell -p "$CONFIG" >>"$LOG" 2>&1 </dev/null
     fi
 

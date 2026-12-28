@@ -52,7 +52,7 @@ def search(rows, query):
 
 
 def main():
-    path = Path.home() / ".cache/quickintosh/spotlight_file_index.txt"
+    path = Path.home() / ".cache/yemi-shell/spotlight_file_index.txt"
     generation = None
     rows = []
     for line in sys.stdin:

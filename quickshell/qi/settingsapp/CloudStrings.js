@@ -6,7 +6,7 @@ function error(code) {
  cloud_invalid_port:'Enter a port between 1 and 65535.',
  cloud_connection_failed:'Could not connect. Check the server address and try again.',
  cloud_service_unavailable:'The cloud service is unavailable. Try again.',
- cloud_permissions:'Quickintosh could not access its private cloud configuration.',
+ cloud_permissions:'YEMI SHELL could not access its private cloud configuration.',
  cloud_invalid_drive:'This drive is no longer connected.',
  cloud_invalid_provider:'Choose an available service.',
  cloud_invalid_name:'Enter a name with no more than 100 characters.',

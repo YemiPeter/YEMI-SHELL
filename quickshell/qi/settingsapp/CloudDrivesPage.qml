@@ -66,7 +66,7 @@ ScrollView {
    }}
    SettingsRow {objectName:'cloud-add-drive';label:I18n.tr('Add a Drive');kind:'button';buttonText:I18n.tr('Add…');available:!!root.data.available && root.data.fuse!==false;onActivated:root.connectDrive(null)}
   }
-  Text {Layout.fillWidth:true;visible:root.data.available===false;text:I18n.tr('Cloud drive support is not installed. Update Quickintosh to install the required components.');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary;wrapMode:Text.WordWrap}
+  Text {Layout.fillWidth:true;visible:root.data.available===false;text:I18n.tr('Cloud drive support is not installed. Update YEMI SHELL to install the required components.');font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary;wrapMode:Text.WordWrap}
   Text {Layout.fillWidth:true;visible:root.data.fuse===false;text:I18n.tr(Strings.error('cloud_fuse_unavailable'));font.family:'SF Pro Text';font.pixelSize:12;color:Theme.textSecondary;wrapMode:Text.WordWrap}
   SettingsCard {
    visible:SettingsPreferences.servers.length>0

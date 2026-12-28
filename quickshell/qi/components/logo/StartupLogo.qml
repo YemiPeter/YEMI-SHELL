@@ -16,7 +16,7 @@ LogoMark {
     tint: Catalog.startupColor(options)
     FileView {
         id: saved
-        path: Quickshell.env("HOME") + "/.config/quickintosh/shell-config.json"
+        path: Quickshell.env("HOME") + "/.config/yemi-shell/shell-config.json"
         blockLoading: true
         printErrors: false
     }

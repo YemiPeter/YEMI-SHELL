@@ -1,13 +1,13 @@
 # Island dashboard: what is left (owner's list, 2026-12-24)
 
-The owner's working list for rosa's island (the Quickintosh-style dashboard island). Work goes one item at
+The owner's working list for rosa's island (the YEMI-SHELL-style dashboard island). Work goes one item at
 a time: a preview first, the owner's OK, then the build, a live recording, and a tick here. When one item
 is done, the next one is proposed from this list.
 
 ## The plan after the island (owner, 2026-12-26)
 
 v1.0.0-beta.2 is the island release, not finished yet. The order from here: (1) finish the island (this list),
-(2) the whole Quickintosh desktop environment, (3) redesign Settings, (4) back to the original pill bar and its
+(2) the whole Mac-style desktop, (3) redesign Settings, (4) back to the original pill bar and its
 redesign. Then the setup is complete.
 
 ## The one design for the whole island
@@ -204,7 +204,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 
 - [ ] **Rename everything.** The shell is the owner's own now: remove the borrowed names (Rosa, Quickintosh and the
       others) from files, folders, settings and words on screen. Quickintosh was only a reference and a starting
-      framework.
+      framework. **Quickintosh: done 2026-12-28** (`qi/tools/rename.py`; only the licence credits keep it). Left: Rosa,
+      latto, pibble, NotchBar.
 - [ ] **Three styles, kept apart.** (1) The **pill**: the owner's original, very first YEMI-Shell. (2) The **single
       island**: the island only, no left or right bars (ported). (3) The **Mac-style desktop**: the full desktop with
       the dynamic island and the empty left and right bars the owner will redo in their own style (ported; worked on
