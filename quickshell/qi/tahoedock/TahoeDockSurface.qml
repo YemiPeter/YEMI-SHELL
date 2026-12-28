@@ -32,7 +32,6 @@ Scope {
    WorkspaceOverviewState.showWindow(address)
    return
   }
-  if (StageManagerState.selectAddress(address)) return
   for(const entry of entries)for(const w of entry.instances || [])
    if(w.address===address && WindowManager.rank(w.wsName)){WindowManager.request(address,true);return}
   send({action:'focusWindow',address:address,candidates:candidates || []})}

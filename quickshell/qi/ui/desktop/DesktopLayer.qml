@@ -421,7 +421,7 @@ onWheel: function(event) {
             }
 
             Repeater {
-                model: WidgetState.showDesktopIcons && (!SettingsPreferences.stageManager.enabled || SettingsPreferences.stageManager.desktopItems) ? DesktopFiles.model:null
+                model: WidgetState.showDesktopIcons ? DesktopFiles.model:null
 
                 delegate: DesktopIcon {
                     id: icon

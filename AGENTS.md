@@ -184,7 +184,8 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 - The Mac style has one launcher (`modules/island/launcher`, docs/LAUNCHER.md) and no widgets panel (owner, 2026-12-28): Quickintosh's
   Spotlight and widgets are in `attic/old-launcher` and `attic/old-widgets`; `tests/test_attic.py` keeps them out, and also its
   notification side panel, AI chat window and second Alt+Tab (`old-notification-panel`, `old-ai`, `old-switcher`), Quick Note, action ring, selected-text menu and power window (`old-quick-note`,
-  `old-action-ring`, `old-selection-menu`, `old-power-window`). The wallpaper layer and
+  `old-action-ring`, `old-selection-menu`, `old-power-window`),
+  and, packed for later, Stage Manager and hot corners (`stage-manager`, `hot-corners`; docs/FEATURES.md, section 8). The wallpaper layer and
   the clipboard record that sat inside Spotlight are in `qi/yemi/desktop/`.
 - Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
   whole config if a key combination is bound twice.

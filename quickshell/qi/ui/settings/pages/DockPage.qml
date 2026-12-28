@@ -16,7 +16,6 @@ ContentPage {
     ContentSection {
         id: desktopOptions
         title: I18n.tr("Windows & Apps")
-        readonly property var prefs: SettingsPreferences.stageManager
         readonly property string http: "x-scheme-handler/http"
         readonly property var browsers: (SettingsState.data.apps?.apps || []).filter(a => a.browser)
         readonly property int browserIndex: browsers.findIndex(a => a.id === SettingsState.data.apps?.defaults?.[http])
@@ -42,20 +41,6 @@ ContentPage {
         }
         RowLayout {
             Layout.fillWidth: true
-            ConfigSwitch {
-                text: "Stage Manager"
-                checked: desktopOptions.prefs.enabled
-                onToggled: v => desktopOptions.prefs.enabled = v
-            }
-            TahoeButton {
-                objectName: "customize-stage"
-                property bool dialogVisible: customize.visible
-                text: I18n.tr("Customize…")
-                onClicked: customize.present()
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
             CFText { text: I18n.tr("Default web browser"); Layout.fillWidth: true; wrapMode: Text.WordWrap; font.pixelSize: 13 }
             TahoeCombo {
                 Layout.maximumWidth: 230
@@ -75,10 +60,6 @@ ContentPage {
                     if (browser) SettingsState.change("default-app", {mime: desktopOptions.http, app: browser.id})
                 }
             }
-        }
-        StageManagerDialog {
-            id: customize
-            owner: desktopOptions
         }
     }
     ContentSection{title:I18n.tr("Dock")
@@ -249,5 +230,4 @@ ConfigSwitch {
 
     
 
-    HotCornersSettings{Layout.topMargin:0;Layout.bottomMargin:0}
 }

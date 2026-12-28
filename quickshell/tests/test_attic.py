@@ -1,6 +1,6 @@
 """What the owner had taken off the Mac desktop (2026-12-28) stays off: the imported widgets panel, app launcher
 (Spotlight), notification side panel, AI chat window, second Alt+Tab, Quick Note, action ring, menu on selected
-text and old power confirmation window. They are kept in quickshell/attic and nothing in the shell may refer to them.
+text and old power confirmation window. Stage Manager and hot corners are packed there for later. They are kept in quickshell/attic and nothing in the shell may refer to them.
     python3 -m unittest discover -s quickshell/tests -v"""
 import json, os, pathlib, re, subprocess, tempfile, unittest
 
@@ -11,7 +11,8 @@ PIECES = {"old-launcher": "ui/topbar/statusarea/spotlight/SpotlightWindow.qml", 
           "old-notification-panel": "ui/topbar/statusarea/notifcenter/NotifCenter.qml",
           "old-ai": "ui/topbar/statusarea/ai/AiWindow.qml", "old-switcher": "ui/switcher/WindowSwitcher.qml",
           "old-quick-note": "components/QuickNote.qml", "old-action-ring": "island-shelf/ActionRing.qml",
-          "old-selection-menu": "island-shelf/SelectionActions.qml", "old-power-window": "ui/topbar/menubar/applemenu/PowerConfirmWindow.qml"}
+          "old-selection-menu": "island-shelf/SelectionActions.qml", "old-power-window": "ui/topbar/menubar/applemenu/PowerConfirmWindow.qml",
+          "stage-manager": "workspaceoverview/StageManager.qml", "hot-corners": "components/HotCorners.qml"}
 
 
 def kept(piece):
@@ -83,13 +84,20 @@ class Attic(unittest.TestCase):
             self.assertNotIn(gone, text)
         self.assertIn("ringCatalogue", text)  # the island's favourites are picked from it
 
-    def test_hot_corners_offer_only_what_is_there(self):
-        text = pathlib.Path(QI, "components/HotCornersSettings.qml").read_text(encoding="utf-8")
-        ids, labels = (re.findall(r"'([^']+)'", re.search(r"property var %s:\[([^\]]*)" % n, text)[1]) for n in ("ids", "labels"))
-        self.assertEqual(len(ids), len(labels))
+    def test_mission_control_kept_its_shortcuts(self):
+        # they sat inside Stage Manager's file
+        keys = pathlib.Path(QI, "yemi/desktop/MissionKeys.qml").read_text(encoding="utf-8")
+        state = pathlib.Path(QI, "services/WorkspaceOverviewState.qml").read_text(encoding="utf-8")
+        for name, call in (("mission-control", "toggle()"), ("mission-open", "open()"), ("mission-close", "close()"),
+                           ("app-expose", "openApp([])"), ("space-next", "step(1)"), ("space-previous", "step(-1)")):
+            self.assertRegex(keys, r'name: "%s";.*onPressed: WorkspaceOverviewState\.%s }' % (name, re.escape(call)))
+            self.assertIn("function " + call.split("(")[0] + "(", state)
         root = pathlib.Path(QI, "yemi/YemiShellRoot.qml").read_text(encoding="utf-8")
-        for i in ids[1:]:
-            self.assertIn('action==="%s"' % i, root)
+        self.assertEqual(root.count("YemiDesktop.MissionKeys {}"), 1)
+
+    def test_packed_ones_have_no_row_in_settings(self):
+        for rel in ("ui/settings/pages/DockPage.qml", "settingsapp/catalog.json"):
+            self.assertNotRegex(pathlib.Path(QI, rel).read_text(encoding="utf-8"), r"Stage ?Manager|stageManager|Hot ?Corners")
 
     def test_only_what_is_left_is_asked_for(self):
         # asking a trimmed service for something it no longer has is silent in QML

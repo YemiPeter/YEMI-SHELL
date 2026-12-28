@@ -4982,7 +4982,8 @@ patch('island-shelf/ShelfIcon.qml', alarmpicture)
 # them and leaves the choice to whoever runs it.
 ATTIC = os.path.join(os.path.dirname(QI), 'attic')
 for piece in ('old-bar', 'old-launcher', 'old-widgets', 'old-notification-panel', 'old-ai', 'old-switcher',
-              'old-quick-note', 'old-action-ring', 'old-selection-menu', 'old-power-window'):
+              'old-quick-note', 'old-action-ring', 'old-selection-menu', 'old-power-window',
+              'stage-manager', 'hot-corners'):
     top = os.path.join(ATTIC, piece, 'qi')
     for d, _, names in os.walk(top):
         for n in names:
@@ -5383,6 +5384,18 @@ patch('island-shelf/WidgetLibrary.qml', cuts(("  {key:'selection',", '\n'), ("  
 patch('island-shelf/backend.py', cuts(("            if 'selectionActionsEnabled' in values:", '\n'), ("            if 'ringCount' in values:", '\n'),
     ("            if 'ringActions' in values:", '\n')))
 patch('components/HotCornersSettings.qml', cuts(("'quickNote',", "'quickNote',"), ("'Quick Note',", "'Quick Note',")))
+
+# The owner, 2026-12-28: Stage Manager and hot corners "are nice features to add. But just keep all this one for later. Pack them so that they
+# won't be running in the background". Both wait in attic/ (docs/FEATURES.md, section 8). Mission Control's shortcuts, which sat in Stage
+# Manager's file, are in yemi/desktop/MissionKeys.qml. The saved options of both stay declared, so nothing the owner set is lost.
+patch('ui/settings/pages/DockPage.qml', cuts(
+    ('        readonly property var prefs: SettingsPreferences.stageManager', '\n'),
+    ('        RowLayout {\n            Layout.fillWidth: true\n            ConfigSwitch {\n                text: "Stage Manager"', '\n        }\n'),
+    ('        StageManagerDialog {', '\n        }\n'),
+    ('    HotCornersSettings{', '\n')))
+patch('ui/desktop/DesktopLayer.qml', cutout(' && (!SettingsPreferences.stageManager.enabled', '.desktopItems)'))
+patch('tahoedock/TahoeDockSurface.qml', cutout('  if (StageManagerState.selectAddress(address)) return', '\n'))
+patch('settingsapp/catalog.json', cuts(('   "Stage Manager",', '\n'), ('   "Windows & Apps",\n   "Customize…",', '\n', '   "Windows & Apps",\n')))
 
 # (kept last, so every change above is checked)
 if fails:

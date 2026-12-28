@@ -140,17 +140,6 @@ Scope {
         onCaptured: QsServices.BarControls.close()
     }
     ScreenEdges{enabled:appRoot.interfaceShown && !lockScreen.locked}
-    HotCorners{
-        enabled:appRoot.interfaceShown && !lockScreen.locked
-        onActionRequested:action=>{
-            if(lockScreen.locked)return
-            if(action==="launchpad")LauncherState.openApplications()
-            else if(action==="clipboard")IslandSvc.IslandState.toggleRequested("clipboard")
-            else if(action==="focus")NotifService.dndEnabled=!NotifService.dndEnabled
-            else if(action==="lock")lockScreen.lock()
-            else if(action==="sleep")Quickshell.execDetached(["hyprctl","dispatch","dpms","off"])
-        }
-    }
     RosaIntegration {
         id: rosaIsland
         enabled: !appRoot.startupCovered && appRoot.interfaceShown && appRoot.riceBarVisible && ShellConfig.options.topbar.notchVisible
@@ -371,7 +360,8 @@ Scope {
     LazyLoader { id: bootDock; activeAsync: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {} }
     // YEMI-Shell: no second Alt+Tab, notification panel or AI window (owner, 2026-12-28; attic/). Alt+Tab is modules/altswitcher
     WorkspaceOverview { id: missionControl }
-    StageManager {}
+    // YEMI-Shell: Stage Manager and hot corners are packed away for later (owner, 2026-12-28; attic/)
+    YemiDesktop.MissionKeys {}
     // YEMI-Shell: no Spotlight and no widgets panel (owner, 2026-12-28; attic/old-launcher, attic/old-widgets)
     YemiDesktop.WallpaperLayer {}
     YemiDesktop.ClipboardRecord {}

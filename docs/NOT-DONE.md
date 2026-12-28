@@ -92,8 +92,9 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
 - [x] Quick Note, the action ring, the menu on selected text and the old power confirmation window are off (owner, 2026-12-28: "remove the
   rest"), kept in `quickshell/attic/`. `tests/test_attic.py`. The ring and the text menu come back as the very last extras
   (`docs/FEATURES.md`, section 8).
-- [ ] Stage Manager and hot corners stay, both switched off: the owner asked what they are and decides. Also with no button: the hidden
-  music panel (it has Super+M) and the drag basket.
+- [x] Stage Manager and hot corners are packed away too, so nothing of them runs (owner, 2026-12-28: "nice features to add. But just keep
+  all this one for later"). Mission Control's shortcuts sat in Stage Manager's file; they are in `qi/yemi/desktop/MissionKeys.qml` now.
+- [ ] Still loaded with no button: the hidden music panel (it has Super+M) and the drag basket.
 - [ ] Python helpers beside the shell take about 108 MB together; `islandd` (Rust) takes about 1 MB per job. Rewriting them in Rust, the
   biggest first, is what Rust could save here (the owner asked). The windows and animations are QML, drawn by Qt.
 

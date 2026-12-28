@@ -136,3 +136,6 @@ this". Not before, and the owner gives the design first.
 
 - [ ] **Action ring:** the circle of shortcuts around the mouse. Kept in `quickshell/attic/old-action-ring/`.
 - [ ] **Text-selection menu:** Copy, Translate and Search next to selected text. Kept in `quickshell/attic/old-selection-menu/`.
+- [ ] **Stage Manager:** the window in use in the middle, the others as small pictures down the left side. Packed in
+  `quickshell/attic/stage-manager/` (its README says how to bring it back).
+- [ ] **Hot corners:** push the mouse into a corner of the screen to do something. Packed in `quickshell/attic/hot-corners/` (same).

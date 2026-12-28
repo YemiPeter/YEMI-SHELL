@@ -65,12 +65,10 @@ class QiSafety(unittest.TestCase):
         "emoji/paste.py": "pastes the emoji the user picked",
         "services/GeneralState.qml": "edits an autostart .desktop file only when the user switches that login item",
         "quicklook/backend.py": "places the Quick Look window the user opened",
-        "services/StageManagerState.qml": "focuses the window the user picks in Stage Manager",
         "tahoedock/TahoeDockSurface.qml": "unhides a window the user clicks in the dock (no-op without their window manager)",
         "tahoedock/special-toggle.sh": "toggles a special workspace when the user clicks a notification for a window in it",
         "ui/dock/Dock.qml": "focuses or launches what the user clicks in the dock",
         "yemi/notchevents/notchevents.js": "the updates card's Update key (owner's tap) opens kitty, which shows sudo pacman -Syu and runs it only after Enter; the owner types the password",
-        "yemi/YemiShellRoot.qml": "hot corner 'sleep' (dpms off) and the power menu (power off, restart, log out) run only on the user's action and confirmation",
     }
 
     def test_system_commands_are_reviewed(self):
