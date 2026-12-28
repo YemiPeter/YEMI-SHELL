@@ -128,3 +128,11 @@ exactly as it is.
   design values and pictures carry over): file shelf, screen time, idle modes (clock / thin line / hidden for OLED),
   hide under fullscreen, equaliser bars, quick controls tab.
 - **Open choice:** floating island (8 px below the top edge) or attached notch (flush, curved shoulders, like PixelPerch).
+
+## 8. The very last extras (owner, 2026-12-28)
+
+Only when the polishing, the bug fixing, the review and the testing are all done: "when we just want to add extra features, then we had
+this". Not before, and the owner gives the design first.
+
+- [ ] **Action ring:** the circle of shortcuts around the mouse. Kept in `quickshell/attic/old-action-ring/`.
+- [ ] **Text-selection menu:** Copy, Translate and Search next to selected text. Kept in `quickshell/attic/old-selection-menu/`.

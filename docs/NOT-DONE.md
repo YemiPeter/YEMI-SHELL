@@ -90,7 +90,8 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
 - [ ] The old search's list `~/.cache/yemi-shell/spotlight_file_index.txt` is no longer written or read; it can be deleted (owner's OK).
 - [ ] The wallpaper is drawn twice: by skwd (`skwd-paper`) and by `WallpaperLayer.qml` right above it. One would do; which one is the owner's call.
 - [x] Quick Note, the action ring, the menu on selected text and the old power confirmation window are off (owner, 2026-12-28: "remove the
-  rest"), kept in `quickshell/attic/`. `tests/test_attic.py`.
+  rest"), kept in `quickshell/attic/`. `tests/test_attic.py`. The ring and the text menu come back as the very last extras
+  (`docs/FEATURES.md`, section 8).
 - [ ] Stage Manager and hot corners stay, both switched off: the owner asked what they are and decides. Also with no button: the hidden
   music panel (it has Super+M) and the drag basket.
 - [ ] Python helpers beside the shell take about 108 MB together; `islandd` (Rust) takes about 1 MB per job. Rewriting them in Rust, the
