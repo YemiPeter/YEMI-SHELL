@@ -40,15 +40,15 @@ Item {
         // the lighter layer behind
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
             ShapePath { strokeColor: "transparent"; fillColor: Qt.alpha(Qt.lighter(cb.hue, 1.35), 0.42)
-                PathPolyline { path: cb.surface(Math.min(1, cb.lv + 0.05), cb.slow + 1.7, 70, cb.amp + 0.8) } } }
+                PathPolyline { path: cb.visible ? cb.surface(Math.min(1, cb.lv + 0.05), cb.slow + 1.7, 70, cb.amp + 0.8) : [] } } }
         // the liquid: deep enough for the white clock to read on it, darker at the bottom; only its surface glows
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
             ShapePath { strokeColor: "transparent"
                 fillGradient: LinearGradient { x1: 0; y1: cb.height * (1 - cb.lv); x2: 0; y2: cb.height
                     GradientStop { position: 0; color: Qt.darker(cb.hue, 1.25) } GradientStop { position: 1; color: Qt.darker(cb.hue, 2.5) } }
-                PathPolyline { path: cb.surface(cb.lv, cb.phase, 90, cb.amp) } }
+                PathPolyline { path: cb.visible ? cb.surface(cb.lv, cb.phase, 90, cb.amp) : [] } }
             ShapePath { strokeColor: Qt.lighter(cb.hue, 1.35); strokeWidth: 1.4; fillColor: "transparent"
-                PathPolyline { path: cb.crest(cb.lv, cb.phase, 90, cb.amp) } } }
+                PathPolyline { path: cb.visible ? cb.crest(cb.lv, cb.phase, 90, cb.amp) : [] } } }
         // bubbles rising at the two sides, clear of the clock, and popping at the top
         Repeater { model: 10
             Rectangle { required property int index

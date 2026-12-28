@@ -38,6 +38,7 @@ Item {
         for (var i = 1; i <= n; i++) { var a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; pts.push(Qt.point(cx + r * Math.cos(a), cy + r * Math.sin(a))); }
     }
     readonly property var outline: {
+        if (!rim.alive) return []; // YEMI-Shell: hidden rim
         var x0 = rim.inset, y0 = rim.inset, x1 = rim.inset + rim.boxW, y1 = rim.inset + rim.boxH, r = rim.r, p = [];
         if (rim.flatTop) {
             p.push(Qt.point(x0, y0)); p.push(Qt.point(x0, y1 - r));

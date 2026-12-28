@@ -11,6 +11,7 @@ import qs.qi.rosa.services
 import "../../yemi/notchosd" as NotchOsd
 import "../../yemi/notchpower" as NotchPower
 import "../../yemi/notchnotifpop" as NotchNotifPop
+import "../../yemi/notchnotifpop/notifpop.js" as NotifPopJs
 import "../../yemi/notchevents" as NotchEvents
 import "../../../singletons" as QsSingletons
 
@@ -34,6 +35,10 @@ Item {
     property bool notifCritical: false
     readonly property real want: card.item && card.item.wantH !== undefined ? card.item.wantH : 0
     readonly property real wantW: card.item && card.item.wantW !== undefined ? card.item.wantW : 0
+    // YEMI-Shell: notif guess: the arriving card's size until it has loaded
+    readonly property string popLook: NotifPopJs.look(QsSingletons.Flags.islandNotifPop)
+    readonly property real guessW: NotifPopJs.width(body.popLook, body.popLook !== "glance")
+    readonly property real guessH: NotifPopJs.guess(body.popLook)
     property var notifLive: null
     property bool notifTools: false
     property bool notifReplying: false

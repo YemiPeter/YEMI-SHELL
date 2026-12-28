@@ -17,6 +17,7 @@ cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
 import "qi/yemi/notchnotifpop" as NP
+import "qi/yemi/notchnotifpop/notifpop.js" as PJ
 import "qi/yemi/notchevents" as NE
 import "singletons" as QsSingletons
 ShellRoot {
@@ -97,6 +98,7 @@ ShellRoot {
         },
         () => {
             if (shown("popReply") || !shown("popOpen")) bad.push("mail shows Open, not a reply box");
+            if (Math.abs(pop.wantH - PJ.guess("drop")) > 2) bad.push("a one-line card is " + pop.wantH + ", the guess " + PJ.guess("drop"));
             if (shown("popMore")) bad.push("more pill for one");
             find(pop, "popFront").open();
         },
@@ -190,7 +192,7 @@ o="$qs_root/qi/rosa/overlays"
 grep -qF "'notif' /* YEMI-Shell: notif pop */" "$qs_root/qi/island-shelf/ActivityData.qml" \
   && grep -qF 'NotchNotifPop.NotifPop {' "$o/IslandBody.qml" \
   && grep -qF 'onNotifClear: { win.hub.dropNotif(); win.hub.dismiss() }' "$o/IslandWindow.qml" \
-  && grep -qF 'body.wantW + 24 /* YEMI-Shell: notif pop */' "$o/IslandWindow.qml" \
+  && grep -qF '(body.wantW > 0 ? body.wantW : body.guessW) + 24 /* YEMI-Shell: notif pop */' "$o/IslandWindow.qml" \
   || { echo "rosa's island is not patched for the notification pop-up (run qi/tools/qi-yemi.py)"; fail=1; }
 grep -qF "const destination='island'" "$qs_root/qi/ui/topbar/statusarea/notifcenter/NotifService.qml" \
   || { echo "notifications are not sent to rosa's island"; fail=1; }

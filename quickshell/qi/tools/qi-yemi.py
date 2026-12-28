@@ -4830,6 +4830,57 @@ def barbuttonscard(s):
     return s
 
 patch('ui/settings/pages/TopBarPage.qml', barbuttonscard)
+# 2026-12-28 (owner: a squiggle, "kind of lag", in the split second before the pill turns into a notification). Three causes:
+# 1. every resting face (recording, charging, meeting...) followed the pill's height while hidden, so each step of the morph
+#    laid all their text out again. A hidden face keeps the resting height now.
+def pillhiddenfaces(s):
+    if 'YEMI-Shell: hidden faces' in s: return s
+    s, n = re.subn(r'h: pill\.height\n((?:(?!NotchRest\.)[\s\S])*?)( +)opacity: (pill\.[^?\n]+?) \? 1 : 0\n',
+                   lambda m: 'h: visible || ' + m[3] + ' ? pill.height : 38 // YEMI-Shell: hidden faces\n' + m[1] + m[2] + 'opacity: ' + m[3] + ' ? 1 : 0\n', s)
+    assert n == 14 and 'h: pill.height\n' not in s, 'hidden faces %d' % n
+    return s
+
+patch('rosa/overlays/IslandPill.qml', pillhiddenfaces)
+
+# the same for the progress rim: its outline is only worked out while it is drawn
+def rimhidden(s):
+    if 'YEMI-Shell: hidden rim' in s: return s
+    old = '    readonly property var outline: {\n'
+    assert s.count(old) == 1, 'hidden rim'
+    return s.replace(old, old + '        if (!rim.alive) return []; // YEMI-Shell: hidden rim\n')
+
+patch('rosa/overlays/IslandRim.qml', rimhidden)
+
+# 2. the card loads a moment after the island starts to grow; until then it had no size, so the island thinned to an empty
+#    strip and only then dropped down. It aims for the usual card (body.guessW, guessH) until the real one is measured.
+def notifguess(s):
+    if 'YEMI-Shell: notif guess' in s: return s
+    old = '    readonly property real wantW: card.item && card.item.wantW !== undefined ? card.item.wantW : 0\n'
+    assert s.count(old) == 1 and s.count('import "../../yemi/notchnotifpop" as NotchNotifPop\n') == 1, 'notif guess'
+    s = s.replace('import "../../yemi/notchnotifpop" as NotchNotifPop\n', 'import "../../yemi/notchnotifpop" as NotchNotifPop\nimport "../../yemi/notchnotifpop/notifpop.js" as NotifPopJs\n')
+    return s.replace(old, old +
+        '    // YEMI-Shell: notif guess: the arriving card\'s size until it has loaded\n'
+        '    readonly property string popLook: NotifPopJs.look(QsSingletons.Flags.islandNotifPop)\n'
+        '    readonly property real guessW: NotifPopJs.width(body.popLook, body.popLook !== "glance")\n'
+        '    readonly property real guessH: NotifPopJs.guess(body.popLook)\n')
+
+patch('rosa/overlays/IslandBody.qml', notifguess)
+
+# 3. a squeeze and a bump just before opening; a notification goes straight into the morph.
+def notifmorph(s):
+    if 'YEMI-Shell: notif morph' in s: return s
+    def one(old, new, what):
+        nonlocal s
+        assert s.count(old) == 1, 'notif morph ' + what
+        s = s.replace(old, new)
+    one('? body.want + 24 /* YEMI-Shell: notif pop */', '? (body.want > 0 ? body.want : body.guessH) + 24 /* YEMI-Shell: notif pop */', 'height')
+    one('win.wideKind === "notif" && body.wantW > 0 ? body.wantW + 24 /* YEMI-Shell: notif pop */',
+        'win.wideKind === "notif" ? (body.wantW > 0 ? body.wantW : body.guessW) + 24 /* YEMI-Shell: notif pop */', 'width')
+    one('if (IslandConfig.s("anticipate") && win.hub.kind !== "osd" &&', 'if (IslandConfig.s("anticipate") && win.hub.kind !== "osd" && win.hub.kind !== "notif" /* YEMI-Shell: notif morph */ &&', 'squeeze')
+    one('                return;\n            win.bump();\n', '                return;\n            if (win.hub.kind !== "notif") win.bump();\n', 'bump')
+    return s
+
+patch('rosa/overlays/IslandWindow.qml', notifmorph)
 
 # (kept last, so every change above is checked)
 if fails:

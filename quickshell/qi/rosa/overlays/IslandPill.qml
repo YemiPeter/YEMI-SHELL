@@ -480,7 +480,7 @@ Item {
                 objectName: "recordFace"
                 anchors.centerIn: parent
                 width: implicitWidth
-                h: pill.height
+                h: visible || pill.recordShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestRecord
                 beside: pill.songToo
                 secs: Recorder.elapsed
@@ -497,7 +497,7 @@ Item {
                 objectName: "micCamFace"
                 anchors.centerIn: parent
                 width: implicitWidth
-                h: pill.height
+                h: visible || pill.micCamShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestMicCam
                 cam: Native.MicCam.info.cam
                 mic: Native.MicCam.info.mic
@@ -517,7 +517,7 @@ Item {
                 objectName: "progressFace"
                 anchors.centerIn: parent
                 width: implicitWidth
-                h: pill.height
+                h: visible || pill.progressShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestProgress
                 job: Native.Progress.job
                 accent: QsSingletons.Theme.vermLit
@@ -532,7 +532,7 @@ Item {
                 objectName: "waitingFace"
                 anchors.centerIn: parent
                 width: implicitWidth
-                h: pill.height
+                h: visible || pill.waitingShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestWaiting
                 items: Native.Waiting.items
                 accent: QsSingletons.Theme.vermLit
@@ -548,7 +548,7 @@ Item {
                 objectName: "awakeFace"
                 anchors.centerIn: parent
                 width: implicitWidth
-                h: pill.height
+                h: visible || pill.awakeShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestAwake
                 left_ms: Native.KeepAwake.restLeft
                 total: Native.KeepAwake.restTotal
@@ -565,7 +565,7 @@ Item {
                 objectName: "dndFace"
                 anchors.centerIn: parent
                 width: implicitWidth
-                h: pill.height
+                h: visible || pill.dndShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestDnd
                 held: Dnd.held
                 accent: QsSingletons.Theme.vermLit
@@ -579,7 +579,7 @@ Item {
                 id: heatFace
                 objectName: "heatFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.hotShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestHot
                 temp: QsSvcBt.Heat.temp
                 rpm: QsSvcBt.Heat.rpm
@@ -596,7 +596,7 @@ Item {
                 id: chargeFace
                 objectName: "chargeFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.chargeShown || pill.lowShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: pill.lowShown ? QsSingletons.Flags.islandRestLow : QsSingletons.Flags.islandRestCharge
                 mode: pill.lowShown ? "low" : "charge"
                 secsToEmpty: RestUP.UPower.displayDevice ? RestUP.UPower.displayDevice.timeToEmpty : 0
@@ -614,7 +614,7 @@ Item {
                 id: meetingFace
                 objectName: "meetingFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.meetingShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestMeeting
                 title: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.title : ""
                 link: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.link : ""
@@ -629,7 +629,7 @@ Item {
                 id: pomodoroFace
                 objectName: "pomodoroFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.pomoShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestPomodoro
                 phase: Native.PomodoroState.t.currentPhase
                 secs: Native.PomodoroState.t.remainingSeconds
@@ -648,7 +648,7 @@ Item {
                 id: stopwatchFace
                 objectName: "stopwatchFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.stopwatchShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestStopwatch
                 secs: pill.stopwatchShown ? Timers.left(Timers.soonest) : 0
                 running: !!Timers.soonest && Timers.soonest.running
@@ -664,7 +664,7 @@ Item {
                 id: timerFace
                 objectName: "timerFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.timerShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestTimer
                 secsLeft: Timers.soonest ? Timers.left(Timers.soonest) : 0
                 level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
@@ -683,7 +683,7 @@ Item {
                 id: musicFace
                 objectName: "musicFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.musicShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestMusic
                 art: Native.MprisState.artUrl || Media.art   // the full-size cover when there is one
                 songTitle: Media.title
@@ -702,7 +702,7 @@ Item {
                 id: restFace
                 objectName: "restFace"
                 anchors.centerIn: parent
-                h: pill.height
+                h: visible || pill.restShown ? pill.height : 38 // YEMI-Shell: hidden faces
                 look: QsSingletons.Flags.islandRestClock
                 now: tick.date
                 showTime: QsSingletons.Flags.islandShowsTime

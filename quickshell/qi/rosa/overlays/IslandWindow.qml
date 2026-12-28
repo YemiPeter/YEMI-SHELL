@@ -286,7 +286,7 @@ PanelWindow {
             win.previousKind=win.hub.kind;
             if (win.hub.kind === "")
                 return;
-            win.bump();
+            if (win.hub.kind !== "notif") win.bump();
             if (!IslandConfig.s("autoWide") || !win.bigEvent)
                 return;
             win.forced = true;
@@ -430,7 +430,7 @@ PanelWindow {
         function onWideChanged() {
             if (win.wide) {
                 if(!hiddenEventReveal.allowExpansion || idleVisibility.progress<.985 || win.presentationProgress<.985){win.opened=false;return}
-                if (IslandConfig.s("anticipate") && win.hub.kind !== "osd" && !win.big && win.visible && birth.value > 0.9) {
+                if (IslandConfig.s("anticipate") && win.hub.kind !== "osd" && win.hub.kind !== "notif" /* YEMI-Shell: notif morph */ && !win.big && win.visible && birth.value > 0.9) {
                     windup.target = 1;
                     windupHold.restart();
                 } else {
@@ -651,7 +651,7 @@ PanelWindow {
               : win.wideKind === "media" ? IslandConfig.s("mediaHeight")
               : win.wideKind === "jarvis" ? Math.max(IslandConfig.s("wideHeight"), body.want)
               : win.wideKind === "notif"
-              ? body.want + 24 /* YEMI-Shell: notif pop */
+              ? (body.want > 0 ? body.want : body.guessH) + 24 /* YEMI-Shell: notif pop */
               : IslandConfig.s("wideHeight") + (win.notifTools ? 40 : 0)
         Component.onCompleted: wideTall.land()
     }
@@ -662,7 +662,7 @@ PanelWindow {
         response: win.bigMotion ? 0.32 : 0.28
         damping: win.bigMotion ? 1.0 : 0.74
         epsilon: 0.25
-        target: pill.newEvent ? (body.wantW > 0 ? body.wantW : 320):win.wideKind === "notif" && body.wantW > 0 ? body.wantW + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
+        target: pill.newEvent ? (body.wantW > 0 ? body.wantW : 320):win.wideKind === "notif" ? (body.wantW > 0 ? body.wantW : body.guessW) + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
         Component.onCompleted: wideSpan.land()
     }
 

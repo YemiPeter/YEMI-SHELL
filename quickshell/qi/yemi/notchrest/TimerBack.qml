@@ -27,13 +27,13 @@ Item {
         // the lighter layer behind, slower, a little ahead
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
             ShapePath { strokeColor: "transparent"; fillColor: Qt.alpha("#ffb870", 0.45)
-                PathPolyline { path: { var p = NC.pour(tb.width, tb.height, Math.min(1, tb.lv + 0.035), tb.slow + 1.3, 13, 4); var o = p.map(q => Qt.point(q.x, q.y)); o.push(o[0]); return o } } } }
+                PathPolyline { path: { if (!tb.visible) return []; var p = NC.pour(tb.width, tb.height, Math.min(1, tb.lv + 0.035), tb.slow + 1.3, 13, 4); var o = p.map(q => Qt.point(q.x, q.y)); o.push(o[0]); return o } } } }
         // the liquid: flat orange, a little deeper at the start
         Shape { anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
             ShapePath { strokeColor: "transparent"
                 fillGradient: LinearGradient { x1: 0; y1: 0; x2: tb.width; y2: 0
                     GradientStop { position: 0; color: "#e8590c" } GradientStop { position: 1; color: "#ff922b" } }
-                PathPolyline { path: { var p = NC.pour(tb.width, tb.height, tb.lv, tb.phase, 13, 3); var o = p.map(q => Qt.point(q.x, q.y)); o.push(o[0]); return o } } } }
+                PathPolyline { path: { if (!tb.visible) return []; var p = NC.pour(tb.width, tb.height, tb.lv, tb.phase, 13, 3); var o = p.map(q => Qt.point(q.x, q.y)); o.push(o[0]); return o } } } }
         // bubbles drifting up
         Repeater { model: 6
             Rectangle { required property int index
