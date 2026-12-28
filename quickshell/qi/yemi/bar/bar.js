@@ -12,6 +12,20 @@ var GAP = 8;                        // between two things on the bar
 var ZONE = TOP + HEIGHT;            // kept free for windows
 var LINE = 2 * TOP + HEIGHT;        // a strip this high has its middle where the bar has it: the island centres itself in it
 
+// The open apps on the left: 30 for an icon in a strip with 4 around it and 2 between; the app in use may add its name.
+var APP = 30, PAD = 4, SPACE = 2, NAME = 120;
+var CENTRE = 330;                   // half of the screen's middle, kept for the island when it pops up
+function room(screenWidth) { return screenWidth / 2 - CENTRE - SIDE; }
+// Which apps are shown when not all fit: the first ones, the app in use always among them, and a number for the rest.
+function fit(ids, current, width, named) {
+    var n = Math.floor((width - 2 * PAD - (named ? NAME + 16 : 0) + SPACE) / (APP + SPACE));
+    if (ids.length <= n) return { show: ids.slice(), rest: [] };
+    n = Math.max(1, n - 1);         // the number takes a place
+    var show = ids.slice(0, n);
+    if (ids.indexOf(current) >= n) show[n - 1] = current;
+    return { show: show, rest: ids.filter(function (i) { return show.indexOf(i) < 0 }) };
+}
+
 // The connection icon. A cable or a phone that is connected carries the internet before Wi-Fi does, so it wins.
 // kind: "cable", "wifi", "wifi2" (a weak signal: two arcs), and off: drawn faint, nothing is connected.
 function link(wired, wifiOn, active) {

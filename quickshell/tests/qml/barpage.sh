@@ -73,6 +73,7 @@ ShellRoot {
         [40, () => { is("a press on the title", win.route, "island"); tc.mouseClick(text(win.contentItem, "Menu Bar")) }],
         [() => has("barControls"), () => { is("a press on Menu Bar", win.route, "menubar"); for (var v = get("barControls"); v; v = v.parent) if (v.flags) { fl = v.flags; break } }], ["menubar"]],
         // ── the page ──
+        flips("barAppIcons", () => fl.barAppIcons), flips("barAppName", () => fl.barAppName),
         flips("barControls", () => fl.barControls), flips("barBackground", () => fl.barBackground), flips("barAnimated", () => fl.barControlsAnimated),
         flips("barHides", () => opt.menuBar.hideMode === "always" && opt.menuBar.autoHide),
         opens("barDateTime", "bar-datetime", "menubar"), opens("barColours", "bar-colours", "menubar"), opens("barButtons", "bar-controls", "menubar"), [
@@ -109,7 +110,7 @@ ShellRoot {
         [60, () => { is("one left", script.timer.steps.length, 1); is("the last one stays", get("remove").enabled, false); is("it cannot be shorter", get("less").enabled, false); press("event-nothing") }],
         [60, () => { is("another event", get("bigFace").mood, script.nothing.steps[0][0]); is("only what was changed is kept", Object.keys(fl.islandFaceScripts), ["timer"]) }],
         // ── the search ──
-        [20, () => { is("search", [["animated buttons", "menubar"], ["flip tiles", "bar-datetime"], ["your own colour", "bar-colours"], ["what the face does", "island"], ["capsule", "island"]].map(s => list.search(s[0]).some(r => r.id === s[1])), [true, true, true, true, true])
+        [20, () => { is("search", [["open apps", "menubar"], ["animated buttons", "menubar"], ["flip tiles", "bar-datetime"], ["your own colour", "bar-colours"], ["what the face does", "island"], ["capsule", "island"]].map(s => list.search(s[0]).some(r => r.id === s[1])), [true, true, true, true, true, true])
             win.choose({ id: "menubar", term: "Animated buttons" }) }],
         [260, () => { is("a found row's page", win.route, "menubar"); is("it is marked", get("barAnimated").activeFocus, true); var s = text(win.contentItem, "Bar & Island").parent; while (s && s.query === undefined) s = s.parent; kept = s; if (s) s.query = "wifi" }],
         [60, () => { is("the title while searching", has("firstSection"), false); if (kept) kept.query = "" }],

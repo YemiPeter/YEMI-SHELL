@@ -39,6 +39,8 @@ Singleton {
     property string barClockFont: "grotesk"
     property bool barBackground: true
     property bool barControls: true
+    property bool barAppIcons: true
+    property bool barAppName: true
     property bool barControlsAnimated: true
     property var barControlsOff: []
     property var islandFaceScripts: ({})

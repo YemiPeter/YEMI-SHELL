@@ -75,7 +75,8 @@ Keys are read directly from the file by shell scripts too (marked
 | `audioSafeMax` | real | `1.0` | Max volume while the safeguard is on (1.0 = 100%). | modules/pill/MasterAudio.qml<br>services/Audio.qml<br>services/VolumeMonitor.qml |
 | `barLeftVisible` | bool | `true` | Show the left bar pill (workspaces). | modules/bar/Bar.qml<br>modules/pill/BarPills.qml |
 | `barRightVisible` | bool | `true` | Show the right bar pill (network / volume / battery). | modules/bar/Bar.qml<br>modules/pill/BarPills.qml |
-| `barAppIcons` | bool | `true` | Show app icons in the bar. | modules/bar/Bar.qml<br>modules/pill/BarPills.qml |
+| `barAppIcons` | bool | `true` | Show the open apps in the bar: the first bar's icon strip and the left side of the Mac style's bar. Settings → Menu Bar → Open apps. | modules/bar/Bar.qml<br>modules/pill/BarPills.qml<br>quickshell/qi/yemi/bar/Bar.qml |
+| `barAppName` | bool | `true` | The Mac style's bar: the open app in use shows its name. Settings → Menu Bar → App name. | quickshell/qi/yemi/bar/BarApps.qml |
 | `barAppIconTint` | bool | `false` | Tint bar app icons. | modules/bar/components/AppIcons.qml<br>modules/pill/BarPills.qml |
 | `barShadow` | bool | `true` | Drop shadow under bar and pill (Niri only). | modules/bar/Bar.qml<br>modules/bar/components/AppIcons.qml<br>modules/pill/BarPills.qml<br>modules/pill/Pill.qml |
 | `islandDockMode` | string | `"autohide"` | Island dock: `autohide` (shows at the bottom edge) or `always` (windows keep clear). | modules/island/dock/DockWindow.qml<br>modules/island/components/tabs/SettingsTab.qml |

@@ -84,6 +84,7 @@ Singleton {
     property alias barRightVisible: adapter.barRightVisible
     property alias barAppIcons: adapter.barAppIcons
     property alias barAppIconTint: adapter.barAppIconTint
+    property alias barAppName: adapter.barAppName
     property alias barShadow: adapter.barShadow
     property alias barStyle: adapter.barStyle
     property alias islandGlass: adapter.islandGlass
@@ -346,6 +347,7 @@ Singleton {
             property bool barRightVisible: true
             property bool barAppIcons: true
             property bool barAppIconTint: false
+            property bool barAppName: true         // the Mac style: the app in use shows its name
             // Floating drop shadow behind the bar strip, center pill, and app
             // icons so they read as lifted off the wallpaper. Niri-only: the
             // toggle is hidden on Hyprland (see Compositor.qmlShadows).

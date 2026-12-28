@@ -1,6 +1,5 @@
-// YEMI-Shell: the bar beside the island in the Mac style (owner, 2026-12-28; docs/BAR.md). On the right the controls button
-// and the date and time; the left side is empty until the owner has designed it. Its size is in bar.js. The bar that was here
-// before (logo, app menus, tray, a button for each thing) is kept in quickshell/attic/old-bar.
+// YEMI-Shell: the bar beside the island in the Mac style (owner, 2026-12-28; docs/BAR.md). On the left the open apps,
+// on the right the controls button and the date and time. Its size is in bar.js. The bar that was here before (logo, app menus, tray, a button for each thing) is kept in quickshell/attic/old-bar.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -16,6 +15,7 @@ Item {
     id: bar
     property var hostWindow: null
     property var model: null                  // BarModel, shared with the controls panel
+    property var apps: QsServices.RunningApps // the open apps
     property bool overviewVisible: false
     readonly property var screen: hostWindow ? hostWindow.screen : null
     readonly property color ink: TopBarStyle.colorFor(screen, "right")
@@ -28,6 +28,17 @@ Item {
     implicitHeight: B.ZONE
     anchors { top: parent.top; left: parent.left; right: parent.right }
 
+    BarApps {
+        objectName: "bar-apps"
+        x: B.SIDE; y: B.TOP
+        shown: QsSingletons.Flags.barAppIcons
+        apps: bar.apps; barInk: TopBarStyle.colorFor(bar.screen, "left"); mode: TopBarStyle.colorMode
+        room: B.room(bar.width)
+        enabled: !bar.islandOver
+        opacity: bar.away ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
+        onPressed: QsServices.BarControls.close()
+    }
     Row {
         objectName: "bar-right"
         anchors { right: parent.right; rightMargin: B.SIDE }

@@ -5044,7 +5044,7 @@ def barpages(s):
         return dict({'id': id, 'title': title, 'icon': icon}, **more, legacy='../../../yemi/settingspages/' + file, keywords=keywords, terms=terms)
     bar, clock, island = '../settings-png/menubar.png', '../settings-png/datetime.png', '../yemi/settings/island.svg'
     ours = [
-        page('menubar', 'Menu Bar', bar, 'BarPage', 'bar clock barra menus cantos', ['Controls', 'Date and time', 'Background', 'Hide when not in use',
+        page('menubar', 'Menu Bar', bar, 'BarPage', 'bar clock barra menus cantos apps taskbar', ['Open apps', 'App name', 'Controls', 'Date and time', 'Background', 'Hide when not in use',
              'Colours', 'Buttons', 'Animated buttons'], group=3),
         page('bar-datetime', 'Date and time on the bar', clock, 'BarDateTimePage', 'clock date time menu bar design font pill ',
              ['Date', 'Clock', 'Two tones', 'Flip tiles', 'Thin', 'Day badge', 'Two pills', 'No pill', 'Font'], parent='menubar'),

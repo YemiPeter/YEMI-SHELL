@@ -712,6 +712,9 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
   started by `~/.config/hypr/scripts/file-manager.sh`. To fix it the shell should use that script when it exists, or the owner
   picks a default file manager; ask which.
 
+- **The open apps on the bar (2026-12-28), not checked:** a press on a real window (it would move the owner's windows and cursor), two
+  windows of one app, several screens, Niri. The first bar's own strip now reads the same list; seen only through its load test.
+
 ## Next up
 - [ ] Finish the original plan: A to I are done; J and K are on hold for the owner's design. Hand-over notes for the next agent are in `AGENTS.md`
 - [ ] Then your redesigns and new features: see `docs/FEATURES.md` (4 bar designs, launcher from your repos, widgets, music panel as a widget, more pill features)

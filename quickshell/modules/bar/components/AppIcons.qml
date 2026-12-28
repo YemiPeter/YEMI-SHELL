@@ -4,6 +4,7 @@ import Quickshell
 import "../../../config" as QsConfig
 import "../../../singletons" as QsSingletons
 import "../../../compositor" as QsCompositor
+import "../../../services" as QsServices
 
 // Bare running-apps strip for the bar's left cluster — NOT a pill. No
 // background, no border: open apps just stick their icon next to the
@@ -29,199 +30,9 @@ Item {
     readonly property int leftPad: 12 * root.s
     visible: root.appItems.length > 0
 
-    property var _entryCache: ({})
-
-    // One entry per running appId: { appId, icon, toplevels, focused, ws, pos }.
-    // Same derivation approach as the pill Workspaces: direct property reads
-    // so the binding re-evaluates on every open/close/focus change.
-    //
-    // Row order mirrors the workspace dots to the left: an app whose (earliest)
-    // window sits on an earlier workspace comes earlier in the strip. Within one
-    // workspace apps keep the order they appear in the compositor's window list
-    // (stable while they stay open, new windows append), so the row only moves
-    // when a window changes workspace, or an app opens/closes.
-    readonly property var appItems: {
-        void compositor.toplevels;
-        void compositor.activeToplevel;
-        void compositor.workspaces;   // moving a window re-sorts the strip
-
-        var tls = compositor.toplevels || [];
-        var active = compositor.activeToplevel;
-        var isNiri = compositor.isNiri;
-
-        // Workspace position rank: the per-output idx when the backend exposes
-        // one (niri), else the global id (Hyprland). Keyed by the workspace id
-        // the toplevels carry, so the lookup below is shape-agnostic.
-        var wsRank = {};
-        var wss = compositor.workspaces || [];
-        for (var k = 0; k < wss.length; k++) {
-            var ws = wss[k];
-            if (!ws || ws.id === undefined || ws.id === null) continue;
-            wsRank[ws.id] = (ws.idx !== undefined && ws.idx !== null) ? ws.idx : ws.id;
-        }
-
-        var map = {};
-        var order = [];
-        for (var i = 0; i < tls.length; i++) {
-            var tl = tls[i];
-            if (!tl) continue;
-            var appId = appIdFor(tl);
-            if (!appId) continue;
-            if (!map[appId]) {
-                map[appId] = {
-                    appId: appId,
-                    icon: iconFor(appId),
-                    toplevels: [],
-                    focused: false,
-                    // Sort keys: earliest workspace the app occupies, and the
-                    // raw position of its first window (open-order tiebreak).
-                    ws: 1e9,
-                    pos: i
-                };
-                order.push(appId);
-            }
-            var entry = map[appId];
-            entry.toplevels.push(tl);
-            var rank = wsRank[wsIdFor(tl)];
-            if (rank !== undefined && rank < entry.ws)
-                entry.ws = rank;
-            if (!entry.focused && isFocusedTl(tl, active, isNiri))
-                entry.focused = true;
-        }
-
-        var out = [];
-        for (var j = 0; j < order.length; j++)
-            out.push(map[order[j]]);
-        // Workspace order first; a shared workspace keeps opening order so two
-        // apps on the same workspace never swap places on a focus change.
-        out.sort(function (a, b) {
-            if (a.ws !== b.ws) return a.ws - b.ws;
-            if (a.pos !== b.pos) return a.pos - b.pos;
-            return String(a.appId).localeCompare(String(b.appId));
-        });
-        if (QsSingletons.Flags.debug)
-            console.log("[AppIcons] tls=" + tls.length + " apps=" + out.length
-                        + " order=" + out.map(function (e) { return e.appId }).join(","));
-        return out;
-    }
-
-    function appIdFor(tl): string {
-        if (tl && typeof tl.appId === "string" && tl.appId) return tl.appId;
-        if (tl && tl.wayland && typeof tl.wayland.appId === "string" && tl.wayland.appId) return tl.wayland.appId;
-        if (tl && typeof tl.app_id === "string" && tl.app_id) return tl.app_id;
-        if (tl && tl.clazz) return tl.clazz;
-        if (tl && tl.lastIpcObject && tl.lastIpcObject.class) return tl.lastIpcObject.class;
-        return "";
-    }
-
-    // Workspace id for a raw toplevel: niri exposes workspace_id (and at times
-    // a `workspace` object), Hyprland a `workspace` object — and the raw ipc
-    // object carries workspace.id on both the event and the list shape.
-    function wsIdFor(tl): var {
-        if (tl && tl.workspace_id !== undefined && tl.workspace_id !== null) return tl.workspace_id;
-        if (tl && tl.workspace && tl.workspace.id !== undefined && tl.workspace.id !== null) return tl.workspace.id;
-        if (tl && tl.lastIpcObject && tl.lastIpcObject.workspace && tl.lastIpcObject.workspace.id !== undefined)
-            return tl.lastIpcObject.workspace.id;
-        return undefined;
-    }
-
-    function isFocusedTl(tl, active, isNiri): bool {
-        if (!tl || !active) return false;
-        if (isNiri) {
-            if (active.id != null && tl.id != null && String(active.id) === String(tl.id)) return true;
-            return tl.is_focused === true || tl.is_active === true;
-        }
-        if (tl.activated === true) return true;
-        if (active.address && tl.address && String(active.address) === String(tl.address)) return true;
-        return false;
-    }
-
-    // iNiR brand icons (copied to assets/icons) — used as a fallback chain for
-    // appIds that have no desktop-entry/system icon (terminals named after the
-    // distro, AI chats, flatpak, etc.).
+    // What runs, in what order, and a press on an icon: services/RunningApps.qml, shared with the Mac style's bar.
+    readonly property var appItems: QsServices.RunningApps.apps
     readonly property string brandIconsRoot: Qt.resolvedUrl("../../../assets/icons/").toString()
-    readonly property var brandIconMap: ({
-        "arch": "arch-symbolic.svg", "archlinux": "arch-symbolic.svg",
-        "cachyos": "cachyos-symbolic.svg", "cachy": "cachyos-symbolic.svg",
-        "debian": "debian-symbolic.svg", "fedora": "fedora-symbolic.svg",
-        "ubuntu": "ubuntu-symbolic.svg", "endeavouros": "endeavouros-symbolic.svg",
-        "eos": "endeavouros-symbolic.svg", "gentoo": "gentoo-symbolic.svg",
-        "nixos": "nixos-symbolic.svg", "nyarch": "nyarch-symbolic.svg",
-        "linux": "linux-symbolic.svg", "org.gnome.nautilus": "desktop-symbolic.svg",
-        "microsoft": "microsoft-symbolic.svg", "github": "github-symbolic.svg",
-        "flatpak": "flatpak-symbolic.svg",
-        "chatgpt": "openai-symbolic.svg", "openai": "openai-symbolic.svg",
-        "gemini": "google-gemini-symbolic.svg", "deepseek": "deepseek-symbolic.svg",
-        "ollama": "ollama-symbolic.svg", "openrouter": "openrouter-symbolic.svg",
-        "mistral": "mistral-symbolic.svg", "claude": "ai-openai-symbolic.svg",
-        "cloudflare": "cloudflare-dns-symbolic.svg", "warp": "crosshair-symbolic.svg"
-    })
-
-    function brandIconFor(appId): string {
-        var lower = appId ? appId.toLowerCase() : "";
-        // exact, then suffix/prefix containment ("org.arch.…" / "chatgpt-daemon")
-        if (root.brandIconMap[lower] !== undefined)
-            return root.brandIconsRoot + root.brandIconMap[lower];
-        for (var k in root.brandIconMap) {
-            if (lower.indexOf(k) !== -1)
-                return root.brandIconsRoot + root.brandIconMap[k];
-        }
-        return "";
-    }
-
-    function iconFor(appId): string {
-        if (appId in root._entryCache) return root._entryCache[appId];
-        var hit = Quickshell.iconPath(appId, true);
-        var apps = DesktopEntries.applications.values;
-        var lower = appId.toLowerCase();
-        for (var i = 0; i < apps.length; i++) {
-            var e = apps[i];
-            if (e && e.id && e.icon && e.id.toLowerCase() === lower) {
-                hit = Quickshell.iconPath(e.icon, true);
-                break;
-            }
-        }
-        if (!hit || hit === "")
-            hit = root.brandIconFor(appId);
-        root._entryCache[appId] = hit;
-        return hit;
-    }
-
-    // Click: focus this app's window. If the app is already focused and has
-    // more windows, cycle to the next one.
-    function focusApp(appItem): void {
-        var tls = appItem ? appItem.toplevels : [];
-        if (!tls || tls.length === 0) return;
-        var isNiri = compositor.isNiri;
-        var active = compositor.activeToplevel;
-        var idx = -1;
-        for (var i = 0; i < tls.length; i++) {
-            if (isFocusedTl(tls[i], active, isNiri)) { idx = i; break; }
-        }
-        var target;
-        if (idx >= 0 && tls.length > 1)
-            target = tls[(idx + 1) % tls.length];
-        else
-            target = tls[Math.max(idx, 0)];
-        activateTl(target);
-    }
-
-    function activateTl(tl): void {
-        if (!tl) return;
-        if (compositor.isNiri) {
-            // niri requires the --id flag: `focus-window --id <ID>`
-            if (tl.id != null) compositor.dispatch("focus-window --id " + tl.id);
-        } else if (compositor.isHyprland) {
-            if (typeof tl.activate === "function") {
-                tl.activate();
-            } else {
-                var addr = tl.address || (tl.wayland ? tl.wayland.address : "");
-                if (!addr) return;
-                if (addr.indexOf("0x") !== 0) addr = "0x" + addr;
-                compositor.dispatch("focuswindow address:" + addr);
-            }
-        }
-    }
 
     // ── UI: bare icon row, no pill chrome ─────────────────────────────
     Row {
@@ -327,7 +138,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: root.focusApp(cell.app)
+                    onClicked: QsServices.RunningApps.focus(cell.app.appId)
                 }
             }
         }

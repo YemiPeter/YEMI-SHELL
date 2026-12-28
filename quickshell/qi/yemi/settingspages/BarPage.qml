@@ -1,6 +1,5 @@
 // YEMI-Shell: Settings → Menu Bar (owner, 2026-12-28; docs/BAR.md): the bar beside the island. One row per feature; its designs
 // and longer choices are on the page behind the row. Mac style only: the other two have no bar.
-// The bar's left side is not designed yet, so it has no rows here.
 import QtQuick
 import QtQuick.Layouts
 import qs.qi.services
@@ -18,6 +17,20 @@ ContentPage {
     readonly property var flags: QsSingletons.Flags
     readonly property var menuBar: ShellConfig.options.menuBar
 
+    Look.Section {
+        Layout.fillWidth: true
+        title: "Left side"
+        Look.SwitchTile {
+            objectName: "barAppIcons"
+            label: "Open apps"; hint: "One icon for each app that is open"
+            checked: root.flags.barAppIcons; onToggled: on => root.flags.barAppIcons = on
+        }
+        Look.SwitchTile {
+            objectName: "barAppName"
+            label: "App name"; hint: "The app you are using shows its name"
+            checked: root.flags.barAppName; onToggled: on => root.flags.barAppName = on
+        }
+    }
     Look.Section {
         Layout.fillWidth: true
         title: "Right side"

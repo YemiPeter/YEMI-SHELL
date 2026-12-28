@@ -127,6 +127,7 @@ bash quickshell/tests/qml/notchawake.sh                # island Stay awake: rule
 bash quickshell/tests/qml/notifpop.sh                  # a notification arriving on the island: drop card (default), glance, stack; banners off
 bash quickshell/tests/qml/bartime.sh                   # Mac style: date and time on the bar or the island, never both; the date opens the island's Calendar; nothing of the old bar is back
 bash quickshell/tests/qml/notchface.sh                 # the island's face on the real resting island (pretend music, call, heat, timer): all 28 expressions, reacts then makes way, looks at the controls, gives way to the clock or battery
+bash quickshell/tests/qml/barapps.sh                   # the open apps on the bar's left side (pretend apps): in use, names, too many, each switch; the real list is only read
 bash quickshell/tests/qml/barbutton.sh                 # the bar's controls button: its battery charging (green at once, shine, bolt, full, no movement), cable, weak, muted, no battery, every background
 bash quickshell/tests/qml/barpanel.sh                  # the bar's controls panel (stand-ins only): both pages, long press, all seven cards, buttons hidden in Settings, no movement
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
@@ -176,7 +177,7 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
   style no pill window runs at all; pill-screen keys and `qs ipc call pill ...` are routed to island tabs in
   `Ipc.qml` (`lib/keys.js`). The owner's island to-do list is `docs/ISLAND.md`.
 - The Mac style's bar is the owner's own (2026-12-28, `docs/BAR.md`: what they decided and what still waits for them): `qi/yemi/bar/`,
-  one controls button and the date and time on the right, nothing on the left yet. All sizes are in `bar/bar.js`; the resting
+  the open apps on the left (`services/RunningApps.qml`, shared with the first bar), one controls button and the date and time on the right. All sizes are in `bar/bar.js`; the resting
   island takes its height and place from there too. The old bar is kept, never loaded, in `quickshell/attic/old-bar/` (README there). Nothing in the shell may refer to `attic/`; `tests/qml/bartime.sh` checks it.
 - Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
   whole config if a key combination is bound twice.

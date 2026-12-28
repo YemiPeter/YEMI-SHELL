@@ -49,7 +49,7 @@ test("the bar and the island are two pages, each with its own pages behind its r
 
 test("the search finds every row of the bar's page by its name", () => {
     const labels = [...file("BarPage").matchAll(/label: "([^"]+)"/g)].map(m => m[1]).sort();
-    assert.strictEqual(labels.length, 7);
+    assert.strictEqual(labels.length, 9);
     assert.deepStrictEqual([...page("menubar").terms].sort(), labels);
     assert.deepStrictEqual(page("bar-colours").terms, plain(B.COLOURS).map(c => c.label));
     const Panel = load("barpanel.js", path.join(QI, "yemi/barpanel"));

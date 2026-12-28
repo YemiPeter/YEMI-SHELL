@@ -47,7 +47,7 @@ ShellRoot {
         id: w; implicitWidth: 640; implicitHeight: 300; color: "#0b0c0e"
         Rectangle { id: shot; width: 640; height: 300; color: "#33586b"
             Rectangle { x: 200; y: 104; width: 200; height: 48; color: "#d9e2e8" }
-            Item { width: 640; height: 44; YemiBar.Bar { id: bar; hostWindow: w; model: main.model } }
+            Item { width: 640; height: 44; YemiBar.Bar { id: bar; hostWindow: w; model: main.model; apps: QtObject { property var apps: [] } } }
             Case { id: main; x: 10; y: 60 }
             Case { id: still; x: 210; y: 60; moving: false }
             Case { id: lit; x: 410; y: 60; open: true }

@@ -233,6 +233,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (Settings → Menu Bar → Date and time) |
       | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (same page, shows for plain only) |
       | A pill behind the bar's controls | `barBackground` | on, off (Settings → Menu Bar → Background) |
+      | The open apps on the bar's left side | `barAppIcons` | on, off (Settings → Menu Bar → Open apps) |
+      | The app in use shows its name there | `barAppName` | on, off (Settings → Menu Bar → App name) |
       | The controls panel's buttons | `barControlsAnimated` | animated, simple (Settings → Menu Bar → Animated buttons) |
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
       | The island's face: what it does when something happens (Mac style, docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); its own page |
@@ -336,8 +338,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
 ## The Mac style's bar (owner, 2026-12-28: one side at a time, right side first)
 
 **The owner's own bar (2026-12-28; `docs/BAR.md` has their decisions and what is built).** Right side: one controls button and the
-date and time. The controls open a panel of their own under the bar, not on the island. **The left side is empty until the owner
-designs it; do not design it for them.** The live bar is `quickshell/qi/yemi/bar/Bar.qml`; the old one, whole, is in
+date and time. The controls open a panel of their own under the bar, not on the island. **The left side has the
+open apps; the Y button waits for the owner: do not design it for them.** The live bar is `quickshell/qi/yemi/bar/Bar.qml`; the old one, whole, is in
 `quickshell/attic/old-bar/` (README there; the working version is commit `79cfb90`). What the notes below say about other bar
 buttons is history. Gone from the bar with no other place yet: app tray icons, app menus, the logo menu.
 
@@ -360,8 +362,9 @@ Settings page is gone; the page of that name, Settings → Menu Bar, now holds t
 - [x] Assistant (question mark) button removed (owner, 2026-12-28: "of no use"), and its "IA" switch on the Menu Bar page.
 - [ ] Notifications: the date no longer opens the notification centre at all (owner, 2026-12-28); the island's Notifications
   page has them. A button on the bar only if the owner asks for one.
-- [ ] The left side, from the owner's description: a button that works with the desktop overlay (widgets, other features, maybe
-  Settings), then the open apps. Their Settings rows (Menu button, Open apps, App name) come with them.
+- [x] The open apps on the left (2026-12-28): `qi/yemi/bar/BarApps.qml`, with Settings rows Open apps and App name.
+- [ ] The Y button on the left, from the owner's description: it works with the desktop overlay (widgets, other features, maybe
+  Settings). Its Settings row (Menu button) comes with it.
 - [ ] A key that opens the controls: none is set. `qs ipc -p ~/.config/quickshell/shell.qml call rice controls` opens them.
 
 ## The owner's testing round (owner, 2026-12-26: "I'll be testing each and every of these components one at a time later on to see any bug or design offness")
@@ -383,6 +386,8 @@ Resting island:
   the pills on light and dark wallpapers; a click on each still opens the Calendar.
 - [ ] **The bar's controls button**: the Wi-Fi arcs follow the signal; plug in a network cable or a phone (a cable shows); mute (the
   speaker is crossed out); on battery at 20 % or less; Settings → Menu Bar → Background off leaves only the icons.
+- [ ] **The open apps on the bar**: open and close an app, change workspace, use another one (its name moves there); a press on each;
+  an app with two windows, pressed twice; many apps at once; Open apps, App name and Background off; the names and icons are right.
 - [ ] **The bar's battery, charging**: plug in: it is green at once and does not grow; the shine passes and the bolt beats; full: green
   and still; unplug: back to the bar's colour at once; also with the controls open, Background off and Colours Dark.
 - [ ] **The controls panel**: open it with the button and close it with a press outside, the button and Esc; press each button (it grows

@@ -13,7 +13,7 @@ their own OK.
 |---|---|
 | The island's face against the looks it has today | The face reacts, then makes way: with nothing going on it shows; when something starts it plays that script for a few seconds, then today's look (cover and bars, countdown...) takes over |
 | The small key beside the battery | Opens Settings at the page where the panel's buttons are chosen |
-| Open apps on the left | Not now; designed later |
+| Open apps on the left | First "not now"; then, the same day: "we have the app, the tax app, which running app display at the left side" (their running-apps strip from the first bar) |
 | The Y button on the left | No menu. The owner designs it: a way to work with the desktop overlay, add and drop widgets, other features, maybe open Settings |
 | Settings pages the drawing only names | Plain lists of switches: the controls' buttons have a switch each; Colours has follow the wallpaper, light, dark, own colour |
 | Internet by cable or phone | The bar's Wi-Fi icon turns into a cable |
@@ -21,7 +21,7 @@ their own OK.
 | The new bar is taller | Built at the drawn size, so windows start 12 px lower |
 | The bar's battery while the laptop charges | "when charging that battery bar should charge also. Should use my own charge animation", but their animation grows when plugged in: "Instead of it to expand and show the green all over. It just instantly turn green" |
 
-So the **left side stays empty** and its Settings rows (Menu button, Open apps, App name, Menu) wait with it.
+So the left side holds **only the open apps**; the Y button and its Settings rows (Menu button, Menu) wait for the owner.
 
 **Settings, corrected by the owner on 2026-12-28.** The drawing showed one category with five tabs for the bar, the time and the
 island, and it was built like that: the island's page was taken apart and restyled. That was not what they meant: "You messed up my
@@ -34,13 +34,16 @@ for the old bar page, not for the island. So then I say categorizing bar and the
 
 ## What is built
 
-Live on the owner's desktop since 2026-12-28 (`d07db5e`); seen there: the bar, the face, the controls panel's first page. Built after
-that and **not live yet, because the owner said to wait** ("Don't put live yet", 2026-12-28): the corrected Settings pages and the
-bar's charging battery.
+Live on the owner's desktop since 2026-12-28 (`d07db5e`, then `b5bc741` with the corrected Settings pages and the charging battery:
+"put the rest live"); seen there: the bar, the face, the battery full and green, the controls panel's first page. Built after that and
+**not live yet**: the open apps on the left.
 
 - **The bar** (`qi/yemi/bar/`): 8 px from the top, 12 px from the sides, 36 px high; 44 px kept free for it. Right side: the
   controls button (Wi-Fi or cable, volume, battery and its level), then the date and time. Settings → Background off leaves
   only the icons, the button and the date.
+- **The open apps** (`BarApps.qml`, 2026-12-28), left side, as drawn: a strip with an icon for each open app, the one in use lit and
+  with its name. In the order of the workspaces, as on the owner's first bar; a press goes to the app, pressed again to its next window.
+  Both bars read one list (`services/RunningApps.qml`, rules in `runningapps.js`). Settings → Menu Bar → Left side: Open apps, App name.
 - **Its battery charges** (`BarBattery.qml`, 2026-12-28) as the owner's own battery does (`modules/bar/components/Battery.qml`; the
   island has it as `notchpower/NotchBattery.qml`), without the part where it grows: plugged in, the battery and its number are
   green in that very moment, in their place; while it charges a shine crosses the level and the bolt beats; full, it stays green
@@ -52,8 +55,8 @@ bar's charging battery.
   Horizon, Volume Wave, Stay awake Cup, Do not disturb, Battery (water that moves like water, glowing while it charges).
 - **The island's face** (`qi/yemi/notchface/`): white lines, no head, 28 expressions; a script for each of eight events, made
   on a page in Settings.
-- **Settings → Menu Bar** (`qi/yemi/settingspages/BarPage.qml`, logic in `barpage.js`), one tidy row per feature. *Right side:*
-  Controls, Date and time. *The whole bar:* Background, Hide when not in use, Colours. *Inside the controls:* Buttons, Animated
+- **Settings → Menu Bar** (`qi/yemi/settingspages/BarPage.qml`, logic in `barpage.js`), one tidy row per feature. *Left side:*
+  Open apps, App name. *Right side:* Controls, Date and time. *The whole bar:* Background, Hide when not in use, Colours. *Inside the controls:* Buttons, Animated
   buttons. Date and time, Colours and Buttons open a page of their own. The small key beside the battery opens Buttons.
 - **Settings → Dynamic Island → Face** opens the face's page (`IslandFacePage.qml`): what happens, the steps, the 28 expressions.
 
@@ -92,11 +95,15 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
 - The bar's battery: the green is darker where the bar's text is dark (a light pill, or no pill on a light wallpaper), and while the
   controls are open the button is lit and all of it, the battery too, is in the lit button's own colour. The bolt is dark where it
   lies on the level and light beside it, so it is whole at every level.
+- The open apps: real app icons in their own colours; an app without one gets a line drawing in the bar's text colour. A name is cut at
+  120 px. When they do not all fit beside the island, a number says how many more, and a press on it goes to the first of those.
+  Background off takes the strip away; without a name the app in use then has a small line under it, as on the first bar. "Open apps"
+  is the first bar's own setting (`barAppIcons`), so it counts for both. Every screen's bar shows the apps of all screens.
 - Settings: the words under the rows are mine. "Buttons" is the drawing's second "Controls" row (two rows had the same name). "Hide
   when not in use" is on or off; the page before it had four choices. The date and the clock have a switch each on their own page.
   The other desktop styles have no bar, so there Menu Bar, Face and the section's name are not listed.
 
 ## Waiting for the owner
 
-- [ ] The left side: the Y button and what it opens, and the open apps.
+- [ ] The Y button on the left and what it opens.
 - [ ] A key that opens the controls (none is set).

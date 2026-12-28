@@ -335,8 +335,10 @@
   "icon": "../settings-png/menubar.png",
   "group": 3,
   "legacy": "../../../yemi/settingspages/BarPage",
-  "keywords": "bar clock barra menus cantos",
+  "keywords": "bar clock barra menus cantos apps taskbar",
   "terms": [
+   "Open apps",
+   "App name",
    "Controls",
    "Date and time",
    "Background",
