@@ -9,10 +9,13 @@ import QtQuick.Layouts
 import qs.qi.services
 import qs.qi.components
 import qs.qi.ui.settings.widgets
+import "../../../yemi/settingspages" as YemiCards
 
 ContentPage {
     id: root
     signal navigate(string page)
+    // YEMI-Shell: the bar's buttons, a row each
+    YemiCards.BarButtonsCard { Layout.fillWidth: true; onOpenPage: page => root.navigate(page) }
     SettingsCard {
         SettingsRow {
             label: I18n.tr("Automatically hide and show the menu bar")

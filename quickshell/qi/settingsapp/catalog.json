@@ -1195,7 +1195,7 @@
   "id": "bar-datetime",
   "title": "Date and time on the bar",
   "icon": "../settings-png/datetime.png",
-  "parent": "island",
+  "parent": "menubar",
   "legacy": "../../../yemi/settingspages/BarDateTimePage",
   "keywords": "clock date time menu bar design font pill ",
   "terms": [

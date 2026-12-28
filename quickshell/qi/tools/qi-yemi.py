@@ -4792,7 +4792,7 @@ def barclock(s):
 patch('ui/topbar/statusarea/StatusArea.qml', barclock)
 
 def bardatetimepage(s):
-    # the bar's date and time designs: a page of their own under Dynamic Island (owner, 2026-12-28)
+    # the bar's date and time designs: a page of their own under Menu Bar (owner, 2026-12-28)
     if '"id": "bar-datetime"' not in s:
         assert s.rstrip().endswith('}\n]'), 'catalog end'
         s = s.rstrip()[:-2] + """,
@@ -4800,7 +4800,7 @@ def bardatetimepage(s):
   "id": "bar-datetime",
   "title": "Date and time on the bar",
   "icon": "../settings-png/datetime.png",
-  "parent": "island",
+  "parent": "menubar",
   "legacy": "../../../yemi/settingspages/BarDateTimePage",
   "keywords": "clock date time menu bar design font pill ",
   "terms": [
@@ -4819,14 +4819,17 @@ def bardatetimepage(s):
 
 patch('settingsapp/catalog.json', bardatetimepage)
 
-def bardatetimelink(s):
-    if 'onOpenDesigns' not in s:
-        old = 'YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }'
-        assert s.count(old) == 1, 'date and time card'
-        s = s.replace(old, old[:-2] + '; onOpenDesigns: root.navigate("bar-datetime") }')
+def barbuttonscard(s):
+    # the bar page's first card: a row per button, each opening its own page (owner, 2026-12-28)
+    if 'YemiCards.BarButtonsCard' not in s:
+        s = add_import(s, 'import "../../../yemi/settingspages" as YemiCards')
+        old = '    signal navigate(string page)\n'
+        assert s.count(old) == 1, 'bar page signal'
+        s = s.replace(old, old + '    // YEMI-Shell: the bar\'s buttons, a row each\n'
+            '    YemiCards.BarButtonsCard { Layout.fillWidth: true; onOpenPage: page => root.navigate(page) }\n')
     return s
 
-patch('ui/settings/pages/RosaPage.qml', bardatetimelink)
+patch('ui/settings/pages/TopBarPage.qml', barbuttonscard)
 
 # (kept last, so every change above is checked)
 if fails:

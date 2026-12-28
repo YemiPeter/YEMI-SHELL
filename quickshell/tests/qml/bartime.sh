@@ -4,9 +4,9 @@
 #  - island has them: the clocks are back and the bar's date is gone;
 #  - a click on the bar's date asks the island for its Calendar card, and never opens the notification centre, right click included;
 #  - the Settings switch moves them both ways and picks the clock with the day;
-#  - the main page has one row that opens the designs' own page (no pictures there); on that page a tap changes the bar,
+#  - the bar page has one row that opens the designs' own page (no pictures there); on that page a tap changes the bar,
 #    and the fonts show for "No pill" only;
-#  - in the real Settings app the row's page opens under Dynamic Island and Back returns there.
+#  - in the real Settings app the row's page opens under Menu Bar and Back returns there; the Dynamic Island page keeps only the switch.
 # Real bar and faces, throwaway home. SHOT=<dir> saves pictures.
 #   bash quickshell/tests/qml/bartime.sh        exit 0 = pass
 set -u
@@ -37,15 +37,16 @@ ShellRoot {
     property var bad: []
     property string asked: ""
     property int notif: 0
-    property int opened: 0
+    property string opened: ""
     Connections { target: IslandSvc.IslandState; function onToggleRequested(tab) { root.asked = tab } }
     FloatingWindow {
-        id: w; implicitWidth: 900; implicitHeight: 1520; color: "#0b0c0e"
-        Rectangle { id: shot; width: 900; height: 1520; color: "#175a7a"
+        id: w; implicitWidth: 900; implicitHeight: 1570; color: "#0b0c0e"
+        Rectangle { id: shot; width: 900; height: 1570; color: "#175a7a"
             StatusArea { id: bar; x: 200; y: 4; hostWindow: w; barWidth: 900; onToggleNotifCenter: root.notif++ }
-            SP.DateTimeCard { id: card; x: 20; y: 50; width: 486; onOpenDesigns: root.opened++ }
-            SP.BarDateTimeCards { id: page; x: 20; y: 215; width: 486 }
-            Grid { id: faces; x: 20; y: 780; columns: 4; spacing: 8
+            SP.DateTimeCard { id: card; x: 20; y: 50; width: 486 }
+            SP.BarButtonsCard { id: buttons; x: 20; y: 160; width: 486; onOpenPage: page => root.opened = page }
+            SP.BarDateTimeCards { id: page; x: 20; y: 260; width: 486 }
+            Grid { id: faces; x: 20; y: 825; columns: 4; spacing: 8
                 Repeater { model: { var o = []; for (var r of D.ROWS) if (r.kind !== "notif") for (var d of r.designs) o.push([r.kind, d[0]]); return o }
                     Item { id: cell; required property var modelData; width: 210; height: 40
                         SP.FaceSample { id: fs; kind: cell.modelData[0]; look: cell.modelData[1] }
@@ -79,7 +80,7 @@ ShellRoot {
         if (t.indexOf(day) < 0 || t.indexOf(min) < 0 || (t.match(/:/g) || []).length !== 1) bad.push(key + " shows '" + t + "'");
         if (c.implicitWidth < 80 || c.implicitWidth > 220 || c.implicitHeight > 28) bad.push(key + " is " + c.implicitWidth + "x" + c.implicitHeight);
         if (c.parent.width < c.implicitWidth - 1) bad.push(key + " is wider than its place on the bar");
-        if (find(find(card, "barDesignLink"), "linkValue").text !== find(page, "barDesign-" + key).modelData.label) bad.push("the row does not name " + key);
+        if (find(find(buttons, "barDesignLink"), "linkValue").text !== find(page, "barDesign-" + key).modelData.label) bad.push("the row does not name " + key);
         if (!find(page, "barDesign-" + key).on) bad.push(key + " is not marked in Settings");
         if (find(page, "barFonts").visible !== (key === "plain")) bad.push("fonts with " + key);
     }
@@ -117,11 +118,11 @@ ShellRoot {
         () => { if (find(bar, "barTimePlain").font.family !== "Space Grotesk") bad.push("first font is not the default"); tc.mouseClick(find(page, "barFont-oxanium")) },
         () => { if (find(bar, "barTimePlain").font.family !== "Oxanium" || find(bar, "barDayPlain").font.family !== "Oxanium") bad.push("the font pick did not reach the bar");
                 find(card, "islandTime").toggled(true) },
-        () => { if (find(card, "barDesignLink").visible) bad.push("the row shows while the island has the time");
+        () => { if (find(find(buttons, "barDesignLink"), "linkValue").text !== "On the island") bad.push("the row does not say the island has the time");
                 if (!find(page, "onIslandNote").visible) bad.push("the page does not say the island has the time"); find(card, "islandTime").toggled(false) },
-        () => { if (find(card, "barDesign-plain")) bad.push("pictures are back on the main page"); if (find(page, "onIslandNote").visible) bad.push("the note stays");
-                tc.mouseClick(find(card, "barDesignLink")) },
-        () => { if (opened !== 1) bad.push("the row did not open the page") }
+        () => { if (find(buttons, "barDesign-plain")) bad.push("pictures on the bar page"); if (find(card, "barDesignLink")) bad.push("the row is back on the island page"); if (find(page, "onIslandNote").visible) bad.push("the note stays");
+                tc.mouseClick(find(buttons, "barDesignLink")) },
+        () => { if (opened !== "bar-datetime") bad.push("the row did not open the page") }
     ])
     Timer { interval: 450; repeat: true; running: true; onTriggered: {
         if (root.step < root.steps.length) { try { root.steps[root.step]() } catch (e) { root.bad.push("step " + root.step + ": " + e) } root.step++ }
@@ -133,7 +134,7 @@ out="$(HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp
     timeout 60 quickshell -p "$tmp/q/shell.qml" 2>&1)"
 fail=0
 printf '%s\n' "$out" | grep -q "BARTIME PASS" || { printf '%s\n' "$out" | tail -30; fail=1; }
-# the real Settings app: the page opens under Dynamic Island, and Back returns there
+# the real Settings app: the page opens under Menu Bar, and Back returns there
 if [ -n "${SHOT:-}" ]; then   # pictures: a way to grab the page, in the copy only
     python3 - "$tmp/q/qi/settingsapp/SettingsWindow.qml" <<'PY'
 import sys
@@ -147,12 +148,12 @@ app="$tmp/q/qi-settings.qml"
 ask() { quickshell -p "$app" ipc call settingsWindow "$@" 2>/dev/null; }
 at() { ask state | python3 -c 'import json,sys; s=json.load(sys.stdin); sys.exit(0 if s["page"]==sys.argv[1] and s["loaded"] and not s["loadError"] else 1)' "$1" 2>/dev/null; }
 wait_at() { for _ in $(seq 1 40); do at "$1" && return 0; sleep 0.25; done; echo "Settings is not on $1: $(ask state | cut -c1-200)"; fail=1; }
-wait_at island; [ -n "${SHOT:-}" ] && { sleep 1; ask shot "$SHOT/settings-main.png"; }
+wait_at island; ask navigate menubar; wait_at menubar; [ -n "${SHOT:-}" ] && { sleep 1; ask shot "$SHOT/settings-main.png"; }
 ask navigate bar-datetime; wait_at bar-datetime; [ -n "${SHOT:-}" ] && { sleep 1; ask shot "$SHOT/settings-page.png"; sleep 1; }
-ask menu back; wait_at island
+ask menu back; wait_at menubar
 quickshell -p "$app" kill >/dev/null 2>&1; wait "$app_pid" 2>/dev/null
 sed -E 's/\x1b\[[0-9;]*m//g' "$tmp/app.log" | grep -E "(BarDateTime|DateTimeCard|LinkRow|GeneralCard|BarClock).*(rror|not a|annot|unavailable|loop)" && fail=1
-grep -q 'onOpenDesigns: root.navigate("bar-datetime")' "$qs_root/qi/ui/settings/pages/RosaPage.qml" || { echo "the row leads nowhere"; fail=1; }
+grep -q 'onOpenPage: page => root.navigate(page)' "$qs_root/qi/ui/settings/pages/TopBarPage.qml" || { echo "the row leads nowhere"; fail=1; }
 # rosa's pill hands the rule to every face that has a clock
 pill="$qs_root/qi/rosa/overlays/IslandPill.qml"
 a="$(grep -c '^                now: tick.date$' "$pill")"; b="$(grep -c 'showTime: QsSingletons.Flags.islandShowsTime' "$pill")"

@@ -228,7 +228,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | What | Setting | Choices (default first) |
       |---|---|---|
       | Date and time on the island, not the bar (Mac style) | `islandTime` | off, on (built 2026-12-28: Settings → Dynamic Island → Date and time) |
-      | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (built 2026-12-28; its own page behind the row "Design on the bar") |
+      | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (built 2026-12-28; its own page behind the "Date and time" row of the Menu Bar page) |
       | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (built 2026-12-28, shows for plain only) |
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
@@ -334,9 +334,9 @@ Settings page stays as it is and is not released; the owner wants their own late
 
 - [x] Date and time (2026-12-28): `Flags.islandShowsTime`, tested in `tests/qml/bartime.sh`.
 - [x] The date and time in the island's design (owner's picks 1, 3, 4, 5, 6, 7 of seven, 2026-12-28; 7 with four fonts):
-  `qi/yemi/barclock/`, picked on their own page: Settings → Dynamic Island → Date and time → Design on the bar.
+  `qi/yemi/barclock/`, picked on their own page: Settings → Menu Bar → Date and time.
 - **Rule for every bar button (owner, 2026-12-28):** a Settings page shows one row per feature (`look/LinkRow.qml`: name, current pick,
-  arrow); its designs, previews and options live on a page of their own behind that row (catalog.json, `parent: "island"`).
+  arrow); its designs, previews and options live on a page of their own behind that row (catalog.json, `parent: "menubar"`; the rows are in `BarButtonsCard.qml`, never on the Dynamic Island page).
 - [x] Assistant (question mark) button removed (owner, 2026-12-28: "of no use"), and its "IA" switch on the Menu Bar page.
 - [ ] Notifications: the date no longer opens the notification centre at all (owner, 2026-12-28); the island's Notifications
   page has them. A button on the bar only if the owner asks for one.
