@@ -2384,6 +2384,7 @@ PanelWindow {
                 }
                 IslandPill {
                     id: pill
+                    faceSide: QsSvc.BarControls.opened && QsSvc.BarControls.screen === win.modelData.name ? "right" : "" // YEMI-Shell: face
                     activityDemo:win.hub.demo
                     activityContext:win.hub.shelfActivity || ({title:win.hub.kind==="download" ? win.hub.downloadPath:win.hub.taskLine,result:win.hub.kind==="download" ? win.hub.downloadPhase:win.hub.taskResult})
                     activityNotification:({title:win.hub.notifSummary,appName:win.hub.notifApp,body:win.hub.notifBody,image:win.hub.notifImage,icon:win.hub.notifIconUrl,count:win.hub.notifCount,messages:win.hub.notifMsgs})
@@ -3285,7 +3286,7 @@ PanelWindow {
             }
             readonly property bool cam: Privacy.camera
             readonly property bool on:
-                !(win.restMicCam && !Privacy.screen && !Privacy.audio) && IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen)
+                !(win.restMicCam && !pill.faceUp && !Privacy.screen && !Privacy.audio) && IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen)
 
             width: 5
             height: 5

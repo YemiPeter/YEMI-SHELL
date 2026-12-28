@@ -41,6 +41,7 @@ Singleton {
     property bool barControls: true
     property bool barControlsAnimated: true
     property var barControlsOff: []
+    property var islandFaceScripts: ({})
     readonly property bool islandShowsTime: barStyle !== "quickintosh" || (islandTime && islandRestClock !== "off")
     property bool islandRestBattery: false
     property bool islandRestSmartBattery: false

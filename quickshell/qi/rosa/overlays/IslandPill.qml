@@ -23,6 +23,8 @@ import "../../yemi/notchrest" as NotchRest
 import "../../../singletons" as QsSingletons
 import Quickshell.Services.UPower as RestUP
 import "../../yemi/notchrest/notchrest.js" as NotchRestJs
+import "../../yemi/notchface" as NotchFace
+import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 
 Item {
     id: pill
@@ -104,19 +106,19 @@ Item {
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property bool dndSky: pill.dndShown && NotchRestJs.normDnd(QsSingletons.Flags.islandRestDnd) === "sky"
-    function hitsDndOff(p) { return pill.dndShown && !pill.netHeld && dndFace.hitsOff(p) }
+    function hitsDndOff(p) { return pill.dndShown && !pill.faceUp && !pill.netHeld && dndFace.hitsOff(p) }
     // YEMI-Shell: awake face (Stay awake on while the island rests)
     readonly property bool awakeShown: QsSingletons.Flags.islandRestAwake !== "off" && Native.KeepAwake.resting && !pill.progressShown && !pill.hotShown && !pill.lowShown && !pill.dndShown
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     readonly property real awakeLevel: awakeFace.level
     readonly property bool awakeCoffee: pill.awakeShown && NotchRestJs.normAwake(QsSingletons.Flags.islandRestAwake) === "coffee"
-    function hitsAwakeOff(p) { return pill.awakeShown && !pill.netHeld && awakeFace.hitsOff(p) }
+    function hitsAwakeOff(p) { return pill.awakeShown && !pill.faceUp && !pill.netHeld && awakeFace.hitsOff(p) }
     // YEMI-Shell: waiting face (notifications not seen yet while the island rests)
     readonly property bool waitingShown: QsSingletons.Flags.islandRestWaiting !== "off" && Native.Waiting.resting && !pill.netHeld && !pill.progressShown && !pill.hotShown && !pill.lowShown && !pill.dndShown && !pill.awakeShown
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
-    function hitsWaitingClear(p) { return pill.waitingShown && waitingFace.hitsClear(p) } // YEMI-Shell: under the held Wi-Fi strip nothing can be pressed
+    function hitsWaitingClear(p) { return pill.waitingShown && !pill.faceUp && waitingFace.hitsClear(p) } // YEMI-Shell: under the held Wi-Fi strip nothing can be pressed
     // YEMI-Shell: charge face (plugged in while the island rests)
     readonly property var chargeInfo: chargeFace // YEMI-Shell: charge info
     readonly property bool chargeShown: QsSingletons.Flags.islandRestCharge !== "off" && !pill.waitingShown && !pill.progressShown && !pill.hotShown && !pill.dndShown && !pill.awakeShown && !RestUP.UPower.onBattery
@@ -140,6 +142,24 @@ Item {
         && (pill.timerShown || pill.stopwatchShown || pill.pomoShown || pill.meetingShown)
     readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
         && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent && !pill.chargeShown && !pill.lowShown && !pill.hotShown && !pill.dndShown && !pill.awakeShown && !pill.progressShown && !pill.waitingShown
+    // YEMI-Shell: face: what the resting island shows by itself: something the face has a script for, "" nothing, null anything else
+    readonly property var faceOwn: QsSingletons.Flags.islandShowsTime || !pill.restOn || pill.netHeld ? null : pill.musicShown ? "music"
+        : pill.dndShown ? "dnd" : pill.hotShown ? "hot" : pill.lowShown ? "low" : pill.micCamShown && Native.MicCam.info.mic ? "call"
+        : pill.restShown && !restFace.batteryOn ? "" : null
+    property string faceSide: ""             // "right" while the bar's controls are open on this screen
+    readonly property bool faceUp: facePlayer.shown
+    readonly property real faceRoom: BarSize.ISLAND - (pill.compactMedia ? 14 : 50)     // what the island adds around it
+    readonly property bool timerRings: Timers.items.some(t => t.ringing && t.id !== "native-alarm")
+    onTimerRingsChanged: if (!pill.timerRings) facePlayer.ask("timer")
+    onNotifFlashChanged: if (!pill.notifFlash) facePlayer.ask("notification")
+    NotchFace.FacePlayer {
+        id: facePlayer
+        own: pill.faceOwn
+        side: pill.faceSide
+        live: ({ music: pill.songToo, dnd: Dnd.resting, hot: QsSvcBt.Heat.hot, call: Native.MicCam.shown && Native.MicCam.info.mic === true,
+            low: !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+                && NotchRestJs.isLow(Math.round(RestUP.UPower.displayDevice.percentage * 100), RestUP.UPower.onBattery) })
+    }
     // YEMI-Shell: time place (the bar has the time: no clock on the island)
     readonly property bool hideClock: !QsSingletons.Flags.islandShowsTime || !IslandConfig.on("clock") || pill.kind === "voice" || pill.flashing || pill.crabOn || pill.persistentIndicator
 
@@ -299,7 +319,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.recordShown ? recordFace.implicitWidth : pill.progressShown ? progressFace.implicitWidth : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth : (pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)+(pill.recDot ? 28 : 0)
+    readonly property real coreW:Math.max(pill.faceUp ? pill.faceRoom : pill.recordShown ? recordFace.implicitWidth : pill.progressShown ? progressFace.implicitWidth : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth : (pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)+(pill.recDot ? 28 : 0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -448,8 +468,21 @@ Item {
             }
         }
 
+        NotchFace.FaceView {   // YEMI-Shell: face
+            id: islandFace
+            objectName: "islandFace"
+            anchors.centerIn: parent
+            width: 88; height: 30
+            mood: facePlayer.mood
+            moving: Native.ShellMotion.motionScale > 0 && !pill.userIdle && !Stage.gaming && !!pill.Window.window?.visible
+            opacity: pill.faceUp ? 1 : 0
+            visible: opacity > 0.01 && middle.visible
+            Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 220 : 140 } }
+        }
         Item {
             id: middle
+            opacity: pill.faceUp ? 0 : 1 // YEMI-Shell: face
+            Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 140 : 220 } }
             visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && powerStrip.opacity < 0.02 && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
@@ -510,7 +543,7 @@ Item {
                 opacity: pill.micCamShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
-                Component.onCompleted: Native.MicCam.muteHit = p => pill.micCamShown && micCamFace.hitsMute(p)
+                Component.onCompleted: Native.MicCam.muteHit = p => pill.micCamShown && !pill.faceUp && micCamFace.hitsMute(p)
             }
             NotchRest.ProgressFace {
                 id: progressFace

@@ -12,9 +12,11 @@ const DOCK = path.resolve(__dirname, "..", "..", "modules", "island", "dock", "l
 const REPO = path.resolve(__dirname, "..", "..", "..");
 
 function load(name, dir) {
-    const ctx = {};
+    const ctx = {}, file = path.join(dir || LIB, name);
     vm.createContext(ctx);
-    const src = fs.readFileSync(path.join(dir || LIB, name), "utf8").replace(/^\.pragma library/, "//");   // not JavaScript, only QML knows it
+    // .pragma and .import are not JavaScript, only QML knows them; an imported file is loaded the same way
+    const src = fs.readFileSync(file, "utf8").replace(/^\.pragma library/, "//")
+        .replace(/^\.import "([^"]+)" as (\w+)/gm, (all, rel, as) => { ctx[as] = load(rel, path.dirname(file)); return "//"; });
     vm.runInContext(src, ctx, { filename: name });
     return ctx;
 }

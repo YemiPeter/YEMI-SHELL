@@ -48,6 +48,12 @@ cannot disagree; tests hand it stand-ins (`tests/qml/fakes/BarStandIns.qml`). Ev
 core. With "reduce motion" or Game mode nothing moves and every button is still there. The Wi-Fi password is typed into the
 field, handed to the network service and forgotten.
 
+**The face** (`notchface/`): `faces.js` holds the 28 drawings, how they move, the scripts and the rule for when it shows
+(`react()`); `FacePlayer.qml` asks that rule and `FaceView.qml` draws. The resting island (patch `rosaface` in `qi-yemi.py`)
+only says what it shows by itself and what goes on. A picture is drawn only when something has moved enough to be seen: a calm
+face about six times a second; hidden, in Game mode, with "reduce motion", or after 90 seconds without anybody there, never.
+Only scripts that were changed are saved (`Flags.islandFaceScripts`).
+
 **Small choices made while building** (not in the drawing; the owner is told):
 
 - The radar names the six best networks; up to six more are small dots that say their name when pointed at or pressed.
@@ -55,6 +61,13 @@ field, handed to the network service and forgotten.
 - Volume shows up to five outputs; the one in use is always among them.
 - Without a screen brightness, a battery or Bluetooth, the parts for it are not shown.
 - The panel closes when the island opens on the same screen, on a press outside, and when the workspace changes.
+- The face reacts to a notification or a timer that ended once their card has closed (never instead of it), and not while
+  music has the island. The same thing starting again within 8 seconds (the next song) is not a new start.
+- "On a call" means an app uses the microphone. A running timer, a recording, a Pomodoro and the others have no script, so
+  their look shows at once. Do not disturb, music and a call go on for as long as they last when the island shows nothing
+  for them ("Off" in Island designs) and their script repeats.
+- The face makes way for a clock or a battery on the island; Resting look "Off" is an empty island, without a face.
+- While the controls are open the face looks at them (drawn); a reaction is finished first.
 
 ## Waiting for the owner
 

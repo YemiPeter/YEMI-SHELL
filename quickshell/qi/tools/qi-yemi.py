@@ -5107,6 +5107,69 @@ def barnostrip(s):
 
 patch('services/ShellConfig.qml', barnostrip)
 
+# ── the island's face (owner, 2026-12-28; docs/BAR.md; qi/yemi/notchface) ──
+# With the time on the bar and nothing else on the island, its face shows. When something it has a script for starts, the face
+# reacts for a few seconds and then makes way for the look of that thing. Nothing can be pressed on a look the face covers.
+def rosaface(s):
+    s = add_import(s, 'import "../../yemi/notchface" as NotchFace')
+    if BAR_SIZE not in s: s = add_import(s, 'import "../../' + BAR_SIZE + ' // YEMI-Shell: the bar\'s size')
+    if 'YEMI-Shell: face' in s: return s
+    old = '    // YEMI-Shell: time place (the bar has the time: no clock on the island)\n'
+    assert s.count(old) == 1, 'face place'
+    s = s.replace(old, '''    // YEMI-Shell: face: what the resting island shows by itself: something the face has a script for, "" nothing, null anything else
+    readonly property var faceOwn: QsSingletons.Flags.islandShowsTime || !pill.restOn || pill.netHeld ? null : pill.musicShown ? "music"
+        : pill.dndShown ? "dnd" : pill.hotShown ? "hot" : pill.lowShown ? "low" : pill.micCamShown && Native.MicCam.info.mic ? "call"
+        : pill.restShown && !restFace.batteryOn ? "" : null
+    property string faceSide: ""             // "right" while the bar's controls are open on this screen
+    readonly property bool faceUp: facePlayer.shown
+    readonly property real faceRoom: BarSize.ISLAND - (pill.compactMedia ? 14 : 50)     // what the island adds around it
+    readonly property bool timerRings: Timers.items.some(t => t.ringing && t.id !== "native-alarm")
+    onTimerRingsChanged: if (!pill.timerRings) facePlayer.ask("timer")
+    onNotifFlashChanged: if (!pill.notifFlash) facePlayer.ask("notification")
+    NotchFace.FacePlayer {
+        id: facePlayer
+        own: pill.faceOwn
+        side: pill.faceSide
+        live: ({ music: pill.songToo, dnd: Dnd.resting, hot: QsSvcBt.Heat.hot, call: Native.MicCam.shown && Native.MicCam.info.mic === true,
+            low: !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
+                && NotchRestJs.isLow(Math.round(RestUP.UPower.displayDevice.percentage * 100), RestUP.UPower.onBattery) })
+    }
+''' + old)
+    old = '    readonly property real coreW:Math.max(pill.recordShown ? '
+    assert s.count(old) == 1, 'face width'
+    s = s.replace(old, '    readonly property real coreW:Math.max(pill.faceUp ? pill.faceRoom : pill.recordShown ? ')
+    old = '        Item {\n            id: middle\n'
+    assert s.count(old) == 1, 'face middle'
+    s = s.replace(old, '''        NotchFace.FaceView {   // YEMI-Shell: face
+            id: islandFace
+            objectName: "islandFace"
+            anchors.centerIn: parent
+            width: 88; height: 30
+            mood: facePlayer.mood
+            moving: Native.ShellMotion.motionScale > 0 && !pill.userIdle && !Stage.gaming && !!pill.Window.window?.visible
+            opacity: pill.faceUp ? 1 : 0
+            visible: opacity > 0.01 && middle.visible
+            Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 220 : 140 } }
+        }
+''' + old + '''            opacity: pill.faceUp ? 0 : 1 // YEMI-Shell: face
+            Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 140 : 220 } }
+''')
+    s, n = re.subn(r'(return pill\.(?:dnd|awake|waiting)Shown && |= p => pill\.micCamShown && )(?!!pill\.faceUp)', r'\1!pill.faceUp && ', s)
+    assert n == 4, 'face presses %d' % n
+    return s
+
+def rosafacewindow(s):
+    if 'YEMI-Shell: face' in s: return s
+    old = '                IslandPill {\n                    id: pill\n'
+    assert s.count(old) == 1, 'face side'
+    s = s.replace(old, old + '                    faceSide: QsSvc.BarControls.opened && QsSvc.BarControls.screen === win.modelData.name ? "right" : "" // YEMI-Shell: face\n')
+    old = '!(win.restMicCam && !Privacy.screen'       # the dot for the camera and the mic stays while the face covers who uses them
+    assert s.count(old) == 1, 'face privacy'
+    return s.replace(old, '!(win.restMicCam && !pill.faceUp && !Privacy.screen')
+
+patch('rosa/overlays/IslandPill.qml', rosaface)
+patch('rosa/overlays/IslandWindow.qml', rosafacewindow)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

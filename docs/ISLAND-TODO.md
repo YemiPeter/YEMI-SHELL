@@ -231,6 +231,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (built 2026-12-28; its own page behind the "Date and time" row of the Menu Bar page) |
       | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (built 2026-12-28, shows for plain only) |
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
+      | The island's face: what it does when something happens (Mac style, docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); its own page |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
       | Resting island while music plays | `islandRestMusic` | clock, song, record, glow, small, off |
@@ -394,6 +395,9 @@ Resting island:
 - [ ] 16. Two or more at once. Play a song and start a timer: the song goes to the circle at the right; change the volume: the
   timer goes to the circle at the left. Press the island: Home. Let the timer ring, silence it, press within 30 seconds: the
   Timer tool. Record the screen with a song playing, then with a timer: a red dot by the time.
+- [ ] 17. The face (Mac style, with the time on the bar). Leave the island alone: its eyes and mouth change every few seconds. Play
+  a song: excited, whistling, then the cover. Turn on Do not disturb, get a notification, let a short timer ring and stop it:
+  it reacts each time, then makes way. Open the bar's controls: it looks at them.
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.

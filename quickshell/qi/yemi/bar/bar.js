@@ -6,6 +6,7 @@
 var TOP = 8;                        // from the screen's top edge
 var HEIGHT = 36;                    // the button, the date, the resting island
 var SIDE = 12;                      // from the screen's sides
+var ISLAND = 190;                   // how wide the resting island is with its face
 var GAP = 8;                        // between two things on the bar
 var ZONE = TOP + HEIGHT;            // kept free for windows
 var LINE = 2 * TOP + HEIGHT;        // a strip this high has its middle where the bar has it: the island centres itself in it

@@ -117,6 +117,7 @@ Singleton {
     property alias barControls: adapter.barControls
     property alias barControlsAnimated: adapter.barControlsAnimated
     property alias barControlsOff: adapter.barControlsOff
+    property alias islandFaceScripts: adapter.islandFaceScripts
     // The date and time are on the island (true) or on the bar's right side (false), never both (modules/island/lib/style.js).
     readonly property bool islandShowsTime: Style.islandShowsTime(adapter.barStyle, adapter.islandTime, adapter.islandRestClock)
     property alias islandRestBattery: adapter.islandRestBattery
@@ -354,6 +355,8 @@ Singleton {
             property bool barControls: true
             property bool barControlsAnimated: true
             property var barControlsOff: []
+            // the island's face: the scripts that were changed, { event: { steps: [[expression, seconds]], loop } }
+            property var islandFaceScripts: ({})
             property bool islandRestBattery: false
             property bool islandRestSmartBattery: false
             property string islandRestMusic: "clock"
