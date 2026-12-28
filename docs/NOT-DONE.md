@@ -70,6 +70,8 @@ remove, the one I have originally would be used and repurpose".
   Settings page ("Intelligence & Assistant"), and with the panel its hot corner action.
 - [ ] The AI window's own files stay where they were: `~/.config/macos-shell/ai.json` and an empty `ai-chats` folder. Nothing reads them now.
 - [ ] The owner will repurpose Alt+Tab: wait for their design.
+- [ ] Mission Control (`qi/workspaceoverview`) works (pictures sent to the owner, 2026-12-28), but its window cards ask for `WorkspaceGlass.frag.qsb`,
+  which is not in the repo: no glass edge or shadow is drawn around them, only a warning in the log. Keep, key or remove: owner decides.
 
 ### From taking off the widgets panel and the second launcher (2026-12-28)
 
