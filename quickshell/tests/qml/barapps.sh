@@ -14,10 +14,11 @@ here="$(cd "$(dirname "$0")" && pwd)"
 qs_root="$(cd "$here/../.." && pwd)"
 tmp="$(mktemp -d)"
 plugin="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6/qml"
+. "$(dirname "$0")/throwaway-home.inc"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/q" "$tmp/home" "$tmp/state/quickshell"
 cp -a "$qs_root/." "$tmp/q/"
-echo '{"barStyle":"quickintosh","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
+echo '{"barStyle":"mac","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick
 import QtTest
@@ -69,7 +70,7 @@ ShellRoot {
                 went = []; tc.mouseClick(find(strip, "apps-more")); is("a press on the number", went, [strip.fit.rest[0]]); bar.overviewVisible = true },
         () => { is("behind the overview", strip.opacity, 0);
                 var real = Svc.RunningApps.apps; if (!real || real.some(a => !a.name || !a.appId || a.icon === undefined)) bad.push("the real list: " + JSON.stringify((real || []).map(a => [a.appId, a.name, a.icon])));
-                is("the shell's own window", Svc.RunningApps.look("org.quickshell").name, "Settings"); is("a brand", /arch-symbolic/.test(Svc.RunningApps.brandIcon("archlinux")), true) }
+                is("the shell's own window", ["org.yemishell.Settings", "org.quickshell"].map(id => [Svc.RunningApps.look(id).name, !!Svc.RunningApps.look(id).icon]), [["Settings", true], ["Settings", true]]); is("a brand", /arch-symbolic/.test(Svc.RunningApps.brandIcon("archlinux")), true) }
     ]
     property int step: 0
     // The next step comes when nothing on the strip has moved or changed colour for four looks in a row (a busy computer takes longer

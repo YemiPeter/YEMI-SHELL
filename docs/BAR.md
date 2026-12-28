@@ -35,8 +35,8 @@ for the old bar page, not for the island. So then I say categorizing bar and the
 ## What is built
 
 Live on the owner's desktop since 2026-12-28 (`d07db5e`, then `b5bc741` with the corrected Settings pages and the charging battery:
-"put the rest live"); seen there: the bar, the face, the battery full and green, the controls panel's first page. Built after that and
-**not live yet**: the open apps on the left.
+"put the rest live"); seen there: the bar, the face, the battery full and green, the controls panel's first page. Then the
+open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL rename.
 
 - **The bar** (`qi/yemi/bar/`): 8 px from the top, 12 px from the sides, 36 px high; 44 px kept free for it. Right side: the
   controls button (Wi-Fi or cable, volume, battery and its level), then the date and time. Settings → Background off leaves

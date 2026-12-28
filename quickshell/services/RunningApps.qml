@@ -23,7 +23,7 @@ Singleton {
     function look(appId) {
         if (_known[appId]) return _known[appId];
         // the shell's only window is its Settings
-        if (appId === "org.quickshell") return _known[appId] = { name: "Settings", icon: Quickshell.iconPath("preferences-system", true), drawn: false };
+        if (appId === "org.yemishell.Settings" || appId === "org.quickshell") return _known[appId] = { name: "Settings", icon: Quickshell.iconPath("preferences-system", true), drawn: false };
         const id = appId.toLowerCase();
         const entry = DesktopEntries.applications.values.find(e => e && e.id && e.id.toLowerCase() === id) || DesktopEntries.heuristicLookup(appId);
         const own = (entry && entry.icon ? Quickshell.iconPath(entry.icon, true) : "") || Quickshell.iconPath(appId, true);
