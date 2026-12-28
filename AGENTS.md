@@ -66,8 +66,9 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
   mismatch, but hot reloads after a merge still crash it (see `docs/NOT-DONE.md`): stop the shell before
   merging, or restart right after. If the shell dies again, check `~/.cache/quickshell/crashes/*/report.txt`. Quickshell refuses to
   relaunch a process that crashes within 10 s of starting; `yemi-shell.service` (systemd) restarts it then.
-- Settings live in `~/.local/state/quickshell/flags.json`. **The shell drops unknown keys when it rewrites
-  that file**, so new settings must be declared in `quickshell/singletons/Flags.qml` and `docs/FLAGS.md`.
+- Settings live in `~/.local/state/quickshell/flags.json`. New settings must be declared in
+  `quickshell/singletons/Flags.qml` and `docs/FLAGS.md`. The shell and the Settings window share the file: each takes the other's
+  changes in setting by setting and leaves the settings it does not know alone (`singletons/flagsfile.js`).
 
 ## Tests (run before every commit)
 
@@ -91,8 +92,7 @@ bash quickshell/tests/qml/qi-island.sh                  # Quickintosh notch as t
 bash quickshell/tests/qml/qi-settings.sh                # Settings window (qi-settings.qml): pages load, backend refuses system changes
 bash quickshell/tests/qml/qi-rosa.sh                    # Rosa's island: every rosa/shelf file compiles, brightness bridge, no Jarvis
 bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ compiles (the Quickintosh desktop style)
-bash quickshell/tests/qml/idle-life.sh                  # the resting island's idle life: clock, date, eyes, timer, charge, glances
-bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two processes: a re-read never writes back
+bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two programs: quick changes stay, the other's arrive, unknown settings are kept
 bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style Home (docs/ISLAND-DASHBOARD.md): top row parts load
 bash quickshell/tests/qml/notchosd.sh                  # island volume/brightness: 16-step strip from keys, side pill from the island
 bash quickshell/tests/qml/notchpower.sh                # island power: split notch with the bar battery, low warnings at 20/10/5 %
@@ -114,10 +114,10 @@ bash quickshell/tests/qml/notchrest.sh               # the resting island: four 
 bash quickshell/tests/qml/heat.sh                    # services/Heat.qml with pretend sensors: hot after three readings, cools, fan, preview
 bash quickshell/tests/qml/justdone.sh                # what finished a moment ago (a press on the island opens it), with stand-in timers
 bash quickshell/tests/qml/notchnet.sh                  # island Wi-Fi and Bluetooth cards (stand-ins only): radar default, list, glow; device default, list, tiles; join, forget, pair
-bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Choice, Toggle, Section), the Settings frame in look A, pages left as they are
-bash quickshell/tests/qml/chooseisland.sh              # Settings → Dynamic Island card 2 (stand-in island settings): shape tiles, resting look, material, open size, other screens
-bash quickshell/tests/qml/islanddesigns.sh             # Settings → Dynamic Island → Island designs: 15 lines, every design draws, a pick writes its setting, still when closed
-bash quickshell/tests/qml/islandpage.sh                 # Settings → Dynamic Island, the rest: General, Pop-ups, Battery and timer, Calls, open-island cards, Animations, Advanced
+bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Section, SettingRow, Key, Choice, Toggle, Slider), the Settings frame in look A
+bash quickshell/tests/qml/barisland.sh                 # Settings → Bar & Island: five tabs, every row, every page behind them, search, Back, the other styles, no movement behind other windows
+bash quickshell/tests/qml/islanddesigns.sh             # Settings → Bar & Island → Island designs: 15 lines, every design draws, a pick writes its setting, still when closed
+bash quickshell/tests/qml/reminders.sh                 # calendar reminders with pretend events: one that is due fires once, a restart does not repeat it, snooze is kept
 bash quickshell/tests/qml/carddesigns.sh               # the island's edit key (corner) and the row of layouts it opens; needs carddesigns.js to match each card
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
 bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)
@@ -140,11 +140,12 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 
 - **One look for the whole shell (2026-12-26):** `singletons/Look.qml` holds the colours, corners and shadows every
   surface uses (its surfaces come from `IslandTint`, so the island material changes them all), and `quickshell/look/`
-  holds the shared parts that read only from it (Card, Section, Choice, Toggle, SwitchTile, LinkRow). New UI on the island, in
+  holds the shared parts that read only from it (Card, Section, SettingRow, Key, Choice, Toggle, Slider). New UI on the island, in
   Settings, on the bar or the desktop uses these, never its own colours: a new material (glass) is then one change.
   The Settings window's frame (ported) is restyled through a patch in `qi/tools/qi-yemi.py` (settingslook); its pages
   are the owner's to design, so do not restyle them unasked. A Settings page shows one tidy row per feature; its designs and
-  previews open on a page of their own (LinkRow, and an entry with a `parent` in qi/settingsapp/catalog.json).
+  previews open on a page of their own (a SettingRow with `opens`; for the bar and the island the rows, tabs and pages are listed in
+  `qi/yemi/settingspages/barisland.js`).
 
 - Theme pipeline: wallpaper set → `scripts/after-wall.sh` → `scripts/dominance-engine.py` →
   `~/.cache/yemi-shell/colors.json` → `scripts/theme-targets.py` (a registry of targets: kitty, ghostty,

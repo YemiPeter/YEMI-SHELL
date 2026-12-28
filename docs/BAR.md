@@ -37,6 +37,8 @@ So the **left side stays empty** and its Settings rows (Menu button, Open apps, 
   on a page in Settings.
 - **Settings → Bar & Island**: one category in place of Menu Bar and Dynamic Island, with five tabs: Bar, Date and time,
   Island, Pop-ups and calls, Advanced. A tab shows one tidy row per feature; designs and pictures are on the page behind it.
+  Which rows, pages and tabs there are, and in which desktop style, is one list: `qi/yemi/settingspages/barisland.js`. In the
+  single-island style it has the island's tabs; in the Pill only the row that changes the style.
 
 One source for everything: the panel reads and changes the same services as the island (`services/Network.qml`,
 `qi/services/KeepAwake.qml`, `NightShift.qml`...) and reuses the island's logic (`notchnet.js`, `notchcontrols.js`,
@@ -68,6 +70,10 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   for them ("Off" in Island designs) and their script repeats.
 - The face makes way for a clock or a battery on the island; Resting look "Off" is an empty island, without a face.
 - While the controls are open the face looks at them (drawn); a reaction is finished first.
+- Settings: the words under the rows and the choices are mine. "Buttons" is the drawing's second "Controls" row (two rows had the
+  same name). "Hide when not in use" is on or off; the page before it had four choices. "Date" and "Clock" show only while the bar
+  has them. Putting the date and time on the island gives it the clock with the day under it. "Reset the island" keeps the designs.
+  With one tab, no row of tabs. A picture that moves stands still while another window is in front.
 
 ## Waiting for the owner
 

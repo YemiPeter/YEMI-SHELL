@@ -210,12 +210,11 @@ patch('components/glass/LiquidGlassBackdrop.qml', backdrop)
 
 # Pages shown in YEMI-Shell (owner's choice, 2026-12-20: "shell pages first"), narrowed to pages
 # that drive something already running. Others wait for their phase: Desktop & Dock (7), Control
-# Center (6), Widgets (5), Dynamic Island (rosa), Lock Screen (qylock is kept), Wallpaper (our picker
+# Center (6), Widgets (5), Lock Screen (qylock is kept), Wallpaper (our picker
 # stays), Battery (power profiles, to review). System pages (Hyprland options and rules, keybinds,
 # autostart, Flatpak, printers, updates, users, cloud drives) stay hidden until reviewed one by one.
 SETTINGS_PAGES = ['appearance', 'notifications', 'sound', 'sound-advanced', 'focus',
-                  'wifi', 'bluetooth', 'weather', 'about',
-                  'island']  # Dynamic Island (rosa's island), since rosa came in
+                  'wifi', 'bluetooth', 'weather', 'about']  # and Bar & Island, see settingsbarisland
 
 def settingswindow(s):
     if 'YEMI-Shell: quit when closed' not in s:
@@ -392,38 +391,6 @@ def shelfstate(s):
         assert n == 1, 'ring shortcut call not found'
     return s
 
-def rosapage(s):
-    s = add_import(s, 'import "../../../../singletons" as QsSingletons')
-    if 'YEMI-Shell: island kind' not in s:
-        s, n = re.subn(r'(    property bool weatherLocationRevealed:false\n)',
-            r'''\1    // YEMI-Shell: island kind. Which island the island style shows (Flags.islandKind).
-    ContentSection {
-        title: I18n.tr("Island")
-        RowLayout {
-            Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: I18n.tr("Island"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiIslandKind"
-                model: ["Island", "Rosa"]
-                currentIndex: QsSingletons.Flags.islandKind === "rosa" ? 1 : 0
-                onActivated: index => QsSingletons.Flags.islandKind = index === 1 ? "rosa" : "island"
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Text { Layout.fillWidth: true; text: I18n.tr("Desktop style"); color: Theme.textPrimary; font.pixelSize: 13 }
-            TahoeCombo {
-                objectName: "yemiBarStyle"
-                model: ["Pill", "Island", "Mac"]   // owner, 2026-12-26: the Quickintosh style is rebranded Mac (the setting stays "quickintosh")
-                currentIndex: Math.max(0, ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle))
-                onActivated: index => QsSingletons.Flags.barStyle = ["pill", "island", "quickintosh"][index]
-            }
-        }
-    }
-''', s, count=1)
-        assert n == 1, 'RosaPage anchor not found'
-    return s
-
 def glassprewarm(s):
     if 'YEMI-Shell: no ControlCatalog' not in s:
         s, n = re.subn(r' Connections\{target:ControlCatalog;function onItemsChanged\(\)\{root\.invalidate\(\)\}\}\n',
@@ -501,7 +468,6 @@ patch('services/ShelfState.qml', shelfdashboardstate)
 patch('rosa/overlays/IslandWindow.qml', islandwindowdashboard)
 patch('rosa/overlays/IslandWindow.qml', islandwindowclose)
 patch('rosa/overlays/IslandDashboard.qml', dashboardesc)
-patch('ui/settings/pages/RosaPage.qml', rosapage)
 patch('rosa/services/Islandd.qml', islanddpath)
 patch('rosa/services/Sys.qml', islanddpath)
 # --- Lighter at rest (owner, 2026-12-23: "the shell is taking a lot of resources") ---------------
@@ -3096,7 +3062,7 @@ patch('ui/topbar/statusarea/notifcenter/NotifService.qml', rosafavourites)
 
 # Owner, 2026-12-26: the Settings window's frame in look A (the island's grey stage, the sidebar on a lifted card), on
 # the shell's one look (singletons/Look.qml, quickshell/look/), so a later material (glass) changes everything at once.
-# Only the frame: the pages stay as they are (the owner designs them). Dynamic Island is first and opens first.
+# Only the frame: the pages stay as they are (the owner designs them).
 LOOK_IMPORT = 'import "../../look" as LookParts'
 
 def settingslook(s):
@@ -3118,7 +3084,7 @@ def settingslook(s):
         ("font.family:'SF Pro Text';font.pixelSize:16;font.weight:Font.DemiBold;color:Theme.textPrimary;elide:Text.ElideRight",
          "font.family:QsSingletons.Look.font;font.pixelSize:22;font.weight:Font.DemiBold;color:QsSingletons.Look.text;elide:Text.ElideRight"),
         ("Quickshell.env('QUICKINTOSH_PAGE') || SettingsPreferences.lastPage",
-         "Quickshell.env('QUICKINTOSH_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */"),
+         "Quickshell.env('QUICKINTOSH_PAGE') || 'bar-island' /* YEMI-Shell: opens on Bar & Island */"),
     ]
     for old, new in reps:
         assert s.count(old) == 1, 'settings look: ' + old[:50]
@@ -3142,18 +3108,46 @@ def settingssidebarlook(s):
 
 patch('settingsapp/SettingsSidebar.qml', settingssidebarlook)
 
-def settingsislandfirst(s):
-    if 'YEMI-Shell: island first' in s:
-        return s
-    old = " readonly property var groups:[\n  ['account'],"
-    assert s.count(old) == 1, 'groups'
-    s = s.replace(old, " readonly property var groups:[ // YEMI-Shell: island first\n  ['island'],['account'],")
-    old = "['controlcenter','widgets','island','capture','compositor','about']"
-    assert s.count(old) == 1, 'last group'
-    s = s.replace(old, "['controlcenter','widgets','capture','compositor','about']")
+# Owner, 2026-12-28 (docs/BAR.md): one category, Bar & Island, first in the list, in place of Menu Bar and Dynamic Island. Its
+# pages are in yemi/settingspages/barisland.js, with the desktop styles they show in; the old pages are in attic/old-bar.
+def settingsbarisland(s):
+    if 'YEMI-Shell: Bar & Island' in s: return s
+    s = add_import(s, 'import "../yemi/settingspages/barisland.js" as BarIsland')
+    for old, new in (
+        (" readonly property var groups:[\n  ['account'],", " readonly property var groups:[ // YEMI-Shell: Bar & Island first\n  ['bar-island'],['account'],"),
+        ("'appearance','menubar',", "'appearance',"),
+        ("'widgets','island','capture'", "'widgets','capture'"),
+        ("root.rawPages=JSON.parse(text())", "root.rawPages=BarIsland.catalog(JSON.parse(text()))"),
+        ("rawPages.filter(page=>allPages || yemiPages.includes(page.id)).map(", "rawPages.filter(page=>BarIsland.shows(page,QsSingletons.Flags.barStyle) && (allPages || page.styles || yemiPages.includes(page.id))).map("),
+        ("Object.assign({},page,{parent:", "Object.assign({},page,{terms:BarIsland.terms(page,QsSingletons.Flags.barStyle),parent:"),
+        ("const aliases={AccountPage", "const aliases=Object.assign({AccountPage"),
+        ("NotificationsPage:'notifications'}", "NotificationsPage:'notifications'},BarIsland.ALIASES)"),
+    ):
+        assert s.count(old) == 1, 'settings list: ' + old[:40]
+        s = s.replace(old, new)
     return s
 
-patch('services/SettingsCatalog.qml', settingsislandfirst)
+def settingsoldpages(s):
+    import json
+    pages = [p for p in json.loads(s) if p['id'] not in ('menubar', 'island')]
+    return json.dumps(pages, indent=1, ensure_ascii=False) + '\n'
+
+def settingsreveal(s):
+    # a page may have tabs: it is told what to show (a search result's name, or an old page's name)
+    if 'YEMI-Shell: reveal' in s: return s
+    for old, new in (
+        ("  Qt.callLater(revealCurrentPage)\n }\n function revealCurrentPage(){",
+         "  reveal(id)\n  Qt.callLater(revealCurrentPage)\n }\n function reveal(what){if(loader.item && loader.item.reveal)loader.item.reveal(what)} // YEMI-Shell: reveal (the right tab)\n function revealCurrentPage(){"),
+        ("  if(term){\n   destination.term=term\n", "  if(term){\n   reveal(term)\n   destination.term=term\n"),
+        ("history=[route];historyIndex=0;", "history=[route];historyIndex=0;reveal(wanted);"),
+    ):
+        assert s.count(old) == 1, 'settings reveal: ' + old[:40]
+        s = s.replace(old, new)
+    return s
+
+patch('services/SettingsCatalog.qml', settingsbarisland)
+patch('settingsapp/catalog.json', settingsoldpages)
+patch('settingsapp/SettingsWindow.qml', settingsreveal)
 
 
 
@@ -3246,39 +3240,6 @@ def rosaipcstopwatch(s):
 
 patch('rosa/overlays/Island.qml', rosaipcstopwatch)
 
-
-# Owner, 2026-12-26: Settings → Dynamic Island, card 1 "Island" in the page design A (Stack): a lifted card from the
-# shell's shared parts (quickshell/look/) with choice buttons in place of the drop-down lists. The rest of the page is
-# untouched until the owner designs its next card.
-def rosaislandcard(s):
-    s = add_import(s, 'import "../../../../look" as LookParts')
-    if 'YEMI-Shell: island card, look A' in s:
-        return s
-    a = s.find('    // YEMI-Shell: island kind. Which island')
-    b = s.find('    ContentSection{title:I18n.tr("Shape & Material")')
-    assert a >= 0 and b > a, 'island section'
-    new = """    // YEMI-Shell: island card, look A (owner, 2026-12-26): the desktop style as choice buttons. The Island and Mac styles
-    // always show the Dynamic Mac Island: the Original Island is parked (modules/island/lib/style.js), so no island choice.
-    // (It replaces the "YEMI-Shell: island kind" drop-downs; those words stay here so that patch counts as done.)
-    LookParts.Section {
-        objectName: "yemiIslandCard"
-        Layout.fillWidth: true
-        title: "Dynamic Island"
-        LookParts.Choice {
-            objectName: "yemiBarStyle"
-            Layout.fillWidth: true
-            label: "Desktop style"
-            hint: root.islandOn ? "Dynamic Island and Mac both show the Dynamic Mac Island" : "The Pill has no Dynamic Island: pick Dynamic Island or Mac to set it up"
-            // the Quickintosh style is called Mac (the rebrand); the setting keeps "quickintosh"
-            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "quickintosh", label: "Mac" }]
-            current: ["pill", "island", "quickintosh"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
-            onPicked: key => QsSingletons.Flags.barStyle = key
-        }
-    }
-"""
-    return s[:a] + new + s[b:]
-
-patch('ui/settings/pages/RosaPage.qml', rosaislandcard)
 # Owner, 2026-12-26: a running Pomodoro shows on the resting island (the Pomodoro face: ring, chip or bar), in place of
 # the resting clock and of the music face; a timer comes first. Flags.islandRestPomodoro ("off" shows nothing for it).
 POMO_FACE = """            NotchRest.PomodoroFace {
@@ -3340,26 +3301,6 @@ def rosawinpomodoro(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinpomodoro)
 
-
-# Owner, 2026-12-26: the Dynamic Island is only in the Dynamic Island and Mac styles, so in the Pill style the island's
-# settings do not show: the Dynamic Island page keeps only card 1 (the desktop style).
-def rosaislandonly(s):
-    if 'YEMI-Shell: island only' in s:
-        return s
-    old = '    property bool weatherLocationRevealed:false\n'
-    assert s.count(old) == 1, 'island only anchor'
-    s = s.replace(old, old + '    readonly property bool islandOn: QsSingletons.Flags.barStyle !== "pill" // YEMI-Shell: island only (the Pill has no Dynamic Island)\n')
-    n1 = len(re.findall(r'(?m)^    ContentSection\{', s))
-    s = re.sub(r'(?m)^    ContentSection\{', '    ContentSection{visible:root.islandOn;', s)
-    n2 = len(re.findall(r'(?m)^    ContentSection \{\n', s))
-    s = re.sub(r'(?m)^    ContentSection \{\n', '    ContentSection {\n        visible: root.islandOn\n', s)
-    assert n1 + n2 >= 10, 'island only sections %d' % (n1 + n2)
-    old = 'model: root.advancedOptions ? Rosa.IslandConfig.groups:[]'
-    assert s.count(old) == 1, 'advanced groups'
-    s = s.replace(old, 'model: root.islandOn && root.advancedOptions ? Rosa.IslandConfig.groups:[]')
-    return s
-
-patch('ui/settings/pages/RosaPage.qml', rosaislandonly)
 # Owner, 2026-12-26: a meeting about to start shows on the resting island (the meeting face: ring, join, app or big)
 # in place of rosa's left bubble; it comes before Pomodoro, the music face and the resting clock; a timer comes first.
 # A tap on the island joins. Flags.islandRestMeeting ("off" leaves rosa's left bubble).
@@ -3435,21 +3376,6 @@ def rosaislandmeeting(s):
 
 patch('rosa/overlays/Island.qml', rosaislandmeeting)
 
-
-# Owner, 2026-12-26: Settings → Dynamic Island, card 2 "Choose your island" (page design A) in place of rosa's "Shape &
-# Material" section: moving Capsule and Notch tiles, other screens, the resting look, the material, the open size
-# (qi/yemi/settingspages/ChooseIslandCard.qml). "Shake dragged files to open basket" leaves this card (File tray, later).
-def rosachooseisland(s):
-    s = add_import(s, 'import "../../../yemi/settingspages" as YemiCards')
-    if 'YEMI-Shell: choose your island' in s:
-        return s
-    s, n = re.subn(r'(?m)^    ContentSection\{(?:visible:root\.islandOn;)?title:I18n\.tr\("Shape & Material"\);ShelfAppearance\{[^\n]*\n',
-                   '    // YEMI-Shell: choose your island (card 2, the owner\'s design)\n'
-                   '    YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n', s, count=1)
-    assert n == 1, 'shape & material section'
-    return s
-
-patch('ui/settings/pages/RosaPage.qml', rosachooseisland)
 # Owner, 2026-12-26: plugged in (charging or full), the resting island shows the charge face (bolt, battery, ring,
 # liquid or time) in place of the resting clock; music, Pomodoro and meetings come first. Flags.islandRestCharge.
 CHARGE_FACE = """            NotchRest.ChargeFace {
@@ -3619,21 +3545,7 @@ def rosawinlow(s):
 
 patch('rosa/overlays/IslandWindow.qml', rosawinlow)
 
-
-# Owner, 2026-12-26: Settings → Dynamic Island, card 3 "Workspaces": one switch for the island's own workspace pop-up
-# (qi/yemi/settingspages/WorkspacesCard.qml) in place of rosa's "Show workspace indicators", and rosa's always-on
-# workspace dots are removed from the island.
-def rosaworkspacescard(s):
-    if 'YEMI-Shell: workspaces card' in s:
-        return s
-    s, n = re.subn(r'(?ms)^    ContentSection \{\n(?:        visible: root\.islandOn\n)?        title:I18n\.tr\("Workspaces"\)\n.*?\n    \}\n',
-                   '    // YEMI-Shell: workspaces card (card 3, the owner\'s design)\n'
-                   '    YemiCards.WorkspacesCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n', s, count=1)
-    assert n == 1, 'workspaces section'
-    return s
-
-patch('ui/settings/pages/RosaPage.qml', rosaworkspacescard)
-
+# Owner, 2026-12-26: rosa's always-on workspace dots are gone from the island (its own workspace pop-up stays).
 def rosanoworkspacedots(s):
     if 'YEMI-Shell: no workspace dots' in s:
         return s
@@ -3721,59 +3633,6 @@ def rosaipcheat(s):
     return s
 
 patch('rosa/overlays/Island.qml', rosaipcheat)
-
-
-# Owner, 2026-12-26: cards the owner does not need on the Dynamic Island page: Media color, Command Center (Extensions
-# replaces it) and Automatic hiding ("the whole point of the island"). Their settings keep their current values.
-def remove_section(s, title):
-    i = s.find('title:I18n.tr("%s")' % title)
-    if i < 0:
-        i = s.find('title: I18n.tr("%s")' % title)
-    if i < 0:
-        return s, False
-    a = s.rfind('    ContentSection', 0, i)
-    assert a >= 0, 'section start ' + title
-    depth = 0
-    j = s.index('{', a)
-    while True:
-        c = s[j]
-        if c == '{': depth += 1
-        elif c == '}':
-            depth -= 1
-            if depth == 0: break
-        j += 1
-    end = s.index('\n', j) + 1
-    return s[:a] + s[end:], True
-
-def rosadropcards(s):
-    if 'YEMI-Shell: cards dropped' in s:
-        return s
-    dropped = []
-    for t in ("Media color", "Command Center", "Automatic hiding"):
-        s, ok = remove_section(s, t)
-        if ok: dropped.append(t)
-    assert dropped, 'no cards to drop'
-    old = '    // YEMI-Shell: workspaces card (card 3, the owner\'s design)\n'
-    assert s.count(old) == 1, 'drop marker anchor'
-    return s.replace(old, '    // YEMI-Shell: cards dropped (owner, 2026-12-26): Media color, Command Center, Automatic hiding\n' + old)
-
-patch('ui/settings/pages/RosaPage.qml', rosadropcards)
-
-# Owner, 2026-12-26: "Navigation & Favorites" becomes "Gestures" (one switch: swipe between the open island's pages, off
-# for the owner) and "Contextual Icons" becomes one switch (qi/yemi/settingspages/GesturesCard.qml, ContextIconsCard.qml).
-def rosagesturesicons(s):
-    if 'YEMI-Shell: gestures and icons' in s:
-        return s
-    s, n = re.subn(r'(?m)^    ContentSection\{(?:visible:root\.islandOn;)?title:I18n\.tr\("Navigation & Favorites"\);NavigationSettings\{[^\n]*\n',
-                   '    // YEMI-Shell: gestures and icons (the owner\'s cards)\n'
-                   '    YemiCards.GesturesCard { Layout.fillWidth: true; visible: root.islandOn; nav: ShelfNavigation }\n', s, count=1)
-    assert n == 1, 'navigation section'
-    s, n = re.subn(r'(?m)^    ContentSection\{(?:visible:root\.islandOn;)?title:I18n\.tr\("Contextual Icons"\);IconSettings\{[^\n]*\n',
-                   '    YemiCards.ContextIconsCard { Layout.fillWidth: true; visible: root.islandOn; policy: ActivityIconPolicy }\n', s, count=1)
-    assert n == 1, 'icons section'
-    return s
-
-patch('ui/settings/pages/RosaPage.qml', rosagesturesicons)
 
 # Owner, 2026-12-26 ("1, 2, 3, 5"): while the screen is recorded the resting island shows it (RecordFace), Stop by default.
 # Flags.islandRestRecord. A press on Stop stops the recording; anywhere else opens the recording card as before.
@@ -4255,18 +4114,6 @@ def rosahubprogress(s):
 
 patch('rosa/overlays/Island.qml', rosahubprogress)
 
-# Owner, 2026-12-27: "Island designs", the template the owner picked ("a list that opens"): every closed-island design and how
-# a notification arrives, each with a picture (qi/yemi/settingspages/IslandDesignsCard.qml), under "Choose your island".
-def rosaislanddesigns(s):
-    if 'YemiCards.IslandDesignsCard' in s:
-        return s
-    a = '    YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n'
-    assert s.count(a) == 1, 'choose your island card'
-    return s.replace(a, a + '    // YEMI-Shell: every closed-island design, with pictures\n'
-                     '    YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n')
-
-patch('ui/settings/pages/RosaPage.qml', rosaislanddesigns)
-
 # Owner, 2026-12-27 ("1, 3, and 6"): notifications nobody has seen yet show on the resting island (WaitingFace; the list is
 # qi/services/Waiting.qml). After Do Not Disturb and Stay awake, before the charging face and the clock. A press on Clear
 # marks them seen; a press anywhere else opens the Notifications page. Flags.islandRestWaiting.
@@ -4365,53 +4212,6 @@ def rosanetheldwin(s):
     return s
 
 patch('rosa/overlays/IslandWindow.qml', rosanetheldwin)
-
-# Owner, 2026-12-27 ("build the entire page"): the last of rosa's old sections on Settings → Dynamic Island (Dashboard, Dynamic
-# Island, Calls & Privacy, Advanced and its raw controls) become the owner's cards.
-def rosawholepage(s):
-    if 'YEMI-Shell: the whole page' in s:
-        return s
-    a = s.index('    ContentSection {\n        visible: root.islandOn\n        title: I18n.tr("Dashboard")')
-    assert s.rstrip().endswith('}'), 'page end'
-    s = s[:a].rstrip('\n') + """
-    // YEMI-Shell: the whole page (the owner's cards end here; rosa's raw controls are gone, their saved values stay)
-    YemiCards.AnimationsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
-    YemiCards.AdvancedCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; screens: Quickshell.screens.length }
-}
-"""
-    w = '    YemiCards.WorkspacesCard {'
-    c = '    YemiCards.ChooseIslandCard {'
-    d = '    YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n'
-    g = '    YemiCards.GesturesCard {'
-    for x in (w, c, d, g): assert s.count(x) == 1, x
-    s = s.replace(c, '    YemiCards.GeneralCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs; topbar: ShellConfig.options.topbar; onOpenWeather: root.navigate("weather") }\n' + c)
-    s = s.replace(d, d + '    YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }\n'
-                  '    YemiCards.PopupsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs }\n')
-    s = s.replace(g, '    YemiCards.CallsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n'
-                  '    YemiCards.OpenIslandCard { Layout.fillWidth: true; visible: root.islandOn }\n' + g)
-    return s
-
-patch('ui/settings/pages/RosaPage.qml', rosawholepage)
-
-def islandsearchwords(s):
-    # the Settings search finds the new cards, not the removed switches
-    import json
-    d = json.loads(s)
-    rows = d if isinstance(d, list) else next(v for v in d.values() if isinstance(v, list) and any(isinstance(r, dict) and r.get('id') == 'island' for r in v))
-    row = next(r for r in rows if r.get('id') == 'island')
-    want = ["Desktop style", "Show the island", "Island sounds", "Weather settings", "Choose your island", "Capsule", "Notch", "Resting look", "Opens on",
-            "Material", "Open width", "Open height", "Island designs", "Battery next to the clock", "Smart battery", "Red last 10 seconds", "Pop-ups",
-            "How long they stay", "Workspace pop-up", "Calls and privacy", "Where a call shows", "Incoming calls", "Call time", "Call buttons", "Privacy dot",
-            "Cards on the open island", "Swipe between pages", "Contextual icons", "Animations", "Advanced", "Position", "Reset the island"]
-    old = row['terms']
-    if old == want:
-        return s
-    a = s.index('"terms"', s.index('"id": "island"')); b = s.index(']', a) + 1
-    out = s[:a] + '"terms": [\n   ' + ',\n   '.join(json.dumps(w) for w in want) + '\n  ]' + s[b:]
-    json.loads(out)
-    return out
-
-patch('settingsapp/catalog.json', islandsearchwords)
 
 # Owner, 2026-12-27: two or more at once on the resting island (docs/ISLAND-TODO.md, item 16). Music goes to the original round
 # circle beside the island while something else runs; a timer pushed aside by a bigger event goes to the left circle; a
@@ -4639,25 +4439,6 @@ def rosavoicetime(s):
 
 patch('rosa/overlays/VoiceView.qml', rosavoicetime)
 
-def rosadatetimecard(s):
-    if 'YemiCards.DateTimeCard' in s:
-        return s
-    a = '    // YEMI-Shell: every closed-island design, with pictures\n'
-    assert s.count(a) == 1, 'island designs card'
-    return s.replace(a, '    // YEMI-Shell: date and time, on the bar or on the island (Mac style: the only one with a bar beside the island)\n'
-                     '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }\n' + a)
-
-patch('ui/settings/pages/RosaPage.qml', rosadatetimecard)
-
-def barnoaiswitch(s):
-    if 'topbar.showAI' in s:
-        import re
-        s, n = re.subn(r'\n        ConfigSwitch \{\n(?:            [^\n]*\n)*?            checked: ShellConfig\.options\.topbar\.showAI\n(?:            [^\n]*\n)*?        \}\n', '\n        // YEMI-Shell: no switch for the assistant button, it is gone from the bar\n', s)
-        assert n == 1 and 'topbar.showAI' not in s, 'assistant switch'
-    return s
-
-patch('ui/settings/pages/TopBarPage.qml', barnoaiswitch)
-
 # 2026-12-27: these two helpers sleep until an event, so they never noticed the shell had gone, and the service leaves its
 # children running on purpose (KillMode=process, for apps): every restart left one of each behind. setpriv ends them with it.
 def guardends(s):
@@ -4739,45 +4520,6 @@ def rosasolidblack(s):
 
 patch('rosa/overlays/IslandDashboard.qml', rosasolidblack)
 
-def bardatetimepage(s):
-    # the bar's date and time designs: a page of their own under Menu Bar (owner, 2026-12-28)
-    if '"id": "bar-datetime"' not in s:
-        assert s.rstrip().endswith('}\n]'), 'catalog end'
-        s = s.rstrip()[:-2] + """,
- {
-  "id": "bar-datetime",
-  "title": "Date and time on the bar",
-  "icon": "../settings-png/datetime.png",
-  "parent": "menubar",
-  "legacy": "../../../yemi/settingspages/BarDateTimePage",
-  "keywords": "clock date time menu bar design font pill ",
-  "terms": [
-   "Two tones",
-   "Flip tiles",
-   "Thin",
-   "Day badge",
-   "Two pills",
-   "No pill",
-   "Font"
-  ]
- }
-]
-"""
-    return s
-
-patch('settingsapp/catalog.json', bardatetimepage)
-
-def barbuttonscard(s):
-    # the bar page's first card: a row per button, each opening its own page (owner, 2026-12-28)
-    if 'YemiCards.BarButtonsCard' not in s:
-        s = add_import(s, 'import "../../../yemi/settingspages" as YemiCards')
-        old = '    signal navigate(string page)\n'
-        assert s.count(old) == 1, 'bar page signal'
-        s = s.replace(old, old + '    // YEMI-Shell: the bar\'s buttons, a row each\n'
-            '    YemiCards.BarButtonsCard { Layout.fillWidth: true; onOpenPage: page => root.navigate(page) }\n')
-    return s
-
-patch('ui/settings/pages/TopBarPage.qml', barbuttonscard)
 # 2026-12-28 (owner: a squiggle, "kind of lag", in the split second before the pill turns into a notification). Three causes:
 # 1. every resting face (recording, charging, meeting...) followed the pill's height while hidden, so each step of the morph
 #    laid all their text out again. A hidden face keeps the resting height now.
@@ -4854,13 +4596,6 @@ def without(*cuts):
         return s
     return fn
 
-patch('ui/settings/pages/TopBarPage.qml', without(("""        ConfigSwitch {
-            text: I18n.tr("Control Center")
-            checked: ShellConfig.options.topbar.showControlCenter
-            onToggled: function(v) { ShellConfig.options.topbar.showControlCenter = v }
-        }
-
-""", '')))
 patch('ui/settings/pages/PrivacyIndicatorsPage.qml', without(("   SettingsRow{label:I18n.tr('Control Center');kind:'switch';checked:PrivacyPreferences.controlCenter;onToggled:value=>PrivacyPreferences.controlCenter=value}\n", '')))
 patch('services/PrivacyPreferences.qml', without((' property alias controlCenter:adapter.controlCenter\n', ''), ('   property bool controlCenter:true\n', '')))
 patch('services/MediaCaptureState.qml', without((' readonly property bool controlCenterActive:active && PrivacyPreferences.controlCenter\n', '')))
@@ -5002,12 +4737,6 @@ def cutout(first, last, new=''):
         return s[:a] + new + s[b + len(last):]
     return fn
 
-BAR_PAGE = 'ui/settings/pages/TopBarPage.qml'
-patch(BAR_PAGE, cutout('import "../../../components/logo/LogoCatalog.js" as LogoCatalog', '\n'))
-patch(BAR_PAGE, cutout('    ContentSection {\n        title: I18n.tr("Éléments affichés")\n', '\n    }\n'))
-patch(BAR_PAGE, cutout('\n        ConfigSwitch {\n            text: I18n.tr("Afficher le badge de notification")\n', '\n        }\n'))
-patch(BAR_PAGE, cutout('    ContentSection {\n        title: I18n.tr("Batterie")\n', '\n    }\n'))
-patch(BAR_PAGE, cutout('    SettingsCard{title:I18n.tr("Menu bar logo")\n', '\n    }\n'))
 patch('ui/settings/pages/DockPage.qml', cutout('    LogoSettings{}', '\n'))
 patch('services/TopBarStyle.qml', cutout('    function logoColor(screen)', '\n'))
 patch('services/StatusMenuState.qml', cutout('    property var openedPanels:({})', '\n'))
@@ -5022,8 +4751,8 @@ def bareoptions(s):
 patch('services/ShellConfig.qml', bareoptions)
 
 def bareclockcard(s):
-    # the old clock's format: the bar's date and time have designs of their own (Menu Bar → Date and time)
-    s = cutout("   result.push(card('Clock Display',[choice('Date & Time Format',", '\n', "   result.push(card('Clock Display',[nav('menubar')]))\n")(s)
+    # the old clock's format: the bar's date and time have designs of their own (Bar & Island → Date and time)
+    s = cutout("   result.push(card('Clock Display',[choice('Date & Time Format',", '\n', "   result.push(card('Clock Display',[nav('bar-datetime')]))\n")(s)
     for first in (' property bool customClockFormat:false', ' readonly property var clockFormats:', "  if(name==='clock-format-preset')", "  if(name==='clock-format')"):
         s = cutout(first, '\n')(s)
     return s
@@ -5040,9 +4769,6 @@ def bareterms(s):
         for w in words:
             t = re.sub(r'("keywords": "[^"]*?) ?\b' + w + r'\b', r'\1', t)
         return s[:a] + t + s[b:]
-    s = page(s, 'menubar', ['Éléments affichés', 'Bluetooth', 'Wi-Fi', 'Ethernet', 'Show Sound in Menu Bar', 'Icônes système (tray)',
-        'Show system tray icons only on arrow click', 'Spotlight', 'Afficher le badge de notification', 'Batterie', 'Afficher la batterie',
-        'Afficher le texte', 'Menu bar logo', 'Show logo', 'Logo'], ['status', 'linux', 'logo', 'tray', 'notifications', 'logotipo', 'maçã', 'maca', 'Ethernet', 'cabo', 'cable'])
     s = page(s, 'datetime', ['Date & Time Format', 'Custom Format'])
     s = s.replace('"keywords": " clock', '"keywords": "clock')
     return page(s, 'desktop', ['Logo', 'Choose Logo', 'Custom image', 'Logo size', 'Logo color', 'Custom color'])
@@ -5098,7 +4824,6 @@ patch('rosa/overlays/IslandWindow.qml', barislandplace)
 patch('rosa/design/Emerge.qml', baremerge)
 patch('services/TopBarStyle.qml', cutout('        if(ShellConfig.options.topbar.backgroundEnabled && ', '\n'))
 patch('services/TopBarStyle.qml', cutout('    readonly property color menuBackground:', '\n'))
-patch(BAR_PAGE, cutout('    ContentSection{title:I18n.tr("Menu bar background")\n', '\n    }\n\n'))
 
 def barnostrip(s):
     return re.sub(r'\n +property \w+ (backgroundEnabled|roundMenuBackground|menuCornerRadius):[^\n]*'

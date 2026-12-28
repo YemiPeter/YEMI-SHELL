@@ -37,6 +37,7 @@ import qs.qi.ui.widgets as QiModule27
 import qs.qi.ui.widgets.types as QiModule28
 import qs.qi.workspaceoverview as QiModule29
 import qs.qi.yemi as QiModule30
+import qs.qi.yemi.settingspages as QiModule31
 import qs.qi.settingsapp as QiSettings
 
 ShellRoot {

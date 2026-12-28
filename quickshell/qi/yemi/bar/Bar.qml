@@ -43,8 +43,10 @@ Item {
         Item {
             objectName: "menubar-date"
             width: clock.implicitWidth + 16; height: B.HEIGHT
-            // gone while the island shows the date and time
-            visible: ShellConfig.options.topbar.clockVisible && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
+            readonly property bool date: ShellConfig.options.topbar.clockTextVisible
+            readonly property bool time: ShellConfig.options.topbar.clockVisible
+            // gone while the island shows them
+            visible: (date || time) && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
             opacity: press.containsMouse ? 0.7 : 1
             Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
 
@@ -53,7 +55,7 @@ Item {
                 id: clock
                 anchors.centerIn: parent
                 look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont
-                now: tick.date; showDate: ShellConfig.options.topbar.clockTextVisible; locale: Qt.locale(I18n.localeName)
+                now: tick.date; showDate: parent.date; showTime: parent.time; locale: Qt.locale(I18n.localeName)
                 color: bar.ink
             }
             MouseArea {

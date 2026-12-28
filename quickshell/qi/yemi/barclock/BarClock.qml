@@ -12,6 +12,7 @@ Item {
     property string font: "grotesk"
     property date now: new Date()
     property bool showDate: true
+    property bool showTime: true
     property color color: "white"                 // the bar's own text colour ("No pill")
     property var locale: Qt.locale()
     readonly property string design: B.design(look)
@@ -44,7 +45,7 @@ Item {
 
         // 1, 3, 4, 5, and the time of 6
         Pill {
-            visible: bc.design !== "plain"
+            visible: bc.design !== "plain" && (bc.showTime || bc.design !== "split" && bc.showDate)
             Day { objectName: "barDay"; visible: bc.showDate && (bc.design === "twotone" || bc.design === "tiles" || bc.design === "light") }
             Rectangle {
                 visible: bc.showDate && bc.design === "badge"
@@ -52,13 +53,13 @@ Item {
                 width: bd.implicitWidth + 12; height: 18; radius: 9; color: bc.accent
                 Day { id: bd; objectName: "barDayBadge"; anchors.centerIn: parent; anchors.verticalCenter: undefined; color: "#16181c"; font.pixelSize: 11; font.weight: Font.Bold }
             }
-            Time { visible: bc.design !== "plain"; look: bc.design === "tiles" || bc.design === "light" ? bc.design : "twotone"; well: QsSingletons.IslandTint.pillHover }
+            Time { visible: bc.showTime; look: bc.design === "tiles" || bc.design === "light" ? bc.design : "twotone"; well: QsSingletons.IslandTint.pillHover }
         }
 
         // 7: straight on the bar
         Day { objectName: "barDayPlain"; visible: bc.design === "plain" && bc.showDate; color: bc.color; opacity: 0.8
               font.family: bc.face.family; font.pixelSize: bc.face.size; font.weight: Font.Medium }
-        Day { objectName: "barTimePlain"; visible: bc.design === "plain"; text: Qt.formatTime(bc.now, "HH:mm"); color: bc.color
+        Day { objectName: "barTimePlain"; visible: bc.design === "plain" && bc.showTime; text: Qt.formatTime(bc.now, "HH:mm"); color: bc.color
               font.family: bc.face.family; font.pixelSize: bc.face.size + 1; font.weight: Font.Bold }
     }
 }

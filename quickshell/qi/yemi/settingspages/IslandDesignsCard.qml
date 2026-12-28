@@ -1,4 +1,4 @@
-// YEMI-Shell: Settings → Dynamic Island, "Island designs" (the owner picked this template, 2026-12-27: "a list that opens").
+// YEMI-Shell: Settings → Bar & Island → Island → Island designs (the owner picked this template, 2026-12-27: "a list that opens").
 // One line per situation (islanddesigns.js) with a picture of the design in use; a tap opens it to every design as a
 // picture, and a tap on one uses it at once. "Off" leaves the usual island. Only the open line's pictures move, and only
 // while the window is in front. `config` is rosa's island settings (for the island's shape).
@@ -10,13 +10,10 @@ import "islanddesigns.js" as D
 
 Look.Section {
     id: card
-    objectName: "yemiIslandDesigns"
     property var config: null
     property bool front: Window.active         // the window is in front (tests set it)
     property string openKind: ""
-    readonly property var lk: QsSingletons.Look
     readonly property bool notch: config ? config.s("surfaceMode") === "notch" : false
-    title: "Island designs"
     component Word: Text { color: card.lk.text; font.family: card.lk.font; font.pixelSize: card.lk.size.lg; font.weight: Font.DemiBold; elide: Text.ElideRight }
 
     Column {
@@ -37,7 +34,7 @@ Look.Section {
                 height: open ? 58 + tiles.implicitHeight + 12 : 58
                 Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                 radius: 16; clip: true
-                color: open ? card.lk.well : hov.hovered ? "#0affffff" : "transparent"
+                color: open ? card.lk.stage : hov.hovered ? card.lk.line : "transparent"
                 Rectangle { visible: row.index > 0 && !row.open; x: 12; width: parent.width - 24; height: 1; color: card.lk.line }
 
                 Item {

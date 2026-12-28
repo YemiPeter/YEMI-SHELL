@@ -330,29 +330,6 @@
   ]
  },
  {
-  "id": "menubar",
-  "title": "Menu Bar",
-  "icon": "../settings-png/menubar.png",
-  "legacy": "TopBarPage",
-  "group": 3,
-  "keywords": "clock barra menus cantos",
-  "terms": [
-   "Automatically hide and show the menu bar",
-   "Horloge",
-   "Afficher la date",
-   "Menu bar background",
-   "Show background",
-   "Background color",
-   "Color opacity",
-   "Round outside corners",
-   "Corner radius",
-   "Blur background",
-   "Blur strength",
-   "Menu bar colors",
-   "Text and icons"
-  ]
- },
- {
   "id": "widgets",
   "title": "Widgets",
   "icon": "../settings-png/widgets.png",
@@ -371,48 +348,6 @@
    "Notification Center",
    "Personalization",
    "Weather"
-  ]
- },
- {
-  "id": "island",
-  "title": "Dynamic Island",
-  "icon": "../settings-png/island.png",
-  "legacy": "RosaPage",
-  "group": 3,
-  "keywords": "call discord notifications music downloads clock ",
-  "terms": [
-   "Desktop style",
-   "Show the island",
-   "Island sounds",
-   "Weather settings",
-   "Choose your island",
-   "Capsule",
-   "Notch",
-   "Resting look",
-   "Opens on",
-   "Material",
-   "Open width",
-   "Open height",
-   "Island designs",
-   "Battery next to the clock",
-   "Smart battery",
-   "Red last 10 seconds",
-   "Pop-ups",
-   "How long they stay",
-   "Workspace pop-up",
-   "Calls and privacy",
-   "Where a call shows",
-   "Incoming calls",
-   "Call time",
-   "Call buttons",
-   "Privacy dot",
-   "Cards on the open island",
-   "Swipe between pages",
-   "Contextual icons",
-   "Animations",
-   "Advanced",
-   "Position",
-   "Reset the island"
   ]
  },
  {
@@ -1151,23 +1086,6 @@
    "Current Access",
    "Application Exceptions",
    "Add Exception"
-  ]
- },
- {
-  "id": "bar-datetime",
-  "title": "Date and time on the bar",
-  "icon": "../settings-png/datetime.png",
-  "parent": "menubar",
-  "legacy": "../../../yemi/settingspages/BarDateTimePage",
-  "keywords": "clock date time menu bar design font pill ",
-  "terms": [
-   "Two tones",
-   "Flip tiles",
-   "Thin",
-   "Day badge",
-   "Two pills",
-   "No pill",
-   "Font"
   ]
  }
 ]
