@@ -25,6 +25,18 @@ ListView {
         currentIndex = query ? 0 : model.findIndex(p => p.id === SettingsCatalog.parentPage(route))
         if (query) positionViewAtBeginning()
     }
+    header: Item { // YEMI-Shell: the name of the first section, the bar and the island
+        width: list.width; height: section.visible ? 26 : 0
+        Text {
+            id: section
+            objectName: 'firstSection'
+            text: list.query ? '' : SettingsCatalog.firstSection
+            visible: !!text
+            x: 8; anchors.verticalCenter: parent.verticalCenter
+            color: QsSingletons.Look.textDim
+            font.family: QsSingletons.Look.font; font.pixelSize: QsSingletons.Look.size.sm
+        }
+    }
     Keys.onReturnPressed: activateCurrent()
     Keys.onEnterPressed: activateCurrent()
     Item {

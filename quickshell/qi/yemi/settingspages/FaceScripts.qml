@@ -1,4 +1,4 @@
-// YEMI-Shell: Settings → Bar & Island → Island → Face (owner's drawing, 2026-12-28; docs/BAR.md): what the island's face does when
+// YEMI-Shell: Settings → Dynamic Island → Face (owner's drawing, 2026-12-28; docs/BAR.md): what the island's face does when
 // something happens. Pick what happens, then its steps: an expression and how long it lasts. Play shows the whole script above.
 // Everything is kept at once (Flags.islandFaceScripts). Logic, expressions and starting scripts: qi/yemi/notchface/faces.js.
 import QtQuick
@@ -33,9 +33,9 @@ ColumnLayout {
     component Head: Item {
         property string label: ""
         default property alias keys: ends.data
-        Layout.fillWidth: true; implicitHeight: 36
+        Layout.fillWidth: true; Layout.leftMargin: 4; implicitHeight: Math.max(18, ends.height)
         Text { anchors.verticalCenter: parent.verticalCenter; width: parent.width - ends.width - 12; text: parent.label; elide: Text.ElideRight
-               color: page.lk.text; font.family: page.lk.font; font.pixelSize: 16; font.weight: Font.DemiBold }
+               color: page.lk.textDim; font.family: page.lk.font; font.pixelSize: page.lk.size.sm }
         Row { id: ends; anchors.right: parent.right; spacing: 8 }
     }
     component Name: Text { color: page.lk.text; font.family: page.lk.font; font.pixelSize: 13; font.weight: Font.DemiBold }
@@ -53,7 +53,6 @@ ColumnLayout {
 
     Look.Section {
         Layout.fillWidth: true
-        pad: 18; gap: 12
         Head { label: "When this happens" }
         Flow {
             Layout.fillWidth: true; spacing: 8
@@ -128,7 +127,6 @@ ColumnLayout {
 
     Look.Section {
         Layout.fillWidth: true
-        pad: 18; gap: 12
         Head {
             label: "Expression for step " + (page.step + 1)
             Look.Key { objectName: "remove"; label: "Remove step"; enabled: page.script.steps.length > 1

@@ -1,5 +1,5 @@
 // YEMI-Shell: the bar's one button for Wi-Fi, volume and battery (owner, 2026-12-28; docs/BAR.md): a press opens the controls
-// panel (qi/yemi/barpanel), another closes it. Settings, Bar & Island, Background takes the pill away and leaves the icons.
+// panel (qi/yemi/barpanel), another closes it. Settings, Menu Bar, Background takes the pill away and leaves the icons.
 // What it shows and its colours: bar.js. `model` is the panel's own BarModel, so the button and the panel always agree.
 import QtQuick
 import QtQuick.Shapes

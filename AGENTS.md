@@ -114,9 +114,11 @@ bash quickshell/tests/qml/notchrest.sh               # the resting island: four 
 bash quickshell/tests/qml/heat.sh                    # services/Heat.qml with pretend sensors: hot after three readings, cools, fan, preview
 bash quickshell/tests/qml/justdone.sh                # what finished a moment ago (a press on the island opens it), with stand-in timers
 bash quickshell/tests/qml/notchnet.sh                  # island Wi-Fi and Bluetooth cards (stand-ins only): radar default, list, glow; device default, list, tiles; join, forget, pair
-bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Section, SettingRow, Key, Choice, Toggle, Slider), the Settings frame in look A
-bash quickshell/tests/qml/barisland.sh                 # Settings → Bar & Island: five tabs, every row, every page behind them, search, Back, the other styles, no movement behind other windows
-bash quickshell/tests/qml/islanddesigns.sh             # Settings → Bar & Island → Island designs: 15 lines, every design draws, a pick writes its setting, still when closed
+bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Choice, Toggle, Section), the Settings frame in look A, pages left as they are
+bash quickshell/tests/qml/barpage.sh                   # Settings → Menu Bar in the real window: every switch, every row and the page behind it, Back, search, the "Bar & Island" section of the sidebar, the island's Face page, the other styles
+bash quickshell/tests/qml/chooseisland.sh              # Settings → Dynamic Island card 2 (stand-in island settings): shape tiles, resting look, material, open size, other screens
+bash quickshell/tests/qml/islanddesigns.sh             # Settings → Dynamic Island → Island designs: 15 lines, every design draws, a pick writes its setting, still when closed
+bash quickshell/tests/qml/islandpage.sh                # Settings → Dynamic Island, the rest: General, Pop-ups, Battery and timer, Calls, open-island cards, Animations, Advanced
 bash quickshell/tests/qml/reminders.sh                 # calendar reminders with pretend events: one that is due fires once, a restart does not repeat it, snooze is kept
 bash quickshell/tests/qml/carddesigns.sh               # the island's edit key (corner) and the row of layouts it opens; needs carddesigns.js to match each card
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
@@ -140,12 +142,13 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
 
 - **One look for the whole shell (2026-12-26):** `singletons/Look.qml` holds the colours, corners and shadows every
   surface uses (its surfaces come from `IslandTint`, so the island material changes them all), and `quickshell/look/`
-  holds the shared parts that read only from it (Card, Section, SettingRow, Key, Choice, Toggle, Slider). New UI on the island, in
+  holds the shared parts that read only from it (Card, Section, Choice, PickRow, Toggle, SwitchTile, LinkRow, Slider, Key). New UI on the island, in
   Settings, on the bar or the desktop uses these, never its own colours: a new material (glass) is then one change.
   The Settings window's frame (ported) is restyled through a patch in `qi/tools/qi-yemi.py` (settingslook); its pages
   are the owner's to design, so do not restyle them unasked. A Settings page shows one tidy row per feature; its designs and
-  previews open on a page of their own (a SettingRow with `opens`; for the bar and the island the rows, tabs and pages are listed in
-  `qi/yemi/settingspages/barisland.js`).
+  previews open on a page of their own (LinkRow, and an entry with a `parent` in qi/settingsapp/catalog.json).
+  **The bar and the island are two pages** (Menu Bar, Dynamic Island) in one section of the sidebar, "Bar & Island". Merging them
+  into one page was a mistake the owner had undone (2026-12-28, docs/BAR.md): a new setting goes on the page that exists for it.
 
 - Theme pipeline: wallpaper set → `scripts/after-wall.sh` → `scripts/dominance-engine.py` →
   `~/.cache/yemi-shell/colors.json` → `scripts/theme-targets.py` (a registry of targets: kitty, ghostty,

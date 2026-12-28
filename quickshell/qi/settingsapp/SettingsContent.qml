@@ -139,7 +139,7 @@ ScrollView{
    if(!stateData.login?.items?.length)result.push(card('Login Items',[info('Applications','No desktop autostart entries found')]))
   }else if(pageId==='datetime'){
    result.push(card('Date & Time',[info('Current Date',stateData.datetime?.date),info('Time Zone',stateData.datetime?.Timezone),info('Automatic Time',stateData.datetime?.NTP===undefined ? undefined:stateData.datetime.NTP==='yes' ? 'On':'Off'),info('Clock Synchronization',stateData.datetime?.NTPSynchronized===undefined ? undefined:stateData.datetime.NTPSynchronized==='yes' ? 'Synchronized':'Not synchronized')],'The system clock is managed by NixOS. Display formatting is configured separately for this shell.'))
-   result.push(card('Clock Display',[nav('bar-datetime')]))
+   result.push(card('Clock Display',[nav('menubar')]))
   }else if(pageId==='language'){
    result.push(card('Calendar',[choice('Holiday region',['Automatic','Brasil','United States','España','Portugal','México','United Kingdom','Canada'],['auto','BR','US','ES','PT','MX','GB','CA'].indexOf(SettingsPreferences.holidayRegion),'holiday-region')]))
    result.push(card('Preferred Language',[choice('Shell Language',['Automatic','English','Español','Português (Brasil)'],['auto','en','es','pt_BR'].indexOf(ShellConfig.options.general.language==='fr' ? 'en':ShellConfig.options.general.language),'language'),info('System Locale',stateData.datetime?.locale)],'The shell language is separate from the languages used by your applications.'))

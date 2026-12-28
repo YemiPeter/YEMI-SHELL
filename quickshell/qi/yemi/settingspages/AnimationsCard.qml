@@ -1,28 +1,23 @@
-// YEMI-Shell: Settings → Bar & Island → Island → Animations (owner, 2026-12-27): Full, Calm or Minimal in place of rosa's many
+// YEMI-Shell: Settings → Dynamic Island, "Animations" (owner, 2026-12-27): Full, Calm or Minimal in place of rosa's many
 // effect switches (islandpage.js says which each one turns off). Each tile moves a small island its own way.
 import QtQuick
 import QtQuick.Layouts
 import "../../../look" as Look
+import "../../../singletons" as QsSingletons
 import "islandpage.js" as P
 
 Look.Section {
     id: card
+    objectName: "yemiAnimations"
     property var config: null
     property bool front: Window.active
+    readonly property var lk: QsSingletons.Look
     readonly property string pick: config ? P.motion(k => config.s(k)) : ""
     property bool wide: false
-    readonly property bool playing: front && visible
-    pad: 12; gap: 10
-    Timer { interval: 1500; repeat: true; running: card.playing; onTriggered: card.wide = !card.wide }
-    Text {
-        objectName: "ownMix"
-        visible: !card.pick
-        Layout.fillWidth: true; Layout.margins: 6; wrapMode: Text.WordWrap
-        text: "You have your own mix now. A pick here replaces it."
-        color: card.lk.textDim; font.family: card.lk.font; font.pixelSize: 13
-    }
+    title: pick ? "Animations" : "Animations: your own mix"
+    Timer { interval: 1500; repeat: true; running: card.front && card.visible; onTriggered: card.wide = !card.wide }
     RowLayout {
-        Layout.fillWidth: true; spacing: 10
+        Layout.fillWidth: true; spacing: 8
         Repeater {
             model: P.MOTIONS
             Rectangle {
@@ -31,12 +26,8 @@ Look.Section {
                 readonly property bool on: card.pick === modelData.key
                 objectName: "motion-" + modelData.key
                 Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 116; radius: 16
-                color: on ? card.lk.accentSoft : hov.hovered ? card.lk.pillHover : card.lk.stage
-                border.width: on || activeFocus ? 2 : 0; border.color: on ? card.lk.accent : card.lk.textDim
-                function choose() { P.motionWrites(modelData.key).forEach(w => card.config.setStyle(w[0], w[1])) }
-                activeFocusOnTab: true
-                Keys.onSpacePressed: choose()
-                Keys.onReturnPressed: choose()
+                color: on ? card.lk.accentSoft : hov.hovered ? card.lk.pill : card.lk.well
+                border.width: on ? 2 : 0; border.color: card.lk.accent
                 Rectangle {
                     x: 8; y: 8; width: parent.width - 16; height: 56; radius: 10; clip: true
                     gradient: Gradient { orientation: Gradient.Horizontal
@@ -49,10 +40,10 @@ Look.Section {
                             opacity: card.wide ? (tile.modelData.key === "full" ? 0.9 : 0.35) : 0; Behavior on opacity { NumberAnimation { duration: 400 } } }
                     }
                 }
-                Text { x: 12; y: 71; text: tile.modelData.label; color: tile.on ? card.lk.accent : card.lk.text; font.family: card.lk.font; font.pixelSize: 15; font.weight: Font.DemiBold }
-                Text { x: 12; y: 91; width: parent.width - 18; elide: Text.ElideRight; text: tile.modelData.hint; color: card.lk.textDim; font.family: card.lk.font; font.pixelSize: card.lk.size.sm }
+                Text { x: 12; y: 71; text: tile.modelData.label; color: tile.on ? card.lk.accent : card.lk.text; font.family: card.lk.font; font.pixelSize: card.lk.size.lg + 1; font.weight: Font.DemiBold }
+                Text { x: 12; y: 91; width: parent.width - 18; elide: Text.ElideRight; text: tile.modelData.hint; color: card.lk.textDim; font.family: card.lk.font; font.pixelSize: card.lk.size.xs }
                 HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
-                TapHandler { onTapped: tile.choose() }
+                TapHandler { onTapped: P.motionWrites(tile.modelData.key).forEach(w => card.config.setStyle(w[0], w[1])) }
                 Accessible.role: Accessible.RadioButton; Accessible.name: "Animations: " + modelData.label; Accessible.checked: on
             }
         }

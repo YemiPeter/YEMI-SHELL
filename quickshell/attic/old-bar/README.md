@@ -16,7 +16,7 @@ Every file keeps the path it had under `quickshell/`:
 | Quick controls (one button, four controls) | `qi/yemi/barquick/`, with its tests in `tests/` |
 | The strip behind the whole bar (colour, blur, round corners) | `qi/components/MenuBarBackground.qml`, `qi/tools/menu-corners.py`; its options were `topbar.background...`, `topbar.blurEnabled`, `edges.roundMenuBackground` |
 | Logo settings | `qi/ui/settings/pages/LogoSettings.qml` |
-| The two Settings pages before "Bar & Island": Menu Bar and Dynamic Island | `qi/ui/settings/pages/TopBarPage.qml`, `RosaPage.qml` |
+| Its Settings page, as cut down; Settings → Menu Bar is `qi/yemi/settingspages/BarPage.qml` now | `qi/ui/settings/pages/TopBarPage.qml` |
 | `trimmed/` | whole copies of the two files that were only cut down: the desktop root and the Menu Bar settings page |
 
 To bring one piece back: `git mv` it to its old path (do not leave a copy here), use it from `Bar.qml`, copy its lines

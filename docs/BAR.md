@@ -15,17 +15,26 @@ their own OK.
 | The small key beside the battery | Opens Settings at the page where the panel's buttons are chosen |
 | Open apps on the left | Not now; designed later |
 | The Y button on the left | No menu. The owner designs it: a way to work with the desktop overlay, add and drop widgets, other features, maybe open Settings |
-| Settings pages the drawing only names | Plain lists of switches: Controls has a switch for each panel button; Colours has follow the wallpaper, light, dark, own colour |
-| Old settings the drawing has no place for | Keep all but the strip: Show the island, Opens on and Other screens go on the Island tab, Smart battery beside the battery row, Weather is a row that opens its page. The strip's colour, corners and blur go |
+| Settings pages the drawing only names | Plain lists of switches: the controls' buttons have a switch each; Colours has follow the wallpaper, light, dark, own colour |
 | Internet by cable or phone | The bar's Wi-Fi icon turns into a cable |
 | The clock put on the island | The face makes way for it |
 | The new bar is taller | Built at the drawn size, so windows start 12 px lower |
 
 So the **left side stays empty** and its Settings rows (Menu button, Open apps, App name, Menu) wait with it.
 
+**Settings, corrected by the owner on 2026-12-28.** The drawing showed one category with five tabs for the bar, the time and the
+island, and it was built like that: the island's page was taken apart and restyled. That was not what they meant: "You messed up my
+settings for the island. Although I said add this, move the bar. There's already a bar page. Replace the buttons for this new bar
+for the old bar page, not for the island. So then I say categorizing bar and the island under one section." So:
+
+- **Two pages, one section.** The sidebar's first section is called "Bar & Island" and holds Dynamic Island and Menu Bar.
+- **Dynamic Island is as it was before the bar was built** (`5a3ea04`), with one row more: Face, because the face is new.
+- **Menu Bar keeps its place and name; what is on it is new:** the old bar's switches went with the old bar.
+
 ## What is built
 
-Live on the owner's desktop since 2026-12-28 (`d07db5e`); seen there: the bar, the face, the controls panel's first page.
+Live on the owner's desktop since 2026-12-28 (`d07db5e`); seen there: the bar, the face, the controls panel's first page. The
+corrected Settings pages came after that.
 
 - **The bar** (`qi/yemi/bar/`): 8 px from the top, 12 px from the sides, 36 px high; 44 px kept free for it. Right side: the
   controls button (Wi-Fi or cable, volume, battery and its level), then the date and time. Settings → Background off leaves
@@ -37,10 +46,10 @@ Live on the owner's desktop since 2026-12-28 (`d07db5e`); seen there: the bar, t
   Horizon, Volume Wave, Stay awake Cup, Do not disturb, Battery (water that moves like water, glowing while it charges).
 - **The island's face** (`qi/yemi/notchface/`): white lines, no head, 28 expressions; a script for each of eight events, made
   on a page in Settings.
-- **Settings → Bar & Island**: one category in place of Menu Bar and Dynamic Island, with five tabs: Bar, Date and time,
-  Island, Pop-ups and calls, Advanced. A tab shows one tidy row per feature; designs and pictures are on the page behind it.
-  Which rows, pages and tabs there are, and in which desktop style, is one list: `qi/yemi/settingspages/barisland.js`. In the
-  single-island style it has the island's tabs; in the Pill only the row that changes the style.
+- **Settings → Menu Bar** (`qi/yemi/settingspages/BarPage.qml`, logic in `barpage.js`), one tidy row per feature. *Right side:*
+  Controls, Date and time. *The whole bar:* Background, Hide when not in use, Colours. *Inside the controls:* Buttons, Animated
+  buttons. Date and time, Colours and Buttons open a page of their own. The small key beside the battery opens Buttons.
+- **Settings → Dynamic Island → Face** opens the face's page (`IslandFacePage.qml`): what happens, the steps, the 28 expressions.
 
 One source for everything: the panel reads and changes the same services as the island (`services/Network.qml`,
 `qi/services/KeepAwake.qml`, `NightShift.qml`...) and reuses the island's logic (`notchnet.js`, `notchcontrols.js`,
@@ -72,10 +81,9 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   for them ("Off" in Island designs) and their script repeats.
 - The face makes way for a clock or a battery on the island; Resting look "Off" is an empty island, without a face.
 - While the controls are open the face looks at them (drawn); a reaction is finished first.
-- Settings: the words under the rows and the choices are mine. "Buttons" is the drawing's second "Controls" row (two rows had the
-  same name). "Hide when not in use" is on or off; the page before it had four choices. "Date" and "Clock" show only while the bar
-  has them. Putting the date and time on the island gives it the clock with the day under it. "Reset the island" keeps the designs.
-  With one tab, no row of tabs. A picture that moves stands still while another window is in front.
+- Settings: the words under the rows are mine. "Buttons" is the drawing's second "Controls" row (two rows had the same name). "Hide
+  when not in use" is on or off; the page before it had four choices. The date and the clock have a switch each on their own page.
+  The other desktop styles have no bar, so there Menu Bar, Face and the section's name are not listed.
 
 ## Waiting for the owner
 

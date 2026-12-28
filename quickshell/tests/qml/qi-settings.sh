@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Opens Quickintosh's Settings window (quickshell/qi-settings.qml, its own Quickshell instance)
 # off-screen with a throwaway home and state folder, and checks over IPC:
-#  - exactly the pages YEMI-Shell shows with the single island are listed (qi/tools/qi-yemi.py SETTINGS_PAGES and
-#    yemi/settingspages/barisland.js);
+#  - exactly the pages YEMI-Shell shows are listed (qi/tools/qi-yemi.py SETTINGS_PAGES);
 #  - every page loads, with nothing failing in the log (missing types, files or pictures);
 #  - the backend starts, and refuses a Hyprland change while answering a read-only query;
 #  - in the Quickintosh desktop style (flags.json barStyle) the backend allows changes.
@@ -26,7 +25,7 @@ cp -r "$qs_root/modules/island" "$tmp/modules/island"
 cp -r "$here/fakes/pill-singletons" "$tmp/modules/pill/Singletons"
 mkdir -p "$tmp/home" "$tmp/state"
 root="$tmp/qi-settings.qml"
-expected="about appearance bar-island bluetooth desktop-style focus island-animations island-calls island-cards island-designs island-material island-popups island-position island-resting island-shape island-size notifications sound sound-advanced weather wifi"
+expected="about appearance bluetooth focus island notifications sound sound-advanced weather wifi"
 
 (cd "$tmp" && HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache" \
     QML_IMPORT_PATH="$plugin" QT_QPA_PLATFORM=offscreen \
@@ -44,7 +43,7 @@ pages="$(printf '%s' "$state" | python3 -c 'import json,sys; print(" ".join(sort
 if [ "$pages" != "$expected" ]; then echo "pages: got [$pages], want [$expected]"; fail=1; fi
 for page in $expected; do
     call navigate "$page" >/dev/null
-    sleep 0.35
+    sleep 0.6
     s="$(call state)"
     printf '%s' "$s" | python3 -c '
 import json,sys

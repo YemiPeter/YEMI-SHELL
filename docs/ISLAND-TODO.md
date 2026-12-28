@@ -219,19 +219,20 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       2026-12-26: "for everything I make three or two, keep a reminder that we visit it later when we are working on
       the settings"). Every one below is already a saved setting; Settings only needs the buttons. Keep adding to this
       list whenever a new feature comes in more than one look.
-      **Built 2026-12-27 (owner's pick of three templates: "a list that opens"):** Settings → Bar & Island → Island → Island designs
+      **Built 2026-12-27 (owner's pick of three templates: "a list that opens"):** Settings → Dynamic Island → Island designs
       holds every `islandRest*` design below and `islandNotifPop`, each with a picture and Off
       (`qi/yemi/settingspages/islanddesigns.js`: add a new closed-island design there). The open cards' looks are on the
-      island's edit key (`carddesigns.js`). **One category for the bar and the island since 2026-12-28** (owner's drawing): Settings →
-      Bar & Island, five tabs (Bar, Date and time, Island, Pop-ups and calls, Advanced), one row per feature, its designs on a page
-      behind it (`qi/yemi/settingspages/`; the rows are in `barisland.js`).
+      island's edit key (`carddesigns.js`). **The whole page built 2026-12-27** (owner: "build the entire page"): General, Battery and
+      timer, Pop-ups, Calls and privacy, Cards on the open island, Animations (Full / Calm / Minimal) and a small Advanced
+      (`qi/yemi/settingspages/`, logic in `islandpage.js`). Since 2026-12-28 also Face, a row that opens a page. Still without a
+      button: `islandMaterial`.
       | What | Setting | Choices (default first) |
       |---|---|---|
-      | Date and time on the island, not the bar (Mac style) | `islandTime` | off, on (Settings → Bar & Island → Date and time → Where it shows) |
-      | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (Settings → Bar & Island → Date and time → Design) |
-      | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (its own row, used by plain only) |
-      | A pill behind the bar's controls | `barBackground` | on, off (Bar → Background) |
-      | The controls panel's buttons | `barControlsAnimated` | animated, simple (Bar → Animated buttons) |
+      | Date and time on the island, not the bar (Mac style) | `islandTime` | off, on (Settings → Dynamic Island → Date and time) |
+      | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (Settings → Menu Bar → Date and time) |
+      | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (same page, shows for plain only) |
+      | A pill behind the bar's controls | `barBackground` | on, off (Settings → Menu Bar → Background) |
+      | The controls panel's buttons | `barControlsAnimated` | animated, simple (Settings → Menu Bar → Animated buttons) |
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
       | The island's face: what it does when something happens (Mac style, docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); its own page |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
@@ -251,7 +252,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while Stay awake is on | `islandRestAwake` | cup, coffee, button, ring, off |
       | Resting island while something is in progress | `islandRestProgress` | bits, ring, parcel, file, off |
       | Resting island while notifications wait | `islandRestWaiting` | apps, message, clear, off (in Island designs) |
-      | Island material (and everything else in the one look) | `islandMaterial` | dynamic, solid (Island → Material; later: transparent, glass) |
+      | Island material (and everything else in the one look) | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
       | File tray | `islandTrayLook` | big, shelf, list |
@@ -339,15 +340,16 @@ designs it; do not design it for them.** The live bar is `quickshell/qi/yemi/bar
 buttons is history. Gone from the bar with no other place yet: app tray icons, app menus, the logo menu.
 
 **The rule for every button on the bar: what the bar shows, the closed island does not repeat.** The imported "Menu Bar"
-Settings page is gone; the owner's own is Settings → Bar & Island.
+Settings page is gone; the page of that name, Settings → Menu Bar, now holds the settings of the owner's own bar.
 
 - [x] Date and time (2026-12-28): `Flags.islandShowsTime`, tested in `tests/qml/bartime.sh`.
 - [x] The date and time in the island's design (owner's picks 1, 3, 4, 5, 6, 7 of seven, 2026-12-28; 7 with four fonts):
-  `qi/yemi/barclock/`, picked on their own page: Settings → Bar & Island → Date and time → Design.
-- **Rule for every bar button (owner, 2026-12-28):** a Settings page shows one row per feature (`look/SettingRow.qml` with `opens`: name,
-  current pick, arrow); its designs, previews and options live on a page of their own behind that row (`barisland.js`).
+  `qi/yemi/barclock/`, picked on their own page: Settings → Menu Bar → Date and time.
+- **Rule for every bar button (owner, 2026-12-28):** a Settings page shows one row per feature (`look/LinkRow.qml`: name,
+  current pick, arrow); its designs, previews and options live on a page of their own behind that row (catalog.json, `parent`). A bar
+  button's row goes on the Menu Bar page (`BarPage.qml`), never on the island's.
 - [x] The controls button and its panel (2026-12-28): `qi/yemi/bar/ControlsButton.qml`, `qi/yemi/barpanel/`.
-- [x] Settings → Bar & Island (2026-12-28).
+- [x] Settings → Menu Bar holds the new bar's settings (2026-12-28), beside Dynamic Island in one section of the sidebar.
 - [x] Control Center removed (owner, 2026-12-28: "wasted space and wasted code"): the button, panel, editing gallery, Settings page,
   saved layout and pictures. `qi/tools/qi-yemi.py` (CONTROL_CENTER) removes them again after an import. The menus of the bar's
   Wi-Fi, Bluetooth and wired icons stay (`statusarea/controlcenter/panels/`). Open: what takes its place on the right, if anything
@@ -367,21 +369,22 @@ default (the looks are in the Settings table above). Add a line here for each ne
 
 Resting island:
 - [ ] **Edit key (layouts)**: the pencil in the open island's top right corner; it opens the card's layouts along the top (Notifications, File tray, Clipboard, AI, Sound, Live, Stay awake, Display, Volume, Wi-Fi, Bluetooth). Not covered yet: the closed island's faces and how a notification arrives; the month calendar keeps its own key
-- [ ] **Settings → Bar & Island**: the five tabs; every row opens its page and the arrow at the top comes back to the same tab; turn a pop-up off and make it happen; Short / Long; each call look in a real call; the open-island cards; Animations; Position left / right; Reset (two taps)
+- [ ] **Settings → Menu Bar**: each switch changes the bar at once; Date and time, Colours and Buttons open their page and the arrow at the top comes back.
+- [ ] **Settings → Dynamic Island**: everything where it was before the bar was built, and one row more (Face); turn a pop-up off and make it happen; Short / Long; each call look in a real call; the open-island cards; Animations; Position left / right; Reset (two taps)
 - [ ] **Island designs in Settings**: each of the 16 lines opens; a tap on a picture changes the real island; Off; the pictures
   match the island. (Low battery is off on the owner's laptop: turn it on here.)
 - [ ] **Date and time, bar or island** (Mac style): the bar has them and the closed island shows no clock, also with music, a
   timer, charging...; a click on the bar's date opens the island's Calendar, a second click closes it; no click on it
-  opens notifications; Settings → Bar & Island → Date and time → Where it shows moves them to the island and back.
+  opens notifications; Settings → Dynamic Island → Date and time moves them to the island and back.
 - [ ] **Date and time designs on the bar**: the row opens their page and Back returns; each of the six pictures changes the bar; No pill shows the four fonts;
   the pills on light and dark wallpapers; a click on each still opens the Calendar.
 - [ ] **The bar's controls button**: the Wi-Fi arcs follow the signal; plug in a network cable or a phone (a cable shows); mute (the
-  speaker is crossed out); on battery at 20 % or less; Settings → Bar → Background off leaves only the icons.
+  speaker is crossed out); on battery at 20 % or less; Settings → Menu Bar → Background off leaves only the icons.
 - [ ] **The controls panel**: open it with the button and close it with a press outside, the button and Esc; press each button (it grows
   into its card, Back returns), hold each one (it switches); Animated buttons off: the simple buttons and sliders. The cards: join a
   Wi-Fi network, also one with a password; connect the earbuds; brightness and Night light; volume and another output; Stay awake;
   Do not disturb; Battery, plugged in (it glows) and not (the water moves).
-- [ ] **The face's scripts** (Settings → Bar & Island → Island → Face): change what it does for one event, Play it, make it happen.
+- [ ] **The face's scripts** (Settings → Dynamic Island → Face): change what it does for one event, Play it, make it happen.
 - [ ] 1. Resting clock. Nothing running.
 - [ ] 2. Music. Play a song; pause it; a long title; no cover.
 - [ ] 3. Timer. Start a short one; watch the last 10 seconds and the pop-up at the end.

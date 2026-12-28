@@ -68,10 +68,8 @@ FloatingWindow{
    route=next
    SettingsPreferences.lastPage=next
   }
-  reveal(id)
   Qt.callLater(revealCurrentPage)
  }
- function reveal(what){if(loader.item && loader.item.reveal)loader.item.reveal(what)} // YEMI-Shell: reveal (the right tab)
  function revealCurrentPage(){
   if(query)return
   const index=SettingsCatalog.sidebar.findIndex(p=>p.id===SettingsCatalog.parentPage(route))
@@ -86,7 +84,6 @@ FloatingWindow{
   const term=String(result.term || "")
   navigate(result.id)
   if(term){
-   reveal(term)
    destination.term=term
    destination.attempts=0
    destination.restart()
@@ -128,7 +125,7 @@ FloatingWindow{
  }
  function back(){if(wallpaperPage?.canGoBack){wallpaperPage.back();return}if(canBack){historyIndex--;navigate(history[historyIndex],false)}}
  function forward(){if(wallpaperPage?.canGoForward){wallpaperPage.forward();return}if(canForward){historyIndex++;navigate(history[historyIndex],false)}}
- function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || 'bar-island' /* YEMI-Shell: opens on Bar & Island */;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;reveal(wanted);Qt.callLater(revealCurrentPage)}
+ function initialize(){if(initialized || !SettingsPreferences.ready || !SettingsCatalog.pages.length)return;initialized=true;const wanted=Quickshell.env('QUICKINTOSH_PAGE') || 'island' /* YEMI-Shell: opens on the Dynamic Island page */;route=SettingsCatalog.resolve(wanted);history=[route];historyIndex=0;Qt.callLater(revealCurrentPage)}
  Component.onCompleted:{Quickshell.watchFiles=false;/* YEMI-Shell: Theme never applies to the compositor here (read-only false) */initialize()}
  Connections{target:SettingsPreferences;function onReadyChanged(){window.initialize()}}
  Connections{target:SettingsCatalog;function onPagesChanged(){window.initialize()}}

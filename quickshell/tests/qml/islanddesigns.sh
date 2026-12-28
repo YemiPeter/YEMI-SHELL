@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Settings → Bar & Island → Island → Island designs (qi/yemi/settingspages/IslandDesignsCard.qml; owner's pick, 2026-12-27: a list
+# Settings → Dynamic Island, "Island designs" (qi/yemi/settingspages/IslandDesignsCard.qml; owner's pick, 2026-12-27: a list
 # that opens), against stand-in settings: 16 lines each with a picture; a tap opens one line at a time; a tap on a picture
 # writes that setting only; Off is written and shown (a notification has none); every design of every line draws; closed
 # lines let their design go and keep a still picture; the open line moves only while the window is in front.
-# SHOT=<dir> saves pictures. (That the page opens: barisland.sh.)
+# Also checks the page uses the card. SHOT=<dir> saves pictures.
 #   bash quickshell/tests/qml/islanddesigns.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -94,4 +94,6 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT ISLANDDESIGNS ok'; then
     printf '%s\n' "$log" | grep 'RESULT ISLANDDESIGNS' || printf '%s\n' "$log" | tail -20
     fail=1
 fi
+grep -qF 'YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }' "$qs_root/qi/ui/settings/pages/RosaPage.qml" \
+  || { echo "the Dynamic Island page does not use the Island designs card (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS islanddesigns" || { echo "FAIL islanddesigns"; exit 1; }

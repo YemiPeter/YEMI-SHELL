@@ -42,6 +42,8 @@ ContentPage {
     YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     // YEMI-Shell: date and time, on the bar or on the island (Mac style: the only one with a bar beside the island)
     YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh" }
+    // YEMI-Shell: the face it rests with (Mac style): its page is behind this row
+    YemiCards.FaceCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "quickintosh"; onOpenPage: page => root.navigate(page) }
     // YEMI-Shell: every closed-island design, with pictures
     YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }

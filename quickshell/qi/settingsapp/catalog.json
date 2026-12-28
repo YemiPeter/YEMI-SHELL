@@ -330,6 +330,23 @@
   ]
  },
  {
+  "id": "menubar",
+  "title": "Menu Bar",
+  "icon": "../settings-png/menubar.png",
+  "group": 3,
+  "legacy": "../../../yemi/settingspages/BarPage",
+  "keywords": "bar clock barra menus cantos",
+  "terms": [
+   "Controls",
+   "Date and time",
+   "Background",
+   "Hide when not in use",
+   "Colours",
+   "Buttons",
+   "Animated buttons"
+  ]
+ },
+ {
   "id": "widgets",
   "title": "Widgets",
   "icon": "../settings-png/widgets.png",
@@ -348,6 +365,49 @@
    "Notification Center",
    "Personalization",
    "Weather"
+  ]
+ },
+ {
+  "id": "island",
+  "title": "Dynamic Island",
+  "icon": "../settings-png/island.png",
+  "legacy": "RosaPage",
+  "group": 3,
+  "keywords": "call discord notifications music downloads clock ",
+  "terms": [
+   "Desktop style",
+   "Show the island",
+   "Island sounds",
+   "Weather settings",
+   "Choose your island",
+   "Capsule",
+   "Notch",
+   "Resting look",
+   "Opens on",
+   "Material",
+   "Open width",
+   "Open height",
+   "What the face does",
+   "Island designs",
+   "Battery next to the clock",
+   "Smart battery",
+   "Red last 10 seconds",
+   "Pop-ups",
+   "How long they stay",
+   "Workspace pop-up",
+   "Calls and privacy",
+   "Where a call shows",
+   "Incoming calls",
+   "Call time",
+   "Call buttons",
+   "Privacy dot",
+   "Cards on the open island",
+   "Swipe between pages",
+   "Contextual icons",
+   "Animations",
+   "Advanced",
+   "Position",
+   "Reset the island"
   ]
  },
  {
@@ -1086,6 +1146,68 @@
    "Current Access",
    "Application Exceptions",
    "Add Exception"
+  ]
+ },
+ {
+  "id": "bar-datetime",
+  "title": "Date and time on the bar",
+  "icon": "../settings-png/datetime.png",
+  "parent": "menubar",
+  "legacy": "../../../yemi/settingspages/BarDateTimePage",
+  "keywords": "clock date time menu bar design font pill ",
+  "terms": [
+   "Date",
+   "Clock",
+   "Two tones",
+   "Flip tiles",
+   "Thin",
+   "Day badge",
+   "Two pills",
+   "No pill",
+   "Font"
+  ]
+ },
+ {
+  "id": "bar-controls",
+  "title": "Buttons in the controls",
+  "icon": "../settings-png/menubar.png",
+  "parent": "menubar",
+  "legacy": "../../../yemi/settingspages/BarControlsPage",
+  "keywords": "menu bar controls panel",
+  "terms": [
+   "Wi-Fi",
+   "Bluetooth",
+   "Display",
+   "Volume",
+   "Stay awake",
+   "Quiet",
+   "Battery"
+  ]
+ },
+ {
+  "id": "bar-colours",
+  "title": "Bar colours",
+  "icon": "../settings-png/menubar.png",
+  "parent": "menubar",
+  "legacy": "../../../yemi/settingspages/BarColoursPage",
+  "keywords": "menu bar text icons colour color light dark",
+  "terms": [
+   "Follow the wallpaper",
+   "Light",
+   "Dark",
+   "Your own colour"
+  ]
+ },
+ {
+  "id": "island-face",
+  "title": "Island face",
+  "icon": "../yemi/settings/island.svg",
+  "parent": "island",
+  "legacy": "../../../yemi/settingspages/IslandFacePage",
+  "keywords": "dynamic island eyes mouth expression script emoji",
+  "terms": [
+   "When this happens",
+   "The face does this"
   ]
  }
 ]
