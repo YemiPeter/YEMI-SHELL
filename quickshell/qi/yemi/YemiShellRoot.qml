@@ -26,7 +26,6 @@ import "../rosa/services" as Rosa
 import Quickshell.Services.Notifications
 import qs.qi.services
 import qs.qi.ui.topbar.statusarea.notifcenter
-import qs.qi.ui.topbar.menubar.applemenu
 import qs.qi.ui.dock
 import qs.qi.ui.osd
 import qs.qi.workspaceoverview
@@ -121,8 +120,6 @@ Scope {
         function onExpandedScreensChanged() { if (QsServices.BarControls.opened && Rosa.IslandBus.expandedScreens[QsServices.BarControls.screen] === true) QsServices.BarControls.close() }
     }
     EmojiPicker{}
-    SelectionActions {}
-    ActionRing {}
     DragBasket {}
     TransformWindow {}
     // YEMI-Shell: one media player (YEMI SHELL's floating player removed)
@@ -143,14 +140,12 @@ Scope {
         onCaptured: QsServices.BarControls.close()
     }
     ScreenEdges{enabled:appRoot.interfaceShown && !lockScreen.locked}
-    QuickNote{id:quickNote}
     HotCorners{
         enabled:appRoot.interfaceShown && !lockScreen.locked
         onActionRequested:action=>{
             if(lockScreen.locked)return
             if(action==="launchpad")LauncherState.openApplications()
             else if(action==="clipboard")IslandSvc.IslandState.toggleRequested("clipboard")
-            else if(action==="quickNote")quickNote.open()
             else if(action==="focus")NotifService.dndEnabled=!NotifService.dndEnabled
             else if(action==="lock")lockScreen.lock()
             else if(action==="sleep")Quickshell.execDetached(["hyprctl","dispatch","dpms","off"])
@@ -233,7 +228,6 @@ Scope {
         // YEMI-Shell: the bar's controls on the screen in use, for a key: qs ipc call rice controls
         function controls(): void { QsServices.BarControls.toggle(Hyprland.focusedMonitor?.name || (Quickshell.screens.length ? Quickshell.screens[0].name : "")) }
         function dock(): void { ShellConfig.options.dockAppearance.enable = !ShellConfig.options.dockAppearance.enable }
-        function quickNote(): void { quickNote.open() }
         function settings(): void { SettingsLauncher.open("") }
         function applyBackground(target:string,encoded:string):void {
             const path=decodeURIComponent(encoded)
@@ -372,24 +366,7 @@ Scope {
         }
     }
 
-    PowerConfirmWindow {
-        action: PowerState.action
-        onCancelled: PowerState.clear()
-        onConfirmed: function(action) {
-            PowerState.clear()
-            var cmd = ""
-            if (action === "poweroff")
-                cmd = "hyprshutdown -t 'Extinction...' --post-cmd 'systemctl poweroff' || systemctl poweroff"
-            else if (action === "reboot")
-                cmd = "hyprshutdown -t 'Redémarrage...' --post-cmd 'systemctl reboot' || systemctl reboot"
-            else if (action === "bios")
-                cmd = "hyprshutdown -t 'Redémarrage vers le BIOS...' --post-cmd 'systemctl reboot --firmware-setup' || systemctl reboot --firmware-setup"
-            else if (action === "logout")
-                cmd = "hyprshutdown -t 'Déconnexion...' || hyprctl dispatch 'hl.dsp.exit()'"
-            if (cmd.length > 0)
-                Quickshell.execDetached(["sh", "-c", cmd])
-        }
-    }
+    // YEMI-Shell: no Quick Note, action ring, menu on selected text or old power window (owner, 2026-12-28; attic/)
     LazyLoader { id: bootDesktop; activeAsync: appRoot.interfaceShown && (!GameMode.enabled || KeepAwake.enabled); DesktopLayer {} }
     LazyLoader { id: bootDock; activeAsync: appRoot.interfaceShown && ShellConfig.options.dockAppearance.enable; Dock {} }
     // YEMI-Shell: no second Alt+Tab, notification panel or AI window (owner, 2026-12-28; attic/). Alt+Tab is modules/altswitcher

@@ -39,8 +39,6 @@ Item {
   {key:"translate",title:I18n.tr("Quick Translate"),icon:'translate-language',widget:"translate"},
   {key:'jobs',title:I18n.tr('Tasks & Agents'),icon:'command',page:13},
   {key:'queue',title:I18n.tr('Playing Next'),icon:'list',page:13},
-  {key:'selection',title:I18n.tr('Selection Actions'),icon:'copy',page:13},
-  {key:'ring',title:I18n.tr('Action Ring'),icon:'target',page:13},
   {key:'transcribe',title:I18n.tr('Voice Transcription'),icon:'mic',page:13},
   {key:'terminal',title:I18n.tr('Quick Terminal'),icon:'terminal',page:13},
   {key:'breather',title:I18n.tr('Break Reminders'),icon:'breather-wind',page:13},

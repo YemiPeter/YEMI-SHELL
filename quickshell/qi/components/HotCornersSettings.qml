@@ -10,8 +10,8 @@ import qs.qi.components
 Item {
  id:root;Layout.fillWidth:true;implicitHeight:entry.implicitHeight
  readonly property var cfg:ShellConfig.options.edges
- readonly property var ids:['none','launchpad','clipboard','quickNote','focus','lock','sleep']
- readonly property var labels:['—','Applications','Clipboard','Quick Note','Focus','Lock Screen','Put Display to Sleep']
+ readonly property var ids:['none','launchpad','clipboard','focus','lock','sleep']
+ readonly property var labels:['—','Applications','Clipboard','Focus','Lock Screen','Put Display to Sleep']
  function open(){editor.present()}
  SettingsCard{id:entry;width:parent.width;title:I18n.tr('Hot Corners');SettingsRow{objectName:'hot-corners-open';iconIndex:-1;label:I18n.tr('Hot Corners');kind:'navigate';onActivated:root.open()}}
 

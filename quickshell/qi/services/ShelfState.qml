@@ -13,7 +13,7 @@ import "../island-shelf/StatsAlerts.js" as StatsAlerts
 Singleton {
  id:root
  // Interactive Island work wins over speculative preparation of hidden panels.
- readonly property bool presentationBusy:Object.keys(IslandBus.expandedScreens).length>0 || basketOpen || ringOpen || selectionOpen || interactionCount>0 || menuCount>0
+ readonly property bool presentationBusy:Object.keys(IslandBus.expandedScreens).length>0 || basketOpen || interactionCount>0 || menuCount>0
  property bool preparationHeld:false
  function syncPreparationPriority(){
   if(preparationHeld===presentationBusy)return
@@ -69,24 +69,6 @@ Singleton {
  readonly property bool awakeActive:Native.KeepAwake.enabled
  readonly property string awakeError:Native.KeepAwake.error
  function keepAwake(minutes){Native.KeepAwake.start(minutes)}
- property string selectionText:''
- property string selectionError:''
- property point selectionPosition:Qt.point(0,0)
- property bool selectionOpen:false
- property bool selectionHovered:false
- function clearSelection(){selectionOpen=false;selectionText=''}
- Process{id:selectionWatch;onStarted:root.selectionError='';command:['wl-paste','--primary','--type','text','--watch',root.pythonExecutable,Quickshell.shellPath('qi/island-shelf/selection_bridge.py')];running:root.desktop && root.utilityPreferences.selectionActionsEnabled===true && !IslandBus.locked
-  stdout:SplitParser{onRead:line=>{try{const e=JSON.parse(line);root.selectionText=e.text;if(!e.text.trim())root.clearSelection();else selectionQuiet.restart()}catch(_){}}}
-  onExited:code=>{if(code!==0 && root.utilityPreferences.selectionActionsEnabled)root.selectionError=I18n.tr('Primary selection is unavailable on this session.')}
- }
- Timer{id:selectionQuiet;interval:160;onTriggered:{if(root.selectionText && !selectionLocate.running)selectionLocate.running=true}}
- Process{id:selectionLocate;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text);root.selectionPosition=Qt.point(p.x,p.y);root.selectionOpen=!!root.selectionText && !IslandBus.locked}catch(_){}}}}
- property double ringPressedAt:0
- property bool ringArmed:false
- property bool ringRequested:false
- property bool ringOpen:false
- property point ringPosition:Qt.point(960,540)
- property int ringSelected:-1
  readonly property var ringCatalogue:[
   {key:'shotArea',title:I18n.tr('Area'),capture:'region',vector:'island-shelf/icons/ring/area.svg'},
   {key:'shotWindow',title:I18n.tr('Window'),capture:'window',vector:'island-shelf/icons/ring/app-window.svg'},
@@ -112,49 +94,14 @@ Singleton {
   {key:'awake',title:I18n.tr('Stay Awake'),icon:'coffee',page:12},
   {key:'camera',title:I18n.tr('Camera'),icon:'camera',page:5},
   {key:'queue',title:I18n.tr('Playing Next'),icon:'list',widget:'queue'},
-  {key:'selection',title:I18n.tr('Selection Actions'),icon:'copy',widget:'selection'},
   {key:'developer',title:I18n.tr('Developer Tools'),icon:'developer-code',widget:'developer'},
   {key:'teleprompter',title:I18n.tr('Teleprompter'),icon:'teleprompter-display',widget:'teleprompter'},
   {key:'vault',title:I18n.tr('Obsidian Vault'),icon:'notes-vault',widget:'vault'},
   {key:'breather',title:I18n.tr('Break Reminders'),icon:'breather-wind',widget:'breather'},
   {key:'magnify',title:I18n.tr('Magnify'),icon:'search',capture:'magnify'},
   {key:'textCapture',title:I18n.tr('Text Capture'),icon:'file-text',capture:'ocrReview'}]
- readonly property var ringKeys:{const saved=utilityPreferences.ringActions || [];return ringCatalogue.slice(0,18).map((a,i)=>ringCatalogue.some(v=>v.key===saved[i]) ? saved[i]:a.key)}
  signal detailRequested(string key)
  function openDetail(key){if(key==='aiStats')reveal(9)} // YEMI-Shell: no widget detail page; AI stats opens the AI page (owner, 2026-12-26)
- function ringAction(index){return ringCatalogue.find(a=>a.key===ringKeys[index]) || ringCatalogue[0]}
- function dismissRing(){ringRequested=false;ringOpen=false;ringArmed=false;ringSelected=-1}
- function showRing(){
-  if(IslandBus.locked)return
-  if(ringRequested){dismissRing();return}
-  ringPressedAt=Date.now()
-  ringRequested=true;ringArmed=false;ringSelected=-1
-  if(!ringLocate.running)ringLocate.running=true
- }
- function releaseRing(){
-  if(!ringRequested)return
-  if(!ringArmed && Date.now()-ringPressedAt<320)return
-  activateRing(ringSelected)
- }
- function activateRing(index){
-  const valid=ringOpen && !IslandBus.locked && index>=0 && index<(utilityPreferences.ringCount || 1)*6
-  dismissRing()
-  if(!valid)return
-  const action=ringAction(index)
-  if(action.capture){ringCapture.mode=action.capture;ringCapture.restart()}
-  else if(action.ipc)Quickshell.execDetached(['yemi-shell','ipc','call','rice',action.ipc])
-  else if(action.command)Quickshell.execDetached([action.command])
-  else if(action.widget)openDetail(action.widget)
-  else reveal(action.page)
- }
- Timer {
-  id:ringCapture
-  property string mode
-  interval:120
-  onTriggered:if(!IslandBus.locked && !root.ringRequested && !Native.CaptureState.opened)Native.CaptureState.open(mode)
- }
- Process{id:ringLocate;command:['hyprctl','cursorpos','-j'];stdout:StdioCollector{onStreamFinished:{try{const p=JSON.parse(text);root.ringPosition=Qt.point(p.x,p.y)}catch(_){root.ringPosition=Qt.point(960,540)}root.ringOpen=root.ringRequested}}}
- IpcHandler{target:'actionRing';function show():void{root.showRing()}function release():void{root.releaseRing()}function close():void{root.dismissRing()}function settings():void{root.openDetail('ring')}function status():string{return JSON.stringify({open:root.ringOpen,rings:root.utilityPreferences.ringCount || 1,selected:root.ringSelected})}}
  property point basketPosition:Qt.point(0,0)
  property bool basketOpen:false
  readonly property bool trayShakeEnabled:IslandConfig.s('trayShakeEnabled')!==false
@@ -186,7 +133,7 @@ Singleton {
   const descriptions={eyes:I18n.tr('Look twenty feet away for twenty seconds.'),stretch:I18n.tr('Stand up and move gently.'),water:I18n.tr('Keep water nearby and take a sip.')}
   root.send({action:'activity',activity:{id:'break-reminder',kind:'breather',title:titles[next],subtitle:descriptions[next],value:I18n.tr('Take a break'),color:'#64d2ff',ttl:90}})
  }
- readonly property var widgetPriority:['media','weather','calendar','focus','notes','files','clipboard','audio','notifications','performance','queue','camera','storage','awake','calculator','emoji','spotlight','applications','transcribe','terminal','vault','developer','breather','teleprompter','ring','selection','jobs','activities','settings',"keys","openrouter","aiStats","plane","stocks","sales"]
+ readonly property var widgetPriority:['media','weather','calendar','focus','notes','files','clipboard','audio','notifications','performance','queue','camera','storage','awake','calculator','emoji','spotlight','applications','transcribe','terminal','vault','developer','breather','teleprompter','jobs','activities','settings',"keys","openrouter","aiStats","plane","stocks","sales"]
  function orderWidgets(items){const recent=utilityPreferences.widgetRecent || [];return items.slice().sort((a,b)=>{const x=recent.indexOf(a.key),y=recent.indexOf(b.key);if(x>=0 || y>=0)return x<0 ? 1:y<0 ? -1:x-y;return widgetPriority.indexOf(a.key)-widgetPriority.indexOf(b.key)})}
  function useWidget(key){const recent=[key].concat((utilityPreferences.widgetRecent || []).filter(k=>k!==key)).slice(0,40);utilityPreferences=Object.assign({},utilityPreferences,{widgetRecent:recent});send({action:'utilityPreferences',values:{widgetRecent:recent}})}
  function beginEditing(){reveal(0);editing=true}
@@ -340,7 +287,7 @@ Singleton {
  property bool ready:false
  property var pending:[]
  property int openPage:0
- Connections{target:IslandBus;function onLockedChanged(){root.updateBreaks();if(IslandBus.locked){root.clearSelection();root.playerOpen=false;root.dismissRing();root.trayOpen=false;root.basketOpen=false;root.editing=false;root.editorOwners=({});root.interactionCount=0;root.menuCount=0}}}
+ Connections{target:IslandBus;function onLockedChanged(){root.updateBreaks();if(IslandBus.locked){root.playerOpen=false;root.trayOpen=false;root.basketOpen=false;root.editing=false;root.editorOwners=({});root.interactionCount=0;root.menuCount=0}}}
  signal jobHistory(var data)
  signal developerResult(string text,string error)
  // YEMI-Shell: whether the rosa dashboard is open (set by IslandWindow; read by yemi/RosaBridge)
@@ -365,7 +312,7 @@ Singleton {
    else if(e.type==='vault')root.vaultInfo=e
    else if(e.type==='vaultNote')root.vaultNote(e.name,e.text,e.modified)
    else if(e.type==='vaultUpdate')root.vaultUpdate(e.name,e.text,e.modified)
-   else if(e.type==='utilityPreferences'){root.utilityPreferences=e.values;root.utilitySeen=true;if(!e.values.selectionActionsEnabled)root.clearSelection();root.updateBreaks()}
+   else if(e.type==='utilityPreferences'){root.utilityPreferences=e.values;root.utilitySeen=true;root.updateBreaks()}
    else if(e.type==='breather')root.consumeBreaks(e)
    else if(e.type==='developerResult')root.developerResult(e.text,e.error)
    else if(e.type==='activities')root.activities=e.items

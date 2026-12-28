@@ -12,7 +12,7 @@ import os, re, sys
 
 QI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BRIDGED = {'WallpaperSettings', 'WallpaperLibrary', 'WallpaperEngine', 'WallpaperVideo',
-           'BluetoothState', 'NightShift', 'KeepAwake', 'PowerState',
+           'BluetoothState', 'NightShift', 'KeepAwake',
            'LyricsState', 'WeatherState', 'CalendarState', 'TimerState', 'PomodoroState', 'LauncherState',
            'WindowManager', 'Jarvis', 'BrightnessController', 'InstallerLauncher'}
 

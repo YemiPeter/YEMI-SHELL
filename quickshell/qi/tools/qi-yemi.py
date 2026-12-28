@@ -4981,7 +4981,8 @@ patch('island-shelf/ShelfIcon.qml', alarmpicture)
 # that only the old bar used is in quickshell/attic/old-bar (README there). An import brings those files back: this names
 # them and leaves the choice to whoever runs it.
 ATTIC = os.path.join(os.path.dirname(QI), 'attic')
-for piece in ('old-bar', 'old-launcher', 'old-widgets', 'old-notification-panel', 'old-ai', 'old-switcher'):
+for piece in ('old-bar', 'old-launcher', 'old-widgets', 'old-notification-panel', 'old-ai', 'old-switcher',
+              'old-quick-note', 'old-action-ring', 'old-selection-menu', 'old-power-window'):
     top = os.path.join(ATTIC, piece, 'qi')
     for d, _, names in os.walk(top):
         for n in names:
@@ -5362,6 +5363,26 @@ patch('services/WorkspaceOverviewState.qml', cuts(
     ('    // Only retain small strip images in memory', '    Timer { id: expireThumbnails; interval: 30000; onTriggered: root.thumbnails = [] }\n\n'),
     ('            // A cached inventory can briefly predate', '                root.thumbnails = []\n'),
     ('                root.thumbnails = []', '\n')))
+
+# The owner, 2026-12-28, on the list of pieces with no button: "Stage Manager, Hot corners: tell me what they are, remove the rest". So Quick Note,
+# the action ring, the menu on selected text and the old power confirmation window went (attic/). `ringCatalogue` stays: it is also the list
+# of shortcuts the island's favourites are picked from.
+patch('services/ShelfState.qml', cuts(
+    ('ringOpen || selectionOpen || ', 'selectionOpen || '),
+    ("    property string selectionText:''\n"[3:], ' property int ringSelected:-1\n'),
+    ("  {key:'selection',title:I18n.tr('Selection Actions')", '\n'),
+    (' readonly property var ringKeys:', '\n'),
+    (' function ringAction(index)', "selected:root.ringSelected})}}\n"),
+    ("'ring','selection',", "'selection',"),
+    ('if(IslandBus.locked){root.clearSelection();', 'root.clearSelection();', 'if(IslandBus.locked){'),
+    ('root.playerOpen=false;root.dismissRing();', 'root.dismissRing();', 'root.playerOpen=false;'),
+    ('if(!e.values.selectionActionsEnabled)', 'root.clearSelection();')))
+patch('island-shelf/ShelfHome.qml', cuts((' Component{id:selectionWidget;', '\n'), (' Component{id:ringWidget;', '\n'),
+    ('selection:selectionWidget,', ','), ('ring:ringWidget,', ',')))
+patch('island-shelf/WidgetLibrary.qml', cuts(("  {key:'selection',", '\n'), ("  {key:'ring',", '\n')))
+patch('island-shelf/backend.py', cuts(("            if 'selectionActionsEnabled' in values:", '\n'), ("            if 'ringCount' in values:", '\n'),
+    ("            if 'ringActions' in values:", '\n')))
+patch('components/HotCornersSettings.qml', cuts(("'quickNote',", "'quickNote',"), ("'Quick Note',", "'Quick Note',")))
 
 # (kept last, so every change above is checked)
 if fails:

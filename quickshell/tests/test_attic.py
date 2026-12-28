@@ -1,5 +1,6 @@
 """What the owner had taken off the Mac desktop (2026-12-28) stays off: the imported widgets panel, app launcher
-(Spotlight), notification side panel, AI chat window and second Alt+Tab. They are kept in quickshell/attic and nothing in the shell may refer to them.
+(Spotlight), notification side panel, AI chat window, second Alt+Tab, Quick Note, action ring, menu on selected
+text and old power confirmation window. They are kept in quickshell/attic and nothing in the shell may refer to them.
     python3 -m unittest discover -s quickshell/tests -v"""
 import json, os, pathlib, re, subprocess, tempfile, unittest
 
@@ -8,7 +9,9 @@ QI = os.path.join(QS, "qi")
 ATTIC = os.path.join(QS, "attic")
 PIECES = {"old-launcher": "ui/topbar/statusarea/spotlight/SpotlightWindow.qml", "old-widgets": "ui/widgets/WidgetGallery.qml",
           "old-notification-panel": "ui/topbar/statusarea/notifcenter/NotifCenter.qml",
-          "old-ai": "ui/topbar/statusarea/ai/AiWindow.qml", "old-switcher": "ui/switcher/WindowSwitcher.qml"}
+          "old-ai": "ui/topbar/statusarea/ai/AiWindow.qml", "old-switcher": "ui/switcher/WindowSwitcher.qml",
+          "old-quick-note": "components/QuickNote.qml", "old-action-ring": "island-shelf/ActionRing.qml",
+          "old-selection-menu": "island-shelf/SelectionActions.qml", "old-power-window": "ui/topbar/menubar/applemenu/PowerConfirmWindow.qml"}
 
 
 def kept(piece):
@@ -70,6 +73,23 @@ class Attic(unittest.TestCase):
         self.assertIn("DesktopFiles.handle(action, menu.target)", layer)
         shell = pathlib.Path(QS, "shell.qml").read_text(encoding="utf-8")
         self.assertIn('source: "modules/altswitcher/AltSwitcher.qml"', shell)  # the owner's own Alt+Tab
+
+    def test_shelf_service_calls_only_what_it_has(self):
+        # one call to a function that went (in "the screen was locked", say) stops the rest of that line from running
+        text = pathlib.Path(QI, "services/ShelfState.qml").read_text(encoding="utf-8")
+        has = set(re.findall(r"(?:property (?:[\w<>.]+)|function|signal) (\w+)", text))
+        self.assertEqual(sorted(set(re.findall(r"(?<![\w.])root\.(\w+)", text)) - has), [])
+        for gone in ("actionRing", "selectionWatch", "wl-paste"):
+            self.assertNotIn(gone, text)
+        self.assertIn("ringCatalogue", text)  # the island's favourites are picked from it
+
+    def test_hot_corners_offer_only_what_is_there(self):
+        text = pathlib.Path(QI, "components/HotCornersSettings.qml").read_text(encoding="utf-8")
+        ids, labels = (re.findall(r"'([^']+)'", re.search(r"property var %s:\[([^\]]*)" % n, text)[1]) for n in ("ids", "labels"))
+        self.assertEqual(len(ids), len(labels))
+        root = pathlib.Path(QI, "yemi/YemiShellRoot.qml").read_text(encoding="utf-8")
+        for i in ids[1:]:
+            self.assertIn('action==="%s"' % i, root)
 
     def test_only_what_is_left_is_asked_for(self):
         # asking a trimmed service for something it no longer has is silent in QML

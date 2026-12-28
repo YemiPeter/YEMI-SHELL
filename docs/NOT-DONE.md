@@ -89,9 +89,10 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
 - [ ] The two saved widget lists in `~/.config/yemi-shell/core/widgets.json` are kept, unread (a music and a lyrics sticker).
 - [ ] The old search's list `~/.cache/yemi-shell/spotlight_file_index.txt` is no longer written or read; it can be deleted (owner's OK).
 - [ ] The wallpaper is drawn twice: by skwd (`skwd-paper`) and by `WallpaperLayer.qml` right above it. One would do; which one is the owner's call.
-- [ ] Still loaded with no button or key on this desktop: the power confirmation window, Stage
-  Manager, Quick Note, action ring and selection actions, hot corners, the hidden music panel (it has Super+M), the drag basket. The
-  owner was given the list on 2026-12-28 and decides.
+- [x] Quick Note, the action ring, the menu on selected text and the old power confirmation window are off (owner, 2026-12-28: "remove the
+  rest"), kept in `quickshell/attic/`. `tests/test_attic.py`.
+- [ ] Stage Manager and hot corners stay, both switched off: the owner asked what they are and decides. Also with no button: the hidden
+  music panel (it has Super+M) and the drag basket.
 - [ ] Python helpers beside the shell take about 108 MB together; `islandd` (Rust) takes about 1 MB per job. Rewriting them in Rust, the
   biggest first, is what Rust could save here (the owner asked). The windows and animations are QML, drawn by Qt.
 

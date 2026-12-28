@@ -183,7 +183,8 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
   island takes its height and place from there too. The old bar is kept, never loaded, in `quickshell/attic/old-bar/` (README there). Nothing in the shell may refer to `attic/`; `tests/qml/bartime.sh` checks it.
 - The Mac style has one launcher (`modules/island/launcher`, docs/LAUNCHER.md) and no widgets panel (owner, 2026-12-28): Quickintosh's
   Spotlight and widgets are in `attic/old-launcher` and `attic/old-widgets`; `tests/test_attic.py` keeps them out, and also its
-  notification side panel, AI chat window and second Alt+Tab (`old-notification-panel`, `old-ai`, `old-switcher`). The wallpaper layer and
+  notification side panel, AI chat window and second Alt+Tab (`old-notification-panel`, `old-ai`, `old-switcher`), Quick Note, action ring, selected-text menu and power window (`old-quick-note`,
+  `old-action-ring`, `old-selection-menu`, `old-power-window`). The wallpaper layer and
   the clipboard record that sat inside Spotlight are in `qi/yemi/desktop/`.
 - Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
   whole config if a key combination is bound twice.

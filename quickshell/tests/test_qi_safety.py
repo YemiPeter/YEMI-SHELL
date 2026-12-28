@@ -59,7 +59,6 @@ class QiSafety(unittest.TestCase):
         "island-shelf/WorkspaceIndicators.qml": "focuses a workspace when the user clicks it",
         "island-shelf/FloatingTray.qml": "places its own window when the user opens it",
         "island-shelf/TransformWindow.qml": "places its own window when the user opens it",
-        "island-shelf/ensure_ring_shortcut.py": "never run: ShelfState's call is removed (test below)",
         "rosa/helpers/print/print-doctor.sh": "only from Printing.doctor(), which nothing calls; sudo -n never prompts",
         "rosa/overlays/Island.qml": "only reads a command name ('sudo' prefix), runs nothing",
         # The Mac desktop style (their whole desktop, 2026-12-20).

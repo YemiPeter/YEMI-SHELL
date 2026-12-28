@@ -25,15 +25,14 @@ import qs.qi.ui.lockscreen as QiModule15
 import qs.qi.ui.osd as QiModule16
 import qs.qi.ui.settings.pages as QiModule17
 import qs.qi.ui.settings.widgets as QiModule18
-import qs.qi.ui.topbar.menubar.applemenu as QiModule19
-import qs.qi.ui.topbar.notch as QiModule20
-import qs.qi.ui.topbar.notch.activities as QiModule21
-import qs.qi.ui.topbar.notch.dashboard as QiModule22
-import qs.qi.ui.topbar.statusarea.notifcenter as QiModule23
-import qs.qi.ui.widgets as QiModule24
-import qs.qi.ui.widgets.types as QiModule25
-import qs.qi.workspaceoverview as QiModule26
-import qs.qi.yemi as QiModule27
+import qs.qi.ui.topbar.notch as QiModule19
+import qs.qi.ui.topbar.notch.activities as QiModule20
+import qs.qi.ui.topbar.notch.dashboard as QiModule21
+import qs.qi.ui.topbar.statusarea.notifcenter as QiModule22
+import qs.qi.ui.widgets as QiModule23
+import qs.qi.ui.widgets.types as QiModule24
+import qs.qi.workspaceoverview as QiModule25
+import qs.qi.yemi as QiModule26
 import qs.qi.settingsapp as QiSettings
 
 ShellRoot {
