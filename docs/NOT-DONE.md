@@ -69,6 +69,8 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] YEMI SHELL needs an updater of its own (or the Software Update page goes): the owner decides when we reach that page.
 - [ ] The logo (`qi/components/logo/yemi-shell.png`, a bitten leaf; start-up screen) is still the original project's drawing.
       The owner has to give one.
+- [ ] `tests/qml/launcher-load.sh` crashed once in about ten runs (2026-12-28 17:42, SIGSEGV in KDE's `libKF6IconThemes`, `KIconTheme::iconPath`,
+      while drawing an app icon); six repeats passed. Not our code; watch whether the live launcher ever does it.
 - [ ] Some keys call a command that has never existed on this machine (`quickintosh ipc ...`, now `yemi-shell ipc ...`):
       `island-shelf/WidgetLibrary.qml`, `services/ShelfState.qml`, `ui/settings/pages/WidgetsPage.qml` (Edit Widgets), the backend.
 
