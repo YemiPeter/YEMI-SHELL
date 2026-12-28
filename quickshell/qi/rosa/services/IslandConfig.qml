@@ -5,6 +5,8 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.qi.rosa.services
+import "../../../singletons" as QsSingletons
+import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 
 Singleton {
     id: root
@@ -250,9 +252,12 @@ Singleton {
 
     property var style: ({})
 
+    // YEMI-Shell: the Mac style, where the island rests in the middle of the bar
+    readonly property bool besideBar: QsSingletons.Flags.barStyle === "quickintosh"
     function s(name) {
         if (root.style && root.style[name] !== undefined)
             return root.style[name];
+        if (name === "pillHeight" && root.besideBar) return BarSize.HEIGHT;
         const sp = root.spec[name];
         return sp ? sp.def : 0;
     }

@@ -10,7 +10,6 @@ Singleton {
     readonly property string wallpaperPath:GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:GlassWallpaper.stillPath
     readonly property string colorMode:ShellConfig.options.topbar.foregroundMode
     readonly property string screenSpec:JSON.stringify(Quickshell.screens.map(s=>({name:s.name,width:s.width,height:s.height})))
-    readonly property color menuBackground:ShellConfig.options.topbar.backgroundColor
     property var samples:({})
     property bool pending:false
     function colorFor(screen,side) {
@@ -18,7 +17,6 @@ Singleton {
         if(mode==='custom')return ShellConfig.options.topbar.foregroundColor
         if(mode==='dark')return '#17171a'
         if(mode==='light')return '#fafafa'
-        if(ShellConfig.options.topbar.backgroundEnabled && ShellConfig.options.topbar.backgroundOpacity>=0.5){const c=root.menuBackground;return (0.2126*c.r+0.7152*c.g+0.0722*c.b)>0.55 ? '#17171a':'#fafafa'}
         const name=screen ? screen.name : (Quickshell.screens.length ? Quickshell.screens[0].name : '')
         const sample=root.samples[name]
         return sample ? sample[side || 'right'] : Theme.isLight ? '#17171a' : '#fafafa'

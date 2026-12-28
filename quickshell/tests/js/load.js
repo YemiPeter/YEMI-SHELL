@@ -14,7 +14,8 @@ const REPO = path.resolve(__dirname, "..", "..", "..");
 function load(name, dir) {
     const ctx = {};
     vm.createContext(ctx);
-    vm.runInContext(fs.readFileSync(path.join(dir || LIB, name), "utf8"), ctx, { filename: name });
+    const src = fs.readFileSync(path.join(dir || LIB, name), "utf8").replace(/^\.pragma library/, "//");   // not JavaScript, only QML knows it
+    vm.runInContext(src, ctx, { filename: name });
     return ctx;
 }
 

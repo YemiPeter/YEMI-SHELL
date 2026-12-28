@@ -24,6 +24,7 @@ Singleton {
     readonly property color accent: "#ff6b4a"
     readonly property color accentInk: "#ffffff"
     readonly property color accentSoft: Qt.rgba(1, 0.42, 0.29, 0.2)
+    readonly property color lit: "#6b4540"
     readonly property color good: "#4ade80"
     readonly property color warn: "#f59e0b"
     readonly property color bad: "#ef4444"

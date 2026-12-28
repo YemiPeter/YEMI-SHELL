@@ -5,6 +5,7 @@ import QtQuick.Effects
 import Quickshell.Widgets
 import "."
 import qs.qi.rosa.services
+import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 
 Item {
     id: em
@@ -24,7 +25,8 @@ Item {
     readonly property int barH: BarConfig.s("barHeight", em.screenName)
     readonly property bool underBar: em.win ? em.win.exclusiveZone >= 0 : true
     readonly property real pillH: IslandConfig.s("pillHeight")
-    readonly property real islandCy: em.barH / 2 - (em.underBar ? em.barH : 0)
+    readonly property real islandCy: IslandConfig.besideBar ? BarSize.LINE / 2 - (em.underBar ? BarSize.ZONE : 0)
+        : em.barH / 2 - (em.underBar ? em.barH : 0)
     readonly property real islandTop: em.islandCy - em.pillH / 2
     readonly property real islandW: 110
 

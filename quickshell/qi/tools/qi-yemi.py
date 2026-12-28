@@ -5049,6 +5049,64 @@ def bareterms(s):
 
 patch('settingsapp/catalog.json', bareterms)
 
+# The owner, 2026-12-28: a new bar beside the island (docs/BAR.md). Its size is in yemi/bar/bar.js; everything that has to
+# sit on its line reads it there. The strip behind the old bar is gone (attic/old-bar): one switch, Background, puts a pill
+# behind the bar's button instead (Flags.barBackground).
+BAR_SIZE = 'yemi/bar/bar.js" as BarSize'
+
+def barmetrics(s):
+    if BAR_SIZE not in s:
+        s = add_import(s, 'import "../' + BAR_SIZE + ' // YEMI-Shell: the bar\'s size')
+        assert s.count('readonly property int barHeight: 32\n') == 1, 'bar height'
+        s = s.replace('readonly property int barHeight: 32\n', 'readonly property int barHeight: BarSize.ZONE\n')
+    return s
+
+def barislandheight(s):
+    # beside the bar the resting island is as tall as the bar's button, unless a height was chosen (Settings, exact size)
+    if BAR_SIZE not in s:
+        s = add_import(s, 'import "../../../singletons" as QsSingletons')
+        s = add_import(s, 'import "../../' + BAR_SIZE + ' // YEMI-Shell: the bar\'s size')
+        old = '        const sp = root.spec[name];\n        return sp ? sp.def : 0;\n'
+        assert s.count(old) == 1, 'island setting default'
+        s = s.replace(old, '        if (name === "pillHeight" && root.besideBar) return BarSize.HEIGHT;\n' + old)
+        old = '    function s(name) {\n'
+        assert s.count(old) == 1, 'island setting'
+        s = s.replace(old, '    // YEMI-Shell: the Mac style, where the island rests in the middle of the bar\n'
+            '    readonly property bool besideBar: QsSingletons.Flags.barStyle === "quickintosh"\n' + old)
+    return s
+
+def barislandplace(s):
+    if BAR_SIZE not in s:
+        s = add_import(s, 'import "../../' + BAR_SIZE + ' // YEMI-Shell: the bar\'s size')
+        old = '                (BarConfig.s("barHeight", win.modelData.name)\n'
+        assert s.count(old) == 1, 'island gap'
+        s = s.replace(old, '                ((IslandConfig.besideBar ? BarSize.LINE : BarConfig.s("barHeight", win.modelData.name))\n')
+    return s
+
+def baremerge(s):
+    if BAR_SIZE not in s:
+        s = add_import(s, 'import "../../' + BAR_SIZE + ' // YEMI-Shell: the bar\'s size')
+        old = 'readonly property real islandCy: em.barH / 2 - (em.underBar ? em.barH : 0)'
+        assert s.count(old) == 1, 'emerge from the island'
+        s = s.replace(old, 'readonly property real islandCy: IslandConfig.besideBar ? BarSize.LINE / 2 - (em.underBar ? BarSize.ZONE : 0)\n'
+            '        : em.barH / 2 - (em.underBar ? em.barH : 0)')
+    return s
+
+patch('services/MenuBarMetrics.qml', barmetrics)
+patch('rosa/services/IslandConfig.qml', barislandheight)
+patch('rosa/overlays/IslandWindow.qml', barislandplace)
+patch('rosa/design/Emerge.qml', baremerge)
+patch('services/TopBarStyle.qml', cutout('        if(ShellConfig.options.topbar.backgroundEnabled && ', '\n'))
+patch('services/TopBarStyle.qml', cutout('    readonly property color menuBackground:', '\n'))
+patch(BAR_PAGE, cutout('    ContentSection{title:I18n.tr("Menu bar background")\n', '\n    }\n\n'))
+
+def barnostrip(s):
+    return re.sub(r'\n +property \w+ (backgroundEnabled|roundMenuBackground|menuCornerRadius):[^\n]*'
+                  r'|\n +property bool blurEnabled:false(?=\n +property string backgroundColor)'
+                  r'|\n +property string backgroundColor:"#242428"|\n +property real backgroundOpacity:0\.65', '', s)
+
+patch('services/ShellConfig.qml', barnostrip)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

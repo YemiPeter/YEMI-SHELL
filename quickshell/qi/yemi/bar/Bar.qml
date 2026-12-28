@@ -1,45 +1,66 @@
-// YEMI-Shell: the bar, bare on purpose (owner, 2026-12-28: "leave just the calendar and time at the far right", to build
-// something of their own here). Only the date and time; a press opens the island's Calendar. The bar that was here
-// (logo, app menus, tray, Wi-Fi, Bluetooth, battery, volume, search, quick controls) is kept in quickshell/attic/old-bar.
+// YEMI-Shell: the bar beside the island in the Mac style (owner, 2026-12-28; docs/BAR.md). On the right the controls button
+// and the date and time; the left side is empty until the owner has designed it. Its size is in bar.js. The bar that was here
+// before (logo, app menus, tray, a button for each thing) is kept in quickshell/attic/old-bar.
 import QtQuick
 import Quickshell
 import qs.qi.services
 import qs.qi.rosa.services as Rosa
 import "../../../modules/island/services" as IslandSvc
+import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "../barclock" as BarClock
+import "bar.js" as B
 
 Item {
     id: bar
     property var hostWindow: null
+    property var model: null                  // BarModel, shared with the controls panel
     property bool overviewVisible: false
+    readonly property var screen: hostWindow ? hostWindow.screen : null
+    readonly property color ink: TopBarStyle.colorFor(screen, "right")
     // the open island may take the whole strip: the bar steps aside for it
     readonly property bool islandOver: ShellConfig.options.topbar.notchVisible && Rosa.IslandConfig.s("enabled") && Rosa.IslandConfig.s("barTakeover")
-        && !!hostWindow && !!hostWindow.screen && Rosa.IslandBus.expandedScreens[hostWindow.screen.name] === true
-    implicitHeight: 32
+        && !!screen && Rosa.IslandBus.expandedScreens[screen.name] === true
+    readonly property bool away: islandOver || overviewVisible
+    implicitHeight: B.ZONE
     anchors { top: parent.top; left: parent.left; right: parent.right }
 
-    Item {
-        objectName: "menubar-date"
-        anchors { right: parent.right; rightMargin: 20; verticalCenter: parent.verticalCenter }
-        width: clock.implicitWidth; height: clock.implicitHeight
-        // gone while the island shows the date and time
-        visible: ShellConfig.options.topbar.clockVisible && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
+    Row {
+        objectName: "bar-right"
+        anchors { right: parent.right; rightMargin: B.SIDE }
+        y: B.TOP; height: B.HEIGHT; spacing: B.GAP
         enabled: !bar.islandOver
-        opacity: bar.islandOver || bar.overviewVisible ? 0 : press.containsMouse ? 0.7 : 1
+        opacity: bar.away ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
 
-        SystemClock { id: tick; precision: SystemClock.Minutes }
-        BarClock.BarClock {
-            id: clock
-            look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont
-            now: tick.date; showDate: ShellConfig.options.topbar.clockTextVisible; locale: Qt.locale(I18n.localeName)
-            color: TopBarStyle.colorFor(bar.hostWindow ? bar.hostWindow.screen : null, "right")
+        ControlsButton {
+            objectName: "bar-controls"
+            visible: QsSingletons.Flags.barControls
+            model: bar.model; barInk: bar.ink; mode: TopBarStyle.colorMode
+            open: QsServices.BarControls.opened && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
+            onPressed: QsServices.BarControls.toggle(bar.screen ? bar.screen.name : "")
         }
-        MouseArea {
-            id: press
-            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-            onClicked: IslandSvc.IslandState.toggleRequested("calendar")
+        Item {
+            objectName: "menubar-date"
+            width: clock.implicitWidth + 16; height: B.HEIGHT
+            // gone while the island shows the date and time
+            visible: ShellConfig.options.topbar.clockVisible && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
+            opacity: press.containsMouse ? 0.7 : 1
+            Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
+
+            SystemClock { id: tick; precision: SystemClock.Minutes }
+            BarClock.BarClock {
+                id: clock
+                anchors.centerIn: parent
+                look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont
+                now: tick.date; showDate: ShellConfig.options.topbar.clockTextVisible; locale: Qt.locale(I18n.localeName)
+                color: bar.ink
+            }
+            MouseArea {
+                id: press
+                anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                onClicked: { QsServices.BarControls.close(); IslandSvc.IslandState.toggleRequested("calendar") }
+            }
         }
     }
 }

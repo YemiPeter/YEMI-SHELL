@@ -60,6 +60,9 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+- [ ] **The night light check starts programs every second** (2026-12-28): once an island page that shows the night light has been
+      opened, `services/Hyprsunset.qml` runs `bash`, `sleep` and `pgrep` each second until the shell restarts, only to see
+      whether `hyprsunset` is still there. Seen running live. The bar's controls load it at their first opening, not at start.
 - [x] **Alarm, Game mode and the phone button after the Control Center went** (2026-12-28): Alarm is an Extensions icon and Game mode
       a level of Do Not Disturb; the phone button stays gone (owner: "we don't need it").
 - [ ] **`qi-island.sh` can fail by chance** (2026-12-28, once in five runs): `qi/services/BluetoothState.qml` gives

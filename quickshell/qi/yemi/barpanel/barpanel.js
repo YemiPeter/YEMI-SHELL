@@ -1,0 +1,161 @@
+.pragma library
+// YEMI-Shell: the rules of the bar's controls panel (owner, 2026-12-28; docs/BAR.md): its buttons and what they say, where
+// a card grows from, the radar's dots, how the coffee and the sky follow the numbers. The drawing's own numbers are here.
+// Tests: tests/js/barpanel.test.js.
+
+var WIDTH = 372, PAD = 14, GAP = 12, RADIUS = 28;
+var INNER = WIDTH - 2 * PAD;                 // 344, the width of a card
+var HOLD_MS = 450;                           // a press this long switches the thing itself on or off
+
+// The panel's buttons, in order. `card`: the title of the card it opens; `hint`: what a long press switches.
+var BUTTONS = [
+    { key: "wifi",      name: "Wi-Fi",      card: "Wi-Fi",          holds: "Wi-Fi",        toggle: true },
+    { key: "bluetooth", name: "Bluetooth",  card: "Bluetooth",      holds: "Bluetooth",    toggle: true },
+    { key: "display",   name: "Display",    card: "Display",        holds: "Night light",  toggle: false },
+    { key: "volume",    name: "Volume",     card: "Volume",         holds: "the sound",    toggle: false },
+    { key: "awake",     name: "Stay awake", card: "Stay awake",     holds: "Stay awake",   toggle: true },
+    { key: "quiet",     name: "Quiet",      card: "Do not disturb", holds: "Quiet",        toggle: true },
+    { key: "battery",   name: "Battery",    card: "Battery",        holds: "Battery saver", toggle: false }
+];
+function button(key) { for (var i = 0; i < BUTTONS.length; i++) if (BUTTONS[i].key === key) return BUTTONS[i]; return null; }
+function has(list, key) { for (var i = 0; i < (list ? list.length : 0); i++) if (list[i] === key) return true; return false; }
+// The buttons to show: all but the ones switched off in Settings (Flags.barControlsOff) and the ones this computer has no
+// use for (`missing`: no battery, no Bluetooth...). A new button shows until it is switched off.
+function shown(off, missing) { return BUTTONS.filter(function (b) { return !has(off, b.key) && !has(missing, b.key); }).map(function (b) { return b.key; }); }
+function switched(off, key, on) {
+    var out = [];
+    for (var i = 0; i < BUTTONS.length; i++) { var k = BUTTONS[i].key; if (k === key ? !on : has(off, k)) out.push(k); }
+    return out;
+}
+
+// ── what a button says ─────────────────────────────────────────────
+function clamp01(v) { return Math.max(0, Math.min(1, +v || 0)); }
+function two(n) { return n < 10 ? "0" + n : "" + n; }
+function clock(ms) { var d = new Date(ms); return two(d.getHours()) + ":" + two(d.getMinutes()); }
+function wifiState(on, name) { return !on ? "Off" : name || "Not connected"; }
+function bluetoothState(on, names) { return !on ? "Off" : !names.length ? "Nothing connected" : names.length > 1 ? names.length + " connected" : names[0]; }
+function displayState(light, pct, night) { return !light ? (night ? "Night light on" : "Night light off") : pct + "%" + (night ? ", Night light on" : ""); }
+function volumeState(quiet, pct) { return quiet ? "Muted" : pct + "%"; }
+function awakeState(on, until) { return !on ? "Off" : until > 0 ? "Until " + clock(until) : "On"; }
+// "4 h 10 min", "35 min"
+function span(sec) {
+    var m = Math.max(0, Math.round((+sec || 0) / 60)), h = Math.floor(m / 60), r = m % 60;
+    return h ? h + " h" + (r ? " " + r + " min" : "") : m + " min";
+}
+// b: { pct, plugged, charging, full, toEmpty, toFull }
+function batteryLeft(b) {
+    if (b.full) return "Full";
+    if (b.charging) return b.toFull > 0 ? "Full in " + span(b.toFull) : "Charging";
+    if (b.plugged) return "Plugged in";
+    return b.toEmpty > 0 ? span(b.toEmpty) + " left" : "On battery";
+}
+function batteryState(b, saver) { var t = batteryLeft(b); return b.pct + "%, " + (saver ? "Saver on" : t.charAt(0).toLowerCase() + t.slice(1)); }
+function hint(key, on) { var b = button(key); return b ? "Hold to turn " + b.holds + (on ? " off" : " on") : ""; }
+
+// ── Wi-Fi: the radar, 344 x 262 ────────────────────────────────────
+var RADAR = { w: 344, h: 262, cx: 172, cy: 131, rings: [40, 67, 94, 120], named: 6, more: 6 };
+// The dots: the first six (n comes sorted: saved ones, then the strongest) carry their names, spread evenly round the
+// circle in name order, so a dot keeps its place between scans; up to six more sit between them, further out, and say
+// their name when pointed at. Stronger is nearer the middle.
+function dots(list) {
+    var named = list.slice(0, RADAR.named), more = list.slice(RADAR.named, RADAR.named + RADAR.more), out = [];
+    function put(group, turn, near, far, tell) {
+        var order = group.map(function (n) { return n.ssid; }).sort();
+        group.forEach(function (n) {
+            var deg = turn + order.indexOf(n.ssid) * 360 / Math.max(1, named.length);      // both rings in the same slots
+            var a = deg * Math.PI / 180, r = near + (far - near) * (1 - Math.max(0, Math.min(100, n.pct)) / 100);
+            out.push({ net: n, named: tell, deg: deg, x: Math.round(RADAR.cx + Math.cos(a) * r), y: Math.round(RADAR.cy + Math.sin(a) * r) });
+        });
+    }
+    put(named, -42, 76, 116, true);
+    put(more, -42 + 180 / Math.max(1, named.length), 100, 118, false);
+    return out;
+}
+// A dot swells when the sweep passes it, then settles. turn: the sweep's angle, from the top, clockwise.
+function ping(turn, deg) {
+    var since = (((turn - deg - 90) % 360) + 360) % 360 / 360;
+    return since < 0.22 ? 1 + 0.55 * Math.pow(1 - since / 0.22, 2) : 1;
+}
+function netNote(n, joining, error) {
+    if (!n) return "Pick a dot on the radar";
+    if (joining === n.ssid) return "Joining…";
+    if (error) return error;
+    if (n.active) return "Connected, " + (n.pct >= 70 ? "strong" : n.pct >= 40 ? "fair" : "weak") + " signal";
+    return n.saved ? "Saved" : n.secure ? "Needs a password" : "Open, no password";
+}
+
+// ── Display: the sky, for a brightness 0..1 ────────────────────────
+function mix(a, b, t) { return [a[0] + b[0] * t, a[1] + b[1] * t, a[2] + b[2] * t]; }
+function skyTop(b) { return mix([0.05, 0.1, 0.2], [0.2, 0.42, 0.52], clamp01(b)); }
+function skyLow(b) { return mix([0.16, 0.24, 0.33], [0.6, 0.44, 0.3], clamp01(b)); }
+function sun(b) { var t = clamp01(b); return { x: (0.3 + 0.52 * t) * 344, y: 150 - Math.sin(Math.PI * (0.12 + 0.5 * t)) * 108 }; }          // on the card
+function tileSun(b) { var t = clamp01(b); return { x: (0.34 + 0.44 * t) * 167, y: 82 - Math.sin(Math.PI * (0.12 + 0.5 * t)) * 56 }; }     // on the button
+function veil(night, warm) { return night ? 0.06 + clamp01(warm) / 6 : 0; }        // the night light's orange over it
+var LEVELS = [{ name: "Night", level: 0.15 }, { name: "Evening", level: 0.4 }, { name: "Day", level: 0.7 }, { name: "Full", level: 1 }];
+
+// ── Volume: the bars of the wave ───────────────────────────────────
+// n bars; each: how tall (0..1), how long one bounce takes (ms) and where in it the bar starts (0..1).
+function bars(n) {
+    var out = [];
+    for (var i = 0; i < n; i++) {
+        var f = i / (n - 1);
+        out.push({ f: f, h: 0.16 + 0.84 * Math.abs(Math.sin(i * 0.55) * Math.sin(i * 0.13 + 1)) * (0.5 + 0.5 * Math.sin(Math.PI * f)),
+                   ms: 900 + (i * 7 % 5) * 160, start: (i * 13 % 10) / 10 });
+    }
+    return out;
+}
+function driftMs(level) { return Math.round((5 - 3 * clamp01(level)) * 1000); }      // louder: the waves behind run faster
+// Which speaker is meant by a tap: the drawing has Speakers and Headphones; a computer has any number of devices.
+function outKind(k) { return k === "bluetooth" || k === "headphones" || k === "usb" ? "head" : "speaker"; }
+
+// ── Stay awake: 5-minute steps up to 4 hours ───────────────────────
+var STEP_MIN = 5, STEPS = 48;
+var TIMES = [{ name: "30 min", steps: 6 }, { name: "1 h", steps: 12 }, { name: "2 h", steps: 24 }, { name: "No end", steps: 0 }];
+function clampSteps(n) { return Math.max(1, Math.min(STEPS, Math.round(+n || 0))); }
+function stepsOf(minutes) { return clampSteps(Math.ceil(minutes / STEP_MIN)); }
+function awakeSlide(minutes) { return clamp01((minutes / STEP_MIN - 1) / (STEPS - 1)); }
+function slideSteps(f) { return 1 + Math.round(clamp01(f) * (STEPS - 1)); }
+function awakeBig(endless, minutes) {
+    if (endless) return "No end";
+    var m = Math.max(1, Math.ceil(minutes));
+    return m < 60 ? m + " min" : Math.floor(m / 60) + ":" + two(m % 60) + " h";
+}
+function awakeLine(on, until) { return !on ? "The screen sleeps as usual" : until > 0 ? "Awake until " + clock(until) : "Awake until you stop it"; }
+// How full the cup is (0..1): the time still to go, a full cup being 4 hours or no end.
+function cupFill(endless, minutes) { return endless ? 1 : clamp01(minutes / (STEP_MIN * STEPS)); }
+
+// ── Do not disturb ─────────────────────────────────────────────────
+function quietLine(on, held) { return !on ? "Everything pops up" : held === 1 ? "1 notification held back" : held > 1 ? held + " notifications held back" : "Nothing held back"; }
+// x, y, size, warm (a yellow one), and how one twinkles: its length (ms) and where it starts.
+function star(i, x, y, s) { return { x: x, y: y, s: s, warm: i < 3, ms: 1700 + (i * 7 % 5) * 420, start: (i * 0.83) % 1 }; }
+var SKY = [[40, 34, 7], [108, 58, 6], [176, 26, 8], [70, 76, 3], [146, 84, 3], [216, 56, 3], [22, 62, 2], [236, 22, 2], [134, 18, 2]].map(function (q, i) { return star(i, q[0], q[1], q[2]); });
+var TILE_SKY = [[20, 22, 4], [48, 44, 3], [74, 18, 4], [92, 56, 2], [30, 62, 2], [112, 34, 2]].map(function (q, i) { return star(i, q[0], q[1], q[2]); });
+
+// ── Battery ────────────────────────────────────────────────────────
+var MODES = [
+    { key: "saver",       name: "Saver",      icon: "leaf",    line: "Dimmer screen, less work in the background" },
+    { key: "balanced",    name: "Balanced",   icon: "battery", line: "The usual, good for everyday work" },
+    { key: "performance", name: "Full power", icon: "bolt",    line: "Everything at full speed" }
+];
+function modes(hasFull) { return hasFull ? MODES : MODES.slice(0, 2); }
+function modeLine(key) { for (var i = 0; i < MODES.length; i++) if (MODES[i].key === key) return MODES[i].line; return ""; }
+
+// ── the line icons, in a 24 x 24 box (the drawing's) ───────────────
+var ICONS = {
+    wifi: "M3 9.5a13 13 0 0 1 18 0M6.5 13.2a8 8 0 0 1 11 0M10 16.8a3 3 0 0 1 4 0", wifi2: "M6.5 13.2a8 8 0 0 1 11 0M10 16.8a3 3 0 0 1 4 0",
+    cable: "M8 3v5M16 3v5M6 8h12v4a6 6 0 0 1-6 6 6 6 0 0 1-6-6zM12 18v3",
+    bluetooth: "M7 8l10 8-5 4V4l5 4-10 8",
+    sun: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.8.8M17.6 17.6l.8.8M5.6 18.4l.8-.8M17.6 6.4l.8-.8",
+    volume: "M4 10v4h4l5 4V6L8 10zM17 9a4 4 0 0 1 0 6", mute: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4",
+    moon: "M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z", bell: "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4M4 4l16 16",
+    cup: "M5 9h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 11h2a2 2 0 0 1 0 5h-2M9 3v3M13 3v3",
+    battery: "M3 8h15v8H3zM21 11v2M6 11v2M9 11v2", leaf: "M5 19C5 9 11 5 20 5c0 9-4 14-12 14M5 19c2-5 5-8 9-9", bolt: "M13 3L5 14h6l-1 7 8-11h-6z",
+    head: "M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z", keys: "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8",
+    phone: "M7 3h10v18H7zM11 18h2", speaker: "M6 3h12v18H6zM12 7h.01M15 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+    mouse: "M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM12 8v3", watch: "M8 8h8v8H8zM9 8l1-4h4l1 4M9 16l1 4h4l1-4", pad: "M7 8h10a4 4 0 0 1 4 5l-1 4-4-3H8l-4 3-1-4a4 4 0 0 1 4-5zM8 11h2M16 11h.01",
+    computer: "M4 5h16v11H4zM2 20h20", sliders: "M4 7h9M19 7h1M4 17h1M11 17h9M18.6 7a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0M10.6 17a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0",
+    back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", note: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"
+};
+// A Bluetooth device's icon from its kind (notchnet.js kindWord).
+var KINDS = { Headphones: "head", Speaker: "speaker", Mouse: "mouse", Keyboard: "keys", "Game controller": "pad", Phone: "phone", Watch: "watch", Computer: "computer" };
+function deviceIcon(word) { return KINDS[word] || "bluetooth"; }

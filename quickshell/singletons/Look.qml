@@ -9,7 +9,8 @@ pragma Singleton
 //   card*    a lifted card: lit from the top (cardTop) to cardBottom, a soft shadow
 //   well     a sunk area inside a card (a row, a field); pill / pillHover: raised pills and keys
 //   track    empty switches, bars and rings; text / textDim / textFaint: three levels of text
-//   accent   the wallpaper's colour (accentInk: text on it); good, warn, bad
+//   accent   the wallpaper's colour (accentInk: text on it; lit: a card in its light, for something that is on);
+//            good, warn, bad
 // Shared parts that read only from here: quickshell/look/ (Card, Choice, Toggle, ...).
 import QtQuick
 import Quickshell
@@ -42,6 +43,7 @@ Singleton {
     readonly property color accent: Dyn.schemeValid ? Dyn.primary : "#ff6b4a"
     readonly property color accentInk: accent.hslLightness > 0.62 ? "#111111" : "#ffffff"
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, 0.2)
+    readonly property color lit: Qt.tint(cardTop, Qt.rgba(accent.r, accent.g, accent.b, 0.3))   // a card with something on
     readonly property color good: ST.C.good
     readonly property color warn: ST.C.warn
     readonly property color bad: ST.C.bad

@@ -87,10 +87,6 @@ Singleton {
                 property string lastSaveDirectory:""
             }
             property JsonObject topbar: JsonObject {
-                property bool backgroundEnabled:false
-                property bool blurEnabled:false
-                property string backgroundColor:"#242428"
-                property real backgroundOpacity:0.65
                 property string foregroundMode:"auto"
                 property string foregroundColor:"#fafafa"
                 property string islandProvider: "native" // YEMI-Shell: notch first
@@ -299,8 +295,6 @@ Singleton {
                 property bool roundedCorners:false
                 property int cornerRadius:18
                 property bool hideCornersFullscreen:true
-                property bool roundMenuBackground:false
-                property int menuCornerRadius:12
                 property bool hotCorners:false
                 property bool hideHotCornersFullscreen:true
                 property int hotCornerDelay:200

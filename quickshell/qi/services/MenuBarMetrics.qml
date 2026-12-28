@@ -2,6 +2,7 @@ pragma Singleton
 // From Quickintosh (GPL-3.0-or-later), services/MenuBarMetrics.qml @ assembled; see qi/NOTICE.
 import QtQuick
 import qs.qi.services
+import "../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 
 QtObject {
     readonly property var hideModes: ['always','desktop','fullscreen','never']
@@ -10,7 +11,7 @@ QtObject {
     function hides(mode, fullscreen) {
         return mode === 'always' || (fullscreen ? mode === 'fullscreen' : mode === 'desktop')
     }
-    readonly property int barHeight: 32
+    readonly property int barHeight: BarSize.ZONE
     readonly property int controlHeight: 26
     readonly property int controlPadding: 8
     readonly property int actionMenuWidth: 300

@@ -113,6 +113,10 @@ Singleton {
     property alias islandTime: adapter.islandTime
     property alias barClock: adapter.barClock
     property alias barClockFont: adapter.barClockFont
+    property alias barBackground: adapter.barBackground
+    property alias barControls: adapter.barControls
+    property alias barControlsAnimated: adapter.barControlsAnimated
+    property alias barControlsOff: adapter.barControlsOff
     // The date and time are on the island (true) or on the bar's right side (false), never both (modules/island/lib/style.js).
     readonly property bool islandShowsTime: Style.islandShowsTime(adapter.barStyle, adapter.islandTime, adapter.islandRestClock)
     property alias islandRestBattery: adapter.islandRestBattery
@@ -344,6 +348,12 @@ Singleton {
             property bool islandTime: false
             property string barClock: "twotone"
             property string barClockFont: "grotesk"
+            // the Mac style's bar (docs/BAR.md): the pill behind its button, the controls button itself, the panel with
+            // moving buttons or the simple one, and the panel's buttons that are switched off
+            property bool barBackground: true
+            property bool barControls: true
+            property bool barControlsAnimated: true
+            property var barControlsOff: []
             property bool islandRestBattery: false
             property bool islandRestSmartBattery: false
             property string islandRestMusic: "clock"

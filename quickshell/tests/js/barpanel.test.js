@@ -1,0 +1,95 @@
+// The rules of the bar's controls panel (qi/yemi/barpanel/barpanel.js; docs/BAR.md).
+const test = require("node:test"), assert = require("node:assert"), path = require("node:path");
+const { load } = require("./load.js");
+const P = load("barpanel.js", path.resolve(__dirname, "../../qi/yemi/barpanel"));
+const plain = x => JSON.parse(JSON.stringify(x));
+const at = (h, m) => new Date(2026, 11, 28, h, m).getTime();
+
+test("the buttons: all by default, one can be switched off and on again, missing ones never show", () => {
+    const all = plain(P.shown([], []));
+    assert.deepStrictEqual(all, ["wifi", "bluetooth", "display", "volume", "awake", "quiet", "battery"]);
+    assert.deepStrictEqual(plain(P.shown(null, null)), all);
+    const off = P.switched(P.switched([], "quiet", false), "wifi", false);
+    assert.deepStrictEqual(plain(off), ["wifi", "quiet"]);
+    assert.deepStrictEqual(plain(P.shown(off, ["battery"])), ["bluetooth", "display", "volume", "awake"]);
+    assert.deepStrictEqual(plain(P.switched(off, "quiet", true)), ["wifi"]);
+    assert.deepStrictEqual(plain(P.switched(["nonsense"], "wifi", true)), []);
+});
+test("what the buttons say", () => {
+    assert.deepStrictEqual([P.wifiState(false, "Home"), P.wifiState(true, ""), P.wifiState(true, "Home")], ["Off", "Not connected", "Home"]);
+    assert.deepStrictEqual([P.bluetoothState(false, ["A"]), P.bluetoothState(true, []), P.bluetoothState(true, ["Buds"]), P.bluetoothState(true, ["A", "B"])],
+                           ["Off", "Nothing connected", "Buds", "2 connected"]);
+    assert.deepStrictEqual([P.displayState(true, 64, true), P.displayState(true, 64, false), P.displayState(false, 0, true)], ["64%, Night light on", "64%", "Night light on"]);
+    assert.deepStrictEqual([P.volumeState(true, 48), P.volumeState(false, 48)], ["Muted", "48%"]);
+    assert.deepStrictEqual([P.awakeState(false, 0), P.awakeState(true, 0), P.awakeState(true, at(9, 28))], ["Off", "On", "Until 09:28"]);
+    assert.strictEqual(P.hint("display", true), "Hold to turn Night light off");
+    assert.strictEqual(P.hint("volume", false), "Hold to turn the sound on");
+});
+test("the battery's words", () => {
+    const b = o => Object.assign({ pct: 82, plugged: true, charging: true, full: false, toEmpty: 0, toFull: 2100 }, o);
+    assert.strictEqual(P.batteryLeft(b({})), "Full in 35 min");
+    assert.strictEqual(P.batteryState(b({}), false), "82%, full in 35 min");
+    assert.strictEqual(P.batteryState(b({}), true), "82%, Saver on");
+    assert.strictEqual(P.batteryLeft(b({ toFull: 0 })), "Charging");
+    assert.strictEqual(P.batteryLeft(b({ charging: false })), "Plugged in");
+    assert.strictEqual(P.batteryLeft(b({ full: true })), "Full");
+    assert.strictEqual(P.batteryLeft(b({ plugged: false, charging: false, toEmpty: 15000 })), "4 h 10 min left");
+    assert.strictEqual(P.batteryLeft(b({ plugged: false, charging: false, toEmpty: 7200 })), "2 h left");
+    assert.strictEqual(P.batteryLeft(b({ plugged: false, charging: false })), "On battery");
+});
+test("the radar: every dot inside, none on another or on the middle, stronger nearer, the same place after a scan", () => {
+    const names = ["Home", "Studio", "Cafe", "Library", "Attic", "Zoo", "n7", "n8", "n9", "n10", "n11", "n12", "n13"];
+    const nets = names.map((ssid, i) => ({ ssid, pct: 95 - i * 7 }));
+    for (let n = 1; n <= nets.length; n++) {
+        const d = P.dots(nets.slice(0, n));
+        assert.strictEqual(d.length, Math.min(n, 12)); assert.strictEqual(d.filter(q => q.named).length, Math.min(n, 6));
+        for (const q of d) {
+            assert.ok(q.x > 40 && q.x < 304 && q.y > 8 && q.y < 254, n + " " + q.x + "," + q.y);
+            assert.ok(Math.hypot(q.x - 172, q.y - 131) > 60, "on the middle");
+            for (const w of d) if (w !== q) assert.ok(Math.hypot(q.x - w.x, q.y - w.y) > 28, n + ": two dots touch");
+        }
+    }
+    const far = q => Math.hypot(q.x - 172, q.y - 131);
+    const [a, b] = P.dots([{ ssid: "a", pct: 90 }, { ssid: "b", pct: 20 }]); assert.ok(far(a) < far(b));
+    const one = P.dots(nets.slice(0, 4)), two = P.dots(nets.slice(0, 4).reverse());
+    for (const q of one) { const w = two.find(x => x.net.ssid === q.net.ssid); assert.deepStrictEqual([q.x, q.y], [w.x, w.y]); }
+});
+test("a dot swells as the sweep passes it", () => {
+    assert.ok(P.ping(90, 0) > 1.5, "the sweep points right at 90, where 0 degrees is");
+    assert.ok(P.ping(130, 0) < 1.55 && P.ping(130, 0) > 1); assert.strictEqual(P.ping(89, 0), 1); assert.strictEqual(P.ping(300, 0), 1);
+});
+test("what the radar says about a network", () => {
+    const n = o => Object.assign({ ssid: "x", pct: 80, active: false, saved: false, secure: true }, o);
+    assert.strictEqual(P.netNote(null), "Pick a dot on the radar");
+    assert.strictEqual(P.netNote(n({ active: true })), "Connected, strong signal");
+    assert.strictEqual(P.netNote(n({ active: true, pct: 30 })), "Connected, weak signal");
+    assert.strictEqual(P.netNote(n({})), "Needs a password"); assert.strictEqual(P.netNote(n({ saved: true })), "Saved"); assert.strictEqual(P.netNote(n({ secure: false })), "Open, no password");
+    assert.strictEqual(P.netNote(n({}), "x"), "Joining…"); assert.strictEqual(P.netNote(n({}), "", "Wrong password"), "Wrong password");
+});
+test("the sky and the sun follow the brightness and stay in the picture", () => {
+    for (const b of [0, 0.3, 0.64, 1]) { const s = P.sun(b), t = P.tileSun(b); assert.ok(s.x > 90 && s.x < 300 && s.y > 30 && s.y < 120, "card " + b); assert.ok(t.x > 50 && t.x < 140 && t.y > 20 && t.y < 70, "tile " + b); }
+    assert.ok(P.sun(0.9).x > P.sun(0.1).x); assert.ok(P.skyTop(1)[2] > P.skyTop(0)[2]);
+    assert.strictEqual(P.veil(false, 1), 0); assert.ok(P.veil(true, 1) > P.veil(true, 0) && P.veil(true, 0) > 0);
+});
+test("the wave's bars", () => {
+    const b = P.bars(40); assert.strictEqual(b.length, 40); assert.strictEqual(b[0].f, 0); assert.strictEqual(b[39].f, 1);
+    assert.ok(b.every(q => q.h > 0 && q.h <= 1 && q.ms >= 900 && q.start >= 0 && q.start < 1));
+    assert.ok(P.driftMs(1) < P.driftMs(0));
+});
+test("Stay awake: 5-minute steps to 4 hours, the slider and the cup agree", () => {
+    assert.deepStrictEqual([P.slideSteps(0), P.slideSteps(1), P.slideSteps(2)], [1, 48, 48]);
+    for (const s of [1, 12, 48]) assert.strictEqual(P.slideSteps(P.awakeSlide(s * 5)), s);
+    assert.deepStrictEqual([P.awakeBig(false, 30), P.awakeBig(false, 60), P.awakeBig(false, 95), P.awakeBig(true, 0), P.awakeBig(false, 0.2), P.awakeBig(false, 59.2)], ["30 min", "1:00 h", "1:35 h", "No end", "1 min", "1:00 h"]);
+    assert.deepStrictEqual([P.cupFill(true, 0), P.cupFill(false, 240), P.cupFill(false, 60)], [1, 1, 0.25]);
+    assert.deepStrictEqual([P.awakeLine(false, 0), P.awakeLine(true, 0), P.awakeLine(true, at(18, 5))], ["The screen sleeps as usual", "Awake until you stop it", "Awake until 18:05"]);
+});
+test("Do not disturb and the battery's modes", () => {
+    assert.deepStrictEqual([P.quietLine(false, 3), P.quietLine(true, 0), P.quietLine(true, 1), P.quietLine(true, 3)], ["Everything pops up", "Nothing held back", "1 notification held back", "3 notifications held back"]);
+    assert.deepStrictEqual(plain(P.modes(false).map(m => m.key)), ["saver", "balanced"]); assert.strictEqual(P.modes(true).length, 3);
+    assert.strictEqual(P.modeLine("performance"), "Everything at full speed");
+});
+test("every icon a button, mode or device names is there", () => {
+    for (const k of ["wifi", "wifi2", "cable", "volume", "mute", "sliders", "back", "next", "note", "sun", "moon", "cup", "bell"]) assert.ok(P.ICONS[k], k);
+    for (const m of P.MODES) assert.ok(P.ICONS[m.icon], m.icon);
+    for (const w of ["Headphones", "Mouse", "Keyboard", "Game controller", "Phone", "Watch", "Speaker", "Computer", "Device"]) assert.ok(P.ICONS[P.deviceIcon(w)], w);
+});

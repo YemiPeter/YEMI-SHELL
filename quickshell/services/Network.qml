@@ -27,6 +27,8 @@ Singleton {
     readonly property bool scanning: rescanProc.running
 
     readonly property bool connected: active !== null
+    // a cable, or a phone on a cable, that is connected: it carries the internet before Wi-Fi does (the bar's icon)
+    readonly property bool wired: Networking.devices.values.some(d => !!d && d.type === DeviceType.Wired && d.connected)
     readonly property string ssid: active ? active.ssid : "Not Connected"
     readonly property int signalStrength: active ? active.strength : 0
 

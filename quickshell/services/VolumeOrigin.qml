@@ -12,8 +12,11 @@ Singleton {
     id: root
     property double markedAt: 0
     property string markedChannel: ""
+    property bool markedQuiet: false
 
-    function island(channel) { root.markedAt = Date.now(); root.markedChannel = channel || "sink" }
+    function island(channel) { root.markedQuiet = false; root.markedAt = Date.now(); root.markedChannel = channel || "sink" }
+    // the bar's controls (qi/yemi/barpanel) show the level themselves: nothing pops up for their changes
+    function panel(channel) { root.island(channel); root.markedQuiet = true }
     function fromIsland(channel) { return O.fromIsland(root.markedAt, root.markedChannel, channel || "sink", Date.now()) }
 
     // the side pill (E)
@@ -29,6 +32,7 @@ Singleton {
     }
 
     function side(channel, value, muted) {
+        if (root.markedQuiet) return;
         root.sideChannel = channel || "sink";
         root.sideValue = value;
         root.sideMuted = !!muted;

@@ -14,6 +14,7 @@ Every file keeps the path it had under `quickshell/`:
 | App tray, Bluetooth devices, sharing light, stats | `statusarea/systemtray/`, `qi/ui/osd/BTBatteryPopup.qml`, `statusarea/ScreenSharingIndicator.qml`, `qi/island-shelf/ShelfStatsReadout.qml` |
 | Volume, battery, Bluetooth, Wi-Fi, wired: icons and menus | `statusarea/{volume,battery,bluetooth,wifi}/`, `statusarea/controlcenter/panels/`, `statusarea/StatusSubMenuWindow.qml` |
 | Quick controls (one button, four controls) | `qi/yemi/barquick/`, with its tests in `tests/` |
+| The strip behind the whole bar (colour, blur, round corners) | `qi/components/MenuBarBackground.qml`, `qi/tools/menu-corners.py`; its options were `topbar.background...`, `topbar.blurEnabled`, `edges.roundMenuBackground` |
 | Logo settings | `qi/ui/settings/pages/LogoSettings.qml` |
 | `trimmed/` | whole copies of the two files that were only cut down: the desktop root and the Menu Bar settings page |
 

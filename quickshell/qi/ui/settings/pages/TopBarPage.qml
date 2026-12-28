@@ -51,19 +51,6 @@ ContentPage {
 
 
 
-    ContentSection{title:I18n.tr("Menu bar background")
-        ConfigSwitch{text:I18n.tr("Show background");checked:ShellConfig.options.topbar.backgroundEnabled;onToggled:value=>ShellConfig.options.topbar.backgroundEnabled=value}
-        ColorSetting{visible:ShellConfig.options.topbar.backgroundEnabled;label:I18n.tr("Background color");value:ShellConfig.options.topbar.backgroundColor;onPicked:value=>ShellConfig.options.topbar.backgroundColor=String(value)}
-        ConfigSlider{visible:ShellConfig.options.topbar.backgroundEnabled;text:I18n.tr("Color opacity");from:0;to:1;decimals:2;value:ShellConfig.options.topbar.backgroundOpacity;onMoved:value=>ShellConfig.options.topbar.backgroundOpacity=value}
-        ConfigSwitch{visible:ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled;text:I18n.tr("Round outside corners");checked:ShellConfig.options.edges.roundMenuBackground;onToggled:value=>ShellConfig.options.edges.roundMenuBackground=value}
-        ConfigSlider{visible:(ShellConfig.options.topbar.backgroundEnabled || ShellConfig.options.topbar.blurEnabled) && ShellConfig.options.edges.roundMenuBackground;text:I18n.tr("Corner radius");from:0;to:24;decimals:0;value:ShellConfig.options.edges.menuCornerRadius;onMoved:value=>ShellConfig.options.edges.menuCornerRadius=Math.round(value)}
-
-        ConfigSwitch{text:I18n.tr("Blur background");checked:ShellConfig.options.topbar.blurEnabled;onToggled:value=>{ShellConfig.options.topbar.blurEnabled=value;SettingsPreferences.input('native-glass:menubar:enabled',value);if(value && SettingsPreferences.inputOverrides['native-glass:menubar:preset']===undefined)SettingsPreferences.input('native-glass:menubar:preset','subtle')}}
-        ConfigSlider{visible:ShellConfig.options.topbar.blurEnabled;text:I18n.tr("Blur strength");from:0;to:8;decimals:2;value:SettingsPreferences.inputOverrides['native-glass:menubar:blur_strength'] ?? 1;onMoved:value=>SettingsPreferences.input('native-glass:menubar:blur_strength',value)}
-
-
-    }
-
     ContentSection {
         title: I18n.tr("Menu bar colors")
         SettingsFormRow {

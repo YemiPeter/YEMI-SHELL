@@ -122,7 +122,7 @@ bash quickshell/tests/qml/carddesigns.sh               # the island's edit key (
 bash quickshell/tests/qml/notchlive.sh                 # island Live activities: list (open a row, Back) by default, big card + small cards, empty
 bash quickshell/tests/qml/notchawake.sh                # island Stay awake: ruler (default), dial, cup; picks restart it; today counter (stand-in idle switch)
 bash quickshell/tests/qml/notifpop.sh                  # a notification arriving on the island: drop card (default), glance, stack; banners off
-bash quickshell/tests/qml/bartime.sh                   # Mac style: date and time on the bar or the island, never both; the date opens the island's Calendar
+bash quickshell/tests/qml/bartime.sh                   # Mac style: date and time on the bar or the island, never both; the date opens the island's Calendar; nothing of the old bar is back
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
 ```
 
@@ -161,8 +161,9 @@ can be tested with Node. New logic should follow that pattern, and new tests sho
   adapters, never by adding a second service. Pure logic in `modules/island/lib/*.js`. **Strict mode:** in island
   style no pill window runs at all; pill-screen keys and `qs ipc call pill ...` are routed to island tabs in
   `Ipc.qml` (`lib/keys.js`). The owner's island to-do list is `docs/ISLAND.md`.
-- The Mac style's bar is bare (2026-12-28): `qi/yemi/bar/Bar.qml`, the date and time only. The old bar is kept, never loaded, in
-  `quickshell/attic/old-bar/` (README there). Nothing in the shell may refer to `attic/`; `tests/qml/bartime.sh` checks it.
+- The Mac style's bar is the owner's own (2026-12-28, `docs/BAR.md`: what they decided and what still waits for them): `qi/yemi/bar/`,
+  one controls button and the date and time on the right, nothing on the left yet. All sizes are in `bar/bar.js`; the resting
+  island takes its height and place from there too. The old bar is kept, never loaded, in `quickshell/attic/old-bar/` (README there). Nothing in the shell may refer to `attic/`; `tests/qml/bartime.sh` checks it.
 - Keybind editing: `modules/pill/lib/binds.js` (Hyprland Lua) and `binds-niri.js` (Niri KDL). Niri rejects the
   whole config if a key combination is bound twice.
 - Installer today (`install.sh`) is Arch-only and partial; the v1 plan is a `deps/manifest.toml` plus a

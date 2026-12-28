@@ -13,8 +13,11 @@ import Quickshell.Wayland
 import QtQuick
 import ".."
 import "../../singletons" as QsSingletons
+import "../../services" as QsServices
 import "../../modules/island" as FirstIsland
 import "bar" as YemiBar
+import "bar/bar.js" as BarSize
+import "barpanel" as YemiPanel
 import Quickshell.Services.Notifications
 import qs.qi.services
 import qs.qi.ui.topbar.statusarea.ai
@@ -105,6 +108,13 @@ Scope {
         function onSpotlightOpenedChanged(){appRoot.syncTopBarPanel("spotlightOpened")}
         function onAiOpenedChanged(){appRoot.syncTopBarPanel("aiOpened")}
     }
+    // YEMI-Shell: the bar's controls (qi/yemi/barpanel): one of these panels at a time
+    YemiPanel.BarModel { id: barModel; live: QsServices.BarControls.opened }
+    QtObject { id: controlsOwner; function closeRequested() { QsServices.BarControls.close() } }
+    Connections {
+        target: QsServices.BarControls
+        function onOpenedChanged() { if (QsServices.BarControls.opened) StatusMenuState.activate(controlsOwner); else StatusMenuState.release(controlsOwner) }
+    }
     IntelligenceEdgeGlow{}
     EmojiPicker{}
     SelectionActions {}
@@ -127,7 +137,7 @@ Scope {
     CaptureIntegration {
         enabled:appRoot.interfaceShown
         locked:lockScreen.locked
-        onCaptured: {appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false}
+        onCaptured: {QsServices.BarControls.close();appRoot.spotlightOpened=false;appRoot.aiOpened=false;appRoot.notifCenterOpened=false}
     }
     ScreenEdges{enabled:appRoot.interfaceShown && !lockScreen.locked}
     QuickNote{id:quickNote}
@@ -152,7 +162,7 @@ Scope {
                  && QsSingletons.Flags.islandKindUsed === "rosa" /* YEMI-Shell: Flags.islandKind */
         locked: lockScreen.locked
         brightness: _osd.brtValue
-        onSettingsOpening: { appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false }
+        onSettingsOpening: { QsServices.BarControls.close(); appRoot.notifCenterOpened = false; appRoot.spotlightOpened = false }
     }
 
     GlobalShortcut {
@@ -230,6 +240,8 @@ Scope {
         function launcher(): void { appRoot.spotlightOpened = !appRoot.spotlightOpened }
         function notifications(): void { appRoot.notifCenterOpened = !appRoot.notifCenterOpened }
         function bar(): void { appRoot.riceBarVisible = !appRoot.riceBarVisible }
+        // YEMI-Shell: the bar's controls on the screen in use, for a key: qs ipc call rice controls
+        function controls(): void { QsServices.BarControls.toggle(Hyprland.focusedMonitor?.name || (Quickshell.screens.length ? Quickshell.screens[0].name : "")) }
         function dock(): void { ShellConfig.options.dockAppearance.enable = !ShellConfig.options.dockAppearance.enable }
         function quickNote(): void { quickNote.open() }
         function settings(): void { SettingsLauncher.open("") }
@@ -249,6 +261,7 @@ Scope {
         function keepAwake(): void { KeepAwake.toggle() }
         function closePanels(): void {
             EmojiState.close()
+            QsServices.BarControls.close()
             appRoot.spotlightOpened = false
             appRoot.notifCenterOpened = false
             appRoot.aiOpened = false
@@ -271,13 +284,14 @@ Scope {
         target: WorkspaceWatcher
 
         function onChanged() {
+            QsServices.BarControls.close()
             appRoot.spotlightOpened   = false
             appRoot.aiOpened          = false
             appRoot.notifCenterOpened = false
         }
     }
 
-    readonly property bool anySubmenuOpened: spotlightOpened || aiOpened || notifCenterOpened
+    readonly property bool anySubmenuOpened: spotlightOpened || aiOpened || notifCenterOpened || QsServices.BarControls.opened
 
     Variants {
         model: appRoot.interfaceShown && appRoot.riceBarVisible ? Quickshell.screens : []
@@ -288,7 +302,7 @@ Scope {
             readonly property bool overviewVisible: missionControl.presented && screen?.name === WorkspaceOverviewState.output
             required property var modelData
             property bool _revealed: true
-            readonly property int barHeight: 32
+            readonly property int barHeight: BarSize.ZONE
             screen: modelData
             anchors { top: true; left: true; right: true }
             implicitHeight: 420
@@ -352,16 +366,12 @@ Scope {
                 }
             }
 
-            MenuBarBackground {
-                anchors.fill:_topBarItem
-                overviewVisible: topBarWindow.overviewVisible
-                fullscreen:PrivacyPresentation.fullscreen(topBarWindow.screen.name)
-            }
             // YEMI-Shell: their notch is not used (Flags.islandKind: the first island or rosa)
             Binding { target: ShellConfig.options.topbar; property: "islandProvider"; value: "rosa" }
-            // the bare bar: the date and time only (owner, 2026-12-28; the old one is in attic/old-bar)
+            // the owner's own bar (2026-12-28, docs/BAR.md; the old one is in attic/old-bar)
             YemiBar.Bar {
                 id: _topBarItem
+                model: barModel
                 overviewVisible: topBarWindow.overviewVisible
                 hostWindow:       topBarWindow
                 anchors.topMargin: (topBarWindow.hideBar && !topBarWindow._revealed) ? -topBarWindow.barHeight : 0

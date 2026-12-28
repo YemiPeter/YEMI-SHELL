@@ -19,6 +19,7 @@ import "../../../singletons" as QsSingletons
 import "../../yemi/notchrest" as NotchRest
 import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 import Quickshell.Services.UPower as RestUP
+import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -1500,7 +1501,7 @@ PanelWindow {
 
         readonly property int gap: win.attachedNotch ? 0 : win.inBar
             ? Math.max(4, Math.round(
-                (BarConfig.s("barHeight", win.modelData.name)
+                ((IslandConfig.besideBar ? BarSize.LINE : BarConfig.s("barHeight", win.modelData.name))
                  - stage.pillH) / 2))
             : IslandConfig.s("offsetY")
 
