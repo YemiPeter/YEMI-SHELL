@@ -84,6 +84,11 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
       about 20 ms. `tests/qml/flags-shared.sh` (written again; it had been lost) and `tests/js/flagsfile.test.js` check it.
 - [ ] **`tests/qml/idle-life.sh` was lost** in the revert `56fe468` (2026-12-28): AGENTS.md listed it, the repo does not have it. The
       resting island's own states are checked by `notchrest.sh` and `notchface.sh`; the idle glances and the light sweep have no test.
+- [ ] **The new bar went live without its last checks** (the owner's choice, 2026-12-28). Still to do: a test of its own for the bar's
+      controls button (`qi/yemi/bar/ControlsButton.qml`: cable, weak, muted, battery, Background off); the cable icon with a real
+      network cable or phone (`services/Network.qml` `wired`, only tried with stand-ins); the face's low-battery and controls reaction
+      with the real battery and pointer; the comments in `qi/rosa/overlays/IslandWindow.qml`, `qi/yemi/settingspages/islandpage.js`
+      and `islanddesigns.js` that still say "Settings → Dynamic Island".
 - [ ] **"Hide when not in use" is one switch** (2026-12-28): the page before it had four choices (always, on the desktop only, in
       full screen only, never). The two in between still work if they are in the settings file, but no button sets them.
 - [ ] Two at once on the resting island (2026-12-28): a Pomodoro has no circle of its own, so when a pop-up, a timer or a meeting has the island it is out of sight until that ends (rosa's left circle only knows the timer kind).

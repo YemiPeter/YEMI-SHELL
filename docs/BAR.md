@@ -25,6 +25,8 @@ So the **left side stays empty** and its Settings rows (Menu button, Open apps, 
 
 ## What is built
 
+Live on the owner's desktop since 2026-12-28 (`d07db5e`); seen there: the bar, the face, the controls panel's first page.
+
 - **The bar** (`qi/yemi/bar/`): 8 px from the top, 12 px from the sides, 36 px high; 44 px kept free for it. Right side: the
   controls button (Wi-Fi or cable, volume, battery and its level), then the date and time. Settings → Background off leaves
   only the icons, the button and the date.
