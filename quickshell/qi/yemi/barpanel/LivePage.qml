@@ -19,7 +19,7 @@ Column {
     function openTile(tile) { const at = tile.mapToItem(page, tile.width / 2, tile.height / 2); page.open(tile.key, at.x, at.y) }
     width: P.INNER; spacing: 10
 
-    Component { id: wifiScene; Pictures.WifiTile { model: page.model; t: page.t } }
+    Component { id: wifiScene; Pictures.WifiTile { model: page.model; t: page.t; moving: page.moving } }
     Component { id: btScene; Pictures.BluetoothTile { model: page.model; t: page.t } }
     Component { id: sunScene; Pictures.SunTile { model: page.model; t: page.t } }
     Component { id: volScene; Pictures.VolumeTile { model: page.model; t: page.t } }

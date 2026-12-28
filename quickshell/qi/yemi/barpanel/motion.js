@@ -28,6 +28,12 @@ function twinkle(p) { return { scale: keys(p, [[0, 1.25], [0.45, 0.45], [0.7, 0.
 function steam(p) { return { y: 8 - 17 * p, opacity: keys(p, [[0, 0], [0.45, 1], [1, 0]]) }; }
 function shoot(p) { return { x: p < 0.6 ? 0 : 110 * out(Math.min(1, (p - 0.6) / 0.22)), opacity: p < 0.6 ? 0 : keys((p - 0.6) / 0.22, [[0, 0], [0.27, 1], [1, 0]]) }; }
 function hop(p) { return { y: keys(p, [[0, 0], [0.4, -5], [1, 0]]), scale: keys(p, [[0, 1], [0.4, 1.1], [1, 1]]) }; }
+// The bar's bouncy icons (owner, 2026-12-28: "Wi-Fi connected, Wi-Fi bounces, springs up"; Spring.qml). p: 0..1.
+// spring: 0 to 1, a quarter too far, back, and still. leave: 1, swells first, then gone.
+function spring(p) { return p <= 0 ? 0 : p >= 1 ? 1 : 1 - Math.exp(-4.5 * p) * Math.cos(3.2 * Math.PI * p); }
+function leave(p) { return keys(Math.max(0, Math.min(1, p)), [[0, 1], [0.35, 1.25], [1, 0]]); }
+// from where it is now to where it goes, so a change in the middle of another never jumps
+function bounce(from, to, p) { return to >= from ? from + (to - from) * spring(p) : to + (from - to) * leave(p); }
 function dip(t, ms, start) { return 1 - 0.38 * swing(t, ms / 1000, start); }                                 // a bar of the sound wave
 
 // A CSS gradient's line at `deg` across w x h, as Qt's x1, y1, x2, y2.

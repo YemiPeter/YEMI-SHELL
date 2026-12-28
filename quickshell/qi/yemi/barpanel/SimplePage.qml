@@ -39,7 +39,15 @@ Column {
             width: parent.width - 36; height: parent.height; corner: 20; moving: page.moving; checked: key.on
             label: "Turn " + key.name + (key.on ? " off" : " on")
             onTapped: { light.go(); if (page.moving) jump.restart(); page.model.flip(key.what) }
-            Icon { id: ic; name: key.icon; x: 14; y: (key.height - 20) / 2 + dy; property real dy: 0; size: 20; color: key.ink }
+            Item {
+                id: ic
+                property real dy: 0
+                x: 14; y: (key.height - 20) / 2 + dy; width: 20; height: 20
+                // Wi-Fi and Bluetooth have the bar's own icons, so the two always agree
+                Icon { name: key.icon; size: 20; color: key.ink; visible: key.what !== "wifi" && key.what !== "bluetooth" }
+                WifiMark { objectName: "keyWifi"; visible: key.what === "wifi"; size: 20; ink: key.ink; bars: page.model ? page.model.wifiBars : 3; crossed: !!page.model && !page.model.wifiOn; moving: page.moving }
+                BluetoothMark { objectName: "keyBluetooth"; visible: key.what === "bluetooth"; size: 20; ink: key.ink; look: page.model ? page.model.blue : ({ kind: "bluetooth", crossed: false, faint: false }); moving: page.moving }
+            }
             Column { x: 44; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; spacing: 2
                 Word { text: key.name; width: parent.width; color: key.ink }
                 Word { text: key.says; width: parent.width; size: 12; strong: false; color: key.on ? page.lk.accentInk : page.lk.textSoft } }

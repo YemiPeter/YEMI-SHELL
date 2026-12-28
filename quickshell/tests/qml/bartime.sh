@@ -120,7 +120,7 @@ ShellRoot {
                        if (Svc.BarControls.opened) bad.push("the date leaves the controls open");
                        var gap = bar.width - d.mapToItem(bar, d.width, 0).x; if (gap !== 12) bad.push("the date is not at the far right: " + gap);
                        var row = d.parent; if (bar.children.length !== 2 || bar.children[0].objectName !== "bar-apps" || row.children.length !== 2) bad.push("the bar holds more than the controls and the date: " + row.children.length);
-                       if (words(bar).replace(/\u{f140b}/gu, "") !== "82%" + words(d)) bad.push("the bar says " + words(bar)) }     // (without the charging bolt)
+                       if (words(bar).replace(/\u{f140b}/gu, "") !== "82" + words(d)) bad.push("the bar says " + words(bar)) }     // (the number in the battery, without the charging bolt)
                 if (find(card, "islandTime").checked) bad.push("the switch starts on");
                 snap("bar-has-time") },
         () => find(card, "islandTime").toggled(true),

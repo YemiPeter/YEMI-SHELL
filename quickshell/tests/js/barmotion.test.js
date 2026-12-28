@@ -32,3 +32,12 @@ test("a slanted gradient runs from corner to corner", () => {
     const r = M.slope(100, 50, 90); near(r.x1, 0, 1e-6); near(r.x2, 100, 1e-6);
     const s = M.slope(167, 124, 150); assert.ok(s.x1 < s.x2 && s.y1 < s.y2);
 });
+test("the bouncy icons: they start at nothing, go a little too far, and end exactly in place", () => {
+    const run = f => Array.from({ length: 101 }, (_, i) => f(i / 100));
+    near(M.spring(0), 0); near(M.spring(1), 1); near(M.leave(0), 1); near(M.leave(1), 0);
+    const up = run(M.spring), out = run(M.leave);
+    assert.ok(Math.max(...up) > 1.12 && Math.max(...up) < 1.4 && Math.min(...up) >= 0); assert.ok(Math.max(...out) > 1.15 && Math.min(...out) >= 0);
+    for (const l of [up, out]) for (let i = 1; i < l.length; i++) assert.ok(Math.abs(l[i] - l[i - 1]) < 0.12, "jumps at " + i);
+    // turned round halfway it goes on from where it is
+    near(M.bounce(0.4, 1, 0), 0.4); near(M.bounce(0.4, 1, 1), 1); near(M.bounce(0.7, 0, 0), 0.7); near(M.bounce(0.7, 0, 1), 0); near(M.bounce(1, 1, 0.3), 1);
+});

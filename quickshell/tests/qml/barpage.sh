@@ -74,7 +74,7 @@ ShellRoot {
         [() => has("barControls"), () => { is("a press on Menu Bar", win.route, "menubar"); for (var v = get("barControls"); v; v = v.parent) if (v.flags) { fl = v.flags; break } }], ["menubar"]],
         // ── the page ──
         flips("barAppIcons", () => fl.barAppIcons), flips("barAppName", () => fl.barAppName),
-        flips("barControls", () => fl.barControls), flips("barBackground", () => fl.barBackground), flips("barAnimated", () => fl.barControlsAnimated),
+        flips("barControls", () => fl.barControls), flips("barPercent", () => fl.barBatteryPercent), flips("barBackground", () => fl.barBackground), flips("barAnimated", () => fl.barControlsAnimated),
         flips("barHides", () => opt.menuBar.hideMode === "always" && opt.menuBar.autoHide),
         opens("barDateTime", "bar-datetime", "menubar"), opens("barColours", "bar-colours", "menubar"), opens("barButtons", "bar-controls", "menubar"), [
         [20, () => { is("what the rows say", [value("barDateTime"), value("barColours"), value("barButtons")], [C.label(fl.barClock), "Wallpaper", "All"])

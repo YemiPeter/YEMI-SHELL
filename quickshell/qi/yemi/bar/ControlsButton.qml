@@ -1,4 +1,4 @@
-// YEMI-Shell: the bar's one button for Wi-Fi, volume and battery (owner, 2026-12-28; docs/BAR.md): a press opens the controls
+// YEMI-Shell: the bar's one button for Wi-Fi, Bluetooth and battery (owner, 2026-12-28; docs/BAR.md): a press opens the controls
 // panel (qi/yemi/barpanel), another closes it. Settings, Menu Bar, Background takes the pill away and leaves the icons.
 // What it shows and its colours: bar.js. `model` is the panel's own BarModel, so the button and the panel always agree.
 import QtQuick
@@ -20,9 +20,12 @@ Item {
     Behavior on litNow { NumberAnimation { duration: ShellMotion.duration(180) } }
     readonly property var lk: QsSingletons.Look
     readonly property var paint: B.paint(open, backed, mode, barInk, lk)
-    readonly property var link: B.link(model.wired, model.wifiOn, model.wifi ? { strength: model.wifi.pct } : null)
+    readonly property var link: model.link
+    property bool percent: QsSingletons.Flags.barBatteryPercent
     property color ink: paint.ink
     Behavior on ink { ColorAnimation { duration: ShellMotion.duration(180) } }
+    property color hole: B.hole(paint, backed, open)
+    Behavior on hole { ColorAnimation { duration: ShellMotion.duration(180) } }
     signal pressed()
 
     implicitWidth: row.implicitWidth + 28; implicitHeight: B.HEIGHT
@@ -35,18 +38,26 @@ Item {
         anchors.centerIn: parent; spacing: 12
         opacity: press.containsMouse ? 0.75 : 1
         Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(120) } }
-        Panel.Icon { objectName: "bar-link"; anchors.verticalCenter: parent.verticalCenter; name: key.link.kind; size: 16; line: 2.2; color: key.ink; opacity: key.link.off ? 0.4 : 1 }
-        Panel.Icon { objectName: "bar-sound"; anchors.verticalCenter: parent.verticalCenter; name: key.model.muted ? "mute" : "volume"; size: 16; color: key.ink }
+        Item {
+            width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter
+            Panel.Icon { objectName: "bar-cable"; anchors.centerIn: parent; visible: key.link.kind === "cable"; name: "cable"; size: 17; line: 2.2; color: key.ink }
+            Panel.WifiMark { objectName: "bar-wifi"; visible: key.link.kind === "wifi"; ink: key.ink; bars: key.link.bars; crossed: key.link.crossed; moving: key.moving }
+        }
+        Panel.BluetoothMark {
+            objectName: "bar-bluetooth"
+            visible: key.model.btThere; anchors.verticalCenter: parent.verticalCenter
+            size: 17; ink: key.ink; look: key.model.blue; moving: key.moving
+        }
         BarBattery {
             objectName: "bar-battery"
             visible: key.model.batteryThere; anchors.verticalCenter: parent.verticalCenter
             pct: key.model.battery.pct; plugged: key.model.battery.plugged; charging: key.model.battery.charging; moving: key.moving
-            ink: key.ink; lit: key.litNow
-            green: B.green((key.lit ? B.paint(false, true, key.mode, key.barInk, key.lk) : key.paint).ink)
+            number: key.percent; ink: key.ink; hole: key.hole; lit: key.litNow
+            tone: plugged || pct <= 15 ? B.tone(pct, plugged, (key.lit ? B.paint(false, true, key.mode, key.barInk, key.lk) : key.paint).ink) : key.ink
         }
     }
     MouseArea { id: press; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: key.pressed() }
     Accessible.role: Accessible.Button
-    Accessible.name: B.words(link, model.wifiName, model.muted, model.volume * 100, model.batteryThere ? model.battery.pct : -1, model.battery.charging)
+    Accessible.name: B.words(link, model.wifiName, model.btThere ? model.blue : null, model.device ? model.device.name : "", model.batteryThere ? model.battery.pct : -1, model.battery.charging)
     Accessible.onPressAction: key.pressed()
 }

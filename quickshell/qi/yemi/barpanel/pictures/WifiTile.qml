@@ -10,6 +10,7 @@ Item {
     id: s
     property var model
     property real t: 0
+    property bool moving: true
     readonly property bool on: !!(model && model.wifiOn)
     readonly property var lk: QsSingletons.Look
     readonly property color pale: lk.accentPale
@@ -27,5 +28,5 @@ Item {
                     color: Qt.rgba(s.lk.accent.r, s.lk.accent.g, s.lk.accent.b, 0.25); scale: s.on ? P.ping(s.turn, modelData.deg) : 1
                     Rectangle { anchors.centerIn: parent; width: 8; height: 8; radius: 4; color: s.pale } }
     }
-    Rectangle { x: 102; y: 26; width: 32; height: 32; radius: 16; color: s.lk.accent; Icon { anchors.centerIn: parent; size: 17; line: 2.4; color: s.lk.accentInk } }
+    Rectangle { x: 102; y: 26; width: 32; height: 32; radius: 16; color: s.lk.accent; WifiMark { objectName: "tileWifi"; anchors.centerIn: parent; size: 18; ink: s.lk.accentInk; bars: s.model ? s.model.wifiBars : 3; crossed: !s.on; moving: s.moving } }
 }

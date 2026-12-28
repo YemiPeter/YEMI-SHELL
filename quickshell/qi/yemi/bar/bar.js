@@ -27,17 +27,32 @@ function fit(ids, current, width, named) {
 }
 
 // The connection icon. A cable or a phone that is connected carries the internet before Wi-Fi does, so it wins.
-// kind: "cable", "wifi", "wifi2" (a weak signal: two arcs), and off: drawn faint, nothing is connected.
-function link(wired, wifiOn, active) {
-    if (wired) return { kind: "cable", off: false };
-    if (!wifiOn || !active) return { kind: "wifi", off: true };
-    var pct = +active.strength || 0;
-    if (pct > 0 && pct <= 1) pct *= 100;
-    return { kind: pct >= 40 ? "wifi" : "wifi2", off: false };
+// kind: "cable" or "wifi"; bars: how many of the Wi-Fi's three parts are lit (0: on, not connected); crossed: switched off.
+function link(wired, wifiOn, connected, bars) {
+    if (wired) return { kind: "cable", bars: 0, crossed: false };
+    if (!wifiOn) return { kind: "wifi", bars: 0, crossed: true };
+    return { kind: "wifi", bars: connected ? Math.max(1, bars) : 0, crossed: false };
 }
+// The parts for a signal of 0..100. `now`: the parts lit already; a signal that wavers round a limit does not make the icon
+// bounce all the time: it must pass the limit by SLACK first.
+var LIMITS = [1, 30, 60], SLACK = 5;
+function parts(pct, now) {
+    var n = 0;
+    for (var i = 0; i < 3; i++) if (pct >= LIMITS[i] + (i === 0 || !now ? 0 : now > i ? -SLACK : SLACK)) n = i + 1;
+    return n;
+}
+// The Wi-Fi icon's three parts, from the bottom, in a 24 x 24 box: a drop and two bands round the point they stand on.
+var FOOT = 20.3, RINGS = [[0, 4.3], [7.6, 10.6], [13.8, 16.7]];
+// grow: a little larger all round, for the faint ones, which have no line round them.
+function band(i, grow) {
+    var g = grow || 0, r = RINGS[i][0] ? RINGS[i][0] - g : 0, R = RINGS[i][1] + g, s = Math.SQRT1_2, at = function (q, side) { return (12 + side * q * s).toFixed(2) + " " + (FOOT - q * s).toFixed(2); };
+    return "M" + at(r, -1) + "L" + at(R, -1) + "A" + R + " " + R + " 0 0 1 " + at(R, 1) + "L" + at(r, 1) + (r ? "A" + r + " " + r + " 0 0 0 " + at(r, -1) : "") + "z";
+}
+// The Bluetooth icon: crossed out when off, faint with nothing connected, else the device's own (`icon`).
+function blue(on, icon) { return { kind: on && icon ? icon : "bluetooth", crossed: !on, faint: !on || !icon }; }
 
-// The battery's little picture is 16 wide inside: how much of it is filled, never quite empty.
-function charge(pct) { return Math.max(1.5, Math.min(16, 16 * (+pct || 0) / 100)); }
+// How much of a battery `inside` wide is filled, never quite empty.
+function charge(pct, inside) { return Math.max(2, Math.min(inside, inside * (+pct || 0) / 100)); }
 
 // What sits behind the button. The bar's text can be light or dark (Settings, Colours): a dark text needs a light pill.
 function lum(r, g, b) { return 0.2126 * r + 0.7152 * g + 0.0722 * b; }
@@ -56,12 +71,19 @@ function paint(open, backed, mode, bar, lk) {
 // light pill, on a light wallpaper), so that it can be read. onIt: the bolt's colour on that green.
 var GREEN_DARK = "#0f766e";
 function green(ink) { return dark(ink) ? GREEN_DARK : P.TEAL; }
+// The battery's colour: green plugged in, red at 15 % and below (as on the island), else the ink.
+var RED_DARK = "#c92a2a";
+function tone(pct, plugged, ink) { var t = P.batteryTone(pct, plugged); return t === "teal" ? green(ink) : t === "red" ? (dark(ink) ? RED_DARK : P.RED) : ink; }
+// The colour behind the icons, for what is cut out of them (the number in the battery).
+// Without a pill it is only the opposite of the ink.
+function hole(p, backed, open) { return backed || open ? p.back : dark(p.ink) ? "#ffffff" : "#16171a"; }
 function onIt(fill) { return dark(fill) ? "#ffffff" : "#000000"; }
 
 // What the button says to a screen reader.
-function words(net, name, muted, volume, pct, charging) {
-    var out = [net.kind === "cable" ? "Cable connected" : net.off ? "Not connected" : "Wi-Fi " + (name || "connected")];
-    out.push(muted ? "sound off" : "volume " + Math.round(volume) + " percent");
+// device: the connected one's name, "" for none; bt: null without Bluetooth.
+function words(net, name, bt, device, pct, charging) {
+    var out = [net.kind === "cable" ? "Cable connected" : net.crossed ? "Wi-Fi off" : net.bars ? "Wi-Fi " + (name || "connected") : "Wi-Fi not connected"];
+    if (bt) out.push(bt.crossed ? "Bluetooth off" : device ? device + " connected" : "no Bluetooth device");
     if (pct >= 0) out.push("battery " + pct + " percent" + (charging ? ", charging" : ""));
     return "Controls: " + out.join(", ");
 }

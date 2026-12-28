@@ -117,6 +117,7 @@ Singleton {
     property alias barClockFont: adapter.barClockFont
     property alias barBackground: adapter.barBackground
     property alias barControls: adapter.barControls
+    property alias barBatteryPercent: adapter.barBatteryPercent
     property alias barControlsAnimated: adapter.barControlsAnimated
     property alias barControlsOff: adapter.barControlsOff
     property alias islandFaceScripts: adapter.islandFaceScripts
@@ -390,10 +391,11 @@ Singleton {
             property bool islandTime: false
             property string barClock: "twotone"
             property string barClockFont: "grotesk"
-            // the Mac style's bar (docs/BAR.md): the pill behind its button, the controls button itself, the panel with
-            // moving buttons or the simple one, and the panel's buttons that are switched off
+            // the Mac style's bar (docs/BAR.md): the pill behind its button, the controls button itself, the number in its
+            // battery, the panel with moving buttons or the simple one, and the panel's buttons that are switched off
             property bool barBackground: true
             property bool barControls: true
+            property bool barBatteryPercent: true
             property bool barControlsAnimated: true
             property var barControlsOff: []
             // the island's face: the scripts that were changed, { event: { steps: [[expression, seconds]], loop } }

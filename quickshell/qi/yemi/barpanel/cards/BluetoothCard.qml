@@ -20,7 +20,7 @@ Column {
     readonly property var hero: waited || model.device
     readonly property var others: model.devices.filter(d => (!hero || d.address !== hero.address) && (d.named || d.paired)).slice(0, 6)
     readonly property var byAddress: { const by = {}; for (const d of model.devices) by[d.address] = d; return by }
-    function icon(d) { return d ? P.deviceIcon(N.kindWord(d.icon)) : "bluetooth" }
+    function icon(d) { return model.iconOf(d) || "bluetooth" }
     width: P.INNER; spacing: P.GAP
     Component.onCompleted: model.look(true)
     Component.onDestruction: model.look(false)

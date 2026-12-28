@@ -39,6 +39,11 @@ ContentPage {
             label: "Controls"; hint: "Wi-Fi, Bluetooth, brightness, volume"
             checked: root.flags.barControls; onToggled: on => root.flags.barControls = on
         }
+        Look.SwitchTile {
+            objectName: "barPercent"
+            label: "Battery percentage"; hint: "The number inside the battery"
+            checked: root.flags.barBatteryPercent; onToggled: on => root.flags.barBatteryPercent = on
+        }
         Look.LinkRow {
             objectName: "barDateTime"
             Layout.fillWidth: true

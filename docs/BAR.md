@@ -39,15 +39,21 @@ Live on the owner's desktop since 2026-12-28 (`d07db5e`, then `b5bc741` with the
 open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL rename.
 
 - **The bar** (`qi/yemi/bar/`): 8 px from the top, 12 px from the sides, 36 px high; 44 px kept free for it. Right side: the
-  controls button (Wi-Fi or cable, volume, battery and its level), then the date and time (its pill as high as the controls button, 36). Settings → Background off leaves
+  controls button (Wi-Fi or cable, Bluetooth, battery), then the date and time (its pill as high as the controls button, 36). Settings → Background off leaves
   only the icons, the button and the date.
 - **The open apps** (`BarApps.qml`, 2026-12-28), left side, as drawn: a strip with an icon for each open app, the one in use lit and
   with its name. In the order of the workspaces, as on the owner's first bar; a press goes to the app, pressed again to its next window.
   Both bars read one list (`services/RunningApps.qml`, rules in `runningapps.js`). Settings → Menu Bar → Left side: Open apps, App name.
 - **Its battery charges** (`BarBattery.qml`, 2026-12-28) as the owner's own battery does (`modules/bar/components/Battery.qml`; the
-  island has it as `notchpower/NotchBattery.qml`), without the part where it grows: plugged in, the battery and its number are
-  green in that very moment, in their place; while it charges a shine crosses the level and the bolt beats; full, it stays green
+  island has it as `notchpower/NotchBattery.qml`), without the part where it grows: plugged in, its level is
+  green in that very moment, in its place; while it charges a shine crosses the level and the bolt beats; full, it stays green
   and still. The island keeps the whole animation, with the growing part.
+- **Bouncy icons** (2026-12-28, step 1 of "The smart right side" below; not live yet): `WifiMark.qml` and `BluetoothMark.qml` in
+  `barpanel/`, used by the button and by both pages of the panel, so they always agree. The Wi-Fi's three parts spring up one after
+  another when it connects, the outer ones bounce out on a poor signal, a line springs across when it is off. Bluetooth turns into
+  what is connected: earbuds, a headset, a mouse... No speaker on the button any more. The springs: `Spring.qml`, `motion.js`.
+- **The battery's two looks** (`BarBattery.qml`): the number cut out of a filled battery, or a grey outline with the level inside
+  (Settings → Menu Bar → Battery percentage). Red at 15 % and below.
 - **The controls panel** (`qi/yemi/barpanel/`): 372 px wide under the button, two pages for the same things. *Animated*: a
   tile each for Wi-Fi, Bluetooth, Display, Volume, Stay awake, Quiet and Battery; a press grows the tile into its card, a
   long press (450 ms) switches the thing on or off. *Simple*: buttons and sliders. The cards open in the panel, not on the
@@ -92,9 +98,12 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   for them ("Off" in Island designs) and their script repeats.
 - The face makes way for a clock or a battery on the island; Resting look "Off" is an empty island, without a face.
 - While the controls are open the face looks at them (drawn); a reaction is finished first.
+- Bluetooth calls earbuds and headphones the same thing, so earbuds are known by their name (buds, pods, TWS, earphones); any other name
+  gets the headset. A signal has to pass 30 or 60 % by five before a part of the Wi-Fi moves, so a wavering one does not bounce all day.
+- The number in the battery is in the colour behind the button; without a pill it is black or white, the opposite of the bar's text.
 - The bar's battery: the green is darker where the bar's text is dark (a light pill, or no pill on a light wallpaper), and while the
-  controls are open the button is lit and all of it, the battery too, is in the lit button's own colour. The bolt is dark where it
-  lies on the level and light beside it, so it is whole at every level.
+  controls are open the button is lit and all of it, the battery too, is in the lit button's own colour. The bolt stands beside the
+  number; without the number it is dark where it lies on the level and light beside it, so it is whole at every level.
 - The open apps: real app icons in their own colours; an app without one gets a line drawing in the bar's text colour. A name is cut at
   120 px. When they do not all fit beside the island, a number says how many more, and a press on it goes to the first of those.
   Background off takes the strip away; without a name the app in use then has a small line under it, as on the first bar. "Open apps"
@@ -102,6 +111,27 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
 - Settings: the words under the rows are mine. "Buttons" is the drawing's second "Controls" row (two rows had the same name). "Hide
   when not in use" is on or off; the page before it had four choices. The date and the clock have a switch each on their own page.
   The other desktop styles have no bar, so there Menu Bar, Face and the section's name are not listed.
+
+## The smart right side (the owner's plan, approved 2026-12-28)
+
+On the Mac style the bar takes over the small things, so the island does not have to say them. The island used alone (the island
+style) keeps everything exactly as it is. Each step is shown to the owner before the next; steps 5 and 6 begin with a drawing.
+
+- [x] 1. The button's icons: bouncy Wi-Fi and Bluetooth, the battery from the owner's pictures, no speaker, the percentage switch.
+- [ ] 2. The button speaks: it grows for about 3 s ("TWS connected 80%", "Wi-Fi off", "Charging 64%", "Battery low 10%"), one thing at a
+      time, the most important first; a press then opens that card. The island is quiet about these on the Mac style, but not
+      when the controls button is switched off, nor for a low battery while the bar is hidden or covered. 5 % stays until plugged in.
+- [ ] 3. The bell, its own button 3 px left of the date: pops up and rings in the same moment as the island's preview, with the number 1, 2,
+      3; gone when all are read. Do not disturb: no ringing. The island's own waiting symbol stays off on the Mac style.
+- [ ] 4. The Bluetooth card: a search button that shows it is looking, Forget (pressed twice), all devices by scrolling.
+- [ ] 5. The small button beside the battery opens a Power card ("like the island-powered cards, but way better"); a Settings button
+      stands beside it. On both pages.
+- [ ] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be."
+      The date then no longer opens the island's Calendar.
+
+The volume and brightness keys still show on the island. Which island pages are not reachable on the Mac style is asked at the
+island step. Still to come from the owner: animated icons (a repo and videos) for the bell, earbuds and headset; how the bell
+looks when only the island is used.
 
 ## Waiting for the owner
 

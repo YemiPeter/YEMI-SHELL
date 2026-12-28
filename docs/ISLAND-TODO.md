@@ -241,6 +241,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Date and time on the bar | `barClock` | twotone, tiles, light, badge, split, plain (Settings → Menu Bar → Date and time) |
       | Its font, without a pill | `barClockFont` | grotesk, oxanium, condensed, mono (same page, shows for plain only) |
       | A pill behind the bar's controls | `barBackground` | on, off (Settings → Menu Bar → Background) |
+      | The number inside the bar's battery | `barBatteryPercent` | on, off (Settings → Menu Bar → Battery percentage) |
       | The open apps on the bar's left side | `barAppIcons` | on, off (Settings → Menu Bar → Open apps) |
       | The app in use shows its name there | `barAppName` | on, off (Settings → Menu Bar → App name) |
       | The controls panel's buttons | `barControlsAnimated` | animated, simple (Settings → Menu Bar → Animated buttons) |

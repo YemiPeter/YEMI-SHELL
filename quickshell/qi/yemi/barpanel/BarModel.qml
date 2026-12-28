@@ -17,6 +17,7 @@ import "../notchnet/notchnet.js" as N
 import "../notchcontrols/notchcontrols.js" as C
 import "../notchsound/notchsound.js" as S
 import "../dnd/dndlevels.js" as D
+import "../bar/bar.js" as B
 import "barpanel.js" as P
 
 Item {
@@ -34,6 +35,13 @@ Item {
     readonly property var networks: wifiOn ? N.networks(net.networks, net.savedNetworks) : []
     readonly property var wifi: networks.length && networks[0].active ? networks[0] : null       // the one in use
     readonly property string wifiName: wifi ? wifi.ssid : ""
+    // the bar's icon, and the panel's: a cable, or how many of the Wi-Fi's parts are lit (bar.js)
+    readonly property int signalNow: wifi ? wifi.pct : 0
+    property int bars: 0
+    onSignalNowChanged: bars = B.parts(signalNow, bars)
+    Component.onCompleted: bars = B.parts(signalNow, 0)
+    readonly property var link: B.link(wired, wifiOn, !!wifi, bars)
+    readonly property int wifiBars: B.link(false, wifiOn, !!wifi, bars).bars                      // of the Wi-Fi itself, also with a cable in
     property string joining: ""
     property string joinError: ""
     onWifiNameChanged: if (joining && wifiName === joining) { joining = ""; joinError = "" }
@@ -55,6 +63,8 @@ Item {
     readonly property bool btOn: btThere && !!adapter.enabled
     readonly property var devices: btOn ? N.devices(bt ? bt.devices : (Bluetooth.devices ? Bluetooth.devices.values : [])) : []
     readonly property var device: N.mainDevice(devices)                                            // the one shown big
+    function iconOf(d) { return d ? P.deviceIcon(N.kindWord(d.icon), d.name) : "" }
+    readonly property var blue: B.blue(btOn, iconOf(device))
     readonly property var connectedNames: devices.filter(d => d.connected).map(d => d.name)
     readonly property bool headphones: devices.some(d => d.connected && N.isAudio(d.icon))
     property string btBusy: ""                // the address being connected or paired

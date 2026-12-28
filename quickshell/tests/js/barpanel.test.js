@@ -94,6 +94,13 @@ test("every icon a button, mode or device names is there", () => {
     for (const w of ["Headphones", "Mouse", "Keyboard", "Game controller", "Phone", "Watch", "Speaker", "Computer", "Device"]) assert.ok(P.ICONS[P.deviceIcon(w)], w);
 });
 
+test("earbuds are known by their name: Bluetooth calls them headphones", () => {
+    for (const n of ["Buds Pro", "Galaxy Buds2", "AirPods Pro", "TWS", "TWS-i12", "Redmi Buds 4", "Nothing Ear (2)", "soundcore Liberty earphones", "OnePlus earbud"]) assert.strictEqual(P.deviceIcon("Headphones", n), "buds", n);
+    for (const n of ["WH-1000XM5", "JBL Tune 510BT", "Heart Beats", "Podium", "", undefined]) assert.strictEqual(P.deviceIcon("Headphones", n), "head", n);
+    assert.strictEqual(P.deviceIcon("Mouse", "Buds mouse"), "mouse"); assert.notStrictEqual(P.deviceIcon("Speaker", "HomePod mini"), "buds");
+    assert.ok(P.ICONS.buds && P.SOLID.buds && P.SOLID.head);
+});
+
 test("the coffee stays inside the cup, stands as high as the time left, and its wave repeats every 60 px", () => {
     const pts = p => p.slice(1, -1).split("L").map(q => q.split(" ").map(Number));
     for (const fill of [0, 0.05, 0.3, 1]) for (const shift of [0, 17, 44]) {
