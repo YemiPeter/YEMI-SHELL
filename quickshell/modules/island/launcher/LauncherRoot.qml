@@ -12,7 +12,7 @@ Item {
         delegate: LauncherWindow { walls: root.walls; motion: root.motion }
     }
 
-    // The app icons, drawn one at a time a while after the start and kept (about 8 MB), so the launcher opens without a hitch.
+    // The app icons, drawn one at a time a while after the start and kept (about 11 MB), so the launcher opens without a hitch.
     property int prepared: 0
     Timer { interval: 8000; running: true; onTriggered: prepare.start() }
     Timer { id: prepare; interval: 60; repeat: true; onTriggered: { if (root.prepared < Apps.all.length) root.prepared++; else stop() } }
@@ -22,7 +22,7 @@ Item {
             required property int index
             readonly property string from: Icons.url(Apps.all[index] ? Apps.all[index].icon : "")
             visible: false
-            sourceSize: Qt.size(Icons.drawn, Icons.drawn); fillMode: Image.PreserveAspectFit
+            sourceSize: Icons.sourceSize(from)
             asynchronous: Icons.background(from); source: from
         }
     }

@@ -5,6 +5,7 @@
 #  - wheel, dot, drag and arrows turn or move; typing marks the first match, Enter starts it, Escape closes;
 #  - a press on an app starts that app once and closes; a press beside the apps closes, one on the search field does not;
 #  - no icon: two letters; no match: a line that says so; no tiles are kept while it is closed; motion 0: nothing moves;
+#  - a dark tile only behind an icon without a square of its own, sharp corners rounded; the highlight holds icon and name;
 #  - a theme's icons are drawn on the main thread;
 #  - the Mac style's Super+Space, dock icon and the like open it, on the screen in use; the wallpaper key does not.
 # SHOT=<dir> saves pictures.
@@ -24,6 +25,13 @@ for i in $(seq -w 1 45); do
         "$([ "$i" = 02 ] || echo "$tmp/q/assets/icons/github-symbolic.svg")" > "$tmp/data/applications/app$i.desktop"
 done
 sed -i 's/^Icon=.*/Icon=pretend-themed/' "$tmp/data/applications/app03.desktop"
+svg() { printf '<svg xmlns="http://www.w3.org/2000/svg" width="%s" height="%s">%s</svg>' "$2" "$3" "$4" > "$tmp/$1.svg"; sed -i "s|^Icon=.*|Icon=$tmp/$1.svg|" "$tmp/data/applications/app$1.desktop"; }
+svg 04 56 56 '<rect x="4" y="4" width="48" height="48" rx="11" fill="#28f"/>'       # its own square
+svg 05 56 56 '<rect width="56" height="56" fill="#f82"/>'                            # a square with sharp corners
+svg 06 56 56 '<circle cx="28" cy="28" r="28" fill="#2c4"/>'
+svg 08 112 56 '<rect width="112" height="56" fill="#c4c"/>'                          # a wide one
+sed -i 's/^Name=.*/Name=App 09 with a name that goes on for ever/' "$tmp/data/applications/app09.desktop"
+sed -i 's/^Name=.*/Name=App 10 Bluetooth Manager/' "$tmp/data/applications/app10.desktop"
 mkdir -p "$tmp/data/icons/hicolor/scalable/apps"
 cp "$tmp/q/assets/icons/github-symbolic.svg" "$tmp/data/icons/hicolor/scalable/apps/pretend-themed.svg"
 printf '[Icon Theme]\nName=Hicolor\nDirectories=scalable/apps\n[scalable/apps]\nSize=48\nType=Scalable\nMinSize=1\nMaxSize=512\n' > "$tmp/data/icons/hicolor/index.theme"
@@ -62,12 +70,19 @@ ShellRoot {
                 is("fits above the dots", at("40")[1] + 80 + 30 < find(view, "launcher-dots").y, true);
                 is("nothing marked", marked(), []); is("two letters", [!!find(cell("02"), "launcher-letters"), !!find(cell("01"), "launcher-letters")], [true, false]); snap("open");
                 var art = n => find(cell(n), "launcher-icon"); is("a theme's icon is never drawn in the background (it crashed the shell)", [String(art("03").source).startsWith("image://icon/"), art("03").asynchronous, art("01").asynchronous], [true, false, true]);
+                var look = n => [tile(n).color.a > 0, tile(n).border.width, Math.round(art(n) ? art(n).width : 0), find(cell(n), "launcher-rounded") !== null && find(cell(n), "launcher-rounded").active];
+                is("a tile behind a loose drawing, a circle, a wide one", [look("01"), look("03"), look("06"), look("08")], [[true, 1, 53, false], [true, 1, 53, false], [true, 1, 53, false], [true, 1, 53, false]]);
+                is("no tile behind its own square, and it is as big as one", look("04"), [false, 0, 93, false]); is("sharp corners are rounded", [look("05").slice(0, 2), look("05")[3]], [[false, 0], true]);
+                is("a wide one is not squeezed", Math.round(art("08").height), 27);
+                is("a long name", [find(cell("09"), "launcher-name").width, find(cell("09"), "launcher-name").truncated], [cell("09").width - 32, true]);
                 key(Qt.Key_Return); is("Enter with nothing marked", st.shown, true);
                 tc.mouseWheel(view, 900, 500, 0, -120); tc.mouseWheel(view, 900, 500, 0, -120) },
         () => { is("the wheel turns the page", [st.appPage, at("41")[0], marked()], [1, 201, []]); snap("second"); tc.mouseClick(find(view, "launcher-dot-0")) },
         () => { is("a dot", [st.appPage, at("01")[0]], [0, 201]); tc.mouseDrag(view, 1000, 1000, -400, 0) },
         () => { is("a drag", [st.shown, st.appPage], [true, 1]); st.turnPage(1); is("no third page", st.appPage, 1); st.turnPage(-1); key(Qt.Key_Right); is("the first press", marked(), ["App 01"]); key(Qt.Key_Right); key(Qt.Key_Down) },
-        () => { is("the arrows", marked(), ["App 10"]); snap("marked"); tc.mouseClick(find(view, "launcher-search"), 10, 17); is("the search field is not outside", st.shown, true); st.open("apps", ""); key(Qt.Key_4); key(Qt.Key_3) },
+        () => { is("the arrows", marked(), ["App 10 Bluetooth Manager"]);
+                var box = find(cell("10"), "launcher-chosen"), nm = find(cell("10"), "launcher-name"), b = [nm.x - box.x, box.x + box.width - nm.x - nm.width, tile("10").y - box.y, box.y + box.height - nm.y - nm.height].map(Math.round);
+                is("the highlight holds the icon and the whole name", b, [16, 16, 12, 12]); is("and stays in its place", box.width <= cell("10").width, true); snap("marked"); tc.mouseClick(find(view, "launcher-search"), 10, 17); is("the search field is not outside", st.shown, true); st.open("apps", ""); key(Qt.Key_4); key(Qt.Key_3) },
         () => { is("typing", [st.query, st.matches.map(m => m.name), marked(), !!find(view, "launcher-dots")], ["43", ["App 43"], ["App 43"], false]);
                 st.open("apps", ""); is("asked for again: empty", [st.query, st.matches.length], ["", 45]); key(Qt.Key_4); key(Qt.Key_3); is("and typed again", st.query, "43"); key(Qt.Key_Return) },
         () => { is("Enter closes", [st.shown, view.shown, all(view, /^launcher-app-/, []).length], [false, false, 0]); st.open("apps", ""); st.query = "zzz" },

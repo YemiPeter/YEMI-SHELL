@@ -189,3 +189,21 @@ function rowMove(sel, count, cols, rows, dir) {
     if (to < count) return to;
     return Math.floor(sel / cols) < Math.floor((count - 1) / cols) ? count - 1 : sel;       // a shorter last row: its last app
 }
+
+// What an icon looks like, from its alpha values (n x n, 0 to 255): does it bring its own square (own), so it needs no tile behind it?
+// A rounded square fills nearly all of the box around it, a circle 79 %, a loose drawing less. size: the drawing's longer side as a
+// part of the picture; x, y: how far its middle is from the picture's; sharp: a square with sharp corners, to be rounded.
+function iconShape(alpha, n) {
+    var l = n, r = -1, t = n, b = -1, filled = 0;
+    for (var i = 0; i < n * n; i++) {
+        if (alpha[i] < 128) continue;
+        var x = i % n, y = Math.floor(i / n);
+        filled++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);
+    }
+    if (r < 0) return { own: false, sharp: false, size: 1, x: 0, y: 0 };
+    var w = r - l + 1, h = b - t + 1, at = function (cx, cy) { return alpha[cy * n + cx] >= 128; };
+    var off = function (sum) { var d = (sum - n) / 2; return Math.abs(d) <= 0.5 ? 0 : d / n; };       // half a dot is only rounding
+    var own = filled / (w * h) >= 0.83 && Math.min(w, h) / Math.max(w, h) >= 0.85 && Math.max(w, h) >= n * 0.6;
+    return { own: own, sharp: own && at(l, t) && at(r, t) && at(l, b) && at(r, b), size: Math.max(w, h) / n,
+             x: off(l + r + 1), y: off(t + b + 1) };
+}

@@ -99,6 +99,24 @@ test("launchGrid: eight by five fits every screen, in the middle, above the dots
     assert.equal(M.launchGrid(1920, 1080).tile, 80);
 });
 
+test("iconShape: which icons bring their own square", () => {
+    const n = 56, draw = f => Array.from({ length: n * n }, (_, i) => f(i % n + 0.5, Math.floor(i / n) + 0.5) ? 255 : 0);
+    // a rounded square from a to b
+    const round = (a, b, c) => (x, y) => { const m = v => Math.max(a + c - v, 0, v - (b - c)); return x > a && x < b && y > a && y < b && Math.hypot(m(x), m(y)) <= c; };
+    const squircle = M.iconShape(draw(round(4, 52, 11)), n);
+    assert.deepEqual(plain(squircle), { own: true, sharp: false, size: 48 / 56, x: 0, y: 0 });
+    assert.equal(M.iconShape(draw(round(4, 53, 11)), n).x, 0);                        // half a dot is rounding
+    assert.equal(M.iconShape(draw(round(4, 48, 11)), n).x, -2 / 56);                  // really off the middle
+    assert.deepEqual(plain(M.iconShape(draw(() => true), n)), { own: true, sharp: true, size: 1, x: 0, y: 0 });
+    const own = f => M.iconShape(draw(f), n).own;
+    assert.equal(own((x, y) => Math.hypot(x - 28, y - 28) < 28), false, "a circle");
+    assert.equal(own((x, y) => x > 18 && x < 38), false, "a narrow one");
+    assert.equal(own((x, y) => Math.abs(x - 28) + Math.abs(y - 28) < 28), false, "a loose drawing");
+    assert.equal(own(round(20, 36, 4)), false, "a small square in the middle");
+    assert.equal(own((x, y) => round(4, 50, 10)(x, y) || Math.hypot(x - 44, y - 44) < 9), true, "a square with a badge");
+    assert.deepEqual(plain(M.iconShape(draw(() => false), n)), { own: false, sharp: false, size: 1, x: 0, y: 0 }, "nothing drawn");
+});
+
 test("turn: pages stop at both ends", () => {
     assert.equal(M.turn(0, 3, 1), 1);
     assert.equal(M.turn(2, 3, 1), 2);
