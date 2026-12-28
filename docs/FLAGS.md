@@ -27,12 +27,13 @@ migration.
 Keys are read directly from the file by shell scripts too (marked
 "scripts" below). Renaming one of those also needs the script updated.
 
-## Keys (87)
+## Keys (138)
 
 | Key | Type | Default | Meaning | Used by |
 |---|---|---|---|---|
 | `schemaVersion` | int | `0` | Layout version of this file. Managed by the shell; never edit by hand. | shell (Flags.qml) |
 | `dnd` | bool | `false` | Do Not Disturb: silence notification popups. | modules/bar/components/StatusIndicators.qml<br>modules/pill/Mixer.qml<br>modules/pill/Pill.qml<br>modules/pill/Singletons/Notifs.qml |
+| `dndLevel` | string | `"dnd"` | How much Do Not Disturb holds back while it is on: `quiet` (pop-ups show, no sound), `dnd` (only favourites and urgent ones), `game` (only urgent ones, and Game mode: no animations or blur, full power) or `silent` (nothing pops up). Back to `dnd` when it is turned off. | quickshell/qi/yemi/dnd/dndlevels.js<br>quickshell/qi/yemi/dnd/GameLevel.qml |
 | `keepAwake` | bool | `false` | Keep-awake: inhibit idle lock / screen off / suspend. | modules/bar/components/StatusIndicators.qml<br>modules/pill/Mixer.qml |
 | `time12h` | bool | `false` | Clock uses 12-hour format. | modules/pill/Appearance.qml<br>modules/pill/Pill.qml |
 | `clockSeconds` | bool | `false` | Clock shows seconds. | modules/pill/Appearance.qml<br>modules/pill/Pill.qml |

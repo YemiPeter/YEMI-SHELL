@@ -99,7 +99,7 @@ function build(src) {
     if (s.night && s.night.on)
         out.push(item("night", "night", "Night light", (s.night.temp || 0) + " K", "Warmer screen", -1, ["off"]));
     if (s.dnd)
-        out.push(item("dnd", "dnd", "Do not disturb", "On", "Notifications stay quiet", -1, ["off"]));
+        out.push(item("dnd", "dnd", s.dndName || "Do not disturb", "On", s.dndLine || "Notifications stay quiet", -1, ["off"]));
     if (s.tray > 0)
         out.push(item("tray", "tray", "File tray", s.tray + (s.tray === 1 ? " file" : " files"), "Waiting on the island", -1, ["open"], { page: 6 }));
     out.sort(function (a, b) { return a.rank - b.rank; });

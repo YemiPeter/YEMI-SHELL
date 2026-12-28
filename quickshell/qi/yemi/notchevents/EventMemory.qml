@@ -98,7 +98,7 @@ Singleton {
     Connections {
         target: PillS.Notifs
         function onReceived(notification) {
-            if (mem.dnd) mem.held++;
+            if (mem.dnd && !NotifService.passesDnd(notification)) mem.held++;
             if (mem.away) mem.awayCounts = E.countIn(mem.awayCounts, notification ? notification.appName : "");
         }
     }

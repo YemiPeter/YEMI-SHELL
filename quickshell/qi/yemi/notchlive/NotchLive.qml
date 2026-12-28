@@ -14,6 +14,7 @@ import "../notchhome/notchhome.js" as NH
 import "../../../services" as QsSvc
 import "../../../singletons" as QsSingletons
 import "notchlive.js" as L
+import "../dnd/dndlevels.js" as DL
 
 Item {
     id: root
@@ -46,6 +47,7 @@ Item {
         awake: { on: KeepAwake.enabled, minutesLeft: KeepAwake.remainingMinutes },
         night: { on: NightShift.enabled, temp: NightShift.temperature },
         dnd: QsSingletons.Flags.dnd === true,
+        dndName: DL.level(QsSingletons.Flags.dndLevel).name, dndLine: DL.level(QsSingletons.Flags.dndLevel).line,
         tray: ShelfState.items.length
     })
     readonly property var list: L.build(src)

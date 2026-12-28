@@ -15,6 +15,7 @@ import "../notchwidgets" as NW
 import "../notchnotif" as NN
 import "../../../singletons" as QsSingletons
 import "notchevents.js" as E
+import "../dnd/dndlevels.js" as DL
 import "../notchnotif/notchnotif.js" as N
 
 Item {
@@ -66,7 +67,7 @@ Item {
             visible: ev.kind !== "desk"
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, 260)
-            text: (ev.kind === "focus" ? E.focusText(ev.dndOn, EventMemory.held) : E.pillText(ev.kind, ev.activity, ev.dndOn)) + (ev.activity && ev.activity.value && ev.kind !== "clip" && ev.kind !== "timer" ? "  " + ev.activity.value : "")   // a timer: the time is already its words
+            text: (ev.kind === "focus" ? E.focusText(ev.dndOn, EventMemory.held, DL.level(QsSingletons.Flags.dndLevel).name) : E.pillText(ev.kind, ev.activity, ev.dndOn)) + (ev.activity && ev.activity.value && ev.kind !== "clip" && ev.kind !== "timer" ? "  " + ev.activity.value : "")   // a timer: the time is already its words
             font.pixelSize: ST.T.lg; font.weight: Font.DemiBold
         }
         // a workspace switch: the numbers round it, the new one lit and named

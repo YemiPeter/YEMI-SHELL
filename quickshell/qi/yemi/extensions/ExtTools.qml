@@ -15,6 +15,8 @@ import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "../../../singletons" as QsSingletons
 import "extensions.js" as X
+import "../alarm/alarms.js" as AL
+import "../dnd/dndlevels.js" as DL
 
 Item {
     id: tools
@@ -25,7 +27,7 @@ Item {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: ({ record: record, color: colorTool, pomodoro: pomodoro, timer: timer,
+        sourceComponent: ({ record: record, color: colorTool, pomodoro: pomodoro, timer: timer, alarm: alarm,
                             stopwatch: stopwatch, calc: calc, notes: notes, night: night, dnd: dnd })[tools.key] || null
     }
 
@@ -300,15 +302,92 @@ Item {
               onPressed: NightShift.toggle() }
     } }
 
-    // ── Do not disturb ────────────────────────────────────────────
+    // ── Do not disturb: the level (dndlevels.js), lightest first ──
     Component { id: dnd; Pane {
         objectName: "extTool-dnd"
         id: dndPane
         readonly property bool on: QsSingletons.Flags.dnd === true
-        ColumnLayout { Layout.fillWidth: true; spacing: 4 * tools.u
-            Sub { text: dndPane.on ? "On · notifications stay quiet" : "Off · notifications pop up"; color: dndPane.on ? ST.C.text : ST.C.textDim; font.pixelSize: ST.T.lg * tools.u }
+        readonly property var level: DL.level(QsSingletons.Flags.dndLevel)
+        ColumnLayout { Layout.fillWidth: true; spacing: 10 * tools.u
+            Sub { objectName: "extDndLine"; text: dndPane.on ? dndPane.level.line : "Off · notifications pop up"; color: dndPane.on ? ST.C.text : ST.C.textDim; font.pixelSize: ST.T.lg * tools.u }
+            Row { spacing: 8 * tools.u
+                Repeater { model: DL.LEVELS
+                    Pill { required property var modelData; objectName: "extDnd-" + modelData.key; text: modelData.name
+                           lit: dndPane.on && dndPane.level.key === modelData.key
+                           onPressed: { QsSingletons.Flags.dndLevel = modelData.key; QsSingletons.Flags.dnd = true } } }
+            }
         }
         Key { objectName: "extDndKey"; size: 56 * tools.u; filled: dndPane.on; glyph: dndPane.on ? "\u{f009b}" : "\u{f009a}"   // bell-off / bell
               onPressed: QsSingletons.Flags.dnd = !QsSingletons.Flags.dnd }
+    } }
+
+    // ── Alarm: set one on the left, the saved ones on the right ───
+    component AlarmPart: Row {      // − 07 + : the keys step, the wheel moves one
+        id: ap
+        property int value: 0; property int by: 1; property int size: 24
+        signal moved(int v)
+        spacing: 6 * tools.u
+        NW.RaisedKey { anchors.verticalCenter: parent.verticalCenter; size: 30 * tools.u; filled: false; glyph: "\u{f0374}"; onPressed: ap.moved(AL.wrap(ap.value, -ap.by, ap.size)) }
+        Text { anchors.verticalCenter: parent.verticalCenter; width: 52 * tools.u; horizontalAlignment: Text.AlignHCenter
+               text: AL.pad(ap.value); color: ST.C.text; font.pixelSize: ST.T.d2 * tools.u; font.weight: Font.DemiBold; font.features: { "tnum": 1 }
+               WheelHandler { acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                   property real run: 0
+                   onWheel: e => { run += e.angleDelta.y; var n = run > 0 ? Math.floor(run / 120) : Math.ceil(run / 120)
+                                   if (n) { run -= n * 120; ap.moved(AL.wrap(ap.value, n, ap.size)) } } } }
+        NW.RaisedKey { anchors.verticalCenter: parent.verticalCenter; size: 30 * tools.u; filled: false; glyph: "\u{f0415}"; onPressed: ap.moved(AL.wrap(ap.value, ap.by, ap.size)) }
+    }
+    Component { id: alarm; RowLayout {
+        id: alarmPane
+        objectName: "extTool-alarm"
+        anchors.fill: parent; spacing: 16 * tools.u
+        property int hour: 7
+        property int minute: 0
+        property var repeatDays: []
+        property double now: Date.now()
+        Timer { interval: 5000; repeat: true; running: alarmPane.visible; onTriggered: alarmPane.now = Date.now() }
+        function add() { AlarmState.addAlarm(hour, minute, "", repeatDays); repeatDays = [] }
+        ColumnLayout { Layout.preferredWidth: 300 * tools.u; Layout.maximumWidth: 300 * tools.u; Layout.fillHeight: true; spacing: 10 * tools.u
+            Row { spacing: 6 * tools.u
+                AlarmPart { objectName: "extAlarmHour"; value: alarmPane.hour; size: 24; onMoved: v => alarmPane.hour = v }
+                Text { anchors.verticalCenter: parent.verticalCenter; text: ":"; color: ST.C.textDim; font.pixelSize: ST.T.d2 * tools.u; font.weight: Font.DemiBold }
+                AlarmPart { objectName: "extAlarmMinute"; value: alarmPane.minute; by: AL.STEP; size: 60; onMoved: v => alarmPane.minute = v }
+            }
+            Row { spacing: 8 * tools.u
+                Repeater { model: AL.WEEK
+                    Rectangle { id: day; required property int modelData
+                        readonly property bool lit: alarmPane.repeatDays.indexOf(modelData) >= 0
+                        objectName: "extAlarmDay-" + modelData
+                        function toggle() { alarmPane.repeatDays = AL.toggleDay(alarmPane.repeatDays, modelData) }
+                        width: 32 * tools.u; height: width; radius: width / 2
+                        color: lit ? tools.accent : dayHover.hovered ? QsSingletons.IslandTint.pillHover : QsSingletons.IslandTint.pill
+                        Text { anchors.centerIn: parent; text: AL.LETTERS[day.modelData]; color: day.lit ? ST.C.ink : ST.C.text; font.pixelSize: ST.T.md * tools.u; font.weight: Font.DemiBold }
+                        HoverHandler { id: dayHover; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { onTapped: day.toggle() }
+                        Accessible.role: Accessible.CheckBox; Accessible.checked: lit; Accessible.name: AL.LONG[modelData] } }
+            }
+            RowLayout { Layout.fillWidth: true; spacing: 10 * tools.u
+                Pill { objectName: "extAlarmSet"; text: "Set alarm"; lit: true; onPressed: alarmPane.add() }
+                Sub { objectName: "extAlarmNext"; font.pixelSize: ST.T.sm * tools.u
+                      text: AL.nextText({ hour: alarmPane.hour, minute: alarmPane.minute, repeatDays: alarmPane.repeatDays }, alarmPane.now) }
+            }
+        }
+        Rectangle { Layout.fillWidth: true; Layout.fillHeight: true; radius: ST.R.well * tools.u; color: QsSingletons.IslandTint.well
+            Sub { anchors.centerIn: parent; width: implicitWidth; visible: alarmList.count === 0; text: "No alarms yet" }
+            ListView { id: alarmList; objectName: "extAlarmList"
+                anchors.fill: parent; anchors.margins: 6 * tools.u; clip: true; boundsBehavior: Flickable.StopAtBounds
+                model: AL.sorted(AlarmState.alarms)
+                delegate: Item { id: ar; required property var modelData
+                    width: alarmList.width; height: 44 * tools.u
+                    Column { x: 8 * tools.u; anchors.verticalCenter: parent.verticalCenter; opacity: ar.modelData.enabled ? 1 : 0.45
+                        Text { text: AL.timeText(ar.modelData.hour, ar.modelData.minute); color: ST.C.text; font.pixelSize: ST.T.xl * tools.u; font.weight: Font.DemiBold; font.features: { "tnum": 1 } }
+                        Text { text: AL.daysText(ar.modelData); color: ST.C.textDim; font.pixelSize: ST.T.xs * tools.u } }
+                    Row { anchors.right: parent.right; anchors.rightMargin: 6 * tools.u; anchors.verticalCenter: parent.verticalCenter; spacing: 8 * tools.u
+                        Pill { objectName: "extAlarmSwitch"; text: ar.modelData.enabled ? "On" : "Off"; lit: ar.modelData.enabled
+                               onPressed: AlarmState.setAlarmEnabled(ar.modelData.id, !ar.modelData.enabled) }
+                        NW.RaisedKey { objectName: "extAlarmRemove"; size: 28 * tools.u; filled: false; glyph: "\u{f0156}"; Accessible.name: "Remove alarm"
+                               onPressed: AlarmState.removeAlarm(ar.modelData.id) } }
+                }
+            }
+        }
     } }
 }

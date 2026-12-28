@@ -60,9 +60,14 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
-- [ ] **No way in for three things since the Control Center went** (2026-12-28): setting an alarm (only its panel called
-      `AlarmState.addAlarm`; the island only rings, snoozes and dismisses), Game Mode (only the `gameMode` command is left), and the
-      KDE Connect button (it opened the phone app). Each needs a place on the island, or its code can go too.
+- [x] **Alarm, Game mode and the phone button after the Control Center went** (2026-12-28): Alarm is an Extensions icon and Game mode
+      a level of Do Not Disturb; the phone button stays gone (owner: "we don't need it").
+- [ ] **`qi-island.sh` can fail by chance** (2026-12-28, once in five runs): `qi/services/BluetoothState.qml` gives
+      "Unable to assign [undefined] to bool" when Bluetooth is not ready yet at start.
+- [ ] **An alarm needs the laptop awake** (2026-12-28): it cannot wake it from sleep (that needs a system timer). One missed while
+      asleep rings on waking, up to 10 minutes late. It also cannot be heard when the sound is muted.
+- [ ] **Game mode is not tried on the real desktop yet** (2026-12-28): tests use stand-ins for `hyprctl` and `powerprofilesctl`.
+      Leaving it runs `hyprctl reload`.
 - [ ] **The Mac style asks for "SF Pro Text", which is not installed** (2026-12-28): it draws in Noto Sans instead (volume and
       battery numbers, menus...; "SF Pro" is named in 125 files). The bar's date has the owner's own fonts now.
 - [ ] **The installed Manrope cannot be used** (2026-12-28): it is split into subsets with the same family name

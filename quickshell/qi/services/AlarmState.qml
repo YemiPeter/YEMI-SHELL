@@ -5,6 +5,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "../yemi/alarm/alarms.js" as Alarms // YEMI-Shell: alarms
 
 Singleton {
     id: root
@@ -15,7 +16,6 @@ Singleton {
     property alias alarms: alarmAdapter.list
 
     property string firingAlarmId: ""
-    property int _lastCheckedMinute: -1
 
     FileView {
         id: alarmFileView
@@ -69,32 +69,33 @@ Singleton {
         root.firingAlarmId = ""
         var now = new Date()
         now.setMinutes(now.getMinutes() + (minutes || 9))
-        root.addAlarm(now.getHours(), now.getMinutes(), "Rappel", [])
+        root.alarms = root.alarms.concat([{ id: "snooze_" + Date.now(), hour: now.getHours(), minute: now.getMinutes(), label: "", repeatDays: [], enabled: true, snoozed: true }])
     }
 
-    function _checkAlarms() {
-        var now = new Date()
-        var curMinute = now.getHours() * 60 + now.getMinutes()
-        if (curMinute === root._lastCheckedMinute) return
-        root._lastCheckedMinute = curMinute
-
-        var curDay = now.getDay()
-        for (var i = 0; i < root.alarms.length; i++) {
-            var a = root.alarms[i]
-            if (!a.enabled) continue
-            if (a.hour !== now.getHours() || a.minute !== now.getMinutes()) continue
-            if (a.repeatDays.length > 0 && a.repeatDays.indexOf(curDay) === -1) continue
-            root.firingAlarmId = a.id
-            _alarmSoundProc.running = true
-            if (a.repeatDays.length === 0) root.setAlarmEnabled(a.id, false)
+    // YEMI-Shell: from the last look to now, so none is skipped (the first look covers this whole minute)
+    property double _lastLook: 0
+    function _checkAlarms(at) {
+        var now = at || Date.now()
+        var from = root._lastLook || now - now % 60000 - 1
+        root._lastLook = now
+        var due = Alarms.due(root.alarms, from, now)
+        for (var i = 0; i < due.length; i++) {
+            root.firingAlarmId = due[i].id
+            if (due[i].snoozed) root.removeAlarm(due[i].id)
+            else if (due[i].repeatDays.length === 0) root.setAlarmEnabled(due[i].id, false)
         }
     }
 
+    readonly property bool ringing: root.firingAlarmId !== ""
+    onRingingChanged: _alarmSoundProc.running = root.ringing
+    Timer { interval: Alarms.RING_FOR; running: root.ringing; onTriggered: root.dismissFiringAlarm() }
+    Timer { id: _ringAgain; interval: 700; onTriggered: if (root.ringing) _alarmSoundProc.running = true }
     Process {
         id: _alarmSoundProc
         command: ["sh", "-c",
-            "command -v canberra-gtk-play >/dev/null 2>&1 && canberra-gtk-play -i alarm-clock-elapsed 2>/dev/null || " +
-            "command -v paplay >/dev/null 2>&1 && paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga 2>/dev/null || true"]
+            "if command -v canberra-gtk-play >/dev/null 2>&1; then exec canberra-gtk-play -i alarm-clock-elapsed; fi; " +
+            "exec paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"]
+        onExited: if (root.ringing) _ringAgain.restart()
     }
 
     Timer {

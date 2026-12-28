@@ -40,6 +40,7 @@ Singleton {
 
     property alias schemaVersion: adapter.schemaVersion
     property alias dnd: adapter.dnd
+    property alias dndLevel: adapter.dndLevel
     property alias keepAwake: adapter.keepAwake
     property alias time12h: adapter.time12h
     property alias clockSeconds: adapter.clockSeconds
@@ -234,6 +235,7 @@ Singleton {
             // 0 means "file has no schemaVersion", i.e. it predates versioning.
             property int schemaVersion: 0
             property bool dnd: false
+            property string dndLevel: "dnd"
             property bool keepAwake: false
             property bool time12h: false
             property bool clockSeconds: false

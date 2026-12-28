@@ -3082,6 +3082,7 @@ def rosaeventsmorewin(s):
 patch('rosa/overlays/IslandWindow.qml', rosaeventsmorewin)
 
 def rosafavourites(s):
+    if 'function passesDnd' in s: return s    # notiflevels (below) took this rule over
     # Favourite people get through Do not disturb (Flags.islandFavourites, qi/yemi/notchevents/notchevents.js).
     s = add_import(s, 'import "../../../../../singletons" as QsSingletonsFav')
     s = add_import(s, 'import "../../../../yemi/notchevents/notchevents.js" as NotchEventsFav')
@@ -4953,6 +4954,90 @@ def catalognocc(s):
     return s
 
 patch('settingsapp/catalog.json', catalognocc)
+
+def notiflevels(s):
+    # the owner, 2026-12-28: Do Not Disturb has levels (yemi/dnd/dndlevels.js)
+    if 'function passesDnd' not in s:
+        s = add_import(s, 'import "../../../../yemi/dnd/dndlevels.js" as DndLevels')
+        old = '(!root.dndEnabled || FocusState.permits(notification) || NotchEventsFav.isFavourite(QsSingletonsFav.Flags.islandFavourites, notification.appName, notification.summary) /* YEMI-Shell: favourites */)'
+        assert s.count(old) == 1, 'do not disturb rule'
+        s = s.replace(old, 'root.passesDnd(notification)')
+        anchor = '    function pushPopup(notification) {\n'
+        assert s.count(anchor) == 1, 'pushPopup'
+        s = s.replace(anchor, """    // YEMI-Shell: does it pop up at this level of Do Not Disturb? Favourites count (owner, 2026-12-26)
+    function passesDnd(notification) {
+        return !!notification && DndLevels.passes(root.dndEnabled, QsSingletonsFav.Flags.dndLevel, {
+            critical: notification.urgency===NotificationUrgency.Critical && SettingsPreferences.focus.allowCritical,
+            favourite: NotchEventsFav.isFavourite(QsSingletonsFav.Flags.islandFavourites, notification.appName, notification.summary),
+            allowed: FocusState.permits(notification) })
+    }
+""" + anchor)
+    return s
+
+patch('ui/topbar/statusarea/notifcenter/NotifService.qml', notiflevels)
+
+def gamemodepower(s):
+    # Game Mode went to "balanced" when it ended; it goes back to the power mode from before
+    if 'YEMI-Shell: the power mode' not in s:
+        on = 'then powerprofilesctl set performance; fi"]'
+        off = 'then powerprofilesctl set balanced; fi"]'
+        assert s.count(on) == 1 and s.count(off) == 1, 'Game Mode power'
+        s = s.replace(on, "then f=${XDG_RUNTIME_DIR:-/tmp}/yemi-gamemode-power; [ -e $f ] || powerprofilesctl get > $f; powerprofilesctl set performance; fi\"] // YEMI-Shell: the power mode before is kept")
+        s = s.replace(off, "then f=${XDG_RUNTIME_DIR:-/tmp}/yemi-gamemode-power; p=$(cat $f 2>/dev/null); rm -f $f; powerprofilesctl set ${p:-balanced}; fi\"]")
+    return s
+
+patch('services/GameMode.qml', gamemodepower)
+
+def alarmring(s):
+    # the owner, 2026-12-28: alarms on the island. It rang once; now until it is stopped (at most 10 minutes), and one
+    # missed while the laptop slept rings when it wakes (yemi/alarm/alarms.js)
+    if 'YEMI-Shell: alarms' not in s:
+        s = add_import(s, 'import "../yemi/alarm/alarms.js" as Alarms // YEMI-Shell: alarms')
+        a = s.index('    function _checkAlarms() {\n'); b = s.index('    Timer {\n        interval: 5000\n', a)
+        s = s[:a] + """    // YEMI-Shell: from the last look to now, so none is skipped (the first look covers this whole minute)
+    property double _lastLook: 0
+    function _checkAlarms(at) {
+        var now = at || Date.now()
+        var from = root._lastLook || now - now % 60000 - 1
+        root._lastLook = now
+        var due = Alarms.due(root.alarms, from, now)
+        for (var i = 0; i < due.length; i++) {
+            root.firingAlarmId = due[i].id
+            if (due[i].snoozed) root.removeAlarm(due[i].id)
+            else if (due[i].repeatDays.length === 0) root.setAlarmEnabled(due[i].id, false)
+        }
+    }
+
+    readonly property bool ringing: root.firingAlarmId !== ""
+    onRingingChanged: _alarmSoundProc.running = root.ringing
+    Timer { interval: Alarms.RING_FOR; running: root.ringing; onTriggered: root.dismissFiringAlarm() }
+    Timer { id: _ringAgain; interval: 700; onTriggered: if (root.ringing) _alarmSoundProc.running = true }
+    Process {
+        id: _alarmSoundProc
+        command: ["sh", "-c",
+            "if command -v canberra-gtk-play >/dev/null 2>&1; then exec canberra-gtk-play -i alarm-clock-elapsed; fi; " +
+            "exec paplay /usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga"]
+        onExited: if (root.ringing) _ringAgain.restart()
+    }
+
+""" + s[b:]
+        old = '    property int _lastCheckedMinute: -1\n'
+        assert s.count(old) == 1, 'last minute'
+        s = s.replace(old, '')
+        old = '        root.addAlarm(now.getHours(), now.getMinutes(), "Rappel", [])\n'
+        assert s.count(old) == 1, 'snooze'
+        s = s.replace(old, '        root.alarms = root.alarms.concat([{ id: "snooze_" + Date.now(), hour: now.getHours(), minute: now.getMinutes(), label: "", repeatDays: [], enabled: true, snoozed: true }])\n')
+    return s
+
+patch('services/AlarmState.qml', alarmring)
+
+def alarmpicture(s):
+    if '"alarm": "alarm"' not in s:
+        assert s.count('"clock": "clock"') == 1, 'icon list'
+        s = s.replace('"clock": "clock"', '"clock": "clock", "alarm": "alarm"')
+    return s
+
+patch('island-shelf/ShelfIcon.qml', alarmpicture)
 
 # (kept last, so every change above is checked)
 if fails:

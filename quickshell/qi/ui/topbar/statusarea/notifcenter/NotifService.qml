@@ -10,6 +10,7 @@ import Quickshell.Services.Notifications
 import qs.qi.services
 import "../../../../../singletons" as QsSingletonsFav
 import "../../../../yemi/notchevents/notchevents.js" as NotchEventsFav
+import "../../../../yemi/dnd/dndlevels.js" as DndLevels
 
 Singleton {
     id: root
@@ -311,6 +312,13 @@ Singleton {
         }
         return Date.now()
     }
+    // YEMI-Shell: does it pop up at this level of Do Not Disturb? Favourites count (owner, 2026-12-26)
+    function passesDnd(notification) {
+        return !!notification && DndLevels.passes(root.dndEnabled, QsSingletonsFav.Flags.dndLevel, {
+            critical: notification.urgency===NotificationUrgency.Critical && SettingsPreferences.focus.allowCritical,
+            favourite: NotchEventsFav.isFavourite(QsSingletonsFav.Flags.islandFavourites, notification.appName, notification.summary),
+            allowed: FocusState.permits(notification) })
+    }
     function pushPopup(notification) {
         if(notification.closed)notification.closed.connect(function(){
             root.archiveClosed(notification)
@@ -322,7 +330,7 @@ Singleton {
         if(!ShellConfig.options.notifications.enable || rule.allowed===false){notification.dismiss();return}
         if(!root.dndEnabled && Number(rule.mutedUntil || 0)<=Date.now())NotificationAudio.play(false,notification,rule)
         const critical=notification.urgency===NotificationUrgency.Critical && prefs.focus.allowCritical
-        const present=Number(rule.mutedUntil || 0)<=Date.now() && (!root.dndEnabled || FocusState.permits(notification) || NotchEventsFav.isFavourite(QsSingletonsFav.Flags.islandFavourites, notification.appName, notification.summary) /* YEMI-Shell: favourites */) && prefs.notifications.banners && rule.banners!==false
+        const present=Number(rule.mutedUntil || 0)<=Date.now() && root.passesDnd(notification) && prefs.notifications.banners && rule.banners!==false
 
         if(!root.dndEnabled)Rosa.VoiceCalls.receiveNotification(notification)
         if(!root.centerOpened)root.unread=root.unread.concat([notification])

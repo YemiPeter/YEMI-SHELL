@@ -15,6 +15,7 @@ var CATALOG = {
     color:     { title: "Colour picker", icon: "droplet",   kind: "tool",   tint: ["#f783ac", "#9c36b5"] },
     pomodoro:  { title: "Pomodoro",      icon: "target",    kind: "tool",   tint: ["#ff922b", "#d9480f"] },
     timer:     { title: "Timer",         icon: "clock",     kind: "tool",   tint: ["#ffd43b", "#e67700"] },
+    alarm:     { title: "Alarm",         icon: "alarm",     kind: "tool",   tint: ["#ff8787", "#e03131"] },   // owner, 2026-12-28
     stopwatch: { title: "Stopwatch",     icon: "watch",     kind: "tool",   tint: ["#38d9a9", "#087f5b"] },
     awake:     { title: "Stay awake",    icon: "coffee",    kind: "page",   page: 12, tint: ["#c0a080", "#7c5a3c"] },   // the full Stay awake page (owner, 2026-12-25: one main card)
     calc:      { title: "Calculator",    icon: "calculator",   kind: "tool",   tint: ["#8a8d96", "#43464e"] },
@@ -41,7 +42,7 @@ var CATALOG = {
     dnd:       { title: "Do not disturb", icon: "bell", kind: "tool",   tint: ["#9775fa", "#5f3dc4"] },
     settings:  { title: "Settings",      icon: "settings",  kind: "action", tint: ["#adb5bd", "#495057"] }
 };
-var ORDER = ["record", "color", "pomodoro", "timer", "stopwatch", "awake",
+var ORDER = ["record", "color", "pomodoro", "timer", "alarm", "stopwatch", "awake",
              "calc", "notes", "clipboard", "sound", "display", "volume", "wifi", "bluetooth", "power", "weather", "camera", "live", "stats", "ai", "storage",
              "emoji", "night", "dnd", "settings"];
 
@@ -67,7 +68,7 @@ function size(openKey, scale) {
 }
 
 // The open tool's card height: TOOL_H, or taller for the tools with more to set (2026-12-26).
-var TOOL_HEIGHTS = { record: 176, color: 176, pomodoro: 210, timer: 190, stopwatch: 176 };
+var TOOL_HEIGHTS = { record: 176, color: 176, pomodoro: 210, timer: 190, alarm: 206, stopwatch: 176 };
 function toolHeight(key) { return TOOL_HEIGHTS[key] || TOOL_H; }
 
 function item(key) { return CATALOG[key] || null; }

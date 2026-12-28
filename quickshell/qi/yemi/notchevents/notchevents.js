@@ -54,8 +54,8 @@ function pillText(kind, act, dndOn) {
 }
 
 // Do not disturb turning off says how many waited: "Do not disturb off · 3 held back".
-function focusText(dndOn, held) {
-    if (dndOn) return "Do not disturb on";
+function focusText(dndOn, held, name) {
+    if (dndOn) return (name || "Do not disturb") + " on";
     return "Do not disturb off" + (held > 0 ? " · " + held + " held back" : "");
 }
 

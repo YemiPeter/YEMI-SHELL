@@ -12,7 +12,7 @@ const X = C.X;
 const J = v => JSON.parse(JSON.stringify(v));
 
 test("the owner's list: 1 to 17 without Screenshot, Wallpaper and Widgets", () => {
-    assert.strictEqual(X.ORDER.length, 25);   // the owner's 14 (less Text grab) + Sound, Display, Volume, Wi-Fi, Bluetooth, Power, Weather, Camera, Live, Stats, AI, Storage
+    assert.strictEqual(X.ORDER.length, 26);   // the owner's 14 (less Text grab) + Alarm, Sound, Display, Volume, Wi-Fi, Bluetooth, Power, Weather, Camera, Live, Stats, AI, Storage
     for (const gone of ["screenshot", "wallpaper", "widgets"]) assert.ok(!X.CATALOG[gone], gone);
     for (const k of X.ORDER) {
         const it = X.CATALOG[k];
@@ -58,8 +58,8 @@ test("a saved order: known keys once, new ones added at the end", () => {
     assert.deepStrictEqual(J(X.normalize(null)), J(X.ORDER));
     const n = X.normalize(["dnd", "record", "dnd", "screenshot"]);
     assert.deepStrictEqual(J(n.slice(0, 2)), ["dnd", "record"]);
-    assert.strictEqual(n.length, 25);
-    assert.strictEqual(new Set(n).size, 25);
+    assert.strictEqual(n.length, 26);
+    assert.strictEqual(new Set(n).size, 26);
     assert.deepStrictEqual(J(X.normalize({ length: 1, 0: "notes" }).slice(0, 1)), ["notes"]);  // a list from flags.json
 });
 
@@ -133,10 +133,10 @@ test("the Wi-Fi and Bluetooth cards: views of page 13", () => {
 
 test("the Display and Volume cards: views of page 13, shown unless their setting is turned off", () => {
     assert.deepStrictEqual(J([X.CATALOG.display.page, X.CATALOG.display.view, X.CATALOG.volume.view]), [13, "display", "volume"]);
-    assert.strictEqual(X.shown(X.ORDER, { islandDisplayCard: true, islandVolumeCard: true }).length, 25);
+    assert.strictEqual(X.shown(X.ORDER, { islandDisplayCard: true, islandVolumeCard: true }).length, 26);
     const off = X.shown(X.ORDER, { islandDisplayCard: false, islandVolumeCard: true });
-    assert.ok(!off.includes("display") && off.includes("volume") && off.length === 24);
-    assert.strictEqual(X.shown(X.ORDER, {}).length, 25);
+    assert.ok(!off.includes("display") && off.includes("volume") && off.length === 25);
+    assert.strictEqual(X.shown(X.ORDER, {}).length, 26);
     assert.ok(!X.shown(X.ORDER, { islandPowerCard: false }).includes("power"));
     assert.strictEqual(X.CATALOG.power.view, "power");
 });

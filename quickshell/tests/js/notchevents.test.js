@@ -66,6 +66,7 @@ test("charge and initials", () => {
 
 test("held back, screenshot folder, edit command", () => {
     assert.strictEqual(X.focusText(true, 3), "Do not disturb on");
+    assert.strictEqual(X.focusText(true, 0, "Game mode"), "Game mode on");
     assert.strictEqual(X.focusText(false, 3), "Do not disturb off · 3 held back");
     assert.strictEqual(X.focusText(false, 0), "Do not disturb off");
     assert.strictEqual(X.shotWhere("/home/u/Pictures/Screenshots"), "Saved to Screenshots");

@@ -375,6 +375,9 @@ Resting island:
   design: ask what is off.
 - [ ] 11. Camera or mic in use. Start a voice message or a call: the app shows; the Mute key mutes and unmutes; a browser
   using the camera is named too.
+- [ ] 12a. Alarm (Extensions → Alarm, built 2026-12-28): set one a few minutes ahead; it rings until Stop or Snooze (5 min).
+- [ ] 12b. Do Not Disturb levels (Extensions → Do not disturb, built 2026-12-28): Quiet, Do not disturb, Game mode, Silence
+      (`Flags.dndLevel`, `qi/yemi/dnd/`). Send yourself a message in each; in Game mode the desktop loses its gaps and animations.
 - [ ] 12. Do Not Disturb. Turn it on; let a notification come in (a light appears); open the Notifications page (the lights
   go); with the button or the switch look, turn it off from the island.
 - [ ] 13. Stay awake. Turn it on for 15 minutes (the coffee goes down), then until turned off (the cup stays full); with the

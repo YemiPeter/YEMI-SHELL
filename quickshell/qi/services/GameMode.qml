@@ -47,7 +47,7 @@ Singleton {
     }
     Process {
         id: _onPowerCmd
-        command: ["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set performance; fi"]
+        command: ["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then f=${XDG_RUNTIME_DIR:-/tmp}/yemi-gamemode-power; [ -e $f ] || powerprofilesctl get > $f; powerprofilesctl set performance; fi"] // YEMI-Shell: the power mode before is kept
         stderr: SplitParser {
             onRead: line => console.warn("GameMode enable (power profile) error: " + line)
         }
@@ -62,7 +62,7 @@ Singleton {
     }
     Process {
         id: _offPowerCmd
-        command: ["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then powerprofilesctl set balanced; fi"]
+        command: ["sh", "-c", "if systemctl -q is-active power-profiles-daemon; then f=${XDG_RUNTIME_DIR:-/tmp}/yemi-gamemode-power; p=$(cat $f 2>/dev/null); rm -f $f; powerprofilesctl set ${p:-balanced}; fi"]
         stderr: SplitParser {
             onRead: line => console.warn("GameMode disable (power profile) error: " + line)
         }

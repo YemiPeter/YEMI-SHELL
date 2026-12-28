@@ -13,6 +13,7 @@ import qs.qi.ui.topbar.statusarea.notifcenter
 import "../../modules/pill/Singletons" as PillS
 import "../../modules/island/services" as IslandSvc
 import "../../singletons" as QsSingletons
+import "dnd"
 
 Scope {
     id: root
@@ -26,7 +27,7 @@ Scope {
         target: root.enabled ? PillS.Notifs : null
         function onReceived(notification) {
             NotifService.receive(notification)
-            if (!NotifService.dndEnabled && ShellConfig.options.topbar.notchVisible)
+            if (NotifService.passesDnd(notification) && ShellConfig.options.topbar.notchVisible)
                 NotchState.notifyIncoming(notification.appName, notification.summary, notification.appIcon)
         }
     }
@@ -40,6 +41,8 @@ Scope {
         target: root.enabled ? NotifService : null
         function onDndEnabledChanged() { if ((QsSingletons.Flags.dnd === true) !== NotifService.dndEnabled) QsSingletons.Flags.dnd = NotifService.dndEnabled }
     }
+    // Game mode is a level of it
+    GameLevel { enabled: root.enabled }
     // At start the shell's saved switch wins: NotifService restores its own when ShellConfig is ready, so
     // this runs after that too.
     function keepShellDnd() { if (root.enabled && QsSingletons.Flags.dnd === true) NotifService.dndEnabled = true }

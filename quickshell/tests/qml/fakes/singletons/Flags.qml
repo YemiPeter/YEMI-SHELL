@@ -5,6 +5,7 @@ import Quickshell
 Singleton {
     property real uiScale: 1
     property bool dnd: false
+    property string dndLevel: "dnd"
     property string barStyle: "island"
     property bool islandGlass: true
     property bool islandDashboard: false
