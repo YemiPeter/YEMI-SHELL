@@ -216,6 +216,10 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       are built), and a Settings switch for it.
 - [ ] **Later (owner, 2026-12-26): the edit key appears on its own** when the pointer goes up to the open island's top
       right corner, instead of always showing (`qi/yemi/notchdesign/DesignKey.qml`).
+- [ ] **Settings: a smart way to switch between the app view and the desktop view** (owner, 2026-12-28: "Keep a system reminder when
+      building settings. I'll put a smart way to switch between App tab and desktop."). App view: Alt+Tab (`modules/altswitcher`).
+      Desktop view: Mission Control (`qi/workspaceoverview`). The owner designs how it works: wait for it, then build the row. No
+      setting exists yet. The keys belong to the same question (Mission Control has none).
 - [ ] **Settings redesign: a way to pick the design for everything that was built in two or three looks** (owner,
       2026-12-26: "for everything I make three or two, keep a reminder that we visit it later when we are working on
       the settings"). Every one below is already a saved setting; Settings only needs the buttons. Keep adding to this
