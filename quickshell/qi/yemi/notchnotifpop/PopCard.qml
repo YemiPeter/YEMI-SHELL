@@ -52,7 +52,7 @@ Item {
     readonly property bool canReply: !card.code && !!card.live && card.live.hasInlineReply === true
     readonly property var acts: P.buttons(card.live ? card.live.actions : null)
     readonly property real pad: 14 * u
-    implicitHeight: pad * 2 + head.height + 8 * u + (card.code ? codeText.implicitHeight + 4 * u : 0) + (words.visible ? words.implicitHeight + 12 * u : 4 * u) + (card.progress >= 0 ? 14 * u : 0) + 30 * u
+    implicitHeight: pad * 2 + head.height + 8 * u + (card.code ? codeText.implicitHeight + 4 * u : 0) + (words.text !== "" ? words.implicitHeight + 12 * u : 4 * u) + (card.progress >= 0 ? 14 * u : 0) + 30 * u
 
     function open() {
         const a = P.opener(card.live ? card.live.actions : null);

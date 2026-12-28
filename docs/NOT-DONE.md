@@ -129,6 +129,22 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   (`Motion.isleOpenResponse` 0.46, `isleWidthResponse` 0.38, damping 0.86). Card 2's moving pictures keep running while
   the Settings window is open (~39% of a core there; not the island lag: pausing Settings did not change Hyprland).
   Plan: stop the endless idle redraws, firmer morph springs, card 2 pictures only while the window is in front.
+- **A squiggle just before a notification opens the island (2026-12-28, owner; mostly fixed, one part open):** measured frame by
+  frame in a copy of the shell on an invisible screen. Causes: (1) the card loads late and had no size until then, so the island
+  thinned to an empty strip (23 px high, 420 wide) and only then dropped down; (2) a squeeze and a bump played first; (3) the 14
+  hidden resting faces, the hidden charging/timer liquids and the hidden rim were laid out again on every frame. Fixed (patches
+  pillhiddenfaces, rimhidden, notifguess, notifmorph). Message to finished card: 1.2 to 1.8 s before, 0.33 to 0.53 s after, height
+  only grows. **Still open:** the first 5 or 6 frames take 40 to 115 ms each (8 ms would be smooth at 120 Hz). Suspects, not
+  proven: the notification centre rebuilding its hidden list on arrival (about 40 to 80 ms once), the hidden dashboard following
+  the pill's size, card loading. The QML engine's memory clean-up takes about 0.3 s in small steps and can land on a morph too.
+  Tried: holding back the hidden notification list until the morph is over. Two runs each: no clear gain on the second message
+  (288, 421 ms without; 364, 465 ms with), perhaps some on the first (828, 879 ms; 658, 626 ms). Not put in.
+- **Quickshell uses a lot of RAM (2026-12-28, owner asked; cause only partly known):** live, 12 min after start: about 770 MB (it was
+  316 MB on 2026-12-22). In a copy at rest, one run each, RAM plus swap: an empty Quickshell window 104 MB, our shell 421 MB. Not
+  the cause: preparing panels early (off: 434 MB), the notification centre loaded ahead (off: 467 MB). Returning freed memory at once
+  (jemalloc `dirty_decay_ms:0`, two arenas) gave 375 MB, within reach of the noise. The live shell holds 200 to 350 MB more than the
+  copy; why is **not known**. Next: log the live figure over a day (growing or flat?), then switch parts off one by one. Count swap
+  too (`SwapPss`), and do not run test copies side by side on this 7.4 GB machine: they push the live shell into swap.
 - **Settings → Dynamic Island, Gestures and Contextual icons (2026-12-26, the owner's design):** rosa's "Navigation &
   Favorites" became "Gestures": one switch, Swipe between pages (rosa's `navigationGestures`: with the island open, a
   two-finger touchpad swipe flips Home → File tray → Extensions), kept for others and turned off for the owner. Rosa's
