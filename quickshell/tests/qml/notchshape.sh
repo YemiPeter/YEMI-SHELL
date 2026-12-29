@@ -41,7 +41,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test: every frame is set by han
     }
     Item { id: eye; x: 700; y: 0; width: 520; height: 130; ShaderEffectSource { id: shot; sourceItem: stage; anchors.fill: parent; live: true; sourceRect: Qt.rect(700 - stage.x, -stage.y, 520, 130) } z: -1 }
     FrameAnimation { running: true; onTriggered: { probe.film.push(surface.width); probe.gaps.push(stage.gap); if (probe.film.length > 900) { probe.film = []; probe.gaps = [] } } }
-    Timer { interval: 3600; running: true; onTriggered: { const f = QsSingletons.Flags; f.islandTime = false; f.islandRestCharge = "off"; f.islandRestLow = "off"; QsSvc.PowerAlerts.fake(64, 0); quiet.start() } }
+    Timer { interval: 3600; running: true; onTriggered: { const f = QsSingletons.Flags; f.islandTime = false; QsSvc.PowerAlerts.fake(64, 0); quiet.start() } }
     Timer { id: quiet; interval: 900; onTriggered: { win.hub.dismiss(); flip.end(); probe.plan(); probe.step() } }
     Timer { id: second; interval: 1100; onTriggered: { const v = probe.film, w = [...new Set(v)]; if (w.length < 12) probe.bad.push("by itself: only " + w.length + " widths: " + w); const g = new Set(probe.gaps).size; if (g < 6) probe.bad.push("by itself: it comes away from the edge in " + g + " steps"); if (v.some((x, i) => i && x > v[i - 1])) probe.bad.push("by itself: not one way"); if (surface.width !== 196) probe.bad.push("by itself: ends at " + surface.width)
         NativeSettings.SettingsPreferences.accessibility.reduceMotion = true; probe.film = []; IslandConfig.setStyle("surfaceMode", "notch"); last.start() } }

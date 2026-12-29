@@ -6,7 +6,7 @@
 #  - every switch on the page changes its own setting, once per press, and back;
 #  - every row with an arrow opens its page, says what is picked, and Back returns to the page it came from;
 #  - the pages behind the rows: date and clock, designs, fonts, colours, the buttons of the controls;
-#  - the island's page has one row more, Face: what happens, steps, seconds, play, repeat, expressions;
+#  - the battery's messages are behind a row of the island's page; the bot's own page: what happens, steps, seconds, play, repeat, expressions;
 #  - the search finds the rows, and the other desktop styles have no Menu Bar, no Face and no section title.
 # SHOT=<dir> saves pictures (with the colours of your wallpaper, read only).
 #   bash quickshell/tests/qml/barpage.sh        exit 0 = pass
@@ -68,7 +68,7 @@ ShellRoot {
     property var kept: null
 
     property var steps: [].concat([
-        [() => win.initialized && has("yemiFace"), () => { is("opens at", win.route, "island"); is("the section", sidebar(), ["Dynamic Island", "Menu Bar"]); is("first in the list", list.sidebar[0].id, "island")
+        [() => win.initialized && has("batteryLink"), () => { is("opens at", win.route, "island"); is("the section", sidebar(), ["Dynamic Island", "Bot", "Menu Bar"]); is("first in the list", list.sidebar[0].id, "island")
             is("its title", get("firstSection").text, "Bar & Island"); is("the page that held both", list.page("bar-island"), null)
             var t = get("firstSection"), first = text(win.contentItem, "Dynamic Island"); if (t.mapToItem(null, 0, 0).y + t.height > first.mapToItem(null, 0, 0).y + 2) bad.push("the title is not above the section")
             tc.mouseClick(t) }],
@@ -97,9 +97,15 @@ ShellRoot {
         [[20, () => { fl.barClock = "plain" }]], picks(...C.FONTS.map(f => ["barFont-" + f.key, () => fl.barClockFont, f.key])), [
         [20, () => { is("no note", has("onIslandNote"), false); fl.islandRestClock = "day"; fl.islandTime = true }], [60, () => { get("onIslandNote"); win.navigate("menubar") }],
         [80, () => { is("the time is on the island", value("barDateTime"), "On the island"); fl.islandTime = false }], [60, () => { is("and back", value("barDateTime"), "No pill"); win.navigate("island") }]],
-        // ── the face, a row on the island's page ──
-        [[80, () => {}]], opens("faceLink", "island-face", "island"), [
-        [20, () => win.navigate("island-face")],
+        // ── the battery's messages, behind a row of the island's page ──
+        [[80, () => is("the levels", value("batteryLink"), "50%, 20%, 10%, 5%")]], opens("batteryLink", "island-battery", "island"), [[20, () => win.navigate("island-battery")], [60, () => {}]],
+        flips("onPlug", () => fl.batteryOnPlug), flips("onUnplug", () => fl.batteryOnUnplug), flips("onFull", () => fl.batteryOnFull),
+        picks(["level-50", () => fl.batteryLevels, [20, 10, 5]], ["level-80", () => fl.batteryLevels, [80, 20, 10, 5]], ["level-5", () => fl.batteryLevels, [80, 20, 10, 5]]), [
+        [20, () => { press("level-30") }], [1700, () => { is("the sample", [get("sampleFlip").say.title, get("sampleFlip").say.value, get("sampleIsland").height > 70], ["30% Battery", "30%", true]) }], ["battery"],
+        [() => get("sampleIsland").height <= 36, () => { is("the sample closes", get("sampleIsland").width, 196); fl.batteryLevels = [50, 20, 10, 5]; win.navigate("island") }],
+        // ── the bot: a page of its own in the sidebar ──
+        [80, () => { is("no row for the face on the island's page", has("faceLink"), false); tc.mouseClick(text(win.contentItem, "Bot")) }], [80, () => is("a press on Bot", win.route, "bot")]],
+        flips("botShown", () => fl.islandBot), [
         [200, () => { var p = get("faceScripts"); p.front = false; is("the face behind other windows", get("bigFace").moving, false); p.front = true; is("the face in front", get("bigFace").moving, true); is("steps", script.nothing.steps.length > 0, true); is("the big face", get("bigFace").mood, script[F.EVENTS[0][0]].steps[0][0]); press("event-timer") }],
         [60, () => { is("first step chosen", get("step-0").on, true); is("the big face", get("bigFace").mood, script.timer.steps[0][0]); press("face-star") }],
         [60, () => { is("expression", script.timer.steps[0][0], "star"); is("the big face", get("bigFace").mood, "star"); kept = script.timer.steps[0][1]; press("more") }],
@@ -112,17 +118,17 @@ ShellRoot {
         [60, () => { is("one left", script.timer.steps.length, 1); is("the last one stays", get("remove").enabled, false); is("it cannot be shorter", get("less").enabled, false); press("event-nothing") }],
         [60, () => { is("another event", get("bigFace").mood, script.nothing.steps[0][0]); is("only what was changed is kept", Object.keys(fl.islandFaceScripts), ["timer"]) }],
         // ── the search ──
-        [20, () => { is("search", [["open apps", "menubar"], ["animated buttons", "menubar"], ["flip tiles", "bar-datetime"], ["your own colour", "bar-colours"], ["what the face does", "island"], ["capsule", "island"]].map(s => list.search(s[0]).some(r => r.id === s[1])), [true, true, true, true, true, true])
+        [20, () => { is("search", [["open apps", "menubar"], ["animated buttons", "menubar"], ["flip tiles", "bar-datetime"], ["your own colour", "bar-colours"], ["bot on the island", "bot"], ["capsule", "island"]].map(s => list.search(s[0]).some(r => r.id === s[1])), [true, true, true, true, true, true])
             win.choose({ id: "menubar", term: "Animated buttons" }) }],
         [260, () => { is("a found row's page", win.route, "menubar"); is("it is marked", get("barAnimated").activeFocus, true); var s = text(win.contentItem, "Bar & Island").parent; while (s && s.query === undefined) s = s.parent; kept = s; if (s) s.query = "wifi" }],
         [60, () => { is("the title while searching", has("firstSection"), false); if (kept) kept.query = "" }],
         // ── the other desktop styles have no bar ──
-        [20, () => { fl.barStyle = "island" }], [() => !list.page("menubar"), () => { is("no bar pages", ["menubar", "bar-controls", "bar-datetime", "bar-colours", "island-face"].filter(id => list.page(id)), []); is("the section alone", [sidebar(), list.firstSection], [["Dynamic Island"], ""]); win.navigate("island") }],
-        [80, () => { is("the island's page there", win.route, "island"); is("no face", has("yemiFace"), false); is("no title", has("firstSection"), false) }], ["island-style"],
+        [20, () => { fl.barStyle = "island" }], [() => !list.page("menubar"), () => { is("no bar pages", ["menubar", "bar-controls", "bar-datetime", "bar-colours", "bot"].filter(id => list.page(id)), []); is("the section alone", [sidebar(), list.firstSection], [["Dynamic Island"], ""]); win.navigate("island") }],
+        [80, () => { is("the island's page there", win.route, "island"); is("the battery there too", has("batteryLink"), true); is("no title", has("firstSection"), false) }], ["island-style"],
         // the tiles themselves, pressed: each saves the name the shell knows (Mac once saved "yemi-shell", and the pill came up)
         [60, () => style("Pill")], [60, () => { is("the Pill tile", fl.barStyle, "pill"); style("Dynamic Island") }], [60, () => { is("the Dynamic Island tile", fl.barStyle, "island"); style("Mac") }],
         [60, () => { is("the Mac tile", fl.barStyle, "mac"); is("the Mac tile is lit", get("yemiBarStyle").current, "mac") }],
-        [() => !!list.page("menubar"), () => is("and back", sidebar(), ["Dynamic Island", "Menu Bar"])]])
+        [() => !!list.page("menubar"), () => is("and back", sidebar(), ["Dynamic Island", "Bot", "Menu Bar"])]])
     property int step: 0
     property int waited: 0
     Timer { id: run; interval: 700; running: true; onTriggered: {

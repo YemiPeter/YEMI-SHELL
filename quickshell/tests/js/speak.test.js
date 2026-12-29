@@ -21,7 +21,7 @@ test("the network in plain words", () => {
 });
 test("the charger and a low battery", () => {
     assert.deepStrictEqual([S.charger("plugged", 64), S.charger("plugged", 100), S.charger("unplugged", 63.6), S.charger("full", 99)].map(S.words), ["Charging 64%", "Fully charged", "On battery 64%", "Fully charged"]);
-    assert.strictEqual(S.low(5, 5), null); assert.strictEqual(S.words(S.empty(5)), "Plug in now 5%"); assert.strictEqual(S.words(S.low(10, 9)), "Battery low 9%");
+    assert.strictEqual(S.low(5, 5), null); assert.strictEqual(S.words(S.empty(5)), "Plug in now 5%"); assert.strictEqual(S.words(S.low(10, 9)), "Battery low 9%"); assert.strictEqual(S.words(S.low(50, 50)), "Battery 50%"); assert.ok(!S.urgent(S.low(50, 50)) && S.urgent(S.low(20, 20)));
 });
 test("the billboard: two times, three for a low battery, once while others wait; long words take longer to go", () => {
     assert.deepStrictEqual([S.device(buds, true), S.low(20, 20), S.empty(5)].map(x => [S.times(x, false), S.times(x, true)]), [[2, 1], [3, 3], [3, 3]]);

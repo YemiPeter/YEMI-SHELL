@@ -40,4 +40,4 @@ function edge(t, i) { return 90 * (1 - out((t - 0.62 - 0.12 * i) / 0.4) + io((t 
 // The bot's face meanwhile: `own` before and after, `at` while the message comes, glad when it is back.
 function mood(t, own, at) { return t < 0.05 || t >= END - 0.25 ? own : t < BACK - 0.2 ? at : "happy"; }
 // The colours of the owner's pictures: ink for the number, tone for the battery's level, back for its empty part when it is small.
-var TONES = { charge: { tone: "#34d15a", ink: "#34d15a", back: "#46464a" }, low: { tone: "#ff5d63", ink: "#ff7479", back: "#6d4648" }, plain: { tone: "#e8e8ec", ink: "#e8e8ec", back: "#46464a" } };
+var TONES = { charge: { tone: "#34d15a", ink: "#34d15a", back: "#46464a" }, low: { tone: "#ff5d63", ink: "#ff7479", back: "#6d4648" }, mid: { tone: "#ffb340", ink: "#ffc163", back: "#66553a" }, plain: { tone: "#e8e8ec", ink: "#e8e8ec", back: "#46464a" } };

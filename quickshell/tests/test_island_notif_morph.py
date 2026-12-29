@@ -17,7 +17,7 @@ class NotifMorph(unittest.TestCase):
         self.assertNotIn("h: pill.height\n", s)
 
     def test_hidden_liquids_and_rim_draw_nothing(self):
-        for f in ("yemi/notchrest/ChargeBack.qml", "yemi/notchrest/TimerBack.qml"):
+        for f in ("yemi/notchrest/TimerBack.qml",):
             for line in re.findall(r"PathPolyline \{ path:.*", read(f)):
                 self.assertIn(".visible", line, f)
         self.assertIn("if (!rim.alive) return [];", read("rosa/overlays/IslandRim.qml"))

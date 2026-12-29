@@ -143,31 +143,9 @@ test("meeting: ring by default, when, the big minutes, the app from the link", (
     assert.strictEqual(X.meetApp("https://example.org/call").name, "Meeting");
 });
 
-test("charging: bolt by default, full, the time to full", () => {
-    const T = {}; vm.runInNewContext(src + "\nthis.R={CHARGES,normCharge,isFull,toFull};", T);
-    const X = T.R;
-    assert.deepStrictEqual(J(X.CHARGES), ["bolt", "battery", "ring", "liquid", "time"]);
-    assert.strictEqual(X.normCharge(undefined), "bolt");
-    assert.strictEqual(X.normCharge("chip"), "bolt");
-    assert.strictEqual(X.normCharge("liquid"), "liquid");
-    assert.strictEqual(X.normCharge("off"), "off");
-    assert.ok(X.isFull(100, false) && X.isFull(97, true) && !X.isFull(74, false));
-    assert.strictEqual(X.toFull(2280), "full in 38 min");
-    assert.strictEqual(X.toFull(3900), "full in 1 h 05");
-    assert.strictEqual(X.toFull(20), "full in 1 min");
-    assert.strictEqual(X.toFull(0), "");
-});
-
-test("low battery: 20 % on battery, red at 10 %, the time left", () => {
-    const T = {}; vm.runInNewContext(src + "\nthis.R={LOW_PCT,CRIT_PCT,isLow,lowTint,toEmpty};", T);
-    const X = T.R;
-    assert.ok(X.isLow(20, true) && X.isLow(6, true));
-    assert.ok(!X.isLow(21, true) && !X.isLow(10, false));
-    assert.strictEqual(X.lowTint(18), "#ffa94d");
-    assert.strictEqual(X.lowTint(10), "#ff6b6b");
-    assert.strictEqual(X.toEmpty(2880), "48 min left");
-    assert.strictEqual(X.toEmpty(4800), "1 h 20 left");
-    assert.strictEqual(X.toEmpty(0), "");
+test("low battery: 20 % on battery", () => {
+    const T = {}; vm.runInNewContext(src + "\nthis.R={isLow};", T);
+    assert.deepStrictEqual([T.R.isLow(20, true), T.R.isLow(21, true), T.R.isLow(9, false)], [true, false, false]);
 });
 
 test("running hot: three hot readings, cools below 78, red at 95, gauge and fan words", () => {

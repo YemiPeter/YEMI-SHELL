@@ -36,15 +36,16 @@ test("the bar and the island are two pages, each with its own pages behind its r
     assert.strictEqual(page("island").legacy, "RosaPage");
     const under = id => catalog.filter(p => p.parent === id).map(p => p.id).sort();
     assert.deepStrictEqual(under("menubar"), ["bar-colours", "bar-controls", "bar-datetime"]);
-    assert.ok(under("island").includes("island-face"));
-    for (const id of ["menubar", ...under("menubar"), "island-face"]) {
+    assert.ok(under("island").includes("island-battery") && !page("island-face"));
+    for (const id of ["menubar", ...under("menubar"), "island-battery", "bot"]) {
         const p = page(id);
         assert.ok(fs.existsSync(path.join(QI, "ui/settings/pages", p.legacy + ".qml")), id + " has no file");
         assert.ok(fs.existsSync(path.join(QI, "assets/icons/settings-png", p.icon)), id + " has no icon");
     }
     const bar = file("BarPage");
     for (const id of under("menubar")) assert.ok(bar.includes('root.navigate("' + id + '")'), id + " has no row");
-    assert.ok(file("FaceCard").includes('openPage("island-face")'));
+    assert.ok(file("BatteryTimerCard").includes('openPage("island-battery")'));
+    assert.ok(!page("bot").parent, "the bot has a page of its own");
 });
 
 test("the search finds every row of the bar's page by its name", () => {
@@ -54,14 +55,14 @@ test("the search finds every row of the bar's page by its name", () => {
     assert.deepStrictEqual(page("bar-colours").terms, plain(B.COLOURS).map(c => c.label));
     const Panel = load("barpanel.js", path.join(QI, "yemi/barpanel"));
     assert.deepStrictEqual(page("bar-controls").terms, plain(Panel.BUTTONS).map(b => b.name));
-    assert.ok(page("island").terms.includes("What the face does"));
+    assert.ok(page("island").terms.includes("Battery messages"));
 });
 
 test("the sidebar: one section with the island and the bar, first, and no page twice", () => {
     const src = fs.readFileSync(path.join(QI, "services/SettingsCatalog.qml"), "utf8");
     const at = src.indexOf("readonly property var groups:[");
     const groups = src.slice(at, src.indexOf("\n ]", at)).match(/\[[^\[\]]*\]/g).map(g => g.match(/'[^']+'/g).map(w => w.slice(1, -1)));
-    assert.deepStrictEqual(groups[0], ["island", "menubar"]);
+    assert.deepStrictEqual(groups[0], ["island", "bot", "menubar"]);
     const all = groups.flat();
     assert.strictEqual(new Set(all).size, all.length);
 });

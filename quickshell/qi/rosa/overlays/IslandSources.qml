@@ -11,6 +11,7 @@ import qs.qi.rosa.services
 import qs.services as QsSvc
 import "../../yemi/notchevents" as NotchEventsMem
 import "../../yemi/notchevents/notchevents.js" as NotchEventsJs
+import "../../../singletons" as QsSingletons
 
 Scope {
     id: src
@@ -210,12 +211,13 @@ Scope {
     Connections {
         target: QsSvc.PowerAlerts
         function onPlugChanged(plugged) {
-            if (!plugged && QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: flip: the charger going in shows here too; the rest the bar says
-            const pw = QsSvc.PowerAlerts;
+            const pw = QsSvc.PowerAlerts; // YEMI-Shell: flip; YEMI-Shell: battery picks: what shows is picked in Settings; the bar says it as well
+            if (!(plugged ? QsSingletons.Flags.batteryOnPlug : QsSingletons.Flags.batteryOnUnplug)) return;
+            if (!plugged && pw.low) return; // the low battery message comes in its place
             src.hub.flash("power", "", pw.pct + "%", pw.pct / 100, true);
         }
         function onFullyCharged() {
-            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it
+            if (!QsSingletons.Flags.batteryOnFull) return;
             const pw = QsSvc.PowerAlerts;
             src.hub.flash("power", "", pw.pct + "%", 1, true);
         }

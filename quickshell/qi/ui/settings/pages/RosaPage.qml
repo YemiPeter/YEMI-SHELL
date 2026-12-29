@@ -42,11 +42,9 @@ ContentPage {
     YemiCards.ChooseIslandCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
     // YEMI-Shell: date and time, on the bar or on the island (Mac style: the only one with a bar beside the island)
     YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac" }
-    // YEMI-Shell: the face it rests with (Mac style): its page is behind this row
-    YemiCards.FaceCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac"; onOpenPage: page => root.navigate(page) }
     // YEMI-Shell: every closed-island design, with pictures
     YemiCards.IslandDesignsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }
-    YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }
+    YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn; onOpenPage: page => root.navigate(page) }
     YemiCards.PopupsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs }
     // YEMI-Shell: cards dropped (owner, 2026-12-26): Media color, Command Center, Automatic hiding
     // YEMI-Shell: workspaces card (card 3, the owner's design)

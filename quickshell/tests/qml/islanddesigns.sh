@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Settings → Dynamic Island, "Island designs" (qi/yemi/settingspages/IslandDesignsCard.qml; owner's pick, 2026-12-27: a list
-# that opens), against stand-in settings: 16 lines each with a picture; a tap opens one line at a time; a tap on a picture
+# that opens), against stand-in settings: 14 lines each with a picture; a tap opens one line at a time; a tap on a picture
 # writes that setting only; Off is written and shown (a notification has none); every design of every line draws; closed
 # lines let their design go and keep a still picture; the open line moves only while the window is in front.
 # Also checks the page uses the card. SHOT=<dir> saves pictures.

@@ -6,66 +6,24 @@ const { load } = require("./load.js");
 const F = load("faces.js", path.resolve(__dirname, "../../qi/yemi/notchface"));
 const plain = x => JSON.parse(JSON.stringify(x));
 
-test("28 expressions, every one made of drawings that exist", () => {
+test("28 expressions, each with a name; one that is not known is calm", () => {
     assert.strictEqual(F.FACES.length, 28);
     assert.strictEqual(new Set(F.FACES.map(f => f[0])).size, 28);
-    for (const [id, name, eyes, mouth, , , extra] of F.FACES) {
-        assert.ok(F.EYES[eyes] && F.MOUTHS[mouth] && (!extra || F.EXTRAS[extra]) && name, id);
-        for (const part of F.parts(id)) for (const l of part.lines) assert.match(l.d, /^M[-0-9., MLHVQCAZmlhvqcaz]+$/, id);
-    }
-    assert.strictEqual(F.parts("calm").length, 3);
-    assert.strictEqual(F.parts("cry").length, 5);                     // and two tears
+    for (const [id, name] of F.FACES) { assert.ok(name && F.known(id), id); assert.deepStrictEqual(plain(F.face(id)), { id, name }); }
+    assert.deepStrictEqual(plain(F.face("left")), { id: "left", name: "Looking left" });
     assert.strictEqual(F.face("no such face").id, "calm");
 });
 
-test("a drawing says its colour, what is filled, and which eye is turned round", () => {
-    const l = plain(F.lines("M0 0H4|#M1 1Z|@M2 2Z|!M3 3H9|!M3 3Z|?M4 4H5"));
-    assert.deepStrictEqual(l.map(x => x.tone + (x.full ? "+" : "")), ["ink", "ink+", "pink+", "blue", "blue+", "red"]);
-    assert.strictEqual(l[1].d, "M1 1Z");
-    assert.deepStrictEqual(plain(F.parts("sly").map(p => p.flip)), [false, true, false]);
-    assert.deepStrictEqual(plain(F.parts("calm").map(p => p.flip)), [false, false, false]);
+test("a drawing says its colour and what is filled", () => {
+    const l = plain(F.lines("M0 0H4|#M1 1Z|@M2 2Z|~#M3 3H9"));
+    assert.deepStrictEqual(l.map(x => x.tone + (x.full ? "+" : "")), ["ink", "ink+", "pink+", "ink+"]);
+    assert.deepStrictEqual(l.map(x => x.d), ["M0 0H4", "M1 1Z", "M2 2Z", "M3 3H9"]);
 });
 
-test("the eyes sit left and right, and all of it moves over when the face looks aside", () => {
-    assert.deepStrictEqual(plain(F.parts("happy").map(p => [p.x, p.y])), [[-21, -4], [21, -4], [0, 0]]);
-    assert.deepStrictEqual(plain(F.parts("right").map(p => p.x)), [-17, 25, 4]);
-    assert.deepStrictEqual(plain(F.parts("left").map(p => p.x)), [-25, 17, -4]);
-});
-
-test("every movement comes round to where it began and stays small", () => {
-    const period = { nod: 2.4, breathe: 3.6, hop: 0.7, puff: 1.5, quiver: 0.2, look: 5, beat: 1.1, drip: 1.6, drip2: 1.6, rise: 2.8, rise2: 2.8 };
-    for (const [k, p] of Object.entries(period)) {
-        const a = F.move(k, 0.31 * p), b = F.move(k, 1.31 * p);
-        for (const key of Object.keys(a)) assert.ok(Math.abs(a[key] - b[key]) < 1e-6, k + " " + key);
-        for (let t = 0; t < p; t += p / 50) { const m = F.move(k, t); assert.ok(Math.abs(m.x) <= 3.01 && Math.abs(m.y) <= 5.01 && m.w > 0.29 && m.w <= 1.2 && m.show >= 0 && m.show <= 1, k + " " + t); }
-    }
-    assert.strictEqual(F.move("spin", 0.9).turn, -180);
-    assert.ok(F.move("nod", 1.2).y > 0.8 && F.move("nod", 0).y === -0.5);
-    assert.ok(F.move("look", 2.4).x < -2.5 && F.move("look", 3.8).x > 2.5 && F.move("look", 1).x === 0);
-    assert.deepStrictEqual(plain(F.move("", 3)), { x: 0, y: 0, w: 1, h: 1, turn: 0, show: 1 });
-});
-
-test("eyes blink every 4.6 seconds; lines, hearts and stars do not; a still picture never moves", () => {
-    const eye = id => F.parts(id)[0], shut = 4.6 * 0.97;
-    assert.ok(F.pose(eye("blank"), shut, 1).h < 0.1);
-    assert.strictEqual(F.pose(eye("blank"), 2, 1).h, 1);
-    assert.strictEqual(F.pose(eye("calm"), shut, 1).h, 1);
-    for (const id of ["blank", "happy", "cry", "dizzy"]) for (const p of F.parts(id)) assert.deepStrictEqual(plain(F.pose(p, -1, 1)), { x: 0, y: 0, w: 1, h: 1, turn: 0, show: 1 });
-});
-
-test("while one expression makes way for the next the eyes are shut", () => {
-    const [eye, , mouth, tear] = F.parts("cry");
-    assert.ok(F.pose(eye, -1, 0).h < 0.07 && F.pose(eye, -1, 0).w === 1);
-    assert.deepStrictEqual([F.pose(mouth, -1, 0).w, F.pose(mouth, -1, 0).h], [0.5, 0.3]);
-    assert.strictEqual(F.pose(tear, -1, 0).w, 0);
-});
-
-test("a calm face is drawn a few times a second, a busy one as often as it needs", () => {
-    const rate = id => { const p = F.parts(id); let n = 0, t = 0; while (t < 30) { t += F.wait(p, t, 0.88) / 1000; n++; } return n / 30; };
-    assert.ok(rate("calm") > 3 && rate("calm") < 10, "calm " + rate("calm"));
-    assert.ok(rate("happy") > 20, "happy " + rate("happy"));
-    assert.strictEqual(F.wait(F.parts("blank"), 0.2, 0.88), 1000);     // between two glances nothing moves
-    assert.ok(F.wait(F.parts("blank"), 4.6 * 0.94, 0.88) <= 32);       // a blink is caught from its start
+test("the eyes blink every 4.6 seconds", () => {
+    assert.strictEqual(F.lid(1), 1);
+    assert.ok(Math.abs(F.lid(4.6 * 0.97) - 0.08) < 1e-6);
+    assert.ok(Math.abs(F.lid(4.6 * 1.97) - 0.08) < 1e-6);
 });
 
 test("a script from the settings file is made safe", () => {

@@ -1,4 +1,4 @@
-// YEMI-Shell: Settings → Dynamic Island → Face (owner's drawing, 2026-12-28; docs/BAR.md): what the island's face does when
+// YEMI-Shell: Settings → Bot (owner's drawing, 2026-12-28; docs/BAR.md): what the bot does when
 // something happens. Pick what happens, then its steps: an expression and how long it lasts. Play shows the whole script above.
 // Everything is kept at once (Flags.islandFaceScripts). Logic, expressions and starting scripts: qi/yemi/notchface/faces.js.
 import QtQuick
@@ -6,7 +6,8 @@ import QtQuick.Layouts
 import QtQuick.Shapes
 import "../../../look" as Look
 import "../../../singletons" as QsSingletons
-import "../notchface" as Face
+import "../notchbot" as Bot
+import "../notchbot/bot.js" as B
 import "../notchface/faces.js" as F
 
 ColumnLayout {
@@ -47,7 +48,7 @@ ColumnLayout {
             GradientStop { position: 0; color: Qt.darker(page.lk.accent, 2.4) } GradientStop { position: 1; color: Qt.darker(page.lk.accent, 3.6) } }
         Rectangle {
             anchors.centerIn: parent; width: Math.min(400, parent.width * 0.92); height: 122; radius: 61; color: page.lk.stage
-            Face.FaceView { objectName: "bigFace"; anchors.centerIn: parent; width: Math.min(270, parent.width - 60); height: 92; mood: page.chosen[0]; moving: page.front }
+            Bot.BotFace { objectName: "bigFace"; anchors.centerIn: parent; unit: 118 / B.TALL; mood: page.chosen[0]; moving: page.front }
         }
     }
 
@@ -64,7 +65,7 @@ ColumnLayout {
         }
         Head {
             Layout.topMargin: 8
-            label: "The face does this"
+            label: "The bot does this"
             Look.Key { objectName: "repeat"; label: "Repeat"; lit: page.script.loop; Accessible.role: Accessible.CheckBox; onPressed: page.change(F.repeat(page.script, !page.script.loop)) }
             Look.Key { objectName: "play"; label: page.playing ? "Stop" : "Play"; lit: true; onPressed: page.playing ? page.stop() : page.play(0) }
         }
@@ -88,7 +89,7 @@ ColumnLayout {
                         activeFocusOnTab: true
                         Accessible.role: Accessible.RadioButton; Accessible.checked: tile.on
                         Accessible.name: "Step " + (tile.index + 1) + ", " + tile.name; Accessible.onPressAction: tile.pick()
-                        Face.FaceView { x: 16; y: 10; mood: tile.what[0]; moving: false }
+                        Bot.BotFace { anchors.horizontalCenter: parent.horizontalCenter; y: 4; unit: 0.8; width: implicitWidth; height: 42; mood: tile.what[0]; moving: false }
                         Name { anchors.horizontalCenter: parent.horizontalCenter; y: 48; text: tile.name }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: tile.pick() }
@@ -150,7 +151,7 @@ ColumnLayout {
                     border.width: on || activeFocus ? 2 : 0; border.color: on ? page.lk.accent : page.lk.text
                     activeFocusOnTab: true
                     Accessible.role: Accessible.RadioButton; Accessible.name: modelData[1]; Accessible.checked: on; Accessible.onPressAction: pick()
-                    Face.FaceView { anchors.horizontalCenter: parent.horizontalCenter; y: 11; mood: one.modelData[0]; start: one.index * 0.4; moving: page.front }
+                    Bot.BotFace { anchors.horizontalCenter: parent.horizontalCenter; y: 6; unit: 0.8; width: implicitWidth; height: 42; mood: one.modelData[0]; moving: page.front && (one.on || hov.hovered) }
                     Name { anchors.horizontalCenter: parent.horizontalCenter; y: 49; text: one.modelData[1]; font.weight: Font.Medium }
                     HoverHandler { id: hov; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: one.pick() }

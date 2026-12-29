@@ -366,8 +366,8 @@
    "Material",
    "Open width",
    "Open height",
-   "What the face does",
    "Island designs",
+   "Battery messages",
    "Battery next to the clock",
    "Smart battery",
    "Red last 10 seconds",
@@ -1057,15 +1057,31 @@
   ]
  },
  {
-  "id": "island-face",
-  "title": "Island face",
+  "id": "island-battery",
+  "title": "Battery messages",
   "icon": "../yemi/settings/island.svg",
   "parent": "island",
-  "legacy": "../../../yemi/settingspages/IslandFacePage",
-  "keywords": "dynamic island eyes mouth expression script emoji",
+  "legacy": "../../../yemi/settingspages/BatteryMessagesPage",
+  "keywords": "dynamic island low mid half battery level percent charger charging unplugged notification",
   "terms": [
+   "The charger",
+   "Plugged in",
+   "Taken out",
+   "Full",
+   "Tell me at"
+  ]
+ },
+ {
+  "id": "bot",
+  "title": "Bot",
+  "icon": "../yemi/settings/bot.svg",
+  "group": 3,
+  "legacy": "../../../yemi/settingspages/BotPage",
+  "keywords": "dynamic island face eyes mouth expression script emoji animation",
+  "terms": [
+   "Bot on the island",
    "When this happens",
-   "The face does this"
+   "The bot does this"
   ]
  }
 ]

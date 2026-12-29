@@ -496,19 +496,12 @@ PanelWindow {
         pomodoro: QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning,
         micCam: NativeSettings.MicCam.shown && IslandConfig.s("privacy"),
         progress: NativeSettings.Progress.shown,
-        hot: QsSvc.Heat.hot,
-        low: QsSingletons.Flags.islandRestLow !== "off" && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
-            && NotchRestJs.isLow(Math.round(RestUP.UPower.displayDevice.percentage * 100), RestUP.UPower.onBattery) })
+        hot: QsSvc.Heat.hot })
     // YEMI-Shell: record tall
     readonly property bool restRecord: win.hub.kind === "record" && QsSingletons.Flags.islandRestRecord !== "off" && !win.wide && !win.liftPop
     // YEMI-Shell: heat tall
     readonly property bool restHot: QsSvc.Heat.hot && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop
-    // YEMI-Shell: charge tall
-    // YEMI-Shell: low tall
-    readonly property bool restCharge: (QsSingletons.Flags.islandRestCharge !== "off" && !RestUP.UPower.onBattery
-        || QsSingletons.Flags.islandRestLow !== "off" && RestUP.UPower.onBattery && !!RestUP.UPower.displayDevice && Math.round(RestUP.UPower.displayDevice.percentage * 100) <= 20)
-        && !!RestUP.UPower.displayDevice && RestUP.UPower.displayDevice.isLaptopBattery
-        && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop
+    // (in place of YEMI-Shell: charge tall and YEMI-Shell: low tall)
     // YEMI-Shell: meeting tall
     readonly property bool restMeeting: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvc.Reminders.meeting !== null
         && (win.hub.kind === "" || win.hub.kind === "clock" || win.hub.kind === "media") && !win.wide && !win.liftPop
@@ -2361,18 +2354,7 @@ PanelWindow {
                     visible: opacity > 0.01
                     Behavior on opacity { NumberAnimation { duration: 300 } }
                 }
-                NotchRest.ChargeBack {
-                    id: chargeBack
-                    objectName: "chargeBack"
-                    anchors.fill: parent
-                    level: chargeFace.pct / 100
-                    full: chargeFace.full
-                    opacity: ((pill.chargeShown && QsSingletons.Flags.islandRestCharge === "liquid") || (pill.lowShown && QsSingletons.Flags.islandRestLow === "liquid")) && !win.wide ? 1 : 0
-                    hue: chargeFace.tint
-                    visible: opacity > 0.01
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                    readonly property var chargeFace: pill.chargeInfo
-                }
+                // YEMI-Shell: charge faces away (in place of id: chargeBack)
                 NotchRest.TimerBack {
                     id: timerBack
                     objectName: "timerBack"

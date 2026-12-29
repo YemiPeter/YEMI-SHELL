@@ -39,8 +39,8 @@ function charger(what, pct) {
     if (what === "full" || (what === "plugged" && pct >= 100)) return say("power", "battery", { name: "Fully charged" });
     return say("power", "battery", { name: what === "plugged" ? "Charging" : "On battery", value: percent(pct) });
 }
-// A low battery, at 20 and at 10 % (services/PowerAlerts.qml). 5 % is said again every minute until the charger is in (empty).
-function low(step, pct) { return step === 5 ? null : say("power", "battery", { name: "Battery low", value: percent(pct) }, 3); }
+// A low battery (services/PowerAlerts.qml); above 20 % it is only news. 5 % is said again every minute until the charger is in (empty).
+function low(step, pct) { return step === 5 ? null : step > 20 ? say("power", "battery", { name: "Battery", value: percent(pct) }) : say("power", "battery", { name: "Battery low", value: percent(pct) }, 3); }
 
 function empty(pct) { return say("power", "battery", { name: "Plug in now", value: percent(pct) }, 4); }
 
@@ -57,7 +57,7 @@ function add(list, item) {
 }
 
 // Does the bar say this, so that the island need not? Only in the Mac style and with the button there. Never a low battery: the island says
-// it too, "just for attention sake" (owner, 2026-12-29), and the charger going in (IslandSources). kind: "bt", "net", "power", "low".
+// it too, "just for attention sake" (owner, 2026-12-29), and the charger (IslandSources). kind: "bt", "net", "power", "low".
 function quiet(kind, style, button) { return style === "mac" && button && kind !== "low"; }
 
 // A low battery waits until it can be read. While the controls are open they show the rest themselves.

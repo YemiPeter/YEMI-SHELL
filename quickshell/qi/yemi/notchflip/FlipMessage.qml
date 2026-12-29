@@ -34,8 +34,8 @@ Item {
     readonly property real grow: o * keep
     readonly property real a: F.turn(t)
     readonly property real half: Math.sin(a * Math.PI / 90)          // most half way
-    property var demo: null                   // a pretend battery, for the previews: { pct, charging }
-    readonly property var say: demo ? P.message(demo.charging ? "power" : "low", { pct: demo.pct, plugged: demo.charging, toFull: 3900 }) : QsServices.PowerAlerts.message(shown)
+    property var demo: null                   // a pretend battery, for the previews: { kind, pct, plugged, full }
+    readonly property var say: demo ? P.message(demo.kind, { pct: demo.pct, step: demo.pct, plugged: demo.plugged, full: demo.full, toFull: 3240, toEmpty: demo.pct * 180 }) : QsServices.PowerAlerts.message(shown)
     readonly property real level: F.mix(shown === "low" && !say.bolt ? Math.min(1, say.level + 0.12) : say.bolt ? Math.min(0.05, say.level) : say.level, say.level, pour)
     property real pour: 1
     readonly property string mood: F.mood(t, rest ? rest.mood : "calm", say.mood)

@@ -90,7 +90,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
     }
     ShaderEffectSource { id: shot; x: 0; y: 300; width: stage.width + 40; height: stage.height + 8; sourceRect: Qt.rect(-20, 0, width, height); live: true; visible: !!Quickshell.env("SHOT") }
     FrameAnimation { running: true; onTriggered: probe.shoot() }
-    Timer { id: begin; interval: 3500; onTriggered: { probe.f.islandRestCharge = "off"; probe.f.islandRestLow = "off"; probe.f.islandRestBattery = false; probe.f.islandRestSmartBattery = false; probe.plan(); go.start() } }
+    Timer { id: begin; interval: 3500; onTriggered: { probe.f.islandRestBattery = false; probe.f.islandRestSmartBattery = false; probe.plan(); go.start() } }
     Timer { id: go; interval: 20; onTriggered: { try { probe.steps[probe.step][1]() } catch (e) { probe.bad.push(probe.steps[probe.step][0] + ": " + e) } done.start() } }
     Timer { id: done; interval: 620; onTriggered: { try { probe.steps[probe.step][2]() } catch (e) { probe.bad.push(probe.steps[probe.step][0] + ": " + e) }
         if (++probe.step < probe.steps.length) return go.start()

@@ -13,7 +13,7 @@ const D = box.D;
 const flags = read("singletons/Flags.qml");
 const listIn = (file, name) => JSON.parse(new RegExp("var " + name + " = (\\[[^\\]]*\\])").exec(read(file))[1]);
 const REST = "qi/yemi/notchrest/notchrest.js";
-const OWN = { clock: "LOOKS", music: "MUSIC", timer: "TIMERS", stopwatch: "STOPWATCHES", pomodoro: "POMODOROS", meeting: "MEETINGS", charge: "CHARGES", low: "CHARGES",
+const OWN = { clock: "LOOKS", music: "MUSIC", timer: "TIMERS", stopwatch: "STOPWATCHES", pomodoro: "POMODOROS", meeting: "MEETINGS",
               hot: "HOTS", record: "RECORDS", miccam: "MICCAMS", progress: "PROGRESSES", waiting: "WAITINGS", dnd: "DNDS", awake: "AWAKES" };
 
 test("every line offers exactly the designs the island has", () => {

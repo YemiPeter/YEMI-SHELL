@@ -4424,7 +4424,7 @@ def rosawholepage(s):
     g = '    YemiCards.GesturesCard {'
     for x in (w, c, d, g): assert s.count(x) == 1, x
     s = s.replace(c, '    YemiCards.GeneralCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs; topbar: ShellConfig.options.topbar; onOpenWeather: root.navigate("weather") }\n' + c)
-    s = s.replace(d, d + '    YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }\n'
+    s = s.replace(d, d + '    YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn; onOpenPage: page => root.navigate(page) }\n'
                   '    YemiCards.PopupsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig; prefs: Rosa.Prefs }\n')
     s = s.replace(g, '    YemiCards.CallsCard { Layout.fillWidth: true; visible: root.islandOn; config: Rosa.IslandConfig }\n'
                   '    YemiCards.OpenIslandCard { Layout.fillWidth: true; visible: root.islandOn }\n' + g)
@@ -4439,7 +4439,7 @@ def islandsearchwords(s):
     rows = d if isinstance(d, list) else next(v for v in d.values() if isinstance(v, list) and any(isinstance(r, dict) and r.get('id') == 'island' for r in v))
     row = next(r for r in rows if r.get('id') == 'island')
     want = ["Desktop style", "Show the island", "Island sounds", "Weather settings", "Choose your island", "Capsule", "Notch", "Resting look", "Opens on",
-            "Material", "Open width", "Open height", "What the face does", "Island designs", "Battery next to the clock", "Smart battery", "Red last 10 seconds", "Pop-ups",
+            "Material", "Open width", "Open height", "Island designs", "Battery messages", "Battery next to the clock", "Smart battery", "Red last 10 seconds", "Pop-ups",
             "How long they stay", "Workspace pop-up", "Calls and privacy", "Where a call shows", "Incoming calls", "Call time", "Call buttons", "Privacy dot",
             "Cards on the open island", "Swipe between pages", "Contextual icons", "Animations", "Advanced", "Position", "Reset the island"]
     old = row['terms']
@@ -4689,13 +4689,8 @@ def rosadatetimecard(s):
 patch('ui/settings/pages/RosaPage.qml', rosadatetimecard)
 
 def rosafacecard(s):
-    # the resting island's face has a page of its own (docs/BAR.md); the way to it is one row on the island's page
-    if 'YemiCards.FaceCard' in s:
-        return s
-    a = '    YemiCards.DateTimeCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac" }\n'
-    assert s.count(a) == 1, 'date and time card'
-    return s.replace(a, a + '    // YEMI-Shell: the face it rests with (Mac style): its page is behind this row\n'
-                     '    YemiCards.FaceCard { Layout.fillWidth: true; visible: QsSingletons.Flags.barStyle === "mac"; onOpenPage: page => root.navigate(page) }\n')
+    # the bot has a page of its own in the sidebar (owner, 2026-12-29): the row that led to it is gone
+    return re.sub(r'    // YEMI-Shell: the face it rests with.*\n    YemiCards\.FaceCard .*\n', '', s)
 
 patch('ui/settings/pages/RosaPage.qml', rosafacecard)
 
@@ -5041,7 +5036,7 @@ patch('settingsapp/catalog.json', bareterms)
 
 def barpages(s):
     """The list of Settings pages: Menu Bar is our own page (yemi/settingspages/BarPage.qml; the imported one is in the attic),
-    with three pages behind its rows, and the island's face has one behind a row of Dynamic Island."""
+    with three pages behind its rows; the bot has its own, and the battery's messages one behind a row of Dynamic Island."""
     import json
     pages = json.loads(s)
     def page(id, title, icon, file, keywords, terms, **more):
@@ -5056,8 +5051,11 @@ def barpages(s):
              ['Wi-Fi', 'Bluetooth', 'Display', 'Volume', 'Stay awake', 'Quiet', 'Battery'], parent='menubar'),
         page('bar-colours', 'Bar colours', bar, 'BarColoursPage', 'menu bar text icons colour color light dark',
              ['Follow the wallpaper', 'Light', 'Dark', 'Your own colour'], parent='menubar'),
-        page('island-face', 'Island face', island, 'IslandFacePage', 'dynamic island eyes mouth expression script emoji',
-             ['When this happens', 'The face does this'], parent='island')]
+        page('island-battery', 'Battery messages', island, 'BatteryMessagesPage', 'dynamic island low mid half battery level percent charger charging unplugged notification',
+             ['The charger', 'Plugged in', 'Taken out', 'Full', 'Tell me at'], parent='island'),
+        page('bot', 'Bot', '../yemi/settings/bot.svg', 'BotPage', 'dynamic island face eyes mouth expression script emoji animation',
+             ['Bot on the island', 'When this happens', 'The bot does this'], group=3)]
+    pages = [p for p in pages if p['id'] != 'island-face']          # its name until 2026-12-29
     new = {p['id']: p for p in ours}
     pages = [new.pop(p['id'], p) for p in pages] + [p for p in ours if p['id'] in new]
     return json.dumps(pages, indent=1, ensure_ascii=False) + '\n'
@@ -5705,6 +5703,46 @@ patch('rosa/overlays/IslandWindow.qml', shaped(
     ('visible: win.attachedNotch && plate.border.width > 0', 'visible: win.hang === 1 && plate.border.width > 0', 1),
     ('flatTop: win.attachedNotch // YEMI-Shell: size', 'flatTop: win.hang // YEMI-Shell: size', 1),
     ('flatTop: win.attachedNotch // YEMI-Shell: notch rim', 'flatTop: win.hang > 0.5 // YEMI-Shell: notch rim', 1)))
+
+# ── the battery (owner, 2026-12-29): the charger out shows too, as the percentage alone, and what shows is picked in Settings ──
+patch('rosa/overlays/IslandSources.qml', lambda s: s if 'YEMI-Shell: battery picks' in s else _once(_once(add_import(s, 'import "../../../singletons" as QsSingletons'),
+    '            if (!plugged && QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: flip: the charger going in shows here too; the rest the bar says\n            const pw = QsSvc.PowerAlerts;\n',
+    '            const pw = QsSvc.PowerAlerts; // YEMI-Shell: flip; YEMI-Shell: battery picks: what shows is picked in Settings; the bar says it as well\n'
+    '            if (!(plugged ? QsSingletons.Flags.batteryOnPlug : QsSingletons.Flags.batteryOnUnplug)) return;\n'
+    '            if (!plugged && pw.low) return; // the low battery message comes in its place\n', 'charger'),
+    '            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it\n            const pw = QsSvc.PowerAlerts;\n',
+    '            if (!QsSingletons.Flags.batteryOnFull) return;\n            const pw = QsSvc.PowerAlerts;\n', 'full'))
+# ── the bot has a switch of its own (Settings, Bot) ──
+patch('rosa/overlays/IslandPill.qml', lambda s: s if 'YEMI-Shell: bot switch' in s else _once(s,
+    '    readonly property bool faceUp: facePlayer.shown\n', '    readonly property bool faceUp: facePlayer.shown && QsSingletons.Flags.islandBot // YEMI-Shell: bot switch\n', 'faceUp'))
+
+# the settings of a page that is already there follow the same way
+patch('ui/settings/pages/RosaPage.qml', lambda s: s.replace('YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn }', 'YemiCards.BatteryTimerCard { Layout.fillWidth: true; visible: root.islandOn; onOpenPage: page => root.navigate(page) }'))
+# the sidebar's first section: the bot between the island and the bar (Mac style, the only one it rests in)
+patch('services/SettingsCatalog.qml', lambda s: s.replace("  ['island','menubar'],['account']", "  ['island','bot','menubar'],['account']"))
+
+# ── one design for each thing (owner, 2026-12-29): the resting island's charging and low battery designs are packed away (attic/old-charge-faces) ──
+def chargefacesaway(s):
+    if 'YEMI-Shell: charge faces away' in s: return s
+    a = s.index('    // YEMI-Shell: charge face (plugged in'); b = s.index('    // YEMI-Shell: heat face (running hot')
+    s = s[:a] + '    // YEMI-Shell: charge faces away (in place of YEMI-Shell: charge face, YEMI-Shell: charge info and YEMI-Shell: low face)\n' + s[b:]
+    a = s.index('            NotchRest.ChargeFace {\n'); b = s.index('            NotchRest.MeetingFace {\n', a)
+    s = s[:a] + s[b:]
+    s = s.replace('(pill.chargeShown || pill.lowShown) ? chargeFace.implicitWidth : ', '').replace(' : pill.lowShown ? "low"', '')
+    s = s.replace('        && !pill.lowShown && ', '        && ').replace(' && !pill.chargeShown', '').replace(' && !pill.lowShown', '')
+    assert not re.search(r'chargeShown|lowShown|chargeFace|chargeInfo', s), 'charge faces: something is left'
+    return s
+patch('rosa/overlays/IslandPill.qml', chargefacesaway)
+def chargebackaway(s):
+    if 'YEMI-Shell: charge faces away' in s: return s
+    a = s.index('                NotchRest.ChargeBack {\n'); b = s.index('                NotchRest.TimerBack {\n', a)
+    s = s[:a] + '                // YEMI-Shell: charge faces away (in place of id: chargeBack)\n' + s[b:]
+    a = s.index('    // YEMI-Shell: charge tall\n'); b = s.index('    // YEMI-Shell: meeting tall\n', a)
+    s = s[:a] + '    // (in place of YEMI-Shell: charge tall and YEMI-Shell: low tall)\n' + s[b:]
+    s, n = re.subn(r',\n        low: QsSingletons\.Flags\.islandRestLow !== "off" && [^\n]*\n[^\n]* \}\)\n', ' })\n', s)
+    assert n == 1 and not re.search(r'islandRest(Charge|Low)|chargeBack\.|restCharge', s), 'charge back: something is left'
+    return s
+patch('rosa/overlays/IslandWindow.qml', chargebackaway)
 
 # (kept last, so every change above is checked)
 if fails:

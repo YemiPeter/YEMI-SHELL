@@ -123,6 +123,11 @@ Singleton {
     property alias islandFaceScripts: adapter.islandFaceScripts
     // The date and time are on the island (true) or on the bar's right side (false), never both (modules/island/lib/style.js).
     readonly property bool islandShowsTime: Style.islandShowsTime(adapter.barStyle, adapter.islandTime, adapter.islandRestClock)
+    property alias batteryLevels: adapter.batteryLevels
+    property alias batteryOnPlug: adapter.batteryOnPlug
+    property alias batteryOnUnplug: adapter.batteryOnUnplug
+    property alias batteryOnFull: adapter.batteryOnFull
+    property alias islandBot: adapter.islandBot
     property alias islandRestBattery: adapter.islandRestBattery
     property alias islandRestSmartBattery: adapter.islandRestSmartBattery
     property alias islandRestMusic: adapter.islandRestMusic
@@ -130,8 +135,6 @@ Singleton {
     property alias islandRestStopwatch: adapter.islandRestStopwatch
     property alias islandRestPomodoro: adapter.islandRestPomodoro
     property alias islandRestMeeting: adapter.islandRestMeeting
-    property alias islandRestCharge: adapter.islandRestCharge
-    property alias islandRestLow: adapter.islandRestLow
     property alias islandRestHot: adapter.islandRestHot
     property alias islandRestRecord: adapter.islandRestRecord
     property alias islandRestMicCam: adapter.islandRestMicCam
@@ -389,6 +392,11 @@ Singleton {
             property string islandMaterial: "dynamic"
             property string islandRestClock: "twotone"
             property bool islandTime: false
+            property var batteryLevels: [50, 20, 10, 5]
+            property bool batteryOnPlug: true
+            property bool batteryOnUnplug: true
+            property bool batteryOnFull: true
+            property bool islandBot: true
             property string barClock: "twotone"
             property string barClockFont: "grotesk"
             // the Mac style's bar (docs/BAR.md): the pill behind its button, the controls button itself, the number in its
@@ -407,8 +415,6 @@ Singleton {
             property string islandRestStopwatch: "ring"
             property string islandRestPomodoro: "ring"
             property string islandRestMeeting: "ring"
-            property string islandRestCharge: "bolt"
-            property string islandRestLow: "bolt"
             property string islandRestHot: "chip"
             property string islandRestRecord: "stop"
             property string islandRestMicCam: "who"

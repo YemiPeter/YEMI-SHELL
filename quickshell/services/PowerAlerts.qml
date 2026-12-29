@@ -1,7 +1,7 @@
 pragma Singleton
 // YEMI-Shell: the island's power displays (owner, 2026-12-24). The battery as the island shows it, and
 // when to speak: plugged in or unplugged and fully charged (plugChanged, fullyCharged),
-// and the low warnings at 20, 10 and 5 % (warn(step)), once each on the way down. At 5 %
+// and the levels picked in Settings (Flags.batteryLevels; warn(step)), once each on the way down. At 5 %
 // `critical` holds the message until the laptop is plugged in, unless hidden for a minute (hideAwhile()).
 // What the island says: message(kind); how it comes: qi/yemi/notchflip.
 // Logic in qi/yemi/notchpower/notchpower.js.
@@ -12,6 +12,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import Quickshell.Services.UPower as UP   // power-profiles-daemon over D-Bus (UP.PowerProfiles)
+import "../singletons" as QsSingletons
 import "../qi/yemi/notchpower/notchpower.js" as P
 
 Singleton {
@@ -29,12 +30,14 @@ Singleton {
     readonly property real timeToEmpty: root.fakePct >= 0 ? root.fakePct * 180 : (root.dev ? root.dev.timeToEmpty : 0)
     readonly property real timeToFull: root.fakePct >= 0 ? (100 - root.fakePct) * 90 : (root.dev ? root.dev.timeToFull : 0)
     function message(kind) { return P.message(kind, { pct: root.pct, plugged: root.plugged, full: root.full, step: root.step, toFull: root.timeToFull, toEmpty: root.timeToEmpty }) }
-    readonly property int step: P.lowStep(root.pct, root.plugged, root.present)
+    readonly property int step: P.lowStep(root.pct, root.plugged, root.present, QsSingletons.Flags.batteryLevels)
 
     property int warned: 0          // the lowest step warned about in this discharge
+    property int from: 100          // the percentage this discharge began with
+    readonly property bool low: P.isLow(root.step)
     property bool hidden: false     // the 5 % message hidden for a minute
     readonly property bool critical: root.step === 5 && !root.hidden
-    // how long the island shows a warning (ms): 4 s at 20 %, 6 s at 10 % (5 % is held by `critical`)
+    // how long the island shows a warning (ms): 4 s, at 10 % 6 s (5 % is held by `critical`)
     readonly property int lowMs: P.lowLife(root.warned) || 6000
 
     readonly property int chargeMs: P.CHARGE_MS      // and the charger's message
@@ -44,19 +47,20 @@ Singleton {
     signal warn(int step)
 
     property bool ready: false
-    Timer { interval: 3000; running: true; onTriggered: { root.ready = true; root.check() } }
+    Timer { interval: 3000; running: true; onTriggered: { root.from = root.pct; root.ready = true; root.check() } }
 
     function check() {
         if (!root.ready) return;
         if (root.step === 0) { if (root.plugged) root.warned = 0; return }
-        if (P.shouldWarn(root.warned, root.step)) {
+        if (P.speaks(root.warned, root.step, root.from, root.pct)) {
             root.warned = root.step; root.warn(root.step)
             if (root.step <= 10) autoTimer.restart()   // the safety net starts counting
         }
     }
+    onPctChanged: if (root.plugged) root.from = root.pct
     onStepChanged: root.check()
     onPluggedChanged: {
-        if (root.plugged) { root.warned = 0; root.hidden = false; hideTimer.stop(); root.chose = false; autoTimer.stop() }
+        if (root.plugged) { root.from = root.pct; root.warned = 0; root.hidden = false; hideTimer.stop(); root.chose = false; autoTimer.stop() }
         if (root.ready && root.present) root.plugChanged(root.plugged);
     }
     onFullChanged: if (root.ready && root.full) root.fullyCharged()
@@ -82,11 +86,11 @@ Singleton {
         }
     }
     readonly property var mode: UP.PowerProfiles.profile
-    onModeChanged: if (root.ready && root.step > 0 && root.fakePct < 0) { root.chose = true; autoTimer.stop() }   // chosen, wherever it was
+    onModeChanged: if (root.ready && root.low && root.fakePct < 0) { root.chose = true; autoTimer.stop() }   // chosen, wherever it was
 
     // Pretend battery, for checks (tests and the ipc below): pct 0..100, plugged 0 or 1.
     function fake(pct, plugged) { root.fakePct = Math.max(0, Math.min(100, pct)); root.fakePlugged = plugged ? 1 : 0 }
-    function real() { root.fakePct = -1; root.fakePlugged = -1; root.warned = 0; root.hidden = false; root.chose = false; root.autoWould = false; autoTimer.stop() }
+    function real() { root.fakePct = -1; root.fakePlugged = -1; root.from = root.pct; root.warned = 0; root.hidden = false; root.chose = false; root.autoWould = false; autoTimer.stop() }
 
     IpcHandler {
         target: "powerAlerts"

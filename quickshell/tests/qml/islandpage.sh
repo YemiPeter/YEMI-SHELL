@@ -14,6 +14,7 @@ mkdir -p "$tmp/qi/yemi/notchevents"
 cp -r "$qs_root/look" "$tmp/look"
 cp -r "$qs_root/qi/yemi/settingspages" "$qs_root/qi/yemi/notchwidgets" "$tmp/qi/yemi/"
 cp "$qs_root/qi/yemi/islandstyle.js" "$tmp/qi/yemi/"; cp "$qs_root/qi/yemi/notchevents/notchevents.js" "$tmp/qi/yemi/notchevents/"
+mkdir -p "$tmp/qi/yemi/notchpower"; cp "$qs_root/qi/yemi/notchpower/notchpower.js" "$tmp/qi/yemi/notchpower/"
 cp -r "$here/fakes/singletons" "$tmp/singletons"
 # the stand-in starts from rosa's own defaults
 python3 - "$qs_root/qi/rosa/services/IslandConfig.qml" "$tmp/defaults.js" <<'P'
@@ -37,12 +38,13 @@ ShellRoot {
     QtObject { id: prefs; property bool sfxEnabled: false; property bool weatherEnabled: false; function set(k, v) { prefs[k] = v } }
     QtObject { id: bar; property bool notchVisible: true }
     property int weatherOpened: 0
+    property string batteryOpened: ""
     FloatingWindow {
         implicitWidth: 530; implicitHeight: 2900; color: "#17181b"
         Rectangle { id: shot; width: 530; height: 2900; color: "#17181b"
             Column { id: all; x: 22; y: 22; width: 486; spacing: 14
                 SP.GeneralCard { id: gen; width: 486; config: cfg; prefs: prefs; topbar: bar; onOpenWeather: root.weatherOpened++ }
-                SP.BatteryTimerCard { id: bat; width: 486 }
+                SP.BatteryTimerCard { id: bat; width: 486; onOpenPage: page => root.batteryOpened = page }
                 SP.PopupsCard { id: pop; width: 486; config: cfg; prefs: prefs; front: false }
                 SP.CallsCard { id: calls; width: 486; config: cfg; front: false }
                 SP.OpenIslandCard { id: cards; width: 486 }
@@ -65,6 +67,7 @@ ShellRoot {
             cfg.setStyle("dashboardEnabled", false); want("show the island on", changes(() => sw(gen, "Show the island")), "dashboardEnabled,enabled");
             sw(gen, "Island sounds"); if (!prefs.sfxEnabled) bad.push("sounds not on");
             tap(find(gen, "weatherLink"), "weather"); if (root.weatherOpened !== 1) bad.push("weather settings did not open");
+            tap(find(bat, "batteryLink"), "battery messages"); if (root.batteryOpened !== "island-battery") bad.push("battery messages did not open: " + root.batteryOpened);
             for (var p of [["Battery next to the clock", "islandRestBattery"], ["Smart battery", "islandRestSmartBattery"], ["Red last 10 seconds", "islandRestTimerUrgent"]]) {
                 var was = S.Flags[p[1]]; sw(bat, p[0]); if (S.Flags[p[1]] === was) bad.push(p[0] + " did not switch") } },
         () => { for (var e of P.events()) { var t = find(pop, "event-" + e.id); if (!t) { bad.push("no tile " + e.id); continue }

@@ -4,7 +4,7 @@
 # notch and the capsule at the same time. The battery is a pretend one (PowerAlerts.fake).
 #  - each of the four flips: on every frame the outline stays in its place and only grows, to exactly the middle size, and shrinks back; the
 #    battery is at the left and the number at the right, all of it inside; the bot is away meanwhile and back at the end; then nothing is left;
-#  - the charger going in shows, going out does not (the bar says it); plugged in while it warns: it turns green where it is;
+#  - the charger going in shows, and going out, as the percentage alone; 50 % too; switched off in Settings they do not; plugged in while it warns: it turns green where it is;
 #  - 5 % stays, lets a volume change by and comes back; a press opens Home and hides it;
 #  - the dashboard takes the island at once; with something else on the island that is what comes back, not the bot; no movement: there at once.
 # SHOT=<dir> saves pictures; ONLY=notch runs one of the two, PART=flips or rules one half. Without KWin the test is skipped.
@@ -54,14 +54,18 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
         function add(n, go, until, check) { steps.push([n, go, until, check || (() => {})]) }
         function held() { return flip.t >= 3 && flip.t < 3.5 && flip.pour === 1 } function gone() { return !flip.up && since > 300 }
         function plan() {
-            add("at rest", () => { pa.fake(64, 0) }, () => since > 700, () => { rest("at rest"); snap("rest") })
+            add("at rest", () => { QsSingletons.Flags.batteryOnUnplug = false; pa.fake(64, 0); QsSingletons.Flags.batteryOnUnplug = true }, () => since > 700, () => { rest("at rest"); snap("rest") })
             if (Quickshell.env("PART") === "flips") for (const w of ["roll", "card", "clock", "drum"]) {
                 add(w, () => { film = []; win.hub.dismiss(); pa.real(); pa.fake(18, 0) }, held, () => { ways += flip.way + " "; if (flip.way !== w || !flip.bot) bad.push(w + ": " + flip.way + " " + flip.bot); says(w, "Low Battery | Plug in soon | 18%"); snap(w); win.hub.dismiss() })
                 add(w + " leaves", () => {}, () => flip.t > 4.1 && flip.t < 4.55, () => { const z = win.closedSize; if (Math.abs(surface.width - z.w) > 1 || Math.abs(surface.height - z.h) > 1) bad.push(w + " leaves: the small row: " + surface.width + " x " + surface.height); snap(w + "-small") })
                 add(w + " over", () => {}, gone, () => { outline(w); rest(w); if (flip.way !== "" || flip.children.some(c => c.item)) bad.push(w + ": something is left") }) }
             if (Quickshell.env("PART") === "flips") return;
             add("out", () => { pa.fake(64, 1); win.hub.dismiss(); flip.end() }, gone, () => {})
-            add("the charger goes out", () => pa.fake(64, 0), () => since > 500, () => { if (flip.up) bad.push("the charger going out shows") })
+            add("the charger goes out", () => pa.fake(64, 0), held, () => { says("the charger goes out", " |  | 64%"); snap("out"); win.hub.dismiss() })      // only the percentage
+            add("out over", () => {}, gone, () => rest("out over"))
+            add("half", () => pa.fake(50, 0), held, () => { says("half", "Half Battery | 2 h 30 min left | 50%"); if (String(find(flip, "flipNumber").color) !== "#ffc163") bad.push("half is not amber"); snap("half"); win.hub.dismiss() })
+            add("half over", () => {}, gone, () => { QsSingletons.Flags.batteryOnUnplug = false; QsSingletons.Flags.batteryOnPlug = false; pa.fake(64, 1); pa.fake(64, 0) })
+            add("switched off in Settings", () => {}, () => since > 500, () => { if (flip.up) bad.push("it shows, switched off in Settings"); QsSingletons.Flags.batteryOnUnplug = true; QsSingletons.Flags.batteryOnPlug = true })
             add("the charger", () => pa.fake(64, 1), held, () => { says("the charger", "Charging | Full in 54 min | 64%"); snap("charger") })
             add("it leaves by itself", () => {}, gone, () => rest("the charger over"))
             add("low, then the charger", () => { pa.fake(9, 0) }, held, () => { says("10 %", "Low Battery | Plug in soon | 9%"); pa.fake(9, 1) })
@@ -86,7 +90,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
     }
     ShaderEffectSource { id: shot; x: 0; y: 300; width: stage.width + 40; height: stage.height + 8; sourceRect: Qt.rect(-20, 0, width, height); live: true; visible: !!Quickshell.env("SHOT") }
     FrameAnimation { running: true; onTriggered: probe.shoot() }
-    Timer { id: begin; interval: 3600; onTriggered: { const f = QsSingletons.Flags; f.islandTime = false; f.islandRestCharge = "off"; f.islandRestLow = "off"; probe.plan(); next.go() } }
+    Timer { id: begin; interval: 3600; onTriggered: { const f = QsSingletons.Flags; f.islandTime = false; probe.plan(); next.go() } }
     Timer { id: next; interval: 16; repeat: true
         property real from: 0
         function go() { console.log("AT " + probe.steps[probe.step][0]); from = Date.now(); probe.since = 0; try { probe.steps[probe.step][1]() } catch (e) { probe.bad.push(probe.steps[probe.step][0] + ": " + e) } start() }

@@ -24,7 +24,7 @@ Singleton{
   return Object.assign({},page,{parent:!allPages && page.id==='weather' ? undefined:page.parent,legacy:!allPages && page.id==='appearance' ? undefined:page.legacy,title:I18n.tr(desktop ? 'Energy' : page.title),icon:desktop || yemiPages.includes(page.id) ? '../yemi/settings/'+(desktop ? 'energy':page.id)+'.svg':page.icon})
  })
  readonly property var groups:[ // YEMI-Shell: island first, with the bar
-  ['island','menubar'],['account'],['wifi','bluetooth','network','vpn','battery'],
+  ['island','bot','menubar'],['account'],['wifi','bluetooth','network','vpn','battery'],
   ['general','accessibility','appearance','desktop','displays','weather','wallpaper'],
   ['notifications','sound','focus','activity'],['lock','privacy','passwords','users','accounts'],
   ['keyboard','trackpad','mouse','printers'],['capture','compositor','about']

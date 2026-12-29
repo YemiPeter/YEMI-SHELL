@@ -67,7 +67,7 @@ fi
 w="$qs_root/qi/settingsapp/SettingsWindow.qml"
 grep -qF 'QsSingletons.Look.stage /* YEMI-Shell: look A' "$w" && grep -qF "objectName:'yemiSidebarCard'" "$w" \
   && grep -qF "|| 'island' /* YEMI-Shell: opens on the Dynamic Island page */" "$w" \
-  && grep -qF "['island','menubar'],['account']," "$qs_root/qi/services/SettingsCatalog.qml" \
+  && grep -qF "['island','bot','menubar'],['account']," "$qs_root/qi/services/SettingsCatalog.qml" \
   || { echo "the Settings window's frame is not patched for look A (run qi/tools/qi-yemi.py)"; fail=1; }
 # the cards the owner designed so far (page design A, Stack): card 1 "Island", the desktop style as choice buttons, no
 # island choice (the Original Island is parked)

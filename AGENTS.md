@@ -96,7 +96,7 @@ bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ 
 bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two programs: quick changes stay, the other's arrive, unknown settings are kept
 bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style Home (docs/ISLAND-DASHBOARD.md): top row parts load
 bash quickshell/tests/qml/notchosd.sh                  # island volume/brightness: 16-step strip from keys, side pill from the island
-bash quickshell/tests/qml/notchpower.sh                # when the battery speaks and what the island says: plugged, full, low at 20/10/5 %, once each
+bash quickshell/tests/qml/notchpower.sh                # when the battery speaks and what the island says: plugged, out (only the percentage), full, the levels picked in Settings, once each
 bash quickshell/tests/qml/notchflip.sh                 # charging and low battery flip in on the real closed island, notch and capsule: the four flips frame by frame, 5 %, press, dashboard, no movement
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
 bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN

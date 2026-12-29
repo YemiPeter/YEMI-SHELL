@@ -30,9 +30,9 @@ Item {
         Loader { id: face; anchors.centerIn: parent; sourceComponent: fs.faces[fs.kind] || null }
     }
 
-    readonly property var faces: ({ clock: clockC, music: musicC, timer: timerC, stopwatch: stopC, pomodoro: pomoC, meeting: meetC, charge: chargeC,
-                                    low: lowC, hot: hotC, record: recC, miccam: micC, progress: progC, waiting: waitC, dnd: dndC, awake: awakeC })
-    readonly property var backs: ({ "timer-liquid": timerB, "charge-liquid": chargeB, "low-liquid": lowB, "hot-embers": hotB, "dnd-sky": dndB, "awake-coffee": awakeB })
+    readonly property var faces: ({ clock: clockC, music: musicC, timer: timerC, stopwatch: stopC, pomodoro: pomoC, meeting: meetC,
+                                    hot: hotC, record: recC, miccam: micC, progress: progC, waiting: waitC, dnd: dndC, awake: awakeC })
+    readonly property var backs: ({ "timer-liquid": timerB, "hot-embers": hotB, "dnd-sky": dndB, "awake-coffee": awakeB })
 
     Component { id: clockC; NR.RestFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well } }
     Component { id: musicC; NR.MusicFace { look: fs.look; now: fs.at; accent: fs.accent; playing: true; songTitle: "Blinding Lights"; artist: "The Weeknd"; progress: 0.42 } }
@@ -41,10 +41,6 @@ Item {
     Component { id: stopC; NR.StopwatchFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well; secs: 745 } }
     Component { id: pomoC; NR.PomodoroFace { look: fs.look; now: fs.at; accent: fs.accent; secs: 1122; phaseSecs: 1500; done: 2; rounds: 4 } }
     Component { id: meetC; NR.MeetingFace { look: fs.look; title: "Standup"; link: "https://meet.google.com/abc-defg-hij"; nowMs: 1000000000000; startMs: 1000000240000; progress: 0.2 } }
-    Component { id: chargeC; NR.ChargeFace { look: fs.look; now: fs.at; accent: fs.accent; pct: 74; secsToFull: 2280 } }
-    Component { id: chargeB; NR.ChargeBack { level: 0.74 } }
-    Component { id: lowC; NR.ChargeFace { look: fs.look; now: fs.at; accent: fs.accent; mode: "low"; pct: 18; secsToEmpty: 2880 } }
-    Component { id: lowB; NR.ChargeBack { level: 0.18; hue: "#ffa94d" } }
     Component { id: hotC; NR.HeatFace { look: fs.look; now: fs.at; accent: fs.accent; temp: 86; rpm: 3620; fanMax: 5800 } }
     Component { id: hotB; NR.HeatBack { temp: 86 } }
     Component { id: recC; NR.RecordFace { look: fs.look; now: fs.at; accent: fs.accent; secs: 134 } }

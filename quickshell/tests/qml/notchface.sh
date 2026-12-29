@@ -21,7 +21,7 @@ grep -q "low: !!RestUP.UPower" "$tmp/q/qi/rosa/overlays/IslandPill.qml" || { ech
 sed -i "s/low: !!RestUP.UPower/low: false \&\& !!RestUP.UPower/" "$tmp/q/qi/rosa/overlays/IslandPill.qml"
 # nor at its heat sensors: under many tests at once it really does run hot, which has a face too
 echo 'echo "||"' > "$tmp/q/scripts/heat-sensors.sh"
-echo '{"barStyle":"mac","schemaVersion":1,"islandRestCharge":"off","islandRestLow":"off","islandRestWaiting":"off","islandRestHot":"chip","islandRestDnd":"switch"}' > "$tmp/state/quickshell/flags.json"
+echo '{"barStyle":"mac","schemaVersion":1,"islandRestWaiting":"off","islandRestHot":"chip","islandRestDnd":"switch"}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
@@ -29,7 +29,7 @@ import Quickshell.Services.UPower
 import qs.qi.rosa.overlays as Rosa
 import qs.qi.rosa.services as RosaSvc
 import qs.qi.services as Native
-import "qi/yemi/notchface" as Face
+import "qi/yemi/notchbot" as Bot
 import "qi/yemi/notchface/faces.js" as F
 import "services" as Svc
 import "singletons" as S
@@ -44,7 +44,7 @@ ShellRoot {
             Grid { id: sheet; x: 10; y: 70; columns: 7; spacing: 6
                 Repeater { model: F.FACES.concat([["left"], ["right"]])
                     Rectangle { required property var modelData; required property int index; property alias face: fv; width: 120; height: 100; radius: 18; color: "#0b0f12"
-                        Face.FaceView { id: fv; x: 16; y: 22; mood: parent.modelData[0]; start: parent.index * 0.3 }
+                        Bot.BotFace { id: fv; anchors.horizontalCenter: parent.horizontalCenter; y: 22; unit: 1; mood: parent.modelData[0] }
                         Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 10 } color: "white"; font.pixelSize: 12; text: F.face(parent.modelData[0]).name } } } }
         }
     }
@@ -65,7 +65,7 @@ ShellRoot {
     // [how long to wait first, what then, (wait on until this is so, three seconds at most: a busy computer is late)]
     property var steps: [
         [900, () => { on("calm", "nothing goes on"); if (!seen("islandFace")) bad.push("the face is not drawn"); wide(190, "resting"); snap("faces")
-                      for (var c of sheet.children) if (c.face && (c.face.parts.length < 3 || c.face.drawn !== c.modelData[0])) bad.push("no " + c.modelData[0]); ticks = 0 }],
+                      for (var c of sheet.children) if (c.face && (c.face.parts.eyes.length !== 2 || c.face.drawn !== c.modelData[0])) bad.push("no " + c.modelData[0]); ticks = 0 }],
         [2000, () => { if (ticks < 1 || ticks > 30) bad.push("a calm face is drawn " + ticks / 2 + " times a second") }],
         // music: a script from Settings of one second, then the cover
         [10, () => { S.Flags.islandFaceScripts = { music: { steps: [["love", 1]], loop: true }, dnd: { steps: [["sleepy", 1]], loop: true }, hot: { steps: [["dizzy", 1]] }, call: { steps: [["happy", 1]] }, notification: { steps: [["star", 1]] }, timer: { steps: [["excited", 1]] } }
@@ -90,6 +90,8 @@ ShellRoot {
         [1200, () => { pill.faceSide = "right" }], [300, () => { on("right", "the controls are open"); snap("face-right"); pill.faceSide = "" }],
         // the clock on the island, or nothing at all there
         [200, () => { if (face.mood === "right") bad.push("still looks right"); S.Flags.islandTime = true }], [400, () => { gone("restFace", "the clock is on the island"); S.Flags.islandTime = false; S.Flags.islandRestClock = "off" }],
+        // the bot's own switch in Settings
+        [400, () => { S.Flags.islandRestClock = "twotone" }], [300, () => { on("calm", "back"); S.Flags.islandBot = false }], [400, () => { gone("", "the bot switched off"); S.Flags.islandBot = true; S.Flags.islandRestClock = "off" }],
         [400, () => { gone("", "Resting look off"); S.Flags.islandRestClock = "twotone"; S.Flags.islandRestBattery = true }],
         [400, () => { if (UPower.displayDevice.isLaptopBattery) gone("restFace", "the battery is on the island"); else if (!pill.faceUp) bad.push("no battery here, and no face") }],
         // no movement

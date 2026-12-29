@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # When the battery speaks, and what the island says then (services/PowerAlerts.qml, qi/yemi/notchpower/): plugged in, unplugged, full;
-# low at 20, 10 and 5 %, once each, and 5 % holds until plugged in (or hidden for a minute).
+# half, then low at 20, 10 and 5 %, once each, and 5 % holds until plugged in (or hidden for a minute).
 # A real Quickshell on a copy of the shell with a pretend battery (PowerAlerts' own fake). How it looks: tests/qml/notchflip.sh.
 #   bash quickshell/tests/qml/notchpower.sh     exit 0 = pass
 set -u
@@ -14,6 +14,7 @@ cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
 import "services" as QsServices
+import "singletons" as QsSingletons
 ShellRoot {
     function says(kind, want) { var m = QsServices.PowerAlerts.message(kind), got = [m.title, m.sub, m.value].join(" | "); if (got !== want) bad.push(got + ", not " + want) }
     property var got: []
@@ -50,9 +51,16 @@ ShellRoot {
                 A.fake(4, 1);                                    // plugged in: starts over
                 if (A.warned !== 0 || A.hidden) bad.push("plugging in did not start the warnings over");
                 A.fake(18, 0);
+                A.fake(60, 1); A.fake(60, 0);                    // 60 %, and down to the half
+                says("power", " |  | 60%");                      // the charger out: only the percentage
+                A.fake(50, 0); says("low", "Half Battery | 2 h 30 min left | 50%");
+                if (A.critical || A.low) bad.push("50% counts as low");
+                A.fake(44, 0); A.fake(44, 1); A.fake(44, 0);     // out again below it: no news
+                QsSingletons.Flags.batteryLevels = [80, 5];      // others picked in Settings: 20 % says nothing now, 80 % is long past
+                A.fake(18, 0);
                 phase = 1; tick.interval = 200;
             } else {
-                var want = "unplug,plug,full,unplug,warn20,warn10,warn5,plug,unplug,warn20";
+                var want = "unplug,plug,full,unplug,warn20,warn10,warn5,plug,unplug,warn20,plug,unplug,warn50,plug,unplug";
                 // the first "unplug" only happens when the laptop was really plugged in as the test began
                 // (the pretend battery starts unplugged); on battery it is not there, so compare without it
                 var gotS = got.join(","), wantS = want;

@@ -143,38 +143,9 @@ function meetApp(link) {
     return { name: "Meeting", color: "#9775fa" };
 }
 
-// ---- plugged in: charging or full, on the resting island (owner, 2026-12-26) -------------------------
-// Five faces, all built, one shown (Flags.islandRestCharge; "off" leaves the resting clock):
-//   bolt    (1, the default): the clock and a green bolt (a tick when full)
-//   battery (2): the clock and the bold battery filling green
-//   ring    (3): a green ring round a bolt fills to the level; "74%" big, "charging" ("Full · you can unplug")
-//   liquid  (4): the island fills with green liquid up to the level, bubbles rising (3D later, with the cards);
-//                the clock and the level on top
-//   time    (5): a bolt, the level and "full in 38 min" ("Charged" when full)
-var CHARGES = ["bolt", "battery", "ring", "liquid", "time"];
-function normCharge(v) { return v === "off" ? "off" : CHARGES.indexOf(v) >= 0 ? v : "bolt"; }
-function isFull(pct, fullState) { return !!fullState || Math.round(+pct || 0) >= 100; }
-// "full in 38 min", "full in 1 h 05"; "" when not known
-function toFull(secs) {
-    var s = Math.round(+secs || 0);
-    if (s <= 0) return "";
-    var m = Math.max(1, Math.round(s / 60));
-    return m < 60 ? "full in " + m + " min" : "full in " + Math.floor(m / 60) + " h " + pad(m % 60);
-}
-
-// ---- low battery on the resting island (owner, 2026-12-26: "the same ones I took for the charging") ---------
-// The charge faces again (CHARGES, Flags.islandRestLow; "off" leaves the resting clock), on battery at 20 % or less:
-// amber, red at 10 % or less; a battery-alert icon in place of the bolt; "plug in soon"; the time left.
-var LOW_PCT = 20, CRIT_PCT = 10;
+// ---- low battery: the bot's own word for it (the charger's and the battery's messages are in ../notchflip) ----
+var LOW_PCT = 20;
 function isLow(pct, onBattery) { return !!onBattery && Math.round(+pct || 0) <= LOW_PCT; }
-function lowTint(pct) { return Math.round(+pct || 0) <= CRIT_PCT ? "#ff6b6b" : "#ffa94d"; }
-// "48 min left", "1 h 20 left"; "" when not known
-function toEmpty(secs) {
-    var s = Math.round(+secs || 0);
-    if (s <= 0) return "";
-    var m = Math.max(1, Math.round(s / 60));
-    return (m < 60 ? m + " min" : Math.floor(m / 60) + " h " + pad(m % 60)) + " left";
-}
 
 // ---- running hot on the resting island (owner, 2026-12-26: "2, 3, 4 and 5") ---------------------------------------
 // chip (default: the clock and a flame with the degrees), gauge, embers (HeatBack behind the clock), fan;
