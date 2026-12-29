@@ -16,6 +16,7 @@ Item {
     property string mode: "auto"
     property bool backed: QsSingletons.Flags.barBackground
     property bool open: false                 // its drawer is out: it is one piece with it
+    property real warm: 0                     // how far the drawer has taken the accent (services/BarControls.qml)
     property bool moving: true                // the charging battery moves
     readonly property var lk: QsSingletons.Look
     readonly property var paint: B.paint(open, backed, mode, barInk, lk)
@@ -23,8 +24,10 @@ Item {
     property bool percent: QsSingletons.Flags.barBatteryPercent
     property color ink: paint.ink
     Behavior on ink { ColorAnimation { duration: ShellMotion.duration(180) } }
-    property color hole: B.hole(paint, backed, open)
-    Behavior on hole { ColorAnimation { duration: ShellMotion.duration(180) } }
+    readonly property color lean: Qt.rgba(lk.accent.r, lk.accent.g, lk.accent.b, open ? lk.drawerLean * warm : 0)
+    property color ground: B.hole(paint, backed, open)
+    readonly property color hole: Qt.tint(ground, lean)
+    Behavior on ground { ColorAnimation { duration: ShellMotion.duration(180) } }
     property var saying: null                 // what it says now (speak.js)
     property bool hurry: false                // more waits to be said
     signal said(var item)                     // it went by often enough
@@ -35,6 +38,7 @@ Item {
     Rectangle {
         anchors.fill: parent; radius: height / 2; color: key.paint.back
         Behavior on color { ColorAnimation { duration: ShellMotion.duration(180) } }
+        Rectangle { objectName: "bar-lean"; anchors.fill: parent; radius: parent.radius; color: key.lean; visible: key.lean.a > 0 }
     }
     BarSpeaker {
         id: speaker

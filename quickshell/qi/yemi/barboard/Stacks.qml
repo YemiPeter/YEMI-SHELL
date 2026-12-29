@@ -106,6 +106,6 @@ Item {
     }
     Rectangle {                               // there is more below
         width: parent.width; height: 26; anchors.bottom: parent.bottom; visible: s.plan.height - flow.contentY > s.viewed + 1
-        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(s.lk.stage, 0) } GradientStop { position: 1; color: s.lk.stage } }
+        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(s.lk.drawer(1), 0) } GradientStop { position: 1; color: s.lk.drawer(1) } }
     }
 }

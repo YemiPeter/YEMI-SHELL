@@ -20,6 +20,10 @@ Singleton {
     property bool controlsOut: false
     property bool boardOut: false
     function pulled(what, out) { if (what === "board") root.boardOut = out; else root.controlsOut = out }
+    // How far the drawer has taken the accent (0..1): its button takes it in the same moment, so the two are never two colours.
+    property real controlsWarm: 0
+    property real boardWarm: 0
+    function warmed(what, k) { if (what === "board") root.boardWarm = k; else root.controlsWarm = k }
     readonly property bool controls: opened && what === "controls"
     readonly property bool board: opened && what === "board"
 

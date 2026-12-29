@@ -35,7 +35,7 @@ Item {
     RectangularShadow { visible: !board.bare; anchors.fill: parent; radius: B.RADIUS; offset.y: 18; blur: 40; color: "#73000000" }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: stacks.typing = "" }      // not a press outside; it ends typing
     ClippingRectangle {
-        anchors.fill: parent; radius: B.RADIUS; color: board.bare ? "transparent" : board.lk.stage
+        anchors.fill: parent; radius: B.RADIUS; color: board.bare ? "transparent" : board.lk.drawer(1)
         DayCard {
             id: day
             x: B.PAD; y: B.PAD + board.pull[2]

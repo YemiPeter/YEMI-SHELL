@@ -90,6 +90,8 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   `drawer.js`): the controls and the board are not cards of their own any more, the button on the bar pulls them out. Its underside comes
   down a little, the top spreads out sideways in a wide soft curve, then it runs down at full width with what is in it, the rows one after
   another; closing goes the other way. The button and its drawer are one piece in one colour until it is gone, whatever the date's design.
+  That colour is the owner's accent (2026-12-29: "let it read from my accent color"): the shell's dark back leaning 24 % to it
+  (`Look.drawer`, `drawerLean`), dark enough for light text on any accent. Both take it in the same moment, as the drawer runs down.
   It ends where the date's pill ends. From one to the other, the first clears away before the second comes. Without a button (switched
   off, or a full-screen app over the bar) it is a card that runs down on its own. The bar says where its buttons are
   (`services/BarControls.qml`, `places`), so it follows a button that changes its width.
@@ -153,7 +155,7 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   use" on, a device that connects while the bar is hidden is not announced.
 - The number in the battery is in the colour behind the button; without a pill it is black or white, the opposite of the bar's text.
 - The bar's battery: the green is darker where the bar's text is dark (a light pill, or no pill on a light wallpaper), and
-  while the controls are open it keeps its colour (the button is one piece with its drawer, no longer lit in the accent). The bolt stands beside the
+  while the controls are open it keeps its colour (the button is one piece with its drawer and leans to the accent with it). The bolt stands beside the
   number; without the number it is dark where it lies on the level and light beside it, so it is whole at every level.
 - The open apps: real app icons in their own colours; an app without one gets a line drawing in the bar's text colour. A name is cut at
   120 px. When they do not all fit beside the island, a number says how many more, and a press on it goes to the first of those.

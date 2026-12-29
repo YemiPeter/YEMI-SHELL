@@ -28,6 +28,8 @@ Singleton {
     readonly property color accentSoft: Qt.rgba(1, 0.42, 0.29, 0.2)
     readonly property color accentPale: "#ffc4b7"
     readonly property color lit: "#6b4540"
+    readonly property real drawerLean: 0.24
+    function drawer(k) { return Qt.tint(stage, Qt.rgba(accent.r, accent.g, accent.b, drawerLean * Math.max(0, Math.min(1, k)))) }
     readonly property color good: "#4ade80"
     readonly property color warn: "#f59e0b"
     readonly property color bad: "#ef4444"

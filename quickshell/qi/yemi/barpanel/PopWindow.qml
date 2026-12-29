@@ -54,6 +54,7 @@ Scope {
                 anchors.fill: parent
                 body: root.body; place: win.place; moving: win.moving; swap: QsServices.BarControls.swapped
                 onOutChanged: QsServices.BarControls.pulled(root.what, out)
+                onWarmChanged: QsServices.BarControls.warmed(root.what, warm)
                 Binding { target: drawer.item; property: "free"; value: win.height - D.NECK - B.SIDE }
             }
         }

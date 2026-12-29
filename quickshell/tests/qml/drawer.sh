@@ -44,6 +44,7 @@ ShellRoot {
         opened: Svc.BarControls.opened && Svc.BarControls.what === what
         swap: Svc.BarControls.swapped
         onOutChanged: Svc.BarControls.pulled(what, out)
+        onWarmChanged: Svc.BarControls.warmed(what, warm)
         Binding { target: c.item; property: "free"; value: 780 }
     }
     FloatingWindow {
@@ -63,7 +64,8 @@ ShellRoot {
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) shot.grabToImage(r => r.saveToFile(s + "/drawer-" + n + ".png")) }
     // every frame while something moves
     property var film: []
-    FrameAnimation { running: true; onTriggered: if (ctl.out || day.out) root.film.push({ a: ctl.way.a, b: ctl.way.b, c: day.way.b, rows: ctl.item ? ctl.item.pull.slice() : [], hangs: ctl.item && ctl.out ? ctl.item.mapToItem(shot, 0, ctl.item.height).y - ctl.form.bottom : 0 }) }
+    function apart(p, q) { return Math.max(Math.abs(p.r - q.r), Math.abs(p.g - q.g), Math.abs(p.b - q.b)) }
+    FrameAnimation { running: true; onTriggered: if (ctl.out || day.out) root.film.push({ two: ctl.out ? root.apart(ctl.back, Qt.tint(S.Look.stage, find(bar, "bar-controls").lean)) : 0, a: ctl.way.a, b: ctl.way.b, c: day.way.b, rows: ctl.item ? ctl.item.pull.slice() : [], hangs: ctl.item && ctl.out ? ctl.item.mapToItem(shot, 0, ctl.item.height).y - ctl.form.bottom : 0 }) }
     readonly property bool still: { ctl.tick; day.tick; return ctl.way.still && day.way.still }
     function joined(d, button, where) {
         var e = edges(button); whole(where, d);
@@ -79,7 +81,8 @@ ShellRoot {
         [() => still && ctl.out, () => { joined(ctl, get("bar-controls"), "controls"); near("it ends with the date's pill", ctl.form.right, edges(get("menubar-date"))[1] - 8, 0.01);
             var spread = film.findIndex(f => f.a > 0.5), ran = film.findIndex(f => f.b > 0.5); if (!(spread >= 0 && spread < ran)) bad.push("the top does not spread first: " + spread + ", " + ran);
             if (Math.min(...film.map(f => f.rows[3])) > -5) bad.push("the rows come all at once"); if (film.some(f => Math.abs(f.hangs) > 0.01)) bad.push("what is in it does not come along"); is("the rows at rest", ctl.item.pull, [0, 0, 0, 0]); is("open, nothing runs", ctl.running, false);
-            is("the buttons came with it", [get("tile-wifi", ctl).opacity, get("tile-wifi", ctl).rises], [1, false]); is("one piece", String(get("bar-controls").paint.back), String(S.Look.stage)); snap("controls") }],
+            is("the buttons came with it", [get("tile-wifi", ctl).opacity, get("tile-wifi", ctl).rises], [1, false]); is("one piece", [String(get("bar-controls").paint.back), get("bar-controls").lean.a.toFixed(2)], [String(S.Look.stage), S.Look.drawerLean.toFixed(2)]);
+            if (String(S.Look.drawer(1)) === String(S.Look.stage)) bad.push("the drawer has nothing of the accent"); if (film.some(f => f.two > 0.012)) bad.push("the button and its drawer are two colours on the way"); snap("controls") }],
         // a card inside: higher or lower, the drawer goes along; back: the buttons rise as before
         [10, () => tc.mouseClick(get("tile-wifi", ctl))], [900, () => { get("cardHead", ctl); near("it follows its card", ctl.form.bottom, D.NECK + ctl.item.height, 0.01); ctl.item.back() }],
         [60, () => { is("back: they rise", get("tile-wifi", ctl).rises, true) }],
@@ -87,7 +90,7 @@ ShellRoot {
         [900, () => { film = []; tc.mouseClick(get("menubar-date")) }],
         [60, () => { is("it waits", [ctl.out, day.out, day.way.c], [true, true, 0]) }],
         [() => still, () => { if (film.some(f => f.b > 0.35 && f.c > 0.35)) bad.push("both are out at once"); is("only the board", [ctl.out, day.out, Svc.BarControls.controlsOut, Svc.BarControls.boardOut], [false, true, false, true]);
-            joined(day, pill, "board"); near("straight on the right", day.form.right, day.place.x1, 0.01); is("the date belongs to it", [pill.opacity, String(pill.color)], [1, String(S.Look.stage)]); snap("board") }],
+            joined(day, pill, "board"); near("straight on the right", day.form.right, day.place.x1, 0.01); is("the date belongs to it", [pill.opacity, String(pill.color)], [1, String(S.Look.drawer(1))]); is("in the accent", String(day.back), String(S.Look.drawer(1))); snap("board") }],
         // closing: the date is one piece with it until it is gone
         [10, () => { film = []; tc.mouseClick(get("menubar-date")) }], [90, () => { is("closing", [Svc.BarControls.opened, day.out, pill.opacity], [false, true, 1]) }],
         [() => still, () => { is("closed again", [day.out, Svc.BarControls.boardOut, day.form.bottom], [false, false, D.FOOT]); film = [] }],

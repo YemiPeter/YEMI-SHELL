@@ -51,7 +51,7 @@ Item {
     RectangularShadow { visible: !panel.bare; anchors.fill: parent; radius: P.RADIUS; offset.y: 18; blur: 40; color: "#73000000" }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }       // a press between two buttons is not a press outside
     ClippingRectangle {
-        anchors.fill: parent; radius: P.RADIUS; color: panel.bare ? "transparent" : panel.lk.stage
+        anchors.fill: parent; radius: P.RADIUS; color: panel.bare ? "transparent" : panel.lk.drawer(1)
         Item {
             id: stage
             property real size: 1

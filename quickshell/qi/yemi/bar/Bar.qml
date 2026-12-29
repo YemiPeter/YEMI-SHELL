@@ -71,6 +71,7 @@ Item {
             model: bar.model; barInk: bar.ink; mode: TopBarStyle.colorMode
             moving: ShellMotion.motionScale > 0 && !nobody.isIdle && !bar.away && bar.y > -bar.height
             readonly property bool asked: QsServices.BarControls.controls && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
+            warm: QsServices.BarControls.controlsWarm
             open: asked || QsServices.BarControls.controlsOut && QsServices.BarControls.screen === bar.screenName      // also while its drawer still closes
             saying: QsServices.BarSpeech.now
             hurry: QsServices.BarSpeech.list.length > 1
@@ -111,7 +112,7 @@ Item {
 
                 Rectangle {
                     objectName: "date-pill"
-                    x: date.side; width: parent.width - 2 * date.side; height: parent.height; radius: height / 2; color: QsSingletons.Look.stage
+                    x: date.side; width: parent.width - 2 * date.side; height: parent.height; radius: height / 2; color: QsSingletons.Look.drawer(QsServices.BarControls.boardWarm)
                     opacity: date.open ? 1 : 0; visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(120) } }
                 }

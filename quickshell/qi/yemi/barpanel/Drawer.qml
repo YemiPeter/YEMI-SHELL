@@ -23,6 +23,9 @@ Item {
     readonly property bool loose: !(place.x1 > place.x0)
     readonly property var form: { tick; return D.shape(way, tall, place.x0, place.x1, place.edge - panel.width, place.edge) }
 
+    readonly property real warm: { tick; return Math.max(0, Math.min(1, way.b)) }     // it takes the accent as it runs down, and its button with it
+
+    readonly property color back: QsSingletons.Look.drawer(loose ? 1 : warm)
     onOpenedChanged: turn()
     Component.onCompleted: turn()
     function turn() {
@@ -41,7 +44,7 @@ Item {
     }
     Shape {
         anchors.fill: parent; visible: dr.out; preferredRendererType: Shape.CurveRenderer
-        ShapePath { strokeWidth: -1; fillColor: QsSingletons.Look.stage; PathSvg { path: dr.form.path } }
+        ShapePath { strokeWidth: -1; fillColor: dr.back; PathSvg { path: dr.form.path } }
     }
     Item {
         objectName: "drawerInside"
