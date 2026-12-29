@@ -1,7 +1,7 @@
 // YEMI-Shell: what the bar's controls show and change (owner, 2026-12-28; docs/BAR.md), in one place: the bar's button, the
 // panel's two pages and its cards all read this one. It only joins the shell's own services, so the panel, the island and
-// Settings are always the same switch. Its brightness and volume changes are marked quiet (VolumeOrigin.panel): the panel
-// shows the level itself, nothing pops up for them. Tests hand in stand-ins (`net`, `bt`, `light`, `night`, `sound`,
+// Settings are always the same switch. Its brightness and volume changes count like the keys: the island shows them
+// (owner, 2026-12-29; services/VolumeOrigin.qml). Tests hand in stand-ins (`net`, `bt`, `light`, `night`, `sound`,
 // `awake`, `notes`, `power`, `session`) and never touch the real ones.
 import QtQuick
 import Quickshell
@@ -128,7 +128,7 @@ Item {
     function setBrightness(v) { wantLight = C.brightness(v); if (!lightApply.running) lightApply.start(); lightSettle.restart() }
     function setNight(on) { if (night && nightOn !== on) night.toggle() }
     function setWarmth(f) { wantWarm = C.clamp01(f); warmApply.restart(); warmSettle.restart() }
-    Timer { id: lightApply; interval: 60; onTriggered: if (m.light && m.wantLight >= 0) { QsServices.VolumeOrigin.panel("light"); m.light.setBrightness(m.wantLight) } }
+    Timer { id: lightApply; interval: 60; onTriggered: if (m.light && m.wantLight >= 0) m.light.setBrightness(m.wantLight) }
     Timer { id: lightSettle; interval: 700; onTriggered: m.wantLight = -1 }
     Timer { id: warmApply; interval: 120; onTriggered: if (m.night && m.wantWarm >= 0) m.night.setTemperature(C.kelvinOf(m.wantWarm)) }
     Timer { id: warmSettle; interval: 900; onTriggered: m.wantWarm = -1 }
@@ -144,13 +144,11 @@ Item {
     PwObjectTracker { objects: m.sound ? [] : [m.out].concat(m.live ? m.outs : []).filter(n => !!n) }
     function setVolume(v) {
         if (!outAudio) return;
-        QsServices.VolumeOrigin.panel("sink");
         outAudio.volume = C.clamp01(v);
         if (outAudio.muted && v > 0) outAudio.muted = false;
     }
     function setSound(on) {                   // a volume of nothing comes back at 20 %, or turning it on would do nothing
         if (!outAudio) return;
-        QsServices.VolumeOrigin.panel("sink");
         if (on && volume <= 0.001) outAudio.volume = 0.2;
         outAudio.muted = !on;
     }

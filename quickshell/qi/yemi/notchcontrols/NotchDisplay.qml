@@ -36,7 +36,7 @@ Item {
     readonly property real warm: wantWarm >= 0 ? wantWarm : N.warmthOf(kelvin)
     // applied a little behind the finger (one brightnessctl run per 60 ms, not per pixel)
     function setBri(v) { want = N.brightness(v); apply.restart(); settle.restart() }
-    Timer { id: apply; interval: 60; onTriggered: if (disp.light && disp.want >= 0) disp.light.setBrightness(disp.want) }
+    Timer { id: apply; interval: 60; onTriggered: if (disp.light && disp.want >= 0) { QsServices.VolumeOrigin.island("light"); disp.light.setBrightness(disp.want) } }
     Timer { id: settle; interval: 700; onTriggered: disp.want = -1 }
     function setWarm(f) { wantWarm = N.clamp01(f); warmApply.restart(); warmSettle.restart() }
     Timer { id: warmApply; interval: 120; onTriggered: if (disp.night && disp.wantWarm >= 0) disp.night.setTemperature(N.kelvinOf(disp.wantWarm)) }

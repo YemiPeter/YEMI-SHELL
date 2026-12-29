@@ -13,6 +13,7 @@ import qs.qi.services
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "../notchsound/notchsound.js" as S
+import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "notchcontrols.js" as N
 
@@ -41,9 +42,10 @@ Item {
     readonly property bool muted: !!(outAudio && outAudio.muted)
     readonly property real micLevel: micAudio ? Math.min(1, micAudio.volume) : 0
     readonly property string outName: S.deviceName(out) || (devices.length ? S.deviceName(devices[0]) : "")
-    function setVol(v) { if (outAudio) { outAudio.volume = N.clamp01(v); if (outAudio.muted && v > 0) outAudio.muted = false } }
-    function toggleMute() { if (outAudio) outAudio.muted = !outAudio.muted }
-    function setMic(v) { if (micAudio) micAudio.volume = N.clamp01(v) }
+    // changed on the island: the bar at the screen's right edge shows it (services/VolumeOrigin.qml)
+    function setVol(v) { if (outAudio) { QsServices.VolumeOrigin.island("sink"); outAudio.volume = N.clamp01(v); if (outAudio.muted && v > 0) outAudio.muted = false } }
+    function toggleMute() { if (outAudio) { QsServices.VolumeOrigin.island("sink"); outAudio.muted = !outAudio.muted } }
+    function setMic(v) { if (micAudio) { QsServices.VolumeOrigin.island("source"); micAudio.volume = N.clamp01(v) } }
     function pick(node) { if (pickFn) pickFn(node); else Pipewire.preferredDefaultAudioSink = node }
     function appAudio(app) { return app && app.nodes && app.nodes.length ? app.nodes[0].audio : null }
     function setApp(app, v) { for (const n of (app.nodes || [])) if (n.audio) n.audio.volume = N.clamp01(v) }

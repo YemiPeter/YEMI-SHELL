@@ -414,7 +414,7 @@ Item {
 
         Item {   // YEMI-Shell: net strip: the Wi-Fi strip, revealed as the island widens
             anchors.fill: parent
-            clip: true
+            // YEMI-Shell: whole strips
             visible: netStrip.opacity > 0.01
             NotchWifi.NetStrip {
                 id: netStrip
@@ -428,7 +428,7 @@ Item {
 
         Item {   // YEMI-Shell: bt strip: the device strip, revealed as the island widens
             anchors.fill: parent
-            clip: true
+            // YEMI-Shell: whole strips
             visible: btStrip.opacity > 0.01
             NotchBt.BtStrip {
                 id: btStrip
@@ -442,7 +442,7 @@ Item {
 
         Item {   // YEMI-Shell: osd smooth: the island reveals the strip as it widens
             anchors.fill: parent
-            clip: true
+            // YEMI-Shell: whole strips
             visible: steps.opacity > 0.01
             NotchOsd.StepStrip {
                 id: steps

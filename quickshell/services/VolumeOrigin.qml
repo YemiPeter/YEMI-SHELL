@@ -1,7 +1,7 @@
 pragma Singleton
 // YEMI-Shell: who changed the volume or brightness (owner, 2026-12-24). The island marks its own touches
 // (island(channel) just before it sets a level); rosa's Feedback then asks fromIsland(channel): a change
-// from the keys or a device morphs the island into the 16-step strip (D), a change made on the island
+// from the keys, the bar's controls or a device morphs the island into the 16-step strip (D), a change made on the island
 // brings out the side pill at the screen's edge (E) through side(). Logic: qi/yemi/notchosd/notchosd.js.
 import QtQuick
 import Quickshell
@@ -12,11 +12,8 @@ Singleton {
     id: root
     property double markedAt: 0
     property string markedChannel: ""
-    property bool markedQuiet: false
 
-    function island(channel) { root.markedQuiet = false; root.markedAt = Date.now(); root.markedChannel = channel || "sink" }
-    // the bar's controls (qi/yemi/barpanel) show the level themselves: nothing pops up for their changes
-    function panel(channel) { root.island(channel); root.markedQuiet = true }
+    function island(channel) { root.markedAt = Date.now(); root.markedChannel = channel || "sink" }
     function fromIsland(channel) { return O.fromIsland(root.markedAt, root.markedChannel, channel || "sink", Date.now()) }
 
     // the side pill (E)
@@ -32,7 +29,6 @@ Singleton {
     }
 
     function side(channel, value, muted) {
-        if (root.markedQuiet) return;
         root.sideChannel = channel || "sink";
         root.sideValue = value;
         root.sideMuted = !!muted;

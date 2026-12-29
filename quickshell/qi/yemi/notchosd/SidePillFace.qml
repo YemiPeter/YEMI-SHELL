@@ -21,7 +21,7 @@ Item {
     Rectangle {   // the body
         anchors.fill: parent
         radius: width / 2
-        color: "#000000"
+        color: QsSingletons.IslandTint.island
         border.width: 1; border.color: "#1fffffff"
         clip: true
         Rectangle {   // the fill, from the bottom

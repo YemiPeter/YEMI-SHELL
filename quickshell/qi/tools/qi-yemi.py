@@ -5896,6 +5896,14 @@ def notchdeskwindow(s):
 """, 'desk')
 patch('rosa/overlays/IslandWindow.qml', notchdeskwindow)
 
+# the strips on the closed island are never cut: once the island had widened, the drawing kept the old, narrow cut (half an icon, no "%"); they fade in
+def wholestrips(s):
+    if 'YEMI-Shell: whole strips' in s: return s
+    for mark, item in (('net strip: the Wi-Fi strip, revealed', 'netStrip'), ('bt strip: the device strip, revealed', 'btStrip'), ('osd smooth: the island reveals', 'steps')):
+        a = s.index(mark); s = s[:a] + _once(s[a:a + 260], 'clip: true\n', '// YEMI-Shell: whole strips\n', item) + s[a + 260:]
+    return s
+patch('rosa/overlays/IslandPill.qml', wholestrips)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

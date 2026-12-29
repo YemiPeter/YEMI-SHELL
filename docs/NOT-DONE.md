@@ -60,6 +60,15 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the side bar and the silver light (2026-12-29)
+
+- **Fixed:** the strips on the closed island (volume, Wi-Fi, Bluetooth) could be cut at both ends: half an icon, "50" without its "%". The drawing kept the narrow
+  clip from before the island widened. They have no clip any more. Seen in the test's pictures; whether it also happened on the owner's screen is not known.
+- **Fixed:** Hyprland had no volume and brightness keys (`hypr/modules/binds.lua`). Not checked: the real keys of the owner's keyboards.
+- **Tests under load:** the five tests of the real closed island (`notchtune`, `notchsize`, `notchflip`, `notchdesk`, `notchlining`) failed in one full run while a
+  film was rendered beside it (load 11 on 8 cores), and each passed alone right after. They measure time; run nothing heavy beside them.
+- **Not checked:** the side bar on the real screen with a real change (no test may touch the real volume or brightness).
+
 ### From the notification without its tile (2026-12-29)
 
 - **Icons:** the owner's references are in `docs/ICONS.md`; more pictures are coming, then the owner says which go where.

@@ -151,6 +151,14 @@ hl.bind(altS .. " + Tab", hl.dsp.exec_cmd("qs ipc call altSwitcher previous"))
 hl.bind(alt .. " + Alt_L", hl.dsp.exec_cmd("qs ipc call altSwitcher releaseCommit"),
         { release = true })
 
+-- Volume and brightness keys: through the shell, so the island shows the change
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("qs ipc call audio volumeUp"),   { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("qs ipc call audio volumeDown"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("qs ipc call audio mute"),       { locked = true })
+hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("qs ipc call audio micMute"),    { locked = true })
+hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("qs ipc call brightness increment"), { locked = true, repeating = true })
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("qs ipc call brightness decrement"), { locked = true, repeating = true })
+
 -- Mouse binds — exactly as in Hyprland's shipped example config
 -- (/usr/share/hypr/hyprland.lua:290-291): drag/resize dispatchers with the
 -- { mouse = true } flag; the stub's BindOptions table is incomplete here but

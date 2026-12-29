@@ -12,6 +12,7 @@ import qs.qi.services
 import "../islandstyle.js" as ST
 import "../notchwidgets" as NW
 import "../notchhome/notchhome.js" as NH
+import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "notchsound.js" as S
 
@@ -37,8 +38,8 @@ Item {
     function audioOf(app) { return app && app.nodes.length ? app.nodes[0].audio : null }
     function setApp(app, v) { for (const n of app.nodes) if (n.audio) n.audio.volume = S.clamp(v, boost) }
     function muteApp(app) { var m = !(audioOf(app) && audioOf(app).muted); for (const n of app.nodes) if (n.audio) n.audio.muted = m }
-    function setDevice(v) { if (deviceAudio) deviceAudio.volume = S.clamp(v, false) }
-    function muteDevice() { if (deviceAudio) deviceAudio.muted = !deviceAudio.muted }
+    function setDevice(v) { if (deviceAudio) { QsServices.VolumeOrigin.island(mics ? "source" : "sink"); deviceAudio.volume = S.clamp(v, false) } }
+    function muteDevice() { if (deviceAudio) { QsServices.VolumeOrigin.island(mics ? "source" : "sink"); deviceAudio.muted = !deviceAudio.muted } }
     function pick(node) { if (mics) Pipewire.preferredDefaultAudioSource = node; else Pipewire.preferredDefaultAudioSink = node }
     function nextDevice() { if (deviceList.length > 1) pick(deviceList[1]) }   // the current one is first
     function reset() { for (const n of streams) if (n.audio) { n.audio.volume = 1; n.audio.muted = false } }
