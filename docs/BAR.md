@@ -201,6 +201,18 @@ The volume and brightness keys still show on the island. Which island pages are 
 island step. Still to come from the owner: animated icons (a repo and videos) for the bell, earbuds and headset; how the bell
 looks when only the island is used.
 
+## The owner's notes for later (2026-12-29: "add all this to my notes so I don't forget")
+
+Not now; the owner says when.
+
+- [ ] **Readable on a light background.** The bar has no background now, so on a bright wallpaper or a white window its white icons are hard to see.
+      The icons and the text should turn black by themselves on something bright, and white again on something dark.
+- [ ] **Two ways for the Mac bar, instead of many buttons.** (1) As now: no background, only the icons and components themselves. (2) The bar's
+      background attached to the components. The user picks one of the two; no long list of switches to put it together themselves.
+- [ ] **The bar's left and right parts follow the island's shape.** Island as a notch: both parts are notch-shaped too. Island as a capsule: both are
+      capsules. Never one shape here and another there; no setting of its own.
+- [ ] **A dark and a light mode** for the whole shell. There is none yet.
+
 ## Waiting for the owner
 
 - [ ] Who says the quick messages. The owner, 2026-12-29, after step 2: "making that control center display ... is [not] a really good idea ...

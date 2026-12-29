@@ -226,6 +226,29 @@ bot), a swallow (it swallows the old one and blows the new one in a bubble).
   in the middle; a workspace with a name shows its name, cut when it is long; reduce motion: the number is there, and gone, at once.
 - Settings → Dynamic Island → Workspace pop-up switches it off, as before.
 
+### The light round the edge (owner, 2026-12-29: "I love it, but I don't see it that often"; `qi/yemi/notchlining`)
+
+- The silver light (rosa's `IslandRim`, "shimmer") ran only while a wallpaper was being applied and on the full hour. Now it runs once round the island each
+  time something it had to say is over and it is back in its own shape: a wallpaper, a notification, the battery, music that began, and other messages.
+- Claude's picks, to correct: not after volume, brightness, caps lock, the keyboard layout or a workspace (you do those many times in a row); one lap for
+  several messages; a new message ends it; not after closing the dashboard. Reduce motion and Game mode: no light. It keeps its colour, the wallpaper's.
+
+### Volume and brightness (ideas drawn 2026-12-29, not built)
+
+Owner: a thin rectangular strip comes out, with a fluid in it, or with the bot as two small ants that drag something along it; unsure what
+to show when it goes down. It should play with the bot, clean and neat, in the reference layouts. The owner picks from the drawings (a film, notch and
+capsule). The island keeps its size in all four; icon and number left, the strip in the middle, the bot right:
+
+- **A, the straw:** a fluid in the strip, a straw from it to the bot. Up: it drinks and the fluid comes to it. Down: it blows, bubbles push the fluid back.
+- **B, the two small ones (the owner's ants):** the bot's two eyes jump down, grow legs and pull a ball along the line. Down: they push it back. Then they jump home.
+- **C, the ride:** the bot sits on the line as its knob. Up: it rides along and leaves light behind. Down: it slides back. On the notch the number is at the right.
+- **D, the toss:** a press up, the bot throws one drop in (a spark; a note for volume). A press down: one comes out and it eats it.
+
+### Music beside something that stays (owner, 2026-12-29: to do, a picture is coming)
+
+When the battery, the volume, a timer or anything else that stays long is on the island while media plays, the media player moves to the **right of
+the island** (not "small again afterwards", which was Claude's rule). The owner sends the player's picture; do not design it before that.
+
 ## The owner's to say
 
 - Which states, and in what order. Replace the present faces, or one more look beside them.

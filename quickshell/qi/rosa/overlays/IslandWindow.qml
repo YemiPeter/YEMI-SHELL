@@ -24,6 +24,8 @@ import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
 import "../../yemi/notchflip" as NotchFlip
 import "../../yemi/notchtune" as NotchTune
 import "../../yemi/notchdesk" as NotchDesk
+import "../../yemi/notchlining" as NotchLining
+import "../../yemi/notchlining/lining.js" as LiningJs
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -959,6 +961,16 @@ PanelWindow {
         }
     }
 
+    // YEMI-Shell: lining
+    NotchLining.NotchLining {
+        id: lining
+        still: NativeSettings.ShellMotion.motionScale === 0 || Stage.gaming || !IslandConfig.s("shimmer")
+        rest: win.mine && win.visible && !pill.message && !win.wide && !win.opened && !win.seeking && !win.dashboardRequested && !win.dashboardCover
+              && win.flipKind === "" && !flip.up && !desk.up && tune.grow === 0 && flip.ready && LiningJs.home(surface.width, surface.height, win.closedSize)
+    }
+    Connections { target: win.hub; function onFlashed(kind) { lining.ask(kind) } }
+    Connections { target: tune; function onOpenedChanged() { if (tune.opened) lining.ask("music") } }
+
     property bool chiming: false
     property real chimeGlow: 0
 
@@ -1854,12 +1866,12 @@ PanelWindow {
                 tint: win.tint
                 value: win.rimValue
                 busy: win.rimBusy
-                shimmer: win.ringing || win.hub.wallBusy || win.chiming
+                shimmer: win.ringing || win.hub.wallBusy || win.chiming || lining.on
                          || (Timers.anyRinging && IslandConfig.s("tide"))
                          || (IslandConfig.s("shimmer") && win.hub.taskLong
                              && win.hub.leftKind === "task" && win.hub.taskResult === "")
                 shimmerMs: win.ringing ? 1800 : win.hub.wallBusy ? 2200
-                         : win.chiming ? 2600 : 5200
+                         : win.chiming || lining.on ? 2600 : 5200
             }
 
             HoverHandler {

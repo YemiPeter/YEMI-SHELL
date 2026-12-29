@@ -101,6 +101,7 @@ bash quickshell/tests/qml/notchflip.sh                 # charging and low batter
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
 bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
 bash quickshell/tests/qml/notchtune.sh                 # music on the real closed island (pretend player), notch and capsule: the bot's eyes become the bars, it opens and says what plays, next, pause, long names, the volume, battery, timer and dashboard over it, no movement
+bash quickshell/tests/qml/notchlining.sh               # the light round the island after a message, on the real closed island, notch and capsule; volume and brightness: keys and bar on the island, the island's own cards on the side bar
 bash quickshell/tests/qml/notchdesk.sh                 # the bot changes the workspace on the real closed island, notch and capsule: the four tricks forward and back, quickly on, a message, battery or dashboard over it, clock, long name, no movement
 bash quickshell/tests/qml/notchwidgets.sh              # island widget strip: default cards, edit (remove, move), add, saved list, own tab row
 bash quickshell/tests/qml/extensions.sh                # island Extensions: 26 icons, tools open under the row, stopwatch, timer, alarm, notes, DND levels and Game mode (stand-in tools), clipboard page

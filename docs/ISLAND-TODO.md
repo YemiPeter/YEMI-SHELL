@@ -215,6 +215,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       next). Put each feature in the style it is for; don't double a control a style already has.
 - [ ] **The single-island style gets the Display, Volume and Power cards** (it has no other way to change brightness
       or volume); in the Mac style they are on now but can be turned off once the switch exists.
+- [ ] **"Solid" is not black** (owner, 2026-12-29: an earlier session turned everything under Solid to solid black, which they did not want; they went for an
+      ash gray background, and for the dynamic colour, which is on now). What it is today: Solid is a very dark gray (`#17181b`, `islandstyle.js`),
+      Dynamic is that gray leaning to the wallpaper. To ask when the materials get their Settings page: is this gray light enough, or a lighter ash?
 - [ ] **Island material:** add "transparent" (with colour) and "glass" to `Flags.islandMaterial` (solid and dynamic
       are built), and a Settings switch for it.
 - [ ] **Later (owner, 2026-12-26): the edit key appears on its own** when the pointer goes up to the open island's top
@@ -281,7 +284,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Volume card | `islandVolumeLook` | wave, dial, faders |
       | Display / Volume / Power cards on or off | `islandDisplayCard`, `islandVolumeCard`, `islandPowerCard` | on, off |
       | Music card look | (in notchmusic.js LOOKS, no setting yet) | depth (3D), clay, glass |
-      | Volume pop-up | (not built yet) | auto, strip, edge pill |
+      | Volume and brightness pop-up | (not built yet) | by where it was changed (now), always the island, always the side bar |
 - [ ] **The notch version** of the resting island (when the island sits attached to the screen's top edge): later
       (owner, 2026-12-26: the pill version stays as it is).
 - [ ] **The resting island, one state at a time** (owner, 2026-12-26: the A/B/C previews "don't sit well" with what
@@ -422,6 +425,9 @@ Resting island:
 - [ ] 6. Meeting soon. Needs a real calendar event with a Meet or Zoom link. **Never seen live.**
 - [x] Notch to island and back (2026-12-29), in Settings: one smooth change both ways. The owner, live: "It's smooth".
 - [ ] The flips (2026-12-29): plug in and out a few times, a different one each time; low battery at 20, 10 and 5 %; a press opens Home.
+- [ ] The side bar (2026-12-29): change the brightness and the volume on the island: a tall bar comes in at the right edge of the screen. With the keys
+      or the bar's controls: the island shows it instead.
+- [ ] The silver light (2026-12-29): it runs once round the island after a notification, a new wallpaper, a battery message, and when music has begun.
 - [ ] Battery messages (2026-12-29): take the charger out (only the percentage), let it fall past 50 %; switch levels off in Settings and see them stay quiet.
 - [ ] The Bot page (2026-12-29): the bot off and on; change a script and see it happen.
 - [ ] 7. Charging and full. Plug in. **Never seen live**, the liquid (redrawn 2026-12-26) above all.

@@ -5896,6 +5896,27 @@ def notchdeskwindow(s):
 """, 'desk')
 patch('rosa/overlays/IslandWindow.qml', notchdeskwindow)
 
+# ── the light round the closed island's edge (owner, 2026-12-29: "I love it, but I don't see it that often"; yemi/notchlining): once after each message ──
+def notchlining(s):
+    if 'YEMI-Shell: lining' in s: return s
+    s = add_import(s, 'import "../../yemi/notchlining" as NotchLining')
+    s = add_import(s, 'import "../../yemi/notchlining/lining.js" as LiningJs')
+    s = _once(s, '    property bool chiming: false\n', """    // YEMI-Shell: lining
+    NotchLining.NotchLining {
+        id: lining
+        still: NativeSettings.ShellMotion.motionScale === 0 || Stage.gaming || !IslandConfig.s("shimmer")
+        rest: win.mine && win.visible && !pill.message && !win.wide && !win.opened && !win.seeking && !win.dashboardRequested && !win.dashboardCover
+              && win.flipKind === "" && !flip.up && !desk.up && tune.grow === 0 && flip.ready && LiningJs.home(surface.width, surface.height, win.closedSize)
+    }
+    Connections { target: win.hub; function onFlashed(kind) { lining.ask(kind) } }
+    Connections { target: tune; function onOpenedChanged() { if (tune.opened) lining.ask("music") } }
+
+    property bool chiming: false
+""", 'lining')
+    s = _once(s, 'shimmer: win.ringing || win.hub.wallBusy || win.chiming\n', 'shimmer: win.ringing || win.hub.wallBusy || win.chiming || lining.on\n', 'shimmer')
+    return _once(s, ': win.chiming ? 2600 : 5200', ': win.chiming || lining.on ? 2600 : 5200', 'pace')
+patch('rosa/overlays/IslandWindow.qml', notchlining)
+
 # the strips on the closed island are never cut: once the island had widened, the drawing kept the old, narrow cut (half an icon, no "%"); they fade in
 def wholestrips(s):
     if 'YEMI-Shell: whole strips' in s: return s
