@@ -161,7 +161,12 @@ style) keeps everything exactly as it is. Each step is shown to the owner before
       hold that is going on while the panel closes runs nothing. The commands are the island's (`notchcontrols.js`
       `actionArgv`). My picks: the panel closes after each; the battery's button says only the percentage, and "Saver on" in
       place of "Battery" while Saver is on; without a battery the two keys share the row.
-- [ ] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be."
+- [ ] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be." **Drawn 2026-12-29, nothing
+  built: waiting for the owner's pick** (design board, the row "The board: three calendars"). The notifications are the same in all three; only the
+  calendar differs: A, the whole month; B, one week in a line, a press on the month's name opens the whole month; C, the day as a big number beside
+  a small month. My picks in the drawing, to correct: a spread stack gets a line above it with the app's name (press: it folds) and "Clear <app>";
+  one stack is spread at a time; a stack that waits below the edge scrolls up when it is pressed; more than three events in a day scroll; the time
+  is written as on the bar (24 hours); the board is never taller than 760.
       The date then no longer opens the island's Calendar.
 
 The volume and brightness keys still show on the island. Which island pages are not reachable on the Mac style is asked at the
