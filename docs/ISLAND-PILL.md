@@ -196,12 +196,28 @@ how it comes back).
 - Small: the cover at the left (0.64 H), five bars in the cover's colour at the right, the middle empty. Paused: the bars lie down to dots.
 - It starts: the bot's two eyes become two of the bars, the cover rolls in from the left end like a record, and the island opens to its middle size
   for about 5 s: song, artist, two round keys (pause, next). Notch: the small row stays, the words and keys under it. Capsule: one row.
-- The next song: the new cover pushes the old one out, the names change, the bars take the new colour. It stops: the bars are the bot's eyes again.
-- Claude's picks, for the owner to correct: it opens for every new song, once; not again for the same song, and not after a volume change, a battery
-  message or the dashboard. The pointer on it keeps it open. A press on a key does only that; a press anywhere else opens the dashboard as before.
+- The next song: the new cover pushes the old one out, the names change, the bars take the new colour, and it stays small: **it opens only when
+  music starts** (owner, 2026-12-29: "the queue will not keep repeating and mounting over and over again"). It stops: the bars are the bot's eyes again.
+- Claude's picks, for the owner to correct: with next pressed on the open island it stays open 3 s more to read the new name; a player that is away for
+  less than 10 s between two songs has not stopped. Not again for the same song, and not after a volume change, a battery message or the dashboard.
+  The pointer on it keeps it open. A press on a key does only that; a press anywhere else opens the dashboard as before.
   Paused, the dots stay 6 s, then the bot is back. With a timer, a call or a recording on the island the music stays the circle beside it.
 - The bot looks excited for a second before it makes way (Settings → Bot, "Music plays"; it was excited 1 s and whistling 5 s).
 - Not decided: hover opens the middle size (now a press opens the dashboard and hover does nothing).
+
+### Notifications and the bells (owner, 2026-12-29)
+
+- An arriving notification sits **straight on the island, without a tile of its own**: it is a quick message, not a card of the dashboard
+  (`qi/yemi/notchnotifpop`, looks drop and glance). It is 18 px lower than before. Only the look "stack" keeps its tiles, as the cards lie on each other.
+- Claude's picks, to correct: without the tile there is no coloured edge; a favourite shows its filled star, an urgent message a red title.
+- **A bell only for a notification.** A bell was the picture for "I do not know this": the circle at the left when an app opens (now the app's own
+  icon, on a dark ground on the notch too), and for a moment every message that left, such as the workspace (now it leaves as what it was).
+
+### Workspaces (drawn 2026-12-29, not built, the owner picks)
+
+The island stands still and the strip of numbers goes. The bot changes the number beside it, at its left, on the notch and the capsule; the number
+stays about 2 s. Several changes quickly after each other are one trick, and the number follows. Four ideas: A a spell, B a bomb, C a bump (the bot
+bumps the old number away and the new one comes from the side you go to), D it swallows the old one and blows the new one in a bubble.
 
 ## The owner's to say
 

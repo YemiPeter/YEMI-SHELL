@@ -1,5 +1,5 @@
-// YEMI-Shell: one arriving notification as a lifted card (the island's pop-up, all three looks; owner,
-// 2026-12-26): the sender's picture or the app's icon, the title, "App · now", the message (a chat's last
+// YEMI-Shell: one arriving notification (the island's pop-up, all three looks; owner, 2026-12-26), straight on the island
+// without a tile of its own (owner, 2026-12-29: a quick message, not a card of the dashboard); only the stack still has tiles: the sender's picture or the app's icon, the title, "App · now", the message (a chat's last
 // messages), X; at the bottom a reply box for chat apps, else Open and up to two of the app's buttons.
 // `more` > 0 shows "+N more" (look A), a tap goes to the next one.
 import QtQuick
@@ -31,6 +31,7 @@ Item {
     property var live: null
     property bool replying: false
     property int more: 0
+    property bool tile: false       // the stack: cards that lie on each other
     property bool front: true       // false: a card peeking behind the stack (no words, no keys)
     signal reply(bool on)
     signal done()
@@ -53,7 +54,7 @@ Item {
     }
     readonly property bool canReply: !card.code && !!card.live && card.live.hasInlineReply === true
     readonly property var acts: P.buttons(card.live ? card.live.actions : null)
-    readonly property real pad: 14 * u
+    readonly property real pad: (tile ? 14 : 5) * u
     implicitHeight: pad * 2 + head.height + 8 * u + (card.code ? codeText.implicitHeight + 4 * u : 0) + (words.text !== "" ? words.implicitHeight + 12 * u : 4 * u) + (card.progress >= 0 ? 14 * u : 0) + 30 * u
 
     // Something was pressed here: this sender's messages are read, so the bar's bell no longer counts them (qi/services/Waiting.qml).
@@ -78,9 +79,9 @@ Item {
 
     component T: Text { color: ST.C.text; font.pixelSize: ST.T.md * card.u; elide: Text.ElideRight; textFormat: Text.PlainText }
 
-    NW.LiftCard { anchors.fill: parent; u: card.u; topColor: card.front ? QsSingletons.IslandTint.cardTop : "#2e2f35"; bottomColor: card.front ? QsSingletons.IslandTint.cardBottom : "#222327" }
-    Rectangle { objectName: "popFavEdge"; visible: card.favourite && !card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: card.accent }
-    Rectangle { visible: card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: ST.C.bad }
+    NW.LiftCard { objectName: "popTile"; visible: card.tile; anchors.fill: parent; u: card.u; topColor: card.front ? QsSingletons.IslandTint.cardTop : "#2e2f35"; bottomColor: card.front ? QsSingletons.IslandTint.cardBottom : "#222327" }
+    Rectangle { objectName: "popFavEdge"; visible: card.tile && card.favourite && !card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: card.accent }
+    Rectangle { visible: card.tile && card.critical && card.front; anchors.fill: parent; radius: ST.R.card * card.u; color: "transparent"; border.width: 2; border.color: ST.C.bad }
 
     Item {
         visible: card.front
@@ -100,7 +101,7 @@ Item {
             Column {
                 x: face.width + 10 * card.u; anchors.verticalCenter: parent.verticalCenter
                 width: parent.width - x - right.width - 8 * card.u
-                T { objectName: "popTitle"; width: parent.width; text: P.plain(card.summary) || card.app; font.pixelSize: ST.T.lg * card.u; font.weight: Font.DemiBold }
+                T { objectName: "popTitle"; width: parent.width; text: P.plain(card.summary) || card.app; color: card.critical && !card.tile ? ST.C.bad : ST.C.text; font.pixelSize: ST.T.lg * card.u; font.weight: Font.DemiBold }
                 T { width: parent.width; text: (card.app || "Notification") + " · now" + (card.count > 1 ? " · " + card.count + " messages" : ""); color: ST.C.textDim; font.pixelSize: ST.T.sm * card.u }
             }
             Row {

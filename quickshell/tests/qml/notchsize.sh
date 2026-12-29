@@ -4,6 +4,7 @@
 # 1920 x 1080 screen, and the notch on a smaller one with the island used alone (no bar: its waiting symbol too). Everything that goes on is pretend.
 #  - every look the closed island has: the same width, height and corner, and what is in it stays inside;
 #  - sizes saved from before (pillHeight, pillMin, radius) change nothing;
+#  - no bell but for a notification: an app that opens shows its own icon in the circle, and no message leaves as a bell;
 #  - it stands still: on every frame of a workspace change, a hover, a press, a failed command, a new event the outline is where it was; a pop-up
 #    and the dashboard grow and shrink straight to their size, never past it and never below the closed one (bounces: off, 2026-12-29);
 #  - a pop-up may be larger, never smaller, and the exact size is back after it.
@@ -42,6 +43,10 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
         function snap(n) { const d = Quickshell.env("SHOT"); if (d) (shot.sourceItem = stage, shot).grabToImage(r => r.saveToFile(d + "/" + n + ".png")) }
         // every frame: the outline as it is on the screen
         property var film: []
+        // no bell where there is no notification (owner, 2026-12-29): looked for on every frame while `quiet`
+        property bool quiet: false
+        function bells(i, seen) { if (!i || !i.visible || seen * i.opacity < 0.03) return ""; if (i.visible && i.icon !== undefined && /bell|notch\/circle/.test(String(i.icon))) return String(i.icon); for (const c of i.children || []) { const x = bells(c, seen * i.opacity); if (x) return x } return "" }
+        function ring() { const b = quiet && bells(stage, 1); if (b && !bad.some(x => x.startsWith("a bell"))) bad.push("a bell at " + steps[step][0]) }
         function shoot() { const a = surface.mapToItem(null, 0, 0), b = surface.mapToItem(null, surface.width, surface.height), d = yemiDashboardLoader.item; film.push({ l: a.x, r: b.x, t: a.y, b: b.y, dash: d && d.visible ? d.yemiBody.width : 0, dashH: d && d.visible ? d.yemiBody.height : 0 }) }
         function span(k) { const v = film.map(x => k === "w" ? x.r - x.l : k === "c" ? (x.r + x.l) / 2 : x[k]); return Math.max(...v) - Math.min(...v) }
         function still(why, keys) { if (film.length < 8) bad.push(why + ": only " + film.length + " frames seen"); for (const k of keys) if (span(k) > 0.6) bad.push(why + ": " + k + " moves by " + Math.round(span(k) * 10) / 10) }
@@ -80,6 +85,13 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             steps.push(["it is open", () => {}, () => { past("the dashboard opens", x => x.dash); past("the dashboard opens, height", x => x.dashH); if (film[film.length - 1].dash < 600) bad.push("no dashboard") }])
             steps.push(["the dashboard shuts", () => { film = []; win.dashboardRequested = false }, () => {}])
             steps.push(["it is shut", () => {}, () => { past("the dashboard shuts", x => x.dash); past("the dashboard shuts, height", x => x.dashH); still("the dashboard shuts", outline); exact("after the dashboard") }])
+            const app = { id: "files", name: "Files", icon: "system-file-manager", startupClass: "x", running: false }
+            const circle = why => { const i = find(stage, "slotApp"); if (!i || !i.visible || String(i.source).indexOf("system-file-manager") < 0) bad.push(why + ": not the app's own icon"); exact(why) }
+            steps.push(["an app opens", () => { quiet = true; win.hub.launch = app; win.hub.launchPhase = "wait" }, () => { circle("an app opens"); snap("app") }])
+            steps.push(["it is there", () => { win.hub.launchPhase = "ok" }, () => circle("it is there")])
+            steps.push(["the circle goes", () => { win.hub.launch = null; win.hub.launchPhase = "" }, () => exact("the circle goes")])
+            for (const [k, t] of [["desk", "2"], ["keys", "US"], ["clip", "Copied"]]) { steps.push([k + " shows", () => win.hub.flash(k, "x", t, -1, true), () => {}]); steps.push([k + " goes", () => win.hub.dismiss(), () => exact(k + " goes")]) }
+            steps.push(["quiet over", () => { quiet = false }, () => {}])
             for (const [n, go] of [["osd", () => win.hub.flash("osd", "", "40%", 0.4, true)], ["words", () => win.hub.flash("cmd", "", "A long line about something that is done", -1, true)]]) {
                 steps.push([n, go, () => { if (surface.width < win.closedSize.w - 1 || surface.height < win.closedSize.h - 1) bad.push(n + ": smaller than closed: " + surface.width + " x " + surface.height); snap("pop-" + n) }])
                 steps.push([n + " over", () => win.hub.dismiss(), () => exact("after " + n)]) }
@@ -87,7 +99,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
         Component.onCompleted: begin.start()
     }
     ShaderEffectSource { id: shot; x: 0; y: 300; width: stage.width + 40; height: stage.height + 8; sourceRect: Qt.rect(-20, 0, width, height); live: true; visible: !!Quickshell.env("SHOT") }
-    FrameAnimation { running: true; onTriggered: probe.shoot() }
+    FrameAnimation { running: true; onTriggered: { probe.shoot(); probe.ring() } }
     Timer { id: begin; interval: 3500; onTriggered: { probe.f.islandRestBattery = false; probe.f.islandRestSmartBattery = false; probe.plan(); go.start() } }
     Timer { id: go; interval: 20; onTriggered: { try { probe.steps[probe.step][1]() } catch (e) { probe.bad.push(probe.steps[probe.step][0] + ": " + e) } done.start() } }
     Timer { id: done; interval: 620; onTriggered: { try { probe.steps[probe.step][2]() } catch (e) { probe.bad.push(probe.steps[probe.step][0] + ": " + e) }

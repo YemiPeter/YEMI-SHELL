@@ -3200,7 +3200,7 @@ PanelWindow {
 
             Rectangle {
                 anchors.fill: parent
-                visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: win.shape > 0 /* YEMI-Shell: circle ground */ || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
                 radius: height / 2
                 antialiasing: true
                 color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)

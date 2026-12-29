@@ -37,8 +37,8 @@ function height(look, open, cardH, total, page) {
 }
 
 // The height to aim for while the card is still loading: a card with a one-line message (or B's one line).
-var CARD_H = 132;
-function guess(look) { return look === "glance" ? LINE_H : CARD_H; }
+var CARD_H = 114, TILE_H = 132;       // straight on the island; the stack's tiles are higher
+function guess(look) { return look === "glance" ? LINE_H : look === "stack" ? TILE_H : CARD_H; }
 
 // "2 of 3" (C) and "+2 more" (A); nothing when it is the only one.
 function pageLabel(page, total) { return total > 1 ? ((page | 0) + 1) + " of " + total : ""; }

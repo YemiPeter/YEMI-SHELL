@@ -1,6 +1,6 @@
 // YEMI-Shell: a notification arriving on the island (owner, 2026-12-26), in place of rosa's notification card
 // (patch rosanotifpop in qi/tools/qi-yemi.py; the corner banners are off while rosa's island runs). The look
-// is Flags.islandNotifPop: "drop" (A, the default) one lifted card; "glance" (B) one line that grows into the
+// is Flags.islandNotifPop: "drop" (A, the default) the message straight on the island; "glance" (B) one line that grows into the
 // card on hover or a tap; "stack" (C) the card with the others peeking behind it, arrows and Clear all.
 // Rosa's island keeps the queue (Island.qml notifStack): `page` / `total`, `scroll(step)`, `clearAll()`.
 // `wantW` / `wantH` tell the island its size (see notifpop.js).
@@ -55,7 +55,7 @@ Item {
             required property int index
             objectName: "popPeek"
             z: -1 - index
-            u: pop.u; front: false
+            u: pop.u; front: false; tile: true
             x: (index + 1) * 12 * pop.u; width: pop.width - 2 * x
             y: (index + 1) * P.PEEK_Y; height: pop.cardH
             opacity: 1 - 0.25 * (index + 1)
@@ -69,7 +69,7 @@ Item {
         opacity: pop.open ? 1 : 0
         visible: opacity > 0.01
         Behavior on opacity { NumberAnimation { duration: 180 } }
-        u: pop.u; accent: pop.accent
+        u: pop.u; accent: pop.accent; tile: pop.look === "stack"
         app: pop.notifApp; summary: pop.notifSummary; body: pop.notifBody; msgs: pop.msgs
         image: pop.notifImage; icon: pop.notifIcon; count: pop.count; critical: pop.critical; live: pop.live
         replying: pop.replying

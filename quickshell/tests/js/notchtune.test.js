@@ -5,7 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const read = (f) => fs.readFileSync(path.join(__dirname, "../../qi/yemi", f), "utf8").replace(".pragma library", "");
-const C = {}; vm.runInNewContext(read("notchtune/tune.js") + "\nthis.M={SAY,REST,SETTLE,IN,FULL,SHUT,bars,cover,open,words,key,change,name,dance,light,readable,LIGHT,place,hit};", C);
+const C = {}; vm.runInNewContext(read("notchtune/tune.js") + "\nthis.M={SAY,REST,SETTLE,IN,FULL,SHUT,bars,cover,open,words,key,change,name,starts,dance,light,readable,LIGHT,place,hit};", C);
 const Z = {}; vm.runInNewContext(read("notchsize/size.js") + "\nthis.S={size,height};", Z);
 const M = C.M, S = Z.S;
 
@@ -47,6 +47,11 @@ test("everything is inside and nothing touches, notch and capsule, on three scre
         if (n) assert.ok(b.keys.m - b.keys.s / 2 > H && Math.abs(b.cover.y - a.cover.y) < 0.01 && Math.abs(b.cover.x - a.cover.x) < 0.01 && Math.abs(b.cover.s - a.cover.s) < 0.01, why + ": the small row stays, the rest is under it");
         else assert.ok(b.cover.x + b.cover.s < b.words.x && Math.abs(b.keys.m - mid.h / 2) < 0.01 && b.cover.y >= 8, why + ": one row");
     }
+});
+
+test("a moment without a player between two songs is not a new start", () => {
+    assert.strictEqual(M.starts(500), false); assert.strictEqual(M.starts(9000), false);
+    assert.strictEqual(M.starts(11000), true); assert.strictEqual(M.starts(Date.now()), true, "never played before");
 });
 
 test("a press finds its key, and only its key", () => {

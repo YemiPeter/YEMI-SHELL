@@ -5808,6 +5808,45 @@ def notchtunewindow(s):
 """, 'music')
 patch('rosa/overlays/IslandWindow.qml', notchtunewindow)
 
+# ── no bell where there is no notification (owner, 2026-12-29: "there are so many notification bells") ──
+# A bell was the picture for "I do not know this": an app that opens had none of its own, and every message lost its name while it left.
+def nobells(s):
+    if 'YEMI-Shell: no stray bell' in s: return s
+    s = _once(s, '    readonly property bool deskFlash: pill.flashKind === "desk"\n', '    readonly property bool deskFlash: pill.flashKind === "desk"\n'
+        '    // YEMI-Shell: no stray bell: the last message was drawn by its own card (NotchEvent); the old row must not show while it leaves\n'
+        '    property bool cardLeft: false\n    onNewEventChanged: if (pill.newEvent) pill.cardLeft = true\n    onFlashingChanged: if (pill.flashing && !pill.newEvent) pill.cardLeft = false\n', 'last message')
+    s = _once(s, '                id: eventRow\n', '                id: eventRow\n                visible: !pill.cardLeft\n', 'old row')
+    return _once(s, 'weather:"cloud"}[pill.flashKind] || "bell")', 'weather:"cloud"}[pill.flashKind] || "circle")', 'its picture')
+patch('rosa/overlays/IslandPill.qml', nobells)
+
+def slotpicture(s):
+    if 'YEMI-Shell: no stray bell' in s: return s
+    s = _once(s, 'import QtQuick\n', 'import QtQuick\nimport Quickshell\nimport Quickshell.Widgets\n', 'slot imports')
+    s = _once(s, " width:size;height:size\n", """ width:size;height:size
+ // YEMI-Shell: no stray bell: what it shows stays while the circle leaves; an app that opens shows its own icon
+ property string shown:''
+ property string app:''
+ function hold(){if(kind)shown=kind;if(icon)app=icon}
+ onKindChanged:hold()
+ onIconChanged:hold()
+ Component.onCompleted:hold()
+ IconImage{id:appIcon;objectName:'slotApp';anchors.centerIn:parent;width:Math.round(slot.size*.78);height:width;visible:slot.shown==='launch' && slot.result!=='bad' && status===Image.Ready
+  source:!slot.app ? '':slot.app.startsWith('/') ? 'file://'+slot.app:Quickshell.iconPath(slot.app,true)}
+""", 'slot')
+    s = _once(s, 'ActivityData{id:eventData;kind:slot.kind;', 'ActivityData{id:eventData;kind:slot.shown;', 'slot data')
+    return _once(s, "visible:slot.kind!=='sys';", "visible:slot.shown!=='sys' && !appIcon.visible;", 'slot surface')
+patch('rosa/overlays/IslandSlot.qml', slotpicture)
+
+patch('island-shelf/ActivityData.qml', swapped(
+    ("weather:'cloud',done:'check',fail:'x'}[kind] || 'bell')", "weather:'cloud',done:'check',fail:'x',launch:'external' /* YEMI-Shell: no stray bell */}[kind] || 'grid')")))
+
+# the circle at the left has a ground of its own on the notch too, where the two never melt together
+def slotground(s):
+    if 'YEMI-Shell: circle ground' in s: return s
+    a = s.index('            id: task\n')
+    return s[:a] + _once(s[a:], 'visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 ||', 'visible: win.shape > 0 /* YEMI-Shell: circle ground */ || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 ||', 'ground')
+patch('rosa/overlays/IslandWindow.qml', slotground)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

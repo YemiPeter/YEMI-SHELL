@@ -60,6 +60,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the notification without its tile (2026-12-29)
+
+- **Icons:** the owner's references are in `docs/ICONS.md`; more pictures are coming, then the owner says which go where.
+- **Workspaces by the bot:** drawn, waiting for the owner's pick (docs/ISLAND-PILL.md). To settle when it is built: what shows when the bot is not on
+  the island (a clock, music, a message), and named workspaces.
+- **Not checked:** the app's own icon with a real app opening; a real player going from song to song.
+
 ### From the flips (2026-12-29)
 
 - [ ] **A dip of 3 px as the dashboard opens, now and then (2026-12-29, cause not found).** On the small screen of `notchsize.sh` (1280 x 960) the width

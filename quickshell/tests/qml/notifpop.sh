@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A notification arriving on the island (qi/yemi/notchnotifpop/NotifPop.qml; owner, 2026-12-26), loaded against
 # the real shell with sample notifications only (stand-ins for the live ones: nothing is sent or opened).
-# A "drop" (the default): one card, +N more steps on, X dismisses, a chat's reply is sent, Open runs the default.
+# A "drop" (the default): one message straight on the island, no tile (owner, 2026-12-29), +N more steps on, X dismisses, a chat's reply is sent, Open runs the default.
 # B "glance": one narrow line until hover, then the card. C "stack": cards peek behind, the pager steps and
 # Clear all clears. Checks that rosa's island uses it (patch rosanotifpop*) and the corner banners are off
 # while rosa's island runs. SHOT=<dir> saves pictures there.
@@ -82,6 +82,7 @@ ShellRoot {
             if (!shown("popFront") || shown("popGlance")) bad.push("drop shows the card");
             if (!shown("popMore") || find(pop, "popMore").text !== "+2 more") bad.push("more pill");
             if (!shown("popReply")) bad.push("no reply box for a chat");
+            if (shown("popTile")) bad.push("a tile under the message");
             if (find(pop, "popTitle").text !== "Tolu") bad.push("title " + find(pop, "popTitle").text);
             if (!(pop.wantH > 90 && pop.wantH < 200)) bad.push("drop height " + pop.wantH);
         },
@@ -130,7 +131,7 @@ ShellRoot {
         () => { if (shown("popFavEdge")) bad.push("edge before the star"); find(pop, "popStar").pressed(); },
         () => {
             if (JSON.stringify(QsSingletons.Flags.islandFavourites) !== '["Mum"]') bad.push("star did not add " + JSON.stringify(QsSingletons.Flags.islandFavourites));
-            if (!shown("popFavEdge")) bad.push("no warm edge for a favourite");
+            if (shown("popFavEdge")) bad.push("an edge without a tile");
         },
         () => snap("pop-favourite"),
         () => { find(pop, "popLater").pressed(); },
@@ -159,6 +160,7 @@ ShellRoot {
             if (peeks !== 2) bad.push("stack peeks " + peeks);
             if (!shown("popPager") || find(pop, "popPage").text !== "1 of 3") bad.push("pager");
             if (shown("popMore")) bad.push("more pill in the stack");
+            if (!shown("popTile")) bad.push("the stack without its tiles");
             if (pop.wantH !== pop.cardH + 2 * 9 + 34 + 8) bad.push("stack height " + pop.wantH);
         },
         () => snap("pop-stack"),

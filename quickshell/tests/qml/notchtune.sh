@@ -2,7 +2,7 @@
 # Music on the closed island (owner, 2026-12-29; docs/ISLAND-PILL.md, Music; qi/yemi/notchtune): the real island window in the Mac style, in a
 # throwaway home, on an invisible screen of its own (KWin's virtual one), the notch and the capsule at the same time. The player is a pretend one.
 #  - song: the bot reacts, its eyes become two of the bars, the island opens and says what plays, then is small: on every frame the outline stays in
-#    its place and only grows; the next song swaps; pause and next do it and nothing else; paused the bars lie down, then the bot is back; the
+#    its place and only grows; the next song only swaps, small, also when the player was away for a moment between them; pause and next do it and nothing else; paused the bars lie down, then the bot is back; the
 #    same song again is not said twice; a cover that comes late is no new song;
 #  - rules: a long name is cut; the volume, the battery and a timer take the island and give it back, small; so does the dashboard; the pointer keeps
 #    it open; over a clock; no movement: there at once.
@@ -63,6 +63,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             for (const [k, lo, hi] of [["w", z.w, m.w], ["h", z.h, m.h]]) { const a = film.map(f => f[k]); if (Math.min(...a) < lo - 1 || Math.max(...a) > hi + 1) bad.push(why + ": " + k + " from " + Math.min(...a) + " to " + Math.max(...a)) }
             if (film.some(f => f.up && f.pill)) bad.push(why + ": the closed island shows under it") }
         function tap(n) { const b = find(tune, n), q = b ? b.mapToItem(null, b.width / 2, b.height / 2) : Qt.point(0, 0); return tune.press(q) }
+        function anew(t, a, art) { man.isPlaying = false; tune.end(); tune.endedAt = 0; man.song(t, a, art); man.isPlaying = true }      // music starts, after a long time without
         function add(n, go, until, check) { steps.push([n, go, until, check || (() => {})]) }
         function open() { return tune.s >= 0.95 && tune.c === 0 && tune.swap === 1 } function shutNow() { return tune.up && tune.s === 0 && tune.p === 1 && tune.keep === 1 && since > 200 && Math.abs(surface.width - win.closedSize.w) < 0.6 } function gone() { return !tune.up && since > 200 }
         function plan() {
@@ -76,8 +77,12 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             add("the bars dance", () => { probe.film = []; probe.was = find(tune, "musicBar1").height }, () => since > 500, () => { if (Math.abs(find(tune, "musicBar1").height - probe.was) < 0.05) bad.push("the bars stand still") })
             add("the cover comes late", () => { man.trackArtist = "The Lanterns "; tune.art = "file://" + Quickshell.env("ART") + "/2.png" }, () => since > 700, () => { small("the cover comes late"); if (!String(tune.cur.art).endsWith("2.png")) bad.push("the late cover is not there") })
             add("the next song", () => { film = []; man.next() }, () => tune.swap > 0.3 && tune.swap < 0.9, () => { if (tune.old.title !== "Night Drive" || tune.cur.title !== "Paper Boats") bad.push("the swap: " + tune.old.title + ", " + tune.cur.title); snap("swap") })
-            add("it says the next one", () => {}, open, () => { says("it says the next one", "Paper Boats", "Ada Rowe"); outline("the next one"); snap("next") })
+            add("and stays small", () => {}, () => since > 1800, () => { small("the next song"); if (tune.cur.title !== "Paper Boats") bad.push("the next one: " + tune.cur.title); if (film.some(f => f.s > 0 || Math.abs(f.w - win.closedSize.w) > 1)) bad.push("it opens for the next song") })
+            add("the player away for a moment", () => { Media.player = null }, gone)
+            add("between two songs", () => { film = []; man.song("Third", "Somebody", 1); Media.player = man }, () => since > 2600 && shutNow(), () => { small("between two songs"); if (film.some(f => f.s > 0)) bad.push("it opens again between two songs") })
+            add("open, for the keys", () => anew("Night Owl", "The Lanterns", 1), open)
             add("a press on next", () => { man.nexts = 0; if (!tap("musicNext")) bad.push("next is not pressed") }, () => since > 60, () => { if (man.nexts !== 1 || man.toggles !== 0) bad.push("next: " + man.nexts); if (win.dashboardRequested) bad.push("a press on a key opens the dashboard"); if (tune.press(Qt.point(5, 5))) bad.push("a press beside the keys counts") })
+            add("it stays open for it", () => {}, () => since > 1200 && tune.swap === 1, () => { says("next, pressed", "Paper Boats", "Ada Rowe"); snap("next") })
             add("a press on pause", () => { if (!tap("musicPause")) bad.push("pause is not pressed") }, () => since > 500, () => { if (man.toggles !== 1 || man.isPlaying) bad.push("pause: " + man.toggles); if (!tune.up || tune.alive !== 0 || find(tune, "musicPause").glyph !== "play") bad.push("paused, but it does not show"); if (win.attachedNotch && find(tune, "musicBar1").height > 3) bad.push("the bars do not lie down"); snap("paused") })
             add("it rests", () => {}, () => since > 200 && !tune.up, () => { rest("it rests"); if (F.barStyle === "mac" && pill.closedBot.opacity < 0.9) bad.push("the bot is not back") })
             add("the same song again", () => { film = []; man.isPlaying = true }, () => since > 2400 && shutNow(), () => { small("the same song again"); if (film.some(f => f.s > 0)) bad.push("the same song is said twice") })
@@ -89,23 +94,23 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             add("a long name", () => { F.islandFaceScripts = { music: { steps: [["happy", 1]], loop: false } }; man.song("A Very Long Name For A Song That Nobody Could Ever Fit On An Island", "And The Longest Band Name There Is, With Friends", 1); man.isPlaying = true }, open, () => { size("a long name", win.middleSize); const t = find(box("musicNames").i, "musicTitle"); if (!t.truncated) bad.push("a long name is not cut"); if (box("musicNames").l + t.width > box("musicPause").l - 5) bad.push("a long name runs into the keys"); snap("long") })
             add("the volume for a blink", () => { win.hub.flash("osd", "", "40%", 0.4, true) }, () => tune.keep < 0.9, () => { if (tune.keep === 0) bad.push("too late for a blink"); win.hub.dismiss() })
             add("after the blink", () => {}, shutNow, () => small("after the blink"))
-            add("open again", () => { man.song("Another", "Somebody", 1) }, open)
+            add("open again", () => anew("Another", "Somebody", 1), open)
             add("the volume", () => { win.hub.flash("osd", "", "40%", 0.4, true) }, () => win.hub.kind === "osd" && since > 500, () => { if (tune.opacity > 0.01 || win.hub.kind !== "osd" || !pill.visible) bad.push("the volume does not show over the music"); win.hub.dismiss() })
             add("back, small", () => { film = [] }, shutNow, () => { small("after the volume"); if (film.some(f => f.s > 0)) bad.push("it opens again after the volume") })
             add("the battery", () => { QsSvc.PowerAlerts.fake(64, 0); QsSvc.PowerAlerts.fake(64, 1) }, () => flip.t >= 3 && flip.t < 3.5, () => { if (tune.opacity > 0.01) bad.push("the music over the battery"); size("the battery", win.middleSize); win.hub.dismiss() })
             add("after the battery", () => {}, () => !flip.up && shutNow(), () => small("after the battery"))
-            add("the dashboard", () => { film = []; man.song("Paper Boats", "Ada Rowe", 2) }, open, () => { win.expandCompactActivity(); film = [] })
-            add("over it", () => {}, () => win.dashboardCover && since > 1100, () => { if (tune.s !== 0) bad.push("open under the dashboard"); man.song("Third", "Somebody", 1); if (!win.dashboardRequested) bad.push("a press beside the keys does not open the dashboard") })
+            add("the dashboard", () => { film = []; anew("Paper Boats", "Ada Rowe", 2) }, open, () => { win.expandCompactActivity(); film = [] })
+            add("over it", () => {}, () => win.dashboardCover && since > 1100 && (tune.s === 0 || since > 3000), () => { if (tune.s !== 0) bad.push("open under the dashboard"); man.song("Third", "Somebody", 1); if (!win.dashboardRequested) bad.push("a press beside the keys does not open the dashboard") })
             add("the dashboard shuts", () => {}, () => since > 600, () => { film = []; win.dashboardRequested = false })
             add("small under it", () => {}, () => !win.dashboardCover && since > 700, () => { small("after the dashboard"); if (tune.cur.title !== "Third") bad.push("the song of the dashboard: " + tune.cur.title); if (film.some(f => f.s > 0)) bad.push("a song picked in the dashboard is said again") })
-            add("the pointer on it", () => { win.pointerIn = true; man.song("Fourth", "Somebody", 1) }, () => since > 6500, () => { says("the pointer on it", "Fourth", "Somebody"); win.pointerIn = false })
+            add("the pointer on it", () => { win.pointerIn = true; anew("Fourth", "Somebody", 1) }, () => since > 6500, () => { says("the pointer on it", "Fourth", "Somebody"); win.pointerIn = false })
             add("the pointer leaves", () => {}, shutNow, () => small("the pointer leaves"))
             add("a timer beside it", () => { Timers.localItems = [{ id: "t1", label: "Tea", total: 7200, endsAt: Date.now() + 5000000, left: 5000, running: true, ringing: false, muted: true }] }, () => since > 700, () => { if (tune.opacity > 0.01) bad.push("the music over a timer"); if (!stage.minimalOn) bad.push("no circle beside the timer"); Timers.localItems = [] })
             add("the timer is over", () => {}, shutNow, () => small("the timer is over"))
-            add("over a clock", () => { man.isPlaying = false; tune.end(); F.islandTime = true; F.islandRestClock = NotchRestJs.LOOKS[0] }, () => since > 700, () => { rest("the clock"); film = []; man.song("Fifth", "Somebody", 2); man.isPlaying = true })
+            add("over a clock", () => { man.isPlaying = false; tune.end(); tune.endedAt = 0; F.islandTime = true; F.islandRestClock = NotchRestJs.LOOKS[0] }, () => since > 700, () => { rest("the clock"); film = []; man.song("Fifth", "Somebody", 2); man.isPlaying = true })
             add("from a clock", () => {}, open, () => { if (tune.bot) bad.push("a bot, where a clock was"); says("from a clock", "Fifth", "Somebody"); man.isPlaying = false })
             add("the clock is back", () => {}, gone, () => { rest("the clock is back"); F.islandTime = false })
-            add("no movement", () => { NativeSettings.SettingsPreferences.accessibility.reduceMotion = true }, () => since > 500, () => { if (!tune.still) bad.push("not still"); film = []; man.song("Sixth", "Somebody", 1); man.isPlaying = true })
+            add("no movement", () => { NativeSettings.SettingsPreferences.accessibility.reduceMotion = true }, () => since > 500, () => { if (!tune.still) bad.push("not still"); film = []; tune.endedAt = 0; man.song("Sixth", "Somebody", 1); man.isPlaying = true })
             add("there at once", () => {}, () => tune.up && since > 120, () => { says("at once", "Sixth", "Somebody"); if (new Set(film.map(f => Math.round(f.w))).size > 2) bad.push("no movement, yet it grows bit by bit"); probe.was = tune.width })
             add("small at once", () => {}, shutNow, () => { small("small at once"); if (new Set(film.map(f => Math.round(f.w))).size > 2) bad.push("no movement, yet it shrinks bit by bit"); man.isPlaying = false; Media.player = null })
             add("gone at once", () => {}, gone, () => rest("gone at once"))

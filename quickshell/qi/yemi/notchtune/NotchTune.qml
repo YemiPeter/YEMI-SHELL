@@ -45,6 +45,8 @@ Item {
     property var cur: ({ title: "", artist: "", art: "" })
     property var old: cur
     property string said: ""                  // the song it opened for last
+    property bool news: false                 // the music just started and has not said so yet: only then it opens (owner, 2026-12-29)
+    property real endedAt: 0                  // when the music left the island
     property real alive: playing ? 1 : 0
     Behavior on alive { enabled: !nm.still; NumberAnimation { duration: 350; easing.type: Easing.OutCubic } }
 
@@ -76,14 +78,14 @@ Item {
         say();
     }
     function begin() {
-        cur = live(); old = cur; swap = 1; keep = 1; s = 0; c = 0; going = false; up = true;
+        cur = live(); old = cur; swap = 1; keep = 1; s = 0; c = 0; going = false; up = true; news = M.starts(Date.now() - endedAt);
         bot = !!rest && rest.opacity > 0.5; mood = rest ? rest.mood : "calm";
         if (still || wide) { p = 1; bot = false } else { p = 0; enter.restart() }
         say();
     }
-    function say() {                          // what plays, once for each song; one that began under the dashboard is not news
-        if (!playing || !mine || !M.word(cur.title) || said === M.name(cur)) return;
-        said = M.name(cur); if (wide) return;
+    function say() {                          // what plays, once, when the music starts; the songs after it only swap (one that began under the dashboard is no news)
+        if (!news || !playing || !mine || !M.word(cur.title)) return;
+        const again = said === M.name(cur); news = false; said = M.name(cur); if (wide || again) return;
         shut.stop(); hold.interval = M.SAY; hold.restart();
         if (still) { s = M.FULL; c = 0 } else if (s > 0) { back.restart(); openUp.restart() } else { c = 0; openUp.restart() }
     }
@@ -91,6 +93,7 @@ Item {
     function go() { if (going) return; going = true; linger.stop(); close(); if (still || keep < 1) end(); else { enter.stop(); leave.restart() } }
     function end() {
         for (const a of [enter, leave, openUp, back, shut, fade, swapping]) a.stop();
+        if (up) endedAt = Date.now();
         hold.stop(); linger.stop(); up = false; going = false; p = 0; s = 0; c = 0; keep = 1; swap = 1; bot = false;
         if (playing && ready) Qt.callLater(turn);
     }
@@ -106,6 +109,7 @@ Item {
             if (how === "") return;
             if (how === "next" && !nm.still && !nm.wide) { swapping.stop(); nm.old = nm.cur; nm.swap = 0; nm.cur = now; swapping.start() } else { nm.cur = now; if (how === "next") nm.old = now }
             if (how === "same" && nm.said !== "" && M.word(nm.cur.title) === nm.said.split("\n")[0]) nm.said = M.name(nm.cur);
+            if (how === "next" && nm.opened && hold.running) { hold.interval = Math.max(hold.interval, 3000); hold.restart() }   // next pressed on the open island: time to read it
             nm.say();
         } }
     Timer { id: hold; onTriggered: if (nm.held) { interval = 1200; restart() } else nm.close() }

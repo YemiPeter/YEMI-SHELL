@@ -61,6 +61,10 @@ Item {
 
     readonly property bool flashing: pill.flashKind !== ""
     readonly property bool deskFlash: pill.flashKind === "desk"
+    // YEMI-Shell: no stray bell: the last message was drawn by its own card (NotchEvent); the old row must not show while it leaves
+    property bool cardLeft: false
+    onNewEventChanged: if (pill.newEvent) pill.cardLeft = true
+    onFlashingChanged: if (pill.flashing && !pill.newEvent) pill.cardLeft = false
     readonly property bool osdFlash: pill.flashKind === "osd"
     readonly property bool notifFlash: pill.flashKind === "notif"
     readonly property bool thumbFlash:
@@ -784,6 +788,7 @@ Item {
 
             Item {
                 id: eventRow
+                visible: !pill.cardLeft
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: pill.maxWidth > 0
                     ? Math.min(pill.eventW,
@@ -910,7 +915,7 @@ Item {
                     ShelfIcon {
                         anchors.centerIn: parent
                         visible: !pill.notifFlash && !pill.osdFlash && !pill.thumbFlash
-                        icon: "notch/"+({timer:"clock",alarm:"bell",record:"video",bt:"bluetooth",btoff:"bluetooth",peri:"battery",power:"battery-charging",low:"battery",net:"wifi",vpn:"shield",print:"file-text",clip:"clipboard",keys:"command",desk:"monitor",route:"headphones",focus:"moon",cmd:"terminal",cmdfail:"alert-triangle",task:"check-circle",taskfail:"alert-triangle",shot:"camera",fail:"x",done:"check",gta:"target",rain:"cloud-rain",snow:"cloud-snow",call:"phone",launch:"external-link",download:"download",remind:"bell",sys:"cpu",weather:"cloud"}[pill.flashKind] || "bell")+".svg"
+                        icon: "notch/"+({timer:"clock",alarm:"bell",record:"video",bt:"bluetooth",btoff:"bluetooth",peri:"battery",power:"battery-charging",low:"battery",net:"wifi",vpn:"shield",print:"file-text",clip:"clipboard",keys:"command",desk:"monitor",route:"headphones",focus:"moon",cmd:"terminal",cmdfail:"alert-triangle",task:"check-circle",taskfail:"alert-triangle",shot:"camera",fail:"x",done:"check",gta:"target",rain:"cloud-rain",snow:"cloud-snow",call:"phone",launch:"external-link",download:"download",remind:"bell",sys:"cpu",weather:"cloud"}[pill.flashKind] || "circle")+".svg"
                         color:pill.tint
                         size:Math.min(16,pill.inner)
                     }

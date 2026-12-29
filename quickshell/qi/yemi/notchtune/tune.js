@@ -1,8 +1,8 @@
 .pragma library
 // YEMI-Shell: music on the closed island (owner, 2026-12-29: one design for each thing, from the reference pictures; docs/ISLAND-PILL.md, Music).
 // Small: the cover at the left, five bars in the cover's colour at the right, nothing between. It starts: the bot's eyes become two of the bars
-// and the cover rolls in from the left end; then the island opens to its middle size for SAY ms and says what plays, with two round keys. The
-// next song pushes the old one out. Paused, the bars lie down; after REST ms they are the bot's eyes again.
+// and the cover rolls in from the left end; then the island opens to its middle size for SAY ms and says what plays, with two round keys. It
+// opens only when music starts (owner, 2026-12-29): the next song pushes the old one out and nothing grows. Paused, the bars lie down; after REST ms they are the bot's eyes again.
 // Tests: tests/js/notchtune.test.js, tests/qml/notchtune.sh.
 
 var SAY = 5000, REST = 6000, SETTLE = 250;       // ms; SETTLE: a player tells the name, the artist and the cover one after the other
@@ -31,6 +31,9 @@ function change(was, now) {
     if (a && (a !== b || x && y && x !== y)) return "next";
     return a !== b || x !== y || was.art !== now.art ? "same" : "";
 }
+// It opens when music starts; a player that was away for a moment between two songs has not stopped (ms since the music left the island).
+var GAP = 10000;
+function starts(away) { return away > GAP; }
 function name(song) { return word(song.title) + "\n" + word(song.artist); }
 
 // The bars: how high the one called i is (0 to 4) after t seconds, 0 to 1.

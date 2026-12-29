@@ -44,7 +44,7 @@ test("peeks: the cards after the front one, at most two", () => {
 });
 
 test("guess: the size to aim for before the card has loaded, never an empty strip", () => {
-    assert.strictEqual(X.guess("drop"), 132);
+    assert.strictEqual(X.guess("drop"), 114);
     assert.strictEqual(X.guess("stack"), 132);
     assert.strictEqual(X.guess("glance"), X.LINE_H);
 });
