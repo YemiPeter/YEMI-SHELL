@@ -130,7 +130,6 @@ Singleton {
     property alias islandBot: adapter.islandBot
     property alias islandRestBattery: adapter.islandRestBattery
     property alias islandRestSmartBattery: adapter.islandRestSmartBattery
-    property alias islandRestMusic: adapter.islandRestMusic
     property alias islandRestTimer: adapter.islandRestTimer
     property alias islandRestStopwatch: adapter.islandRestStopwatch
     property alias islandRestPomodoro: adapter.islandRestPomodoro
@@ -410,7 +409,6 @@ Singleton {
             property var islandFaceScripts: ({})
             property bool islandRestBattery: false
             property bool islandRestSmartBattery: false
-            property string islandRestMusic: "clock"
             property string islandRestTimer: "ring"
             property string islandRestStopwatch: "ring"
             property string islandRestPomodoro: "ring"

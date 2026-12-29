@@ -32,7 +32,7 @@ var EVENTS = [["nothing", "Nothing"], ["music", "Music plays"], ["notification",
 // How they start: steps of an expression and its seconds; loop: again and again.
 var SCRIPTS = {
     nothing: { steps: [["calm", 4], ["curious", 2], ["flirty", 2], ["blank", 2], ["happy", 2]], loop: true },
-    music: { steps: [["excited", 1], ["whistle", 5]], loop: true },
+    music: { steps: [["excited", 1]], loop: false },         // short: the cover waits for it (../notchtune)
     notification: { steps: [["star", 1], ["curious", 2]], loop: false },
     timer: { steps: [["excited", 2], ["cheeky", 2]], loop: false },
     low: { steps: [["uneasy", 2], ["cry", 3]], loop: false },

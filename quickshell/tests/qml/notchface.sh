@@ -71,9 +71,9 @@ ShellRoot {
         [10, () => { S.Flags.islandFaceScripts = { music: { steps: [["love", 1]], loop: true }, dnd: { steps: [["sleepy", 1]], loop: true }, hot: { steps: [["dizzy", 1]] }, call: { steps: [["happy", 1]] }, notification: { steps: [["star", 1]] }, timer: { steps: [["excited", 1]] } }
                      pill.songToo = true; pill.miniMedia = true }],
         [50, () => { on("love", "music starts") }],
-        [400, () => { if (face.drawn !== "love" || face.lids < 1) bad.push("the new face did not open"); if (shutAt > 0.05) bad.push("the eyes do not shut before the new face: " + shutAt); if (seen("musicFace")) bad.push("the cover shows under the face"); wide(190, "music starts"); snap("face-music") }],
-        [1100, () => { gone("musicFace", "music goes on"); if (goesOn() !== "music") bad.push("music goes on, the face is told " + goesOn()) }, () => away() && seen("musicFace")],
-        [10, () => { pill.flashKind = "osd" }], [100, () => { gone("", "the volume") ; pill.flashKind = "" }], [300, () => { gone("musicFace", "after the volume"); pill.miniMedia = false; pill.songToo = false }],
+        [400, () => { if (face.drawn !== "love" || face.lids < 1) bad.push("the new face did not open"); if (shutAt > 0.05) bad.push("the eyes do not shut before the new face: " + shutAt); wide(190, "music starts"); snap("face-music") }],
+        [1100, () => { gone("", "music goes on"); if (goesOn() !== "music") bad.push("music goes on, the face is told " + goesOn()) }, () => away()],
+        [10, () => { pill.flashKind = "osd" }], [100, () => { gone("", "the volume") ; pill.flashKind = "" }], [300, () => { gone("", "after the volume"); pill.miniMedia = false; pill.songToo = false }],
         [300, () => { if (!pill.faceUp) bad.push("the music stopped: no face") }],
         // Do not disturb, hot, a call: pretend ones
         [10, () => RosaSvc.Dnd.preview(2)], [200, () => { on("sleepy", "Do not disturb"); if (offKey()) bad.push("Turn off can be pressed under the face") }],

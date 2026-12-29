@@ -38,7 +38,7 @@ test("a script from the settings file is made safe", () => {
 test("only a script that was changed is saved, and putting it back removes it", () => {
     const mine = F.setFace(F.SCRIPTS.music, 0, "love");
     const saved = plain(F.save({}, "music", mine));
-    assert.deepStrictEqual(saved, { music: { steps: [["love", 1], ["whistle", 5]], loop: true } });
+    assert.deepStrictEqual(saved, { music: { steps: [["love", 1]], loop: false } });
     assert.deepStrictEqual(plain(F.save(saved, "hot", F.repeat(F.SCRIPTS.hot, true))), { music: saved.music, hot: { steps: [["dizzy", 3], ["annoyed", 2]], loop: true } });
     assert.deepStrictEqual(plain(F.save(saved, "music", F.SCRIPTS.music)), {});
     assert.deepStrictEqual(plain(F.save(null, "music", F.SCRIPTS.music)), {});
@@ -82,8 +82,7 @@ test("with nothing on the island the face goes through its resting script, again
 test("music starts: the face reacts for its script, then makes way for the cover; the next song is the same music", () => {
     const i = island(); i.set({});
     assert.strictEqual(i.set({ own: "music", live: { music: true } }), "excited");
-    assert.strictEqual(i.after(1), "whistle");
-    assert.strictEqual(i.after(4.9), "whistle");
+    assert.strictEqual(i.after(0.9), "excited");
     assert.strictEqual(i.after(0.1), "-");
     assert.strictEqual(i.next(), 0);
     i.set({ own: "", live: {} }); i.after(2);                         // between two songs
@@ -94,7 +93,7 @@ test("music starts: the face reacts for its script, then makes way for the cover
 });
 
 test("something else on the island hides the face; its reaction goes on by the clock", () => {
-    const i = island(); i.set({});
+    const i = island({ music: { steps: [["excited", 1], ["whistle", 5]], loop: true } }); i.set({});
     i.set({ own: "music", live: { music: true } });
     assert.strictEqual(i.set({ own: null }), "-");                    // the volume was changed
     i.after(2);

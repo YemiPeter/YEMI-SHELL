@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # The resting island (qi/yemi/notchrest; owner, 2026-12-26): the four clocks (two-tone by default, day, tiles,
-# light) with the battery on the right, normal / low / charging, and none on a machine without a battery; and the
-# five music faces (clock, song, record, glow, small): discs spin while playing, the square cover stays still, the bars
-# dance. Checks rosa's pill shows them (patches rosarestface, rosarestmusic, rosawinglow). SHOT=<dir> saves sheets.
+# light) with the battery on the right, normal / low / charging, and none on a machine without a battery.
+# Checks rosa's pill shows them (patch rosarestface). Music has its own test, notchtune.sh. SHOT=<dir> saves sheets.
 #   bash quickshell/tests/qml/notchrest.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -35,16 +34,6 @@ ShellRoot {
                     hasBattery: true; smart: true; pct: 74; charging: false } }
             Rectangle { width: 230; height: 36; radius: 18; color: "#1f2621"
                 NRx.RestFace { id: noBatt; objectName: "face-nobattery"; anchors.centerIn: parent; look: "twotone"; now: new Date(2026, 11, 26, 9, 5); hasBattery: false } }
-        }
-    }
-    FloatingWindow {
-        implicitWidth: 820; implicitHeight: 160; color: "#0b0c0e"
-        Grid { id: msheet; columns: 3; spacing: 10; padding: 10
-            Repeater { model: ["clock", "song", "record", "glow", "small"]
-                Rectangle { required property var modelData
-                    width: 250; height: 38; radius: 19; color: modelData === "glow" ? Qt.tint("#262130", Qt.alpha("#ff6a88", 0.38)) : "#262130"
-                    NRx.MusicFace { objectName: "music-" + parent.modelData; anchors.centerIn: parent; look: parent.modelData; playing: true
-                        songTitle: "Blinding Lights"; artist: "The Weeknd"; progress: 0.42; tint: "#ff8fa8"; now: new Date(2026, 11, 26, 15, 7) } } }
         }
     }
     FloatingWindow {
@@ -284,20 +273,7 @@ ShellRoot {
         if (Quickshell.env("SHOT")) psheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/pomodoro.png"));
         if (Quickshell.env("SHOT")) wsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/stopwatch.png"));
         if (Quickshell.env("SHOT")) tsheet.grabToImage(r => r.saveToFile(Quickshell.env("SHOT") + "/timer.png"));
-        var d = Quickshell.env("SHOT"); if (d) { sheet.grabToImage(r => r.saveToFile(d + "/rest.png")); msheet.grabToImage(r => r.saveToFile(d + "/music.png")) }
-        root.r0 = find(find(find(msheet, "music-clock"), "musicDisc"), "musicSpin").rotation;
-        root.s0 = find(find(find(msheet, "music-song"), "musicCover"), "musicSpin").rotation;
-        if (texts(find(msheet, "music-clock"), []).join("|").indexOf("15|:|07") < 0) bad.push("music clock: no time");
-        if (texts(find(msheet, "music-song"), []).join("|").indexOf("Blinding Lights|The Weeknd") < 0) bad.push("music song: no title and artist");
-        if (texts(find(msheet, "music-record"), []).join("|").indexOf("Blinding Lights") < 0) bad.push("music record: no title");
-    } }
-    property real r0: 0
-    property real s0: 0
-    Timer { interval: 2300; running: true; onTriggered: {
-        var r1 = find(find(find(msheet, "music-clock"), "musicDisc"), "musicSpin").rotation;
-        if (Math.abs(r1 - root.r0) < 5) bad.push("the disc does not spin while playing: " + root.r0 + " -> " + r1);
-        var s1 = find(find(find(msheet, "music-song"), "musicCover"), "musicSpin").rotation;
-        if (s1 !== root.s0 || s1 !== 0) bad.push("the square cover turns: " + s1);
+        var d = Quickshell.env("SHOT"); if (d) sheet.grabToImage(r => r.saveToFile(d + "/rest.png"))
     } }
     Timer { interval: 2700; running: true; onTriggered: { console.log("RESULT NOTCHREST " + (root.bad.length ? root.bad.join("; ") : "ok")); Qt.quit() } }
 }
@@ -309,7 +285,7 @@ if [ -n "$errors" ]; then printf 'errors:\n%s\n' "$errors" | head; fail=1; fi
 printf '%s\n' "$log" | grep -q 'RESULT NOTCHREST ok' || { printf '%s\n' "$log" | grep 'RESULT NOTCHREST' || printf '%s\n' "$log" | tail -20; fail=1; }
 p="$qs_root/qi/rosa/overlays/IslandPill.qml"
 grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.implicitWidth' "$p" && grep -qF 'NotchRest.RestFace' "$p" \
-  && grep -qF 'pill.musicShown ? musicFace.implicitWidth' "$p" && grep -qF 'NotchRest.MusicFace' "$p" \
+  && grep -qF 'pill.musicShown ? pill.faceRoom' "$p" && ! grep -qF 'MusicFace' "$p" \
   && grep -qF 'pill.timerShown ? timerFace.implicitWidth' "$p" && grep -qF 'NotchRest.TimerBack' "$qs_root/qi/rosa/overlays/IslandWindow.qml" && ! grep -qF 'NotchRest.TimerBack' "$p" \
   && grep -qF 'YEMI-Shell: timer on the island' "$qs_root/qi/rosa/overlays/Island.qml" \
   && grep -qF 'pill.stopwatchShown ? stopwatchFace.implicitWidth' "$p" && grep -qF 'NotchRest.StopwatchFace' "$p" \
@@ -323,6 +299,6 @@ grep -qF 'YEMI-Shell: resting face' "$p" && grep -qF 'pill.restShown ? restFace.
   && grep -qF 'YEMI-Shell: privacy dot outside' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'win.hub.kind !== "media" || win.besideMusic)' "$qs_root/qi/rosa/overlays/IslandWindow.qml" && grep -qF 'const goes=hub.tapGoes()' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && grep -qF 'Timers.anyRunning && root.timerAside)' "$qs_root/qi/rosa/overlays/Island.qml" && grep -qF '(pill.recDot ? 28 : 0)' "$p" \
-  && grep -qF 'YEMI-Shell: music glow' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+  && grep -qF 'NotchTune.NotchTune {' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   || { echo "rosa's pill is not patched for the resting face (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS notchrest" || { echo "FAIL notchrest"; exit 1; }

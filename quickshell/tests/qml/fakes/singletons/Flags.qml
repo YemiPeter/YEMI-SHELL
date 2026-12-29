@@ -53,7 +53,6 @@ Singleton {
     readonly property bool islandShowsTime: barStyle !== "mac" || (islandTime && islandRestClock !== "off")
     property bool islandRestBattery: false
     property bool islandRestSmartBattery: false
-    property string islandRestMusic: "clock"
     property string islandRestTimer: "ring"
     property string islandRestStopwatch: "ring"
     property string islandRestPomodoro: "ring"

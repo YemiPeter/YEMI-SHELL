@@ -5744,6 +5744,70 @@ def chargebackaway(s):
     return s
 patch('rosa/overlays/IslandWindow.qml', chargebackaway)
 
+# ── music on the closed island (owner, 2026-12-29: one design for each thing; yemi/notchtune): cover, bars, and the middle size for a moment ──
+def notchtunepill(s):
+    if 'YEMI-Shell: notch tune' in s: return s
+    s = _once(s, '    // YEMI-Shell: progress face (a download, a copy or an update while the island rests)\n',
+        '    // YEMI-Shell: notch tune: the island is free for the music: nothing on it but the time, the bot or a song\n'
+        '    readonly property bool musicFree: (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.message && !pill.crabOn\n'
+        '        && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown && !pill.recordShown\n'
+        '    // YEMI-Shell: progress face (a download, a copy or an update while the island rests)\n', 'music free')
+    s = _once(s, '!pill.recordShown && QsSingletons.Flags.islandRestMusic !== "off" && ', '!pill.recordShown && ', 'music shown')
+    s = _once(s, 'pill.musicShown ? musicFace.implicitWidth', 'pill.musicShown ? pill.faceRoom', 'music room')
+    a = s.index('            NotchRest.MusicFace {\n'); b = s.index('            NotchRest.RestFace {\n', a)
+    s = s[:a] + s[b:]
+    assert not re.search(r'musicFace|islandRestMusic', s), 'music: something is left'
+    return s
+patch('rosa/overlays/IslandPill.qml', notchtunepill)
+
+def notchtunewindow(s):
+    if 'YEMI-Shell: notch tune' in s: return s
+    s = add_import(s, 'import "../../yemi/notchtune" as NotchTune')
+    a = s.index('    // YEMI-Shell: music glow:'); b = s.index('    // YEMI-Shell: miccam tall\n', a)
+    s = s[:a] + '    // YEMI-Shell: notch tune (in place of YEMI-Shell: music glow and YEMI-Shell: music tall)\n' + s[b:]
+    s, n = re.subn(r'    readonly property bool restGlow: [^\n]*\n', '', s); assert n == 1, 'glow'
+    s = _once(s, 'win.restGlow ? Qt.tint(QsSingletons.IslandTint.pop, Qt.alpha(win.mediaTint, 0.38)) : ', '', 'glow colour')
+    s = _once(s, 'visible: !flip.hides && ', 'visible: !flip.hides && !tune.hides && ', 'closed island')
+    s = _once(s, '                Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow)\n',
+        '                Math.max(Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow), Motion.mix(win.closedSize.w, win.middleSize.w, tune.grow))\n', 'width')
+    s = _once(s, '                Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow)\n',
+        '                Math.max(Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow), Motion.mix(win.closedSize.h, win.middleSize.h, tune.grow))\n', 'height')
+    s = _once(s, 'flip.up && win.attachedNotch ? win.middleSize.r : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? flip.grow : 0))',
+        '(flip.up || tune.grow > 0) && win.attachedNotch ? Motion.mix(win.middleSize.r, surface.ownCorner, Math.max(morph.value, seek.value)) : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? Math.max(flip.grow, tune.grow) : 0))', 'corner')
+    s = _once(s, '                    handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking\n',
+        '                    if(tune.press(point.scenePosition)){handledPress=true;return} // YEMI-Shell: notch tune: pause and next\n'
+        '                    handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking\n', 'press')
+    return _once(s, '                IslandSearch {\n', """                NotchTune.NotchTune {
+                    id: tune
+                    objectName: "notchTune"
+                    anchors.fill: parent
+                    opacity: keep * pill.opacity
+                    playing: win.hub.miniMedia
+                    there: Media.has || win.hub.miniMedia
+                    free: pill.musicFree && !stage.minimalOn && !flip.covers && win.flipKind === ""
+                    script: pill.musicShown && pill.faceUp
+                    ready: flip.ready
+                    wide: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover
+                    held: win.pointerIn
+                    lively: pill.closedBot.moving
+                    still: flip.still
+                    notch: win.closedSize.shape
+                    h: win.closedSize.h
+                    title: Media.title
+                    artist: Media.artist
+                    art: NativeSettings.MprisState.artUrl || Media.art // the full-size cover when there is one
+                    tint: win.mediaTint
+                    canNext: Media.canNext
+                    rest: pill.closedBot
+                    restShown: pill.faceUp
+                    onToggled: Media.toggle()
+                    onSkipped: Media.next()
+                }
+
+                IslandSearch {
+""", 'music')
+patch('rosa/overlays/IslandWindow.qml', notchtunewindow)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

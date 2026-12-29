@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Settings → Dynamic Island, "Island designs" (qi/yemi/settingspages/IslandDesignsCard.qml; owner's pick, 2026-12-27: a list
-# that opens), against stand-in settings: 14 lines each with a picture; a tap opens one line at a time; a tap on a picture
+# that opens), against stand-in settings: 13 lines each with a picture; a tap opens one line at a time; a tap on a picture
 # writes that setting only; Off is written and shown (a notification has none); every design of every line draws; closed
 # lines let their design go and keep a still picture; the open line moves only while the window is in front.
 # Also checks the page uses the card. SHOT=<dir> saves pictures.
@@ -56,19 +56,19 @@ ShellRoot {
                 if (!find(line("timer"), "tile-ring").on) bad.push("Ring is not lit");
                 tap(find(line("timer"), "tile-liquid")) },
         () => { if (S.Flags.islandRestTimer !== "liquid") bad.push("Liquid was not written: " + S.Flags.islandRestTimer);
-                if (S.Flags.islandRestMusic !== "clock" || S.Flags.islandRestStopwatch !== "ring") bad.push("another setting changed too");
+                if (S.Flags.islandRestPomodoro !== "ring" || S.Flags.islandRestStopwatch !== "ring") bad.push("another setting changed too");
                 if (!find(line("timer"), "tile-liquid").on) bad.push("Liquid is not lit");
                 snap("designs-timer"); card.front = true },
         () => { drawn(find(find(line("timer"), "tile-liquid"), "preview"), "timer in front");
                 if (!find(find(line("timer"), "tile-liquid"), "preview").moving) bad.push("the open line does not move in front");
-                if (find(line("music"), "inUse").live) bad.push("a closed line is running");
-                card.front = false; tap(find(line("music"), "head")) },
-        () => { if (card.openKind !== "music" || find(line("timer"), "tile-ring")) bad.push("two lines are open");
-                snap("designs-music"); tap(find(line("music"), "off")) },
-        () => { if (S.Flags.islandRestMusic !== "off") bad.push("Off was not written");
-                tap(find(line("music"), "head")) },
+                if (find(line("pomodoro"), "inUse").live) bad.push("a closed line is running");
+                card.front = false; tap(find(line("pomodoro"), "head")) },
+        () => { if (card.openKind !== "pomodoro" || find(line("timer"), "tile-ring")) bad.push("two lines are open");
+                snap("designs-pomodoro"); tap(find(line("pomodoro"), "off")) },
+        () => { if (S.Flags.islandRestPomodoro !== "off") bad.push("Off was not written");
+                tap(find(line("pomodoro"), "head")) },
         () => { if (card.openKind !== "") bad.push("a second tap did not close the line");
-                if (find(line("music"), "inUse").visible) bad.push("a picture shows for a design that is off");
+                if (find(line("pomodoro"), "inUse").visible) bad.push("a picture shows for a design that is off");
                 tap(find(line("notif"), "head")) },
         () => { if (find(line("notif"), "off").visible) bad.push("a notification can be turned off here");
                 snap("designs-notif"); tap(find(line("notif"), "tile-stack")) },

@@ -159,7 +159,7 @@ printf '%s\n' "$out" | grep -q "BARTIME PASS" || { printf '%s\n' "$out" | tail -
 # rosa's pill hands the rule to every face that has a clock
 pill="$qs_root/qi/rosa/overlays/IslandPill.qml"
 a="$(grep -c '^                now: tick.date$' "$pill")"; b="$(grep -c 'showTime: QsSingletons.Flags.islandShowsTime' "$pill")"
-[ "$a" = "$b" ] && [ "$a" -ge 12 ] || { echo "faces with a clock: $a, told about the rule: $b"; fail=1; }
+[ "$a" = "$b" ] && [ "$a" -ge 11 ] || { echo "faces with a clock: $a, told about the rule: $b"; fail=1; }
 grep -q 'YemiCards.DateTimeCard' "$qs_root/qi/ui/settings/pages/RosaPage.qml" || { echo "Settings does not show the card"; fail=1; }
 # the owner, 2026-12-28: the old bar is stripped; its files are in attic/old-bar and nothing in the shell refers to it
 attic="$qs_root/attic/old-bar/qi"

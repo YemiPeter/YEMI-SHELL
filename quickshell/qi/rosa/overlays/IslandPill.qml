@@ -96,8 +96,11 @@ Item {
     // YEMI-Shell: miccam face (an app using the camera or the mic while the island rests)
     readonly property bool micCamShown: Native.MicCam.shown && IslandConfig.s("privacy") && !pill.persistentIndicator
         && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn && !pill.meetingShown && !pill.pomoShown
-    readonly property bool musicShown: pill.compactMedia && !pill.micCamShown && !pill.recordShown && QsSingletons.Flags.islandRestMusic !== "off" && !pill.pomoShown && !pill.meetingShown
+    readonly property bool musicShown: pill.compactMedia && !pill.micCamShown && !pill.recordShown && !pill.pomoShown && !pill.meetingShown
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
+    // YEMI-Shell: notch tune: the island is free for the music: nothing on it but the time, the bot or a song
+    readonly property bool musicFree: (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.message && !pill.crabOn
+        && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown && !pill.recordShown
     // YEMI-Shell: progress face (a download, a copy or an update while the island rests)
     readonly property bool progressShown: Native.Progress.shown && !pill.hotShown
         && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
@@ -312,7 +315,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.faceUp ? pill.faceRoom : pill.recordShown ? recordFace.implicitWidth : pill.progressShown ? progressFace.implicitWidth : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? musicFace.implicitWidth : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)+(pill.recDot ? 28 : 0)
+    readonly property real coreW:Math.max(pill.faceUp ? pill.faceRoom : pill.recordShown ? recordFace.implicitWidth : pill.progressShown ? progressFace.implicitWidth : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? pill.faceRoom : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)+(pill.recDot ? 28 : 0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -672,25 +675,6 @@ Item {
                 now: tick.date
                 showTime: QsSingletons.Flags.islandShowsTime
                 opacity: pill.timerShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.MusicFace {
-                id: musicFace
-                objectName: "musicFace"
-                anchors.centerIn: parent
-                h: visible || pill.musicShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestMusic
-                art: Native.MprisState.artUrl || Media.art   // the full-size cover when there is one
-                songTitle: Media.title
-                artist: Media.artist
-                playing: Media.playing
-                progress: Media.progress
-                tint: pill.mediaTint
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.musicShown ? 1 : 0
                 visible: opacity > 0.01
                 Behavior on opacity { NumberAnimation { duration: 220 } }
             }

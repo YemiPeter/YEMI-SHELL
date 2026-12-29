@@ -22,6 +22,7 @@ import Quickshell.Services.UPower as RestUP
 import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
 import "../../yemi/notchflip" as NotchFlip
+import "../../yemi/notchtune" as NotchTune
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -476,9 +477,7 @@ PanelWindow {
     readonly property string flipKind: win.hub.kind === "power" || win.hub.kind === "low" ? win.hub.kind : ""
     readonly property var middleSize: NotchSize.between(win.shape, "mid", win.modelData.height)
     readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
-    // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")
-    // YEMI-Shell: music tall: the resting island grows while a song plays
-    readonly property bool restMusic: QsSingletons.Flags.islandRestMusic !== "off" && win.hub.miniMedia && !win.wide && !win.liftPop
+    // YEMI-Shell: notch tune (in place of YEMI-Shell: music glow and YEMI-Shell: music tall)
     // YEMI-Shell: miccam tall
     readonly property bool restMicCam: pill.micCamShown && !win.wide && !win.liftPop
     // YEMI-Shell: dnd tall
@@ -511,8 +510,7 @@ PanelWindow {
     // YEMI-Shell: timer tall: the resting island grows while a timer runs (and the old sand stays off)
     // YEMI-Shell: stopwatch follows its own setting
     readonly property bool restTimer: (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) !== "off" && win.hub.kind === "timer" && !win.wide && !win.liftPop
-    readonly property bool restGlow: QsSingletons.Flags.islandRestMusic === "glow" && win.hub.miniMedia && !win.wide && !win.liftPop && !win.restPomo && !win.restMeeting && !win.restMicCam && !stage.minimalOn
-    property color bodyColor: win.restGlow ? Qt.tint(QsSingletons.IslandTint.pop, Qt.alpha(win.mediaTint, 0.38)) : QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)
+    property color bodyColor: QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
 
     readonly property color tint: {
@@ -1756,9 +1754,9 @@ PanelWindow {
             id: surface
 
             readonly property real bareW:
-                Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow)
+                Math.max(Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow), Motion.mix(win.closedSize.w, win.middleSize.w, tune.grow))
             readonly property real bareH:
-                Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow)
+                Math.max(Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow), Motion.mix(win.closedSize.h, win.middleSize.h, tune.grow))
             readonly property real seekW:
                 Motion.mix(surface.bareW, IslandBus.searchW, seek.value)
             readonly property real seekH:
@@ -1771,7 +1769,7 @@ PanelWindow {
             height: Math.round(Motion.mix(surface.seekH,
                                           Motion.isleDozeSize, surface.dot))
 
-            readonly property real corner: NotchSize.corner(win.closedSize, win.shape > 0, surface.height, flip.up && win.attachedNotch ? win.middleSize.r : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? flip.grow : 0)) // YEMI-Shell: size
+            readonly property real corner: NotchSize.corner(win.closedSize, win.shape > 0, surface.height, (flip.up || tune.grow > 0) && win.attachedNotch ? Motion.mix(win.middleSize.r, surface.ownCorner, Math.max(morph.value, seek.value)) : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? Math.max(flip.grow, tune.grow) : 0)) // YEMI-Shell: size
             readonly property real ownCorner:
                 pill.newEvent ? (win.wide ? Math.min(30,surface.height/2):surface.height/2):win.wideKind==="voice" ? surface.height/2 : Math.min(IslandConfig.s("radius"), surface.height / 2)
 
@@ -1929,6 +1927,7 @@ PanelWindow {
                     if(win.restAwake && pill.hitsAwakeOff(point.scenePosition)){handledPress=true;NativeSettings.KeepAwake.turnOff();return} // YEMI-Shell: Turn off on the Stay awake face
                     if(win.restWaiting && pill.hitsWaitingClear(point.scenePosition)){handledPress=true;NativeSettings.Waiting.clear();return} // YEMI-Shell: Clear on the waiting face
                     if(win.restRecord && Recorder.overStop(point.scenePosition)){handledPress=true;Recorder.stop();return} // YEMI-Shell: Stop on the recording face
+                    if(tune.press(point.scenePosition)){handledPress=true;return} // YEMI-Shell: notch tune: pause and next
                     handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
                     if(handledPress)win.expandCompactActivity()
                 }
@@ -2406,7 +2405,7 @@ PanelWindow {
                     opacity: flip.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade
                            : win.wide || win.seeking ? 0 : 1
                     scale: win.wide || win.seeking ? 0.92 : 1
-                    visible: !flip.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
+                    visible: !flip.hides && !tune.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 
                     transform: Translate {
                         y: win.wide || win.seeking ? -7 : 0
@@ -2463,6 +2462,33 @@ PanelWindow {
                     rest: pill.closedBot
                     restShown: pill.faceUp
                     stage: win.bodyColor
+                }
+
+                NotchTune.NotchTune {
+                    id: tune
+                    objectName: "notchTune"
+                    anchors.fill: parent
+                    opacity: keep * pill.opacity
+                    playing: win.hub.miniMedia
+                    there: Media.has || win.hub.miniMedia
+                    free: pill.musicFree && !stage.minimalOn && !flip.covers && win.flipKind === ""
+                    script: pill.musicShown && pill.faceUp
+                    ready: flip.ready
+                    wide: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover
+                    held: win.pointerIn
+                    lively: pill.closedBot.moving
+                    still: flip.still
+                    notch: win.closedSize.shape
+                    h: win.closedSize.h
+                    title: Media.title
+                    artist: Media.artist
+                    art: NativeSettings.MprisState.artUrl || Media.art // the full-size cover when there is one
+                    tint: win.mediaTint
+                    canNext: Media.canNext
+                    rest: pill.closedBot
+                    restShown: pill.faceUp
+                    onToggled: Media.toggle()
+                    onSkipped: Media.next()
                 }
 
                 IslandSearch {

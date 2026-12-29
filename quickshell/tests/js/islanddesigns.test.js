@@ -13,7 +13,7 @@ const D = box.D;
 const flags = read("singletons/Flags.qml");
 const listIn = (file, name) => JSON.parse(new RegExp("var " + name + " = (\\[[^\\]]*\\])").exec(read(file))[1]);
 const REST = "qi/yemi/notchrest/notchrest.js";
-const OWN = { clock: "LOOKS", music: "MUSIC", timer: "TIMERS", stopwatch: "STOPWATCHES", pomodoro: "POMODOROS", meeting: "MEETINGS",
+const OWN = { clock: "LOOKS", timer: "TIMERS", stopwatch: "STOPWATCHES", pomodoro: "POMODOROS", meeting: "MEETINGS",
               hot: "HOTS", record: "RECORDS", miccam: "MICCAMS", progress: "PROGRESSES", waiting: "WAITINGS", dnd: "DNDS", awake: "AWAKES" };
 
 test("every line offers exactly the designs the island has", () => {
@@ -34,12 +34,12 @@ test("the first design is the setting's default", () => {
 
 test("off, a saved design and an unknown one", () => {
     const by = k => D.ROWS.find(r => r.kind === k);
-    assert.strictEqual(D.current(by("music"), "off"), "off");
-    assert.strictEqual(D.current(by("music"), "glow"), "glow");
-    assert.strictEqual(D.current(by("music"), "nope"), "clock");
+    assert.strictEqual(D.current(by("clock"), "off"), "off");
+    assert.strictEqual(D.current(by("timer"), "liquid"), "liquid");
+    assert.strictEqual(D.current(by("clock"), "nope"), by("clock").designs[0][0]);
     assert.strictEqual(D.current(by("notif"), "off"), "drop");
     assert.strictEqual(D.label(by("notif"), "glance"), "One line");
-    assert.strictEqual(D.label(by("music"), "off"), "Off");
+    assert.strictEqual(D.label(by("clock"), "off"), "Off");
 });
 
 test("tiles to a line: a wide card, and the real page (434 inside)", () => {

@@ -70,8 +70,6 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             look("timer", "islandRestTimer", NotchRestJs.TIMERS, "timerFace", () => { Timers.localItems = [{ id: "t1", label: "Tea", total: 7200, endsAt: Date.now() + 5000000, left: 5000, running: true, ringing: false, muted: true }]; }, () => { Timers.localItems = [] })
             steps.push(["too wide", () => { pill.fixedSize = { w: 90, h: 36, r: 18, top: 0, pad: 10 }; Timers.localItems = [{ id: "t1", label: "Tea", total: 7200, endsAt: Date.now() + 5000000, left: 5000, running: true, ringing: false, muted: true }] },
                 () => { const i = find(pill, "timerFace"), a = i.mapToItem(surface, 0, 0).x, b = i.mapToItem(surface, i.width, 0).x; if (b - a > 71 || b - a < 60 || Math.abs((a + b) / 2 - surface.width / 2) > 2) bad.push("too wide, not made smaller: " + a + " to " + b); pill.fixedSize = Qt.binding(() => win.closedSize); Timers.localItems = [] }])
-            look("music", "islandRestMusic", NotchRestJs.MUSIC, "musicFace", () => { pill.miniMedia = true }, () => { f.islandRestMusic = "off" })
-            steps.push(["music's cover alone", () => {}, () => { exact("music's cover alone"); pill.miniMedia = false; f.islandRestMusic = "clock" }])
             const outline = ["l", "r", "t", "b"];
             for (const [n, go] of [["hover", () => { win.hovering = true }], ["hover over", () => { win.hovering = false }], ["press", () => { win.pressed = true }], ["press over", () => { win.pressed = false }],
                 ["a workspace beside", () => win.hub.deskMoved(1)], ["a failed command", () => win.hub.shook()], ["a bump", () => win.bump()]])

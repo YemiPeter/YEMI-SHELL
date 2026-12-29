@@ -8,8 +8,6 @@
 var ROWS = [
     { kind: "clock", name: "Clock", when: "Nothing is going on", flag: "islandRestClock", off: true,
       designs: [["twotone", "Two tone"], ["day", "With the day"], ["tiles", "Flip tiles"], ["light", "Thin"]] },
-    { kind: "music", name: "Music", when: "A song is playing", flag: "islandRestMusic", off: true,
-      designs: [["clock", "Clock"], ["song", "Song"], ["record", "Record"], ["glow", "Glow"], ["small", "Small"]] },
     { kind: "timer", name: "Timer", when: "A timer is running", flag: "islandRestTimer", off: true,
       designs: [["ring", "Ring"], ["chip", "Chip"], ["liquid", "Liquid"], ["tiles", "Tiles"]] },
     { kind: "stopwatch", name: "Stopwatch", when: "The stopwatch is running", flag: "islandRestStopwatch", off: true,

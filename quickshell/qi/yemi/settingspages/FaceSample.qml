@@ -23,19 +23,18 @@ Item {
         id: pill
         visible: fs.kind !== "notif"
         width: Math.max(96, (face.item ? face.item.implicitWidth : 0) + 32); height: 38
-        color: fs.kind === "music" && fs.look === "glow" ? Qt.tint(fs.lk.stage, "#61ff6a88") : fs.lk.stage
+        color: fs.lk.stage
         topLeftRadius: fs.notch ? 0 : 19; topRightRadius: topLeftRadius
         bottomLeftRadius: fs.notch ? 14 : 19; bottomRightRadius: bottomLeftRadius
         Loader { anchors.fill: parent; sourceComponent: fs.backs[fs.kind + "-" + fs.look] || null }
         Loader { id: face; anchors.centerIn: parent; sourceComponent: fs.faces[fs.kind] || null }
     }
 
-    readonly property var faces: ({ clock: clockC, music: musicC, timer: timerC, stopwatch: stopC, pomodoro: pomoC, meeting: meetC,
+    readonly property var faces: ({ clock: clockC, timer: timerC, stopwatch: stopC, pomodoro: pomoC, meeting: meetC,
                                     hot: hotC, record: recC, miccam: micC, progress: progC, waiting: waitC, dnd: dndC, awake: awakeC })
     readonly property var backs: ({ "timer-liquid": timerB, "hot-embers": hotB, "dnd-sky": dndB, "awake-coffee": awakeB })
 
     Component { id: clockC; NR.RestFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well } }
-    Component { id: musicC; NR.MusicFace { look: fs.look; now: fs.at; accent: fs.accent; playing: true; songTitle: "Blinding Lights"; artist: "The Weeknd"; progress: 0.42 } }
     Component { id: timerC; NR.TimerFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well; secsLeft: 272; level: 0.45; name: "Tea" } }
     Component { id: timerB; NR.TimerBack { liquid: true; level: 0.45 } }
     Component { id: stopC; NR.StopwatchFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well; secs: 745 } }

@@ -100,6 +100,7 @@ bash quickshell/tests/qml/notchpower.sh                # when the battery speaks
 bash quickshell/tests/qml/notchflip.sh                 # charging and low battery flip in on the real closed island, notch and capsule: the four flips frame by frame, 5 %, press, dashboard, no movement
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
 bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
+bash quickshell/tests/qml/notchtune.sh                 # music on the real closed island (pretend player), notch and capsule: the bot's eyes become the bars, it opens and says what plays, next, pause, long names, the volume, battery, timer and dashboard over it, no movement
 bash quickshell/tests/qml/notchwidgets.sh              # island widget strip: default cards, edit (remove, move), add, saved list, own tab row
 bash quickshell/tests/qml/extensions.sh                # island Extensions: 26 icons, tools open under the row, stopwatch, timer, alarm, notes, DND levels and Game mode (stand-in tools), clipboard page
 bash quickshell/tests/qml/notchweather.sh              # island Weather (layout C): now, hours, four tiles, the week, rain streaks, no-data dashes
@@ -120,7 +121,7 @@ bash quickshell/tests/qml/notchnet.sh                  # island Wi-Fi and Blueto
 bash quickshell/tests/qml/settingslook.sh              # the one look's shared parts (Choice, Toggle, Section), the Settings frame in look A, pages left as they are
 bash quickshell/tests/qml/barpage.sh                   # Settings → Menu Bar in the real window: every switch, every row and the page behind it, Back, search, the "Bar & Island" section of the sidebar, the island's Face page, the other styles
 bash quickshell/tests/qml/chooseisland.sh              # Settings → Dynamic Island card 2 (stand-in island settings): shape tiles, resting look, material, open size, other screens
-bash quickshell/tests/qml/islanddesigns.sh             # Settings → Dynamic Island → Island designs: 15 lines, every design draws, a pick writes its setting, still when closed
+bash quickshell/tests/qml/islanddesigns.sh             # Settings → Dynamic Island → Island designs: 13 lines, every design draws, a pick writes its setting, still when closed
 bash quickshell/tests/qml/islandpage.sh                # Settings → Dynamic Island, the rest: General, Pop-ups, Battery and timer, Calls, open-island cards, Animations, Advanced
 bash quickshell/tests/qml/reminders.sh                 # calendar reminders with pretend events: one that is due fires once, a restart does not repeat it, snooze is kept
 bash quickshell/tests/qml/carddesigns.sh               # the island's edit key (corner) and the row of layouts it opens; needs carddesigns.js to match each card
