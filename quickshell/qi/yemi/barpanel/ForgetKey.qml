@@ -18,7 +18,8 @@ Tap {
     onVisibleChanged: calm()
     onWhatChanged: calm()                      // another one is shown now: never forget that by a press meant for the first
     Timer { interval: P.SURE_MS; running: k.asking; onTriggered: k.calm() }
-    Rectangle { anchors.fill: parent; radius: height / 2; color: k.asking ? P.RED : k.hovered ? Qt.lighter(k.lk.lit, 1.15) : k.lk.lit; clip: true
+    Pill { anchors.fill: parent; color: k.asking ? P.RED : k.hovered ? k.lk.pillHover : k.lk.pill }
+    Item { anchors.fill: parent; clip: true
         Icon { anchors.centerIn: parent; visible: !k.asking; name: "bin"; size: 17; color: k.lk.text }
         Word { id: word; anchors.centerIn: parent; visible: k.asking; text: "Forget?"; size: 13; color: "white" } }
 }

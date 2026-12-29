@@ -3,7 +3,6 @@
 // sliding off it, lets the liquid sink back and nothing happens. The hold is the island's (notchcontrols.js HOLD_MS), and so is
 // the liquid. A press by a screen reader does nothing by itself: it has to be held too.
 import QtQuick
-import Quickshell.Widgets
 import "../../../singletons" as QsSingletons
 import "../notchcontrols" as NC
 import "../notchcontrols/notchcontrols.js" as C
@@ -46,11 +45,10 @@ Item {
     Timer { id: rest; onTriggered: h.reached() }
     NumberAnimation { id: rise; target: h; property: "level"; to: 1; onFinished: h.reached() }
     NumberAnimation { id: sink; target: h; property: "level"; to: 0; duration: 280; easing.type: Easing.OutCubic }
-    ClippingRectangle {
-        anchors.fill: parent; radius: 22; color: "transparent"
+    Frame {
+        anchors.fill: parent; radius: 22; on: area.containsMouse && h.level === 0
         scale: h.held ? 0.97 : 1
         Behavior on scale { enabled: h.moving; NumberAnimation { duration: 180; easing.type: Easing.BezierSpline; easing.bezierCurve: M.PRESS } }
-        Plate { anchors.fill: parent; radius: 0; on: area.containsMouse && h.level === 0 }
         NC.Liquid { objectName: "liquid"; anchors.fill: parent; visible: h.moving && !h.full; level: h.level; amp: 6; c0: h.ink; c1: Qt.darker(h.ink, 1.15) }
         Rectangle { visible: !h.moving || h.full; width: parent.width; height: parent.height * h.level; anchors.bottom: parent.bottom; color: h.ink }      // no waves with movement off, and no bubbles standing still over the words once it is full
         Icon { x: 16; y: 14; name: h.icon; size: 26; line: 1.9; color: h.level > 0.6 ? "white" : h.lk.text }

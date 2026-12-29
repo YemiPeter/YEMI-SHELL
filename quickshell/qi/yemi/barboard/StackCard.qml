@@ -2,7 +2,6 @@
 // spreads the stack; two look out below it. In a spread one: Open, a reply for a chat or two of its own buttons, and an x. `place`
 // is where it stands (barboard.js arrange()); without a card it is gone and slides out, still saying what it said.
 import QtQuick
-import QtQuick.Effects
 import "../../../singletons" as QsSingletons
 import "../barpanel" as Panel
 import "../barpanel/motion.js" as M
@@ -55,9 +54,8 @@ Item {
     Behavior on thin { enabled: c.runs; NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
     transform: [Scale { origin.x: c.width / 2; origin.y: c.height; xScale: c.thin }, Translate { x: 90 * c.out; y: -26 * (1 - c.here) }]
 
-    RectangularShadow { anchors.fill: parent; radius: 20; offset.y: 3; blur: 6; color: c.lk.shadowSoft; visible: !c.live && c.stood.count > 1 && c.stood.k < B.BEHIND }
-    Panel.Plate { anchors.fill: parent; on: c.front && !c.live && spreads.containsMouse }
-    Rectangle { anchors.fill: parent; radius: 20; visible: !c.speaks; color: c.stood.k > 1 ? c.lk.pill : c.lk.pillHover }       // one that looks out: only its edge is seen, so it is lighter
+    // one that looks out shows only its lower edge: that has the light the front one has at its top
+    Panel.Plate { anchors.fill: parent; shade: c.live || c.stood.count < 2 || c.stood.k === Math.min(B.BEHIND, c.stood.count - 1) ? c.lk.shadow : "#59000000"; on: c.front && !c.live && spreads.containsMouse; low: c.speaks ? c.lk.tileBottom : Qt.lighter(c.lk.tileTop, c.stood.k > 1 ? 1.1 : 1.3) }
 
     Loader {
         active: c.wordy

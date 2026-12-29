@@ -28,8 +28,12 @@ Singleton {
     readonly property color accentSoft: Qt.rgba(1, 0.42, 0.29, 0.2)
     readonly property color accentPale: "#ffc4b7"
     readonly property color lit: "#6b4540"
-    readonly property real drawerLean: 0.24
-    function drawer(k) { return Qt.tint(stage, Qt.rgba(accent.r, accent.g, accent.b, drawerLean * Math.max(0, Math.min(1, k)))) }
+    readonly property real drawerLean: 0.23
+    function lean(c, k) { return Qt.tint(c, Qt.rgba(accent.r, accent.g, accent.b, drawerLean * Math.max(0, Math.min(1, k)))) }
+    function drawer(k) { return lean(stage, k) }
+    readonly property color tileTop: lean(cardTop, 1)
+    readonly property color tileBottom: lean(cardBottom, 1)
+    readonly property color tileDim: Qt.tint(textDim, Qt.rgba(text.r, text.g, text.b, 0.55))
     readonly property color good: "#4ade80"
     readonly property color warn: "#f59e0b"
     readonly property color bad: "#ef4444"

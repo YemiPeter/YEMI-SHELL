@@ -30,8 +30,7 @@ Column {
                     width: (c.width - 10) / 2; height: 54; corner: 20; moving: c.moving
                     label: modelData.name; more: modelData.line
                     onTapped: { drop.splash(width / 2, height / 2); if (c.ask(modelData.key)) c.model.leavePanel() }
-                    ClippingRectangle { anchors.fill: parent; radius: 20; color: "transparent"
-                        Plate { anchors.fill: parent; radius: 0; on: q.hovered }
+                    Frame { anchors.fill: parent; on: q.hovered
                         NC.Ripple { id: drop; anchors.fill: parent; visible: c.moving; tint: Qt.lighter(q.modelData.ink, 1.5) }
                         Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; name: q.modelData.icon; color: QsSingletons.Look.text }
                         Column { x: 48; width: parent.width - 58; anchors.verticalCenter: parent.verticalCenter; spacing: 2

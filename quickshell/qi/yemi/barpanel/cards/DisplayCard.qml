@@ -23,8 +23,8 @@ Column {
 
     Part {
         from: c.from; moving: c.moving; visible: c.model.lightThere
-        ClippingRectangle {
-            width: c.width; height: 190; radius: 20; color: "transparent"
+        Frame {
+            width: c.width; height: 190
             Rectangle { anchors.fill: parent; gradient: Gradient { GradientStop { position: 0; color: c.rgb(P.skyTop(c.model.brightness)) } GradientStop { position: 0.75; color: c.rgb(P.skyLow(c.model.brightness)) } } }
             Rectangle {
                 id: sun
@@ -36,8 +36,8 @@ Column {
             }
             Shape {
                 anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
-                ShapePath { strokeWidth: -1; fillColor: c.lk.cardTop; PathSvg { path: "M0 146C55 112 113 172 168 138S289 162 344 126V190H0Z" } }
-                ShapePath { strokeWidth: -1; fillColor: c.lk.track; PathSvg { path: "M0 170C120 146 224 188 344 160V190H0Z" } }
+                ShapePath { strokeWidth: -1; fillColor: c.lk.tileTop; PathSvg { path: "M0 146C55 112 113 172 168 138S289 162 344 126V190H0Z" } }
+                ShapePath { strokeWidth: -1; fillColor: c.lk.tileBottom; PathSvg { path: "M0 170C120 146 224 188 344 160V190H0Z" } }
             }
             Rectangle { anchors.fill: parent; color: "#ff8a3d"; opacity: P.veil(c.model.nightOn, c.model.warmth); Behavior on opacity { NumberAnimation { duration: 400 } } }
             Word { objectName: "brightBig"; x: 18; y: 10; size: 38; text: C.percent(c.model.brightness) + "%"; style: Text.Raised; styleColor: "#80061118" }
@@ -51,7 +51,7 @@ Column {
             width: c.width; height: 70
             Tap {
                 objectName: "nightKey"; x: 12; y: 12; width: 46; height: 46; moving: c.moving; checked: c.model.nightOn; label: "Night light"; onTapped: c.model.setNight(!c.model.nightOn)
-                Rectangle { anchors.fill: parent; radius: 23; color: c.model.nightOn ? "#ffc98f" : c.lk.lit; Behavior on color { ColorAnimation { duration: 200 } }
+                Rectangle { anchors.fill: parent; radius: 23; color: c.model.nightOn ? "#ffc98f" : c.lk.pill; Behavior on color { ColorAnimation { duration: 200 } }
                             Icon { anchors.centerIn: parent; name: "moon"; size: 20; color: c.model.nightOn ? "#111111" : c.lk.text } }
             }
             Word { x: 72; y: c.model.nightOn ? 14 : 27; size: 13; text: "Night light" }

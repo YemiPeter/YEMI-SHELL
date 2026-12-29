@@ -63,6 +63,17 @@ ShellRoot {
     function whole(where, d) { if (d.place.x0 % 1 || d.place.x1 % 1) bad.push(where + ": the button ends on half a pixel: " + d.place.x0 + ", " + d.place.x1) }
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) shot.grabToImage(r => r.saveToFile(s + "/drawer-" + n + ".png")) }
     // every frame while something moves
+    // the tiles lie on the drawer: lighter than it, and their text can be read, with the accent and with others in its place
+    function lum(c) { var f = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b) }
+    function tiles() {
+        var L = S.Look, k = L.drawerLean, lean = (c, a) => Qt.tint(c, Qt.rgba(a.r, a.g, a.b, k));
+        for (var a of [L.accent, Qt.color("#ffe000"), Qt.color("#ffffff"), Qt.color("#101a6b"), Qt.color("#ff2020")]) {
+            var low = lum(lean(L.cardBottom, a)), high = lum(lean(L.cardTop, a)), back = lum(lean(L.stage, a));
+            if (!(high > low && low > back * 1.15)) bad.push("the tiles do not stand out in " + a + ": " + [high, low, back]);
+            for (var t of [["text", L.text, 4.5], ["dim text", L.tileDim, 3]]) if ((lum(t[1]) + 0.05) / (high + 0.05) < t[2]) bad.push(t[0] + " on a tile in " + a + ": " + ((lum(t[1]) + 0.05) / (high + 0.05)).toFixed(2));
+        }
+        is("the tiles' colours", [String(L.tileTop), String(L.tileBottom), String(L.drawer(1))], [L.cardTop, L.cardBottom, L.stage].map(c => String(lean(c, L.accent))));
+    }
     property var film: []
     function apart(p, q) { return Math.max(Math.abs(p.r - q.r), Math.abs(p.g - q.g), Math.abs(p.b - q.b)) }
     FrameAnimation { running: true; onTriggered: if (ctl.out || day.out) root.film.push({ two: ctl.out ? root.apart(ctl.back, Qt.tint(S.Look.stage, find(bar, "bar-controls").lean)) : 0, a: ctl.way.a, b: ctl.way.b, c: day.way.b, rows: ctl.item ? ctl.item.pull.slice() : [], hangs: ctl.item && ctl.out ? ctl.item.mapToItem(shot, 0, ctl.item.height).y - ctl.form.bottom : 0 }) }
@@ -77,7 +88,7 @@ ShellRoot {
     property var looks: ["twotone", "tiles", "light", "badge", "split", "plain"]
     property var steps: [
         [1500, () => { ShellConfig.options.topbar.clockTextVisible = true; ShellConfig.options.topbar.clockVisible = true; S.Flags.barClock = "twotone" }],
-        [400, () => { is("closed", [ctl.out, day.out, ctl.form.bottom], [false, false, D.FOOT]); if (pill) bad.push("the date has the drawer's pill while it is closed"); film = []; tc.mouseClick(get("bar-controls")) }],
+        [400, () => { is("closed", [ctl.out, day.out, ctl.form.bottom], [false, false, D.FOOT]); if (pill) bad.push("the date has the drawer's pill while it is closed"); tiles(); film = []; tc.mouseClick(get("bar-controls")) }],
         [() => still && ctl.out, () => { joined(ctl, get("bar-controls"), "controls"); near("it ends with the date's pill", ctl.form.right, edges(get("menubar-date"))[1] - 8, 0.01);
             var spread = film.findIndex(f => f.a > 0.5), ran = film.findIndex(f => f.b > 0.5); if (!(spread >= 0 && spread < ran)) bad.push("the top does not spread first: " + spread + ", " + ran);
             if (Math.min(...film.map(f => f.rows[3])) > -5) bad.push("the rows come all at once"); if (film.some(f => Math.abs(f.hangs) > 0.01)) bad.push("what is in it does not come along"); is("the rows at rest", ctl.item.pull, [0, 0, 0, 0]); is("open, nothing runs", ctl.running, false);

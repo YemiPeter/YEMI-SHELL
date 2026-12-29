@@ -38,7 +38,7 @@ Column {
     Part {
         order: 3; from: c.from; moving: c.moving
         Tap { objectName: "awakeKey"; width: c.width; height: 44; moving: c.moving; label: c.model.awakeOn ? "Stop" : "Start"; onTapped: c.model.setAwake(!c.model.awakeOn)
-              Rectangle { anchors.fill: parent; radius: 22; color: c.model.awakeOn ? c.lk.lit : P.COFFEE; Behavior on color { ColorAnimation { duration: 200 } } }
+              Pill { anchors.fill: parent; color: c.model.awakeOn ? c.lk.pill : P.COFFEE; Behavior on color { ColorAnimation { duration: 200 } } }
               Word { anchors.centerIn: parent; text: parent.parent.label; size: 13; color: c.model.awakeOn ? c.lk.text : "#111111" } }
     }
 }

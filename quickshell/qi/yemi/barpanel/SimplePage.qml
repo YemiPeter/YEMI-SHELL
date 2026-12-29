@@ -31,8 +31,7 @@ Column {
         property bool swings: false
         readonly property color ink: on ? page.lk.accentInk : page.lk.text
         width: (page.width - 10) / 2; height: 58
-        Plate { anchors.fill: parent }
-        Rectangle { anchors.fill: parent; radius: 20; color: page.lk.accent; opacity: key.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 220 } } }
+        Plate { anchors.fill: parent; toned: key.on ? 1 : 0; Behavior on toned { NumberAnimation { duration: 220 } } }
         Item { anchors.fill: parent; clip: true; Splash { id: light; x: 19; anchors.verticalCenter: parent.verticalCenter; moving: page.moving } }
         Tap {
             objectName: "key-" + (key.what === "display" ? "night" : key.what)

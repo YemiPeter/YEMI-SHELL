@@ -23,7 +23,7 @@ Row {
         property bool lit: false
         property real turn: 0
         width: k.second === "" ? P.INNER : (P.INNER - P.LIST.gap) / 2; height: 40; moving: k.moving; label: word; checked: lit
-        Rectangle { anchors.fill: parent; radius: 20; color: h.lit ? QsSingletons.Look.accent : h.hovered ? Qt.lighter(QsSingletons.Look.lit, 1.15) : QsSingletons.Look.lit }
+        Plate { anchors.fill: parent; on: h.hovered; toned: h.lit ? 1 : 0 }
         Row { anchors.centerIn: parent; spacing: 8
             Icon { anchors.verticalCenter: parent.verticalCenter; name: h.icon; size: 16; line: 2.2; color: name.color; rotation: h.turn }
             Word { id: name; anchors.verticalCenter: parent.verticalCenter; text: h.word; size: 13; color: h.lit ? QsSingletons.Look.accentInk : QsSingletons.Look.text } }

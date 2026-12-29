@@ -20,9 +20,9 @@ Column {
 
     Part {
         from: c.from; moving: c.moving
-        ClippingRectangle {
-            width: c.width; height: 190; radius: 20; color: "transparent"
-            Fill { anchors.fill: parent; from: Qt.tint(c.lk.cardTop, Qt.rgba(c.lk.accent.r, c.lk.accent.g, c.lk.accent.b, 0.14)); to: c.lk.track }
+        Frame {
+            width: c.width; height: 190
+            Fill { anchors.fill: parent; from: Qt.tint(c.lk.tileTop, c.lk.accentSoft); to: c.lk.tileBottom }
             Pictures.Bars { x: 18; y: 58; width: parent.width - 36; height: 78; bars: P.bars(40); level: c.model.volume; quiet: c.model.muted; t: c.t }
             Word { objectName: "volumeBig"; x: 18; y: 10; size: 38; text: c.model.muted ? "Muted" : Math.round(c.model.volume * 100) + "%"; style: Text.Raised; styleColor: c.lk.track }
             Word { objectName: "outName"; x: 18; y: 57; width: parent.width - 36; text: c.model.outName; style: Text.Raised; styleColor: c.lk.track }

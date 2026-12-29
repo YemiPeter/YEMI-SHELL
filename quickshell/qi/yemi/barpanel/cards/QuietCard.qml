@@ -21,8 +21,8 @@ Column {
 
     Part {
         from: c.from; moving: c.moving
-        ClippingRectangle {
-            width: c.width; height: 150; radius: 20; color: "transparent"
+        Frame {
+            width: c.width; height: 150
             Fill { anchors.fill: parent; from: "#2d6480"; to: "#5f8fa3" }
             Fill { anchors.fill: parent; from: "#0a1330"; to: "#1d3a5c"; opacity: c.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 600 } } }
             Pictures.Stars { anchors.fill: parent; stars: P.SKY; glow: true; t: c.t; opacity: c.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 600 } } }

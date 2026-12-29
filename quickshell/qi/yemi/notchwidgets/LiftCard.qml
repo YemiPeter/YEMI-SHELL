@@ -15,6 +15,7 @@ Item {
     property real radius: ST.R.card * u
     property color topColor: QsSingletons.IslandTint.cardTop
     property color bottomColor: QsSingletons.IslandTint.cardBottom
+    property color shade: ST.C.shadow
     property bool lifted: false        // dragged or pressed: a deeper shadow
 
     RectangularShadow {
@@ -23,7 +24,7 @@ Item {
         offset.y: (card.lifted ? ST.SHADOW.lifted.y : ST.SHADOW.card.y) * card.u
         blur: (card.lifted ? ST.SHADOW.lifted.blur : ST.SHADOW.card.blur) * card.u
         spread: 1
-        color: ST.C.shadow
+        color: card.shade
     }
     Shape {
         anchors.fill: parent

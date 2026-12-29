@@ -63,7 +63,7 @@ Column {
             // only the percentage fits; the rest is on its card, and said by a screen reader
             name: page.model && page.model.on.battery ? "Saver on" : "Battery"; says: page.model ? page.model.battery.pct + "%" : ""
             label: page.model ? "Open the Battery card, " + page.model.says.battery : ""; more: page.model ? P.hint("battery", page.model.on.battery) : ""
-            c0: lk.cardTop; c1: Qt.tint(lk.cardBottom, Qt.rgba(lk.good.r, lk.good.g, lk.good.b, 0.2)); deg: 100
+            c0: lk.tileTop; c1: Qt.tint(lk.tileBottom, Qt.rgba(lk.good.r, lk.good.g, lk.good.b, 0.2)); deg: 100
             onTapped: page.openTile(bat)
             onHeld: { splash(); page.model.flip("battery") }
             Pictures.BatteryCell { cell: 86; x: parent.width - width - 12; y: 13; t: page.t; moving: page.moving

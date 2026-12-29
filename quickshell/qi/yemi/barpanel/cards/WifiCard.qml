@@ -41,10 +41,9 @@ Column {
 
     Part {
         from: c.from; moving: c.moving
-        ClippingRectangle {
+        Frame {
             visible: c.view === ""
-            width: P.RADAR.w; height: P.RADAR.h; radius: 20; color: "transparent"
-            Plate { anchors.fill: parent }
+            width: P.RADAR.w; height: P.RADAR.h
             Sweep { x: P.RADAR.cx - r; y: P.RADAR.cy - r; r: 120; part: 0.28; turn: 360 * M.phase(c.t, 3.6); color: Qt.rgba(c.lk.accent.r, c.lk.accent.g, c.lk.accent.b, 0.5) }
             Repeater { model: P.RADAR.rings; Pictures.Ring { required property int modelData; cx: P.RADAR.cx; cy: P.RADAR.cy; r: modelData; border.color: Qt.rgba(c.pale.r, c.pale.g, c.pale.b, 0.24) } }
             Repeater {

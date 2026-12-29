@@ -31,7 +31,7 @@ Column {
         from: c.from; moving: c.moving
         Item {
             width: c.width; height: 140
-            Rectangle { anchors.fill: parent; radius: 20; gradient: Gradient { GradientStop { position: 0; color: Qt.tint(c.lk.cardTop, Qt.rgba(c.lk.accent.r, c.lk.accent.g, c.lk.accent.b, 0.17)) } GradientStop { position: 1; color: Qt.darker(c.lk.cardBottom, 1.25) } } }
+            Plate { anchors.fill: parent; high: Qt.tint(c.lk.tileTop, c.lk.accentSoft) }
             Pictures.Device { x: 18; y: 18; t: c.t; icon: c.icon(c.hero); beat: c.waited ? 1.1 : c.hero ? 3.4 : 0 }
             Column {
                 x: 140; width: parent.width - 158; anchors.verticalCenter: parent.verticalCenter

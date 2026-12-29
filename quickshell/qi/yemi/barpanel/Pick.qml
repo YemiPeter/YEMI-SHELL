@@ -14,8 +14,7 @@ Tap {
     label: name
     height: icon ? 72 : 38
     corner: icon ? 20 : 19
-    Plate { anchors.fill: parent; radius: k.corner; on: k.hovered }
-    Rectangle { anchors.fill: parent; radius: k.corner; color: k.tone; opacity: k.checked ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
+    Plate { anchors.fill: parent; radius: k.corner; on: k.hovered; tone: k.tone; toned: k.checked ? 1 : 0; Behavior on toned { NumberAnimation { duration: 200 } } }
     Icon { visible: k.icon !== ""; name: k.icon || "wifi"; size: 20; x: (k.width - 20) / 2; y: 15; color: k.words }
     Word { width: parent.width - 16; x: 8; y: k.icon ? 43 : (k.height - height) / 2; horizontalAlignment: Text.AlignHCenter; text: k.name; size: k.icon ? 12 : 13; color: k.words }
 }

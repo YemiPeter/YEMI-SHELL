@@ -13,7 +13,9 @@ pragma Singleton
 //            (textSoft: a second line that lies over a picture)
 //   accent   the wallpaper's colour (accentInk: text on it; accentPale: the accent as light; lit: a card in its light, for something that is on);
 //            good, warn, bad
-//   drawer(k) what the bar's buttons pull out, one piece with its button: the stage leaning to the accent (DRAWER), k 0..1 of the way
+//   drawer(k) what the bar's buttons pull out, one piece with its button: the stage leaning to the accent (drawerLean), k 0..1 of the way;
+//            tileTop / tileBottom: a lifted card on it, leaning as far, so it is always the lighter one;
+//            tileDim: the dim text on it, lighter as the tile is
 // Shared parts that read only from here: quickshell/look/ (Card, Choice, Toggle, ...).
 import QtQuick
 import Quickshell
@@ -50,8 +52,12 @@ Singleton {
     readonly property color accentSoft: Qt.rgba(accent.r, accent.g, accent.b, 0.2)
     readonly property color accentPale: Qt.tint(accent, "#99ffffff")           // the accent as light: a glow, a spark, a splash
     readonly property color lit: Qt.tint(cardTop, Qt.rgba(accent.r, accent.g, accent.b, 0.3))   // a card with something on
-    readonly property real drawerLean: 0.24           // dark enough for light text on any accent
-    function drawer(k) { return Qt.tint(stage, Qt.rgba(accent.r, accent.g, accent.b, drawerLean * Math.max(0, Math.min(1, k)))) }
+    readonly property real drawerLean: 0.23           // dark enough for light text on any accent
+    function lean(c, k) { return Qt.tint(c, Qt.rgba(accent.r, accent.g, accent.b, drawerLean * Math.max(0, Math.min(1, k)))) }
+    function drawer(k) { return lean(stage, k) }
+    readonly property color tileTop: lean(cardTop, 1)
+    readonly property color tileBottom: lean(cardBottom, 1)
+    readonly property color tileDim: Qt.tint(textDim, Qt.rgba(text.r, text.g, text.b, 0.55))
     readonly property color good: ST.C.good
     readonly property color warn: ST.C.warn
     readonly property color bad: ST.C.bad

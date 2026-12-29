@@ -90,11 +90,15 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   `drawer.js`): the controls and the board are not cards of their own any more, the button on the bar pulls them out. Its underside comes
   down a little, the top spreads out sideways in a wide soft curve, then it runs down at full width with what is in it, the rows one after
   another; closing goes the other way. The button and its drawer are one piece in one colour until it is gone, whatever the date's design.
-  That colour is the owner's accent (2026-12-29: "let it read from my accent color"): the shell's dark back leaning 24 % to it
+  That colour is the owner's accent (2026-12-29: "let it read from my accent color"): the shell's dark back leaning 23 % to it
   (`Look.drawer`, `drawerLean`), dark enough for light text on any accent. Both take it in the same moment, as the drawer runs down.
   It ends where the date's pill ends. From one to the other, the first clears away before the second comes. Without a button (switched
   off, or a full-screen app over the bar) it is a card that runs down on its own. The bar says where its buttons are
   (`services/BarControls.qml`, `places`), so it follows a button that changes its width.
+- **The tiles in both drawers** (owner, 2026-12-29: "look like the way I did the island ... like a tile"): the island's own lifted card
+  (`barpanel/Plate.qml` on `look/Card.qml`; with a picture in it `Frame.qml`; the small buttons on a tile are `Pill.qml`, the island's dark
+  raised pill). They lean to the accent as far as the drawer (`Look.tileTop`, `tileBottom`, grey text `tileDim`), so a tile is always the
+  lighter one. New things in a drawer use these three. Where they stand and what they do did not change.
 - **The controls panel** (`qi/yemi/barpanel/`): 372 px wide, pulled out of the button, two pages for the same things. *Animated*: a
   tile each for Wi-Fi, Bluetooth, Display, Volume, Stay awake, Quiet and Battery; a press grows the tile into its card, a
   long press (450 ms) switches the thing on or off. *Simple*: buttons and sliders. The cards open in the panel, not on the

@@ -58,10 +58,13 @@ Item {
     Timer { id: tidy; interval: B.LEAVE_MS; onTriggered: s.sweep() }
     NumberAnimation { id: roll; target: flow; property: "contentY"; duration: 420; easing.type: Easing.OutCubic }
 
+    readonly property bool rolls: plan.height > viewed + 1
+    Item {                                    // cut outside the cards' shadows
+    x: -B.PAD; width: parent.width + 2 * B.PAD; height: parent.height + (s.rolls ? 0 : B.PAD); clip: true
     Flickable {
         id: flow
         objectName: "boardFlow"
-        anchors.fill: parent; contentHeight: s.plan.height; boundsBehavior: Flickable.StopAtBounds; clip: true
+        x: B.PAD; width: s.width; height: s.height; contentHeight: s.plan.height; boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > s.viewed
         onMovementStarted: roll.stop()
 
@@ -104,8 +107,9 @@ Item {
             }
         }
     }
+    }
     Rectangle {                               // there is more below
-        width: parent.width; height: 26; anchors.bottom: parent.bottom; visible: s.plan.height - flow.contentY > s.viewed + 1
+        x: -B.PAD; width: parent.width + 2 * B.PAD; height: 26; anchors.bottom: parent.bottom; visible: s.plan.height - flow.contentY > s.viewed + 1
         gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(s.lk.drawer(1), 0) } GradientStop { position: 1; color: s.lk.drawer(1) } }
     }
 }
