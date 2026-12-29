@@ -1,4 +1,4 @@
-// The small bot of the closed island and its five dots (qi/yemi/notchbot/bot.js).
+// The small bot of the closed island (qi/yemi/notchbot/bot.js).
 const { test } = require("node:test");
 const assert = require("node:assert");
 const path = require("node:path");
@@ -47,23 +47,10 @@ test("a resting face is drawn seldom, a hopping one often", () => {
     assert.ok(B.wait(B.face("calm"), 8 * 0.42, 36 / 81) < 200);         // the turn of the head is caught from its start
 });
 
-test("five equal dots, five bars with the middle one highest, louder is higher", () => {
-    const dots = [0, 1, 2, 3, 4].map(i => B.dot(i, 0, 1, -1)), bars = [0, 1, 2, 3, 4].map(i => B.dot(i, 1, 1, -1));
-    assert.ok(dots.every(d => d.h === dots[0].h && d.w === 7.7));
-    assert.deepStrictEqual(bars.map(d => d.h), [18, 25, 29.5, 25, 18]);
-    assert.strictEqual(dots[2].x, 0); assert.strictEqual(dots[0].x, -dots[4].x); assert.ok(bars[4].x < dots[4].x);
-    assert.ok(B.dot(2, 1, 0, -1).h < 0.4 * 29.5 && B.dot(2, 1, 5, -1).h === 29.5);
-});
-
-test("a wave runs through the resting dots, and between two waves nothing is drawn", () => {
-    assert.ok(B.dot(0, 0, 1, 0.25).h > B.dot(0, 0, 1, 2).h && B.dot(4, 0, 1, 0.7).h > 12.6);
-    assert.strictEqual(B.rest(0.2), 33);
-    assert.strictEqual(B.rest(2), 3000);
-    for (let i = 0; i < 5; i++) for (let t = 1.06; t < 5; t += 0.02) assert.strictEqual(B.dot(i, 0, 1, t).h, 12.5);
-});
-
-test("the notch: bot left, dots right, the middle free; the capsule: the bot alone in the middle", () => {
-    const n = B.place(true, 356, 36), c = B.place(false, 196, 36);
-    assert.ok(n.both && n.face > 25 && n.face < 45 && n.dots > 310 && n.dots < 330);
-    assert.deepStrictEqual(plain(c), { face: 98, dots: 98, both: false });
+test("the bot stands at the right end of the notch and of the capsule, clear of the edge", () => {
+    for (const [notch, w, pad] of [[true, 356, 15], [false, 196, 11]]) {
+        const x = B.place(notch, w, 36), half = 24 * 36 / 81;
+        assert.ok(w - x - half >= pad && w - x - half < 2.5 * pad, w + ": " + x);
+    }
+    assert.strictEqual(B.place(true, 712, 72), 2 * B.place(true, 356, 36));
 });

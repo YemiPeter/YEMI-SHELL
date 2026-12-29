@@ -19,6 +19,8 @@ cp -a "$qs_root/." "$tmp/q/"
 # this computer's own battery may be low just now, which has a face of its own: the copy does not look at it
 grep -q "low: !!RestUP.UPower" "$tmp/q/qi/rosa/overlays/IslandPill.qml" || { echo "the island looks at the battery in another way now"; exit 1; }
 sed -i "s/low: !!RestUP.UPower/low: false \&\& !!RestUP.UPower/" "$tmp/q/qi/rosa/overlays/IslandPill.qml"
+# nor at its heat sensors: under many tests at once it really does run hot, which has a face too
+echo 'echo "||"' > "$tmp/q/scripts/heat-sensors.sh"
 echo '{"barStyle":"mac","schemaVersion":1,"islandRestCharge":"off","islandRestLow":"off","islandRestWaiting":"off","islandRestHot":"chip","islandRestDnd":"switch"}' > "$tmp/state/quickshell/flags.json"
 cat > "$tmp/q/shell.qml" <<'QML'
 import QtQuick
@@ -56,9 +58,11 @@ ShellRoot {
     function wide(n, why) { if (Math.abs(isle.width - n) > 1) bad.push(why + ": " + isle.width + " wide, not " + n) }
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) shot.grabToImage(r => r.saveToFile(s + "/" + n + ".png")) }
     property int ticks: 0
-    Connections { target: root.face; function onTChanged() { root.ticks++ } }
+    property real shutAt: 1                    // how far the eyes were open when the face became another one
+    Connections { target: root.face; function onTChanged() { root.ticks++ } function onDrawnChanged() { root.shutAt = root.face.lids } }
+    function away() { return !pill.faceUp && !seen("islandFace") }
     property var still: null
-    // [how long to wait first, what then]
+    // [how long to wait first, what then, (wait on until this is so, three seconds at most: a busy computer is late)]
     property var steps: [
         [900, () => { on("calm", "nothing goes on"); if (!seen("islandFace")) bad.push("the face is not drawn"); wide(190, "resting"); snap("faces")
                       for (var c of sheet.children) if (c.face && (c.face.parts.length < 3 || c.face.drawn !== c.modelData[0])) bad.push("no " + c.modelData[0]); ticks = 0 }],
@@ -66,17 +70,17 @@ ShellRoot {
         // music: a script from Settings of one second, then the cover
         [10, () => { S.Flags.islandFaceScripts = { music: { steps: [["love", 1]], loop: true }, dnd: { steps: [["sleepy", 1]], loop: true }, hot: { steps: [["dizzy", 1]] }, call: { steps: [["happy", 1]] }, notification: { steps: [["star", 1]] }, timer: { steps: [["excited", 1]] } }
                      pill.songToo = true; pill.miniMedia = true }],
-        [50, () => { on("love", "music starts"); if (face.lids > 0.9 || face.drawn !== "calm") bad.push("the eyes do not shut before the new face: " + face.lids + " " + face.drawn) }],
-        [400, () => { if (face.drawn !== "love" || face.lids < 1) bad.push("the new face did not open"); if (seen("musicFace")) bad.push("the cover shows under the face"); wide(190, "music starts"); snap("face-music") }],
-        [1100, () => { gone("musicFace", "music goes on"); if (goesOn() !== "music") bad.push("music goes on, the face is told " + goesOn()) }],
+        [50, () => { on("love", "music starts") }],
+        [400, () => { if (face.drawn !== "love" || face.lids < 1) bad.push("the new face did not open"); if (shutAt > 0.05) bad.push("the eyes do not shut before the new face: " + shutAt); if (seen("musicFace")) bad.push("the cover shows under the face"); wide(190, "music starts"); snap("face-music") }],
+        [1100, () => { gone("musicFace", "music goes on"); if (goesOn() !== "music") bad.push("music goes on, the face is told " + goesOn()) }, () => away() && seen("musicFace")],
         [10, () => { pill.flashKind = "osd" }], [100, () => { gone("", "the volume") ; pill.flashKind = "" }], [300, () => { gone("musicFace", "after the volume"); pill.miniMedia = false; pill.songToo = false }],
         [300, () => { if (!pill.faceUp) bad.push("the music stopped: no face") }],
         // Do not disturb, hot, a call: pretend ones
         [10, () => RosaSvc.Dnd.preview(2)], [200, () => { on("sleepy", "Do not disturb"); if (offKey()) bad.push("Turn off can be pressed under the face") }],
-        [1300, () => { gone("dndFace", "Do not disturb goes on"); if (goesOn() !== "dnd") bad.push("Do not disturb, the face is told " + goesOn()); if (!offKey()) bad.push("Turn off cannot be pressed once the face is gone"); RosaSvc.Dnd.preview(-1) }],
-        [200, () => { Svc.Heat.preview(91) }], [200, () => on("dizzy", "running hot")], [1300, () => { gone("heatFace", "still hot"); if (goesOn() !== "hot") bad.push("hot, the face is told " + goesOn()); Svc.Heat.preview(0) }],
+        [1300, () => { gone("dndFace", "Do not disturb goes on"); if (goesOn() !== "dnd") bad.push("Do not disturb, the face is told " + goesOn()); if (!offKey()) bad.push("Turn off cannot be pressed once the face is gone"); RosaSvc.Dnd.preview(-1) }, () => away() && seen("dndFace")],
+        [200, () => { Svc.Heat.preview(91) }], [200, () => on("dizzy", "running hot")], [1300, () => { gone("heatFace", "still hot"); if (goesOn() !== "hot") bad.push("hot, the face is told " + goesOn()); Svc.Heat.preview(0) }, () => away() && seen("heatFace")],
         [200, () => { Native.MicCam.preview("cam") }], [900, () => { gone("micCamFace", "the camera alone"); Native.MicCam.preview("") }],
-        [1000, () => { Native.MicCam.preview("mic") }], [900, () => on("happy", "a call")], [1300, () => { gone("micCamFace", "the call goes on"); if (goesOn() !== "call") bad.push("a call, the face is told " + goesOn()); Native.MicCam.preview("") }],
+        [1000, () => { Native.MicCam.preview("mic") }], [900, () => on("happy", "a call")], [1300, () => { gone("micCamFace", "the call goes on"); if (goesOn() !== "call") bad.push("a call, the face is told " + goesOn()); Native.MicCam.preview("") }, () => away() && seen("micCamFace")],
         // a notification: its card first
         [1000, () => { pill.flashKind = "notif"; pill.kind = "notif" }], [200, () => { if (pill.faceUp) bad.push("the face covers a notification"); pill.flashKind = ""; pill.kind = "clock" }], [150, () => on("star", "after a notification")],
         // a timer that rings (a silent stand-in: the real one makes a sound), then is stopped
@@ -93,7 +97,10 @@ ShellRoot {
         [500, () => { if (ticks) bad.push("a still face ticks"); pill.userIdle = false }], [600, () => { if (!ticks) bad.push("does not move again") }]
     ]
     property int step: 0
+    property int late: 0
     Timer { id: run; interval: 900; running: true; onTriggered: {
+        const until = root.steps[root.step][2]; if (until && !until() && root.late++ < 30) { run.interval = 100; run.start(); return }
+        root.late = 0;
         try { root.steps[root.step][1]() } catch (e) { root.bad.push("step " + root.step + ": " + e) }
         root.step++;
         if (root.step < root.steps.length) { run.interval = root.steps[root.step][0]; run.start() } else { console.log("RESULT " + (root.bad.length ? "bad " + root.bad.join(" ;; ") : "ok")); Qt.quit() }

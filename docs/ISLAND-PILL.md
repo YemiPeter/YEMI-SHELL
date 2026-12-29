@@ -109,10 +109,10 @@ The owner's picture (Halo: a small face at the left end, five dots or sound bars
 look like"; the large face in the middle goes. On the capsule: "we're not putting it on the left and right side". And: "you do not need to put
 the blush on everything ... when it's smiling", the rest is eyes and mouth.
 
-- **Notch:** the bot at the left end (21 x 15), five dots at the right (28 wide), the middle free. The dots become bars that follow the
-  sound for as long as the face shows while music plays; then the music look comes, as before.
-- **Capsule:** the bot alone, in the middle, no dots.
-- `qi/yemi/notchbot/`: `bot.js` (the drawing, measured on the picture; its test `notchbot.test.js`), `BotFace`, `SoundDots`, `ClosedBot`.
+- **Notch and capsule:** the bot (21 x 15) at the right end, nothing else. Later the same day the owner had the five dots that stood there
+  taken off ("remove the recording icon ... the bot sits there, do the same on the capsule too"); they were never live. They are in commit
+  `f6b8e98d` (`SoundDots.qml`), should they come back.
+- `qi/yemi/notchbot/`: `bot.js` (the drawing, measured on the picture; its test `notchbot.test.js`), `BotFace`, `ClosedBot`.
   The names of the 28 expressions, the scripts and when it shows are still the face's own (`qi/yemi/notchface/faces.js`). "Calm" and "Happy" are
   the picture's two faces; the other 26 are drawn after them. Blush: happy, excited, cheeky, in love, kiss, flirty, starstruck.
 - Settings, Face still shows the large line drawings. To change once the owner has settled the bot.

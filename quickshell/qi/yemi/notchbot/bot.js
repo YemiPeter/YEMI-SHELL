@@ -1,6 +1,6 @@
 .pragma library
 // YEMI-Shell: the small bot of the closed island (owner, 2026-12-29, their picture of Halo; docs/ISLAND-PILL.md): a little face at
-// one end, five dots at the other that turn into sound bars. Measured on the picture, where the island is 81 high: every number
+// the right end. Measured on the picture, where the island is 81 high: every number
 // here is in 81sts of the island's height. The names of the expressions, the scripts and when it shows are the face's own
 // (../notchface/faces.js); only the drawing is new, thick enough to be read at 21 x 15 pixels.
 // Tests: tests/js/notchbot.test.js, tests/qml/notchface.sh.
@@ -65,22 +65,7 @@ function wait(f, t, px) {
     return 1000;
 }
 
-// ── the five dots, and the sound bars they turn into ──
-var DOTS = { w: 7.7, h: 12.5, step: 13.8 }, BARS = { w: 6.5, h: [18, 25, 29.5, 25, 18], step: 11.4 }, WAVE = 5;
-function mix(a, b, p) { return a + (b - a) * p; }
-// Dot i of five: x from the middle, w wide, h high. bars: 0 dots, 1 bars; loud: 0..1, how loud its part of the sound is;
-// t: seconds, for the small wave that runs through the resting dots (below 0: none).
-function dot(i, bars, loud, t) {
-    var p = t < 0 ? 1 : M.phase(t, WAVE) * WAVE - 0.12 * i, lift = p > 0 && p < 0.5 ? M.swing(p, 0.5) : 0;
-    return { x: (i - 2) * mix(DOTS.step, BARS.step, bars), w: mix(DOTS.w, BARS.w, bars), h: mix(DOTS.h * (1 + 0.45 * lift), BARS.h[i] * (0.38 + 0.62 * Math.max(0, Math.min(1, loud))), bars) };
-}
-// Milliseconds until the wave has to be drawn again: every 33 while it runs, then not before the next one.
-function rest(t) { var p = M.phase(t, WAVE) * WAVE; return p < 1.05 ? 33 : Math.max(33, Math.ceil((WAVE - p) * 1000)); }
-
-// ── where they stand ──
-// The middles of the face and of the dots on an island w wide and h high. The notch: as in the picture, the face at the left end
-// and the dots at the right. The capsule (the owner: not at its left and right sides): the face alone, in the middle.
-function place(notch, w, h) {
-    var u = h / TALL;
-    return notch ? { face: 0.68 * h + 24 * u, dots: w - 0.58 * h - 32 * u, both: true } : { face: w / 2, dots: w / 2, both: false };
-}
+// ── where it stands ──
+// The middle of the face on an island w wide and h high: at the right end of both shapes (the owner, 2026-12-29); the rest is free.
+// A capsule's end is a half circle, so the face stands a little nearer to it.
+function place(notch, w, h) { return w - (notch ? 0.68 : 0.5) * h - 24 * h / TALL; }

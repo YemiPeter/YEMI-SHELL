@@ -479,7 +479,6 @@ Item {
             anchors.centerIn: parent
             width: pill.fixedSize ? pill.fixedSize.w : pill.width; height: pill.height
             notch: !!pill.fixedSize && pill.fixedSize.top > 0
-            music: pill.songToo
             mood: facePlayer.mood
             moving: Native.ShellMotion.motionScale > 0 && !pill.userIdle && !Stage.gaming && !!pill.Window.window?.visible
             opacity: pill.faceUp ? 1 : 0

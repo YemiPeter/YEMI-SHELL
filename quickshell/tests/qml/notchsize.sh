@@ -17,6 +17,7 @@ trap 'rm -rf "${tmp:?}"' EXIT
 . "$(dirname "$0")/throwaway-home.inc"
 mkdir -p "$tmp/q"
 for d in "$qs_root"/*/; do d="$(basename "$d")"; case "$d" in tests|attic) ;; *) cp -a "$qs_root/$d" "$tmp/q/$d" ;; esac; done
+echo 'echo "||"' > "$tmp/q/scripts/heat-sensors.sh"      # not this computer's own heat: it can run hot under many tests
 { grep -E '^import qs\.qi\..* as QiModule' "$qs_root/shell.qml"; cat <<'QML'
 import QtQuick
 import Quickshell
@@ -51,17 +52,12 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             steps.push(["the face", () => { f.islandTime = false }, () => { exact("the face"); snap("face"); if (win.attachedNotch !== (Quickshell.env("SHAPE") === "notch")) bad.push("the wrong shape")
                 const t = find(surface, "notchTop"); if (!t || t.visible !== win.attachedNotch) bad.push("the curve at the top")
                 if (t && t.visible) { const a = t.mapToItem(null, 0, 0).x, b = t.mapToItem(null, t.width, 0).x; if (a < 0 || b > win.width || Math.abs(b - a - surface.width - 2 * win.closedSize.top) > 1) bad.push("the curve is cut off: " + a + " to " + b + " of " + win.width) } }])
-            // the notch: the bot at the left end, the dots at the right, the middle free; the capsule: the bot alone in the middle (qi/yemi/notchbot)
-            if (f.barStyle === "mac") steps.push(["the bot", () => {}, () => { const b = find(pill, "botFace"), d = find(pill, "botDots"), W = surface.width, x = i => i.mapToItem(surface, i.width / 2, 0).x, pad = win.closedSize.pad
+            // the notch and the capsule: the bot at the right end, nothing else (qi/yemi/notchbot)
+            if (f.barStyle === "mac") steps.push(["the bot", () => {}, () => { const b = find(pill, "botFace"), pad = win.closedSize.pad
                 snap("bot"); if (!b || !b.visible || find(pill, "islandFace").opacity < 0.9) { bad.push("no bot"); return }
                 if (b.height > win.closedSize.h / 2 || b.width > 0.7 * win.closedSize.h) bad.push("the bot is too large: " + b.width + " x " + b.height)
-                if (!win.attachedNotch) { if (Math.abs(x(b) - W / 2) > 1 || d.visible) bad.push("the capsule's bot is at " + Math.round(x(b)) + " of " + W + (d.visible ? ", with dots" : "")); return }
-                const left = x(b) - b.width / 2, right = W - x(d) - d.width / 2
-                if (!d.visible || left < pad || left > 2.5 * pad || right < pad || right > 2.5 * pad) bad.push("the bot starts at " + Math.round(left) + ", the dots end " + Math.round(right) + " from the end") }])
-            if (win.attachedNotch && f.barStyle === "mac") steps.push(["sound", () => { pill.songToo = true; find(pill, "botDots").loud = [1, 1, 1, 1, 1] }, () => { const m = find(pill, "soundDot-2"), o = find(pill, "soundDot-0"); snap("bot-sound")
-                if (m.height < 0.3 * win.closedSize.h || m.height <= o.height || m.height > 0.4 * win.closedSize.h) bad.push("the bars: " + o.height + ", " + m.height); find(pill, "botDots").loud = [0, 0, 0, 0, 0]
-                if (m.height >= 0.2 * win.closedSize.h) bad.push("quiet, and a bar of " + m.height) }])
-            if (win.attachedNotch && f.barStyle === "mac") steps.push(["sound over", () => { pill.songToo = false }, () => { const m = find(pill, "soundDot-2"); if (m.height > 0.24 * win.closedSize.h) bad.push("still bars: " + m.height) }])
+                const right = surface.width - b.mapToItem(surface, b.width, 0).x
+                if (right < pad || right > 2.5 * pad) bad.push("the bot ends " + Math.round(right) + " from the right end") }])
             steps.push(["no look", () => { f.islandRestClock = "off" }, () => exact("nothing on it")])
             look("clock", "islandRestClock", NotchRestJs.LOOKS, "restFace", () => { f.islandTime = true }, () => {})
             look("dnd", "islandRestDnd", NotchRestJs.DNDS, "dndFace", () => Dnd.preview(12), () => Dnd.preview(-1))
