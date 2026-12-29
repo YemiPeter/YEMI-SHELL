@@ -130,9 +130,20 @@ the blush on everything ... when it's smiling", the rest is eyes and mouth.
    and `8293fe92`), on notch and capsule alike, at the small size: "Low Battery" white at the left; at the right a red number, then the battery at
    the very end. Measured in H: text 0.36, battery 0.80 x 0.43 with corners 0.14, 0.13 between number and battery, ends 0.38 and 0.30.
 
-Preview shown 2026-12-29, not built, waiting for the owner. Mine in it, to be confirmed: startled first; the blanket in the accent colour with
+Blanket preview shown 2026-12-29 ("that's nice but that's a whole custom low battery animation"), not built. Mine in it, to be confirmed: startled first; the blanket in the accent colour with
 dots; it peeks once over the edge; 1.75 s until the message, which stays 3.6 s; afterwards the bot peeks out and smiles (the owner did not say
 how it comes back).
+
+3. **Charging and low battery share one layout** (the owner, 2026-12-29, over rule 2's one row): "we would keep that layout of the charging as the
+   main, anything that has to do with charging, so the low battery would take that position too, battery at the left and percentage at the right".
+   It is the Kishi charging picture: the island grows to its middle size (notch 440 x 97, capsule 344 x 78). Notch: a small row (battery left, % right),
+   under it the large battery, name and time, large %. The capsule has only the large row. Green charging, red low.
+   In H, the notch: small battery 0.84 x 0.41 at 0.43 from the left; large 1.64 x 0.90, its middle at 1.80; words at 2.62, sizes 0.42 and 0.34; numbers
+   0.44 and 0.69, ending 0.46 from the right. The capsule: battery at 0.78, words at 2.95, the number ends 0.86 from the right.
+4. **How it gets there: a flip**, round the middle where the notch rests, while it grows; "or we could make just the bot flip on the left and
+   percentage drops in as soon as the notch or the capsule expand". The capsule is smaller: adjusted slightly. Three previews shown, none
+   built, the owner picks: (1) the island turns round like a door, (2) it flips over downwards, hinged at the screen's edge, (3) only the bot
+   rolls to the left, turns over and is the battery, and the number drops in. Afterwards it shrinks to the small row for a second, and the bot is back.
 
 ## The owner's to say
 
