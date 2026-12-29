@@ -433,7 +433,7 @@ PanelWindow {
         function onWideChanged() {
             if (win.wide) {
                 if(!hiddenEventReveal.allowExpansion || idleVisibility.progress<.985 || win.presentationProgress<.985){win.opened=false;return}
-                if (IslandConfig.s("anticipate") && win.hub.kind !== "osd" && win.hub.kind !== "notif" /* YEMI-Shell: notif morph */ && !win.big && win.visible && birth.value > 0.9) {
+                if (false /* YEMI-Shell: still */ && win.hub.kind !== "osd" && win.hub.kind !== "notif" /* YEMI-Shell: notif morph */ && !win.big && win.visible && birth.value > 0.9) {
                     windup.target = 1;
                     windupHold.restart();
                 } else {
@@ -611,7 +611,7 @@ PanelWindow {
         id: morph
         target: win.opened ? 1 : 0
         response: hiddenEventReveal.active ? 0.28:win.hub.kind === "osd" ? 0.18 : win.bigMotion ? 0.32 : Motion.isleOpenResponse
-        damping: win.bigMotion ? 0.92 : Motion.isleOpenDamping
+        damping: 1 // YEMI-Shell: still
         closeMs: win.bigMotion ? 240 : Motion.isleCloseMs
         softClose: win.bigMotion
     }
@@ -621,7 +621,7 @@ PanelWindow {
         springBack: true
         response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
-        damping: Motion.isleWidthDamping
+        damping: 1 // YEMI-Shell: still
         target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message, pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
         epsilon: 0.25
         Component.onCompleted: pillWidth.land()
@@ -646,7 +646,7 @@ PanelWindow {
         id: wideTall
         springBack: true
         response: win.bigMotion ? 0.32 : Motion.isleWidthResponse
-        damping: win.bigMotion ? 1.0 : 0.78
+        damping: 1 // YEMI-Shell: still
         epsilon: 0.25
         target: pill.newEvent ? Math.max(64, body.want + 24) /* YEMI-Shell: events */ :win.big ? IslandConfig.s("mediaBigHeight")
               : win.wideKind === "osd" ? 58
@@ -665,7 +665,7 @@ PanelWindow {
         id: wideSpan
         springBack: true
         response: win.bigMotion ? 0.32 : 0.28
-        damping: win.bigMotion ? 1.0 : 0.74
+        damping: 1 // YEMI-Shell: still
         epsilon: 0.25
         target: pill.newEvent ? (body.wantW > 0 ? body.wantW : 320):win.wideKind === "notif" ? (body.wantW > 0 ? body.wantW : body.guessW) + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
         Component.onCompleted: wideSpan.land()
@@ -753,7 +753,7 @@ PanelWindow {
         springBack: true
         response: Motion.isleHoverResponse
         damping: Motion.isleHoverDamping
-        target: win.hovering ? 1 : 0
+        target: 0 // YEMI-Shell: still
     }
 
     MorphSpring {
@@ -787,7 +787,7 @@ PanelWindow {
         springBack: true
         response: Motion.isleTapResponse
         damping: Motion.isleTapDamping
-        target: win.pressed ? 1 : 0
+        target: 0 // YEMI-Shell: still
     }
 
     readonly property bool throbbing:
@@ -822,7 +822,7 @@ PanelWindow {
         response: Motion.isleSquashResponse
         damping: Motion.isleSquashDamping
         epsilon: 0.002
-        target: win.pressed && IslandConfig.s("rubber") ? 1 : 0
+        target: 0 // YEMI-Shell: still
     }
 
     readonly property bool hearing:
@@ -859,7 +859,7 @@ PanelWindow {
     }
 
     readonly property bool magnetOn:
-        IslandConfig.s("magnet") && win.mine && win.visible && !win.wide
+        false /* YEMI-Shell: still (nor asks where the pointer is, six times a second) */ && win.mine && win.visible && !win.wide
         && !win.blocked && !win.asleep
     property bool near: false
 
@@ -1000,8 +1000,7 @@ PanelWindow {
     Connections {
         target: win.hub
         function onShook() {
-            if (IslandConfig.s("shake") && win.mine)
-                shakeRun.restart();
+            // YEMI-Shell: still
         }
         function onSparked() {
             if (IslandConfig.s("sparks") && win.mine)
@@ -1476,7 +1475,7 @@ PanelWindow {
         }
 
         // YEMI-Shell: pop-ups taller
-        property real pillH: Math.max(win.closedSize.h, win.liftPop ? 40 : pill.netHeld ? 38 : 0) // YEMI-Shell: size
+        property real pillH: win.closedSize.h // YEMI-Shell: size: a strip on it is as high as it is
         Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize
@@ -1530,29 +1529,8 @@ PanelWindow {
 
 
         opacity: win.presentationProgress * birth.value * Math.min(1,idleVisibility.progress*4) * 1
-        scale: (0.90 + 0.10 * birth.value)
-               * (1 + (Motion.isleHoverScale - 1) * hoverLift.value)
-               * (1 + (Motion.islePeekScale - 1) * peek.value)
-               * (1 + (Motion.isleThrobScale - 1) * win.throb)
-               * (1 - (1 - Motion.isleTapScale) * press.value
-                      * (IslandConfig.s("rubber") ? 0.3 : 1))
-               * (1 + 0.22 * win.breath * doze.value)
-               * (1 - Motion.isleWindupScale * windup.value)
-               * (1 + 0.016 * voice.value)
+        scale: (0.90 + 0.10 * birth.value) * (1 + 0.22 * win.breath * doze.value) // YEMI-Shell: still: only its first appearance and its sleep
 
-        readonly property real rush:
-            morph.velocity * 0.16
-            + seek.velocity * 0.12
-            + pillWidth.velocity / 420
-            + birth.velocity * 0.12
-            + Math.abs(drift.velocity) * 0.10
-
-        readonly property real jelly: IslandConfig.s("jelly") && !pill.compactMedia
-            ? Math.max(-Motion.isleJellyCap,
-                       Math.min(Motion.isleJellyCap,
-                                stage.rush * Motion.isleJelly))
-              * (win.bigMotion ? 0.35 : 1)
-            : 0
 
         transform: [
             Scale {
@@ -1560,19 +1538,6 @@ PanelWindow {
                 origin.y:stage.height/2
                 xScale:win.corePhase
                 yScale:.25+.75*win.corePhase
-            },
-            Scale {
-                origin.x: stage.width / 2
-                origin.y: stage.height / 2
-                xScale: 1 + stage.jelly + Motion.isleSquashX * squash.value
-                        + 0.016 * magP.value
-                yScale: 1 - stage.jelly * Motion.isleJellyCross
-                        - Motion.isleSquashY * squash.value
-                        + 0.03 * magP.value
-            },
-            Translate {
-                x: win.shakeX + drift.value * 9 + magX.value
-                y: magY.value
             }
         ]
 
@@ -3280,10 +3245,6 @@ PanelWindow {
                 const progress=win.corePhase;
                 let px=origin+(edge-origin)*progress;
                 let py=cy+(stage.pillH/2-cy)*(0.85+0.15*progress);
-                px=cx+(px-cx)*(1+stage.jelly+Motion.isleSquashX*squash.value+0.016*magP.value);
-                py=cy+(py-cy)*(1-stage.jelly*Motion.isleJellyCross-Motion.isleSquashY*squash.value+0.03*magP.value);
-                px+=win.shakeX+drift.value*9+magX.value;
-                py+=magY.value;
                 return Qt.point(stage.x+cx+(px-cx)*stage.scale,stage.y+cy+(py-cy)*stage.scale);
             }
 
@@ -3294,10 +3255,6 @@ PanelWindow {
                 const progress=win.corePhase;
                 let px=origin+(edge-origin)*progress;
                 let py=cy+(stage.pillH/2-cy)*(0.85+0.15*progress);
-                px=cx+(px-cx)*(1+stage.jelly+Motion.isleSquashX*squash.value+0.016*magP.value);
-                py=cy+(py-cy)*(1-stage.jelly*Motion.isleJellyCross-Motion.isleSquashY*squash.value+0.03*magP.value);
-                px+=win.shakeX+drift.value*9+magX.value;
-                py+=magY.value;
                 return Qt.point(stage.x+cx+(px-cx)*stage.scale,stage.y+cy+(py-cy)*stage.scale);
             }
 

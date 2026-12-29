@@ -5396,11 +5396,11 @@ patch('settingsapp/catalog.json', cuts(('   "Stage Manager",', '\n'), ('   "Wind
 # The button speaks (owner, 2026-12-28, docs/BAR.md: "on Mac, there's no need for the island to render Bluetooth, Wi-Fi, all these petty
 # things"): where the bar's controls button says it (services/BarSpeech.qml quiet()), the island leaves out its Bluetooth, Wi-Fi and
 # charger strips and the low battery card. Used alone it shows them as before. What feeds the services (NetEvents.moved, .vpn) stays.
-def swapped(*pairs):
-    """Each (old, new) once; done already is fine."""
+def swapped(*pairs, done=None):
+    """Each (old, new) once; done already is fine, and so is a file a later step (its mark: done) has changed again."""
     def fn(s):
         for old, new in pairs:
-            if new not in s: s = _once(s, old, new, 'bar speaks: ' + old.strip()[:40])
+            if new not in s and not (done and done in s): s = _once(s, old, new, 'bar speaks: ' + old.strip()[:40])
         return s
     return fn
 
@@ -5446,7 +5446,7 @@ patch('ui/topbar/statusarea/notifcenter/NotifService.qml', swapped(
 # What is in it is made smaller when it does not fit; a pop-up may be larger, never smaller. No setting changes any of it.
 NOTCH_SIZE = 'yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size'
 def islandsize(*pairs):
-    change = swapped(*pairs)
+    change = swapped(*pairs, done='YEMI-Shell: still')
     return lambda s: change(add_import(s, 'import "../../' + NOTCH_SIZE))
 
 patch('rosa/overlays/IslandPill.qml', islandsize(
@@ -5504,6 +5504,51 @@ def lockedsize(s):
     s = s.replace('import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar\'s size\n', '')
     return swapped(('    function s(name) {\n', '    function s(name) {\n        if (name === "pillHeight") return NotchSize.height(Quickshell.screens[0]?.height); // YEMI-Shell: size: exact\n'))(s)
 patch('rosa/services/IslandConfig.qml', lockedsize)
+
+# The closed island stands still (owner, 2026-12-29: "animations that make the notch and the island to bounce ... it's not supposed to be
+# like that"). A workspace change, a new event, the pointer, a press or a failed command made the whole shape swell, swing or squash. Its
+# shape now only changes size, straight to where it goes: no swell, no swing, no overshoot. What is on it, its glow and its light still move.
+def islandstill(s):
+    if 'YEMI-Shell: still' in s: return s
+    def one(old, new, what, n=1):
+        nonlocal s
+        assert s.count(old) == n, 'still: ' + what
+        s = s.replace(old, new)
+    def cut(first, last, new, what):
+        nonlocal s
+        assert s.count(first) == 1, 'still: ' + what
+        a = s.index(first); b = s.index(last, a) + len(last)
+        s = s[:a] + new + s[b:]
+    cut('        scale: (0.90 + 0.10 * birth.value)\n', '* (1 + 0.016 * voice.value)\n',
+        '        scale: (0.90 + 0.10 * birth.value) * (1 + 0.22 * win.breath * doze.value) // YEMI-Shell: still: only its first appearance and its sleep\n', 'scale')
+    cut('        readonly property real rush:\n', '            : 0\n', '', 'jelly')
+    cut('            Scale {\n                origin.x: stage.width / 2\n                origin.y: stage.height / 2\n', '                y: magY.value\n            }\n', '', 'squash and swing')
+    one('                yScale:.25+.75*win.corePhase\n            },\n', '                yScale:.25+.75*win.corePhase\n            }\n', 'transform')
+    for line in ('px=cx+(px-cx)*(1+stage.jelly+Motion.isleSquashX*squash.value+0.016*magP.value);',
+                 'py=cy+(py-cy)*(1-stage.jelly*Motion.isleJellyCross-Motion.isleSquashY*squash.value+0.03*magP.value);',
+                 'px+=win.shakeX+drift.value*9+magX.value;', 'py+=magY.value;'):
+        one('                ' + line + '\n', '', 'edges', 2)
+    one('        target: win.hovering ? 1 : 0\n', '        target: 0 // YEMI-Shell: still\n', 'hover')
+    one('        target: win.pressed ? 1 : 0\n', '        target: 0 // YEMI-Shell: still\n', 'press')
+    one('        target: win.pressed && IslandConfig.s("rubber") ? 1 : 0\n', '        target: 0 // YEMI-Shell: still\n', 'squash')
+    one('        IslandConfig.s("magnet") && win.mine', '        false /* YEMI-Shell: still (nor asks where the pointer is, six times a second) */ && win.mine', 'magnet')
+    one('            if (IslandConfig.s("shake") && win.mine)\n                shakeRun.restart();\n', '            // YEMI-Shell: still\n', 'shake')
+    one('IslandConfig.s("anticipate") && win.hub.kind', 'false /* YEMI-Shell: still */ && win.hub.kind', 'wind-up')
+    one('damping: win.bigMotion ? 0.92 : Motion.isleOpenDamping\n', 'damping: 1 // YEMI-Shell: still\n', 'opening')
+    one('        damping: Motion.isleWidthDamping\n', '        damping: 1 // YEMI-Shell: still\n', 'width')
+    one('        damping: win.bigMotion ? 1.0 : 0.78\n', '        damping: 1 // YEMI-Shell: still\n', 'pop-up height')
+    one('        damping: win.bigMotion ? 1.0 : 0.74\n', '        damping: 1 // YEMI-Shell: still\n', 'pop-up width')
+    one('Math.max(win.closedSize.h, win.liftPop ? 40 : pill.netHeld ? 38 : 0) // YEMI-Shell: size', 'win.closedSize.h // YEMI-Shell: size: a strip on it is as high as it is', 'height')
+    return s
+patch('rosa/overlays/IslandWindow.qml', islandstill)
+# the dashboard: it went past its size and back, and on closing below the island's own
+def dashstill(s):
+    old = '(panel.geometryExpanded ? Easing.OutBack:Easing.InOutCubic):Easing.OutCubic; easing.overshoot: 0.7'
+    if old in s:
+        assert s.count(old) == 2, 'dashboard spring'
+        s = s.replace(old, '(panel.geometryExpanded ? Easing.OutCubic:Easing.InOutCubic):Easing.OutCubic /* YEMI-Shell: still */')
+    return s
+patch('rosa/overlays/IslandDashboard.qml', dashstill)
 
 # (kept last, so every change above is checked)
 if fails:

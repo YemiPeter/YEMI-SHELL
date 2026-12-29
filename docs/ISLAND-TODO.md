@@ -446,6 +446,8 @@ Resting island:
   it reacts each time, then makes way. Open the bar's controls: it looks at them.
 - [ ] 18. The exact size (docs/ISLAND-PILL.md). Whatever goes on, the closed notch or capsule stays the same width and height; after a
   message or the volume it goes back to it. Settings, Dynamic Island: change Capsule to Notch and back.
+- [ ] 19. It stands still (docs/ISLAND-PILL.md). Open a terminal, change workspace, rest the pointer on it, press it: the notch does not
+  bounce, swell or lean. Open and close the dashboard: straight to its size and back.
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.

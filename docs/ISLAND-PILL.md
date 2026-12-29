@@ -89,6 +89,20 @@ only the dashboard's size is theirs to set, and pop-ups may differ. "Before we s
 - The notch's top runs out into the edge in a small curve (`notchTop` in `IslandWindow.qml`), as the dashboard's does.
 - Test: `tests/qml/notchsize.sh`, the real window with every look of every state, both shapes, two screens.
 
+## It stands still (built 2026-12-29)
+
+The owner: "animations that make the notch and the island to bounce ... every time I open my console, the notch bounces. It's not supposed
+to be like that." Recorded with the whole shell in a real, sealed Hyprland: a workspace change pushed it 15 px sideways, swelled it by 4 %
+and made it 4 px higher; the pointer on it, a press and a failed command moved it too. A terminal opened on the same workspace did not.
+
+- The outline no longer swells, swings, squashes, shakes or follows the pointer. It only changes size, straight to where it goes, never past it.
+- A strip on it (workspace, volume, Wi-Fi) is as high as the island: 36, no longer 38 or 40.
+- The dashboard opens without going past its size, and on closing no longer dips below the island's own.
+- What is **on** it still moves (sparks, glow, ripples, the face, the numbers), and so does the bubble beside it when an app opens.
+- `IslandConfig`'s `jelly`, `rubber`, `magnet`, `shake` and `anticipate` do nothing any more. Settings, Animations: Full, Calm and Minimal
+  differ in sparks, ripples and glow only.
+- In code: `islandstill` and `dashstill` in `qi/tools/qi-yemi.py`. Test: `notchsize.sh` looks at the outline on every frame.
+
 ## The owner's to say
 
 - Which states, and in what order. Replace the present faces, or one more look beside them.

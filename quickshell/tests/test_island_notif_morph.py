@@ -30,7 +30,9 @@ class NotifMorph(unittest.TestCase):
 
     def test_no_squeeze_or_bump_before_a_notification(self):
         s = read("rosa/overlays/IslandWindow.qml")
-        self.assertRegex(s, r'IslandConfig\.s\("anticipate"\).*win\.hub\.kind !== "notif"')
+        # the wind-up (a squeeze before opening) is off for everything since the island stands still
+        self.assertIn('if (false /* YEMI-Shell: still */ && win.hub.kind !== "osd"', s)
+        self.assertNotIn('IslandConfig.s("anticipate")', s)
         self.assertIn('if (win.hub.kind !== "notif") win.bump();', s)
 
 

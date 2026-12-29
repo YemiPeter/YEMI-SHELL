@@ -53,8 +53,8 @@ function stayFor(key) { return STAYS.filter(function (s) { return s.key === key;
 var FULL_OFF = ["comet"];
 var CALM_OFF = ["comet", "jelly", "rubber", "shake", "sparks", "trail", "blot", "glint", "ripple", "magnet", "shimmer", "pulse", "micRim", "suck", "anticipate"];
 var MINIMAL_OFF = CALM_OFF.concat(["hero", "goo", "glow", "sheen", "liquid", "tide", "blurSwap"]);
-var MOTIONS = [{ key: "full", label: "Full", hint: "Bounces, sparks, ripples", off: FULL_OFF },
-               { key: "calm", label: "Calm", hint: "Smooth, no bounce", off: CALM_OFF },
+var MOTIONS = [{ key: "full", label: "Full", hint: "Sparks, ripples, glow", off: FULL_OFF },
+               { key: "calm", label: "Calm", hint: "Quiet, no sparks", off: CALM_OFF },
                { key: "minimal", label: "Minimal", hint: "No extra effects", off: MINIMAL_OFF }];
 function motionWrites(key) {
     var m = MOTIONS.filter(function (x) { return x.key === key; })[0] || MOTIONS[0];

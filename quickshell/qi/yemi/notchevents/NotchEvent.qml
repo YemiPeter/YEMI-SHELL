@@ -36,7 +36,11 @@ Item {
     readonly property color accent: QsSingletons.Theme.vermLit
     readonly property var lk: E.look(kind, activity, accent)
     readonly property var two: E.lines(activity)
-    readonly property real preferredCompactWidth: Math.ceil(pillRow.implicitWidth + 28)
+    // the workspace numbers grow and shrink as they come: the island is told their final width, or it would go past it and back
+    readonly property real preferredCompactWidth: {
+        if (desks.count === 0) return Math.ceil(pillRow.implicitWidth + 28);
+        let sum = badge.width + pillRow.spacing * desks.count; for (let i = 0; i < desks.count; i++) { const d = desks.itemAt(i); if (d) sum += d.full } return Math.ceil(sum + 28) }
+    readonly property real rowWide: pillRow.implicitWidth
     readonly property real wantW: E.CARD_W
     readonly property real wantH: E.CARD_H
     implicitWidth: expanded ? E.CARD_W - 24 : preferredCompactWidth
@@ -61,7 +65,7 @@ Item {
         visible: !ev.expanded
         anchors.centerIn: parent
         spacing: 8
-        Badge { anchors.verticalCenter: parent.verticalCenter; s: 22 }
+        Badge { id: badge; anchors.verticalCenter: parent.verticalCenter; s: 22 }
         T {
             objectName: "eventPillText"
             visible: ev.kind !== "desk"
@@ -72,6 +76,7 @@ Item {
         }
         // a workspace switch: the numbers round it, the new one lit and named
         Repeater {
+            id: desks
             model: ev.kind === "desk" && !ev.expanded ? E.deskNumbers(ev.deskNow) : []
             Rectangle {
                 required property int modelData
@@ -79,7 +84,8 @@ Item {
                 objectName: now ? "eventDeskNow" : "eventDesk"
                 anchors.verticalCenter: parent.verticalCenter
                 height: 22; radius: 11
-                width: now ? Math.max(30, nowText.implicitWidth + 18) : 22
+                readonly property real full: now ? Math.max(30, nowText.implicitWidth + 18) : 22
+                width: full
                 color: now ? ev.accent : QsSingletons.IslandTint.pill
                 T { id: nowText; anchors.centerIn: parent; font.pixelSize: ST.T.sm; font.weight: Font.DemiBold
                     color: parent.now ? ST.C.ink : ST.C.textDim

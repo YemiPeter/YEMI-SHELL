@@ -4,6 +4,8 @@
 # 1920 x 1080 screen, and the notch on a smaller one with the island used alone (no bar: its waiting symbol too). Everything that goes on is pretend.
 #  - every look the closed island has: the same width, height and corner, and what is in it stays inside;
 #  - sizes saved from before (pillHeight, pillMin, radius) change nothing;
+#  - it stands still: on every frame of a workspace change, a hover, a press, a failed command, a new event the outline is where it was; a pop-up
+#    and the dashboard grow and shrink straight to their size, never past it and never below the closed one (bounces: off, 2026-12-29);
 #  - a pop-up may be larger, never smaller, and the exact size is back after it.
 # SHOT=<dir> saves pictures; ONLY="notch" runs one of the three (notch, capsule, small). Without KWin the test is skipped.
 #   bash quickshell/tests/qml/notchsize.sh        exit 0 = pass
@@ -37,6 +39,12 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             const m = i.mapToItem(surface, 0, 0), e = i.mapToItem(surface, i.width, i.height)
             if (m.x < win.closedSize.pad - 1 || e.x > surface.width - win.closedSize.pad + 1) bad.push(why + ": from " + Math.round(m.x) + " to " + Math.round(e.x) + " of " + surface.width) }
         function snap(n) { const d = Quickshell.env("SHOT"); if (d) (shot.sourceItem = stage, shot).grabToImage(r => r.saveToFile(d + "/" + n + ".png")) }
+        // every frame: the outline as it is on the screen
+        property var film: []
+        function shoot() { const a = surface.mapToItem(null, 0, 0), b = surface.mapToItem(null, surface.width, surface.height), d = yemiDashboardLoader.item; film.push({ l: a.x, r: b.x, t: a.y, b: b.y, dash: d && d.visible ? d.yemiBody.width : 0, dashH: d && d.visible ? d.yemiBody.height : 0 }) }
+        function span(k) { const v = film.map(x => k === "w" ? x.r - x.l : k === "c" ? (x.r + x.l) / 2 : x[k]); return Math.max(...v) - Math.min(...v) }
+        function still(why, keys) { if (film.length < 8) bad.push(why + ": only " + film.length + " frames seen"); for (const k of keys) if (span(k) > 0.6) bad.push(why + ": " + k + " moves by " + Math.round(span(k) * 10) / 10) }
+        function past(why, get) { const v = film.map(get).filter(x => x > 0), a = v[0], b = v[v.length - 1], lo = Math.min(a, b), hi = Math.max(a, b); if (Math.max(...v) > hi + 1 || Math.min(...v) < lo - 1) bad.push(why + ": from " + Math.round(a) + " to " + Math.round(b) + " it went to " + Math.round(Math.min(...v)) + " and " + Math.round(Math.max(...v))) }
         // [what, wait, start, check]
         function look(name, flag, looks, face, start, stop) { for (const l of looks) steps.push([name + " " + l, () => { f[flag] = l; start() }, () => { holds(face, name + " " + l); snap(name + "-" + l) }]); steps.push([name + " over", stop, () => exact("after " + name)]) }
         function plan() {
@@ -57,6 +65,16 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
                 () => { const i = find(pill, "timerFace"), a = i.mapToItem(surface, 0, 0).x, b = i.mapToItem(surface, i.width, 0).x; if (b - a > 71 || b - a < 60 || Math.abs((a + b) / 2 - surface.width / 2) > 2) bad.push("too wide, not made smaller: " + a + " to " + b); pill.fixedSize = Qt.binding(() => win.closedSize); Timers.localItems = [] }])
             look("music", "islandRestMusic", NotchRestJs.MUSIC, "musicFace", () => { pill.miniMedia = true }, () => { f.islandRestMusic = "off" })
             steps.push(["music's cover alone", () => {}, () => { exact("music's cover alone"); pill.miniMedia = false; f.islandRestMusic = "clock" }])
+            const outline = ["l", "r", "t", "b"];
+            for (const [n, go] of [["hover", () => { win.hovering = true }], ["hover over", () => { win.hovering = false }], ["press", () => { win.pressed = true }], ["press over", () => { win.pressed = false }],
+                ["a workspace beside", () => win.hub.deskMoved(1)], ["a failed command", () => win.hub.shook()], ["a bump", () => win.bump()]])
+                steps.push([n, () => { film = []; go() }, () => still(n, outline)])
+            steps.push(["workspace", () => { film = []; win.hub.deskDir = 1; win.hub.deskMoved(1); win.hub.flash("desk", "", "2", -1, true) }, () => { still("workspace", win.attachedNotch ? outline : ["t", "b", "c"]); past("workspace", x => x.r - x.l); snap("pop-workspace"); const pr = find(pill, "activity-compact"); if (Math.abs(pr.preferredCompactWidth - pr.rowWide - 28) > 1) bad.push("workspace numbers need " + pr.rowWide + ", told " + pr.preferredCompactWidth) }])
+            steps.push(["workspace over", () => { film = []; win.hub.dismiss() }, () => { still("workspace over", win.attachedNotch ? outline : ["t", "b", "c"]); past("workspace over", x => x.r - x.l); exact("after a workspace") }])
+            steps.push(["the dashboard", () => { film = []; win.dashboardRequested = true }, () => {}])
+            steps.push(["it is open", () => {}, () => { past("the dashboard opens", x => x.dash); past("the dashboard opens, height", x => x.dashH); if (film[film.length - 1].dash < 600) bad.push("no dashboard") }])
+            steps.push(["the dashboard shuts", () => { film = []; win.dashboardRequested = false }, () => {}])
+            steps.push(["it is shut", () => {}, () => { past("the dashboard shuts", x => x.dash); past("the dashboard shuts, height", x => x.dashH); still("the dashboard shuts", outline); exact("after the dashboard") }])
             for (const [n, go] of [["osd", () => win.hub.flash("osd", "", "40%", 0.4, true)], ["words", () => win.hub.flash("cmd", "", "A long line about something that is done", -1, true)]]) {
                 steps.push([n, go, () => { if (surface.width < win.closedSize.w - 1 || surface.height < win.closedSize.h - 1) bad.push(n + ": smaller than closed: " + surface.width + " x " + surface.height); snap("pop-" + n) }])
                 steps.push([n + " over", () => win.hub.dismiss(), () => exact("after " + n)]) }
@@ -64,6 +82,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
         Component.onCompleted: begin.start()
     }
     ShaderEffectSource { id: shot; x: 0; y: 300; width: stage.width + 40; height: stage.height + 8; sourceRect: Qt.rect(-20, 0, width, height); live: true; visible: !!Quickshell.env("SHOT") }
+    FrameAnimation { running: true; onTriggered: probe.shoot() }
     Timer { id: begin; interval: 3500; onTriggered: { probe.f.islandRestCharge = "off"; probe.f.islandRestLow = "off"; probe.f.islandRestBattery = false; probe.f.islandRestSmartBattery = false; probe.plan(); go.start() } }
     Timer { id: go; interval: 20; onTriggered: { try { probe.steps[probe.step][1]() } catch (e) { probe.bad.push(probe.steps[probe.step][0] + ": " + e) } done.start() } }
     Timer { id: done; interval: 620; onTriggered: { try { probe.steps[probe.step][2]() } catch (e) { probe.bad.push(probe.steps[probe.step][0] + ": " + e) }
@@ -71,6 +90,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
         console.log("RESULT " + (probe.bad.length ? "bad " + probe.bad.join(" ;; ") : "ok") + " | " + win.modelData.width + "x" + win.modelData.height + " " + surface.width + "x" + surface.height + " r" + surface.corner + " looked " + probe.looked); Qt.quit() } }
 ''' + mark))
 P
+sed -i 's/^    property real capsuleCorner: 18/    property alias yemiBody: body\n&/' "$tmp/q/qi/rosa/overlays/IslandDashboard.qml"
 # setpriv: without it KWin runs at real-time priority, and the system kills it (exit 137) when the computer is busy
 one() { # NAME SHAPE WIDTH HEIGHT EXPECTED STYLE
     local t="$tmp/$1"; mkdir -p "$t/home/.config/yemi-shell/rosa" "$t/home/.cache" "$t/state/quickshell"; mkdir -m 700 "$t/run"; cp -a "$tmp/q" "$t/q"
