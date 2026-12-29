@@ -15,23 +15,23 @@ mkdir -p "$tmp/state"
 cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
+import Quickshell.Services.UPower as UP
 import "services" as QsServices
 ShellRoot {
     id: root
     readonly property var pa: QsServices.PowerAlerts
     property var bad: []
     property int step: 0
-    property bool realBefore: false
+    property var realBefore: null        // this computer's own mode: only read
     Timer {
         interval: 900; running: true; repeat: true
         onTriggered: {
             var s = step++;
             if (s === 0) { if (!pa.ready) { step--; return } pa.autoMs = 400; pa.real(); return }   // the service reacts only once ready (3 s); the real mode arrives over D-Bus meanwhile
-            if (s === 1) { realBefore = pa.saving; pa.fake(9, 0); return } // 10 % warning, nobody taps
+            if (s === 1) { realBefore = UP.PowerProfiles.profile; if (pa.pct !== 64 || !pa.plugged || pa.saving) bad.push("the test sees this computer's own battery"); pa.fake(9, 0); return } // 10 % warning, nobody taps
             if (s === 2) {
-                // already in power saver: nothing to do; else it would turn it on
-                if (pa.autoWould !== !realBefore) bad.push("safety net " + pa.autoWould + " with power saver " + realBefore);
-                if (pa.saving !== realBefore) bad.push("a pretend battery changed the real power mode");
+                if (!pa.autoWould) bad.push("no safety net");
+                if (UP.PowerProfiles.profile !== realBefore) bad.push("a pretend battery changed the real power mode");
                 pa.real(); return
             }
             if (s === 3) { pa.chose = true; pa.fake(9, 0); return }   // the owner already chose

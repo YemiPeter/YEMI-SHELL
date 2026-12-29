@@ -18,8 +18,11 @@ import "../qi/yemi/notchpower/notchpower.js" as P
 Singleton {
     id: root
     readonly property var dev: UPower.displayDevice
-    property int fakePct: -1        // -1: the real battery
-    property int fakePlugged: -1
+    // The tests set YEMI_SHELL_PRETEND_BATTERY=<pct>,<plugged> (tests/qml/throwaway-home.inc): they never see this computer's own battery and
+    // power mode, and can never change the mode.
+    readonly property var pretend: { const p = String(Quickshell.env("YEMI_SHELL_PRETEND_BATTERY") || "").split(","); return p.length === 2 ? { pct: +p[0], plugged: +p[1] } : null }
+    property int fakePct: root.pretend ? root.pretend.pct : -1        // -1: the real battery
+    property int fakePlugged: root.pretend ? root.pretend.plugged : -1
 
     readonly property bool present: root.fakePct >= 0 || (root.dev !== null && root.dev.isLaptopBattery)
     readonly property int pct: root.fakePct >= 0 ? root.fakePct : (root.dev ? Math.round(root.dev.percentage * 100) : 0)
@@ -69,7 +72,7 @@ Singleton {
     Timer { id: hideTimer; interval: 60000; onTriggered: root.hidden = false }
 
     // Power saver, set and read over D-Bus, so it is the real mode whoever changed it.
-    readonly property bool saving: UP.PowerProfiles.profile === UP.PowerProfile.PowerSaver
+    readonly property bool saving: !root.pretend && UP.PowerProfiles.profile === UP.PowerProfile.PowerSaver
     property bool chose: false      // a power mode was picked in this discharge (the safety net then stays out)
     property int autoMs: P.AUTO_SAVER_MS   // the safety net's wait (tests shorten it)
     property bool autoWould: false  // with a pretend battery: the safety net would have turned power saver on
@@ -80,7 +83,7 @@ Singleton {
         onTriggered: {
             if (!P.autoSaver(root.step, root.plugged, root.saving, root.chose)) return
             // a pretend battery (tests, demos) never changes the real power mode: it only says it would
-            if (root.fakePct >= 0) { root.autoWould = true; console.info("[PowerAlerts] Saver ignored for " + (interval / 1000) + " s (pretend battery): would turn power saver on"); return }
+            if (root.pretend || root.fakePct >= 0) { root.autoWould = true; console.info("[PowerAlerts] Saver ignored for " + (interval / 1000) + " s (pretend battery): would turn power saver on"); return }
             console.info("[PowerAlerts] Saver ignored for " + (interval / 1000) + " s at " + root.pct + " %: power saver on")
             UP.PowerProfiles.profile = UP.PowerProfile.PowerSaver
         }
@@ -90,7 +93,7 @@ Singleton {
 
     // Pretend battery, for checks (tests and the ipc below): pct 0..100, plugged 0 or 1.
     function fake(pct, plugged) { root.fakePct = Math.max(0, Math.min(100, pct)); root.fakePlugged = plugged ? 1 : 0 }
-    function real() { root.fakePct = -1; root.fakePlugged = -1; root.from = root.pct; root.warned = 0; root.hidden = false; root.chose = false; root.autoWould = false; autoTimer.stop() }
+    function real() { root.fakePct = root.pretend ? root.pretend.pct : -1; root.fakePlugged = root.pretend ? root.pretend.plugged : -1; root.from = root.pct; root.warned = 0; root.hidden = false; root.chose = false; root.autoWould = false; autoTimer.stop() }
 
     IpcHandler {
         target: "powerAlerts"

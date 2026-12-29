@@ -870,8 +870,9 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
   `qi/capture/assets/lucide.ttf` (the folder does not exist).
 
 - **Volume and brightness on the island (2026-12-30), not checked:** the real keys, real levels, the real Power saver, a second screen (no test touches them).
-- **A test read this laptop's own battery (found 2026-12-30):** `notchlevel.sh` failed once when the charger changed; it has a pretend battery now. `notchdesk.sh`,
-  `notchsize.sh` and others of the real closed island set theirs only for some steps, so they can still fail when the battery speaks in the middle of one.
+- **Fixed 2026-12-30: the tests saw this laptop's own battery.** At 9 % five tests of the real closed island failed (its low battery message was on the island),
+  perhaps also the time they failed "under load"; and `powersaver.sh`, on a nearly empty battery, could have switched on the real Power saver. Now every
+  test gets a pretend battery (`YEMI_SHELL_PRETEND_BATTERY` in `throwaway-home.inc`, read by `services/PowerAlerts.qml`), which never touches the mode.
 - **Music on the island (2026-12-29), not checked:** a real player (names, covers and colours came from a pretend one), two players at once, a second screen.
 
 ## Next up

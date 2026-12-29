@@ -4,3 +4,5 @@ export QML_IMPORT_PATH="${XDG_DATA_HOME:-$HOME/.local/share}/yemi-shell/lib/qt-6
 unset XDG_CONFIG_HOME XDG_STATE_HOME XDG_CACHE_HOME XDG_DATA_HOME
 export HOME="$tmp/home"
 mkdir -p "$HOME/.config" "$HOME/.local/state" "$HOME/.local/share" "$HOME/.cache"
+# Nor its battery and power mode: half full and plugged in, whatever this laptop does (services/PowerAlerts.qml).
+export YEMI_SHELL_PRETEND_BATTERY=64,1
