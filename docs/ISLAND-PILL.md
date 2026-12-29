@@ -145,6 +145,11 @@ how it comes back).
    built, the owner picks: (1) the island turns round like a door, (2) it flips over downwards, hinged at the screen's edge, (3) only the bot
    rolls to the left, turns over and is the battery, and the number drops in. Afterwards it shrinks to the small row for a second, and the bot is back.
 
+   The owner's answer (2026-12-29): "I love the last one way better, but my flip wasn't the one you did, I don't mean the entire notch or pill to
+   flip ... the flip kind but the notch is still where it is". So: **the outline never turns, it only grows; what is inside flips.** Way 3 is the
+   base. Four more previews shown, none built: (A) way 3, with the words and numbers turning over in their places instead of dropping, (B) the
+   inside turns over like a card, (C) it folds at the middle like a flip clock, (D) it rolls up like a drum.
+
 ## The owner's to say
 
 - Which states, and in what order. Replace the present faces, or one more look beside them.
