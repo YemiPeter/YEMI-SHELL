@@ -123,6 +123,9 @@ field, handed to the network service and forgotten. The bar's battery is drawn t
 one core), and stands still, green, when it is full, in Game mode, with "reduce motion", after 90 seconds without anybody there and
 while the bar is away or hidden.
 
+**Since 2026-12-29 the face is the bot** (`notchbot/`, docs/ISLAND-PILL.md) with a page of its own, Settings → Bot; the large line drawings below are in
+`attic/old-face`. The scripts and the rule for when it shows are the same.
+
 **The face** (`notchface/`): `faces.js` holds the 28 drawings, how they move, the scripts and the rule for when it shows
 (`react()`); `FacePlayer.qml` asks that rule and `FaceView.qml` draws. The resting island (patch `rosaface` in `qi-yemi.py`)
 only says what it shows by itself and what goes on. A picture is drawn only when something has moved enough to be seen: a calm

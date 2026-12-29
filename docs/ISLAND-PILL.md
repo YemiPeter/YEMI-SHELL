@@ -127,7 +127,7 @@ the blush on everything ... when it's smiling", the rest is eyes and mouth.
 - `qi/yemi/notchbot/`: `bot.js` (the drawing, measured on the picture; its test `notchbot.test.js`), `BotFace`, `ClosedBot`.
   The names of the 28 expressions, the scripts and when it shows are still the face's own (`qi/yemi/notchface/faces.js`). "Calm" and "Happy" are
   the picture's two faces; the other 26 are drawn after them. Blush: happy, excited, cheeky, in love, kiss, flirty, starstruck.
-- Settings, Face still shows the large line drawings. To change once the owner has settled the bot.
+- It has its own page: Settings → Bot (`BotPage.qml`), with a switch (`Flags.islandBot`) and its scripts.
 - **Open, the owner's rules needed:** the bot on the capsule comes up only at certain times ("a smart thing", "some rules and some logic behind
   it so that it won't distract" from what else goes on there).
 
@@ -170,8 +170,8 @@ how it comes back).
      it, number, level, tone, the bot's mood: `notchpower.js` `message`), so the next notifications can use the same four flips.
    - Measured (2026-12-29, the real island on an invisible screen): the memory went up by about 10 MB with the first message and stayed there over
      eight, all four flips among them; the processor does about 13 % of one core more while a message is there, nothing afterwards.
-   - The charger going in and the low battery (20, 10, 5 %) show on the island in the Mac style too; unplugged and full only the bar says there.
-     The bar's button goes on saying all of it, so for these two both speak. 5 % stays until the charger is in, and lets a volume change or a
+   - All of the battery's messages show on the island in the Mac style too (the charger in, out and full, the levels); the bar's button goes on
+     saying them as well. 5 % stays until the charger is in, and lets a volume change or a
      notification by; plugged in while it warns, it turns green where it is. A press opens Home, and hides 5 % for a minute.
    - If something else was on the island (music, a clock), that is what comes back, not the bot. No movement (Reduce motion, Game mode): it is there at once.
    - Mine, to be confirmed: charging is there 3.3 s, 20 % 4 s, 10 % 6 s; the small row stays a second; the bot is excited for the charger, uneasy
@@ -179,6 +179,25 @@ how it comes back).
    - The Saver key of the old card is not in the owner's picture, so it left the island with the card (`quickshell/attic/old-battery-card`): power
      saver still comes on by itself 30 s after an ignored 10 % or 5 % warning, and it is on the bar's Battery card.
    - The blanket (rule 1) is not used here: the flip takes its place. Kept as an idea for another message.
+
+## One design for each thing (the owner, 2026-12-29)
+
+"The four distinct cards we made are, to me, just a waste of time. I gave you the design layouts for everything. We'll be having one distinct for everything."
+- Every message and every running thing has **one** design, laid out as in the pictures above, and **one fitting animation** ("not exactly like the flip,
+  but with a nice fitting animation"). The four flips are the battery's.
+- The several designs each thing had are **packed away, not thrown away** (`quickshell/attic/`, one folder each with a README), as their one design
+  replaces them. Done: charging and low battery (`old-charge-faces`), the first face (`old-face`), the first battery card (`old-battery-card`).
+- Order: battery (done), the bot's own page (done), **music (drawn first)**, then the rest one by one.
+- The battery's words: the charger out says nothing, only the percentage. Above 20 % a level is news, in amber ("Half Battery"), once, and only when the
+  battery came down to it. The levels are picked in Settings → Dynamic Island → Battery messages (`notchpower.js`: `LEVELS`, `speaks`).
+
+### Music (drawn 2026-12-29, waiting for the owner's yes; nothing built)
+
+- Small: the cover at the left (0.64 H), five bars in the cover's colour at the right, the middle empty. Paused: the bars lie down to dots.
+- It starts: the bot's two eyes become two of the bars, the cover rolls in from the left end like a record, and the island opens to its middle size
+  for about 5 s: song, artist, two round keys (pause, next). Notch: the small row stays, the words and keys under it. Capsule: one row.
+- The next song: the new cover pushes the old one out, the names change, the bars take the new colour. It stops: the bars are the bot's eyes again.
+- To be decided by the owner: whether it opens for every new song or only when music starts; hover opens the middle size, a press the full player.
 
 ## The owner's to say
 

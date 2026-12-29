@@ -247,7 +247,9 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | The app in use shows its name there | `barAppName` | on, off (Settings → Menu Bar → App name) |
       | The controls panel's buttons | `barControlsAnimated` | animated, simple (Settings → Menu Bar → Animated buttons) |
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
-      | The island's face: what it does when something happens (Mac style, docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); its own page |
+      | The bot on the island (Mac style) | `islandBot` | on, off (its own page: Settings → Bot) |
+      | The bot: what it does when something happens (docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); Settings → Bot |
+      | When the battery speaks on the island | `batteryLevels`, `batteryOnPlug`, `batteryOnUnplug`, `batteryOnFull` | 80, 50, 30, 20, 10, 5 % (5 always); charger in, out, full (Settings → Dynamic Island → Battery messages) |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
       | Resting island while music plays | `islandRestMusic` | clock, song, record, glow, small, off |
@@ -256,8 +258,6 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island while the stopwatch runs | `islandRestStopwatch` | ring, chip, tiles, off |
       | Resting island while a Pomodoro runs | `islandRestPomodoro` | ring, chip, bar, off |
       | Resting island when a meeting is about to start | `islandRestMeeting` | ring, join, app, big, off |
-      | Resting island while plugged in (charging / full) | `islandRestCharge` | bolt, battery, ring, liquid, time, off |
-      | Resting island on low battery (**off on the owner's laptop since 2026-12-26, "for now", until this button exists**) | `islandRestLow` | bolt, battery, ring, liquid, time, off |
       | Resting island while running hot | `islandRestHot` | chip, gauge, embers, fan, off |
       | Resting island while the screen is recorded | `islandRestRecord` | stop, dot, chip, camcorder, off |
       | Resting island while the camera or mic is in use | `islandRestMicCam` | who, badges, capsule, mute, off |
@@ -304,7 +304,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
          purple before, green once started; a tap joins (the owner picked 1, 3, 4 and 5 of six). `Flags.islandRestMeeting`
       7. Charging / full. **Built 2026-12-26:** clock + bolt (default), clock + bold battery, ring, liquid (green, bubbles
          rising and popping; the owner wants it richer, like bubbling acid, **when the cards get 3D**), time to full
-         (the owner picked 1, 2, 3, 5 and, for now, 4). `Flags.islandRestCharge`
+         (the owner picked 1, 2, 3, 5 and, for now, 4). `Flags.islandRestCharge`. **Packed away 2026-12-29** (`attic/old-charge-faces`), low battery too
       8. Low battery. **Built 2026-12-26:** the charging faces again (the owner: "the same ones I took for the
          charging"), amber at 20 %, red at 10 %, with a horizontal battery (owner) and the time left. `Flags.islandRestLow`.
          Open: the owner also mentioned these faces for normal battery mode (the battery is hidden for now)
@@ -412,7 +412,7 @@ Resting island:
   into its card, Back returns), hold each one (it switches); Animated buttons off: the simple buttons and sliders. The cards: join a
   Wi-Fi network, also one with a password; connect the earbuds; brightness and Night light; volume and another output; Stay awake;
   Do not disturb; Battery, plugged in (it glows) and not (the water moves).
-- [ ] **The face's scripts** (Settings → Dynamic Island → Face): change what it does for one event, Play it, make it happen.
+- [ ] **The face's scripts** (Settings → Bot): change what it does for one event, Play it, make it happen.
 - [ ] 1. Resting clock. Nothing running.
 - [ ] 2. Music. Play a song; pause it; a long title; no cover.
 - [ ] 3. Timer. Start a short one; watch the last 10 seconds and the pop-up at the end.
@@ -421,6 +421,8 @@ Resting island:
 - [ ] 6. Meeting soon. Needs a real calendar event with a Meet or Zoom link. **Never seen live.**
 - [x] Notch to island and back (2026-12-29), in Settings: one smooth change both ways. The owner, live: "It's smooth".
 - [ ] The flips (2026-12-29): plug in and out a few times, a different one each time; low battery at 20, 10 and 5 %; a press opens Home.
+- [ ] Battery messages (2026-12-29): take the charger out (only the percentage), let it fall past 50 %; switch levels off in Settings and see them stay quiet.
+- [ ] The Bot page (2026-12-29): the bot off and on; change a script and see it happen.
 - [ ] 7. Charging and full. Plug in. **Never seen live**, the liquid (redrawn 2026-12-26) above all.
 - [ ] 8. Low battery. On battery at 20 % and at 10 %. **Never seen live.**
 - [ ] 9. Running hot. Pretend heat for 20 s: `call rosaIsland heat 86` (amber), `heat 97` (red); then a real hot moment.
