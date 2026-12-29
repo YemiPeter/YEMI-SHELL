@@ -139,3 +139,10 @@ this". Not before, and the owner gives the design first.
 - [ ] **Stage Manager:** the window in use in the middle, the others as small pictures down the left side. Packed in
   `quickshell/attic/stage-manager/` (its README says how to bring it back).
 - [ ] **Hot corners:** push the mouse into a corner of the screen to do something. Packed in `quickshell/attic/hot-corners/` (same).
+
+## 9. More for the Wi-Fi and Bluetooth cards (owner, 2026-12-29: "for later after we're done with almost everything")
+
+- Joining networks that also ask for a user name (offices, schools).
+- Joining a hidden network by typing its name.
+- Pairing a Bluetooth device that shows or asks for a code.
+- Sharing the Wi-Fi in use as a QR code.

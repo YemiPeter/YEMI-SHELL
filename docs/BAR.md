@@ -60,7 +60,7 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   speed, `services/BarSpeech.qml` listens (one list for all screens), `BarSpeaker.qml` draws. A press while it speaks opens the card it is
   about. On the Mac style the island leaves these out (`BarSpeech.quiet()`, patches at the end of `qi-yemi.py`); with the Controls
   switched off in Settings, and in the island style, the island says them as before.
-- **Search, manage and join** (2026-12-29, step 4; not live yet), the same two keys on both cards (`barpanel/CardKeys.qml`, `Tiles.qml`, `Tile.qml`,
+- **Search, manage and join** (2026-12-29, step 4), the same two keys on both cards (`barpanel/CardKeys.qml`, `Tiles.qml`, `Tile.qml`,
   `ForgetKey.qml`): *Search* (Bluetooth: a second press stops it) and the list to tidy up. Wi-Fi: every saved network, also out of reach, in
   the radar's place; "+N more" for the ones the radar has no room for; a password can be shown, a wrong one says so and is asked for again.
   Forgetting always takes two presses, and choosing something else takes the question back. All in `services/Network.qml`: the password goes to

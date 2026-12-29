@@ -70,7 +70,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [x] "Saved" went by the profile's name, not the network's.
 - [x] `bartime.sh` heard this computer's own battery and failed below 10 %; it now has a pretend one.
 - [ ] Networks that ask for a user name too (offices, universities) can not be joined from the card; it says so.
-- [ ] Hidden networks (joining one by typing its name) have no place yet. Ask the owner.
+- [ ] Hidden networks (joining one by typing its name) have no place yet. Later, with the two around it (owner; `docs/FEATURES.md`, section 9).
 - [ ] Pairing a Bluetooth device that shows or asks for a code (some keyboards) is not handled: `bluetoothctl pair` has nobody to answer it.
 - [ ] Not tried with the owner's own router: the tests use a pretend NetworkManager (`tests/qml/fakes/fakenm.py`) with the real shell code. Nor was the
   panel taking the keyboard from Hyprland's focused window tried for typing.
