@@ -233,7 +233,17 @@ bot), a swallow (it swallows the old one and blows the new one in a bubble).
 - Claude's picks, to correct: not after volume, brightness, caps lock, the keyboard layout or a workspace (you do those many times in a row); one lap for
   several messages; a new message ends it; not after closing the dashboard. Reduce motion and Game mode: no light. It keeps its colour, the wallpaper's.
 
-### Volume and brightness (ideas drawn 2026-12-29, not built)
+### Volume and brightness (built 2026-12-30, `qi/yemi/notchlevel`)
+
+Owner: "A should be the default, and D should be when I'm on low battery mode or power saving mode, or I dial down the animation myself."
+
+- **A, the straw**, for volume, brightness and the microphone, from the keys, the bar or a device, on the notch and the capsule. The outline does not move.
+- **D, the toss**, instead of it while Power saver is on, or on battery at 20 % or less, or when the animations are turned down in Settings → Rendering:
+  Animation duration below 1.0×, or Looping effects off (its "Power saving" profile does both). It is looked at when the strip comes, never half way.
+- Measured (one core, 2026-12-30): the straw 8 % while it is up, 14 % while you press; the toss 0.4 % and 10 %. Neither exists when it is not shown.
+- Claude's picks, to correct: muted, or at 0, the bot sleeps ("Off" when muted); above 100 % the strip is full and orange; over the clock or a timer the bot
+  comes and goes with it; with the bot switched off the strip runs to the end; Reduce motion and Game mode: it is there, and gone, at once.
+- Held open, the island still shows the strip of 14 steps (`notchosd/StepStrip.qml`) on its card. B and C were not chosen. The four ideas as drawn 2026-12-29:
 
 Owner: a thin rectangular strip comes out, with a fluid in it, or with the bot as two small ants that drag something along it; unsure what
 to show when it goes down. It should play with the bot, clean and neat, in the reference layouts. The owner picks from the drawings (a film, notch and

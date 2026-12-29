@@ -869,6 +869,9 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
   times at start (an app icon that is not on the computer; the launcher prepares icons in `modules/island/launcher/LauncherRoot.qml`), and the font
   `qi/capture/assets/lucide.ttf` (the folder does not exist).
 
+- **Volume and brightness on the island (2026-12-30), not checked:** the real keys, real levels, the real Power saver, a second screen (no test touches them).
+- **A test read this laptop's own battery (found 2026-12-30):** `notchlevel.sh` failed once when the charger changed; it has a pretend battery now. `notchdesk.sh`,
+  `notchsize.sh` and others of the real closed island set theirs only for some steps, so they can still fail when the battery speaks in the middle of one.
 - **Music on the island (2026-12-29), not checked:** a real player (names, covers and colours came from a pretend one), two players at once, a second screen.
 
 ## Next up

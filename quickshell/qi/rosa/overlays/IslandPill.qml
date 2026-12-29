@@ -440,19 +440,7 @@ Item {
             }
         }
 
-        Item {   // YEMI-Shell: osd smooth: the island reveals the strip as it widens
-            anchors.fill: parent
-            // YEMI-Shell: whole strips
-            visible: steps.opacity > 0.01
-            NotchOsd.StepStrip {
-                id: steps
-                objectName: "islandPillSteps"
-                anchors.centerIn: parent
-                width: 198; height: parent.height
-                opacity: pill.osdFlash && pill.width > 150 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            }
-        }
+        // YEMI-Shell: level: volume and brightness are drawn by the window (in place of the YEMI-Shell: osd smooth: the island reveals strip)
 
         NotchBot.ClosedBot {   // YEMI-Shell: face; YEMI-Shell: bot
             id: islandFace
@@ -471,7 +459,7 @@ Item {
             scale: pill.fixedSize && !pill.message ? NotchSize.fit(pill.fixedSize, pill.coreW) : 1 // YEMI-Shell: size
             opacity: pill.faceUp ? 0 : 1 // YEMI-Shell: face
             Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 140 : 220 } }
-            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean
+            visible:pill.kind !== "voice" && !pill.osdFlash && pill.flashKind !== "power" && pill.flashKind !== "low" && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             width: pill.coreW

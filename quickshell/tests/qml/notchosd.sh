@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The island's volume and brightness displays (owner, 2026-12-24; qi/yemi/notchosd/): a change from the
-# keys morphs the island into D (16 steps); a change made on the island brings out E (the side pill).
+# keys shows on the island (closed: the bot moves it, notchlevel.sh; held open: D, the steps); a change made on the island brings out E (the side pill).
 # Runs a real Quickshell on a copy of the shell: rosa's Feedback with the origin patch, the strip, the
 # pill's face, and the patches in rosa's files.
 #   bash quickshell/tests/qml/notchosd.sh     exit 0 = pass
@@ -75,7 +75,7 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHOSD ok'; then
 fi
 grep -qF 'NotchOsd.StepStrip' "$qs_root/qi/rosa/overlays/IslandBody.qml" \
   && grep -qF 'win.wideKind === "osd" ? 240' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
-  && grep -qF 'objectName: "islandPillSteps"' "$qs_root/qi/rosa/overlays/IslandPill.qml" && ! grep -qE 'id: (fill|waveMark|miniMeter)$' "$qs_root/qi/rosa/overlays/IslandPill.qml" \
+  && grep -qF 'on: win.hub.flashKind === "osd"' "$qs_root/qi/rosa/overlays/IslandWindow.qml" && ! grep -qE 'islandPillSteps|id: (fill|waveMark|miniMeter)$' "$qs_root/qi/rosa/overlays/IslandPill.qml" \
   && [ ! -e "$qs_root/qi/rosa/overlays/cards/OsdCard.qml" ] && [ ! -e "$qs_root/qi/rosa/overlays/IslandWave.qml" ] \
   && grep -qF "'jarvis','osd' /* YEMI-Shell: osd strip */" "$qs_root/qi/island-shelf/ActivityData.qml" \
   && grep -qF 'QsSvc.VolumeOrigin.fromIsland' "$qs_root/qi/rosa/services/Feedback.qml" \

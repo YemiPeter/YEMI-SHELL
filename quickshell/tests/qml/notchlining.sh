@@ -67,7 +67,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             add("a workspace", () => { mark(); win.hub.deskTurned("1", "2", 1) }, () => desk.up, () => {})
             add("no light", () => {}, () => !desk.up && since > 700, () => dark("a workspace"))
             for (const ch of ["sink", "light"]) {
-                add(ch + " from the keys", () => { mark(); level(ch, 0.4); level(ch, 0.5) }, () => since > 500, () => { if (win.hub.flashKind !== "osd") bad.push(ch + " from the keys: the island shows " + win.hub.flashKind); if (QsSvc.VolumeOrigin.sidePulse !== sides) bad.push(ch + " from the keys: the side bar"); const S = find(pill, "islandPillSteps"); if (!S || S.opacity < 0.9 || S.parent.clip || S.mapToItem(surface, 0, 0).x < 4 || S.mapToItem(surface, S.width, 0).x > surface.width - 4) bad.push(ch + " from the keys: the strip is cut"); snap("keys-" + ch); win.hub.dismiss() })
+                add(ch + " from the keys", () => { mark(); level(ch, 0.4); level(ch, 0.5) }, () => since > 500, () => { if (win.hub.flashKind !== "osd") bad.push(ch + " from the keys: the island shows " + win.hub.flashKind); if (QsSvc.VolumeOrigin.sidePulse !== sides) bad.push(ch + " from the keys: the side bar"); if (!find(gauge, "levelStrip") || !gauge.covers && !gauge.hides) bad.push(ch + " from the keys: no strip"); snap("keys-" + ch); win.hub.dismiss() })
                 add(ch + " keys over", () => {}, calm, () => dark(ch + " from the keys"))
             }
             // the island's own cards, on stand-ins, and the bar's controls

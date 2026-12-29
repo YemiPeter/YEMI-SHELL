@@ -253,6 +253,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | The bot on the island (Mac style) | `islandBot` | on, off (its own page: Settings → Bot) |
       | The bot: what it does when something happens (docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); Settings → Bot |
       | How the bot changes the workspace (no setting yet: at random) | none (`want` in `qi/yemi/notchdesk/NotchDesk.qml`) | spell, bomb, bump, swallow, random |
+      | Volume and brightness on the closed island (no setting yet: the toss by itself to save power) | none (`easy` in `qi/yemi/notchlevel/level.js`) | straw, toss, by itself |
       | When the battery speaks on the island | `batteryLevels`, `batteryOnPlug`, `batteryOnUnplug`, `batteryOnFull` | 80, 50, 30, 20, 10, 5 % (5 always); charger in, out, full (Settings → Dynamic Island → Battery messages) |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
@@ -458,6 +459,8 @@ Resting island:
 - [ ] 18. The exact size (docs/ISLAND-PILL.md). Whatever goes on, the closed notch or capsule stays the same width and height; after a
   message or the volume it goes back to it. Settings, Dynamic Island: change Capsule to Notch and back.
 - [ ] Workspaces: change workspace with the keys, once, quickly several, and back: the bot changes the number, the island does not move
+- [ ] Volume, brightness and mute with the keys, once and held, up and down: the bot drinks and blows through its straw; then with Power saver on: it
+      throws and eats drops; both on the notch and the capsule
 - [ ] 19. It stands still (docs/ISLAND-PILL.md). Open a terminal, change workspace, rest the pointer on it, press it: the notch does not
   bounce, swell or lean. Open and close the dashboard: straight to its size and back.
 - [ ] 20. The small bot (docs/ISLAND-PILL.md). Notch and capsule: small, at the right end, nothing else. Only smiling faces blush.
@@ -475,6 +478,7 @@ The rest of the island: every ticked card, page and pop-up in sections 1 to 3b a
 
 ## Later: animations follow the power mode (owner, 2026-12-26)
 
+- [x] (2026-12-30) First piece: the volume and brightness strip takes its light animation by itself (`easy` in `qi/yemi/notchlevel/level.js`). The rest can ask the same.
 - [ ] **Low power mode = bare-minimum animations; Performance = full animations.** The owner found the island's slow
       morph came from being in low power mode. Add one mechanism (a script or a shared setting the whole shell reads):
       on Battery saver / low power the animations drop to the bare minimum so everything runs light; on Balanced they

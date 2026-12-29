@@ -176,8 +176,8 @@ card, a heat warning on the closed island.
 
 ## Volume and brightness (owner, 2026-12-24; again 2026-12-29)
 Two displays, picked by where the change came from (`qi/yemi/notchosd/`, `services/VolumeOrigin.qml`), the same for both:
-- **On the island, the strip of 14 steps:** a change from the keys, the bar's controls or a device. The island shows the speaker, sun or mic, the steps
-  in the wallpaper's colour and the percentage. The owner is choosing a new animation with the bot for it (docs/ISLAND-PILL.md, Volume and brightness).
+- **On the island:** a change from the keys, the bar's controls or a device. Closed, the bot moves the level: it drinks and blows through a straw, or, to save
+  power, throws drops in (`qi/yemi/notchlevel`; docs/ISLAND-PILL.md, Volume and brightness). Held open: the strip of 14 steps on its card.
 - **The side bar, at the right edge of the screen:** a change made on the island itself (the Display, Volume, Sound sources and music cards): a tall
   bar slides in, filling from the bottom; gone 1.4 s after. A card that sets a level says so first (`VolumeOrigin.island(channel)`);
   rosa's Feedback asks `fromIsland(channel)` (within 0.7 s). **A new control on the island must do the same.**

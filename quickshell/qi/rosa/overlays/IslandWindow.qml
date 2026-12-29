@@ -26,6 +26,8 @@ import "../../yemi/notchtune" as NotchTune
 import "../../yemi/notchdesk" as NotchDesk
 import "../../yemi/notchlining" as NotchLining
 import "../../yemi/notchlining/lining.js" as LiningJs
+import "../../yemi/notchlevel" as NotchLevel
+import "../../yemi/notchlevel/level.js" as LevelJs
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -76,7 +78,7 @@ PanelWindow {
     readonly property real rightPhase:entering ? phase(.64,.9):phase(.88,1)
     readonly property real privacyPhase:entering ? phase(.82,1):phase(.60,.82)
     readonly property bool idleEligible:
-        !desk.wanted /* YEMI-Shell: notch desk */ && !win.dashboardRequested && !win.dashboardCover && (win.hub.kind === "clock" || win.hub.kind === "")
+        !desk.wanted /* YEMI-Shell: notch desk */ && !gauge.up /* YEMI-Shell: level */ && !win.dashboardRequested && !win.dashboardCover && (win.hub.kind === "clock" || win.hub.kind === "")
         && !win.hub.miniMedia && win.hub.leftKind === ""
         && !win.hub.pinned && !win.hub.demoWide && !win.seeking
         && !comet.on && !suck.on
@@ -628,7 +630,7 @@ PanelWindow {
         response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
         damping: 1 // YEMI-Shell: still
-        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message && win.flipKind === "", pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
+        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message && win.flipKind === "" && win.hub.flashKind !== "osd", pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
         epsilon: 0.25
         Component.onCompleted: pillWidth.land()
     }
@@ -966,7 +968,7 @@ PanelWindow {
         id: lining
         still: NativeSettings.ShellMotion.motionScale === 0 || Stage.gaming || !IslandConfig.s("shimmer")
         rest: win.mine && win.visible && !pill.message && !win.wide && !win.opened && !win.seeking && !win.dashboardRequested && !win.dashboardCover
-              && win.flipKind === "" && !flip.up && !desk.up && tune.grow === 0 && flip.ready && LiningJs.home(surface.width, surface.height, win.closedSize)
+              && win.flipKind === "" && !flip.up && !desk.up && !gauge.up && tune.grow === 0 && flip.ready && LiningJs.home(surface.width, surface.height, win.closedSize)
     }
     Connections { target: win.hub; function onFlashed(kind) { lining.ask(kind) } }
     Connections { target: tune; function onOpenedChanged() { if (tune.opened) lining.ask("music") } }
@@ -2415,10 +2417,10 @@ PanelWindow {
                         const k = Math.max(0, Math.min(1, (0.32 - morph.value) / 0.28));
                         return k * k * (3 - 2 * k);
                     }
-                    opacity: flip.covers || desk.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade
+                    opacity: flip.covers || desk.covers || gauge.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade
                            : win.wide || win.seeking ? 0 : 1
                     scale: win.wide || win.seeking ? 0.92 : 1
-                    visible: !flip.hides && !tune.hides && !desk.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
+                    visible: !flip.hides && !tune.hides && !desk.hides && !gauge.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 
                     transform: Translate {
                         y: win.wide || win.seeking ? -7 : 0
@@ -2484,7 +2486,7 @@ PanelWindow {
                     opacity: keep * pill.opacity
                     playing: win.hub.miniMedia
                     there: Media.has || win.hub.miniMedia
-                    free: pill.musicFree && !stage.minimalOn && !flip.covers && !desk.up && win.flipKind === ""
+                    free: pill.musicFree && !stage.minimalOn && !flip.covers && !desk.up && !gauge.up && win.flipKind === ""
                     script: pill.musicShown && pill.faceUp
                     ready: flip.ready
                     wide: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover
@@ -2517,6 +2519,26 @@ PanelWindow {
                     rest: pill.closedBot
                     restShown: pill.faceUp
                     Connections { target: win.hub; function onDeskTurned(from, to, dir) { if (win.mine) desk.ask(from, to, dir) } }
+                }
+
+                NotchLevel.NotchLevel {
+                    id: gauge
+                    objectName: "notchLevel"
+                    anchors.centerIn: parent
+                    width: win.closedSize.w
+                    height: win.closedSize.h
+                    on: win.hub.flashKind === "osd"
+                    free: !stage.minimalOn && !win.wide && !win.seeking && !win.dashboardRequested && !win.dashboardCover && win.flipKind === "" && (on || !pill.message && !desk.up)
+                    ready: flip.ready
+                    still: flip.still
+                    easy: LevelJs.easy({ saver: QsSvc.PowerAlerts.saving, battery: QsSvc.PowerAlerts.present && !QsSvc.PowerAlerts.plugged, pct: QsSvc.PowerAlerts.pct,
+                                         speed: NativeSettings.RenderingState.motionScale, loops: NativeSettings.RenderingState.options.ambientAnimations })
+                    actor: QsSingletons.Flags.islandBot
+                    notch: win.closedSize.shape
+                    h: win.closedSize.h
+                    rest: pill.closedBot
+                    restShown: pill.faceUp
+                    Connections { target: win.hub; function onFlashed(kind) { if (kind === "osd") gauge.ask() } }
                 }
 
                 IslandSearch {

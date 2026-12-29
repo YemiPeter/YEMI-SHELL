@@ -5925,6 +5925,51 @@ def wholestrips(s):
     return s
 patch('rosa/overlays/IslandPill.qml', wholestrips)
 
+# ── volume and brightness on the closed island, moved by the bot (owner, 2026-12-29: "A should be the default, and D should be when I'm on low
+# battery mode or power saving mode, or I dial down the animation myself"; yemi/notchlevel). The island keeps its size; the strip of steps stays
+# for the open card only ──
+def notchlevelwindow(s):
+    if 'YEMI-Shell: level' in s: return s
+    s = add_import(s, 'import "../../yemi/notchlevel" as NotchLevel')
+    s = add_import(s, 'import "../../yemi/notchlevel/level.js" as LevelJs')
+    s = _once(s, '!desk.wanted /* YEMI-Shell: notch desk */ && ', '!desk.wanted /* YEMI-Shell: notch desk */ && !gauge.up /* YEMI-Shell: level */ && ', 'idle')
+    s = _once(s, '!hiddenEventReveal.blank && pill.message && win.flipKind === "", ', '!hiddenEventReveal.blank && pill.message && win.flipKind === "" && win.hub.flashKind !== "osd", ', 'size')
+    s = _once(s, '!flip.up && !desk.up && tune.grow === 0 && flip.ready && LiningJs', '!flip.up && !desk.up && !gauge.up && tune.grow === 0 && flip.ready && LiningJs', 'lining')
+    s = _once(s, 'opacity: flip.covers || desk.covers ? 0 :', 'opacity: flip.covers || desk.covers || gauge.covers ? 0 :', 'covers')
+    s = _once(s, '!tune.hides && !desk.hides && ', '!tune.hides && !desk.hides && !gauge.hides && ', 'hides')
+    s = _once(s, '&& !flip.covers && !desk.up && win.flipKind === ""\n', '&& !flip.covers && !desk.up && !gauge.up && win.flipKind === ""\n', 'music')
+    return _once(s, '                IslandSearch {\n', """                NotchLevel.NotchLevel {
+                    id: gauge
+                    objectName: "notchLevel"
+                    anchors.centerIn: parent
+                    width: win.closedSize.w
+                    height: win.closedSize.h
+                    on: win.hub.flashKind === "osd"
+                    free: !stage.minimalOn && !win.wide && !win.seeking && !win.dashboardRequested && !win.dashboardCover && win.flipKind === "" && (on || !pill.message && !desk.up)
+                    ready: flip.ready
+                    still: flip.still
+                    easy: LevelJs.easy({ saver: QsSvc.PowerAlerts.saving, battery: QsSvc.PowerAlerts.present && !QsSvc.PowerAlerts.plugged, pct: QsSvc.PowerAlerts.pct,
+                                         speed: NativeSettings.RenderingState.motionScale, loops: NativeSettings.RenderingState.options.ambientAnimations })
+                    actor: QsSingletons.Flags.islandBot
+                    notch: win.closedSize.shape
+                    h: win.closedSize.h
+                    rest: pill.closedBot
+                    restShown: pill.faceUp
+                    Connections { target: win.hub; function onFlashed(kind) { if (kind === "osd") gauge.ask() } }
+                }
+
+                IslandSearch {
+""", 'level')
+patch('rosa/overlays/IslandWindow.qml', notchlevelwindow)
+
+def notchlevelpill(s):
+    if 'YEMI-Shell: level' in s: return s
+    a = s.index('        Item {   // YEMI-Shell: osd smooth: the island reveals the strip as it widens\n'); b = s.index('        NotchBot.ClosedBot {', a)
+    assert s[a:b].count('StepStrip') == 1 and s[a:b].count('\n') < 16, 'steps'
+    s = s[:a] + '        // YEMI-Shell: level: volume and brightness are drawn by the window (in place of the YEMI-Shell: osd smooth: the island reveals strip)\n\n' + s[b:]
+    return _once(s, ' && steps.opacity < 0.02', '', 'middle')
+patch('rosa/overlays/IslandPill.qml', notchlevelpill)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
