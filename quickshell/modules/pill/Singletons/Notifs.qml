@@ -273,6 +273,8 @@ Singleton {
         bodySupported: true
         actionsSupported: true
         imageSupported: true
+        // apps offer an answer only when they are told it can be given: the Mac style has the box for it (the island's preview, the board)
+        inlineReplySupported: QsSingletons.Flags.barStyle === "mac"
 
         Component.onCompleted: {
             var l = trackedNotifications.values;

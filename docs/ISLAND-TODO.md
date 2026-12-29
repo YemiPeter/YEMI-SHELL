@@ -390,8 +390,12 @@ Resting island:
 - [ ] **Island designs in Settings**: each of the 16 lines opens; a tap on a picture changes the real island; Off; the pictures
   match the island. (Low battery is off on the owner's laptop: turn it on here.)
 - [ ] **Date and time, bar or island** (Mac style): the bar has them and the closed island shows no clock, also with music, a
-  timer, charging...; a click on the bar's date opens the island's Calendar, a second click closes it; no click on it
+  timer, charging...; a click on the bar's date opens the board, a second click closes it; no click on it
   opens notifications; Settings → Dynamic Island → Date and time moves them to the island and back.
+- [ ] **The board** (press the date, or the bell when a message is waiting): today big, its month beside it, your own events with their
+  dots; press other days, the arrows, Today. Get messages from two apps: a stack each; press one, it spreads; answer one, Open one (it goes
+  to its window), the x, Clear, Clear all. Leave it open while a message comes: it lands in the list, the bell stays away. With many, only the
+  messages scroll.
 - [ ] **Date and time designs on the bar**: the row opens their page and Back returns; each of the six pictures changes the bar; No pill shows the four fonts;
   the pills on light and dark wallpapers; a click on each still opens the Calendar.
 - [ ] **The bar's controls button**: the Wi-Fi arcs follow the signal; plug in a network cable or a phone (a cable shows); mute (the

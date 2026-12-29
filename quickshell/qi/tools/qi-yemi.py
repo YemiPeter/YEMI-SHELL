@@ -5433,6 +5433,18 @@ patch('ui/topbar/statusarea/notifcenter/NotifService.qml', swapped(
 patch('rosa/overlays/IslandWindow.qml', swapped(
     ('onNotifClear: { win.hub.dropNotif();', 'onNotifClear: { for (const e of win.hub.notifStack) NativeSettings.Waiting.read(e.live && e.live.appName || e.app, e.live && e.live.summary || e.summary); win.hub.dropNotif();')))
 
+# The board under the date (owner, 2026-12-29, docs/BAR.md, step 6: "if I did not tap the island ... check our notification there"): the
+# island closed a message for its sender the moment its own preview left, and then nothing could answer or open it any more. Beside the
+# bar it stays open until somebody reads it away; one that only passes through (a song) still goes, and used alone the island does as before.
+patch('rosa/overlays/Island.qml', swapped(
+    ('    function dropNotif() {\n', '    // YEMI-Shell: the preview is done with it; beside the bar the board still needs it\n    function letGo(n) { if (n && n.tracked && (QsSingletons.Flags.barStyle !== "mac" || n.transient === true || (n.hints || {}).transient)) n.expire() }\n    function dropNotif() {\n'),
+    ('            if (old.live && old.live !== e.live && old.live.tracked)\n                old.live.expire();\n', '            if (old.live !== e.live) root.letGo(old.live); // YEMI-Shell\n'),
+    ('            if (gone.live && gone.live.tracked)\n                gone.live.expire();\n', '            root.letGo(gone.live); // YEMI-Shell\n'),
+    ('            if (e.live && e.live.tracked)\n                e.live.expire();\n', '            root.letGo(e.live); // YEMI-Shell\n')))
+# So its sender can still change it ("2 new messages"): announced again, it is the same one, now the newest (NotchBridge.qml calls it).
+patch('ui/topbar/statusarea/notifcenter/NotifService.qml', swapped(
+    ('    function pushPopup(notification) {\n        if(notification.closed)', '    function indexOf(notification){for(let i=0;i<_centerModel.count;i++)if(_centerModel.get(i).notifObj===notification)return i;return -1} // YEMI-Shell\n    function pushPopup(notification) {\n        const known=root.indexOf(notification) // YEMI-Shell: in the list already: it comes in again, now the newest\n        if(known>=0){_centerModel.remove(known);root.forgetUnread(notification)}\n        if(known<0 && notification.closed)'),))
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

@@ -68,7 +68,21 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
 - **The bell** (2026-12-29, step 3), 3 px left of the date's pill: `bar/BarBell.qml`, its shape and swing in `bar/bell.js` (the
   owner's own icon can take its place there). It pops up with the first notification nobody has seen, swings in the moment the island opens
   its preview, and its red number rolls on: 1, 2, 3 ... 99+. All read, it leaves. The number and who may ring come from
-  `qi/services/Waiting.qml` (`count`, `rang()`). A press opens the island's Notifications page until the board is there (step 6).
+  `qi/services/Waiting.qml` (`count`, `rang()`). A press opens the board (next).
+- **The board** (2026-12-29, step 6; the owner: "Calendar at the top, the notification stacks at the bottom"; their pick of the three drawings: C,
+  the big day), `qi/yemi/barboard/`. The bell and the date open the same one, under the date, 372 wide as the controls; a second press or one
+  outside closes it, and `services/BarControls.qml` keeps one of the two open. On top the picked day as a big date, its month beside it, its events
+  below (the shell's own and Online Accounts'; more than three scroll). Below it a stack for each app, the one that spoke last on top. A press
+  spreads a stack downwards, a press on its name folds it, one at a time. A chat has a reply, others Open and two of their own buttons, each an x;
+  Clear for one app and for all. Only the notifications scroll; it is never higher than 760 or the screen. Open, all count as read: the bell goes,
+  and a new message lands in the list without a ring or a preview, where the eye is. Settings' "hide previews" hides them here too, and
+  there is then no reply. It shows events but adds none.
+  **Messages stay open on the Mac style** (2026-12-29): the island closed each one for its sender when its preview left, so nothing could be
+  answered or opened afterwards. Now it stays open until it is dismissed (`Island.qml` `letGo`; a passing song still goes), its sender may
+  change it and it then rings again as the newest (`NotchBridge.qml` `follow`, not for a download that counts up), and apps are told that a
+  reply can be given (`inlineReplySupported` in `Notifs.qml`; before, no app ever offered one, also not on the island's preview).
+  Where things stand is in `barboard.js`; what it knows in `BoardModel.qml`; the window
+  that pops open is shared with the controls (`barpanel/PopWindow.qml`). By hand: `qs ipc call rice board`.
 - **A speaker** (owner: "we could have had speaker also") is a bold box with its cones, like the earbuds and the headset.
 - **The battery's two looks** (`BarBattery.qml`): the number cut out of a filled battery, or a grey outline with the level inside
   (Settings → Menu Bar → Battery percentage). Red at 15 % and below.
@@ -161,12 +175,9 @@ style) keeps everything exactly as it is. Each step is shown to the owner before
       hold that is going on while the panel closes runs nothing. The commands are the island's (`notchcontrols.js`
       `actionArgv`). My picks: the panel closes after each; the battery's button says only the percentage, and "Saver on" in
       place of "Battery" while Saver is on; without a battery the two keys share the row.
-- [ ] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be." **Drawn 2026-12-29, nothing
-  built: waiting for the owner's pick** (design board, the row "The board: three calendars"). The notifications are the same in all three; only the
-  calendar differs: A, the whole month; B, one week in a line, a press on the month's name opens the whole month; C, the day as a big number beside
-  a small month. My picks in the drawing, to correct: a spread stack gets a line above it with the app's name (press: it folds) and "Clear <app>";
-  one stack is spread at a time; a stack that waits below the edge scrolls up when it is pressed; more than three events in a day scroll; the time
-  is written as on the bar (24 hours); the board is never taller than 760.
+- [x] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be." Three
+      drawings (A the month, B a week, C the big day; design board, the row "The board: three calendars"); the owner picked **C** 2026-12-29:
+      "I build the big date beside a small month". Built 2026-12-29.
       The date then no longer opens the island's Calendar.
 
 The volume and brightness keys still show on the island. Which island pages are not reachable on the Mac style is asked at the

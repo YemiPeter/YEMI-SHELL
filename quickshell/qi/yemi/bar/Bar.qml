@@ -5,7 +5,6 @@ import Quickshell
 import Quickshell.Wayland
 import qs.qi.services
 import qs.qi.rosa.services as Rosa
-import "../../../modules/island/services" as IslandSvc
 import "../../../services" as QsServices
 import "../../../singletons" as QsSingletons
 import "../barclock" as BarClock
@@ -63,7 +62,7 @@ Item {
             visible: QsSingletons.Flags.barControls
             model: bar.model; barInk: bar.ink; mode: TopBarStyle.colorMode
             moving: ShellMotion.motionScale > 0 && !nobody.isIdle && !bar.away && bar.y > -bar.height
-            open: QsServices.BarControls.opened && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
+            open: QsServices.BarControls.controls && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
             saying: QsServices.BarSpeech.now
             hurry: QsServices.BarSpeech.list.length > 1
             onSaid: item => QsServices.BarSpeech.over(item)
@@ -84,7 +83,7 @@ Item {
                 moving: ShellMotion.motionScale > 0 && !bar.away && bar.y > -bar.height
                 gap: date.visible ? BellJs.gap(clock.design) : 0
                 z: 1                          // it stands over the empty edge of the date
-                onPressed: { QsServices.BarControls.close(); IslandSvc.IslandState.toggleRequested("notifications") }      // until the board is built (docs/BAR.md, step 6)
+                onPressed: QsServices.BarControls.toggleBoard(bar.screenName)      // the calendar and the notifications, as the date
                 Connections { target: Waiting; function onRang() { bell.ring() } }
             }
             Item {
@@ -109,7 +108,7 @@ Item {
                 MouseArea {
                     id: press
                     anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                    onClicked: { QsServices.BarControls.close(); IslandSvc.IslandState.toggleRequested("calendar") }
+                    onClicked: QsServices.BarControls.toggleBoard(bar.screenName)
                 }
             }
         }

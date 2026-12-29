@@ -15,7 +15,7 @@ function load(name, dir) {
     const ctx = {}, file = path.join(dir || LIB, name);
     vm.createContext(ctx);
     // .pragma and .import are not JavaScript, only QML knows them; an imported file is loaded the same way
-    const src = fs.readFileSync(file, "utf8").replace(/^\.pragma library/, "//")
+    const src = fs.readFileSync(file, "utf8").replace(/^\.pragma library/m, "//")
         .replace(/^\.import "([^"]+)" as (\w+)/gm, (all, rel, as) => { ctx[as] = load(rel, path.dirname(file)); return "//"; });
     vm.runInContext(src, ctx, { filename: name });
     return ctx;

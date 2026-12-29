@@ -17,7 +17,7 @@ Singleton {
     property var list: []
     readonly property var held: PowerAlerts.critical ? S.empty(PowerAlerts.pct) : null
     readonly property var first: !talks ? null : list.length ? list[0] : held
-    readonly property var now: first && S.shows(first, BarControls.opened) ? first : null
+    readonly property var now: first && S.shows(first, BarControls.controls) ? first : null
     property bool settled: false              // the first seconds after a start are no news
     property int startMs: 5000
     property int lifeMs: 14000
@@ -25,7 +25,7 @@ Singleton {
     function quiet(kind) { return S.quiet(kind, QsSingletons.Flags.barStyle, QsSingletons.Flags.barControls, root.seen) }
     function bar(screen, sight) { const b = Object.assign({}, root.bars); if (screen && sight) b[screen] = sight; else delete b[screen]; root.bars = b }
     function say(item) {
-        if (!item || !root.talks || !S.shows(item, BarControls.opened)) return;
+        if (!item || !root.talks || !S.shows(item, BarControls.controls)) return;
         const first = root.list[0];
         root.list = S.add(root.list, item);
         if (root.list[0] !== first) life.restart();

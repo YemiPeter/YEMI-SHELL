@@ -322,8 +322,11 @@ Singleton {
             favourite: NotchEventsFav.isFavourite(QsSingletonsFav.Flags.islandFavourites, notification.appName, notification.summary),
             allowed: FocusState.permits(notification) })
     }
+    function indexOf(notification){for(let i=0;i<_centerModel.count;i++)if(_centerModel.get(i).notifObj===notification)return i;return -1} // YEMI-Shell
     function pushPopup(notification) {
-        if(notification.closed)notification.closed.connect(function(){
+        const known=root.indexOf(notification) // YEMI-Shell: in the list already: it comes in again, now the newest
+        if(known>=0){_centerModel.remove(known);root.forgetUnread(notification)}
+        if(known<0 && notification.closed)notification.closed.connect(function(){
             root.archiveClosed(notification)
             root.removePopup(notification,true)
         })

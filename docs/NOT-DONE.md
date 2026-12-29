@@ -60,6 +60,20 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the board under the date (2026-12-29)
+
+- [x] The island closed every message for its sender when its preview left: nothing could be answered or opened from a list afterwards.
+  Mac style: it now stays open (`Island.qml` `letGo`).
+- [x] No app ever offered a reply, for the shell never said it can take one (`inlineReplySupported`). Said on the Mac style now.
+- [ ] **The same two in the island style** (used alone): its preview and its Notifications page have a reply box that no app can fill. Left as it
+  was, for the island alone had to stay as it is. For the island step.
+- [x] The Power card's hold was measured by its animation, which can run ahead on a busy computer: Shut down once counted as held after
+  0.83 s instead of 1.2. It now needs the real time too (`HoldTile.qml`).
+- [ ] The island's own Power card (`notchcontrols/PowerCard.qml`) measures its hold the same way. For the island step.
+- [ ] Open messages are not in the board after the shell starts again or reloads (the list is kept in memory, as before).
+- [ ] Not tried with a real chat app: whether Telegram, KDE Connect and so on offer the reply. Seen with real D-Bus messages in the sealed box: the
+  reply, a button and a dismissal reach the sender.
+
 ### From the Wi-Fi and Bluetooth cards (2026-12-29)
 
 - [x] A network never joined before could not appear on the bar's or the island's Wi-Fi card: Quickshell lists those only while its scanner

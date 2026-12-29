@@ -14,6 +14,7 @@ Item {
     property var model                        // BarModel
     property bool opened: true
     property bool moving: true
+    property real free: 1000                  // the room below the bar (PopWindow)
     property bool animated: QsSingletons.Flags.barControlsAnimated !== false
     property string page: ""                  // "" the controls, or a button's key: its card
     property real slide: 0                    // where the parts of the next page come from
@@ -27,6 +28,7 @@ Item {
     readonly property var cards: ({ wifi: wifi, bluetooth: bluetooth, display: display, volume: volume, awake: awake, quiet: quiet, battery: battery, power: power })
 
     function start(card) { steady = false; slide = 0; page = P.button(card) ? card : ""; Qt.callLater(() => steady = true) }
+    function begin() { start(card) }          // it opens, or it is asked for another card while it still closes
     function open(key, x, y) {
         if (!P.button(key)) return;
         slide = animated ? 0 : 26; fromX = x; fromY = y; page = key;

@@ -716,8 +716,7 @@ Scope {
             const replacement = e.id !== undefined && old.id === e.id;
             count = old.count + (replacement ? 0 : 1);
             msgs = MessageSequence.merge(old.msgs || [old.body], e.body, replacement);
-            if (old.live && old.live !== e.live && old.live.tracked)
-                old.live.expire();
+            if (old.live !== e.live) root.letGo(old.live); // YEMI-Shell
         } else if (key === root.lastNotifKey && now - root.lastNotifAt < 15000) {
             count = root.lastNotifCount + 1;
             msgs = root.lastNotifMsgs.concat([e.body]).slice(-3);
@@ -729,8 +728,7 @@ Scope {
         next.unshift(e);
         while (next.length > 5) {
             const gone = next.pop();
-            if (gone.live && gone.live.tracked)
-                gone.live.expire();
+            root.letGo(gone.live); // YEMI-Shell
         }
         root.lastNotifKey = key;
         root.lastNotifAt = now;
@@ -815,10 +813,11 @@ Scope {
         flashLife.restart();
     }
 
+    // YEMI-Shell: the preview is done with it; beside the bar the board still needs it
+    function letGo(n) { if (n && n.tracked && (QsSingletons.Flags.barStyle !== "mac" || n.transient === true || (n.hints || {}).transient)) n.expire() }
     function dropNotif() {
         for (const e of root.notifStack) {
-            if (e.live && e.live.tracked)
-                e.live.expire();
+            root.letGo(e.live); // YEMI-Shell
         }
         root.notifStack = [];
         root.notifIndex = 0;

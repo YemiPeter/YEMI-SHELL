@@ -20,6 +20,7 @@ import "../../modules/island/launcher/services" as LauncherSvc
 import "bar" as YemiBar
 import "bar/bar.js" as BarSize
 import "barpanel" as YemiPanel
+import "barboard" as YemiBoard
 import "desktop" as YemiDesktop
 import "../../modules/island/services" as IslandSvc
 import "../rosa/services" as Rosa
@@ -95,14 +96,16 @@ Scope {
     property var macKeyboard: MacKeyboard
     // YEMI-Shell: no audio-share router (intelligence/share_audio.py reroutes the microphone)
 
-    // YEMI-Shell: the bar's controls (qi/yemi/barpanel): one of these panels at a time
-    YemiPanel.BarModel { id: barModel; live: QsServices.BarControls.opened }
+    // YEMI-Shell: the bar's controls (qi/yemi/barpanel) and the board with the calendar and the notifications (qi/yemi/barboard): one of these panels at a time
+    YemiPanel.BarModel { id: barModel; live: QsServices.BarControls.controls }
     QtObject { id: controlsOwner; function closeRequested() { QsServices.BarControls.close() } }
     Connections {
         target: QsServices.BarControls
         function onOpenedChanged() { if (QsServices.BarControls.opened) StatusMenuState.activate(controlsOwner); else StatusMenuState.release(controlsOwner) }
     }
     YemiPanel.BarPanelWindow { model: barModel }
+    YemiBoard.BoardModel { id: boardModel; open: QsServices.BarControls.board; onLeave: QsServices.BarControls.close() }
+    YemiBoard.BarBoardWindow { model: boardModel }
     // YEMI-Shell: the full-screen launcher, the island style's own (docs/LAUNCHER.md); the panels and a screenshot make way for it
     YemiLauncher.LauncherRoot { walls: false; motion: ShellMotion.motionScale > 0 ? 1 : 0 }
     QtObject { id: launcherOwner; function closeRequested() { LauncherSvc.LauncherState.close() } }
@@ -215,6 +218,7 @@ Scope {
         function launcher(): void { if (LauncherSvc.LauncherState.shown) LauncherSvc.LauncherState.close(); else LauncherState.openApplications() }
         function bar(): void { appRoot.riceBarVisible = !appRoot.riceBarVisible }
         // YEMI-Shell: the bar's controls on the screen in use, for a key: qs ipc call rice controls
+        function board(): void { QsServices.BarControls.toggleBoard(Hyprland.focusedMonitor?.name || (Quickshell.screens.length ? Quickshell.screens[0].name : "")) }
         function controls(): void { QsServices.BarControls.toggle(Hyprland.focusedMonitor?.name || (Quickshell.screens.length ? Quickshell.screens[0].name : "")) }
         function dock(): void { ShellConfig.options.dockAppearance.enable = !ShellConfig.options.dockAppearance.enable }
         function settings(): void { SettingsLauncher.open("") }

@@ -27,9 +27,28 @@ Scope {
         target: root.enabled ? PillS.Notifs : null
         function onReceived(notification) {
             NotifService.receive(notification)
+            if (QsSingletons.Flags.barStyle === "mac") root.follow(notification)
             if (NotifService.passesDnd(notification) && ShellConfig.options.topbar.notchVisible)
                 NotchState.notifyIncoming(notification.appName, notification.summary, notification.appIcon)
         }
+    }
+
+    // On the Mac style a message stays open after its preview, so its sender can change it: "2 new messages". Then it is news again: it
+    // rings and shows, as a new one would. Not while its preview is up, nor for something that counts up (a download).
+    function follow(n) {
+        let heard = Date.now(), due = false;
+        const changed = () => {
+            if (due) return;
+            due = true;
+            Qt.callLater(() => {
+                due = false;
+                if (NotifService.indexOf(n) < 0 || (n.hints || {}).value !== undefined || Date.now() - heard < SettingsPreferences.notifications.duration) return;
+                heard = Date.now();
+                NotifService.pushPopup(n);
+            });
+        };
+        n.summaryChanged.connect(changed);
+        n.bodyChanged.connect(changed);
     }
 
     // One Do Not Disturb (see the top): either switch turned on or off turns the other the same way.

@@ -122,8 +122,8 @@ ShellRoot {
         [900, () => { number("ninety-nine and more", 150); var pill = part("bellPill"), b = part("bellBadge"); if (b.x + b.width > pill.width) bad.push("99+ does not fit: " + b.x + "+" + b.width + " in " + pill.width); snap("many"); is("the island's symbol stays away", Waiting.resting, false); Waiting.preview(-1); hub.dismiss();
                 // behind the overview it does not swing
                 bar.overviewVisible = true; film = []; come("Mail", "Behind") }],
-        [300, () => { is("behind the overview", [bell.count, film.some(f => f[2])], [13, false]); bar.overviewVisible = false; hub.dismiss(); Svc.BarControls.open("x", ""); tc.mouseClick(bell, bell.width - 2, 18); is("a press on its edge, over the date's", [asked, Svc.BarControls.opened], ["notifications", false]);
-                asked = ""; tc.mouseClick(date, 30, 18); is("the date still opens the calendar", asked, "calendar"); film = []; NotifService.markRead() }],
+        [300, () => { is("behind the overview", [bell.count, film.some(f => f[2])], [13, false]); bar.overviewVisible = false; hub.dismiss(); Svc.BarControls.open("x", ""); tc.mouseClick(bell, bell.width - 2, 18); is("a press on it opens the board, the controls make way", [Svc.BarControls.board, Svc.BarControls.controls, asked], [true, false, ""]); Svc.BarControls.close();
+                tc.mouseClick(date, 30, 18); is("the date opens the same", [Svc.BarControls.board, asked], [true, ""]); Svc.BarControls.close(); film = []; NotifService.markRead() }],
         [120, () => { is("it keeps its number while it leaves", [bell.visible, part("bellNumber").text], [true, "13"]) }],
         [800, () => { if (close < 2.5) bad.push("it came over the date: " + close); is("all read: gone", [bell.visible, bell.width, bell.runs], [false, 0, false]); is("the controls are back", apart(), keyAt);
                 // no pill behind the date; no date at all
