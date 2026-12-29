@@ -15,6 +15,8 @@ Item {
     property bool opened: false
     property bool moving: true
     property real free: 1000
+    property bool bare: false                 // the drawer it is in draws the body and the shadow
+    property var pull: [0, 0, 0, 0]           // how far each part is behind, from the bottom (drawer.js)
     property bool steady: false               // on screen: from now on a change is an animation
     readonly property bool glides: moving && steady
     readonly property bool needsKeyboard: stacks.typing !== ""
@@ -30,19 +32,19 @@ Item {
     height: Math.min(grown, B.TALL, free)      // the spring may not push it past where it may be
     Behavior on grown { enabled: board.glides; NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: M.GROW } }
 
-    RectangularShadow { anchors.fill: parent; radius: B.RADIUS; offset.y: 18; blur: 40; color: "#73000000" }
+    RectangularShadow { visible: !board.bare; anchors.fill: parent; radius: B.RADIUS; offset.y: 18; blur: 40; color: "#73000000" }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: stacks.typing = "" }      // not a press outside; it ends typing
     ClippingRectangle {
-        anchors.fill: parent; radius: B.RADIUS; color: board.lk.stage
+        anchors.fill: parent; radius: B.RADIUS; color: board.bare ? "transparent" : board.lk.stage
         DayCard {
             id: day
-            x: B.PAD; y: B.PAD
+            x: B.PAD; y: B.PAD + board.pull[2]
             today: board.model ? board.model.today : "2026-01-01"; events: board.model ? board.model.events : []
             glides: board.glides; moving: board.moving
             onPressed: stacks.typing = ""
         }
         Item {
-            x: B.PAD; y: B.PAD + day.height + 11; width: B.INNER; height: B.HEAD_ROW
+            x: B.PAD; y: B.PAD + day.height + 11 + board.pull[1]; width: B.INNER; height: B.HEAD_ROW
             Panel.Word { id: title; x: 6; anchors.verticalCenter: parent.verticalCenter; text: "Notifications"; size: 15 }
             Rectangle {
                 visible: stacks.total > 0; anchors.verticalCenter: parent.verticalCenter

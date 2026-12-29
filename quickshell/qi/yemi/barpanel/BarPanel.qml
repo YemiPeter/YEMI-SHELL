@@ -1,6 +1,6 @@
 // YEMI-Shell: the bar's controls panel (owner, 2026-12-28; docs/BAR.md): the controls (moving buttons, or the simple ones), and
 // the card of each. A card grows out of the button that was pressed and goes back the same way. Everything that moves in it
-// reads one clock, `t`, which runs only while the panel is open and movement is allowed (`moving`). BarPanelWindow shows it.
+// reads one clock, `t`, which runs only while the panel is open and movement is allowed (`moving`). BarPanelWindow shows it, in a drawer.
 import QtQuick
 import QtQuick.Effects
 import Quickshell.Widgets
@@ -14,6 +14,9 @@ Item {
     property var model                        // BarModel
     property bool opened: true
     property bool moving: true
+    property bool bare: false                 // the drawer it is in draws the body and the shadow, and brings the buttons in
+    property var pull: [0, 0, 0, 0]           // how far each row is behind, from the bottom (drawer.js)
+    property bool fresh: true                 // it just opened: the drawer brings the first page
     property real free: 1000                  // the room below the bar (PopWindow)
     property bool animated: QsSingletons.Flags.barControlsAnimated !== false
     property string page: ""                  // "" the controls, or a button's key: its card
@@ -27,14 +30,14 @@ Item {
     readonly property var button: P.button(page)
     readonly property var cards: ({ wifi: wifi, bluetooth: bluetooth, display: display, volume: volume, awake: awake, quiet: quiet, battery: battery, power: power })
 
-    function start(card) { steady = false; slide = 0; page = P.button(card) ? card : ""; Qt.callLater(() => steady = true) }
+    function start(card) { steady = false; fresh = true; slide = 0; page = P.button(card) ? card : ""; Qt.callLater(() => steady = true) }
     function begin() { start(card) }          // it opens, or it is asked for another card while it still closes
     function open(key, x, y) {
         if (!P.button(key)) return;
-        slide = animated ? 0 : 26; fromX = x; fromY = y; page = key;
+        slide = animated ? 0 : 26; fromX = x; fromY = y; page = key; fresh = false;
         if (animated && moving) zoom(0.42);
     }
-    function back() { slide = animated ? 0 : -26; page = ""; if (animated && moving) zoom(1.3) }
+    function back() { slide = animated ? 0 : -26; fresh = false; page = ""; if (animated && moving) zoom(1.3) }
     function zoom(from) { zoomer.stop(); stage.size = from; zoomer.start() }
 
     width: P.WIDTH
@@ -45,10 +48,10 @@ Item {
     Component.onCompleted: start(card)
     FrameAnimation { id: clock; running: panel.opened && panel.moving }
 
-    RectangularShadow { anchors.fill: parent; radius: P.RADIUS; offset.y: 18; blur: 40; color: "#73000000" }
+    RectangularShadow { visible: !panel.bare; anchors.fill: parent; radius: P.RADIUS; offset.y: 18; blur: 40; color: "#73000000" }
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }       // a press between two buttons is not a press outside
     ClippingRectangle {
-        anchors.fill: parent; radius: P.RADIUS; color: panel.lk.stage
+        anchors.fill: parent; radius: P.RADIUS; color: panel.bare ? "transparent" : panel.lk.stage
         Item {
             id: stage
             property real size: 1
@@ -80,7 +83,7 @@ Item {
             }
         }
     }
-    Component { id: live; LivePage { model: panel.model; t: panel.t; moving: panel.moving; onOpen: (key, x, y) => panel.open(key, x, y); onSettings: panel.model.openSettings("") } }
+    Component { id: live; LivePage { model: panel.model; t: panel.t; moving: panel.moving; rises: !(panel.bare && panel.fresh); pull: panel.pull; onOpen: (key, x, y) => panel.open(key, x, y); onSettings: panel.model.openSettings("") } }
     Component { id: simple; SimplePage { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide; onOpen: (key, x, y) => panel.open(key, x, y); onSettings: panel.model.openSettings("") } }
     Component { id: wifi; Cards.WifiCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }
     Component { id: bluetooth; Cards.BluetoothCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }

@@ -44,12 +44,12 @@ test("dark text gets a light pill, light text a dark one", () => {
     assert.strictEqual(B.dark({ r: 0.98, g: 0.98, b: 0.98 }), false);
     assert.strictEqual(B.dark({ r: 0.45, g: 0.83, b: 0.99 }), false);
 });
-test("the button's colours: a pill or only the icons, and turned round while it is open", () => {
+test("the button's colours: a pill or only the icons, and the drawer's own while it is open", () => {
     const lk = { stage: "stage", text: "text", accent: "accent", accentInk: "ink" }, light = { r: .98, g: .98, b: .98 }, dark = { r: .09, g: .09, b: .1 };
     const p = (...a) => { const x = B.paint(...a, lk); return [x.back, x.ink]; };
     assert.deepStrictEqual(p(false, true, "auto", dark), ["stage", "text"]);         // on its own pill it does not need the wallpaper's colour
     assert.deepStrictEqual(p(false, false, "auto", dark), ["transparent", dark]);
-    assert.deepStrictEqual(p(true, true, "auto", dark), ["accent", "ink"]);
+    assert.deepStrictEqual(p(true, true, "auto", dark), ["stage", "text"]);         // one piece with its drawer
     assert.deepStrictEqual(p(true, false, "dark", dark), ["stage", "text"]);
     assert.deepStrictEqual(p(false, true, "light", light), ["stage", "text"]);
     assert.deepStrictEqual(p(false, true, "dark", dark), ["#f3f4f6", dark]);

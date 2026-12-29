@@ -16,19 +16,20 @@ Item {
     property bool showTime: true
     property color color: "white"                 // the bar's own text colour ("No pill")
     property var locale: Qt.locale()
+    property bool backed: true                    // its pills have their colour; not while a drawer of the bar is joined to it
     readonly property string design: B.design(look)
     readonly property var face: B.font(font)
     readonly property string day: now.toLocaleString(locale, B.dateFormat(look))
     readonly property color accent: QsSingletons.Theme.vermLit
     objectName: "barClock-" + design
-    implicitWidth: row.implicitWidth
+    implicitWidth: Math.ceil(row.implicitWidth)     // whole pixels: the bar's drawer is joined to its sides
     implicitHeight: Bar.HEIGHT
 
     component Pill: Rectangle {
         default property alias content: inner.data
         objectName: "barPill"
-        height: Bar.HEIGHT; radius: height / 2; width: inner.implicitWidth + 28
-        color: QsSingletons.IslandTint.pop
+        height: Bar.HEIGHT; radius: height / 2; width: Math.ceil(inner.implicitWidth) + 28
+        color: bc.backed ? QsSingletons.IslandTint.pop : "transparent"
         Row { id: inner; anchors.centerIn: parent; height: parent.height; spacing: 9 }
     }
     component Day: Text {

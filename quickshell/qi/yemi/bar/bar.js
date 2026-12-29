@@ -61,7 +61,7 @@ function dark(c) { return lum(c.r, c.g, c.b) < 0.4; }
 // lk: the shell's look. Following the wallpaper, the pill is the shell's own dark one with light text. No pill: only the
 // icons, in the bar's text colour, as the date and time are.
 function paint(open, backed, mode, bar, lk) {
-    if (open) return backed ? { back: lk.accent, ink: lk.accentInk } : { back: lk.stage, ink: lk.text };
+    if (open) return { back: lk.stage, ink: lk.text };           // joined to its drawer
     if (!backed) return { back: "transparent", ink: bar };
     if (mode !== "dark" && mode !== "custom") return { back: lk.stage, ink: lk.text };
     return { back: dark(bar) ? "#f3f4f6" : lk.stage, ink: bar };

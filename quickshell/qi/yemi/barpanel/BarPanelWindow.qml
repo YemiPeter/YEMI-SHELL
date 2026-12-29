@@ -6,7 +6,7 @@ import "../../../services" as QsServices
 PopWindow {
     id: root
     property var model
-    opened: QsServices.BarControls.controls
+    what: "controls"
     space: "yemi-bar-controls"
     body: BarPanel { model: root.model; card: QsServices.BarControls.card }
 }

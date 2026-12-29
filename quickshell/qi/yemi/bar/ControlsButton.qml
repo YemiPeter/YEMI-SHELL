@@ -15,11 +15,8 @@ Item {
     property color barInk: "white"            // the bar's text colour (Settings, Colours)
     property string mode: "auto"
     property bool backed: QsSingletons.Flags.barBackground
-    property bool open: false
+    property bool open: false                 // its drawer is out: it is one piece with it
     property bool moving: true                // the charging battery moves
-    readonly property bool lit: open && backed
-    property real litNow: lit ? 1 : 0
-    Behavior on litNow { NumberAnimation { duration: ShellMotion.duration(180) } }
     readonly property var lk: QsSingletons.Look
     readonly property var paint: B.paint(open, backed, mode, barInk, lk)
     readonly property var link: model.link
@@ -33,7 +30,8 @@ Item {
     signal said(var item)                     // it went by often enough
     signal pressed()
 
-    implicitWidth: row.implicitWidth + 28 + speaker.wide; implicitHeight: B.HEIGHT
+    implicitWidth: Math.ceil(row.implicitWidth) + 28 + speaker.wide;       // whole pixels: its drawer is joined to its sides
+    implicitHeight: B.HEIGHT
     Rectangle {
         anchors.fill: parent; radius: height / 2; color: key.paint.back
         Behavior on color { ColorAnimation { duration: ShellMotion.duration(180) } }
@@ -42,7 +40,7 @@ Item {
         id: speaker
         objectName: "bar-speaker"
         x: 14; height: parent.height; opacity: row.opacity
-        saying: key.saying; hurry: key.hurry; onFinished: item => key.said(item); moving: key.moving; ink: key.ink; alarm: key.lit ? key.ink : B.tone(0, false, key.paint.ink)
+        saying: key.saying; hurry: key.hurry; onFinished: item => key.said(item); moving: key.moving; ink: key.ink; alarm: B.tone(0, false, key.paint.ink)
     }
     Row {
         id: row
@@ -64,8 +62,8 @@ Item {
             objectName: "bar-battery"
             visible: key.model.batteryThere; anchors.verticalCenter: parent.verticalCenter
             pct: key.model.battery.pct; plugged: key.model.battery.plugged; charging: key.model.battery.charging; moving: key.moving
-            number: key.percent; ink: key.ink; hole: key.hole; lit: key.litNow
-            tone: plugged || pct <= 15 ? B.tone(pct, plugged, (key.lit ? B.paint(false, true, key.mode, key.barInk, key.lk) : key.paint).ink) : key.ink
+            number: key.percent; ink: key.ink; hole: key.hole
+            tone: plugged || pct <= 15 ? B.tone(pct, plugged, key.paint.ink) : key.ink
         }
     }
     MouseArea { id: press; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: key.pressed() }

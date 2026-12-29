@@ -123,7 +123,7 @@ ShellRoot {
                 battery(still, "movement off", P.TEAL, true, false) },
         () => {}, () => {},
         () => { battery(still, "movement off, later", P.TEAL, true, false); drawn(still, "movement off", P.TEAL);
-                var ink = lit_.key.paint.ink; is("lit: the colour", hex(part(lit_, "bar-battery-level").color), hex(ink)); is("lit: the number", hex(part(lit_, "bar-percent").color), hex(Qt.color(lit_.key.paint.back)));
+                is("open: its back is the drawer's", hex(Qt.color(lit_.key.paint.back)), hex(Qt.color(lit_.key.lk.stage))); is("open: the battery stays green", hex(part(lit_, "bar-battery-level").color), hex(Qt.color(P.TEAL)));
                 battery(pale, "light pill", "#0f766e", true, true); is("light pill: the number", hex(part(pale, "bar-percent").color), "#f3f4f6");
                 battery(bareDark, "no pill, dark text", "#0f766e", true, true); battery(bare, "no pill, light text", P.TEAL, true, true);
                 lit_.open = false },

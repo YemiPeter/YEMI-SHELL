@@ -30,9 +30,15 @@ Item {
     onSightChanged: tell()
     onScreenNameChanged: tell()
     Component.onCompleted: tell()
-    Component.onDestruction: QsServices.BarSpeech.bar(told, "")
+    Component.onDestruction: { QsServices.BarSpeech.bar(told, ""); QsServices.BarControls.place(told, null) }
     property string told: ""
     function tell() { if (told !== screenName) QsServices.BarSpeech.bar(told, ""); told = screenName; QsServices.BarSpeech.bar(told, sight) }
+    // where the two buttons are, for the drawer they pull out (services/BarControls.qml); nowhere under a full-screen app
+    readonly property var spots: screen && !PrivacyPresentation.fullscreen(screen.name) ? {
+        controls: controls.visible ? [right.x + controls.x, right.x + controls.x + controls.width] : null,
+        board: date.visible ? [right.x + pair.x + date.x + date.side, right.x + pair.x + date.x + date.width - date.side] : null,
+        edge: right.x + right.width - (date.visible ? date.side : 0) } : null
+    onSpotsChanged: QsServices.BarControls.place(screenName, spots)
     // the charging battery stands still when nobody has been there for a while, and while the bar is away or hidden
     IdleMonitor { id: nobody; enabled: !!bar.model && bar.model.battery.charging; timeout: 90; respectInhibitors: true }
     implicitHeight: B.ZONE
@@ -50,6 +56,7 @@ Item {
         onPressed: QsServices.BarControls.close()
     }
     Row {
+        id: right
         objectName: "bar-right"
         anchors { right: parent.right; rightMargin: B.SIDE }
         y: B.TOP; height: B.HEIGHT; spacing: B.GAP
@@ -58,22 +65,25 @@ Item {
         Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
 
         ControlsButton {
+            id: controls
             objectName: "bar-controls"
             visible: QsSingletons.Flags.barControls
             model: bar.model; barInk: bar.ink; mode: TopBarStyle.colorMode
             moving: ShellMotion.motionScale > 0 && !nobody.isIdle && !bar.away && bar.y > -bar.height
-            open: QsServices.BarControls.controls && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
+            readonly property bool asked: QsServices.BarControls.controls && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
+            open: asked || QsServices.BarControls.controlsOut && QsServices.BarControls.screen === bar.screenName      // also while its drawer still closes
             saying: QsServices.BarSpeech.now
             hurry: QsServices.BarSpeech.list.length > 1
             onSaid: item => QsServices.BarSpeech.over(item)
             onPressed: {
-                const about = saying && !open ? saying.at : "";
+                const about = saying && !asked ? saying.at : "";
                 QsServices.BarSpeech.done();
                 if (about) QsServices.BarControls.open(bar.screenName, about); else QsServices.BarControls.toggle(bar.screenName);
             }
         }
         // the bell and the date stand together, 3 px apart; without a bell the date is alone
         Row {
+            id: pair
             height: B.HEIGHT
             BarBell {
                 id: bell
@@ -94,8 +104,17 @@ Item {
                 readonly property bool time: ShellConfig.options.topbar.clockVisible
                 // gone while the island shows them
                 visible: (day || time) && !(QsSingletons.Flags.islandShowsTime && ShellConfig.options.topbar.notchVisible)
-                opacity: press.containsMouse ? 0.7 : 1
-                Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
+                readonly property bool plain: clock.design === "plain"
+                readonly property real side: plain ? 0 : BellJs.EDGE       // empty beside its pill
+                // its drawer is out: the date and its drawer are one piece, whatever the design of the date
+                readonly property bool open: (QsServices.BarControls.board || QsServices.BarControls.boardOut) && !!bar.screen && QsServices.BarControls.screen === bar.screen.name
+
+                Rectangle {
+                    objectName: "date-pill"
+                    x: date.side; width: parent.width - 2 * date.side; height: parent.height; radius: height / 2; color: QsSingletons.Look.stage
+                    opacity: date.open ? 1 : 0; visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(120) } }
+                }
 
                 SystemClock { id: tick; precision: SystemClock.Minutes }
                 BarClock.BarClock {
@@ -103,7 +122,9 @@ Item {
                     anchors.centerIn: parent
                     look: QsSingletons.Flags.barClock; font: QsSingletons.Flags.barClockFont
                     now: tick.date; showDate: parent.day; showTime: parent.time; locale: Qt.locale(I18n.localeName)
-                    color: bar.ink
+                    color: date.open ? QsSingletons.Look.text : bar.ink; backed: !date.open
+                    opacity: press.containsMouse && !date.open ? 0.7 : 1
+                    Behavior on opacity { NumberAnimation { duration: ShellMotion.duration(180); easing.type: Easing.OutCubic } }
                 }
                 MouseArea {
                     id: press

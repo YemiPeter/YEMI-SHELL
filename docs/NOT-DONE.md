@@ -60,6 +60,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the drawer (2026-12-29)
+
+- [x] The cards ended 8 px further right than the date's pill (the pill keeps an empty edge). They now end together.
+- [x] A drawer joined to a button that ends on half a pixel showed two dark dots at the join: the buttons end on whole pixels now.
+- [ ] Not tried on a screen with a scale that is not whole (1.25, 1.5): the join may show a faint line there.
+
 ### From the board under the date (2026-12-29)
 
 - [x] The island closed every message for its sender when its preview left: nothing could be answered or opened from a list afterwards.

@@ -86,7 +86,14 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
 - **A speaker** (owner: "we could have had speaker also") is a bold box with its cones, like the earbuds and the headset.
 - **The battery's two looks** (`BarBattery.qml`): the number cut out of a filled battery, or a grey outline with the level inside
   (Settings → Menu Bar → Battery percentage). Red at 15 % and below.
-- **The controls panel** (`qi/yemi/barpanel/`): 372 px wide under the button, two pages for the same things. *Animated*: a
+- **The drawer** (owner, 2026-12-29: "The button pulls out a drawer", "make the top spread so it sit right"; `barpanel/Drawer.qml`, rules in
+  `drawer.js`): the controls and the board are not cards of their own any more, the button on the bar pulls them out. Its underside comes
+  down a little, the top spreads out sideways in a wide soft curve, then it runs down at full width with what is in it, the rows one after
+  another; closing goes the other way. The button and its drawer are one piece in one colour until it is gone, whatever the date's design.
+  It ends where the date's pill ends. From one to the other, the first clears away before the second comes. Without a button (switched
+  off, or a full-screen app over the bar) it is a card that runs down on its own. The bar says where its buttons are
+  (`services/BarControls.qml`, `places`), so it follows a button that changes its width.
+- **The controls panel** (`qi/yemi/barpanel/`): 372 px wide, pulled out of the button, two pages for the same things. *Animated*: a
   tile each for Wi-Fi, Bluetooth, Display, Volume, Stay awake, Quiet and Battery; a press grows the tile into its card, a
   long press (450 ms) switches the thing on or off. *Simple*: buttons and sliders. The cards open in the panel, not on the
   island, with the designs the owner picked and nothing on them to change the design: Wi-Fi Radar, Bluetooth Device, Display
@@ -145,8 +152,8 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   then a full-screen app hid that warning too). Behind the open island it waits. The rest is not said again: with "Hide when not in
   use" on, a device that connects while the bar is hidden is not announced.
 - The number in the battery is in the colour behind the button; without a pill it is black or white, the opposite of the bar's text.
-- The bar's battery: the green is darker where the bar's text is dark (a light pill, or no pill on a light wallpaper), and while the
-  controls are open the button is lit and all of it, the battery too, is in the lit button's own colour. The bolt stands beside the
+- The bar's battery: the green is darker where the bar's text is dark (a light pill, or no pill on a light wallpaper), and
+  while the controls are open it keeps its colour (the button is one piece with its drawer, no longer lit in the accent). The bolt stands beside the
   number; without the number it is dark where it lies on the level and light beside it, so it is whole at every level.
 - The open apps: real app icons in their own colours; an app without one gets a line drawing in the bar's text colour. A name is cut at
   120 px. When they do not all fit beside the island, a number says how many more, and a press on it goes to the first of those.

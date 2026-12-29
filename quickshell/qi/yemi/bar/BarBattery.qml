@@ -18,8 +18,6 @@ Item {
     property color ink: "white"              // the button's ink now
     property color tone: ink                 // the level's own colour: green, red or the ink (bar.js tone)
     property color hole: "black"             // what is behind the button: the number is cut out in it
-    property real lit: 0                     // 1 while the button is lit (the controls are open): then all of it is in the button's ink
-    readonly property color level: Qt.tint(tone, Qt.alpha(ink, lit))
     readonly property color faint: Qt.alpha(ink, number ? 0.6 : 0.5)
     readonly property var lk: QsSingletons.Look
     readonly property int inset: number ? 0 : 3
@@ -60,7 +58,7 @@ Item {
                 id: fill
                 objectName: "bar-battery-level"
                 width: b.number ? body.width : parent.width; height: parent.height
-                radius: b.number ? body.radius : Math.min(2.5, width / 2); color: b.level
+                radius: b.number ? body.radius : Math.min(2.5, width / 2); color: b.tone
             }
             Rectangle {                       // the shine, over the level
                 id: shine
@@ -98,7 +96,7 @@ Item {
                 Bolt {
                     objectName: half.index ? "bar-bolt-beside" : "bar-bolt"
                     x: (body.width - width) / 2 - half.x; anchors.verticalCenter: parent.verticalCenter
-                    font.pixelSize: 9; color: half.index ? b.ink : B.onIt(b.level)
+                    font.pixelSize: 9; color: half.index ? b.ink : B.onIt(b.tone)
                 }
             }
         }

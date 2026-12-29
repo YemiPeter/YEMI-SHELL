@@ -392,6 +392,8 @@ Resting island:
 - [ ] **Date and time, bar or island** (Mac style): the bar has them and the closed island shows no clock, also with music, a
   timer, charging...; a click on the bar's date opens the board, a second click closes it; no click on it
   opens notifications; Settings → Dynamic Island → Date and time moves them to the island and back.
+- [ ] **The drawer** (press the controls button, the date, then one after the other): it comes out of the button itself, spreads at the
+  top, runs down, and goes back the same way; no line or gap where it is joined; quick presses in the middle turn it round.
 - [ ] **The board** (press the date, or the bell when a message is waiting): today big, its month beside it, your own events with their
   dots; press other days, the arrows, Today. Get messages from two apps: a stack each; press one, it spreads; answer one, Open one (it goes
   to its window), the x, Clear, Clear all. Leave it open while a message comes: it lands in the list, the bell stays away. With many, only the

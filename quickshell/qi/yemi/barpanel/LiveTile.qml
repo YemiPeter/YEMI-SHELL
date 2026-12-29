@@ -18,7 +18,9 @@ Tap {
     property real wordsTop: height - 47
     default property alias picture: scene.data
     readonly property var lk: QsSingletons.Look
-    property real up: moving ? 0 : 1
+    property bool rises: true
+    property real pull: 0                     // px: a row in a drawer comes a moment after the one below it
+    property real up: moving && rises ? 0 : 1
     function splash() { light.go() }
     holds: true
     label: "Open the " + name + " card, " + says
@@ -26,9 +28,9 @@ Tap {
     lift: moving && hovered ? 3 : 0
     grow: moving && hovered ? 1.025 : 1
     opacity: Math.min(1, up)
-    transform: [Scale { origin.x: tile.width / 2; origin.y: tile.height / 2; xScale: 0.9 + 0.1 * tile.up; yScale: xScale }, Translate { y: 16 * (1 - tile.up) }]
+    transform: [Scale { origin.x: tile.width / 2; origin.y: tile.height / 2; xScale: 0.9 + 0.1 * tile.up; yScale: xScale }, Translate { y: 16 * (1 - tile.up) + tile.pull }]
     SequentialAnimation {
-        running: tile.moving
+        running: tile.moving && tile.rises
         PauseAnimation { duration: 30 + tile.order * 45 }
         NumberAnimation { target: tile; property: "up"; from: 0; to: 1; duration: 460; easing.type: Easing.BezierSpline; easing.bezierCurve: M.RISE }
     }

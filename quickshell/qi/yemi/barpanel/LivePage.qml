@@ -10,6 +10,8 @@ Column {
     property var model
     property real t: 0
     property bool moving: true
+    property bool rises: true                  // the buttons rise one after another; not when a drawer brings them
+    property var pull: [0, 0, 0, 0]            // how far each row is behind, from the bottom
     signal open(string key, real x, real y)    // where from, in this page
     signal settings()
     readonly property string keys: model ? model.buttons.filter(k => k !== "battery").join(" ") : ""     // a string: the same buttons are not built again
@@ -37,7 +39,8 @@ Column {
                 readonly property string key: modelData
                 objectName: "tile-" + key
                 width: (page.width - 10) / 2; height: 124
-                order: index; moving: page.moving
+                order: index; moving: page.moving; rises: page.rises
+                pull: page.pull[Math.min(3, Math.ceil(page.keys.split(" ").length / 2) - Math.floor(index / 2))]
                 name: P.button(key).name; says: page.model.says[key]; more: P.hint(key, page.model.on[key])
                 lit: page.lit[key]; dim: key === "awake" ? 0.55 : key === "quiet" ? 1 : 0.4
                 onTapped: page.openTile(tile)
@@ -56,7 +59,7 @@ Column {
             objectName: "tile-battery"
             visible: page.battery
             width: parent.width - 2 * (foot.key + 10); height: 72
-            order: 6; moving: page.moving; wordsTop: 18
+            order: 6; moving: page.moving; rises: page.rises; wordsTop: 18
             // only the percentage fits; the rest is on its card, and said by a screen reader
             name: page.model && page.model.on.battery ? "Saver on" : "Battery"; says: page.model ? page.model.battery.pct + "%" : ""
             label: page.model ? "Open the Battery card, " + page.model.says.battery : ""; more: page.model ? P.hint("battery", page.model.on.battery) : ""
@@ -68,8 +71,8 @@ Column {
         }
         SmallKey { id: powerKey; readonly property string key: "power"
                    objectName: "powerKey"; label: "Open the Power card: lock, sleep, restart, shut down"; icon: "power"
-                   x: parent.width - 2 * width - 10; width: foot.key; height: 72; corner: 22; size: 22; order: 7; rises: true; moving: page.moving; onTapped: page.openTile(powerKey) }
+                   x: parent.width - 2 * width - 10; width: foot.key; height: 72; corner: 22; size: 22; order: 7; rises: page.rises; moving: page.moving; onTapped: page.openTile(powerKey) }
         SmallKey { objectName: "settingsKey"; label: "Open Settings"; icon: "gear"
-                   x: parent.width - width; width: foot.key; height: 72; corner: 22; size: 22; order: 8; rises: true; moving: page.moving; onTapped: page.settings() }
+                   x: parent.width - width; width: foot.key; height: 72; corner: 22; size: 22; order: 8; rises: page.rises; moving: page.moving; onTapped: page.settings() }
     }
 }
