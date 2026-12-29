@@ -147,6 +147,8 @@ PanelWindow {
     property real capsuleTop: 3
     property real capsuleWidth: 92
     property real capsuleHeight: 26
+    property real capsuleCorner: 18 // YEMI-Shell: size
+    readonly property real grownCorner: Math.min(body.radius, panel.capsuleCorner + Math.max(0, body.height - panel.capsuleHeight))
     readonly property bool expandedBody: expanded && entered
     property bool expanded: false
     property bool geometryExpanded:false
@@ -303,6 +305,7 @@ PanelWindow {
               : Math.min(52,height/2)
         topLeftRadius:panel.attachedNotch ? 0:radius
         topRightRadius:panel.attachedNotch ? 0:radius
+        bottomLeftRadius:panel.grownCorner; bottomRightRadius:panel.grownCorner // YEMI-Shell: size
         // YEMI-Shell: widget strip grey; YEMI-Shell: resting island grey
         color: panel.geometryExpanded && panel.solidBlack ? "#ff000000" : QsSingletons.Flags.islandDashboard && (!panel.geometryExpanded || panel.page===0 && NHJ.liftView(panel.notchView) || panel.page===3 || panel.page===8 || panel.page===1 || panel.page===13 || panel.page===9 || panel.page===12 || panel.page===14 || panel.page===11 || panel.page===5 || panel.page===7 || panel.page===10 || panel.page===6 || panel.page===4) ? QsSingletons.IslandTint.island /* YEMI-Shell: island material */
              : QsSingletons.Flags.islandDashboard || IslandConfig.s("shelfMaterial")==="black" || !RenderingState.glassEnabled || ShelfState.lowBatteryMaterial ? "#ff000000":IslandConfig.s("shelfMaterial")==="dynamic" ? "#04000000":"#b8202024"

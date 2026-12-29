@@ -60,6 +60,12 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the exact size of the island (2026-12-29)
+
+- [x] **Tests on an invisible screen were killed when the computer was busy (2026-12-29, fixed).** KWin has the right to run at real-time
+  priority, and this system kills a real-time program after 0.2 s without a pause (`ulimit -a`: rt cpu time; exit 137, empty logs). Start it
+  with `setpriv --no-new-privs`, as `tests/qml/notchsize.sh` and `desktopparts.sh` now do.
+
 ### From the drawer (2026-12-29)
 
 - [x] The cards ended 8 px further right than the date's pill (the pill keeps an empty edge). They now end together.

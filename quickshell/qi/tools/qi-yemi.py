@@ -4398,7 +4398,7 @@ patch('rosa/overlays/IslandPill.qml', rosanetheldpill)
 
 def rosanetheldwin(s):
     old = 'win.restProgress || win.restWaiting)'
-    if 'win.restWaiting || pill.netHeld)' not in s:
+    if 'win.restWaiting || pill.netHeld)' not in s and 'YEMI-Shell: size' not in s: # (the exact size took this line's place)
         assert s.count(old) == 1, 'net held tall'
         s = s.replace(old, 'win.restProgress || win.restWaiting || pill.netHeld)')
     return s
@@ -5077,13 +5077,9 @@ def barmetrics(s):
     return s
 
 def barislandheight(s):
-    # beside the bar the resting island is as tall as the bar's button, unless a height was chosen (Settings, exact size)
-    if BAR_SIZE not in s:
+    # the island's height is the exact size's (islandsize, at the end of this file)
+    if 'property bool besideBar' not in s:
         s = add_import(s, 'import "../../../singletons" as QsSingletons')
-        s = add_import(s, 'import "../../' + BAR_SIZE + ' // YEMI-Shell: the bar\'s size')
-        old = '        const sp = root.spec[name];\n        return sp ? sp.def : 0;\n'
-        assert s.count(old) == 1, 'island setting default'
-        s = s.replace(old, '        if (name === "pillHeight" && root.besideBar) return BarSize.HEIGHT;\n' + old)
         old = '    function s(name) {\n'
         assert s.count(old) == 1, 'island setting'
         s = s.replace(old, '    // YEMI-Shell: the Mac style, where the island rests in the middle of the bar\n'
@@ -5444,6 +5440,70 @@ patch('rosa/overlays/Island.qml', swapped(
 # So its sender can still change it ("2 new messages"): announced again, it is the same one, now the newest (NotchBridge.qml calls it).
 patch('ui/topbar/statusarea/notifcenter/NotifService.qml', swapped(
     ('    function pushPopup(notification) {\n        if(notification.closed)', '    function indexOf(notification){for(let i=0;i<_centerModel.count;i++)if(_centerModel.get(i).notifObj===notification)return i;return -1} // YEMI-Shell\n    function pushPopup(notification) {\n        const known=root.indexOf(notification) // YEMI-Shell: in the list already: it comes in again, now the newest\n        if(known>=0){_centerModel.remove(known);root.forgetUnread(notification)}\n        if(known<0 && notification.closed)'),))
+
+# The exact size of the closed island (owner, 2026-12-29, docs/ISLAND-PILL.md: "a specific height and width ... it cannot be changed"):
+# one width, one height and one corner for the notch and for the capsule, worked out from the screen in yemi/notchsize/size.js.
+# What is in it is made smaller when it does not fit; a pop-up may be larger, never smaller. No setting changes any of it.
+NOTCH_SIZE = 'yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size'
+def islandsize(*pairs):
+    change = swapped(*pairs)
+    return lambda s: change(add_import(s, 'import "../../' + NOTCH_SIZE))
+
+patch('rosa/overlays/IslandPill.qml', islandsize(
+    ('    property string faceSide: ""  ', '    property var fixedSize: null             // YEMI-Shell: size: the closed island, given by the window\n'
+        '    readonly property bool message: pill.flashing || pill.netHeld || pill.newEvent || pill.kind === "voice"\n'
+        '    property string faceSide: ""  '),
+    ('            id: middle\n', '            id: middle\n            scale: pill.fixedSize && !pill.message ? NotchSize.fit(pill.fixedSize, pill.coreW) : 1 // YEMI-Shell: size\n')))
+patch('rosa/overlays/IslandWindow.qml', islandsize(
+    ('    readonly property bool liftPop: ', '    // YEMI-Shell: size: the closed island\n'
+        '    readonly property var closedSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "small", win.modelData.height)\n'
+        '    readonly property bool liftPop: '),
+    ('                    id: pill\n', '                    id: pill\n                    fixedSize: win.closedSize // YEMI-Shell: size\n'),
+    ('        target: hiddenEventReveal.blank ? IslandConfig.s("pillMin"):pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)\n',
+     '        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message, pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size\n'),
+    ('        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress || win.restWaiting || pill.netHeld) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")\n',
+     '        property real pillH: Math.max(win.closedSize.h, win.liftPop ? 40 : pill.netHeld ? 38 : 0) // YEMI-Shell: size\n'),
+    ('            readonly property real corner:\n', '            readonly property real corner: NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, surface.ownCorner, Math.max(morph.value, seek.value)) // YEMI-Shell: size\n            readonly property real ownCorner:\n'),
+    ('            Rectangle {\n                id: plate\n', '''            Vec.Shape { // YEMI-Shell: size: the notch's top runs out into the screen's edge
+                id: notchTop
+                objectName: "notchTop"
+                readonly property real r: win.closedSize.top
+                visible: win.attachedNotch && plate.visible && opacity > 0.01
+                opacity: 1 - surface.dot
+                x: -r; width: surface.width + 2 * r; height: r
+                preferredRendererType: Vec.Shape.CurveRenderer
+                Vec.ShapePath {
+                    strokeWidth: -1; fillColor: sheen.visible ? Qt.tint(plate.color, Colors.light(0.07 * sheen.strength)) : plate.color // the light on the notch goes on into it
+                    PathQuad { x: notchTop.r; y: notchTop.r; controlX: notchTop.r; controlY: 0 }
+                    PathLine { x: notchTop.r; y: 0 }
+                    PathLine { x: 0; y: 0 }
+                    PathMove { x: notchTop.width; y: 0 }
+                    PathQuad { x: notchTop.width - notchTop.r; y: notchTop.r; controlX: notchTop.width - notchTop.r; controlY: 0 }
+                    PathLine { x: notchTop.width - notchTop.r; y: 0 }
+                    PathLine { x: notchTop.width; y: 0 }
+                }
+            }
+            Rectangle {
+                id: plate
+'''),
+    ('            Sheen {\n                anchors.fill: parent\n                visible: win.wideKind!=="media"', '            Sheen {\n                id: sheen; flatTop: win.attachedNotch // YEMI-Shell: size\n                anchors.fill: parent\n                visible: win.wideKind!=="media"'),
+    ('            capsuleHeight: surface.height\n', '            capsuleHeight: surface.height\n            capsuleCorner: surface.corner // YEMI-Shell: size\n')))
+patch('rosa/design/Sheen.qml', swapped(
+    ('    property real strength: 1.0\n', '    property real strength: 1.0\n    property bool flatTop: false // YEMI-Shell: size: the notch hangs from the edge\n'),
+    ('        visible: sheen.depth\n        radius: sheen.radius\n', '        visible: sheen.depth\n        radius: sheen.radius\n        topLeftRadius: sheen.flatTop ? 0 : radius; topRightRadius: sheen.flatTop ? 0 : radius // YEMI-Shell: size\n')))
+# the dashboard grows out of that shape: its corners start as the notch's
+patch('rosa/overlays/IslandDashboard.qml', swapped(
+    ('    property real capsuleHeight: 26\n', '    property real capsuleHeight: 26\n    property real capsuleCorner: 18 // YEMI-Shell: size\n    readonly property real grownCorner: Math.min(body.radius, panel.capsuleCorner + Math.max(0, body.height - panel.capsuleHeight))\n'),
+    ('        topRightRadius:panel.attachedNotch ? 0:radius\n        // YEMI-Shell: widget strip grey', '        topRightRadius:panel.attachedNotch ? 0:radius\n        bottomLeftRadius:panel.grownCorner; bottomRightRadius:panel.grownCorner // YEMI-Shell: size\n        // YEMI-Shell: widget strip grey')))
+# the two settings that changed it are gone; whatever was saved for them is left alone and no longer read
+def lockedsize(s):
+    s = add_import(s, 'import "../../' + NOTCH_SIZE)
+    s = s.replace('        if (name === "pillHeight" && root.besideBar) return BarSize.HEIGHT;\n', '')
+    s = re.sub(r'\n        pillHeight:  \{[^\n]*\n        pillMin: [^\n]*', '', s)
+    s = s.replace('names: ["pillHeight", "pillMin", "wideWidth",', 'names: ["wideWidth",')
+    s = s.replace('import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar\'s size\n', '')
+    return swapped(('    function s(name) {\n', '    function s(name) {\n        if (name === "pillHeight") return NotchSize.height(Quickshell.screens[0]?.height); // YEMI-Shell: size: exact\n'))(s)
+patch('rosa/services/IslandConfig.qml', lockedsize)
 
 # (kept last, so every change above is checked)
 if fails:

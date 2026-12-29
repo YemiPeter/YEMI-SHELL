@@ -15,6 +15,7 @@ Item {
     property bool depth: true
     property bool bevel: true
     property real strength: 1.0
+    property bool flatTop: false // YEMI-Shell: size: the notch hangs from the edge
 
     z: 5
 
@@ -22,6 +23,7 @@ Item {
         anchors.fill: parent
         visible: sheen.depth
         radius: sheen.radius
+        topLeftRadius: sheen.flatTop ? 0 : radius; topRightRadius: sheen.flatTop ? 0 : radius // YEMI-Shell: size
         gradient: Gradient {
             GradientStop { position: 0.0; color: Prefs.apple ? Qt.rgba(1, 1, 1, 0.04 * sheen.strength) : Colors.light(0.070 * sheen.strength) }
             GradientStop { position: 0.40; color: Prefs.apple ? Qt.rgba(1, 1, 1, 0.0) : Colors.light(0.012 * sheen.strength) }

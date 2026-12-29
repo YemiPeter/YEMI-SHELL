@@ -90,7 +90,7 @@ ShellRoot {
         () => { if (!find(adv, "align").visible || find(adv, "whichScreen").visible) bad.push("Advanced shows the wrong rows");
             adv.screens = 2; if (!find(adv, "whichScreen").visible) bad.push("no screen choice with two screens");
             want("left", changes(() => tap(find(find(adv, "align"), "choice-left"), "left")), "align");
-            want("shift", changes(() => find(adv, "shift").moved(40)), "offsetX"); want("height", changes(() => find(adv, "closedHeight").moved(30)), "pillHeight"); want("width", changes(() => find(adv, "closedWidth").moved(120)), "pillMin");
+            want("shift", changes(() => find(adv, "shift").moved(40)), "offsetX"); for (var gone of ["closedHeight", "closedWidth"]) if (find(adv, gone)) bad.push("the closed size can be changed: " + gone);
             tap(find(adv, "resetKey"), "reset"); if (cfg.resets) bad.push("one tap reset the island");
             tap(find(adv, "resetKey"), "reset"); if (cfg.resets !== 1 || cfg.vals.align !== "center") bad.push("two taps did not reset") },
         () => { if (anim.wide !== root.shownBefore) bad.push("a card moves while the window is behind"); anim.front = true; pop.front = true; root.shownBefore = pop.shown.id },

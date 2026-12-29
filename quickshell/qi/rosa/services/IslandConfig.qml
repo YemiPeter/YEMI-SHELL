@@ -6,7 +6,7 @@ import Quickshell.Io
 import QtQuick
 import qs.qi.rosa.services
 import "../../../singletons" as QsSingletons
-import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
+import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
 
 Singleton {
     id: root
@@ -150,8 +150,6 @@ Singleton {
         offsetY:     { type: "int", def: 3,  min: 0,    max: 400 },
         where:       { type: "pick", def: "focus", values: ["focus", "all"] },
 
-        pillHeight:  { type: "int", def: 26,  min: 18, max: 64 },
-        pillMin:     { type: "int", def: 92, min: 60, max: 420 },
         wideWidth:   { type: "int", def: 420, min: 240, max: 900 },
         wideHeight:  { type: "int", def: 96,  min: 60,  max: 320 },
         mediaHeight: { type: "int", def: 158, min: 96,  max: 320 },
@@ -220,7 +218,7 @@ Singleton {
                                  "srcClock", "srcDownload", "srcLaunch", "srcRemind", "srcCall", "srcCaps", "srcWall", "srcDone", "srcFail"] },
         { key: "place",  names: ["inBar", "barTakeover", "edge", "align",
                                  "where", "offsetX", "offsetY", "centerMode"] },
-        { key: "size",   names: ["pillHeight", "pillMin", "wideWidth",
+        { key: "size",   names: ["wideWidth",
                                  "wideHeight", "mediaHeight", "mediaBigWidth",
                                  "mediaBigHeight", "radius",
                                  "minimalGap"] },
@@ -255,9 +253,9 @@ Singleton {
     // YEMI-Shell: the Mac style, where the island rests in the middle of the bar
     readonly property bool besideBar: QsSingletons.Flags.barStyle === "mac"
     function s(name) {
+        if (name === "pillHeight") return NotchSize.height(Quickshell.screens[0]?.height); // YEMI-Shell: size: exact
         if (root.style && root.style[name] !== undefined)
             return root.style[name];
-        if (name === "pillHeight" && root.besideBar) return BarSize.HEIGHT;
         const sp = root.spec[name];
         return sp ? sp.def : 0;
     }

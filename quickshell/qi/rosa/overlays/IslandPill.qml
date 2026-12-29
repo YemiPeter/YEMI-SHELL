@@ -25,6 +25,7 @@ import Quickshell.Services.UPower as RestUP
 import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 import "../../yemi/notchface" as NotchFace
 import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
+import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
 
 Item {
     id: pill
@@ -147,6 +148,8 @@ Item {
     readonly property var faceOwn: QsSingletons.Flags.islandShowsTime || !pill.restOn || pill.netHeld ? null : pill.musicShown ? "music"
         : pill.dndShown ? "dnd" : pill.hotShown ? "hot" : pill.lowShown ? "low" : pill.micCamShown && Native.MicCam.info.mic ? "call"
         : pill.restShown && !restFace.batteryOn ? "" : null
+    property var fixedSize: null             // YEMI-Shell: size: the closed island, given by the window
+    readonly property bool message: pill.flashing || pill.netHeld || pill.newEvent || pill.kind === "voice"
     property string faceSide: ""             // "right" while the bar's controls are open on this screen
     readonly property bool faceUp: facePlayer.shown
     readonly property real faceRoom: BarSize.ISLAND - (pill.compactMedia ? 14 : 50)     // what the island adds around it
@@ -482,6 +485,7 @@ Item {
         }
         Item {
             id: middle
+            scale: pill.fixedSize && !pill.message ? NotchSize.fit(pill.fixedSize, pill.coreW) : 1 // YEMI-Shell: size
             opacity: pill.faceUp ? 0 : 1 // YEMI-Shell: face
             Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 140 : 220 } }
             visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && powerStrip.opacity < 0.02 && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean

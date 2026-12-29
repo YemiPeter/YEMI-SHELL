@@ -1,5 +1,6 @@
 // YEMI-Shell: Settings → Dynamic Island, "Advanced" (owner, 2026-12-27), closed until tapped: where the closed island sits,
-// its exact size, and a reset. Rosa's hundred-odd raw controls are gone from the page (their values stay as saved).
+// and a reset. The closed island's size is exact and nobody's to change (2026-12-29, ../notchsize/size.js). Rosa's
+// hundred-odd raw controls are gone from the page (their values stay as saved).
 import QtQuick
 import QtQuick.Layouts
 import "../../../look" as Look
@@ -21,7 +22,7 @@ Look.Section {
         objectName: "advancedHead"
         Layout.fillWidth: true; implicitHeight: 38
         Word { x: 4; y: 2; text: "Advanced" }
-        Word { x: 4; y: 20; text: "Position, exact size, reset"; color: card.lk.textDim; font.pixelSize: card.lk.size.sm; font.weight: Font.Normal }
+        Word { x: 4; y: 20; text: "Position, reset"; color: card.lk.textDim; font.pixelSize: card.lk.size.sm; font.weight: Font.Normal }
         Text { anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter; text: "\u{f0140}"; rotation: card.open ? 180 : 0
                color: card.lk.textDim; font.family: card.lk.iconFont; font.pixelSize: 20; Behavior on rotation { NumberAnimation { duration: 200 } } }
         HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -34,10 +35,6 @@ Look.Section {
         options: P.WHERES; current: card.get("where") || "focus"; onPicked: key => card.config.setStyle("where", key) }
     Look.Slider { objectName: "shift"; visible: card.open; label: "Move sideways"; unit: "px"; from: -800; to: 800; step: 10
         value: card.num("offsetX", 0); onMoved: v => card.config.setStyle("offsetX", v) }
-    Look.Slider { objectName: "closedHeight"; visible: card.open; label: "Closed height"; unit: "px"; from: 18; to: 64; step: 1
-        value: card.num("pillHeight", 26); onMoved: v => card.config.setStyle("pillHeight", v) }
-    Look.Slider { objectName: "closedWidth"; visible: card.open; label: "Smallest closed width"; unit: "px"; from: 60; to: 420; step: 4
-        value: card.num("pillMin", 92); onMoved: v => card.config.setStyle("pillMin", v) }
     Rectangle {
         id: reset
         objectName: "reset"
@@ -45,7 +42,7 @@ Look.Section {
         visible: card.open
         Layout.fillWidth: true; implicitHeight: 60; radius: 14; color: card.lk.well
         Word { x: 14; y: 12; text: "Reset the island" }
-        Word { x: 14; y: 32; width: parent.width - key.width - 40; elide: Text.ElideRight; text: "Shape, size, pop-ups, calls, animations. Not Island designs."; color: card.lk.textDim; font.pixelSize: card.lk.size.xs; font.weight: Font.Normal }
+        Word { x: 14; y: 32; width: parent.width - key.width - 40; elide: Text.ElideRight; text: "Shape, open size, pop-ups, calls, animations. Not Island designs."; color: card.lk.textDim; font.pixelSize: card.lk.size.xs; font.weight: Font.Normal }
         Rectangle {
             id: key
             objectName: "resetKey"

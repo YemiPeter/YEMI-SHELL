@@ -44,7 +44,7 @@ cat > "$tmp/go.sh" <<SH
 cd "$tmp/s" && QT_QPA_PLATFORM=wayland timeout 45 quickshell -p "$tmp/s/shell.qml" > "$tmp/log" 2>&1
 SH
 env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE -u NIRI_SOCKET PATH="$tmp/bin:$PATH" XDG_RUNTIME_DIR="$tmp/run" \
-    timeout 60 dbus-run-session -- kwin_wayland --virtual --width 1280 --height 800 --no-lockscreen --no-global-shortcuts \
+    timeout 60 setpriv --no-new-privs dbus-run-session -- kwin_wayland --virtual --width 1280 --height 800 --no-lockscreen --no-global-shortcuts \
     --exit-with-session "bash $tmp/go.sh" > "$tmp/kwin" 2>&1
 log="$(sed -E 's/\x1b\[[0-9;]*m//g' "$tmp/log" 2>/dev/null)"
 fail=0; no() { echo "FAIL $1"; fail=1; }

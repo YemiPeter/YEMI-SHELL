@@ -20,6 +20,7 @@ import "../../yemi/notchrest" as NotchRest
 import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 import Quickshell.Services.UPower as RestUP
 import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
+import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -178,6 +179,7 @@ PanelWindow {
             capsuleTop: stage.y + surface.y
             capsuleWidth: surface.width
             capsuleHeight: surface.height
+            capsuleCorner: surface.corner // YEMI-Shell: size
             expanded: win.dashboardRequested
             onPointerChanged: inside => {
                 win.dashboardPointerInside = inside;
@@ -460,6 +462,8 @@ PanelWindow {
     readonly property bool droppyCompact:(pill.newEvent || (IslandConfig.s("interactionPreset")==="droppy" && !win.wide)) && !win.seeking
 
     // YEMI-Shell: pop-ups grey
+    // YEMI-Shell: size: the closed island
+    readonly property var closedSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "small", win.modelData.height)
     readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
     // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")
     // YEMI-Shell: music tall: the resting island grows while a song plays
@@ -618,7 +622,7 @@ PanelWindow {
         response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
         damping: Motion.isleWidthDamping
-        target: hiddenEventReveal.blank ? IslandConfig.s("pillMin"):pill.newEvent || win.hub.kind === "voice" || pill.compactMedia ? pill.implicitWidth : Math.max(IslandConfig.s("pillMin"), pill.implicitWidth + 26)
+        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message, pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
         epsilon: 0.25
         Component.onCompleted: pillWidth.land()
     }
@@ -1472,7 +1476,7 @@ PanelWindow {
         }
 
         // YEMI-Shell: pop-ups taller
-        property real pillH: win.liftPop ? Math.max(IslandConfig.s("pillHeight"), 40) : (win.restMusic || win.restTimer || win.restPomo || win.restMeeting || win.restCharge || win.restHot || win.restRecord || win.restMicCam || win.restDnd || win.restAwake || win.restProgress || win.restWaiting || pill.netHeld) ? Math.max(IslandConfig.s("pillHeight"), 38) : IslandConfig.s("pillHeight")
+        property real pillH: Math.max(win.closedSize.h, win.liftPop ? 40 : pill.netHeld ? 38 : 0) // YEMI-Shell: size
         Behavior on pillH { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         readonly property int dotSize: stage.pillH
         readonly property int headSize:win.hub.leftKind === "voice" ? 24 : stage.dotSize
@@ -1797,7 +1801,8 @@ PanelWindow {
             height: Math.round(Motion.mix(surface.seekH,
                                           Motion.isleDozeSize, surface.dot))
 
-            readonly property real corner:
+            readonly property real corner: NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, surface.ownCorner, Math.max(morph.value, seek.value)) // YEMI-Shell: size
+            readonly property real ownCorner:
                 pill.newEvent ? (win.wide ? Math.min(30,surface.height/2):surface.height/2):win.wideKind==="voice" ? surface.height/2 : Math.min(IslandConfig.s("radius"), surface.height / 2)
 
             property bool isBlob: true
@@ -1806,6 +1811,25 @@ PanelWindow {
             anchors.leftMargin: stage.head
             anchors.top: stage.top
 
+            Vec.Shape { // YEMI-Shell: size: the notch's top runs out into the screen's edge
+                id: notchTop
+                objectName: "notchTop"
+                readonly property real r: win.closedSize.top
+                visible: win.attachedNotch && plate.visible && opacity > 0.01
+                opacity: 1 - surface.dot
+                x: -r; width: surface.width + 2 * r; height: r
+                preferredRendererType: Vec.Shape.CurveRenderer
+                Vec.ShapePath {
+                    strokeWidth: -1; fillColor: sheen.visible ? Qt.tint(plate.color, Colors.light(0.07 * sheen.strength)) : plate.color // the light on the notch goes on into it
+                    PathQuad { x: notchTop.r; y: notchTop.r; controlX: notchTop.r; controlY: 0 }
+                    PathLine { x: notchTop.r; y: 0 }
+                    PathLine { x: 0; y: 0 }
+                    PathMove { x: notchTop.width; y: 0 }
+                    PathQuad { x: notchTop.width - notchTop.r; y: notchTop.r; controlX: notchTop.width - notchTop.r; controlY: 0 }
+                    PathLine { x: notchTop.width - notchTop.r; y: 0 }
+                    PathLine { x: notchTop.width; y: 0 }
+                }
+            }
             Rectangle {
                 id: plate
                 anchors.fill: parent
@@ -1843,6 +1867,7 @@ PanelWindow {
             }
 
             Sheen {
+                id: sheen; flatTop: win.attachedNotch // YEMI-Shell: size
                 anchors.fill: parent
                 visible: win.wideKind!=="media" && !pill.newEvent && IslandConfig.s("sheen")
                 radius: surface.corner
@@ -2384,6 +2409,7 @@ PanelWindow {
                 }
                 IslandPill {
                     id: pill
+                    fixedSize: win.closedSize // YEMI-Shell: size
                     faceSide: QsSvc.BarControls.opened && QsSvc.BarControls.screen === win.modelData.name ? "right" : "" // YEMI-Shell: face
                     activityDemo:win.hub.demo
                     activityContext:win.hub.shelfActivity || ({title:win.hub.kind==="download" ? win.hub.downloadPath:win.hub.taskLine,result:win.hub.kind==="download" ? win.hub.downloadPhase:win.hub.taskResult})

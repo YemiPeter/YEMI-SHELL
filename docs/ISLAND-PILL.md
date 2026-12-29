@@ -62,7 +62,7 @@ and notch". Nothing is built from this until the owner says which state and how.
 "Look at it and you can see a pattern. They are all straight lines. They are all straight and curved like a capsule. And look at the
 notch. They have a fixed width and a fixed height."
 
-| | In the pictures | Ours today |
+| | In the pictures | Ours before 2026-12-29 |
 |---|---|---|
 | Notch, width | Kishi: 564 px for charging, timer and meeting alike (07 is the same at a larger scale); it only grows down | about 110-290 px small, by what is in it; 240 volume keys, 330 low battery, 424-464 cards and messages |
 | Notch, height | small row 46 px; with one row under it 121-124 | 36, 38 or 40 small; 58, 68, up to about 164 |
@@ -70,10 +70,24 @@ notch. They have a fixed width and a fixed height."
 | Capsule | straight top and bottom, both ends half circles, also when open (4.43 : 1); small 4.6-6.4 : 1, mostly 5.5 | half circles up to 68 px high, above that a box with 34 px corners |
 
 Needt's notch does widen on hover (456 to 700). So: one size small, one size open, never one for each thing.
-Drawn for the owner, not decided: notch 356 x 36 small and 440 x 97 open, corners 14 and 22, top curve 6; capsule 196 x 36 and 344 x 78.
-To make the small one fixed, each face (`notchrest/*Face.qml`) has to stand at the two ends in place of a centred row; the width is
-`pillWidth.target` and `coreW`, the corner `surface.corner`, the height `stage.pillH` (`IslandWindow.qml`, `IslandPill.qml`: through `qi-yemi.py`).
+Drawn for the owner: notch 356 x 36 small and 440 x 97 open, corners 14 and 22, top curve 6; capsule 196 x 36 and 344 x 78.
+To put things at the two ends (not done), each face (`notchrest/*Face.qml`) has to stand there in place of a centred row.
 Still open: a message with a reply field needs more than 97 px; the face alone on a 356 px notch.
+
+## The exact size (built 2026-12-29)
+
+The owner: "a specific height and width ... it cannot be changed, cannot be modified ... make it use my screen size and make it small mid";
+only the dashboard's size is theirs to set, and pop-ups may differ. "Before we start rearranging how it renders notification, low battery".
+
+- One file has it: `qi/yemi/notchsize/size.js`. Height = a thirtieth of the screen's height (36 on 1080; 30 to 44, the bar's strip), and
+  everything else in proportion to it. On the owner's screen exactly the four sizes above; at rest the island is always the **small** one.
+- The **middle** size is in that file and in its test, and nothing opens to it yet: what does is the next step.
+- Settings has no slider for it any more (Advanced: "Closed height", "Smallest closed width"); what was saved for `pillHeight`, `pillMin`
+  or `radius` no longer changes the closed island. `radius` still rounds the larger pop-ups.
+- What is in it is still a centred row. In the capsule, what does not fit is made a little smaller (`fit`), never cut.
+- A pop-up is as large as before, but never narrower than the closed island, so the volume strip and short messages are 356 wide on the notch.
+- The notch's top runs out into the edge in a small curve (`notchTop` in `IslandWindow.qml`), as the dashboard's does.
+- Test: `tests/qml/notchsize.sh`, the real window with every look of every state, both shapes, two screens.
 
 ## The owner's to say
 
