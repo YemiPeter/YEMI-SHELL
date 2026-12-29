@@ -89,7 +89,7 @@ test("Do not disturb and the battery's modes", () => {
     assert.strictEqual(P.modeLine("performance"), "Everything at full speed");
 });
 test("every icon a button, mode or device names is there", () => {
-    for (const k of ["wifi", "wifi2", "cable", "volume", "mute", "sliders", "back", "next", "note", "sun", "moon", "cup", "bell"]) assert.ok(P.ICONS[k], k);
+    for (const k of ["wifi", "wifi2", "cable", "volume", "mute", "back", "next", "note", "sun", "moon", "cup", "bell"]) assert.ok(P.ICONS[k], k);
     for (const m of P.MODES) assert.ok(P.ICONS[m.icon], m.icon);
     for (const w of ["Headphones", "Mouse", "Keyboard", "Game controller", "Phone", "Watch", "Speaker", "Computer", "Device"]) assert.ok(P.ICONS[P.deviceIcon(w)], w);
 });
@@ -150,4 +150,24 @@ test("the saved networks: the one in use, those in reach, the others; each once"
 test("the list grows with its tiles, then scrolls; the radar says how many it left out", () => {
     assert.deepStrictEqual([0, 1, 2, 3, 6, 7, 30].map(P.listHeight), [0, 54, 54, 116, 178, 223, 223]);
     assert.deepStrictEqual([0, 12, 13, 20].map(n => P.beyond(Array(n).fill({}))), [0, 0, 1, 8]);
+});
+
+test("Power: Lock and Sleep on a press, the rest held, each with the island's command", () => {
+    const N = load("notchcontrols.js", path.resolve(__dirname, "../../qi/yemi/notchcontrols"));
+    assert.deepStrictEqual(plain(P.QUICK).map(a => a.key), ["lock", "sleep"]);
+    assert.deepStrictEqual(plain(P.heldRows(true)).map(r => r.map(a => a.key)), [["hibernate", "logout"], ["restart", "shutdown"]]);
+    assert.deepStrictEqual(plain(P.heldRows(false)).map(r => r.map(a => a.key)), [["logout"], ["restart", "shutdown"]]);
+    for (const a of P.QUICK.concat(P.HELD)) {
+        assert.ok(P.ICONS[a.icon], a.icon);
+        assert.ok(N.actionArgv(a.key, "/home/x/.config", "hyprland").length, a.key + " runs something");
+        assert.strictEqual(N.ACTIONS[a.key].hold, P.HELD.indexOf(a) >= 0, a.key + " is held here as on the island");
+        assert.strictEqual(N.ACTIONS[a.key].name, a.name);
+    }
+    assert.deepStrictEqual(['s "yes"', 's "challenge"', 's "no"', 's "na"', "", null].map(x => P.canHibernate(x)), [true, true, false, false, false, false]);
+});
+test("Power opens a card but is not a button that Settings can hide", () => {
+    assert.strictEqual(P.button("power").card, "Power");
+    assert.ok(!plain(P.shown([], [])).includes("power"));
+    assert.strictEqual(P.button("nonsense"), null);
+    for (const k of ["power", "gear"]) assert.ok(P.ICONS[k], k);
 });

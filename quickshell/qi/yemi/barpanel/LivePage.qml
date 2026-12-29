@@ -1,5 +1,5 @@
 // YEMI-Shell: the controls panel's animated page (owner, 2026-12-28; docs/BAR.md): a moving button for each thing, the battery
-// below with the small key that opens Settings where these buttons are chosen. The default (Flags.barControlsAnimated).
+// below with two small keys, Power and Settings (owner, 2026-12-29). The default (Flags.barControlsAnimated).
 import QtQuick
 import "../../../singletons" as QsSingletons
 import "barpanel.js" as P
@@ -47,21 +47,29 @@ Column {
         }
     }
     Item {
+        id: foot
+        readonly property real key: page.battery ? 68 : (width - 10) / 2      // no battery: the two share the row
         width: page.width; height: 72
         LiveTile {
             id: bat
             readonly property string key: "battery"
             objectName: "tile-battery"
             visible: page.battery
-            width: parent.width - 82; height: 72
+            width: parent.width - 2 * (foot.key + 10); height: 72
             order: 6; moving: page.moving; wordsTop: 18
-            name: "Battery"; says: page.model ? page.model.says.battery : ""; more: page.model ? P.hint("battery", page.model.on.battery) : ""
+            // only the percentage fits; the rest is on its card, and said by a screen reader
+            name: page.model && page.model.on.battery ? "Saver on" : "Battery"; says: page.model ? page.model.battery.pct + "%" : ""
+            label: page.model ? "Open the Battery card, " + page.model.says.battery : ""; more: page.model ? P.hint("battery", page.model.on.battery) : ""
             c0: lk.cardTop; c1: Qt.tint(lk.cardBottom, Qt.rgba(lk.good.r, lk.good.g, lk.good.b, 0.2)); deg: 100
             onTapped: page.openTile(bat)
             onHeld: { splash(); page.model.flip("battery") }
-            Pictures.BatteryCell { x: parent.width - width - 12; y: 13; t: page.t; moving: page.moving
+            Pictures.BatteryCell { cell: 86; x: parent.width - width - 12; y: 13; t: page.t; moving: page.moving
                                    pct: page.model ? page.model.battery.pct : 0; charging: !!page.model && page.model.battery.charging }
         }
-        SettingsKey { x: parent.width - 72; width: 72; height: 72; corner: 22; size: 20; order: 7; rises: true; moving: page.moving; onTapped: page.settings() }
+        SmallKey { id: powerKey; readonly property string key: "power"
+                   objectName: "powerKey"; label: "Open the Power card: lock, sleep, restart, shut down"; icon: "power"
+                   x: parent.width - 2 * width - 10; width: foot.key; height: 72; corner: 22; size: 22; order: 7; rises: true; moving: page.moving; onTapped: page.openTile(powerKey) }
+        SmallKey { objectName: "settingsKey"; label: "Open Settings"; icon: "gear"
+                   x: parent.width - width; width: foot.key; height: 72; corner: 22; size: 22; order: 8; rises: true; moving: page.moving; onTapped: page.settings() }
     }
 }

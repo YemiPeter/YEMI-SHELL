@@ -19,7 +19,9 @@ var BUTTONS = [
     { key: "quiet",     name: "Quiet",      card: "Do not disturb", holds: "Quiet",        toggle: true },
     { key: "battery",   name: "Battery",    card: "Battery",        holds: "Battery saver", toggle: false }
 ];
-function button(key) { for (var i = 0; i < BUTTONS.length; i++) if (BUTTONS[i].key === key) return BUTTONS[i]; return null; }
+// The Power key is always there, beside the battery: it is not one of the buttons that Settings can hide.
+var POWER = { key: "power", name: "Power", card: "Power", holds: "", toggle: false };
+function button(key) { for (var i = 0; i < BUTTONS.length; i++) if (BUTTONS[i].key === key) return BUTTONS[i]; return key === "power" ? POWER : null; }
 function has(list, key) { for (var i = 0; i < (list ? list.length : 0); i++) if (list[i] === key) return true; return false; }
 // The buttons to show: all but the ones switched off in Settings (Flags.barControlsOff) and the ones this computer has no
 // use for (`missing`: no battery, no Bluetooth...). A new button shows until it is switched off.
@@ -186,6 +188,24 @@ var MODES = [
 function modes(hasFull) { return hasFull ? MODES : MODES.slice(0, 2); }
 function modeLine(key) { for (var i = 0; i < MODES.length; i++) if (MODES[i].key === key) return MODES[i].line; return ""; }
 
+// ── Power (owner, 2026-12-29: "Tiles") ─────────────────────────────
+// Lock and Sleep answer to a press; the others are held until the liquid has filled the tile, so a slip never ends the
+// session. What each one runs, and how long the hold is, are the island's (notchcontrols.js actionArgv, HOLD_MS).
+var LOCK = { key: "lock", name: "Lock", icon: "lock", line: "Press once", ink: "#1c6ea4" };
+var SLEEP = { key: "sleep", name: "Sleep", icon: "moon", line: "Press once", ink: "#5a4fcf" };
+var QUICK = [LOCK, SLEEP];
+var HELD = [
+    { key: "hibernate", name: "Hibernate", icon: "snow",    line: "Hold, apps kept",   done: "Hibernating…",   ink: "#0b6f82", tall: 100 },
+    { key: "logout",    name: "Log out",   icon: "leave",   line: "Hold, apps close",  done: "Logging out…",   ink: "#6a45c9", tall: 100 },
+    { key: "restart",   name: "Restart",   icon: "restart", line: "Hold to restart",   done: "Restarting…",    ink: "#b04a08", tall: 112 },
+    { key: "shutdown",  name: "Shut down", icon: "power",   line: "Hold to shut down", done: "Shutting down…", ink: "#c42b2b", tall: 112 }
+];
+var DONE_MS = 1700;                          // how long "Restarting…" stays before the panel goes
+// The held tiles as rows; without Hibernate, Log out has its row to itself.
+function heldRows(canHibernate) { return [canHibernate ? [HELD[0], HELD[1]] : [HELD[1]], [HELD[2], HELD[3]]]; }
+// logind's answer: s "yes", s "challenge" (asks for a password first), s "no", s "na"
+function canHibernate(answer) { return /"(yes|challenge)"/.test(String(answer || "")); }
+
 // ── the line icons, in a 24 x 24 box (the drawing's) ───────────────
 var BUDS = "M6 4.2a4.3 4.3 0 0 1 4.6 4.3V19a1.7 1.7 0 0 1-3.4 0V12.9A4.4 4.4 0 1 1 6 4.2zM18 4.2a4.3 4.3 0 0 0-4.6 4.3V19a1.7 1.7 0 0 0 3.4 0V12.9A4.4 4.4 0 1 0 18 4.2z";
 // The speaker is a box with its cones cut out, so it is filled like the earbuds (owner, 2026-12-28: "we could have had speaker also").
@@ -203,9 +223,12 @@ var ICONS = {
     phone: "M7 3h10v18H7zM11 18h2", speaker: SPEAKER,
     mouse: "M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM12 8v3", watch: "M8 8h8v8H8zM9 8l1-4h4l1 4M9 16l1 4h4l1-4", pad: "M7 8h10a4 4 0 0 1 4 5l-1 4-4-3H8l-4 3-1-4a4 4 0 0 1 4-5zM8 11h2M16 11h.01",
     buds: BUDS,
-    computer: "M4 5h16v11H4zM2 20h20", sliders: "M4 7h9M19 7h1M4 17h1M11 17h9M18.6 7a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0M10.6 17a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0",
+    computer: "M4 5h16v11H4zM2 20h20",
     search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4L20 20", list: "M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01", stop: "M7 7h10v10H7z", done: "M5 12.5l4.5 4.5L19 7.5",
     bin: "M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", eye: "M2.5 12C5 7.5 8.5 6 12 6s7 1.5 9.5 6c-2.5 4.5-6 6-9.5 6s-7-1.5-9.5-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
+    power: "M12 3v9M6.3 7.2a8 8 0 1 0 11.4 0", lock: "M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z", restart: "M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5", leave: "M14 4h5v16h-5M3 12h11M10 8l4 4-4 4",
+    snow: "M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5",
+    gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M10.3 3h3.4l.5 2.6 1.7.9 2.5-.9 1.7 2.9-2 1.7v2l2 1.7-1.7 2.9-2.5-.9-1.7.9-.5 2.6h-3.4l-.5-2.6-1.7-.9-2.5.9-1.7-2.9 2-1.7v-2l-2-1.7 1.7-2.9 2.5.9 1.7-.9z",
     back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", note: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"
 };
 // A Bluetooth device's icon from its kind (notchnet.js kindWord).

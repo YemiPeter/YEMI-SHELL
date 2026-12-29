@@ -1,5 +1,5 @@
 // YEMI-Shell: Settings → Menu Bar → Buttons: which buttons the bar's controls show, a switch each (Flags.barControlsOff). The
-// small key beside the battery in the controls opens this page.
+// Power and Settings keys beside the battery are always there.
 import QtQuick
 import QtQuick.Layouts
 import qs.qi.ui.settings.widgets

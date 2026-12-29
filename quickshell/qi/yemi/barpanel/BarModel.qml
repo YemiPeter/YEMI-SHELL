@@ -2,13 +2,14 @@
 // panel's two pages and its cards all read this one. It only joins the shell's own services, so the panel, the island and
 // Settings are always the same switch. Its brightness and volume changes are marked quiet (VolumeOrigin.panel): the panel
 // shows the level itself, nothing pops up for them. Tests hand in stand-ins (`net`, `bt`, `light`, `night`, `sound`,
-// `awake`, `notes`, `power`) and never touch the real ones.
+// `awake`, `notes`, `power`, `session`) and never touch the real ones.
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Bluetooth
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower as UP
+import qs.compositor
 import qs.qi.services
 import qs.qi.ui.topbar.statusarea.notifcenter
 import "../../../services" as QsServices
@@ -187,6 +188,27 @@ Item {
         if (power) { power.setMode(k); return }
         UP.PowerProfiles.profile = k === "saver" ? UP.PowerProfile.PowerSaver : k === "performance" ? UP.PowerProfile.Performance : UP.PowerProfile.Balanced;
     }
+
+    // ── Power: lock, sleep, restart... ────────────────────────────
+    property var session: null                // a stand-in {canHibernate, run(key)}
+    property bool logindHibernate: false
+    readonly property bool canHibernate: session ? session.canHibernate === true : logindHibernate
+    Process {                                 // only asks
+        running: m.woken && !m.session
+        command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "CanHibernate"]
+        stdout: StdioCollector { onStreamFinished: m.logindHibernate = P.canHibernate(text) }
+        stderr: StdioCollector {}
+    }
+    // Never while the panel is closing: a hold that was going on then ends nothing.
+    function act(key) {
+        if (!live) return false;
+        if (session) { session.run(key); return true }
+        const argv = C.actionArgv(key, Quickshell.env("RICE_HOME") || (Quickshell.env("HOME") + "/.config"), Compositor.runningCompositor);
+        if (!argv.length) return false;
+        Quickshell.execDetached(argv);
+        return true;
+    }
+    function leavePanel() { QsServices.BarControls.close() }
 
     // ── the buttons ───────────────────────────────────────────────
     readonly property var missing: [btThere ? "" : "bluetooth", batteryThere ? "" : "battery", outAudio ? "" : "volume", ""]

@@ -2,7 +2,8 @@
 # The bar's controls panel (owner, 2026-12-28; docs/BAR.md), with stand-ins only (fakes/BarStandIns.qml): nothing real is switched.
 #  - both pages show the buttons and what they say; a press opens the card, a long press switches the thing and opens nothing;
 #  - every card: what it says, and what a press on each of its keys asks for;
-#  - Settings can hide a button and bring the simple page; the small key opens Settings at the buttons;
+#  - Power: Lock on a press; the others only when held to the end: a click, letting go early or sliding off runs nothing, one at a time;
+#  - Settings can hide a button and bring the simple page; the gear opens Settings;
 #  - with movement off nothing moves and everything is still there.
 # Throwaway home. SHOT=<dir> saves pictures (with the colours of your wallpaper, read only).
 #   bash quickshell/tests/qml/barpanel.sh        exit 0 = pass
@@ -17,7 +18,7 @@ trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/q" "$tmp/home/.cache/yemi-shell" "$tmp/state/quickshell" "$tmp/bin"
 cp -a "$qs_root/." "$tmp/q/"
 [ -n "${SHOT:-}" ] && [ -f "$colours" ] && cp "$colours" "$tmp/home/.cache/yemi-shell/"
-for c in brightnessctl nmcli bluetoothctl wpctl pactl rfkill hyprsunset powerprofilesctl; do
+for c in brightnessctl nmcli bluetoothctl wpctl pactl rfkill hyprsunset powerprofilesctl systemctl loginctl busctl uwsm; do
     printf '#!/bin/sh\necho "%s $*" >> "%s/calls"\n' "$c" "$tmp" > "$tmp/bin/$c"; chmod +x "$tmp/bin/$c"
 done
 echo '{"barStyle":"mac","schemaVersion":1}' > "$tmp/state/quickshell/flags.json"
@@ -32,7 +33,7 @@ import "singletons" as S
 ShellRoot {
     id: root
     property var bad: []
-    property string wentTo: ""
+    property string wentTo: "nowhere"
     Fakes.BarStandIns { id: model; live: true; function openSettings(page) { root.wentTo = page } }
     FloatingWindow {
         id: w; implicitWidth: 460; implicitHeight: 720; color: "#0b0c0e"
@@ -49,18 +50,20 @@ ShellRoot {
     function page(name) { if (panel.page !== name) bad.push("on page '" + panel.page + "', not '" + name + "'") }
     function tile(key, text) { var i = get("tile-" + key); if (i && i.says !== text) bad.push(key + " says '" + i.says + "', not '" + text + "'") }
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) shot.grabToImage(r => r.saveToFile(s + "/" + n + ".png")) }
-    readonly property real light0: 0.64
+    property real began: 0
+    function ran(what) { var r = model.calls.filter(c => c.indexOf("power ") === 0).join(", "); if (r !== what) bad.push("ran '" + r + "', not '" + what + "'") }
+    function holds(key, text) { var i = find(get("power-" + key), "holdLine"); if (i.text !== text) bad.push(key + " says '" + i.text + "', not '" + text + "'") }
     // [wait before it, what it does]; the wait can be what to wait for; a string is a picture, taken only with SHOT, with time for things to settle
     property var steps: [
         [900, () => {}],
         ["controls"], [10, () => { tile("wifi", "Studio"); tile("bluetooth", "Buds Pro"); tile("display", "64%, Night light on"); tile("volume", "48%"); tile("awake", "Off"); tile("quiet", "Off")
-                     tile("battery", "82%, full in 35 min"); if (panel.t < 0.3) bad.push("the clock stands still: " + panel.t) }],
+                     tile("battery", "82%"); if (panel.t < 0.3) bad.push("the clock stands still: " + panel.t) }],
         // a long press switches, and lets go without opening
         [10, () => tc.mousePress(get("tile-quiet"))], [() => model.quietOn, () => { tc.mouseRelease(get("tile-quiet")); page(""); if (!model.quietOn) bad.push("a long press did not switch Quiet") }],
         [10, () => tc.mousePress(get("tile-awake"))], [() => model.awakeOn, () => { tc.mouseRelease(get("tile-awake")); did("awake 60"); page("") }],
         [10, () => tc.mousePress(get("tile-volume"))], [() => model.muted, () => { tc.mouseRelease(get("tile-volume")); if (!model.muted) bad.push("a long press did not mute"); tile("volume", "Muted") }],
-        [10, () => tc.mousePress(get("tile-battery"))], [() => model.mode === "saver", () => { tc.mouseRelease(get("tile-battery")); did("mode saver"); tile("battery", "82%, Saver on") }],
-        ["controls-night"], [10, () => { model.flip("volume"); model.flip("battery"); model.flip("quiet"); model.flip("awake"); press("settingsKey"); if (wentTo !== "bar-controls") bad.push("the small key went to '" + wentTo + "'") }],
+        [10, () => tc.mousePress(get("tile-battery"))], [() => model.mode === "saver", () => { tc.mouseRelease(get("tile-battery")); did("mode saver"); tile("battery", "82%"); if (get("tile-battery").name !== "Saver on") bad.push("the battery does not say that Saver is on") }],
+        ["controls-night"], [10, () => { model.flip("volume"); model.flip("battery"); model.flip("quiet"); model.flip("awake"); press("settingsKey"); if (wentTo !== "") bad.push("the gear went to '" + wentTo + "'") }],
         // Wi-Fi
         [10, () => press("tile-wifi")], [900, () => { page("wifi"); did("scan"); says("cardTitle", "Wi-Fi"); says("wifiName", "Studio"); says("wifiNote", "Connected, strong signal"); get("wifiKey"); if (panel.needsKeyboard) bad.push("asks for the keyboard with nothing to type") }],
         ["wifi"], [10, () => press("dot-Neighbour 5G")], ["wifi-password"], [100, () => { says("wifiName", "Neighbour 5G"); says("wifiNote", "Needs a password"); if (!panel.needsKeyboard) bad.push("no keyboard for the password"); var f = get("wifiPassword"); if (f) f.text = "not a real one"; press("wifiJoin") }],
@@ -87,14 +90,28 @@ ShellRoot {
         // Battery
         [600, () => press("tile-battery")], [900, () => { page("battery"); says("batteryPct", "82%"); says("batteryLeft", "Full in 35 min"); says("modeLine", "The usual, good for everyday work") }], ["battery"], [10, () => press("mode-performance")],
         [50, () => { did("mode performance"); says("modeLine", "Everything at full speed"); model.power.plugged = false; model.power.charging = false; model.power.toEmpty = 15000; model.power.pct = 34 }], ["battery-low"], [100, () => { says("batteryLeft", "4 h 10 min left"); press("cardBack") }],
+        // Power
+        [600, () => press("powerKey")], ["power"], [900, () => { page("power"); says("cardTitle", "Power"); if (find(panel, "cardSwitch")) bad.push("Power has a switch"); for (var k of ["hibernate", "logout", "restart", "shutdown"]) press("power-" + k) }],
+        [500, () => { ran(""); tc.mousePress(get("power-restart")) }], [500, () => { var r = get("power-restart"); if (r.level < 0.2 || r.level > 0.9) bad.push("Restart is " + r.level + " full"); holds("restart", "Keep holding…"); snap("power-hold") }],
+        [10, () => tc.mouseRelease(get("power-restart"))], [600, () => { ran(""); holds("restart", "Hold to restart"); if (get("power-restart").level > 0) bad.push("the liquid stays after letting go"); tc.mousePress(get("power-shutdown")) }],
+        [500, () => { var s = get("power-shutdown"); tc.mouseMove(s, s.width / 2, -40) }], [1300, () => { ran(""); if (get("power-shutdown").level > 0) bad.push("sliding off keeps filling"); tc.mouseRelease(get("power-shutdown"), 5, -40); model.live = false; tc.mousePress(get("power-logout")) }],
+        [() => get("power-logout").full, () => { ran(""); tc.mouseRelease(get("power-logout")); model.live = true; press("cardBack") }], [600, () => press("powerKey")],
+        [600, () => { began = Date.now(); tc.mousePress(get("power-shutdown")) }], [() => model.calls.indexOf("power shutdown") >= 0, () => { ran("power shutdown"); if (Date.now() - began < 1100) bad.push("Shut down after only " + (Date.now() - began) + " ms"); holds("shutdown", "Shutting down…"); if (find(get("power-shutdown"), "liquid")) bad.push("bubbles stand still over the words") }],
+        [10, () => { tc.mouseRelease(get("power-shutdown")); tc.mousePress(get("power-restart")) }], ["power-done"], [() => model.calls.indexOf("left") >= 0, () => { tc.mouseRelease(get("power-restart")); press("power-lock"); ran("power shutdown"); model.calls = []; press("cardBack") }],
+        [600, () => press("powerKey")], [600, () => { press("power-lock"); press("power-lock"); press("power-sleep"); ran("power lock"); did("left"); model.calls = []; press("cardBack") }], [600, () => press("powerKey")],
+        [600, () => { press("power-sleep"); ran("power sleep"); model.calls = []; model.session.canHibernate = false; press("mode-saver") }],
+        [300, () => { did("mode saver"); if (find(panel, "power-hibernate")) bad.push("Hibernate on a computer that cannot"); if (get("power-logout").width < 340) bad.push("Log out leaves a hole") }], ["power-no-hibernate"], [10, () => { model.session.canHibernate = true; press("cardBack") }],
+        // no battery: the two keys share the row
+        [600, () => { model.power.present = false }], [100, () => { if (find(panel, "tile-battery")) bad.push("a battery that is not there"); if (get("powerKey").width < 160) bad.push("the keys leave a hole") }], ["no-battery"], [10, () => { model.power.present = true; model.power.mode = "balanced" }],
         // the simple page
         [600, () => { model.power.pct = 82; S.Flags.barControlsAnimated = false }], [800, () => { if (find(panel, "tile-wifi")) bad.push("still the moving buttons") }], ["simple"], [10, () => press("key-wifi")],
         [100, () => { if (model.wifiOn) bad.push("the simple button did not switch"); press("key-wifi"); model.net.arrive("Studio"); press("key-night"); drag("level-volume", 0.3); drag("level-display", 0.5) }],
-        [200, () => { did("night false"); if (Math.abs(model.volume - 0.3) > 0.02) bad.push("volume " + model.volume); did("light 0.50"); press("more-night") }], [500, () => { page("display"); press("cardBack") }], [500, () => { press("more-awake") }], [500, () => { page("awake"); press("cardBack") }],
+        [200, () => { did("night false"); if (Math.abs(model.volume - 0.3) > 0.02) bad.push("volume " + model.volume); did("light 0.50"); press("more-night") }], [500, () => { page("display"); press("cardBack") }], [500, () => { press("powerKey") }], [500, () => { page("power"); press("cardBack") }], [500, () => { wentTo = "nowhere"; press("settingsKey"); if (wentTo !== "") bad.push("the simple page's gear went to '" + wentTo + "'"); press("more-awake") }], [500, () => { page("awake"); press("cardBack") }],
         // switched off in Settings; no movement
         [500, () => { S.Flags.barControlsAnimated = true; S.Flags.barControlsOff = ["bluetooth", "quiet"] }], [700, () => { if (find(panel, "tile-bluetooth") || find(panel, "tile-quiet") || !find(panel, "tile-awake")) bad.push("the wrong buttons are hidden"); S.Flags.barControlsOff = []; panel.moving = false; panel.opened = false }],
         [50, () => { panel.opened = true }], [100, () => { var t = panel.t; still = t; get("tile-wifi"); if (get("tile-wifi").opacity < 1) bad.push("buttons still rise with movement off"); }], ["still"],
-        [300, () => { if (panel.t !== still) bad.push("the clock runs with movement off"); press("tile-volume") }], [30, () => { page("volume"); says("cardTitle", "Volume") }]
+        [300, () => { if (panel.t !== still) bad.push("the clock runs with movement off"); press("tile-volume") }], [30, () => { page("volume"); says("cardTitle", "Volume"); panel.open("power", 0, 0) }],
+        [100, () => { model.calls = []; tc.mousePress(get("power-restart")) }], [600, () => { if (find(get("power-restart"), "liquid")) bad.push("waves with movement off") }], ["power-still"], [() => model.calls.length > 0, () => { ran("power restart"); tc.mouseRelease(get("power-restart")) }]
     ]
     property real still: -1
     property int step: 0

@@ -96,7 +96,8 @@ Column {
     Part {
         order: 3; from: page.from; moving: page.moving
         Item { width: page.width; height: 38
-            Word { objectName: "batteryLine"; x: 8; width: parent.width - 60; anchors.verticalCenter: parent.verticalCenter; size: 13; strong: false; visible: page.has("battery"); text: page.model ? "Battery " + page.model.says.battery.replace(", saver on", "") : "" }
-            SettingsKey { x: parent.width - 40; width: 38; height: 38; size: 17; moving: page.moving; onTapped: page.settings() } }
+            Word { objectName: "batteryLine"; x: 8; width: parent.width - 100; anchors.verticalCenter: parent.verticalCenter; size: 13; strong: false; visible: page.has("battery"); text: page.model ? "Battery " + page.model.says.battery.replace(", saver on", "") : "" }
+            SmallKey { objectName: "powerKey"; label: "Open the Power card: lock, sleep, restart, shut down"; icon: "power"; x: parent.width - 86; width: 38; height: 38; size: 18; moving: page.moving; onTapped: page.open("power", 0, 0) }
+            SmallKey { objectName: "settingsKey"; label: "Open Settings"; icon: "gear"; x: parent.width - 40; width: 38; height: 38; size: 18; moving: page.moving; onTapped: page.settings() } }
     }
 }

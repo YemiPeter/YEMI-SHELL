@@ -7,6 +7,8 @@ Panel.BarModel {
     id: m
     property var calls: []
     function did(x) { calls = calls.concat([x]) }
+    function leavePanel() { did("left") }
+    session: QtObject { property bool canHibernate: true; function run(key) { m.did("power " + key) } }      // never a real sleep, restart or shut down
 
     net: QtObject {
         id: net

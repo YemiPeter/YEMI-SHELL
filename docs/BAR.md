@@ -12,7 +12,7 @@ their own OK.
 | Question | Answer |
 |---|---|
 | The island's face against the looks it has today | The face reacts, then makes way: with nothing going on it shows; when something starts it plays that script for a few seconds, then today's look (cover and bars, countdown...) takes over |
-| The small key beside the battery | Opens Settings at the page where the panel's buttons are chosen |
+| The two small keys beside the battery | Power opens the Power card; the gear opens Settings (2026-12-29; before, one key opened the page of the buttons) |
 | Open apps on the left | First "not now"; then, the same day: "we have the app, the tax app, which running app display at the left side" (their running-apps strip from the first bar) |
 | The Y button on the left | No menu. The owner designs it: a way to work with the desktop overlay, add and drop widgets, other features, maybe open Settings |
 | Settings pages the drawing only names | Plain lists of switches: the controls' buttons have a switch each; Colours has follow the wallpaper, light, dark, own colour |
@@ -76,12 +76,12 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   tile each for Wi-Fi, Bluetooth, Display, Volume, Stay awake, Quiet and Battery; a press grows the tile into its card, a
   long press (450 ms) switches the thing on or off. *Simple*: buttons and sliders. The cards open in the panel, not on the
   island, with the designs the owner picked and nothing on them to change the design: Wi-Fi Radar, Bluetooth Device, Display
-  Horizon, Volume Wave, Stay awake Cup, Do not disturb, Battery (water that moves like water, glowing while it charges).
+  Horizon, Volume Wave, Stay awake Cup, Do not disturb, Battery (water that moves like water, glowing while it charges), Power (tiles that fill while held).
 - **The island's face** (`qi/yemi/notchface/`): white lines, no head, 28 expressions; a script for each of eight events, made
   on a page in Settings.
 - **Settings → Menu Bar** (`qi/yemi/settingspages/BarPage.qml`, logic in `barpage.js`), one tidy row per feature. *Left side:*
   Open apps, App name. *Right side:* Controls, Date and time. *The whole bar:* Background, Hide when not in use, Colours. *Inside the controls:* Buttons, Animated
-  buttons. Date and time, Colours and Buttons open a page of their own. The small key beside the battery opens Buttons.
+  buttons. Date and time, Colours and Buttons open a page of their own.
 - **Settings → Dynamic Island → Face** opens the face's page (`IslandFacePage.qml`): what happens, the steps, the 28 expressions.
 
 One source for everything: the panel reads and changes the same services as the island (`services/Network.qml`,
@@ -154,8 +154,13 @@ style) keeps everything exactly as it is. Each step is shown to the owner before
 - [x] 3. The bell, its own button 3 px left of the date: pops up and rings in the same moment as the island's preview, with the number 1, 2,
       3; gone when all are read. Do not disturb: no ringing. The island's own waiting symbol stays off on the Mac style.
 - [x] 4. The Bluetooth card: a search button that shows it is looking, Forget (pressed twice), all devices by scrolling. Done 2026-12-29, and the Wi-Fi card with it (owner: "Not just Bluetooth card, especially Wi-Fi also").
-- [ ] 5. The small button beside the battery opens a Power card ("like the island-powered cards, but way better"); a Settings button Drawn 2026-12-29 on the board (three designs: Orb, Tiles, Slide; the two keys beside a narrower battery); the owner picks, nothing is built yet.
-      stands beside it. On both pages.
+- [x] 5. The small button beside the battery opens a Power card ("like the island-powered cards, but way better"); a Settings button
+      stands beside it. On both pages. Three drawings (Orb, Tiles, Slide); the owner picked **Tiles** 2026-12-29: "every action is
+      a tile that fills while held". Lock and Sleep on one press; Hibernate (only where logind says the computer can), Log out,
+      Restart and Shut down held 1.2 s while liquid fills the tile. Letting go, or sliding off, cancels. One at a time, and a
+      hold that is going on while the panel closes runs nothing. The commands are the island's (`notchcontrols.js`
+      `actionArgv`). My picks: the panel closes after each; the battery's button says only the percentage, and "Saver on" in
+      place of "Battery" while Saver is on; without a battery the two keys share the row.
 - [ ] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be."
       The date then no longer opens the island's Calendar.
 

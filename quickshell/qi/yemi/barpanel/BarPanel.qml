@@ -24,7 +24,7 @@ Item {
     readonly property var lk: QsSingletons.Look
     readonly property bool needsKeyboard: !!loader.item && loader.item.needsKeyboard === true
     readonly property var button: P.button(page)
-    readonly property var cards: ({ wifi: wifi, bluetooth: bluetooth, display: display, volume: volume, awake: awake, quiet: quiet, battery: battery })
+    readonly property var cards: ({ wifi: wifi, bluetooth: bluetooth, display: display, volume: volume, awake: awake, quiet: quiet, battery: battery, power: power })
 
     function start(card) { steady = false; slide = 0; page = P.button(card) ? card : ""; Qt.callLater(() => steady = true) }
     function open(key, x, y) {
@@ -78,8 +78,8 @@ Item {
             }
         }
     }
-    Component { id: live; LivePage { model: panel.model; t: panel.t; moving: panel.moving; onOpen: (key, x, y) => panel.open(key, x, y); onSettings: panel.model.openSettings("bar-controls") } }
-    Component { id: simple; SimplePage { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide; onOpen: (key, x, y) => panel.open(key, x, y); onSettings: panel.model.openSettings("bar-controls") } }
+    Component { id: live; LivePage { model: panel.model; t: panel.t; moving: panel.moving; onOpen: (key, x, y) => panel.open(key, x, y); onSettings: panel.model.openSettings("") } }
+    Component { id: simple; SimplePage { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide; onOpen: (key, x, y) => panel.open(key, x, y); onSettings: panel.model.openSettings("") } }
     Component { id: wifi; Cards.WifiCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }
     Component { id: bluetooth; Cards.BluetoothCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }
     Component { id: display; Cards.DisplayCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }
@@ -87,6 +87,7 @@ Item {
     Component { id: awake; Cards.AwakeCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }
     Component { id: quiet; Cards.QuietCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }
     Component { id: battery; Cards.BatteryCard { model: panel.model; t: panel.t; moving: panel.moving; from: panel.slide } }
+    Component { id: power; Cards.PowerCard { model: panel.model; moving: panel.moving; from: panel.slide } }
     Component {
         id: off
         Part { width: P.INNER; from: panel.slide; moving: panel.moving
