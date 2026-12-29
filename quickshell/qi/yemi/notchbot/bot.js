@@ -68,4 +68,4 @@ function wait(f, t, px) {
 // ── where it stands ──
 // The middle of the face on an island w wide and h high: at the right end of both shapes (the owner, 2026-12-29); the rest is free.
 // A capsule's end is a half circle, so the face stands a little nearer to it.
-function place(notch, w, h) { return w - (notch ? 0.68 : 0.5) * h - 24 * h / TALL; }
+function place(notch, w, h) { return w - (0.5 + 0.18 * notch) * h - 24 * h / TALL; }        // notch: true or false, or 0 to 1 on the way

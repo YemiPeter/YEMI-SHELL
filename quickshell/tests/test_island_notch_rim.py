@@ -20,16 +20,16 @@ class NotchRim(unittest.TestCase):
         self.assertIn("y: rim.flatTop ? -glowShape.t - 2 : 0", s)               # its top band off the screen
 
     def test_the_island_uses_it_in_notch_mode(self):
-        self.assertIn("flatTop: win.attachedNotch // YEMI-Shell: notch rim", (O / "IslandWindow.qml").read_text())
+        self.assertIn("flatTop: win.hang > 0.5 // YEMI-Shell: notch rim", (O / "IslandWindow.qml").read_text())
 
 
     def test_alarm_glow_and_ripple_follow_the_notch(self):
         w = (O / "IslandWindow.qml").read_text()
-        self.assertIn("y: surface.y - (win.attachedNotch ? surface.corner : 0) // YEMI-Shell: notch glow", w)
-        self.assertGreaterEqual(w.count("topLeftRadius: win.attachedNotch ? 0 : radius"), 2)
-        self.assertIn("topLeftRadius: win.attachedNotch ? 0 : radius // YEMI-Shell: notch pulse", w)
-        self.assertIn("anchors.topMargin: win.attachedNotch ? -4 : 0 // YEMI-Shell: no top line", w)
-        self.assertIn("y: win.attachedNotch ? surface.y - 4 :", w)
+        self.assertIn("y: surface.y - surface.corner * win.hang // YEMI-Shell: notch glow", w)
+        self.assertGreaterEqual(w.count("topLeftRadius: radius * (1 - win.hang)"), 2)
+        self.assertIn("topLeftRadius: radius * (1 - win.hang) // YEMI-Shell: notch pulse", w)
+        self.assertIn("anchors.topMargin: -4 * win.hang // YEMI-Shell: no top line", w)
+        self.assertIn("y: surface.y - Motion.mix(ring.grow * 0.72, 4, win.hang)", w)
         self.assertIn("Rectangle { // YEMI-Shell: no top line on the notch", w)
 
 

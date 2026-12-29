@@ -5490,7 +5490,7 @@ patch('rosa/overlays/IslandWindow.qml', islandsize(
     ('            capsuleHeight: surface.height\n', '            capsuleHeight: surface.height\n            capsuleCorner: surface.corner // YEMI-Shell: size\n')))
 patch('rosa/design/Sheen.qml', swapped(
     ('    property real strength: 1.0\n', '    property real strength: 1.0\n    property bool flatTop: false // YEMI-Shell: size: the notch hangs from the edge\n'),
-    ('        visible: sheen.depth\n        radius: sheen.radius\n', '        visible: sheen.depth\n        radius: sheen.radius\n        topLeftRadius: sheen.flatTop ? 0 : radius; topRightRadius: sheen.flatTop ? 0 : radius // YEMI-Shell: size\n')))
+    ('        visible: sheen.depth\n        radius: sheen.radius\n', '        visible: sheen.depth\n        radius: sheen.radius\n        topLeftRadius: sheen.flatTop ? 0 : radius; topRightRadius: sheen.flatTop ? 0 : radius // YEMI-Shell: size\n'), done='YEMI-Shell: shape'))
 # the dashboard grows out of that shape: its corners start as the notch's
 patch('rosa/overlays/IslandDashboard.qml', swapped(
     ('    property real capsuleHeight: 26\n', '    property real capsuleHeight: 26\n    property real capsuleCorner: 18 // YEMI-Shell: size\n    readonly property real grownCorner: Math.min(body.radius, panel.capsuleCorner + Math.max(0, body.height - panel.capsuleHeight))\n'),
@@ -5653,6 +5653,58 @@ def rosaflipwindow(s):
             '                }\n\n'
             '                IslandSearch {\n'))(s)
 patch('rosa/overlays/IslandWindow.qml', rosaflipwindow)
+
+# ── from notch to capsule and back (owner, 2026-12-29: "it doesn't morph ... I can even see the lag behind the morph"; yemi/notchsize/size.js between) ──
+# Only the width moved; the gap above, the corners and the curves at the edge jumped, and the capsule's body came a frame late: rosa's "goo", which
+# melts blobs together, was told the new size after the frame. Now one clock (win.shape) has all of it, the plain body draws the capsule too, and
+# the goo, told at once, is there only while something melts into the island.
+def shaped(*pairs):
+    def fn(s):
+        if 'YEMI-Shell: shape' in s: return s
+        for old, new, n in pairs:
+            assert s.count(old) == n, 'shape: %d of %s' % (s.count(old), old.strip()[:60])
+            s = s.replace(old, new)
+        return s
+    return fn
+
+patch('rosa/design/Blobs.qml', shaped(
+    ('        function onWidthChanged() { field.requestSync(); }\n        function onHeightChanged() { field.requestSync(); }\n',
+     '        function onWidthChanged() { field.applySync(); } // YEMI-Shell: shape: at once, not a frame late\n        function onHeightChanged() { field.applySync(); }\n', 1)))
+patch('rosa/design/Sheen.qml', shaped(
+    ('    property bool flatTop: false // YEMI-Shell: size: the notch hangs from the edge\n', '    property real flatTop: 0 // YEMI-Shell: size: the notch hangs from the edge; YEMI-Shell: shape: in between on the way\n', 1),
+    ('sheen.flatTop ? 0 : radius', 'radius * (1 - sheen.flatTop)', 2)))
+patch('rosa/overlays/IslandPill.qml', shaped(
+    ('            notch: !!pill.fixedSize && pill.fixedSize.top > 0\n', '            notch: pill.fixedSize?.shape ?? 0 // YEMI-Shell: shape\n', 1)))
+patch('rosa/overlays/IslandWindow.qml', shaped(
+    ('    readonly property var closedSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "small", win.modelData.height)',
+     '    // YEMI-Shell: shape: 1 the notch, 0 the capsule; it moves only when somebody changes it while the island is there to be seen\n'
+     '    property real shape: win.attachedNotch ? 1 : 0\n'
+     '    readonly property bool reshaping: win.shape > 0 && win.shape < 1\n'
+     '    readonly property real hang: NotchSize.hang(win.shape)\n'
+     '    Behavior on shape {\n'
+     '        enabled: win.visible && win.presentationProgress > 0.98 && birth.value > 0.98 && NativeSettings.ShellMotion.motionScale > 0\n'
+     '        NumberAnimation { duration: NotchSize.MORPH }\n'
+     '    }\n'
+     '    readonly property var closedSize: NotchSize.between(win.shape, "small", win.modelData.height)', 1),
+    ('NotchSize.size(win.attachedNotch ? "notch" : "capsule", "mid", win.modelData.height)', 'NotchSize.between(win.shape, "mid", win.modelData.height)', 1),
+    ('        id: pillWidth\n', '        id: pillWidth\n        enabled: !win.reshaping && NativeSettings.ShellMotion.motionScale > 0 // the shape has its own clock; no movement: at once\n', 1),
+    ('        readonly property int gap: win.attachedNotch ? 0 : win.inBar\n', '        readonly property real gap: (1 - win.hang) * stage.freeGap\n        readonly property int freeGap: win.inBar\n', 1),
+    ('surface.y - (win.attachedNotch ? surface.corner : 0)', 'surface.y - surface.corner * win.hang', 1),
+    ('surface.height + (win.attachedNotch ? surface.corner : 0)', 'surface.height + surface.corner * win.hang', 1),
+    ('win.attachedNotch ? surface.y - 4 : surface.y - ring.grow * 0.72', 'surface.y - Motion.mix(ring.grow * 0.72, 4, win.hang)', 1),
+    ('(win.attachedNotch ? 4 + ring.grow * 0.72 : ring.grow * 1.44)', 'ring.grow * 0.72 + Motion.mix(ring.grow * 0.72, 4, win.hang)', 1),
+    ('LeftRadius: win.attachedNotch ? 0 : radius', 'LeftRadius: radius * (1 - win.hang)', 2),
+    ('RightRadius: win.attachedNotch ? 0 : radius', 'RightRadius: radius * (1 - win.hang)', 2),
+    ('LeftRadius:win.attachedNotch ? 0:radius', 'LeftRadius:radius * (1 - win.hang)', 2),
+    ('RightRadius:win.attachedNotch ? 0:radius', 'RightRadius:radius * (1 - win.hang)', 2),
+    ('win.attachedNotch ? -4 : 0', '-4 * win.hang', 1),
+    ('            visible: !(win.attachedNotch) && !pill.newEvent && IslandConfig.s("goo") && count > 0 &&', '            visible: win.shape === 0 && !pill.newEvent && IslandConfig.s("goo") && count > 1 &&', 1),
+    ('                visible: (win.attachedNotch) || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 ||', '                visible: win.shape > 0 || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 1 ||', 1),
+    ('NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, flip.up && win.attachedNotch ?', 'NotchSize.corner(win.closedSize, win.shape > 0, surface.height, flip.up && win.attachedNotch ?', 1),
+    ('visible: win.attachedNotch && plate.visible && opacity > 0.01', 'visible: win.closedSize.top > 0.01 && plate.visible && opacity > 0.01', 1),
+    ('visible: win.attachedNotch && plate.border.width > 0', 'visible: win.hang === 1 && plate.border.width > 0', 1),
+    ('flatTop: win.attachedNotch // YEMI-Shell: size', 'flatTop: win.hang // YEMI-Shell: size', 1),
+    ('flatTop: win.attachedNotch // YEMI-Shell: notch rim', 'flatTop: win.hang > 0.5 // YEMI-Shell: notch rim', 1)))
 
 # (kept last, so every change above is checked)
 if fails:

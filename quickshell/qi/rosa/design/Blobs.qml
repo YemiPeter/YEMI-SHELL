@@ -41,8 +41,8 @@ Item {
     Connections {
         target: field.host
         function onChildrenChanged() { field.requestSync(); }
-        function onWidthChanged() { field.requestSync(); }
-        function onHeightChanged() { field.requestSync(); }
+        function onWidthChanged() { field.applySync(); } // YEMI-Shell: shape: at once, not a frame late
+        function onHeightChanged() { field.applySync(); }
     }
 
     property bool pending: false

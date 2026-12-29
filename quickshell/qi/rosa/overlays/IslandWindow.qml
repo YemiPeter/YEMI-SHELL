@@ -463,10 +463,18 @@ PanelWindow {
 
     // YEMI-Shell: pop-ups grey
     // YEMI-Shell: size: the closed island
-    readonly property var closedSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "small", win.modelData.height)
+    // YEMI-Shell: shape: 1 the notch, 0 the capsule; it moves only when somebody changes it while the island is there to be seen
+    property real shape: win.attachedNotch ? 1 : 0
+    readonly property bool reshaping: win.shape > 0 && win.shape < 1
+    readonly property real hang: NotchSize.hang(win.shape)
+    Behavior on shape {
+        enabled: win.visible && win.presentationProgress > 0.98 && birth.value > 0.98 && NativeSettings.ShellMotion.motionScale > 0
+        NumberAnimation { duration: NotchSize.MORPH }
+    }
+    readonly property var closedSize: NotchSize.between(win.shape, "small", win.modelData.height)
     // YEMI-Shell: flip: what flips in on the closed island ("" nothing), and the size it grows to
     readonly property string flipKind: win.hub.kind === "power" || win.hub.kind === "low" ? win.hub.kind : ""
-    readonly property var middleSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "mid", win.modelData.height)
+    readonly property var middleSize: NotchSize.between(win.shape, "mid", win.modelData.height)
     readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
     // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")
     // YEMI-Shell: music tall: the resting island grows while a song plays
@@ -621,6 +629,7 @@ PanelWindow {
 
     MorphSpring {
         id: pillWidth
+        enabled: !win.reshaping && NativeSettings.ShellMotion.motionScale > 0 // the shape has its own clock; no movement: at once
         springBack: true
         response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
@@ -1504,7 +1513,8 @@ PanelWindow {
 
         readonly property real dotShow: stage.detach
 
-        readonly property int gap: win.attachedNotch ? 0 : win.inBar
+        readonly property real gap: (1 - win.hang) * stage.freeGap
+        readonly property int freeGap: win.inBar
             ? Math.max(4, Math.round(
                 ((IslandConfig.besideBar ? BarSize.LINE : BarConfig.s("barHeight", win.modelData.name))
                  - stage.pillH) / 2))
@@ -1609,9 +1619,9 @@ PanelWindow {
                    + 1.1 * voice.value + 0.35 * magP.value)
 
             x: surface.x
-            y: surface.y - (win.attachedNotch ? surface.corner : 0) // YEMI-Shell: notch glow (its top corners off-screen)
+            y: surface.y - surface.corner * win.hang // YEMI-Shell: notch glow (its top corners off-screen)
             width: surface.width
-            height: surface.height + (win.attachedNotch ? surface.corner : 0)
+            height: surface.height + surface.corner * win.hang
             radius: surface.corner
             blur: 14 + 16 * morph.value + 8 * win.beat + 10 * voice.value
             spread: -1 + 3 * win.beat + 3 * voice.value
@@ -1629,12 +1639,12 @@ PanelWindow {
             property real grow: 0
 
             x: surface.x - ring.grow
-            y: win.attachedNotch ? surface.y - 4 : surface.y - ring.grow * 0.72 // YEMI-Shell: no top line (off the screen)
+            y: surface.y - Motion.mix(ring.grow * 0.72, 4, win.hang) // YEMI-Shell: no top line (off the screen)
             width: surface.width + ring.grow * 2
-            height: surface.height + (win.attachedNotch ? 4 + ring.grow * 0.72 : ring.grow * 1.44)
+            height: surface.height + ring.grow * 0.72 + Motion.mix(ring.grow * 0.72, 4, win.hang)
             radius: Math.min(height / 2, surface.corner + ring.grow)
-            topLeftRadius: win.attachedNotch ? 0 : radius
-            topRightRadius: win.attachedNotch ? 0 : radius
+            topLeftRadius: radius * (1 - win.hang)
+            topRightRadius: radius * (1 - win.hang)
             color: "transparent"
             antialiasing: true
             border.width: 1.5
@@ -1733,7 +1743,7 @@ PanelWindow {
         Blobs {
             id: goo
             host: stage
-            visible: !(win.attachedNotch) && !pill.newEvent && IslandConfig.s("goo") && count > 0 && !win.hub.voiceSide && !pill.compactMedia
+            visible: win.shape === 0 && !pill.newEvent && IslandConfig.s("goo") && count > 1 && !win.hub.voiceSide && !pill.compactMedia
             fuse: Math.max(6, stage.gapPx * 1.2)
             corner: surface.corner
             stroke: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
@@ -1768,7 +1778,7 @@ PanelWindow {
             height: Math.round(Motion.mix(surface.seekH,
                                           Motion.isleDozeSize, surface.dot))
 
-            readonly property real corner: NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, flip.up && win.attachedNotch ? win.middleSize.r : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? flip.grow : 0)) // YEMI-Shell: size
+            readonly property real corner: NotchSize.corner(win.closedSize, win.shape > 0, surface.height, flip.up && win.attachedNotch ? win.middleSize.r : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? flip.grow : 0)) // YEMI-Shell: size
             readonly property real ownCorner:
                 pill.newEvent ? (win.wide ? Math.min(30,surface.height/2):surface.height/2):win.wideKind==="voice" ? surface.height/2 : Math.min(IslandConfig.s("radius"), surface.height / 2)
 
@@ -1782,7 +1792,7 @@ PanelWindow {
                 id: notchTop
                 objectName: "notchTop"
                 readonly property real r: win.closedSize.top
-                visible: win.attachedNotch && plate.visible && opacity > 0.01
+                visible: win.closedSize.top > 0.01 && plate.visible && opacity > 0.01
                 opacity: 1 - surface.dot
                 x: -r; width: surface.width + 2 * r; height: r
                 preferredRendererType: Vec.Shape.CurveRenderer
@@ -1800,19 +1810,19 @@ PanelWindow {
             Rectangle {
                 id: plate
                 anchors.fill: parent
-                visible: (win.attachedNotch) || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 || win.hub.voiceSide || pill.compactMedia
+                visible: win.shape > 0 || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 1 || win.hub.voiceSide || pill.compactMedia
                 radius: surface.corner
                 antialiasing: true
                 color: Colors.alpha(win.bodyColor, IslandConfig.s("fill") / 100)
-                topLeftRadius:win.attachedNotch ? 0:radius
-                topRightRadius:win.attachedNotch ? 0:radius
+                topLeftRadius:radius * (1 - win.hang)
+                topRightRadius:radius * (1 - win.hang)
                 border.width: win.wideKind!=="media" && !win.droppyCompact && (IslandConfig.s("borderAlpha") > 0 || win.hearing || win.voicing) ? 1.5 : 0
                 border.color: Colors.alpha(win.tint, win.liftPop ? 0 : win.edgeAlpha)
 
                 Behavior on color { ColorAnimation { duration: Motion.base } }
                 Behavior on border.color { ColorAnimation { duration: Motion.base } }
                 Rectangle { // YEMI-Shell: no top line on the notch
-                    visible: win.attachedNotch && plate.border.width > 0
+                    visible: win.hang === 1 && plate.border.width > 0
                     anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
                     anchors.leftMargin: plate.border.width; anchors.rightMargin: plate.border.width
                     height: plate.border.width + 0.5; color: plate.color
@@ -1834,7 +1844,7 @@ PanelWindow {
             }
 
             Sheen {
-                id: sheen; flatTop: win.attachedNotch // YEMI-Shell: size
+                id: sheen; flatTop: win.hang // YEMI-Shell: size
                 anchors.fill: parent
                 visible: win.wideKind!=="media" && !pill.newEvent && IslandConfig.s("sheen")
                 radius: surface.corner
@@ -1847,7 +1857,7 @@ PanelWindow {
                 visible:win.wideKind!=="media" && !pill.newEvent && !win.liftPop // YEMI-Shell: pop-ups quiet
                 anchors.fill: parent
                 radius: surface.corner
-                flatTop: win.attachedNotch // YEMI-Shell: notch rim
+                flatTop: win.hang > 0.5 // YEMI-Shell: notch rim
                 thickness: IslandConfig.s("rimWidth")
                 tint: win.tint
                 value: win.rimValue
@@ -1959,8 +1969,8 @@ PanelWindow {
                 id:activityClip
                 anchors.fill: parent
                 radius: surface.corner
-                topLeftRadius:win.attachedNotch ? 0:radius
-                topRightRadius:win.attachedNotch ? 0:radius
+                topLeftRadius:radius * (1 - win.hang)
+                topRightRadius:radius * (1 - win.hang)
                 color: "transparent"
                 opacity: Math.max(0, 1 - surface.dot * 1.6)
                 visible: opacity > 0.01
@@ -2080,9 +2090,9 @@ PanelWindow {
                     id: tidePulse
                     anchors.fill: parent
                     radius: surface.corner
-                    topLeftRadius: win.attachedNotch ? 0 : radius // YEMI-Shell: notch pulse
-                    anchors.topMargin: win.attachedNotch ? -4 : 0 // YEMI-Shell: no top line (clipped above)
-                    topRightRadius: win.attachedNotch ? 0 : radius
+                    topLeftRadius: radius * (1 - win.hang) // YEMI-Shell: notch pulse
+                    anchors.topMargin: -4 * win.hang // YEMI-Shell: no top line (clipped above)
+                    topRightRadius: radius * (1 - win.hang)
                     color: "transparent"
                     antialiasing: true
                     border.width: 2

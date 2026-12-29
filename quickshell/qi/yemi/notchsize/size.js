@@ -23,6 +23,18 @@ function size(shape, which, screenHeight) {
     return { w: even(s.w * H), h: h, r: notch ? Math.round(s.r * H) : h / 2, top: Math.round(s.top * H), pad: Math.round(s.pad * H) };
 }
 
+// From one shape to the other (the owner, 2026-12-29: "when I switch from notch to island, it doesn't morph ... I can even see the lag"): one
+// clock, p: 1 the notch, 0 the capsule, and everything is worked out from it, so nothing comes after the rest. Letting go of the screen's
+// edge: the small curves go in first, then it comes away from the edge and its top corners get round, while it gets narrower all the way.
+var MORPH = 480;                                          // ms
+function io(x) { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (6 * x - 15) + 10); }
+function hang(p) { return 1 - io((0.7 - p) / 0.7); }      // 1: it hangs from the edge, 0: free of it, its corners round
+function between(p, which, screenHeight) {
+    var a = size("capsule", which, screenHeight), b = size("notch", which, screenHeight), e = io(p);
+    function mix(k) { return a[k] + (b[k] - a[k]) * e; }
+    return { w: mix("w"), h: mix("h"), r: mix("r"), top: b.top * io((p - 0.65) / 0.35), pad: mix("pad"), shape: e };
+}
+
 // How wide the closed island is. message: a pop-up or a strip has it, which may take the room it asks for.
 function width(small, message, wanted) { return message ? Math.max(small.w, wanted) : small.w; }
 // What is in it is made smaller when it does not fit, never cut.

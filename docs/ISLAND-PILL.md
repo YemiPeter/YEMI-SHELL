@@ -81,7 +81,7 @@ only the dashboard's size is theirs to set, and pop-ups may differ. "Before we s
 
 - One file has it: `qi/yemi/notchsize/size.js`. Height = a thirtieth of the screen's height (36 on 1080; 30 to 44, the bar's strip), and
   everything else in proportion to it. On the owner's screen exactly the four sizes above; at rest the island is always the **small** one.
-- The **middle** size is in that file and in its test, and nothing opens to it yet: what does is the next step.
+- The **middle** size is in that file and in its test. Charging and low battery open to it (see "The bot's rules", 5).
 - Settings has no slider for it any more (Advanced: "Closed height", "Smallest closed width"); what was saved for `pillHeight`, `pillMin`
   or `radius` no longer changes the closed island. `radius` still rounds the larger pop-ups.
 - What is in it is still a centred row. In the capsule, what does not fit is made a little smaller (`fit`), never cut.
@@ -102,6 +102,18 @@ and made it 4 px higher; the pointer on it, a press and a failed command moved i
 - `IslandConfig`'s `jelly`, `rubber`, `magnet`, `shake` and `anticipate` do nothing any more. Settings, Animations: Full, Calm and Minimal
   differ in sparks, ripples and glow only.
 - In code: `islandstill` and `dashstill` in `qi/tools/qi-yemi.py`. Test: `notchsize.sh` looks at the outline on every frame.
+
+## From notch to island and back (built 2026-12-29)
+
+The owner: "when I switch from notch to island, it doesn't morph. The morph animation is very bad ... I can even see the lag behind the morph."
+
+- Before, only the width moved. The gap above it, the round corners and the small curves at the edge jumped at once, and the capsule's body was
+  drawn a moment later than what is on it (rosa's "goo", which melts blobs together, was told the new size after the frame).
+- Now one clock has all of it (`between` and `hang` in `qi/yemi/notchsize/size.js`; `shape` in `IslandWindow.qml`), 0.48 s, soft at both ends, no
+  bounce: the small curves go in, it comes away from the edge and its top corners get round, and it gets narrower all the way; the bot stays at its
+  end. Back is the same the other way round. No movement (Reduce motion, Game mode): at once.
+- The capsule is drawn by the same exact body as the notch. The goo is there only while something melts into the island (a bubble beside it).
+- In code: `shaped` in `qi/tools/qi-yemi.py`. Test: `tests/qml/notchshape.sh` measures the island in pictures, frame by frame.
 
 ## The small bot (built 2026-12-29)
 

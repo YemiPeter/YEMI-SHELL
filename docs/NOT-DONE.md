@@ -62,6 +62,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ### From the flips (2026-12-29)
 
+- [ ] **A dip of 3 px as the dashboard opens, now and then (2026-12-29, cause not found).** On the small screen of `notchsize.sh` (1280 x 960) the width
+  went from 316 to 313 before it grew to 800, in 2 full runs with the computer very busy; in 9 more runs with every value recorded it did not come back.
+  The dashboard follows the island's own width until two of its frames have been shown, so whatever narrows the island in that moment shows on it.
+  That test also fails in other places when the computer is overloaded (load above 20), before this change as well.
+- [x] **The capsule's body came after its own content (2026-12-29, fixed).** Whenever it grew or shrank, a pale strip stuck out at its right edge: the
+  body was up to 30 px behind. Seen in a film of the flips; the tests asked the island for its size and never looked at the picture.
+  `tests/qml/notchshape.sh` measures the picture. A bubble that melts into the island is still drawn the old way, told its size in time.
 - [ ] **The live shell works all the time (2026-12-29, not looked into yet).** With nothing going on it took about 14 % of one core on average over
   2.5 hours, and between 45 and 65 % while another program kept the computer busy (`top -H`: half drawing, half the shell itself). The bot is about
   1 % of it. The island alone, at rest on an invisible screen, takes 13 %. Something redraws without need: find which window and why.

@@ -462,7 +462,7 @@ Item {
             objectName: "islandFace"
             anchors.centerIn: parent
             width: pill.fixedSize ? pill.fixedSize.w : pill.width; height: pill.height
-            notch: !!pill.fixedSize && pill.fixedSize.top > 0
+            notch: pill.fixedSize?.shape ?? 0 // YEMI-Shell: shape
             mood: facePlayer.mood
             moving: Native.ShellMotion.motionScale > 0 && !pill.userIdle && !Stage.gaming && !!pill.Window.window?.visible
             opacity: pill.faceUp ? 1 : 0

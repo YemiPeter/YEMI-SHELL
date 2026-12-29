@@ -46,3 +46,14 @@ test("the corner: exact when closed, the pop-up's own when open, between on the 
     assert.equal(S.corner(n, true, 36, 18, -0.1), 14); assert.equal(S.corner(n, true, 160, 34, 1.1), 34);
     assert.equal(S.corner(n, true, 10, 5, 0), 5);
 });
+test("from notch to capsule: exact at both ends, one way all through, no jump; the curves are in before it lets go of the edge", () => {
+    for (const w of ["small", "mid"]) for (const [p, s] of [[1, "notch"], [0, "capsule"]]) { const { shape, ...got } = S.between(p, w, 1080); assert.deepEqual({ ...got }, { ...S.size(s, w, 1080) }); assert.equal(shape, p); }
+    assert.equal(S.hang(1), 1); assert.equal(S.hang(0), 0);
+    let was = S.between(1, "small", 1080), hung = 1;
+    for (let p = 1 - 1 / 29; p > -1e-9; p -= 1 / 29) {          // a frame each
+        const now = S.between(Math.max(0, p), "small", 1080), h = S.hang(p);
+        assert.ok(now.w <= was.w && was.w - now.w < 14, "w at " + p); assert.ok(h <= hung && hung - h < 0.12, "hang at " + p); assert.ok(now.top <= was.top && was.top - now.top < 1.3, "top at " + p);
+        if (now.top > 0.5) assert.ok(h > 0.99, "it hangs under the edge with its curves out, at " + p);
+        was = now; hung = h;
+    }
+});

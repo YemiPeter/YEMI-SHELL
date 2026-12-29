@@ -139,6 +139,7 @@ bash quickshell/tests/qml/barnet.sh                    # the bar's Wi-Fi and Blu
 bash quickshell/tests/qml/wifijoin.sh                  # a Wi-Fi password typed on the bar's card, through the real Network service and Quickshell, to a pretend NetworkManager on a private bus
 bash quickshell/tests/qml/barpanel.sh                  # the bar's controls panel (stand-ins only): both pages, long press, all eight cards, Power held to the end or not, buttons hidden in Settings, no movement
 bash quickshell/tests/qml/notchsize.sh                 # the exact size of the closed island (qi/yemi/notchsize/size.js): the real window, every look, notch and capsule, two screens; and that it stands still: the outline on every frame
+bash quickshell/tests/qml/notchshape.sh                # from notch to capsule and back, and the capsule growing for a message: measured in pictures, frame by frame (needs PIL); no movement
 bash quickshell/tests/qml/desktopparts.sh              # what stayed of the old launcher (wallpaper layer, clipboard record) and the desktop without widgets, real windows on an invisible screen
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
 ```
