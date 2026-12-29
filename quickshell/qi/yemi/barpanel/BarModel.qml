@@ -44,16 +44,26 @@ Item {
     readonly property int wifiBars: B.link(false, wifiOn, !!wifi, bars).bars                      // of the Wi-Fi itself, also with a cable in
     property string joining: ""
     property string joinError: ""
-    onWifiNameChanged: if (joining && wifiName === joining) { joining = ""; joinError = "" }
+    property string refused: ""               // the network whose password was wrong: it is asked for again, also where it is saved
+    readonly property bool searching: wifiOn && !!net && !!net.scanning
+    readonly property var savedNets: net && net.saved ? P.savedList(net.saved, networks) : []
+    onWifiNameChanged: if (joining && wifiName === joining) { joining = ""; joinError = ""; refused = "" }
     function setWifi(on) { joining = ""; joinError = ""; if (net) net.enableWifi(on) }
     function scan() { if (net && wifiOn) net.rescanWifi() }
+    function watchWifi(on) { if (net && net.look) net.look(on); if (on && net && net.loadSaved) net.loadSaved() }     // while a card shows them
+    function forgetWifi(ssid) { if (refused === ssid) refused = ""; if (net) net.forgetNetwork(ssid) }
     function leave() { if (net) net.disconnectFromNetwork() }
-    function join(ssid, password) { joinError = ""; joining = ssid; joinEnd.restart(); if (net) net.connectToNetwork(ssid, password || "") }
-    Timer { id: joinEnd; interval: 25000; onTriggered: if (m.joining) { m.joining = ""; m.joinError = "It did not answer. Try again" } }
+    function join(ssid, password) { joinError = ""; if (password) refused = ""; joining = ssid; joinEnd.restart(); if (net) net.connectToNetwork(ssid, password || "") }
+    Timer { id: joinEnd; interval: 50000; onTriggered: m.unjoined("late") }
     Connections {
         target: m.net
         ignoreUnknownSignals: true
-        function onConnectionFailed(reason) { if (m.joining) { m.joining = ""; m.joinError = "Could not join. Check the password" } }
+        function onConnectionFailed(reason) { const n = m.networks.find(x => x.ssid === m.joining); m.unjoined(P.failWhy(reason, !!n && n.secure)) }
+    }
+    function unjoined(why) {
+        if (!joining) return;
+        if (why === "password") refused = joining;
+        joinError = P.failLine(why); joining = "";
     }
 
     // ── Bluetooth ─────────────────────────────────────────────────
@@ -72,6 +82,13 @@ Item {
     onDevicesChanged: if (btBusy && !pairing.running && devices.some(d => d.address === btBusy && d.connected)) btBusy = ""
     function setBluetooth(on) { if (btThere) adapter.enabled = on }
     function look(on) { if (btThere && adapter.discovering !== on && (btOn || !on)) adapter.discovering = on; if (on) lookEnd.restart(); else lookEnd.stop() }
+    readonly property bool looking: btOn && !!adapter.discovering
+    function forgetDevice(d) {                // gone from the list, and disconnected
+        if (!d) return;
+        if (btBusy === d.address) btBusy = "";
+        if (btFailed === d.address) btFailed = "";
+        if (d.ref && d.ref.forget) d.ref.forget();
+    }
     function press(d) {                       // disconnect, connect or pair, whichever it needs
         if (!d) return;
         btFailed = "";

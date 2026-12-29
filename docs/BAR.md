@@ -48,11 +48,11 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   island has it as `notchpower/NotchBattery.qml`), without the part where it grows: plugged in, its level is
   green in that very moment, in its place; while it charges a shine crosses the level and the bolt beats; full, it stays green
   and still. The island keeps the whole animation, with the growing part.
-- **Bouncy icons** (2026-12-28, step 1 of "The smart right side" below; not live yet): `WifiMark.qml` and `BluetoothMark.qml` in
+- **Bouncy icons** (2026-12-28, step 1 of "The smart right side" below): `WifiMark.qml` and `BluetoothMark.qml` in
   `barpanel/`, used by the button and by both pages of the panel, so they always agree. The Wi-Fi's three parts spring up one after
   another when it connects, the outer ones bounce out on a poor signal, a line springs across when it is off. Bluetooth turns into
   what is connected: earbuds, a headset, a mouse... No speaker on the button any more. The springs: `Spring.qml`, `motion.js`.
-- **The button speaks** (2026-12-28, step 2; not live yet), like a billboard. The owner, on the first version, which grew as wide as
+- **The button speaks** (2026-12-28, step 2), like a billboard. The owner, on the first version, which grew as wide as
   its words: "I don't want the bar for that battery to be as wide as that ... like a billboard, it swipes in, it moves in and it goes ...
   two, 3 times, then it disappears. So you click on the control center to see the percentage itself or the details". So a window of 84 px
   opens left of the icons, always the same size, and the words slide through it: "TWS connected 80%", "Wi-Fi off", "Joined Home",
@@ -60,7 +60,12 @@ open apps on the left, the same day ("Put it live"), on top of the YEMI SHELL re
   speed, `services/BarSpeech.qml` listens (one list for all screens), `BarSpeaker.qml` draws. A press while it speaks opens the card it is
   about. On the Mac style the island leaves these out (`BarSpeech.quiet()`, patches at the end of `qi-yemi.py`); with the Controls
   switched off in Settings, and in the island style, the island says them as before.
-- **The bell** (2026-12-29, step 3; not live yet), 3 px left of the date's pill: `bar/BarBell.qml`, its shape and swing in `bar/bell.js` (the
+- **Search, manage and join** (2026-12-29, step 4; not live yet), the same two keys on both cards (`barpanel/CardKeys.qml`, `Tiles.qml`, `Tile.qml`,
+  `ForgetKey.qml`): *Search* (Bluetooth: a second press stops it) and the list to tidy up. Wi-Fi: every saved network, also out of reach, in
+  the radar's place; "+N more" for the ones the radar has no room for; a password can be shown, a wrong one says so and is asked for again.
+  Forgetting always takes two presses, and choosing something else takes the question back. All in `services/Network.qml`: the password goes to
+  NetworkManager directly, never on a command line, and a new network that could not be joined leaves nothing saved.
+- **The bell** (2026-12-29, step 3), 3 px left of the date's pill: `bar/BarBell.qml`, its shape and swing in `bar/bell.js` (the
   owner's own icon can take its place there). It pops up with the first notification nobody has seen, swings in the moment the island opens
   its preview, and its red number rolls on: 1, 2, 3 ... 99+. All read, it leaves. The number and who may ring come from
   `qi/services/Waiting.qml` (`count`, `rang()`). A press opens the island's Notifications page until the board is there (step 6).
@@ -148,7 +153,7 @@ style) keeps everything exactly as it is. Each step is shown to the owner before
       when the controls button is switched off, nor for a low battery while the bar is hidden or covered. 5 % comes back every minute.
 - [x] 3. The bell, its own button 3 px left of the date: pops up and rings in the same moment as the island's preview, with the number 1, 2,
       3; gone when all are read. Do not disturb: no ringing. The island's own waiting symbol stays off on the Mac style.
-- [ ] 4. The Bluetooth card: a search button that shows it is looking, Forget (pressed twice), all devices by scrolling.
+- [x] 4. The Bluetooth card: a search button that shows it is looking, Forget (pressed twice), all devices by scrolling. Done 2026-12-29, and the Wi-Fi card with it (owner: "Not just Bluetooth card, especially Wi-Fi also").
 - [ ] 5. The small button beside the battery opens a Power card ("like the island-powered cards, but way better"); a Settings button
       stands beside it. On both pages.
 - [ ] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be."

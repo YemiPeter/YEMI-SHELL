@@ -132,6 +132,8 @@ bash quickshell/tests/qml/barapps.sh                   # the open apps on the ba
 bash quickshell/tests/qml/barbutton.sh                 # the bar's controls button: bouncy Wi-Fi and Bluetooth icons (connect, weak, off, earbuds, headset), its battery with and without the number, charging, no movement, every background
 bash quickshell/tests/qml/barspeaks.sh                 # the controls button says what changed (pretend devices, network, battery) beside the real island: the sliding words, order, presses, who says it
 bash quickshell/tests/qml/barbell.sh                   # the bell beside the date (pretend messages, real list): rings with the preview, 1, 2, 3, 99+, Do not disturb, muted, read, gone
+bash quickshell/tests/qml/barnet.sh                    # the bar's Wi-Fi and Bluetooth cards (stand-ins only): search, stop, forget with two presses, saved networks, long lists
+bash quickshell/tests/qml/wifijoin.sh                  # a Wi-Fi password typed on the bar's card, through the real Network service and Quickshell, to a pretend NetworkManager on a private bus
 bash quickshell/tests/qml/barpanel.sh                  # the bar's controls panel (stand-ins only): both pages, long press, all seven cards, buttons hidden in Settings, no movement
 bash quickshell/tests/qml/desktopparts.sh              # what stayed of the old launcher (wallpaper layer, clipboard record) and the desktop without widgets, real windows on an invisible screen
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)

@@ -107,6 +107,7 @@ ShellRoot {
     }
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) shot.grabToImage(r => r.saveToFile(s + "/" + n + ".png")) }
     function each(f) { for (var c of faces.children) if (c.sample) f(c.sample, c.modelData.join(" ")) }
+    Component.onCompleted: Svc.PowerAlerts.fake(64, 0)      // not this computer's own battery: with a low one the controls button speaks here
     property int step: 0
     property var steps: [
         () => { each((s, who) => root.setTime(s, true)); if (S.Flags.barStyle !== "mac") bad.push("not the Mac style: " + S.Flags.barStyle) },

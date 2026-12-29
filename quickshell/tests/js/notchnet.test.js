@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchnet/notchnet.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.N={normWifiLook,normBtLook,signalPct,bars,signalWord,wifiGlyph,networks,tag,tapAction,radarSpot,radarOrder,bytes,rate,parseStats,connectedLine,batteryPct,kindWord,devices,mainDevice,action,status,statusLine,adapterLine,connectedCount};", C);
+vm.runInNewContext(src + "\nthis.N={normWifiLook,normBtLook,signalPct,bars,signalWord,wifiGlyph,networks,savedOf,tag,tapAction,radarSpot,radarOrder,bytes,rate,parseStats,connectedLine,batteryPct,kindWord,devices,mainDevice,action,status,statusLine,adapterLine,connectedCount};", C);
 const N = C.N;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -91,4 +91,15 @@ test("Bluetooth: batteries, kinds, order, the big device and the key", () => {
     assert.strictEqual(N.connectedCount(list), 2);
     assert.strictEqual(N.adapterLine(true, 2), "On  ·  2 connected");
     assert.strictEqual(N.adapterLine(false, 2), "Off");
+});
+
+test("the saved networks, as nmcli tells them", () => {
+    const text = "u-1\n900\nStudio\n\nu-2\n0\nAT&T: $Home\n\nu-3\n1200\nLibrary\n\nu-4\n\n\n";
+    assert.deepStrictEqual(J(N.savedOf(text)), [{ uuid: "u-3", last: 1200, ssid: "Library" }, { uuid: "u-1", last: 900, ssid: "Studio" }, { uuid: "u-2", last: 0, ssid: "AT&T: $Home" }]);
+    assert.deepStrictEqual(J(N.savedOf("")), []);
+});
+
+test("saved is what NetworkManager knows, not what a profile is called", () => {
+    const l = J(N.networks([{ ssid: "Home", strength: 60, isSecure: true, known: true }, { ssid: "Cafe", strength: 50, known: false }, { ssid: "Old", strength: 40 }, { ssid: "Work", strength: 30, isSecure: true, needsUser: true }], ["Cafe", "Old"]));
+    assert.deepStrictEqual(l.map(n => [n.ssid, n.saved, n.user]), [["Home", true, false], ["Old", true, false], ["Cafe", false, false], ["Work", false, true]]);
 });

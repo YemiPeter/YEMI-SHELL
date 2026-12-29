@@ -25,7 +25,7 @@ function signalWord(pct) { var p = signalPct(pct); return p >= 70 ? "Strong" : p
 var WIFI_GLYPHS = ["\u{f092f}", "\u{f091f}", "\u{f0922}", "\u{f0925}", "\u{f0928}"];
 function wifiGlyph(pct, on) { return on === false ? "\u{f092e}" : WIFI_GLYPHS[bars(pct)]; }
 
-// Networks as the cards show them: [{ssid, pct, secure, active, saved}], the one in use first, then saved ones,
+// Networks as the cards show them: [{ssid, pct, secure, active, saved, user}] (user: asks for a user name too), the one in use first, then saved ones,
 // then the strongest; nameless ones dropped.
 function networks(list, saved) {
     var known = saved || [];
@@ -34,7 +34,7 @@ function networks(list, saved) {
         var n = list[i];
         if (!n || !n.ssid) continue;
         out.push({ ssid: String(n.ssid), pct: signalPct(n.strength), secure: !!n.isSecure, active: !!n.active,
-                   saved: known.indexOf(n.ssid) >= 0 });
+                   saved: n.known !== undefined ? !!n.known : known.indexOf(n.ssid) >= 0, user: !!n.needsUser });
     }
     out.sort(function (a, b) {
         if (a.active !== b.active) return a.active ? -1 : 1;
@@ -43,6 +43,13 @@ function networks(list, saved) {
         return a.ssid.localeCompare(b.ssid);
     });
     return out;
+}
+// The saved networks from nmcli: three lines each (uuid, when it was last used, its name), an empty line between; the last used first.
+function savedOf(text) {
+    return String(text || "").split(/\n\s*\n/).map(function (b) { return b.replace(/^\n+/, "").split("\n"); })
+        .filter(function (l) { return l.length >= 3 && l[0] !== "" && l[2] !== ""; })
+        .map(function (l) { return { uuid: l[0], last: +l[1] || 0, ssid: l[2] }; })
+        .sort(function (a, b) { return b.last - a.last || a.ssid.localeCompare(b.ssid); });
 }
 // The small word at the end of a row.
 function tag(n) { return !n ? "" : n.active ? "Connected" : n.saved ? "Saved" : !n.secure ? "Open" : ""; }

@@ -5,6 +5,7 @@ import Quickshell.Io
 import Quickshell.Networking
 import QtQuick
 import "../singletons" as QsSingletons
+import "../qi/yemi/notchnet/notchnet.js" as Nets
 
 Singleton {
     id: root
@@ -44,32 +45,22 @@ Singleton {
         required property var lastIpcObject
         readonly property string ssid: lastIpcObject?.name ?? ""
         readonly property string bssid: ""            // native WifiNetwork exposes no bssid
-        readonly property int strength: lastIpcObject?.signalStrength ?? 0
+        readonly property int strength: Math.round((lastIpcObject?.signalStrength ?? 0) * 100)      // 0..100; Quickshell gives 0..1
         readonly property int frequency: 0            // native exposes none
         readonly property bool active: lastIpcObject?.connected ?? false
         readonly property string security: (lastIpcObject?.security !== undefined) ? String(lastIpcObject.security) : ""
         // isSecure treats every non-Open security as secured, INCLUDING
         // WifiSecurityType.Unknown. ASSUMPTION (unverified): Unknown ==
         // encrypted-but-undetermined; safer to show as secured than open.
-        readonly property bool isSecure: lastIpcObject?.security !== undefined && lastIpcObject.security !== WifiSecurityType.Open
+        // "Enhanced open" (Owe) is encrypted and asks for nothing.
+        readonly property bool isSecure: lastIpcObject?.security !== undefined && ![WifiSecurityType.Open, WifiSecurityType.Owe].includes(lastIpcObject.security)
+        readonly property bool known: lastIpcObject?.known ?? false                 // saved, whatever its profile is called
+        readonly property bool needsUser: [WifiSecurityType.WpaEap, WifiSecurityType.Wpa2Eap, WifiSecurityType.Wpa3SuiteB192, WifiSecurityType.DynamicWep, WifiSecurityType.Leap].includes(lastIpcObject?.security)
     }
 
     Component {
         id: apComp
         AccessPoint {}
-    }
-
-    // One-shot cleanup timer factory for per-attempt connect handlers
-    // (disconnects failure/success handlers if neither signal fires).
-    Component {
-        id: cleanupTimerComp
-        Timer {
-            interval: 8000
-            running: true
-            repeat: false
-            property var onFire
-            onTriggered: { if (onFire) onFire() }
-        }
     }
 
     // ── Rebuild the adapter list from native networks ────────────────────────
@@ -114,69 +105,72 @@ Singleton {
         Networking.wifiEnabled = !Networking.wifiEnabled
     }
 
+    // Networks never joined before are in the list only while Quickshell's scanner is on (its WifiDevice.scannerEnabled), so
+    // whoever shows networks says so: look(true) while it shows them, look(false) after. A rescan alone keeps it on 2 minutes.
+    property int lookers: 0
+    function look(on: bool): void { root.lookers = Math.max(0, root.lookers + (on ? 1 : -1)); root.scanner() }
+    function scanner(): void { if (root.wifiDev) root.wifiDev.scannerEnabled = root.lookers > 0 || lookEnd.running }
+    Timer { id: lookEnd; interval: 120000; onTriggered: root.scanner() }
+    onWifiDevChanged: if (root.lookers > 0 || lookEnd.running) root.scanner()
+
+    // `scanning` is this nmcli run: it ends when the hardware has really finished looking.
     function rescanWifi(): void {
-        // Native exposes no one-shot scan(); nmcli --rescan triggers a hardware
-        // scan that the native model observes. `scanning` honestly tracks this
-        // process (no invented timer).
+        lookEnd.restart()
+        root.scanner()
         rescanProc.running = true
     }
 
+    // Join a network. The password goes to NetworkManager over its own bus (connectWithPsk), never on a command line; where the
+    // network is saved already it replaces the old one. A failure comes back as connectionFailed(reason), whenever it comes.
     function connectToNetwork(ssid: string, password: string): void {
         if (!ssid || ssid.trim().length === 0) {
             console.error("[Network] Invalid SSID: empty")
             return
         }
-        // Injection guard (defends the nmcli branch below).
-        const dangerous = [";", "`", "$", "|", "&", "\n", "\r", "\\"]
-        for (const c of dangerous) {
-            if (ssid.includes(c)) {
-                console.error("[Network] Invalid SSID: contains dangerous character")
-                return
-            }
-        }
-
         const net = root.nativeNetworks.find(n => n.name === ssid) ?? null
-
-        if (password && password.length > 0) {
-            // New secured network: use nmcli (kept per project rule).
-            connectProc.exec(["nmcli", "dev", "wifi", "connect", ssid, "password", password])
-        } else if (net) {
-            let done = false
-            // Known/saved network: native connect. Wire failure AND success
-            // cleanup PER ATTEMPT so no handler leaks, and a late failure from a
-            // previous tap is not dropped (each attempt owns its own handlers;
-            // no shared _connectingNet that gets silently retargeted).
-            // Function declarations (hoisted) so the parser never sees a
-            // "used before declared" ordering warning between the mutually
-            // referencing cleanup/handlers.
-            const cleanupTimer = cleanupTimerComp.createObject(root)
-            function cleanup() {
-                // Guard against double-run: failHandler, okHandler and the 8s
-                // timer can all fire close together; a second run would touch an
-                // already-destroyed cleanupTimer. Idempotent by design.
-                if (done) return
-                done = true
-                net.connectionFailed.disconnect(failHandler)
-                net.connectedChanged.disconnect(okHandler)
-                cleanupTimer.onFire = null
-                cleanupTimer.destroy()
-            }
-            function failHandler(reason) {
-                cleanup()
-                root.connectionFailed(ConnectionFailReason.toString(reason))
-            }
-            function okHandler() {
-                if (net.connected) cleanup()
-            }
-            cleanupTimer.onFire = cleanup
-            net.connectionFailed.connect(failHandler)
-            net.connectedChanged.connect(okHandler)
-            // Safety net: drop the handlers after 8s if neither signal fired
-            // (covers genuinely dropped signals). Legitimate cleanup, not a UI state.
-            net.connect()
+        if (root.trying) { root.trying.destroy(); root.trying = null }
+        const psk = !!net && [WifiSecurityType.WpaPsk, WifiSecurityType.Wpa2Psk, WifiSecurityType.Sae].includes(net.security)
+        if (net && (!password || psk)) {
+            root.trying = tryComp.createObject(root, { net: net, fresh: !net.known })
+            if (password) net.connectWithPsk(password)
+            else net.connect()
+        } else if (password) {
+            connectProc.exec(["nmcli", "dev", "wifi", "connect", ssid, "password", password])      // an old kind of lock (WEP)
         } else {
-            // Fallback: saved connection by profile name.
-            connectProc.exec(["nmcli", "connection", "up", "id", ssid])
+            connectProc.exec(["nmcli", "connection", "up", "id", ssid])                              // saved, not in sight (hidden)
+        }
+    }
+
+    // One try at joining: it ends joined, refused, or without an answer. A network that was new and could not be joined is
+    // forgotten again, or it would count as saved, with the wrong password, and never ask for the right one.
+    property var trying: null
+    Component {
+        id: tryComp
+        QtObject {
+            id: attempt
+            property var net: null
+            property bool fresh: false
+            property bool began: false
+            function end(reason) {
+                if (root.trying !== attempt) return
+                root.trying = null
+                if (reason !== "" && attempt.fresh && attempt.net) attempt.net.forget()
+                if (reason !== "") root.connectionFailed(reason)
+                checkSavedProc.running = true
+                attempt.destroy()
+            }
+            property var ears: Connections {
+                target: attempt.net
+                function onConnectionFailed(reason) { attempt.end(ConnectionFailReason.toString(reason)) }
+                function onStateChanged() {
+                    const s = attempt.net.state
+                    if (s === ConnectionState.Connecting) { attempt.began = true; attempt.quiet.stop() }
+                    else if (s === ConnectionState.Connected) attempt.end("")
+                    else if (s === ConnectionState.Disconnected && attempt.began) attempt.quiet.restart()     // the reason comes just after
+                }
+            }
+            property var quiet: Timer { interval: 400; onTriggered: attempt.end("Unknown") }
+            property var late: Timer { interval: 45000; running: true; onTriggered: attempt.end("Timeout") }
         }
     }
 
@@ -185,11 +179,27 @@ Singleton {
         if (net) net.disconnect()
     }
 
-    // Forget a saved network (the island's Wi-Fi card, 2026-12-26; the pill's Wi-Fi panel does the same).
+    // Every saved Wi-Fi network, also those out of reach: [{ssid, uuid, last}], `last` the time it was last used (s, 0 never).
+    property var saved: []
+    function loadSaved(): void { savedProc.running = true }
+    Process {
+        id: savedProc
+        command: ["sh", "-c", "nmcli -t -f UUID,TYPE connection show | sed -n 's/:802-11-wireless$//p' | xargs -r nmcli -e no -g connection.uuid,connection.timestamp,802-11-wireless.ssid connection show"]
+        environment: ({ LANG: "C.UTF-8", LC_ALL: "C.UTF-8" })
+        stdout: StdioCollector { onStreamFinished: root.saved = Nets.savedOf(text) }
+    }
+
+    // Forget a saved network, by its own name (a profile can be called something else), in reach or not.
     function forgetNetwork(ssid: string): void {
         if (!ssid || forgetProc.running) return
-        forgetProc.exec(["nmcli", "connection", "delete", "id", ssid])
+        const net = root.nativeNetworks.find(n => n.name === ssid && n.known) ?? null
+        const ids = root.saved.filter(s => s.ssid === ssid).map(s => s.uuid)
+        root.saved = root.saved.filter(s => s.ssid !== ssid)
+        if (net) { net.forget(); forgotten.restart() }
+        else if (ids.length) forgetProc.exec(["nmcli", "connection", "delete"].concat(ids))
+        else forgetProc.exec(["nmcli", "connection", "delete", "id", ssid])
     }
+    Timer { id: forgotten; interval: 600; onTriggered: { checkSavedProc.running = true; root.loadSaved() } }
 
     function isNetworkSaved(ssid: string): bool {
         return root.savedNetworks.includes(ssid)
@@ -220,7 +230,7 @@ Singleton {
 
     Process {
         id: forgetProc
-        onExited: checkSavedProc.running = true
+        onExited: { checkSavedProc.running = true; root.loadSaved() }
     }
 
     Process {

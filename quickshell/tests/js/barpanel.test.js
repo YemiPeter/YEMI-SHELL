@@ -126,3 +126,28 @@ test("a network listed twice is one dot", () => {
     const n = (ssid, pct) => ({ ssid, pct });
     assert.strictEqual(P.dots([n("Home", 80), n("Cafe", 50), n("Home", 40)]).map(d => d.net.ssid + d.net.pct).sort().join(), "Cafe50,Home80");
 });
+
+// The sentences are Quickshell's own (src/network/enums.cpp, ConnectionFailReason::toString).
+test("why a network could not be joined", () => {
+    assert.strictEqual(P.failWhy("Secrets were required but not provided", true), "password");
+    for (const r of ["Wi-Fi supplicant disconnected", "Wi-Fi supplicant failed", "Wi-Fi connection took too long to authenticate"]) { assert.strictEqual(P.failWhy(r, true), "password"); assert.strictEqual(P.failWhy(r, false), "late"); }
+    assert.strictEqual(P.failWhy("Wi-Fi network could not be found", true), "far");
+    assert.strictEqual(P.failWhy("Timeout", true), "late");
+    for (const r of ["Unknown", "", undefined, "Connection failed (exit 4)"]) assert.strictEqual(P.failWhy(r, true), "other");
+    for (const w of ["password", "far", "late", "other", "nonsense"]) assert.ok(P.failLine(w).length > 10);
+});
+
+test("what can be a Wi-Fi password", () => {
+    for (const t of ["12345678", "a".repeat(63), "0123456789abcdefABCDEF".repeat(3).slice(0, 64)]) assert.ok(P.passwordFits(t), t);
+    for (const t of ["", "1234567", "g".repeat(64), "a".repeat(65), undefined]) assert.ok(!P.passwordFits(t), String(t));
+});
+
+test("the saved networks: the one in use, those in reach, the others; each once", () => {
+    const l = P.savedList([{ ssid: "Hotel" }, { ssid: "Cafe" }, { ssid: "Home" }, { ssid: "Cafe" }], [{ ssid: "Home", active: true }, { ssid: "Cafe" }, { ssid: "New" }]);
+    assert.strictEqual(l.map(s => s.ssid + " " + s.note).join(), "Home Connected,Cafe In reach,Hotel Out of reach");
+});
+
+test("the list grows with its tiles, then scrolls; the radar says how many it left out", () => {
+    assert.deepStrictEqual([0, 1, 2, 3, 6, 7, 30].map(P.listHeight), [0, 54, 54, 116, 178, 223, 223]);
+    assert.deepStrictEqual([0, 12, 13, 20].map(n => P.beyond(Array(n).fill({}))), [0, 0, 1, 8]);
+});

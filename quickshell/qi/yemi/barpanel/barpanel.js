@@ -5,6 +5,8 @@
 
 var WIDTH = 372, PAD = 14, GAP = 12, RADIUS = 28;
 var INNER = WIDTH - 2 * PAD;                 // 344, the width of a card
+var SURE_MS = 4000;                          // how long "Forget?" waits for its second press
+var RED = "#ef4444";
 var HOLD_MS = 450;                           // a press this long switches the thing itself on or off
 
 // The panel's buttons, in order. `card`: the title of the card it opens; `hint`: what a long press switches.
@@ -77,11 +79,39 @@ function ping(turn, deg) {
     var since = (((turn - deg - 90) % 360) + 360) % 360 / 360;
     return since < 0.22 ? 1 + 0.55 * Math.pow(1 - since / 0.22, 2) : 1;
 }
+function beyond(all) { return Math.max(0, all.length - RADAR.named - RADAR.more); }      // how many the radar has no room for
+// Why a join failed, from Quickshell's sentence for it (ConnectionFailReason.toString; "Timeout" and "Unknown" are ours, from
+// services/Network.qml), and what the card says. "password": it asks for it again, also where the network is saved.
+function failWhy(reason, secure) {
+    var r = String(reason || "");
+    if (/^secrets were required/i.test(r)) return "password";
+    if (/too long to authenticate|supplicant (disconnected|failed)/i.test(r)) return secure ? "password" : "late";
+    return /could not be found/i.test(r) ? "far" : r === "Timeout" ? "late" : "other";
+}
+var FAILS = { password: "Wrong password. Try again", far: "Too far away. Move closer and try again", late: "It did not answer. Try again", other: "Could not join. Try again" };
+function failLine(why) { return FAILS[why] || FAILS.other; }
+// A Wi-Fi password is 8 to 63 characters, or 64 of 0-9 and a-f.
+function passwordFits(t) { var n = String(t || "").length; return (n >= 8 && n <= 63) || /^[0-9a-fA-F]{64}$/.test(t); }
+function savedNote(s, networks) {
+    for (var i = 0; i < networks.length; i++) if (networks[i].ssid === s.ssid) return networks[i].active ? "Connected" : "In reach";
+    return "Out of reach";
+}
+// The saved networks once each (one can have several profiles), the one in use first, then those in reach.
+function savedList(saved, networks) {
+    var seen = {}, rank = { Connected: 0, "In reach": 1, "Out of reach": 2 };
+    return saved.filter(function (s) { var twice = seen[s.ssid]; seen[s.ssid] = true; return !twice; })
+        .map(function (s, i) { return { ssid: s.ssid, note: savedNote(s, networks), i: i }; })
+        .sort(function (a, b) { return rank[a.note] - rank[b.note] || a.i - b.i; });
+}
+var LIST = { row: 54, gap: 8, rows: 3.6 };       // tiles two wide; the half one says that there is more below
+function listHeight(count) { var r = Math.min(LIST.rows, Math.ceil(count / 2)); return r <= 0 ? 0 : Math.round(r * (LIST.row + LIST.gap) - (r === LIST.rows ? 0 : LIST.gap)); }
+
 function netNote(n, joining, error) {
     if (!n) return "Pick a dot on the radar";
     if (joining === n.ssid) return "Joining…";
     if (error) return error;
     if (n.active) return "Connected, " + (n.pct >= 70 ? "strong" : n.pct >= 40 ? "fair" : "weak") + " signal";
+    if (n.user && !n.saved) return "Needs a user name, which can not be typed here yet";
     return n.saved ? "Saved" : n.secure ? "Needs a password" : "Open, no password";
 }
 
@@ -174,6 +204,8 @@ var ICONS = {
     mouse: "M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM12 8v3", watch: "M8 8h8v8H8zM9 8l1-4h4l1 4M9 16l1 4h4l1-4", pad: "M7 8h10a4 4 0 0 1 4 5l-1 4-4-3H8l-4 3-1-4a4 4 0 0 1 4-5zM8 11h2M16 11h.01",
     buds: BUDS,
     computer: "M4 5h16v11H4zM2 20h20", sliders: "M4 7h9M19 7h1M4 17h1M11 17h9M18.6 7a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0M10.6 17a2.6 2.6 0 1 1-5.2 0 2.6 2.6 0 0 1 5.2 0",
+    search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.4 15.4L20 20", list: "M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01", stop: "M7 7h10v10H7z", done: "M5 12.5l4.5 4.5L19 7.5",
+    bin: "M5 7h14M10 4h4M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5", eye: "M2.5 12C5 7.5 8.5 6 12 6s7 1.5 9.5 6c-2.5 4.5-6 6-9.5 6s-7-1.5-9.5-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
     back: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", note: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0"
 };
 // A Bluetooth device's icon from its kind (notchnet.js kindWord).

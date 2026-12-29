@@ -13,11 +13,17 @@ Panel.BarModel {
         property bool wired: false
         property bool wifiEnabled: true
         property var savedNetworks: ["Studio", "Library"]
+        property bool scanning: false
+        property int lookers: 0
+        property var saved: [{ ssid: "Library", uuid: "2", last: 5 }, { ssid: "Studio", uuid: "1", last: 9 }, { ssid: "Hotel Lagos", uuid: "3", last: 1 }]
         property var networks: [{ ssid: "Studio", strength: 88, active: true, isSecure: true }, { ssid: "Cafe Aroma", strength: 61, active: false, isSecure: false },
             { ssid: "Library", strength: 47, active: false, isSecure: true }, { ssid: "Neighbour 5G", strength: 30, active: false, isSecure: true }]
         signal connectionFailed(string reason)
         function enableWifi(on) { m.did("wifi " + on); wifiEnabled = on; if (!on) disconnectFromNetwork() }
-        function rescanWifi() { m.did("scan") }
+        function rescanWifi() { m.did("scan"); scanning = true }
+        function look(on) { lookers += on ? 1 : -1 }
+        function loadSaved() { m.did("saved") }
+        function forgetNetwork(ssid) { m.did("forget " + ssid); saved = saved.filter(s => s.ssid !== ssid); savedNetworks = savedNetworks.filter(s => s !== ssid); networks = networks.map(n => n.ssid === ssid ? Object.assign({}, n, { active: false }) : n) }
         function disconnectFromNetwork() { m.did("leave"); networks = networks.map(n => Object.assign({}, n, { active: false })) }
         function connectToNetwork(ssid, password) { m.did("join " + ssid + (password ? " with a password" : "")) }
         function arrive(ssid) { networks = networks.map(n => Object.assign({}, n, { active: n.ssid === ssid })) }
@@ -29,7 +35,8 @@ Panel.BarModel {
             dev("Pixel 8", "phone", "C3", false, false, 0), dev("", "", "D4", false, false, 0)]
         function dev(name, icon, address, paired, connected, battery) {
             return { name: name, icon: icon, address: address, paired: paired, connected: connected, battery: battery, batteryAvailable: battery > 0,
-                     connect: () => m.did("connect " + address), disconnect: () => { m.did("disconnect " + address); bt.set(address, { connected: false }) } };
+                     connect: () => m.did("connect " + address), disconnect: () => { m.did("disconnect " + address); bt.set(address, { connected: false }) },
+                     forget: () => { m.did("forget " + address); bt.devices = bt.devices.filter(d => d.address !== address) } };
         }
         function set(address, change) { devices = devices.map(d => d.address === address ? Object.assign({}, d, change) : d) }
         function pair(address) { m.did("pair " + address) }

@@ -60,6 +60,21 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the Wi-Fi and Bluetooth cards (2026-12-29)
+
+- [x] A network never joined before could not appear on the bar's or the island's Wi-Fi card: Quickshell lists those only while its scanner
+  (`WifiDevice.scannerEnabled`) is on, and only the pill turned it on. Now on while a card shows networks (`Network.look()`).
+- [x] The signal was cut to 0 or 1 (`property int` on Quickshell's 0..1), so it read as nothing or full. Now 0..100. The island and the bar's icon too.
+- [x] A wrong password: the refusal was not heard after 8 s, the bad password could stay saved, and the network then never asked again.
+- [x] Network names with `&`, `$`, `;` and such were refused without a word. The password was on nmcli's command line; now only for WEP.
+- [x] "Saved" went by the profile's name, not the network's.
+- [x] `bartime.sh` heard this computer's own battery and failed below 10 %; it now has a pretend one.
+- [ ] Networks that ask for a user name too (offices, universities) can not be joined from the card; it says so.
+- [ ] Hidden networks (joining one by typing its name) have no place yet. Ask the owner.
+- [ ] Pairing a Bluetooth device that shows or asks for a code (some keyboards) is not handled: `bluetoothctl pair` has nobody to answer it.
+- [ ] Not tried with the owner's own router: the tests use a pretend NetworkManager (`tests/qml/fakes/fakenm.py`) with the real shell code. Nor was the
+  panel taking the keyboard from Hyprland's focused window tried for typing.
+
 ### From the bell (2026-12-29)
 
 - [x] A notification that is only passing through (a song title) counted as waiting once it had closed, because its saved copy forgot what it

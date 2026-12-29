@@ -65,7 +65,7 @@ ShellRoot {
         [10, () => press("tile-wifi")], [900, () => { page("wifi"); did("scan"); says("cardTitle", "Wi-Fi"); says("wifiName", "Studio"); says("wifiNote", "Connected, strong signal"); get("wifiKey"); if (panel.needsKeyboard) bad.push("asks for the keyboard with nothing to type") }],
         ["wifi"], [10, () => press("dot-Neighbour 5G")], ["wifi-password"], [100, () => { says("wifiName", "Neighbour 5G"); says("wifiNote", "Needs a password"); if (!panel.needsKeyboard) bad.push("no keyboard for the password"); var f = get("wifiPassword"); if (f) f.text = "not a real one"; press("wifiJoin") }],
         [100, () => { did("join Neighbour 5G with a password"); says("wifiNote", "Joining…"); if (model.calls.join().indexOf("real") >= 0) bad.push("the password was kept"); model.net.connectionFailed("no") }],
-        [100, () => { says("wifiNote", "Could not join. Check the password"); press("dot-Cafe Aroma") }], [100, () => { says("wifiNote", "Open, no password"); press("wifiKey"); did("join Cafe Aroma"); model.net.arrive("Cafe Aroma") }],
+        [100, () => { says("wifiNote", "Could not join. Try again"); press("dot-Cafe Aroma") }], [100, () => { says("wifiNote", "Open, no password"); press("wifiKey"); did("join Cafe Aroma"); model.net.arrive("Cafe Aroma") }],
         [100, () => { says("wifiName", "Cafe Aroma"); if (model.joining) bad.push("still joining"); press("wifiKey"); did("leave") }], [100, () => { says("wifiName", "Not connected"); says("wifiNote", "Pick a dot on the radar"); press("cardSwitch") }],
         ["wifi-off"], [100, () => { did("wifi false"); get("offText"); press("cardSwitch"); model.net.arrive("Studio") }], [10, () => press("cardBack")], [600, () => page("")],
         // Bluetooth
