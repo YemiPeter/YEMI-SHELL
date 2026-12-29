@@ -419,7 +419,7 @@ Resting island:
 - [ ] 4. Stopwatch. Start, pause, past one hour.
 - [ ] 5. Pomodoro. Focus, break, paused, the round dots.
 - [ ] 6. Meeting soon. Needs a real calendar event with a Meet or Zoom link. **Never seen live.**
-- [ ] Notch to island and back (2026-12-29), in Settings: one smooth change both ways, nothing trailing behind it?
+- [x] Notch to island and back (2026-12-29), in Settings: one smooth change both ways. The owner, live: "It's smooth".
 - [ ] The flips (2026-12-29): plug in and out a few times, a different one each time; low battery at 20, 10 and 5 %; a press opens Home.
 - [ ] 7. Charging and full. Plug in. **Never seen live**, the liquid (redrawn 2026-12-26) above all.
 - [ ] 8. Low battery. On battery at 20 % and at 10 %. **Never seen live.**
