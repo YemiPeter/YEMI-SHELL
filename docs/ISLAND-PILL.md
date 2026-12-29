@@ -119,6 +119,21 @@ the blush on everything ... when it's smiling", the rest is eyes and mouth.
 - **Open, the owner's rules needed:** the bot on the capsule comes up only at certain times ("a smart thing", "some rules and some logic behind
   it so that it won't distract" from what else goes on there).
 
+## The bot's rules (the owner's, begun 2026-12-29)
+
+"I'll be giving the first main logic behind it. Then as we build for each other component, we adjust the logic."
+
+1. **The bot makes way.** When a message needs the island (a pop-up, a notification), the bot does not just vanish: it goes down inside the
+   notch and covers itself with a blanket ("just a cute fancy quick animation"). Then the message comes down. The same on the capsule.
+2. **Low battery shows on the island too**, also in the Mac style, where the bar already says it: "just for attention sake, the user should
+   know battery is truly low". (Until now the island kept quiet there: `bar/speak.js` quiet.) The layout is the owner's picture (the iOS sheet
+   and `8293fe92`), on notch and capsule alike, at the small size: "Low Battery" white at the left; at the right a red number, then the battery at
+   the very end. Measured in H: text 0.36, battery 0.80 x 0.43 with corners 0.14, 0.13 between number and battery, ends 0.38 and 0.30.
+
+Preview shown 2026-12-29, not built, waiting for the owner. Mine in it, to be confirmed: startled first; the blanket in the accent colour with
+dots; it peeks once over the edge; 1.75 s until the message, which stays 3.6 s; afterwards the bot peeks out and smiles (the owner did not say
+how it comes back).
+
 ## The owner's to say
 
 - Which states, and in what order. Replace the present faces, or one more look beside them.
