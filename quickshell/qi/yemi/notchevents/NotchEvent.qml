@@ -1,12 +1,11 @@
 // YEMI-Shell: one island pop-up in the one design (owner, 2026-12-26), in place of rosa's ActivitySurface
 // (patch rosaevents in qi/tools/qi-yemi.py). "compact": a pill in the notch (copied, caps lock, keyboard layout,
-// workspace numbers, sound output, Do not disturb, print, done / failed). "expanded": one lifted card with a
+// sound output, Do not disturb, print, done / failed). "expanded": one lifted card with a
 // round icon key, the main words big, what it is under them, and its key (call: Decline and Accept; device:
 // a charge bar; weather: opens the Weather page). The same inputs and signals as ActivitySurface.
 import QtQuick
 import QtQuick.Effects
 import Quickshell
-import Quickshell.Hyprland
 import qs.qi.rosa.services
 import qs.qi.services as Native
 import "../../island-shelf"
@@ -27,7 +26,6 @@ Item {
     property bool replying: false
     property var call: null
     property bool dndOn: Dnd.active
-    property int deskNow: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
     signal activate()
     signal action(string name, string value)
 
@@ -36,10 +34,7 @@ Item {
     readonly property color accent: QsSingletons.Theme.vermLit
     readonly property var lk: E.look(kind, activity, accent)
     readonly property var two: E.lines(activity)
-    // the workspace numbers grow and shrink as they come: the island is told their final width, or it would go past it and back
-    readonly property real preferredCompactWidth: {
-        if (desks.count === 0) return Math.ceil(pillRow.implicitWidth + 28);
-        let sum = badge.width + pillRow.spacing * desks.count; for (let i = 0; i < desks.count; i++) { const d = desks.itemAt(i); if (d) sum += d.full } return Math.ceil(sum + 28) }
+    readonly property real preferredCompactWidth: Math.ceil(pillRow.implicitWidth + 28)
     readonly property real rowWide: pillRow.implicitWidth
     readonly property real wantW: E.CARD_W
     readonly property real wantH: E.CARD_H
@@ -68,31 +63,10 @@ Item {
         Badge { id: badge; anchors.verticalCenter: parent.verticalCenter; s: 22 }
         T {
             objectName: "eventPillText"
-            visible: ev.kind !== "desk"
             anchors.verticalCenter: parent.verticalCenter
             width: Math.min(implicitWidth, 260)
             text: (ev.kind === "focus" ? E.focusText(ev.dndOn, EventMemory.held, DL.level(QsSingletons.Flags.dndLevel).name) : E.pillText(ev.kind, ev.activity, ev.dndOn)) + (ev.activity && ev.activity.value && ev.kind !== "clip" && ev.kind !== "timer" ? "  " + ev.activity.value : "")   // a timer: the time is already its words
             font.pixelSize: ST.T.lg; font.weight: Font.DemiBold
-        }
-        // a workspace switch: the numbers round it, the new one lit and named
-        Repeater {
-            id: desks
-            model: ev.kind === "desk" && !ev.expanded ? E.deskNumbers(ev.deskNow) : []
-            Rectangle {
-                required property int modelData
-                readonly property bool now: modelData === ev.deskNow
-                objectName: now ? "eventDeskNow" : "eventDesk"
-                anchors.verticalCenter: parent.verticalCenter
-                height: 22; radius: 11
-                readonly property real full: now ? Math.max(30, nowText.implicitWidth + 18) : 22
-                width: full
-                color: now ? ev.accent : QsSingletons.IslandTint.pill
-                T { id: nowText; anchors.centerIn: parent; font.pixelSize: ST.T.sm; font.weight: Font.DemiBold
-                    color: parent.now ? ST.C.ink : ST.C.textDim
-                    text: parent.now && String(ev.activity.label || "") !== String(parent.modelData) && (ev.activity.label || "") !== ""
-                          ? parent.modelData + " · " + ev.activity.label : String(parent.modelData) }
-                Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-            }
         }
     }
 

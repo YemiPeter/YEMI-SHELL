@@ -1,4 +1,4 @@
-// The island's small pop-ups (qi/yemi/notchevents/notchevents.js): looks, words, workspace numbers, charge.
+// The island's small pop-ups (qi/yemi/notchevents/notchevents.js): looks, words, charge.
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchevents/notchevents.js"), "utf8").replace(".pragma library", "");
 const P = {};
-vm.runInNewContext(src + "\nthis.out = { look, pillText, focusText, isFavourite, toggleFavourite, updates, updatesText, UPDATE_CMD, countIn, awaySummary, total, awayText, shotWhere, editCommand, lines, keyWord, deskNumbers, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
+vm.runInNewContext(src + "\nthis.out = { look, pillText, focusText, isFavourite, toggleFavourite, updates, updatesText, UPDATE_CMD, countIn, awaySummary, total, awayText, shotWhere, editCommand, lines, keyWord, charge, initials, GOOD, BAD, WARN, SKY, MOON };", P);
 const X = P.out;
 const J = v => JSON.parse(JSON.stringify(v));
 
@@ -46,13 +46,6 @@ test("key words", () => {
     assert.strictEqual(X.keyWord("stop"), "Stop");
     assert.strictEqual(X.keyWord("dismiss"), "Dismiss");
     assert.strictEqual(X.keyWord(undefined), "");
-});
-
-test("workspace numbers: five round the new one, never below 1", () => {
-    assert.deepStrictEqual(J(X.deskNumbers(1)), [1, 2, 3, 4, 5]);
-    assert.deepStrictEqual(J(X.deskNumbers(3)), [1, 2, 3, 4, 5]);
-    assert.deepStrictEqual(J(X.deskNumbers(7)), [5, 6, 7, 8, 9]);
-    assert.deepStrictEqual(J(X.deskNumbers(0)), [1, 2, 3, 4, 5]);
 });
 
 test("charge and initials", () => {

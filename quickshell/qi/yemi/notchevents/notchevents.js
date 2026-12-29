@@ -18,7 +18,6 @@ function look(kind, act, accent) {
     case "clip":   return { icon: "check", tint: GOOD };
     case "caps":   return { icon: "", tint: accent, glyph: "⇪" };
     case "keys":   return { icon: "command", tint: accent };
-    case "desk":   return { icon: "laptop", tint: accent };
     case "route":  return { icon: "headphones", tint: accent };
     case "focus":  return { icon: "moon", tint: MOON };
     case "print":  return { icon: "document", tint: accent };
@@ -46,7 +45,6 @@ function pillText(kind, act, dndOn) {
     case "clip":  return "Copied · " + label.replace(/\s+/g, " ").trim();
     case "caps":  return /off/i.test(label) ? "Caps lock off" : "Caps lock on";
     case "keys":  return "Keyboard · " + label;
-    case "desk":  return label;
     case "route": return "Now playing on · " + label;
     case "focus": return dndOn ? "Do not disturb on" : "Do not disturb off";
     }
@@ -83,15 +81,6 @@ function lines(act) {
 // The word on the card's key for rosa's action ("" = no key).
 var WORDS = { pause: "Pause", stop: "Stop", dismiss: "Dismiss", open: "Open" };
 function keyWord(action) { return WORDS[action] || ""; }
-
-// A workspace switch: the numbers round the new one (at least 1..5), the new one lit.
-function deskNumbers(current) {
-    var c = Math.max(1, current | 0), lo = Math.max(1, c - 2), hi = Math.max(5, c + 2);
-    if (hi - lo > 4) lo = hi - 4;
-    var out = [];
-    for (var i = lo; i <= hi; i++) out.push(i);
-    return out;
-}
 
 // A device's charge as 0..1 from rosa's fraction, or -1 when it does not say.
 function charge(act) { var f = act ? Number(act.fraction) : -1; return isFinite(f) && f >= 0 ? Math.min(1, f) : -1; }

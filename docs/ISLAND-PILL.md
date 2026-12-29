@@ -213,11 +213,18 @@ how it comes back).
 - **A bell only for a notification.** A bell was the picture for "I do not know this": the circle at the left when an app opens (now the app's own
   icon, on a dark ground on the notch too), and for a moment every message that left, such as the workspace (now it leaves as what it was).
 
-### Workspaces (drawn 2026-12-29, not built, the owner picks)
+### Workspaces (built 2026-12-29, `qi/yemi/notchdesk`)
 
-The island stands still and the strip of numbers goes. The bot changes the number beside it, at its left, on the notch and the capsule; the number
-stays about 2 s. Several changes quickly after each other are one trick, and the number follows. Four ideas: A a spell, B a bomb, C a bump (the bot
-bumps the old number away and the new one comes from the side you go to), D it swallows the old one and blows the new one in a bubble.
+The island stands still and the strip of numbers is gone (packed in `attic/old-workspace-strip`). The bot changes the number beside it, at its left, on
+the notch and the capsule; the number stays about 2 s. The owner saw four and said "the preview you gave me is okay, go ahead and build": all four are in,
+at random, never the same twice running: a spell, a bomb, a bump (the bot bumps the old number away; going back, the new one bumps it over to the
+bot), a swallow (it swallows the old one and blows the new one in a bubble).
+
+- Several changes quickly after each other are one trick, and the number follows. The same trick on every screen.
+- A message, the battery, the dashboard or an open song takes the island at once, and no trick comes over them.
+- Claude's picks, to correct: over the clock, the timer or small music the bot comes, does it and goes; with the bot switched off only the number shows,
+  in the middle; a workspace with a name shows its name, cut when it is long; reduce motion: the number is there, and gone, at once.
+- Settings → Dynamic Island → Workspace pop-up switches it off, as before.
 
 ## The owner's to say
 

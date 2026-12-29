@@ -63,8 +63,10 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 ### From the notification without its tile (2026-12-29)
 
 - **Icons:** the owner's references are in `docs/ICONS.md`; more pictures are coming, then the owner says which go where.
-- **Workspaces by the bot:** drawn, waiting for the owner's pick (docs/ISLAND-PILL.md). To settle when it is built: what shows when the bot is not on
-  the island (a clock, music, a message), and named workspaces.
+- **Workspaces by the bot (built):** while the 5 % battery message stays on the island, a workspace change shows nothing there. Not checked: a named
+  workspace on the real desktop, two screens.
+- **Tests and sleep:** a full test run during which the computer slept behind the lock screen had two failures in `test_lock_health.py` and five window
+  tests; all pass awake and unlocked. Probably the lock test sees the real lock screen (not looked into).
 - **Not checked:** the app's own icon with a real app opening; a real player going from song to song.
 
 ### From the flips (2026-12-29)
@@ -332,7 +334,7 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
   now: Navigation & Favorites (the owner is weighing the touchpad swipe), Contextual Icons, Dashboard (needed to edit
   widgets), the old "Dynamic Island" switches, Calls & Privacy, Advanced (later).
 - **Settings → Dynamic Island, card 3 "Workspaces" (2026-12-26, the owner's design):** one switch, "Workspace pop-up",
-  for the island's own pop-up when you switch workspace (a row of numbers, the new one lit; rosa's event `desk`,
+  for the island's own pop-up when you switch workspace (since 2026-12-29 the bot changes the number, `qi/yemi/notchdesk`;
   setting `srcDesk`, on by default). It has one look only (no other card for it). Rosa's always-on workspace dots
   (`workspaceIndicators`) are removed from the island (patch `rosanoworkspacedots`) and from Settings.
 - **Regression, fixed (2026-12-26):** the new `look/Slider.qml` took the mouse wheel, so scrolling the Settings page over

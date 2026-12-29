@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The island's small pop-ups (qi/yemi/notchevents/NotchEvent.qml; owner, 2026-12-26) against the real shell with
 # sample activities only (nothing is copied, dialled or stopped): pills for copied, caps lock, keyboard layout,
-# workspace numbers, sound output and Do not disturb; cards for a call (Decline / Accept), timer, recording,
+# sound output and Do not disturb; cards for a call (Decline / Accept), timer, recording,
 # command, device battery and weather. Checks rosa's island uses it (patch rosaevents*).
 # SHOT=<dir> saves a sheet of every pop-up there.
 #   bash quickshell/tests/qml/notchevents.sh        exit 0 = pass
@@ -23,7 +23,7 @@ ShellRoot {
         { kind: "clip", title: "Clipboard", label: "npm run build" },
         { kind: "caps", title: "Activity", label: "Caps Lock" },
         { kind: "keys", title: "Keyboard", label: "FR" },
-        { kind: "desk", title: "Workspace", label: "Code" },
+        { kind: "keys", title: "Keyboard", label: "US" },
         { kind: "route", title: "Audio output", label: "AirPods Pro" },
         { kind: "focus", title: "Focus on", label: "Focus on" },
         { kind: "focus", title: "Focus off", label: "Focus off" }
@@ -53,7 +53,7 @@ ShellRoot {
                         required property var modelData
                         property alias ev: e
                         width: e.preferredCompactWidth; height: 40; radius: 20; color: "#1c1d21"
-                        NE.NotchEvent { id: e; anchors.fill: parent; activity: parent.modelData; deskNow: 3; dndOn: parent.modelData.label !== "Focus off" }
+                        NE.NotchEvent { id: e; anchors.fill: parent; activity: parent.modelData; dndOn: parent.modelData.label !== "Focus off" }
                     }
                 }
             }
@@ -67,7 +67,7 @@ ShellRoot {
                     NE.NotchEvent {
                         required property var modelData
                         width: 400 - 24; height: implicitHeight
-                        presentation: "expanded"; activity: modelData; deskNow: 3
+                        presentation: "expanded"; activity: modelData
                         call: ({ name: "Ade Bello", app: "Discord" })
                         onAction: (name, value) => root.acts.push(modelData.kind + ":" + name)
                     }
@@ -92,15 +92,12 @@ ShellRoot {
     property int step: 0
     property var steps: [
         () => {
-            var want = ["Copied · npm run build", "Caps lock on", "Keyboard · FR", "", "Now playing on · AirPods Pro", "Do not disturb on"];
+            var want = ["Copied · npm run build", "Caps lock on", "Keyboard · FR", "Keyboard · US", "Now playing on · AirPods Pro", "Do not disturb on"];
             for (var i = 0; i < want.length; i++) {
-                if (i === 3) continue;
                 var t = find(pill(i), "eventPillText").text;
                 if (t !== want[i]) bad.push("pill " + i + " " + t);
                 if (!(pill(i).preferredCompactWidth > 60 && pill(i).preferredCompactWidth < 330)) bad.push("pill width " + i + " " + pill(i).preferredCompactWidth);
             }
-            var now = find(pill(3), "eventDeskNow");
-            if (!now || now.children[0].text !== "3 · Code") bad.push("workspace " + (now ? now.children[0].text : "none"));
             if (find(card(0), "eventMain").text !== "Ade Bello" || find(card(0), "eventSub").text !== "Incoming · Discord") bad.push("call words");
             if (find(card(2), "eventMain").text !== "2:14" || find(card(2), "eventKey").text !== "Stop") bad.push("record card");
             if (find(card(1), "eventKey").text !== "Pause") bad.push("timer key");

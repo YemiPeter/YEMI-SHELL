@@ -12,6 +12,7 @@ import qs.services as QsSvc
 import "../../yemi/notchevents" as NotchEventsMem
 import "../../yemi/notchevents/notchevents.js" as NotchEventsJs
 import "../../../singletons" as QsSingletons
+import "../../yemi/notchdesk/desk.js" as NotchDeskJs
 
 Scope {
     id: src
@@ -63,6 +64,7 @@ Scope {
     }
 
     property int lastDesk: -1
+    property string lastName: "" // YEMI-Shell: notch desk
     Connections {
         target: Hyprland
         function onFocusedWorkspaceChanged() {
@@ -70,16 +72,14 @@ Scope {
             if (!w)
                 return;
             const was = src.lastDesk;
+            const from = src.lastName, to = NotchDeskJs.label(w.id, w.name);
             src.lastDesk = w.id;
+            src.lastName = to;
             if (was < 0 || was === w.id)
                 return;
             if (!IslandConfig.s("enabled") || !IslandConfig.on("desk"))
                 return;
-            const dir = w.id > was ? 1 : -1;
-            src.hub.deskDir = dir;
-            src.hub.deskMoved(dir);
-            src.hub.flash("desk", "󰧨",
-                          w.name && w.name !== "" ? w.name : String(w.id), -1);
+            src.hub.deskTurned(from, to, w.id > was ? 1 : -1);
         }
     }
 

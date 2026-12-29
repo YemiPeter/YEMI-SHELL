@@ -234,6 +234,7 @@ Scope {
     signal incoming(var e)
     signal absorbed()
     signal deskMoved(int dir)
+    signal deskTurned(string from, string to, int dir) // YEMI-Shell: notch desk
     signal chimed()
 
     function fail(glyph, text) {
@@ -1199,9 +1200,7 @@ Scope {
             break;
         case "desk": {
             const w = Hyprland.focusedWorkspace;
-            root.deskDir = 1;
-            root.deskMoved(1);
-            root.flash("desk", "󰧨", w ? String(w.id) : "1", -1, true);
+            root.deskTurned(w ? String(w.id) : "1", w ? String(w.id + 1) : "2", 1); // YEMI-Shell: notch desk
             card = false;
             break;
         }

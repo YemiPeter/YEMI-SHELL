@@ -5847,6 +5847,55 @@ def slotground(s):
     return s[:a] + _once(s[a:], 'visible: pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 ||', 'visible: win.shape > 0 /* YEMI-Shell: circle ground */ || pill.newEvent || !IslandConfig.s("goo") || goo.count <= 0 ||', 'ground')
 patch('rosa/overlays/IslandWindow.qml', slotground)
 
+# ── workspaces (owner, 2026-12-29: "we don't need the entire notch to morph"; yemi/notchdesk): the bot changes the number beside it ──
+patch('rosa/overlays/Island.qml', swapped(
+    ('    signal deskMoved(int dir)\n', '    signal deskMoved(int dir)\n    signal deskTurned(string from, string to, int dir) // YEMI-Shell: notch desk\n'),
+    ("""            root.deskDir = 1;
+            root.deskMoved(1);
+            root.flash("desk", "󰧨", w ? String(w.id) : "1", -1, true);
+""", """            root.deskTurned(w ? String(w.id) : "1", w ? String(w.id + 1) : "2", 1); // YEMI-Shell: notch desk
+""")))
+
+def notchdesksource(s):
+    if 'YEMI-Shell: notch desk' in s: return s
+    s = add_import(s, 'import "../../yemi/notchdesk/desk.js" as NotchDeskJs')
+    s = _once(s, '    property int lastDesk: -1\n', '    property int lastDesk: -1\n    property string lastName: "" // YEMI-Shell: notch desk\n', 'last name')
+    s = _once(s, '            src.lastDesk = w.id;\n', '            const from = src.lastName, to = NotchDeskJs.label(w.id, w.name);\n            src.lastDesk = w.id;\n            src.lastName = to;\n', 'names')
+    return _once(s, """            const dir = w.id > was ? 1 : -1;
+            src.hub.deskDir = dir;
+            src.hub.deskMoved(dir);
+            src.hub.flash("desk", "󰧨",
+                          w.name && w.name !== "" ? w.name : String(w.id), -1);
+""", """            src.hub.deskTurned(from, to, w.id > was ? 1 : -1);
+""", 'change')
+patch('rosa/overlays/IslandSources.qml', notchdesksource)
+
+def notchdeskwindow(s):
+    if 'YEMI-Shell: notch desk' in s: return s
+    s = add_import(s, 'import "../../yemi/notchdesk" as NotchDesk')
+    s = _once(s, '    readonly property bool idleEligible:\n        !win.dashboardRequested &&', '    readonly property bool idleEligible:\n        !desk.wanted /* YEMI-Shell: notch desk */ && !win.dashboardRequested &&', 'idle')
+    s = _once(s, 'opacity: flip.covers ? 0 :', 'opacity: flip.covers || desk.covers ? 0 :', 'covers')
+    s = _once(s, '!flip.hides && !tune.hides && ', '!flip.hides && !tune.hides && !desk.hides && ', 'hides')
+    s = _once(s, '&& !flip.covers && win.flipKind === ""\n', '&& !flip.covers && !desk.up && win.flipKind === ""\n', 'music')
+    return _once(s, '                IslandSearch {\n', """                NotchDesk.NotchDesk {
+                    id: desk
+                    objectName: "notchDesk"
+                    anchors.fill: parent
+                    free: !pill.message && !stage.minimalOn && !win.wide && !win.seeking && !win.dashboardRequested && !win.dashboardCover && win.flipKind === "" && !flip.up && tune.grow === 0
+                    ready: flip.ready
+                    still: flip.still
+                    actor: QsSingletons.Flags.islandBot
+                    notch: win.closedSize.shape
+                    h: win.closedSize.h
+                    rest: pill.closedBot
+                    restShown: pill.faceUp
+                    Connections { target: win.hub; function onDeskTurned(from, to, dir) { if (win.mine) desk.ask(from, to, dir) } }
+                }
+
+                IslandSearch {
+""", 'desk')
+patch('rosa/overlays/IslandWindow.qml', notchdeskwindow)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

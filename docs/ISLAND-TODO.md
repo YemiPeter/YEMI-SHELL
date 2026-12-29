@@ -249,6 +249,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
       | The bot on the island (Mac style) | `islandBot` | on, off (its own page: Settings → Bot) |
       | The bot: what it does when something happens (docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); Settings → Bot |
+      | How the bot changes the workspace (no setting yet: at random) | none (`want` in `qi/yemi/notchdesk/NotchDesk.qml`) | spell, bomb, bump, swallow, random |
       | When the battery speaks on the island | `batteryLevels`, `batteryOnPlug`, `batteryOnUnplug`, `batteryOnFull` | 80, 50, 30, 20, 10, 5 % (5 always); charger in, out, full (Settings → Dynamic Island → Battery messages) |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
@@ -450,6 +451,7 @@ Resting island:
   it reacts each time, then makes way. Open the bar's controls: it looks at them.
 - [ ] 18. The exact size (docs/ISLAND-PILL.md). Whatever goes on, the closed notch or capsule stays the same width and height; after a
   message or the volume it goes back to it. Settings, Dynamic Island: change Capsule to Notch and back.
+- [ ] Workspaces: change workspace with the keys, once, quickly several, and back: the bot changes the number, the island does not move
 - [ ] 19. It stands still (docs/ISLAND-PILL.md). Open a terminal, change workspace, rest the pointer on it, press it: the notch does not
   bounce, swell or lean. Open and close the dashboard: straight to its size and back.
 - [ ] 20. The small bot (docs/ISLAND-PILL.md). Notch and capsule: small, at the right end, nothing else. Only smiling faces blush.

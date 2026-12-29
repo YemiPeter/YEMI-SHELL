@@ -79,7 +79,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             for (const [n, go] of [["hover", () => { win.hovering = true }], ["hover over", () => { win.hovering = false }], ["press", () => { win.pressed = true }], ["press over", () => { win.pressed = false }],
                 ["a workspace beside", () => win.hub.deskMoved(1)], ["a failed command", () => win.hub.shook()], ["a bump", () => win.bump()]])
                 steps.push([n, () => { film = []; go() }, () => still(n, outline)])
-            steps.push(["workspace", () => { film = []; win.hub.deskDir = 1; win.hub.deskMoved(1); win.hub.flash("desk", "", "2", -1, true) }, () => { still("workspace", win.attachedNotch ? outline : ["t", "b", "c"]); past("workspace", x => x.r - x.l); snap("pop-workspace"); const pr = find(pill, "activity-compact"); if (Math.abs(pr.preferredCompactWidth - pr.rowWide - 28) > 1) bad.push("workspace numbers need " + pr.rowWide + ", told " + pr.preferredCompactWidth) }])
+            steps.push(["workspace", () => { film = []; win.hub.deskTurned("1", "2", 1) }, () => { if (!desk.up) bad.push("workspace: the bot does nothing"); still("workspace", outline); exact("workspace"); snap("pop-workspace") }])
             steps.push(["workspace over", () => { film = []; win.hub.dismiss() }, () => { still("workspace over", win.attachedNotch ? outline : ["t", "b", "c"]); past("workspace over", x => x.r - x.l); exact("after a workspace") }])
             steps.push(["the dashboard", () => { film = []; win.dashboardRequested = true }, () => {}])
             steps.push(["it is open", () => {}, () => { past("the dashboard opens", x => x.dash); past("the dashboard opens, height", x => x.dashH); if (film[film.length - 1].dash < 600) bad.push("no dashboard") }])
@@ -90,7 +90,7 @@ open(p, 'w').write(s.replace(mark, '''    // the test, inside the window so that
             steps.push(["an app opens", () => { quiet = true; win.hub.launch = app; win.hub.launchPhase = "wait" }, () => { circle("an app opens"); snap("app") }])
             steps.push(["it is there", () => { win.hub.launchPhase = "ok" }, () => circle("it is there")])
             steps.push(["the circle goes", () => { win.hub.launch = null; win.hub.launchPhase = "" }, () => exact("the circle goes")])
-            for (const [k, t] of [["desk", "2"], ["keys", "US"], ["clip", "Copied"]]) { steps.push([k + " shows", () => win.hub.flash(k, "x", t, -1, true), () => {}]); steps.push([k + " goes", () => win.hub.dismiss(), () => exact(k + " goes")]) }
+            for (const [k, t] of [["keys", "US"], ["clip", "Copied"]]) { steps.push([k + " shows", () => win.hub.flash(k, "x", t, -1, true), () => {}]); steps.push([k + " goes", () => win.hub.dismiss(), () => exact(k + " goes")]) }
             steps.push(["quiet over", () => { quiet = false }, () => {}])
             for (const [n, go] of [["osd", () => win.hub.flash("osd", "", "40%", 0.4, true)], ["words", () => win.hub.flash("cmd", "", "A long line about something that is done", -1, true)]]) {
                 steps.push([n, go, () => { if (surface.width < win.closedSize.w - 1 || surface.height < win.closedSize.h - 1) bad.push(n + ": smaller than closed: " + surface.width + " x " + surface.height); snap("pop-" + n) }])

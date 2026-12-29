@@ -23,6 +23,7 @@ import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
 import "../../yemi/notchflip" as NotchFlip
 import "../../yemi/notchtune" as NotchTune
+import "../../yemi/notchdesk" as NotchDesk
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -73,7 +74,7 @@ PanelWindow {
     readonly property real rightPhase:entering ? phase(.64,.9):phase(.88,1)
     readonly property real privacyPhase:entering ? phase(.82,1):phase(.60,.82)
     readonly property bool idleEligible:
-        !win.dashboardRequested && !win.dashboardCover && (win.hub.kind === "clock" || win.hub.kind === "")
+        !desk.wanted /* YEMI-Shell: notch desk */ && !win.dashboardRequested && !win.dashboardCover && (win.hub.kind === "clock" || win.hub.kind === "")
         && !win.hub.miniMedia && win.hub.leftKind === ""
         && !win.hub.pinned && !win.hub.demoWide && !win.seeking
         && !comet.on && !suck.on
@@ -2402,10 +2403,10 @@ PanelWindow {
                         const k = Math.max(0, Math.min(1, (0.32 - morph.value) / 0.28));
                         return k * k * (3 - 2 * k);
                     }
-                    opacity: flip.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade
+                    opacity: flip.covers || desk.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade
                            : win.wide || win.seeking ? 0 : 1
                     scale: win.wide || win.seeking ? 0.92 : 1
-                    visible: !flip.hides && !tune.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
+                    visible: !flip.hides && !tune.hides && !desk.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 
                     transform: Translate {
                         y: win.wide || win.seeking ? -7 : 0
@@ -2471,7 +2472,7 @@ PanelWindow {
                     opacity: keep * pill.opacity
                     playing: win.hub.miniMedia
                     there: Media.has || win.hub.miniMedia
-                    free: pill.musicFree && !stage.minimalOn && !flip.covers && win.flipKind === ""
+                    free: pill.musicFree && !stage.minimalOn && !flip.covers && !desk.up && win.flipKind === ""
                     script: pill.musicShown && pill.faceUp
                     ready: flip.ready
                     wide: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover
@@ -2489,6 +2490,21 @@ PanelWindow {
                     restShown: pill.faceUp
                     onToggled: Media.toggle()
                     onSkipped: Media.next()
+                }
+
+                NotchDesk.NotchDesk {
+                    id: desk
+                    objectName: "notchDesk"
+                    anchors.fill: parent
+                    free: !pill.message && !stage.minimalOn && !win.wide && !win.seeking && !win.dashboardRequested && !win.dashboardCover && win.flipKind === "" && !flip.up && tune.grow === 0
+                    ready: flip.ready
+                    still: flip.still
+                    actor: QsSingletons.Flags.islandBot
+                    notch: win.closedSize.shape
+                    h: win.closedSize.h
+                    rest: pill.closedBot
+                    restShown: pill.faceUp
+                    Connections { target: win.hub; function onDeskTurned(from, to, dir) { if (win.mine) desk.ask(from, to, dir) } }
                 }
 
                 IslandSearch {
