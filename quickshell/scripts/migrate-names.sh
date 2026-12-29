@@ -15,8 +15,9 @@ for base in "${XDG_CONFIG_HOME:-$HOME/.config}" "$state" "${XDG_CACHE_HOME:-$HOM
 done
 
 flags="$state/quickshell/flags.json"
-if grep -qE "\"barStyle\": *\"$old\"" "$flags" 2>/dev/null; then
-    tmp="$(mktemp "$flags.XXXXXX")" && sed -E "s/(\"barStyle\": *)\"$old\"/\1\"mac\"/" "$flags" > "$tmp" \
+# ($new too: the Mac tile in Settings saved that until 2026-12-29)
+if grep -qE "\"barStyle\": *\"($old|$new)\"" "$flags" 2>/dev/null; then
+    tmp="$(mktemp "$flags.XXXXXX")" && sed -E "s/(\"barStyle\": *)\"($old|$new)\"/\1\"mac\"/" "$flags" > "$tmp" \
         && chmod --reference="$flags" "$tmp" && mv "$tmp" "$flags"
 fi
 exit 0

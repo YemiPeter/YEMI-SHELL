@@ -110,6 +110,8 @@ class SavedSettings(unittest.TestCase):
         flags = self.put(".local/state/quickshell/flags.json", '{\n    "barStyle": "quickintosh",\n    "other": "quickintosh"\n}\n')
         self.migrate()
         self.assertEqual(json.loads(flags.read_text()), {"barStyle": "mac", "other": "quickintosh"})
+        flags.write_text('{"barStyle": "yemi-shell", "x": "yemi-shell"}'); self.migrate()      # saved so by the Mac tile until 2026-12-29
+        self.assertEqual(json.loads(flags.read_text()), {"barStyle": "mac", "x": "yemi-shell"})
         flags.write_text('{"barStyle": "pill"}'); self.migrate()
         self.assertEqual(flags.read_text(), '{"barStyle": "pill"}')
 

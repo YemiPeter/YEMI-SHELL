@@ -826,6 +826,10 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
   started by `~/.config/hypr/scripts/file-manager.sh`. To fix it the shell should use that script when it exists, or the owner
   picks a default file manager; ask which.
 
+- **Fixed 2026-12-29: the Mac tile in Settings brought up the original pill.** Since the rename of 2026-12-28 (`cfe05095`) it saved the style
+  as "yemi-shell"; the shell knows "mac" and falls back to the pill. `RosaPage.qml` was wrong while the patch script was right (the patch
+  counted as done). A style saved that way is put right at start-up (`migrate-names.sh`). `barpage.sh` now presses all three tiles.
+
 - **The open apps on the bar (2026-12-28), not checked:** a press on a real window (it would move the owner's windows and cursor), two
   windows of one app, several screens, Niri. The first bar's own strip now reads the same list; seen only through its load test.
 

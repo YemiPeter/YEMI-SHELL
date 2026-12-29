@@ -3308,7 +3308,7 @@ def rosaislandcard(s):
             Layout.fillWidth: true
             label: "Desktop style"
             hint: root.islandOn ? "Dynamic Island and Mac both show the Dynamic Mac Island" : "The Pill has no Dynamic Island: pick Dynamic Island or Mac to set it up"
-            // the Mac style is called Mac (the rebrand); the setting keeps "yemi-shell"
+            // the Mac style is called Mac, and saved as "mac"
             options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "mac", label: "Mac" }]
             current: ["pill", "island", "mac"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
             onPicked: key => QsSingletons.Flags.barStyle = key
@@ -5549,6 +5549,14 @@ def dashstill(s):
         s = s.replace(old, '(panel.geometryExpanded ? Easing.OutCubic:Easing.InOutCubic):Easing.OutCubic /* YEMI-Shell: still */')
     return s
 patch('rosa/overlays/IslandDashboard.qml', dashstill)
+
+# The Mac tile saved "yemi-shell", a name the shell does not know, so pressing it brought up the original pill (2026-12-29)
+def mactile(s):
+    s = s.replace('// the Mac style is called Mac (the rebrand); the setting keeps "yemi-shell"', '// the Mac style is called Mac, and saved as "mac"')
+    s = s.replace('{ key: "yemi-shell", label: "Mac" }', '{ key: "mac", label: "Mac" }').replace('["pill", "island", "yemi-shell"].indexOf', '["pill", "island", "mac"].indexOf')
+    assert '"yemi-shell"' not in s and '{ key: "mac", label: "Mac" }' in s, 'the Mac tile'
+    return s
+patch('ui/settings/pages/RosaPage.qml', mactile)
 
 # (kept last, so every change above is checked)
 if fails:

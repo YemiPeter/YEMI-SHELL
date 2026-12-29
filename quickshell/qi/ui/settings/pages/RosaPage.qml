@@ -31,9 +31,9 @@ ContentPage {
             Layout.fillWidth: true
             label: "Desktop style"
             hint: root.islandOn ? "Dynamic Island and Mac both show the Dynamic Mac Island" : "The Pill has no Dynamic Island: pick Dynamic Island or Mac to set it up"
-            // the Mac style is called Mac (the rebrand); the setting keeps "yemi-shell"
-            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "yemi-shell", label: "Mac" }]
-            current: ["pill", "island", "yemi-shell"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
+            // the Mac style is called Mac, and saved as "mac"
+            options: [{ key: "pill", label: "Pill" }, { key: "island", label: "Dynamic Island" }, { key: "mac", label: "Mac" }]
+            current: ["pill", "island", "mac"].indexOf(QsSingletons.Flags.barStyle) >= 0 ? QsSingletons.Flags.barStyle : "pill"
             onPicked: key => QsSingletons.Flags.barStyle = key
         }
     }

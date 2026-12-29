@@ -51,6 +51,8 @@ ShellRoot {
         tc.mouseClick(i, i.width / 2, i.height / 2) }
     function is(who, got, want) { if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(who + ": " + JSON.stringify(got) + ", not " + JSON.stringify(want)) }
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) for (var c of win.contentItem.children) if (c.radius === 18) c.grabToImage(r => r.saveToFile(s + "/" + n + ".png")) }
+    // a press on one of the desktop style tiles, by the word on it
+    function style(word) { var t = text(get("yemiBarStyle"), word); if (t) tc.mouseClick(t); else bad.push("no style tile " + word) }
     function sidebar() { return list.sidebar.filter(r => r.group === 0).map(r => r.title) }
 
     property bool was: false
@@ -117,7 +119,10 @@ ShellRoot {
         // ── the other desktop styles have no bar ──
         [20, () => { fl.barStyle = "island" }], [() => !list.page("menubar"), () => { is("no bar pages", ["menubar", "bar-controls", "bar-datetime", "bar-colours", "island-face"].filter(id => list.page(id)), []); is("the section alone", [sidebar(), list.firstSection], [["Dynamic Island"], ""]); win.navigate("island") }],
         [80, () => { is("the island's page there", win.route, "island"); is("no face", has("yemiFace"), false); is("no title", has("firstSection"), false) }], ["island-style"],
-        [20, () => { fl.barStyle = "mac" }], [() => !!list.page("menubar"), () => is("and back", sidebar(), ["Dynamic Island", "Menu Bar"])]])
+        // the tiles themselves, pressed: each saves the name the shell knows (Mac once saved "yemi-shell", and the pill came up)
+        [60, () => style("Pill")], [60, () => { is("the Pill tile", fl.barStyle, "pill"); style("Dynamic Island") }], [60, () => { is("the Dynamic Island tile", fl.barStyle, "island"); style("Mac") }],
+        [60, () => { is("the Mac tile", fl.barStyle, "mac"); is("the Mac tile is lit", get("yemiBarStyle").current, "mac") }],
+        [() => !!list.page("menubar"), () => is("and back", sidebar(), ["Dynamic Island", "Menu Bar"])]])
     property int step: 0
     property int waited: 0
     Timer { id: run; interval: 700; running: true; onTriggered: {

@@ -2,9 +2,10 @@
 // whole desktop, qi/yemi/YemiShellRoot.qml). Anything else (a typo, an old
 // flags.json, a missing key) falls back to the pill.
 // The Mac style was saved under this name until 2026-12-28 (scripts/migrate-names.sh renames it in flags.json).
-var OLD_MAC = "quick" + "intosh";
+// The Mac tile in Settings saved "yemi-shell" by mistake until 2026-12-29; the same script puts that right too.
+var OLD_MAC = ["quick" + "intosh", "yemi-shell"];
 function normalizeBarStyle(v) {
-    if (v === OLD_MAC) return "mac";
+    if (OLD_MAC.indexOf(v) >= 0) return "mac";
     return v === "island" || v === "mac" ? v : "pill";
 }
 

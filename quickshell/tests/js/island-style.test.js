@@ -8,6 +8,7 @@ test("normalizeBarStyle accepts the three styles and falls back to pill", () => 
     assert.equal(S.normalizeBarStyle("island"), "island");
     assert.equal(S.normalizeBarStyle("mac"), "mac");
     assert.equal(S.normalizeBarStyle("quick" + "intosh"), "mac");      // how it was saved until 2026-12-28
+    assert.equal(S.normalizeBarStyle("yemi-shell"), "mac");           // what the Mac tile in Settings saved by mistake, until 2026-12-29
     assert.equal(S.normalizeBarStyle("pill"), "pill");
     for (const v of [undefined, null, "", "Island", "notch", "YEMI SHELL", 1]) assert.equal(S.normalizeBarStyle(v), "pill");
 });
