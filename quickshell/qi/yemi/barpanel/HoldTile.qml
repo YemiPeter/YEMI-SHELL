@@ -32,10 +32,19 @@ Item {
     Keys.onPressed: e => { if (e.key !== Qt.Key_Space && e.key !== Qt.Key_Return) return; if (!e.isAutoRepeat) typed = true; e.accepted = true }
     Keys.onReleased: e => { if ((e.key === Qt.Key_Space || e.key === Qt.Key_Return) && !e.isAutoRepeat) { typed = false; e.accepted = true } }
     onHeldChanged: {
-        if (held) { sink.stop(); rise.duration = Math.max(1, C.HOLD_MS * (1 - level)); rise.start() }
-        else if (!full) { rise.stop(); sink.start() }
+        if (held) { sink.stop(); rise.duration = Math.max(1, C.HOLD_MS * (1 - level)); due = Date.now() + rise.duration; rise.start() }
+        else if (!full) { rise.stop(); rest.stop(); sink.start() }
     }
-    NumberAnimation { id: rise; target: h; property: "level"; to: 1; onFinished: if (h.held && h.level >= 1) { h.full = true; h.filled() } }
+    // On a busy computer an animation can run ahead of the clock (once full after 0.8 s): the hold is over when the time is, too.
+    property real due: 0
+    function reached() {
+        if (!held || level < 1) return;
+        const left = Math.min(C.HOLD_MS, due - Date.now());
+        if (left > 0) { rest.interval = left; rest.restart(); return }
+        full = true; filled();
+    }
+    Timer { id: rest; onTriggered: h.reached() }
+    NumberAnimation { id: rise; target: h; property: "level"; to: 1; onFinished: h.reached() }
     NumberAnimation { id: sink; target: h; property: "level"; to: 0; duration: 280; easing.type: Easing.OutCubic }
     ClippingRectangle {
         anchors.fill: parent; radius: 22; color: "transparent"
