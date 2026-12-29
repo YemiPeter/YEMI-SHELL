@@ -191,13 +191,17 @@ how it comes back).
 - The battery's words: the charger out says nothing, only the percentage. Above 20 % a level is news, in amber ("Half Battery"), once, and only when the
   battery came down to it. The levels are picked in Settings → Dynamic Island → Battery messages (`notchpower.js`: `LEVELS`, `speaks`).
 
-### Music (drawn 2026-12-29, waiting for the owner's yes; nothing built)
+### Music (drawn, approved and built 2026-12-29: `qi/yemi/notchtune`)
 
 - Small: the cover at the left (0.64 H), five bars in the cover's colour at the right, the middle empty. Paused: the bars lie down to dots.
 - It starts: the bot's two eyes become two of the bars, the cover rolls in from the left end like a record, and the island opens to its middle size
   for about 5 s: song, artist, two round keys (pause, next). Notch: the small row stays, the words and keys under it. Capsule: one row.
 - The next song: the new cover pushes the old one out, the names change, the bars take the new colour. It stops: the bars are the bot's eyes again.
-- To be decided by the owner: whether it opens for every new song or only when music starts; hover opens the middle size, a press the full player.
+- Claude's picks, for the owner to correct: it opens for every new song, once; not again for the same song, and not after a volume change, a battery
+  message or the dashboard. The pointer on it keeps it open. A press on a key does only that; a press anywhere else opens the dashboard as before.
+  Paused, the dots stay 6 s, then the bot is back. With a timer, a call or a recording on the island the music stays the circle beside it.
+- The bot looks excited for a second before it makes way (Settings → Bot, "Music plays"; it was excited 1 s and whistling 5 s).
+- Not decided: hover opens the middle size (now a press opens the dashboard and hover does nothing).
 
 ## The owner's to say
 

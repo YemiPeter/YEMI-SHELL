@@ -847,6 +847,12 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
 - **The open apps on the bar (2026-12-28), not checked:** a press on a real window (it would move the owner's windows and cursor), two
   windows of one app, several screens, Niri. The first bar's own strip now reads the same list; seen only through its load test.
 
+- **Two files missing in the live log (2026-12-29), nothing breaks:** "Cannot open /usr/share/icons/Humanity/devices/48/printer.svg", about 100
+  times at start (an app icon that is not on the computer; the launcher prepares icons in `modules/island/launcher/LauncherRoot.qml`), and the font
+  `qi/capture/assets/lucide.ttf` (the folder does not exist).
+
+- **Music on the island (2026-12-29), not checked:** a real player (names, covers and colours came from a pretend one), two players at once, a second screen.
+
 ## Next up
 - [ ] Finish the original plan: A to I are done; J and K are on hold for the owner's design. Hand-over notes for the next agent are in `AGENTS.md`
 - [ ] Then your redesigns and new features: see `docs/FEATURES.md` (4 bar designs, launcher from your repos, widgets, music panel as a widget, more pill features)

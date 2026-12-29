@@ -252,7 +252,6 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | When the battery speaks on the island | `batteryLevels`, `batteryOnPlug`, `batteryOnUnplug`, `batteryOnFull` | 80, 50, 30, 20, 10, 5 % (5 always); charger in, out, full (Settings → Dynamic Island → Battery messages) |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
-      | Resting island while music plays | `islandRestMusic` | clock, song, record, glow, small, off |
       | Resting island while a timer runs | `islandRestTimer` | ring, chip, liquid, tiles, off |
       | Timer's last 10 seconds pulse red | `islandRestTimerUrgent` | on, off |
       | Resting island while the stopwatch runs | `islandRestStopwatch` | ring, chip, tiles, off |
@@ -291,7 +290,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
          **Built 2026-12-26:** the time (four clocks: two-tone default, day, tiles,
          light; `Flags.islandRestClock`) and the battery on the right (`Flags.islandRestBattery`)
       2. Music playing. **Built 2026-12-26:** five faces (clock with a spinning disc (default), song with a still
-         cover, spinning record with a progress ring, glow (the album colour), small); `Flags.islandRestMusic`
+         cover, spinning record with a progress ring, glow (the album colour), small). **One design since 2026-12-29**
+         (docs/ISLAND-PILL.md, Music; `qi/yemi/notchtune`); the five are packed away
       3. Timer running. **Built 2026-12-26:** ring (default), chip (the clock stays), liquid (flat, with bubbles; the
          owner's 3D preview was too much for now), tiles; and the red pulse of the last 10 seconds. `Flags.islandRestTimer`,
          `Flags.islandRestTimerUrgent`
