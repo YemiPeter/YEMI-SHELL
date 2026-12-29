@@ -63,7 +63,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 ### From the flips (2026-12-29)
 
 - [ ] **A dip of 3 px as the dashboard opens, now and then (2026-12-29, cause not found).** On the small screen of `notchsize.sh` (1280 x 960) the width
-  went from 316 to 313 before it grew to 800, in 2 full runs with the computer very busy; in 9 more runs with every value recorded it did not come back.
+  went from 316 to 313 before it grew to 800, in 2 full runs with the computer very busy (a third time the same day on the large screen, 356 to 353; alone it passed); in 9 more runs with every value recorded it did not come back.
   The dashboard follows the island's own width until two of its frames have been shown, so whatever narrows the island in that moment shows on it.
   That test also fails in other places when the computer is overloaded (load above 20), before this change as well.
 - [x] **The capsule's body came after its own content (2026-12-29, fixed).** Whenever it grew or shrank, a pale strip stuck out at its right edge: the
