@@ -103,6 +103,22 @@ and made it 4 px higher; the pointer on it, a press and a failed command moved i
   differ in sparks, ripples and glow only.
 - In code: `islandstill` and `dashstill` in `qi/tools/qi-yemi.py`. Test: `notchsize.sh` looks at the outline on every frame.
 
+## The small bot (built 2026-12-29)
+
+The owner's picture (Halo: a small face at the left end, five dots or sound bars at the right): "that's how I want the bot on the notch to
+look like"; the large face in the middle goes. On the capsule: "we're not putting it on the left and right side". And: "you do not need to put
+the blush on everything ... when it's smiling", the rest is eyes and mouth.
+
+- **Notch:** the bot at the left end (21 x 15), five dots at the right (28 wide), the middle free. The dots become bars that follow the
+  sound for as long as the face shows while music plays; then the music look comes, as before.
+- **Capsule:** the bot alone, in the middle, no dots.
+- `qi/yemi/notchbot/`: `bot.js` (the drawing, measured on the picture; its test `notchbot.test.js`), `BotFace`, `SoundDots`, `ClosedBot`.
+  The names of the 28 expressions, the scripts and when it shows are still the face's own (`qi/yemi/notchface/faces.js`). "Calm" and "Happy" are
+  the picture's two faces; the other 26 are drawn after them. Blush: happy, excited, cheeky, in love, kiss, flirty, starstruck.
+- Settings, Face still shows the large line drawings. To change once the owner has settled the bot.
+- **Open, the owner's rules needed:** the bot on the capsule comes up only at certain times ("a smart thing", "some rules and some logic behind
+  it so that it won't distract" from what else goes on there).
+
 ## The owner's to say
 
 - Which states, and in what order. Replace the present faces, or one more look beside them.

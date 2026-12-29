@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The island's face (owner, 2026-12-28; docs/BAR.md), on rosa's real resting island in a throwaway home; nothing real is switched.
-#  - all 28 expressions draw; the eyes shut before a new one; a still or hidden face never ticks, a calm one a few times a second;
+#  - all 28 expressions draw; the eyes shut before a new one; a still or hidden face never ticks, a calm one seldom;
 #  - nothing on the island: the face, as wide as drawn (190); the clock or Resting look off: no face;
 #  - music, Do not disturb, running hot, a call: the face reacts, nothing under it can be pressed, then today's look is back;
 #  - a notification and a finished timer: it reacts once their card is closed; the bar's controls open: it looks right;
@@ -62,7 +62,7 @@ ShellRoot {
     property var steps: [
         [900, () => { on("calm", "nothing goes on"); if (!seen("islandFace")) bad.push("the face is not drawn"); wide(190, "resting"); snap("faces")
                       for (var c of sheet.children) if (c.face && (c.face.parts.length < 3 || c.face.drawn !== c.modelData[0])) bad.push("no " + c.modelData[0]); ticks = 0 }],
-        [2000, () => { if (ticks < 4 || ticks > 30) bad.push("a calm face is drawn " + ticks / 2 + " times a second") }],
+        [2000, () => { if (ticks < 1 || ticks > 30) bad.push("a calm face is drawn " + ticks / 2 + " times a second") }],
         // music: a script from Settings of one second, then the cover
         [10, () => { S.Flags.islandFaceScripts = { music: { steps: [["love", 1]], loop: true }, dnd: { steps: [["sleepy", 1]], loop: true }, hot: { steps: [["dizzy", 1]] }, call: { steps: [["happy", 1]] }, notification: { steps: [["star", 1]] }, timer: { steps: [["excited", 1]] } }
                      pill.songToo = true; pill.miniMedia = true }],

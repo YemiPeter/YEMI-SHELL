@@ -448,6 +448,8 @@ Resting island:
   message or the volume it goes back to it. Settings, Dynamic Island: change Capsule to Notch and back.
 - [ ] 19. It stands still (docs/ISLAND-PILL.md). Open a terminal, change workspace, rest the pointer on it, press it: the notch does not
   bounce, swell or lean. Open and close the dashboard: straight to its size and back.
+- [ ] 20. The small bot (docs/ISLAND-PILL.md). Notch: small at the left, five dots at the right, nothing in the middle; play a song: the dots
+  become bars that follow it. Capsule: the bot alone in the middle. Only smiling faces blush.
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.

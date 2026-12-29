@@ -26,6 +26,7 @@ import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 import "../../yemi/notchface" as NotchFace
 import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
+import "../../yemi/notchbot" as NotchBot
 
 Item {
     id: pill
@@ -472,11 +473,13 @@ Item {
             }
         }
 
-        NotchFace.FaceView {   // YEMI-Shell: face
+        NotchBot.ClosedBot {   // YEMI-Shell: face; YEMI-Shell: bot
             id: islandFace
             objectName: "islandFace"
             anchors.centerIn: parent
-            width: 88; height: 30
+            width: pill.fixedSize ? pill.fixedSize.w : pill.width; height: pill.height
+            notch: !!pill.fixedSize && pill.fixedSize.top > 0
+            music: pill.songToo
             mood: facePlayer.mood
             moving: Native.ShellMotion.motionScale > 0 && !pill.userIdle && !Stage.gaming && !!pill.Window.window?.visible
             opacity: pill.faceUp ? 1 : 0

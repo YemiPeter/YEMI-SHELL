@@ -5558,6 +5558,29 @@ def mactile(s):
     return s
 patch('ui/settings/pages/RosaPage.qml', mactile)
 
+# ── the small bot (owner, 2026-12-29, their picture; qi/yemi/notchbot) ──
+# In place of the large face in the middle. The notch: a small one at the left end and five dots (sound bars) at the right, the middle
+# free. The capsule: the small one alone, in the middle.
+def rosabot(s):
+    s = add_import(s, 'import "../../yemi/notchbot" as NotchBot')
+    if 'YEMI-Shell: bot' in s: return s
+    old = '''        NotchFace.FaceView {   // YEMI-Shell: face
+            id: islandFace
+            objectName: "islandFace"
+            anchors.centerIn: parent
+            width: 88; height: 30
+'''
+    assert s.count(old) == 1, 'bot'
+    return s.replace(old, '''        NotchBot.ClosedBot {   // YEMI-Shell: face; YEMI-Shell: bot
+            id: islandFace
+            objectName: "islandFace"
+            anchors.centerIn: parent
+            width: pill.fixedSize ? pill.fixedSize.w : pill.width; height: pill.height
+            notch: !!pill.fixedSize && pill.fixedSize.top > 0
+            music: pill.songToo
+''')
+patch('rosa/overlays/IslandPill.qml', rosabot)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)
