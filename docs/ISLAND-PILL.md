@@ -1,6 +1,6 @@
 # The small island: how the owner's pictures are laid out (2026-12-29)
 
-A study, not a decision. The owner sent 16 pictures and asked: "study this designs properly and the way things are layout on the pill
+A study, not a decision. The owner sent 16 pictures, then 8 more ("I'm not done I said understand the design"; more may come), and asked: "study this designs properly and the way things are layout on the pill
 and notch". Nothing is built from this until the owner says which state and how. Measured on the pictures; H = the height of the small pill
 (ours: 36 px, `bar/bar.js` HEIGHT), so 0.3 H is about 11 px for us.
 
@@ -25,6 +25,27 @@ and notch". Nothing is built from this until the owner says which state and how.
 7. **Two at once:** the main one keeps the pill, the other gets a round bubble as high as the pill, 0.2 H to its right, with only its icon.
 8. The pill is pure black. On a black background it gets a thin grey outline.
 
+### What the second set adds (8 pictures, same day)
+
+9. **Three steps, one content:** small, **hover** = the middle size, **click** = the full panel (Needt). The same ring, name and keys are in the
+   middle size and the panel, so it grows and is never another thing. In the panel: tabs top left, the song as a small chip top right, one raised
+   tile for what is running now, the rest a plain list on black.
+10. **A bubble on each side:** one left, one right of the pill, 0.15-0.2 H away. A bubble is round for an icon or ring, a little wider
+    (1.23 H) for a cover. The mic or camera dot is its own tiny bubble (about 0.33 H), outside on the right, never in the pill.
+11. **Another way to open a floating pill:** the pill stays and a separate card comes under it, the same width, with a small gap (calendar
+    under the time, weather under "Clear 18"). Music and calls grow instead: the pill becomes the card.
+12. **The left thing stays, the right one tells the news:** the same earbuds on the left, on the right a battery ring, a person, or a blue
+    "bring it back" key.
+13. **Both ends may hold a pair**, an icon with its number close together (heart 87, drop 7.2, GC 92), at most 1.0-1.1 H wide. Mirrored: GC 92 |
+    85 MT, the numbers inside, the names outside.
+14. **Numbers are as short as they can be:** 15s, 45m, 1h, 3m, Lap 5. The unit is small, raised beside the number (1.8 MI) or under it (300 FT).
+15. **The icon may sit in a filled capsule** of the activity's colour (package: 0.94 x 0.66 H), white inside.
+16. **The outline on black takes the activity's colour**, dim (green in a call), not always grey.
+17. **A call:** phone and how long on the left, the voices' wave on the right (1.0 H wide), green in one picture, yellow in the other; it looks
+    like a colour for each speaker, which the pictures cannot prove.
+18. **Something alive may live there:** the little cat sits low (its middle at 0.62 H) on the left, as if on the pill's floor.
+19. The pill's width follows its content a little (4.6-6.4 H), the longest for a call.
+
 ## The island today, beside that
 
 - The resting faces (`notchrest/*Face.qml`) are one centred row with 11-16 px between things: icon, number and name together, and often the
@@ -39,6 +60,7 @@ and notch". Nothing is built from this until the owner says which state and how.
 ## The owner's to say
 
 - Which states, and in what order. Replace the present faces, or one more look beside them.
-- Whether the middle size comes on hover, on a press, or both, and what then opens the dashboard.
+- Whether hover is the middle size and a click the dashboard, as in Needt (picture 24).
+- Whether a floating pill grows into the card, or stays with a card under it (both are in the pictures).
 - Black, or the wallpaper's tint as now. The clock on running activities, or not. The face on the empty middle, or not.
 - Lifted cards inside the island as now, or the pill itself as the card.
