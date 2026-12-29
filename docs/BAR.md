@@ -154,7 +154,7 @@ style) keeps everything exactly as it is. Each step is shown to the owner before
 - [x] 3. The bell, its own button 3 px left of the date: pops up and rings in the same moment as the island's preview, with the number 1, 2,
       3; gone when all are read. Do not disturb: no ringing. The island's own waiting symbol stays off on the Mac style.
 - [x] 4. The Bluetooth card: a search button that shows it is looking, Forget (pressed twice), all devices by scrolling. Done 2026-12-29, and the Wi-Fi card with it (owner: "Not just Bluetooth card, especially Wi-Fi also").
-- [ ] 5. The small button beside the battery opens a Power card ("like the island-powered cards, but way better"); a Settings button
+- [ ] 5. The small button beside the battery opens a Power card ("like the island-powered cards, but way better"); a Settings button Drawn 2026-12-29 on the board (three designs: Orb, Tiles, Slide; the two keys beside a narrower battery); the owner picks, nothing is built yet.
       stands beside it. On both pages.
 - [ ] 6. One board for the bell and the date: "Calendar at the top, the notification stacks at the bottom. That's how it's gonna be."
       The date then no longer opens the island's Calendar.
