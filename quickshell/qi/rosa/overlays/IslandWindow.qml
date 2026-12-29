@@ -21,6 +21,7 @@ import "../../yemi/notchrest/notchrest.js" as NotchRestJs
 import Quickshell.Services.UPower as RestUP
 import "../../yemi/bar/bar.js" as BarSize // YEMI-Shell: the bar's size
 import "../../yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size
+import "../../yemi/notchflip" as NotchFlip
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -155,7 +156,7 @@ PanelWindow {
     // YEMI-Shell: tell the shelf whether the dashboard is open (yemi/RosaBridge toggles it)
     Connections { target: win; function onDashboardRequestedChanged() { if (win.lead) NativeSettings.ShelfState.yemiDashboardOpen = win.dashboardRequested } }
     property bool dashboardCover:false
-    function openHomeFromLow(){QsSvc.PowerAlerts.hideAwhile();collapseActivity();dashboardRequested=true;NativeSettings.ShelfState.reveal(0)}
+    function openHomeFromLow(){if(hub.kind==="low")QsSvc.PowerAlerts.hideAwhile();hub.dismiss();collapseActivity();dashboardRequested=true;NativeSettings.ShelfState.reveal(0)}
     function collapseActivity(){force.stop();windupHold.stop();win.forced=false;win.hub.mediaBig=false;win.hub.voicePeek=false;win.hub.pinned=false;win.hushed=true;win.opened=false}
     onDashboardRequestedChanged:{
         if(dashboardRequested && !IslandConfig.s("dashboardEnabled")){dashboardRequested=false;return}
@@ -219,7 +220,7 @@ PanelWindow {
         // YEMI-Shell: meeting tap: the meeting flash joins the meeting
         if(hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
-        if(hub.kind==="low"){openHomeFromLow();return} // YEMI-Shell: low battery tap
+        if(win.flipKind!==""){openHomeFromLow();return} // YEMI-Shell: low battery tap; the charger too
         if(win.restMeeting && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return} // YEMI-Shell: the meeting face joins
         if(win.restWaiting && IslandConfig.s("dashboardEnabled")){dashboardRequested=true;NativeSettings.ShelfState.reveal(4);return} // YEMI-Shell: the waiting face opens the Notifications page
         // YEMI-Shell: two at once: a press opens Home, or what finished a moment ago
@@ -270,7 +271,6 @@ PanelWindow {
         win.hub.kind === "notif" || win.hub.kind === "alarm"
         || win.hub.kind === "remind"
         || win.hub.kind === "peri" // YEMI-Shell: bt: the Bluetooth strip stays small
-        || win.hub.kind === "low" // YEMI-Shell: power: only the low card goes big
         // YEMI-Shell: net: the Wi-Fi strip stays small
         || (win.hub.kind === "clip" && win.hub.clipImage !== "")
         || win.hub.kind === "shot"
@@ -385,9 +385,9 @@ PanelWindow {
     readonly property bool asking: win.jarvis && Jarvis.state === "askpass"
 
     readonly property bool wide:
-        !(VoiceCalls.incoming && !VoiceCalls.showIncoming) &&
+        !(VoiceCalls.incoming && !VoiceCalls.showIncoming) && win.flipKind === "" &&
         win.wideKind !== "" && !win.seeking && !win.dashboardCover
-        && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide"))) || win.hub.pinned || (win.hub.kind === "low" && QsSvc.PowerAlerts.critical) || win.forced || win.hub.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
+        && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide"))) || win.hub.pinned || win.forced || win.hub.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
             || win.big
             || win.ringing
             || win.jarvis
@@ -464,6 +464,9 @@ PanelWindow {
     // YEMI-Shell: pop-ups grey
     // YEMI-Shell: size: the closed island
     readonly property var closedSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "small", win.modelData.height)
+    // YEMI-Shell: flip: what flips in on the closed island ("" nothing), and the size it grows to
+    readonly property string flipKind: win.hub.kind === "power" || win.hub.kind === "low" ? win.hub.kind : ""
+    readonly property var middleSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "mid", win.modelData.height)
     readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
     // YEMI-Shell: music glow: the resting island takes the album colour while a song plays (Flags.islandRestMusic "glow")
     // YEMI-Shell: music tall: the resting island grows while a song plays
@@ -622,7 +625,7 @@ PanelWindow {
         response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
         damping: 1 // YEMI-Shell: still
-        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message, pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
+        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message && win.flipKind === "", pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
         epsilon: 0.25
         Component.onCompleted: pillWidth.land()
     }
@@ -650,7 +653,6 @@ PanelWindow {
         epsilon: 0.25
         target: pill.newEvent ? Math.max(64, body.want + 24) /* YEMI-Shell: events */ :win.big ? IslandConfig.s("mediaBigHeight")
               : win.wideKind === "osd" ? 58
-              : win.wideKind === "low" ? 68
               : win.wideKind === "voice" ? Math.max(88, body.want + 20)
               : win.wideKind === "shot" ? Math.max(100, body.want + 24)
               : win.wideKind === "media" ? IslandConfig.s("mediaHeight")
@@ -667,7 +669,7 @@ PanelWindow {
         response: win.bigMotion ? 0.32 : 0.28
         damping: 1 // YEMI-Shell: still
         epsilon: 0.25
-        target: pill.newEvent ? (body.wantW > 0 ? body.wantW : 320):win.wideKind === "notif" ? (body.wantW > 0 ? body.wantW : body.guessW) + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "low" ? 330 : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
+        target: pill.newEvent ? (body.wantW > 0 ? body.wantW : 320):win.wideKind === "notif" ? (body.wantW > 0 ? body.wantW : body.guessW) + 24 /* YEMI-Shell: notif pop */ : win.wideKind === "osd" ? 240 /* YEMI-Shell: osd strip size */ : win.wideKind === "shot" ? Math.max(500, IslandConfig.s("wideWidth")) : win.wideKind === "voice" ? IslandConfig.s("voiceCardWidth") : win.big ? IslandConfig.s("mediaBigWidth") : IslandConfig.s("wideWidth")
         Component.onCompleted: wideSpan.land()
     }
 
@@ -1751,9 +1753,9 @@ PanelWindow {
             id: surface
 
             readonly property real bareW:
-                Motion.mix(pillWidth.value, wideSpan.value, morph.value)
+                Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow)
             readonly property real bareH:
-                Motion.mix(stage.pillH, wideTall.value, morph.value)
+                Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow)
             readonly property real seekW:
                 Motion.mix(surface.bareW, IslandBus.searchW, seek.value)
             readonly property real seekH:
@@ -1766,7 +1768,7 @@ PanelWindow {
             height: Math.round(Motion.mix(surface.seekH,
                                           Motion.isleDozeSize, surface.dot))
 
-            readonly property real corner: NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, surface.ownCorner, Math.max(morph.value, seek.value)) // YEMI-Shell: size
+            readonly property real corner: NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, flip.up && win.attachedNotch ? win.middleSize.r : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? flip.grow : 0)) // YEMI-Shell: size
             readonly property real ownCorner:
                 pill.newEvent ? (win.wide ? Math.min(30,surface.height/2):surface.height/2):win.wideKind==="voice" ? surface.height/2 : Math.min(IslandConfig.s("radius"), surface.height / 2)
 
@@ -1929,7 +1931,7 @@ PanelWindow {
                 }
                 onTapped: (eventPoint, button) => {
                     if(handledPress)return
-                    if(win.hub.kind==="low"){if(!QsSvc.PowerAlerts.overSaver(eventPoint.scenePosition))win.openHomeFromLow();return} // YEMI-Shell: low battery tap
+                    if(win.hub.kind==="low"){win.openHomeFromLow();return} // YEMI-Shell: low battery tap
                     if(win.hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
                     if(win.hub.kind==="tray"){win.dashboardRequested=true;NativeSettings.ShelfState.reveal(6);return}
                     if (win.wide) {
@@ -2409,10 +2411,10 @@ PanelWindow {
                         const k = Math.max(0, Math.min(1, (0.32 - morph.value) / 0.28));
                         return k * k * (3 - 2 * k);
                     }
-                    opacity: win.bigMotion && !win.seeking ? pill.bigFade
+                    opacity: flip.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade
                            : win.wide || win.seeking ? 0 : 1
                     scale: win.wide || win.seeking ? 0.92 : 1
-                    visible: !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
+                    visible: !flip.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 
                     transform: Translate {
                         y: win.wide || win.seeking ? -7 : 0
@@ -2453,6 +2455,22 @@ PanelWindow {
                             }
                         }
                     }
+                }
+
+                NotchFlip.FlipMessage {
+                    id: flip
+                    objectName: "flipMessage"
+                    anchors.fill: parent
+                    kind: win.flipKind
+                    demo: win.hub.demo.power || null
+                    ready: win.visible && win.presentationWanted && win.presentationProgress > 0.98 && idleVisibility.progress > 0.98 && birth.value > 0.98
+                    busy: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover || (pill.message && win.flipKind === "")
+                    notch: win.attachedNotch
+                    h: win.closedSize.h
+                    still: NativeSettings.ShellMotion.motionScale === 0
+                    rest: pill.closedBot
+                    restShown: pill.faceUp
+                    stage: win.bodyColor
                 }
 
                 IslandSearch {

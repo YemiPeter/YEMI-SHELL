@@ -9,7 +9,6 @@ import "cards"
 import "../reusables"
 import qs.qi.rosa.services
 import "../../yemi/notchosd" as NotchOsd
-import "../../yemi/notchpower" as NotchPower
 import "../../yemi/notchnotifpop" as NotchNotifPop
 import "../../yemi/notchnotifpop/notifpop.js" as NotifPopJs
 import "../../yemi/notchevents" as NotchEvents
@@ -227,7 +226,7 @@ Item {
             case "jarvis": return jarvisCard;
             // YEMI-Shell: bt: no Bluetooth card (the strip in the small pill)
             case "peri":   return periCard;
-            case "low":    return lowCard; // YEMI-Shell: power: the low card
+            // YEMI-Shell: power, YEMI-Shell: flip: no battery card, it is on the closed island (yemi/notchflip)
             // YEMI-Shell: net: no Wi-Fi or VPN card (the strip in the small pill)
             case "print":  return printCard;
             case "clip":   return clipCard;
@@ -288,7 +287,6 @@ Item {
         id: periCard
         PeriCard { demo: body.demo; glyph: body.glyph; headline: body.headline }
     }
-    Component { id: lowCard;    NotchPower.LowCard {} }
     Component { id: printCard;  PrintCard  { tint: body.tint; demo: body.demo } }
     Component {
         id: cmdCard

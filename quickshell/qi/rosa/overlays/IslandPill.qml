@@ -12,7 +12,6 @@ import "../reusables"
 import qs.qi.rosa.services
 import qs.qi.services as Native
 import "../../yemi/notchosd" as NotchOsd
-import "../../yemi/notchpower" as NotchPower
 import "../../yemi/notchbt" as NotchBt
 import "../../yemi/notchbt/notchbt.js" as NotchBtJs
 import qs.services as QsSvcBt
@@ -153,6 +152,7 @@ Item {
     readonly property bool message: pill.flashing || pill.netHeld || pill.newEvent || pill.kind === "voice"
     property string faceSide: ""             // "right" while the bar's controls are open on this screen
     readonly property bool faceUp: facePlayer.shown
+    property alias closedBot: islandFace      // YEMI-Shell: flip (in place of the YEMI-Shell: power strip room): a message starts from it, and comes back to it
     readonly property real faceRoom: BarSize.ISLAND - (pill.compactMedia ? 14 : 50)     // what the island adds around it
     readonly property bool timerRings: Timers.items.some(t => t.ringing && t.id !== "native-alarm")
     onTimerRingsChanged: if (!pill.timerRings) facePlayer.ask("timer")
@@ -294,8 +294,6 @@ Item {
             return 196;
         if (pill.flashKind === "bt") // YEMI-Shell: bt strip: the device strip's width
             return NotchBtJs.stripWidth(QsSvcBt.BtEvents.last) - 24;
-        if (pill.flashKind === "power") // YEMI-Shell: power strip room
-            return 172;
         let w;
         if (pill.deskFlash) {
             w = pill.desksW + 20 + pill.deskNumW;
@@ -445,20 +443,6 @@ Item {
             }
         }
 
-        Item {   // YEMI-Shell: power strip: the split notch, revealed as the island widens
-            anchors.fill: parent
-            clip: true
-            visible: powerStrip.opacity > 0.01
-            NotchPower.PowerStrip {
-                id: powerStrip
-                anchors.centerIn: parent
-                width: 174; height: parent.height
-                active: pill.flashKind === "power"
-                opacity: active && pill.width > 110 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            }
-        }
-
         Item {   // YEMI-Shell: osd smooth: the island reveals the strip as it widens
             anchors.fill: parent
             clip: true
@@ -490,7 +474,7 @@ Item {
             scale: pill.fixedSize && !pill.message ? NotchSize.fit(pill.fixedSize, pill.coreW) : 1 // YEMI-Shell: size
             opacity: pill.faceUp ? 0 : 1 // YEMI-Shell: face
             Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 140 : 220 } }
-            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && powerStrip.opacity < 0.02 && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean
+            visible:pill.kind !== "voice" && !pill.osdFlash && steps.opacity < 0.02 && pill.flashKind !== "power" && pill.flashKind !== "low" && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             width: pill.coreW

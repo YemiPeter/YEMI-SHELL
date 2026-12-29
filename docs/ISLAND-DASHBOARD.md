@@ -257,6 +257,7 @@ open as their own lifted card and the artwork card steps aside for them; nothing
 one card. Sizes in `notchmusic.js` (IN, GAP, ART, CTRL_W): about 520 x 186 playing.
 
 ## Pop-ups in the one design (owner, 2026-12-25, look A "grey strip")
+(Charging and low battery left this on 2026-12-29: they flip in on the closed island, docs/ISLAND-PILL.md.)
 While volume / brightness, charging, low battery, Bluetooth, Wi-Fi or VPN show, the notch turns the island's
 grey (fading from black as it grows; patch `rosapopgrey`, `IslandWindow.liftPop`). Their icons sit on raised
 round keys (`notchwidgets/IconKey.qml`): filled with the wallpaper's colour for volume and Bluetooth, teal for

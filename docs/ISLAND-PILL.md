@@ -141,14 +141,32 @@ how it comes back).
    In H, the notch: small battery 0.84 x 0.41 at 0.43 from the left; large 1.64 x 0.90, its middle at 1.80; words at 2.62, sizes 0.42 and 0.34; numbers
    0.44 and 0.69, ending 0.46 from the right. The capsule: battery at 0.78, words at 2.95, the number ends 0.86 from the right.
 4. **How it gets there: a flip**, round the middle where the notch rests, while it grows; "or we could make just the bot flip on the left and
-   percentage drops in as soon as the notch or the capsule expand". The capsule is smaller: adjusted slightly. Three previews shown, none
-   built, the owner picks: (1) the island turns round like a door, (2) it flips over downwards, hinged at the screen's edge, (3) only the bot
+   percentage drops in as soon as the notch or the capsule expand". The capsule is smaller: adjusted slightly. Three previews shown: (1) the island turns round like a door, (2) it flips over downwards, hinged at the screen's edge, (3) only the bot
    rolls to the left, turns over and is the battery, and the number drops in. Afterwards it shrinks to the small row for a second, and the bot is back.
 
    The owner's answer (2026-12-29): "I love the last one way better, but my flip wasn't the one you did, I don't mean the entire notch or pill to
    flip ... the flip kind but the notch is still where it is". So: **the outline never turns, it only grows; what is inside flips.** Way 3 is the
-   base. Four more previews shown, none built: (A) way 3, with the words and numbers turning over in their places instead of dropping, (B) the
+   base. Four more previews shown: (A) way 3, with the words and numbers turning over in their places instead of dropping, (B) the
    inside turns over like a card, (C) it folds at the middle like a flip clock, (D) it rolls up like a drum.
+
+5. **All four, at random** (the owner, 2026-12-29: "All 4 of them are perfect, build it and we add a script that makes them display on random, hope
+   that won't be too much for the shell ... That's how we design some of the rest notification"). **Built** (`quickshell/qi/yemi/notchflip/`; the
+   window through the patches `flips`, `rosaflippill`, `rosaflipwindow` at the end of `qi-yemi.py`):
+   - `flip.js`: the times, and `pick`: any of the four but never the same twice in a row; two screens show the same one.
+   - `FlipMessage.qml`: when it comes and goes. Only the picked flip is made (`FlipRoll`, `FlipCard`, `FlipClock`, `FlipDrum`) and thrown away
+     afterwards; nothing runs while it stands still. `FlipSay` is the message's side, `FlipBot` the bot's. A message is plain data (title, line under
+     it, number, level, tone, the bot's mood: `notchpower.js` `message`), so the next notifications can use the same four flips.
+   - Measured (2026-12-29, the real island on an invisible screen): the memory went up by about 10 MB with the first message and stayed there over
+     eight, all four flips among them; the processor does about 13 % of one core more while a message is there, nothing afterwards.
+   - The charger going in and the low battery (20, 10, 5 %) show on the island in the Mac style too; unplugged and full only the bar says there.
+     The bar's button goes on saying all of it, so for these two both speak. 5 % stays until the charger is in, and lets a volume change or a
+     notification by; plugged in while it warns, it turns green where it is. A press opens Home, and hides 5 % for a minute.
+   - If something else was on the island (music, a clock), that is what comes back, not the bot. No movement (Reduce motion, Game mode): it is there at once.
+   - Mine, to be confirmed: charging is there 3.3 s, 20 % 4 s, 10 % 6 s; the small row stays a second; the bot is excited for the charger, uneasy
+     for a low battery, glad when it is back; the words "Full in 1 h 5 min", "Plug in soon", at 5 % "Plug in now".
+   - The Saver key of the old card is not in the owner's picture, so it left the island with the card (`quickshell/attic/old-battery-card`): power
+     saver still comes on by itself 30 s after an ignored 10 % or 5 % warning, and it is on the bar's Battery card.
+   - The blanket (rule 1) is not used here: the flip takes its place. Kept as an idea for another message.
 
 ## The owner's to say
 

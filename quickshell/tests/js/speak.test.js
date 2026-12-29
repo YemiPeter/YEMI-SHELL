@@ -48,6 +48,6 @@ test("many at once: a few are said, the first and the newest among them", () => 
     assert.strictEqual(l.length, S.MOST); assert.strictEqual(l[0].name, "D0"); assert.strictEqual(l[l.length - 1].name, "D8");
 });
 test("the island leaves it to the bar only where the bar can say it", () => {
-    for (const k of ["bt", "net", "power", "low"]) { assert.strictEqual(S.quiet(k, "mac", true, true), true); for (const s of ["island", "pill"]) assert.strictEqual(S.quiet(k, s, true, true), false); assert.strictEqual(S.quiet(k, "mac", false, true), false); }
-    assert.deepStrictEqual(["bt", "net", "power", "low"].map(k => S.quiet(k, "mac", true, false)), [true, true, true, false]);
+    for (const k of ["bt", "net", "power"]) assert.deepStrictEqual([S.quiet(k, "mac", true), S.quiet(k, "island", true), S.quiet(k, "pill", true), S.quiet(k, "mac", false)], [true, false, false, false]);
+    assert.strictEqual(S.quiet("low", "mac", true), false);       // a low battery: both say it
 });

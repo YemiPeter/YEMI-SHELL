@@ -179,9 +179,8 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       Amp, Codex, Gemini, and any added later), so the user chooses which agent sits on Home instead of always
       Claude. The pieces exist: `notchai.js` `agentCard()` gives one agent's numbers, `chips()` lists the agents on
       the machine. Today the Home Claude card only opens the AI page on Claude.
-- [ ] **Revisit (owner, 2026-12-25): low battery card tap.** A tap on the island away from the Saver key hid
-      the card, but Home showed about 3 s later. Test again: one tap, does Home open at once? (Safety net and
-      Saver key are done and confirmed; details in `docs/NOT-DONE.md`.)
+- [ ] **Revisit (owner, 2026-12-25): low battery tap.** A tap hid the old card, but Home showed about 3 s later. The card is gone
+      (2026-12-29, it flips in now, without a Saver key). Test again: one tap, does Home open at once?
 - [x] Music: long titles scroll (on hover) and more than 4 speakers scroll (both were already built); switch
       between players (2026-12-26: a pill left of the controls when two or more players are open)
 - [ ] Music: tiny music view in the closed notch; word-by-word karaoke lyrics
@@ -243,6 +242,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | A pill behind the bar's controls | `barBackground` | on, off (Settings → Menu Bar → Background) |
       | The number inside the bar's battery | `barBatteryPercent` | on, off (Settings → Menu Bar → Battery percentage) |
       | Who says the quick messages: Wi-Fi, Bluetooth, charger, low battery (Mac style; **asked for by the owner on 2026-12-29, not built yet**) | (none yet) | the bar's controls button, the island |
+      | How a message flips in on the closed island (charging, low battery; more to come) | (none yet: always at random, as the owner asked) | at random, the bot rolls, card, flip clock, drum |
       | The open apps on the bar's left side | `barAppIcons` | on, off (Settings → Menu Bar → Open apps) |
       | The app in use shows its name there | `barAppName` | on, off (Settings → Menu Bar → App name) |
       | The controls panel's buttons | `barControlsAnimated` | animated, simple (Settings → Menu Bar → Animated buttons) |
@@ -419,6 +419,7 @@ Resting island:
 - [ ] 4. Stopwatch. Start, pause, past one hour.
 - [ ] 5. Pomodoro. Focus, break, paused, the round dots.
 - [ ] 6. Meeting soon. Needs a real calendar event with a Meet or Zoom link. **Never seen live.**
+- [ ] The flips (2026-12-29): plug in and out a few times, a different one each time; low battery at 20, 10 and 5 %; a press opens Home.
 - [ ] 7. Charging and full. Plug in. **Never seen live**, the liquid (redrawn 2026-12-26) above all.
 - [ ] 8. Low battery. On battery at 20 % and at 10 %. **Never seen live.**
 - [ ] 9. Running hot. Pretend heat for 20 s: `call rosaIsland heat 86` (amber), `heat 97` (red); then a real hot moment.

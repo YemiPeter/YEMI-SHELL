@@ -56,9 +56,9 @@ function add(list, item) {
     return out;
 }
 
-// Does the bar say this, so that the island need not? Only in the Mac style and with the button there. A low battery must be seen:
-// if no bar can be (hidden, full screen), the island says it after all. kind: the island's own ("bt", "net", "power", "low").
-function quiet(kind, style, button, seen) { return style === "mac" && button && (kind !== "low" || seen); }
+// Does the bar say this, so that the island need not? Only in the Mac style and with the button there. Never a low battery: the island says
+// it too, "just for attention sake" (owner, 2026-12-29), and the charger going in (IslandSources). kind: "bt", "net", "power", "low".
+function quiet(kind, style, button) { return style === "mac" && button && kind !== "low"; }
 
 // A low battery waits until it can be read. While the controls are open they show the rest themselves.
 function urgent(x) { return x.rank >= 3; }

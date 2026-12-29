@@ -60,6 +60,13 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the flips (2026-12-29)
+
+- [ ] **The live shell works all the time (2026-12-29, not looked into yet).** With nothing going on it took about 14 % of one core on average over
+  2.5 hours, and between 45 and 65 % while another program kept the computer busy (`top -H`: half drawing, half the shell itself). The bot is about
+  1 % of it. The island alone, at rest on an invisible screen, takes 13 %. Something redraws without need: find which window and why.
+- [ ] The charging and low battery messages were never seen with a real battery running low, nor over a full-screen app.
+
 ### From the exact size of the island (2026-12-29)
 
 - [x] **Tests on an invisible screen were killed when the computer was busy (2026-12-29, fixed).** KWin has the right to run at real-time

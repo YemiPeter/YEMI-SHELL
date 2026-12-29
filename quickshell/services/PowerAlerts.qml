@@ -1,8 +1,9 @@
 pragma Singleton
 // YEMI-Shell: the island's power displays (owner, 2026-12-24). The battery as the island shows it, and
-// when to speak: plugged in or unplugged and fully charged (plugChanged, fullyCharged: the split notch),
-// and the low warnings at 20, 10 and 5 % (warn(step): the low card), once each on the way down. At 5 %
-// `critical` holds the card until the laptop is plugged in, unless hidden for a minute (hideAwhile()).
+// when to speak: plugged in or unplugged and fully charged (plugChanged, fullyCharged),
+// and the low warnings at 20, 10 and 5 % (warn(step)), once each on the way down. At 5 %
+// `critical` holds the message until the laptop is plugged in, unless hidden for a minute (hideAwhile()).
+// What the island says: message(kind); how it comes: qi/yemi/notchflip.
 // Logic in qi/yemi/notchpower/notchpower.js.
 //   qs ipc call powerAlerts fake <pct> <plugged>   pretend (for checks): pct 0..100, plugged 0 or 1
 //   qs ipc call powerAlerts real                    back to the real battery
@@ -26,13 +27,17 @@ Singleton {
                                  : (root.dev !== null && root.dev.state === UPowerDeviceState.FullyCharged)
     readonly property bool charging: root.plugged && !root.full
     readonly property real timeToEmpty: root.fakePct >= 0 ? root.fakePct * 180 : (root.dev ? root.dev.timeToEmpty : 0)
+    readonly property real timeToFull: root.fakePct >= 0 ? (100 - root.fakePct) * 90 : (root.dev ? root.dev.timeToFull : 0)
+    function message(kind) { return P.message(kind, { pct: root.pct, plugged: root.plugged, full: root.full, step: root.step, toFull: root.timeToFull, toEmpty: root.timeToEmpty }) }
     readonly property int step: P.lowStep(root.pct, root.plugged, root.present)
 
     property int warned: 0          // the lowest step warned about in this discharge
-    property bool hidden: false     // the 5 % card hidden for a minute
+    property bool hidden: false     // the 5 % message hidden for a minute
     readonly property bool critical: root.step === 5 && !root.hidden
     // how long the island shows a warning (ms): 4 s at 20 %, 6 s at 10 % (5 % is held by `critical`)
     readonly property int lowMs: P.lowLife(root.warned) || 6000
+
+    readonly property int chargeMs: P.CHARGE_MS      // and the charger's message
 
     signal plugChanged(bool plugged)
     signal fullyCharged()
@@ -46,7 +51,7 @@ Singleton {
         if (root.step === 0) { if (root.plugged) root.warned = 0; return }
         if (P.shouldWarn(root.warned, root.step)) {
             root.warned = root.step; root.warn(root.step)
-            if (P.lowText(root.step, 0).saver) autoTimer.restart()   // the safety net starts counting
+            if (root.step <= 10) autoTimer.restart()   // the safety net starts counting
         }
     }
     onStepChanged: root.check()
@@ -57,18 +62,11 @@ Singleton {
     onFullChanged: if (root.ready && root.full) root.fullyCharged()
 
     function hideAwhile() { root.hidden = true; hideTimer.restart() }
-    // Is a tap (scene position) on the low card's Saver key? The card sets saverHit while it shows; the
-    // island asks before opening Home on a tap (patch rosalowtap).
-    property var saverHit: null
-    function overSaver(p) { return typeof root.saverHit === "function" && root.saverHit(p) === true }
     Timer { id: hideTimer; interval: 60000; onTriggered: root.hidden = false }
 
-    // Power saver, from the low card.
-    // Power saver (the low card's Saver key). Set and read over D-Bus, so the key shows the real mode at once,
-    // whoever changed it (owner, 2026-12-25: the key gave no sign, so it looked as if nothing happened).
-    // Tapping it again goes back to balanced.
+    // Power saver, set and read over D-Bus, so it is the real mode whoever changed it.
     readonly property bool saving: UP.PowerProfiles.profile === UP.PowerProfile.PowerSaver
-    property bool chose: false      // the owner tapped Saver in this discharge (the safety net then stays out)
+    property bool chose: false      // a power mode was picked in this discharge (the safety net then stays out)
     property int autoMs: P.AUTO_SAVER_MS   // the safety net's wait (tests shorten it)
     property bool autoWould: false  // with a pretend battery: the safety net would have turned power saver on
     // The safety net: a 10 % or 5 % warning left alone for 30 s turns power saver on (notchpower.js autoSaver).
@@ -83,12 +81,8 @@ Singleton {
             UP.PowerProfiles.profile = UP.PowerProfile.PowerSaver
         }
     }
-    function saver() {
-        root.chose = true; autoTimer.stop()
-        var on = !root.saving
-        console.info("[PowerAlerts] Saver tapped: power saver " + (on ? "on" : "off"))
-        UP.PowerProfiles.profile = on ? UP.PowerProfile.PowerSaver : UP.PowerProfile.Balanced
-    }
+    readonly property var mode: UP.PowerProfiles.profile
+    onModeChanged: if (root.ready && root.step > 0 && root.fakePct < 0) { root.chose = true; autoTimer.stop() }   // chosen, wherever it was
 
     // Pretend battery, for checks (tests and the ipc below): pct 0..100, plugged 0 or 1.
     function fake(pct, plugged) { root.fakePct = Math.max(0, Math.min(100, pct)); root.fakePlugged = plugged ? 1 : 0 }

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # The low battery safety net and tap (owner, 2026-12-25; services/PowerAlerts.qml, patch rosalowtap): a 10 %
 # warning left alone turns power saver on (when it is not on already) (here with a pretend battery and a short wait, so it only says it
-# "would": the real power mode is never touched); once the owner chose (tapped Saver) it stays out; plugging
-# in or a 20 % warning starts nothing; overSaver() asks the card whether a tap hit the Saver key; the island
-# opens Home on any other tap while the low card shows.
+# "would": the real power mode is never touched); once the owner chose a power mode it stays out; plugging
+# in or a 20 % warning starts nothing; the island opens Home on a tap while the message shows.
 #   bash quickshell/tests/qml/powersaver.sh        exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -37,16 +36,12 @@ ShellRoot {
             }
             if (s === 3) { pa.chose = true; pa.fake(9, 0); return }   // the owner already chose
             if (s === 4) { if (pa.autoWould) bad.push("safety net overrode the owner's choice"); pa.real(); return }
-            if (s === 5) { pa.fake(18, 0); return }                    // 20 %: no Saver key, no safety net
+            if (s === 5) { pa.fake(18, 0); return }                    // 20 %: no safety net yet
             if (s === 6) { if (pa.autoWould) bad.push("safety net at 20 %"); pa.real(); return }
             if (s === 7) { pa.fake(9, 0); pa.fake(9, 1); return }       // plugged in before the wait ends
             if (s === 8) {
                 if (pa.autoWould) bad.push("safety net while plugged in");
                 pa.real();
-                if (pa.overSaver(Qt.point(5, 5))) bad.push("overSaver without a card");
-                pa.saverHit = p => p.x > 100;
-                if (!pa.overSaver(Qt.point(120, 5)) || pa.overSaver(Qt.point(50, 5))) bad.push("overSaver does not ask the card");
-                pa.saverHit = null;
                 console.log("RESULT POWERSAVER " + (bad.length ? bad.join("; ") : "ok"));
                 Qt.quit();
             }
@@ -60,6 +55,6 @@ if printf '%s\n' "$log" | grep -E 'PowerAlerts' | grep -qE 'ReferenceError|TypeE
 printf '%s\n' "$log" | grep -q 'RESULT POWERSAVER ok' || { printf '%s\n' "$log" | grep 'RESULT POWERSAVER' || printf '%s\n' "$log" | tail -15; fail=1; }
 w="$qs_root/qi/rosa/overlays/IslandWindow.qml"
 [ "$(grep -c 'YEMI-Shell: low battery tap' "$w")" -eq 2 ] && grep -qF 'function openHomeFromLow()' "$w" \
-  && grep -qF 'card.pw.saverHit = card.hitsSaver' "$qs_root/qi/yemi/notchpower/LowCard.qml" \
+  && ! grep -rqF "overSaver" "$qs_root/services" "$qs_root/qi/rosa" \
   || { echo "rosa is not patched for the low battery tap (run qi/tools/qi-yemi.py)"; fail=1; }
 [ "$fail" = 0 ] && echo "PASS powersaver" || { echo "FAIL powersaver"; exit 1; }

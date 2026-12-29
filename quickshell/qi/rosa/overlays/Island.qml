@@ -34,7 +34,7 @@ Scope {
 
     Timer {
         id: flashLife
-        interval: root.flashKind === "notif" ? SettingsPreferences.notifications.duration : root.flashKind === "low" ? QsSvc.PowerAlerts.lowMs : IslandConfig.s("dwellMs")
+        interval: root.flashKind === "notif" ? SettingsPreferences.notifications.duration : root.flashKind === "low" ? QsSvc.PowerAlerts.lowMs : root.flashKind === "power" ? QsSvc.PowerAlerts.chargeMs : IslandConfig.s("dwellMs")
         onTriggered: {
             if (root.hoverHold || demoLife.running || root.replyOn !== "") {
                 flashLife.restart();
@@ -89,7 +89,7 @@ Scope {
             return "remind";
         if (IslandConfig.on("call") && root.callState === "ring")
             return "call";
-        if (QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) // YEMI-Shell: power: 5 % holds the low card
+        if (QsSvc.PowerAlerts.critical && (root.flashKind === "" || root.flashKind === "low")) // YEMI-Shell: power; YEMI-Shell: flip: 5 % stays, but lets a pop-up by
             return "low";
         if (Jarvis.active)
             return "jarvis";
@@ -1158,7 +1158,6 @@ Scope {
         case "power":
             root.demo = { power: { pct: 64, charging: true } };
             root.flash("power", "󰂄", "64%", 0.64, true);
-            root.poured(0.64);
             break;
         case "rain":
         case "snow":

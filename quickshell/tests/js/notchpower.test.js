@@ -1,4 +1,4 @@
-// The island's power displays (qi/yemi/notchpower/notchpower.js).
+// The island's power messages (qi/yemi/notchpower/notchpower.js).
 const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
@@ -7,7 +7,7 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchpower/notchpower.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.P={STEPS,lowStep,shouldWarn,minutesText,lowText,lowLife,batteryTone,AUTO_SAVER_MS,autoSaver,shine,beat};", C);
+vm.runInNewContext(src + "\nthis.P={STEPS,lowStep,shouldWarn,timeText,message,CHARGE_MS,lowLife,batteryTone,AUTO_SAVER_MS,autoSaver,shine,beat};", C);
 const P = C.P;
 
 test("warning steps: 20, 10, 5; none plugged in or without a battery", () => {
@@ -32,22 +32,21 @@ test("each step warns once on the way down", () => {
     assert.strictEqual(P.shouldWarn(5, 0), false);
 });
 
-test("the card's words, louder each step", () => {
-    assert.strictEqual(P.minutesText(900), "About 15 min left");
-    assert.strictEqual(P.minutesText(5400), "About 1h 30m left");
-    assert.strictEqual(P.minutesText(0), "");
-    const a = P.lowText(20, 2700), b = P.lowText(10, 900), c = P.lowText(5, 300);
-    assert.strictEqual(a.sub, "About 45 min left · plug in soon");
-    assert.strictEqual(a.saver, false);
-    assert.strictEqual(b.sub, "About 15 min left");
-    assert.strictEqual(b.saver, true);
-    assert.strictEqual(c.title, "Battery critical");
-    assert.strictEqual(c.sub, "Save your work · plug in now");
-    assert.strictEqual(c.stays, true);
-    assert.strictEqual(P.lowText(10, 0).sub, "Plug in soon");
-    assert.strictEqual(P.lowLife(20), 4000);
-    assert.strictEqual(P.lowLife(10), 6000);
-    assert.strictEqual(P.lowLife(5), 0);
+test("what the island says: one layout for the charger, full, unplugged and low", () => {
+    assert.deepStrictEqual([3900, 3600, 300, 20, 0, undefined].map(P.timeText), ["1 h 5 min", "1 h", "5 min", "", "", ""]);
+    const say = (kind, b) => { const m = P.message(kind, { pct: 47, plugged: false, full: false, step: 0, toFull: 0, toEmpty: 0, ...b }); return [m.title, m.sub, m.value, m.bolt, m.tone, m.mood]; };
+    assert.deepStrictEqual(say("power", { plugged: true, toFull: 3900 }), ["Charging", "Full in 1 h 5 min", "47%", true, "charge", "excited"]);
+    assert.deepStrictEqual(say("power", { plugged: true }), ["Charging", "Plugged in", "47%", true, "charge", "excited"]);     // the time is not known at once
+    assert.deepStrictEqual(say("power", { plugged: true, full: true, pct: 100 }), ["Fully Charged", "You can unplug", "100%", true, "charge", "excited"]);
+    assert.deepStrictEqual(say("power", { toEmpty: 5400 }), ["On Battery", "1 h 30 min left", "47%", false, "plain", "calm"]);
+    assert.deepStrictEqual(say("power", {}), ["On Battery", "Unplugged", "47%", false, "plain", "calm"]);
+    assert.deepStrictEqual(say("low", { pct: 20, step: 20 }), ["Low Battery", "Plug in soon", "20%", false, "low", "uneasy"]);
+    assert.deepStrictEqual(say("low", { pct: 5, step: 5 }), ["Low Battery", "Plug in now", "5%", false, "low", "uneasy"]);
+    assert.strictEqual(say("low", { pct: 5, plugged: true })[0], "Charging");      // the charger goes in while it warns
+    assert.strictEqual(P.message("low", { pct: 20 }).level, 0.2);
+    assert.strictEqual(P.message("low", { pct: 130 }).level, 1);
+    assert.deepStrictEqual([20, 10, 5].map(P.lowLife), [4000, 6000, 0]);
+    assert.ok(P.CHARGE_MS > 1900 && P.CHARGE_MS < 5000);
 });
 
 test("the owner's bar battery colours", () => {
@@ -61,7 +60,7 @@ test("the safety net: an ignored 10 % or 5 % warning turns power saver on after 
     assert.strictEqual(P.AUTO_SAVER_MS, 30000);
     assert.strictEqual(P.autoSaver(10, false, false, false), true);
     assert.strictEqual(P.autoSaver(5, false, false, false), true);
-    assert.strictEqual(P.autoSaver(20, false, false, false), false);   // no Saver key at 20 %
+    assert.strictEqual(P.autoSaver(20, false, false, false), false);   // not at 20 % yet
     assert.strictEqual(P.autoSaver(0, false, false, false), false);
     assert.strictEqual(P.autoSaver(10, true, false, false), false);    // plugged in
     assert.strictEqual(P.autoSaver(10, false, true, false), false);    // already on

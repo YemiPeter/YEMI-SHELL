@@ -96,13 +96,14 @@ bash quickshell/tests/qml/qi-all.sh                     # every QML file in qi/ 
 bash quickshell/tests/qml/flags-shared.sh               # flags.json shared by two programs: quick changes stay, the other's arrive, unknown settings are kept
 bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style Home (docs/ISLAND-DASHBOARD.md): top row parts load
 bash quickshell/tests/qml/notchosd.sh                  # island volume/brightness: 16-step strip from keys, side pill from the island
-bash quickshell/tests/qml/notchpower.sh                # island power: split notch with the bar battery, low warnings at 20/10/5 %
+bash quickshell/tests/qml/notchpower.sh                # when the battery speaks and what the island says: plugged, full, low at 20/10/5 %, once each
+bash quickshell/tests/qml/notchflip.sh                 # charging and low battery flip in on the real closed island, notch and capsule: the four flips frame by frame, 5 %, press, dashboard, no movement
 bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
 bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
 bash quickshell/tests/qml/notchwidgets.sh              # island widget strip: default cards, edit (remove, move), add, saved list, own tab row
 bash quickshell/tests/qml/extensions.sh                # island Extensions: 26 icons, tools open under the row, stopwatch, timer, alarm, notes, DND levels and Game mode (stand-in tools), clipboard page
 bash quickshell/tests/qml/notchweather.sh              # island Weather (layout C): now, hours, four tiles, the week, rain streaks, no-data dashes
-bash quickshell/tests/qml/powersaver.sh                # low battery safety net (pretend battery, never the real mode), Saver tap check, tap opens Home
+bash quickshell/tests/qml/powersaver.sh                # low battery safety net (pretend battery, never the real mode), a tap opens Home
 bash quickshell/tests/qml/notchnotif.sh                # island Notifications: B (apps, open a row, empty), C (stacks spread and fold), one Do Not Disturb
 bash quickshell/tests/qml/notchtray.sh                 # island File tray: real backend in a throwaway home, B default, pick, pin, A and C looks, remove
 bash quickshell/tests/qml/notchsound.sh                # island Sound sources: real Pipewire, read-only; B default, apps, mics, boost, A and C looks

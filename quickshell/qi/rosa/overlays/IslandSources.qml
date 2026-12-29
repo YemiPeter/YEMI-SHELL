@@ -210,9 +210,8 @@ Scope {
     Connections {
         target: QsSvc.PowerAlerts
         function onPlugChanged(plugged) {
-            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it
+            if (!plugged && QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: flip: the charger going in shows here too; the rest the bar says
             const pw = QsSvc.PowerAlerts;
-            if (plugged) src.hub.poured(pw.pct / 100);
             src.hub.flash("power", "", pw.pct + "%", pw.pct / 100, true);
         }
         function onFullyCharged() {
@@ -221,7 +220,6 @@ Scope {
             src.hub.flash("power", "", pw.pct + "%", 1, true);
         }
         function onWarn(step) {
-            if (QsSvc.BarSpeech.quiet("low")) return; // YEMI-Shell: the bar says it
             const pw = QsSvc.PowerAlerts;
             src.hub.flash("low", "", pw.pct + "%", pw.pct / 100, true);
         }

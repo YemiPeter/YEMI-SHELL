@@ -154,7 +154,8 @@ Only scripts that were changed are saved (`Flags.islandFaceScripts`).
   disturb and a muted app: it counts without ringing; what Do not disturb lets through rings. Pressing anything on the preview (reply,
   Open, X, Remind me later) reads that sender's messages; a preview that closes by itself stays unread. Behind the open island or the
   overview, and without movement, the bell does not swing, only the number changes.
-- A low battery is never missed: with the bar hidden, or under a full-screen app, the island comes out for it (in the Mac style only; until
+- A low battery is never missed: since 2026-12-29 the island says it too, always, and the charger going in ("just for attention sake",
+  docs/ISLAND-PILL.md, the bot's rules); with the bar hidden, or under a full-screen app, the island comes out for it (in the Mac style only; until
   then a full-screen app hid that warning too). Behind the open island it waits. The rest is not said again: with "Hide when not in
   use" on, a device that connects while the bar is hidden is not announced.
 - The number in the battery is in the colour behind the button; without a pill it is black or white, the opposite of the bar's text.

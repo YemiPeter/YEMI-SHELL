@@ -5,8 +5,8 @@
 #    out on the left, twice, a low battery three times; then it is as wide as before;
 #  - one after another, once each while others wait; a low battery first; 5 % comes back after a minute;
 #  - a press opens the card it is about, a press when it says nothing opens the controls; open, only a low battery is said;
-#  - the island says none of it on the Mac style; it says all of it when the button is switched off or in the island style; it says a
-#    low battery when the bar is hidden; behind the open island a low battery waits;
+#  - on the Mac style the island says a low battery and the charger going in too, nothing else; it says all of it when the button is switched off or in the
+#    island style; behind the open island a low battery waits;
 #  - without movement the words stand still, one after another when they do not fit; the panel opens on the card.
 # Throwaway home. SHOT=<dir> saves pictures.
 #   bash quickshell/tests/qml/barspeaks.sh        exit 0 = pass
@@ -100,11 +100,11 @@ ShellRoot {
         [900, () => { var n = find(key, "speakName"); is("a long name is there", [line.x, line.opacity], [0, 1]); is("a long name", [n.truncated, find(key, "speakAfter").truncated, Math.round(key.implicitWidth - quiet)], [true, false, S.ROOM + 10]); snap("long"); clear();
                 // a low battery goes first; charging takes its place
                 dev(true, "TWS"); Svc.PowerAlerts.fake(20, 0) }],
-        [900, () => { said("a low battery first", "Battery low 20%"); is("red", String(find(key, "speakValue").color), String(words.alarm)); snap("low"); isle("a low battery", ""); Svc.PowerAlerts.fake(20, 1) }],
+        [900, () => { said("a low battery first", "Battery low 20%"); is("red", String(find(key, "speakValue").color), String(words.alarm)); snap("low"); isle("a low battery", "low"); Svc.PowerAlerts.fake(20, 1) }],
         [900, () => { is("charging", speech.list.map(S.words).sort(), ["Charging 20%", "TWS connected 80%"]); clear(); Svc.PowerAlerts.fake(100, 1) }],
-        [900, () => { said("full", "Fully charged"); isle("the charger", ""); clear(); Svc.PowerAlerts.fake(5, 0) }],
+        [900, () => { said("full", "Fully charged"); isle("the charger", "power"); clear(); Svc.PowerAlerts.fake(5, 0) }],
         // 5 %: a press opens the battery's card and it is quiet for a minute
-        [900, () => { said("5 %", "Plug in now 5%"); is("it is no longer in the queue", speech.list.length, 0); isle("5 %", ""); Svc.PowerAlerts.fake(4, 0) }],
+        [900, () => { said("5 %", "Plug in now 5%"); is("it is no longer in the queue", speech.list.length, 0); isle("5 %", "low"); Svc.PowerAlerts.fake(4, 0) }],
         [60, () => { said("4 %", "Plug in now 4%"); is("it goes on, not from the start", line.x < S.ROOM * 0.8, true); Svc.BarControls.open("x", ""); is("open, a low battery is still said", !!speech.now, true); Svc.BarControls.close(); tc.mouseClick(key, 20, 18) }],
         [500, () => { is("the battery's card", [Svc.BarControls.opened, Svc.BarControls.card, speech.now], [true, "battery", null]); dev(true, "TWS"); net("connected", "Studio"); is("open, the rest is not said", [speech.list.length, speech.now], [0, null]);
                 Svc.BarControls.close(); Svc.PowerAlerts.fake(64, 1); Svc.PowerAlerts.fake(64, 0); clear(); net("noInternet", "Studio") }],
@@ -114,10 +114,10 @@ ShellRoot {
                 bar.overviewVisible = true; is("behind", [speech.seen, speech.waits], [true, true]); speech.lifeMs = 300; Svc.PowerAlerts.fake(20, 0) }],
         [1000, () => { is("it waited", S.words(speech.now), "Battery low 20%"); var i = speech.now; key.said(i); is("and went by unseen", speech.now === i, true); speech.lifeMs = 14000; bar.overviewVisible = false; key.said(i); is("seen now", speech.list.length, 0); Svc.PowerAlerts.fake(64, 1); Svc.PowerAlerts.fake(64, 0); clear();
                 // the bar is hidden: the island says it
-                bar.anchors.topMargin = -44; is("hidden", speech.seen, false); dev(true, "TWS"); isle("hidden, a device", ""); Svc.PowerAlerts.fake(10, 0) }],
+                hub.dismiss(); bar.anchors.topMargin = -44; is("hidden", speech.seen, false); dev(true, "TWS"); isle("hidden, a device", ""); Svc.PowerAlerts.fake(10, 0) }],
         [200, () => { isle("hidden, a low battery", "low"); hub.dismiss(); Svc.PowerAlerts.fake(5, 0) }],
         [200, () => { hub.dismiss(); isle("hidden, 5 % stays", "low"); bar.anchors.topMargin = 0; }],
-        [200, () => { isle("the bar is back", ""); said("and says it", "Plug in now 5%"); Svc.PowerAlerts.fake(64, 1); Svc.PowerAlerts.fake(64, 0); clear(); hub.dismiss();
+        [200, () => { isle("the bar is back", "low"); said("and says it", "Plug in now 5%"); Svc.PowerAlerts.fake(64, 1); Svc.PowerAlerts.fake(64, 0); clear(); hub.dismiss();
                 // the button is switched off in Settings: the island has it all
                 Flags.barControls = false; is("no button, nothing said", speech.now, null); dev(true, "TWS"); isle("no button, a device", "bt"); hub.dismiss(); net("connected", "Studio"); isle("no button, the network", "net"); hub.dismiss();
                 Svc.PowerAlerts.fake(64, 1); isle("no button, the charger", "power"); hub.dismiss(); net("noInternet", "Studio"); hub.dismiss(); is("no button, no internet", pill.netHeld, true); Svc.PowerAlerts.fake(5, 0); isle("no button, 5 %", "low"); is("still nothing on the bar", speech.list.length, 0);

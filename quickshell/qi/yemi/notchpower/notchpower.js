@@ -1,8 +1,8 @@
 .pragma library
-// YEMI-Shell: the island's power displays (owner's design, 2026-12-24). Plugging in, unplugging and full
-// show the split notch (the percentage left of the camera, the owner's bar battery on the right, with
-// its charging animation); a falling battery warns at 20, 10 and 5 %, louder each time, and at 5 % the
-// card stays until the laptop is plugged in. Plain logic for Node (tests/js/notchpower.test.js).
+// YEMI-Shell: the island's power messages. Charging and low battery share one layout, the owner's picture (2026-12-29,
+// docs/ISLAND-PILL.md): the battery at the left, the words, the percentage at the right (drawn and flipped in by ../notchflip).
+// A falling battery warns at 20, 10 and 5 %, and at 5 % the message stays until the laptop is plugged in. Plain logic for
+// Node (tests/js/notchpower.test.js).
 
 var STEPS = [20, 10, 5]
 
@@ -18,23 +18,24 @@ function lowStep(pct, plugged, present) {
 // discharge; plugging in starts over).
 function shouldWarn(warned, step) { return step > 0 && (warned === 0 || step < warned) }
 
-function minutesText(sec) {
+function timeText(sec) {
     var m = Math.round((+sec || 0) / 60)
-    if (!(m > 0)) return ""
-    return m >= 60 ? "About " + Math.floor(m / 60) + "h " + (m % 60) + "m left" : "About " + m + " min left"
+    return !(m > 0) ? "" : m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : "")
 }
 
-// The low card's words for a step.
-function lowText(step, timeLeftSec) {
-    var left = minutesText(timeLeftSec)
-    if (step === 5) return { title: "Battery critical", sub: "Save your work · plug in now", saver: true, stays: true }
-    if (step === 10) return { title: "Battery low", sub: left || "Plug in soon", saver: true, stays: false }
-    return { title: "Battery low", sub: (left ? left + " · " : "") + "plug in soon", saver: false, stays: false }
+// What the island says: { title, sub, value, level 0..1, bolt, tone (../notchflip/flip.js TONES), mood (the bot's) }. kind: "power" or "low";
+// b: { pct, plugged, full, step, toFull, toEmpty } (seconds, 0: not known yet). Plugged in goes first: the charger is the answer to a low one.
+function message(kind, b) {
+    var m = { value: b.pct + "%", level: Math.max(0, Math.min(1, b.pct / 100)), bolt: b.plugged, tone: "charge", mood: "excited" }, left
+    if (b.plugged) { left = timeText(b.toFull); m.title = b.full ? "Fully Charged" : "Charging"; m.sub = b.full ? "You can unplug" : left ? "Full in " + left : "Plugged in" }
+    else if (kind === "low") { m.tone = "low"; m.mood = "uneasy"; m.title = "Low Battery"; m.sub = b.step === 5 ? "Plug in now" : "Plug in soon" }
+    else { left = timeText(b.toEmpty); m.tone = "plain"; m.mood = "calm"; m.title = "On Battery"; m.sub = left ? left + " left" : "Unplugged" }
+    return m
 }
+var CHARGE_MS = 3300                      // how long the charger's message has the island
 
-// The safety net (owner, 2026-12-25): when a warning offering the Saver key (10 % and 5 %) is ignored for
-// AUTO_SAVER_MS, power saver turns on by itself; never while plugged in, when it is already on, or once the
-// owner tapped Saver (on or off) in this discharge: their choice wins.
+// The safety net (owner, 2026-12-25): when a warning at 10 % or 5 % is ignored for AUTO_SAVER_MS, power saver turns on by
+// itself; never while plugged in, when it is already on, or once the owner chose a mode in this discharge: their choice wins.
 var AUTO_SAVER_MS = 30000
 function autoSaver(step, plugged, saving, chose) {
     return (step === 10 || step === 5) && !plugged && !saving && !chose

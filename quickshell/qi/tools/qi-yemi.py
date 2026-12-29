@@ -1340,8 +1340,8 @@ def rosapowerwindow(s):
 patch('rosa/overlays/IslandWindow.qml', rosapowerwindow)
 
 def rosapowerbody(s):
-    s = add_import(s, 'import "../../yemi/notchpower" as NotchPower')
     if 'YEMI-Shell: power' not in s:
+        s = add_import(s, 'import "../../yemi/notchpower" as NotchPower')
         old = '            case "power":  return powerCard;\n'
         assert s.count(old) == 1, 'power case'
         s = s.replace(old, '            case "low":    return lowCard; // YEMI-Shell: power: the low card\n')
@@ -1353,8 +1353,8 @@ def rosapowerbody(s):
 patch('rosa/overlays/IslandBody.qml', rosapowerbody)
 
 def rosapowerpill(s):
-    s = add_import(s, 'import "../../yemi/notchpower" as NotchPower')
     if 'YEMI-Shell: power strip' not in s:
+        s = add_import(s, 'import "../../yemi/notchpower" as NotchPower')
         old = '        if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip\'s width\n            return 196;\n'
         assert s.count(old) == 1, 'eventW'
         s = s.replace(old, old + '        if (pill.flashKind === "power") // YEMI-Shell: power strip: the split notch\'s width\n            return 140;\n')
@@ -5409,9 +5409,9 @@ patch('rosa/overlays/IslandSources.qml', swapped(
     ('        function onPlugChanged(plugged) {\n', '        function onPlugChanged(plugged) {\n            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it\n'),
     ('        function onFullyCharged() {\n', '        function onFullyCharged() {\n            if (QsSvc.BarSpeech.quiet("power")) return; // YEMI-Shell: the bar says it\n'),
     ('        function onWarn(step) {\n', '        function onWarn(step) {\n            if (QsSvc.BarSpeech.quiet("low")) return; // YEMI-Shell: the bar says it\n'),
-    ('            const e = QsSvc.NetEvents.last;\n', '            if (QsSvc.BarSpeech.quiet("net")) return; // YEMI-Shell: the bar says it\n            const e = QsSvc.NetEvents.last;\n')))
+    ('            const e = QsSvc.NetEvents.last;\n', '            if (QsSvc.BarSpeech.quiet("net")) return; // YEMI-Shell: the bar says it\n            const e = QsSvc.NetEvents.last;\n'), done='YEMI-Shell: flip'))
 patch('rosa/overlays/Island.qml', swapped(
-    ('        if (QsSvc.PowerAlerts.critical) //', '        if (QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) //')))
+    ('        if (QsSvc.PowerAlerts.critical) //', '        if (QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) //'), done='YEMI-Shell: flip'))
 patch('rosa/overlays/IslandPill.qml', swapped(
     ('netHeld: QsSvcBt.NetEvents.holding && pill', 'netHeld: QsSvcBt.NetEvents.holding && !QsSvcBt.BarSpeech.quiet("net") && pill')))
 # A full-screen app hides the bar and the island both: beside the bar the island still comes out for a low battery, so it is never missed.
@@ -5578,6 +5578,81 @@ def rosabot(s):
             notch: !!pill.fixedSize && pill.fixedSize.top > 0
 ''')
 patch('rosa/overlays/IslandPill.qml', rosabot)
+
+# ── charging and low battery flip in (owner, 2026-12-29, docs/ISLAND-PILL.md, the bot's rules; qi/yemi/notchflip) ──
+# In place of the split notch and the low battery card: the outline stays where it is and grows to its middle size, the inside flips from the bot to the
+# message, one of four ways at random. A low battery and the charger going in show in the Mac style too, "just for attention sake".
+def flips(*pairs):
+    """Each (old, new) once, all of them together; the file says 'YEMI-Shell: flip' afterwards."""
+    def fn(s):
+        if 'YEMI-Shell: flip' in s: return s
+        for old, new in pairs: s = _once(s, old, new, 'flip: ' + old.strip()[:50])
+        assert 'YEMI-Shell: flip' in s, 'flip: no mark'
+        return s
+    return fn
+
+patch('rosa/overlays/IslandSources.qml', flips(
+    ("        function onPlugChanged(plugged) {\n            if (QsSvc.BarSpeech.quiet(\"power\")) return; // YEMI-Shell: the bar says it\n",
+     "        function onPlugChanged(plugged) {\n            if (!plugged && QsSvc.BarSpeech.quiet(\"power\")) return; // YEMI-Shell: flip: the charger going in shows here too; the rest the bar says\n"),
+    ("            if (plugged) src.hub.poured(pw.pct / 100);\n", ""),
+    ("            if (QsSvc.BarSpeech.quiet(\"low\")) return; // YEMI-Shell: the bar says it\n", "")))
+patch('rosa/overlays/Island.qml', flips(
+    ("        if (QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet(\"low\")) // YEMI-Shell: power: 5 % holds the low card\n",
+     "        if (QsSvc.PowerAlerts.critical && (root.flashKind === \"\" || root.flashKind === \"low\")) // YEMI-Shell: power; YEMI-Shell: flip: 5 % stays, but lets a pop-up by\n"),
+    ("root.flashKind === \"low\" ? QsSvc.PowerAlerts.lowMs : IslandConfig", "root.flashKind === \"low\" ? QsSvc.PowerAlerts.lowMs : root.flashKind === \"power\" ? QsSvc.PowerAlerts.chargeMs : IslandConfig"),
+    ("            root.poured(0.64);\n", "")))
+patch('rosa/overlays/IslandBody.qml', flips(
+    ("            case \"low\":    return lowCard; // YEMI-Shell: power: the low card\n", "            // YEMI-Shell: power, YEMI-Shell: flip: no battery card, it is on the closed island (yemi/notchflip)\n"),
+    ("    Component { id: lowCard;    NotchPower.LowCard {} }\n", ""), ('import "../../yemi/notchpower" as NotchPower\n', '')))
+
+def rosaflippill(s):
+    if 'YEMI-Shell: flip' in s: return s
+    s = _once(s, '        if (pill.flashKind === "power") // YEMI-Shell: power strip room\n            return 172;\n', '', 'flip: width')
+    s = _once(s, ' && powerStrip.opacity < 0.02', '', 'flip: middle')
+    s = _once(s, 'import "../../yemi/notchpower" as NotchPower\n', '', 'flip: import')
+    s = cutout('        Item {   // YEMI-Shell: power strip: the split notch', '\n        }\n\n', '')(s)
+    return _once(s, '    readonly property bool faceUp: facePlayer.shown\n', '    readonly property bool faceUp: facePlayer.shown\n'
+        '    property alias closedBot: islandFace      // YEMI-Shell: flip (in place of the YEMI-Shell: power strip room): a message starts from it, and comes back to it\n', 'flip: the bot')
+patch('rosa/overlays/IslandPill.qml', rosaflippill)
+
+def rosaflipwindow(s):
+    s = add_import(s, 'import "../../yemi/notchflip" as NotchFlip')
+    return flips(
+        ('        || win.hub.kind === "low" // YEMI-Shell: power: only the low card goes big\n', ''),
+        ('(win.hub.kind === "low" && QsSvc.PowerAlerts.critical) || ', ''),
+        ('        !(VoiceCalls.incoming && !VoiceCalls.showIncoming) &&\n        win.wideKind !== ""', '        !(VoiceCalls.incoming && !VoiceCalls.showIncoming) && win.flipKind === "" &&\n        win.wideKind !== ""'),
+        ('              : win.wideKind === "low" ? 68\n', ''), ('win.wideKind === "low" ? 330 : ', ''),
+        ('        if(hub.kind==="low"){openHomeFromLow();return} // YEMI-Shell: low battery tap\n', '        if(win.flipKind!==""){openHomeFromLow();return} // YEMI-Shell: low battery tap; the charger too\n'),
+        ('if(!QsSvc.PowerAlerts.overSaver(eventPoint.scenePosition))win.openHomeFromLow();return}', 'win.openHomeFromLow();return}'),
+        ('function openHomeFromLow(){QsSvc.PowerAlerts.hideAwhile();', 'function openHomeFromLow(){if(hub.kind==="low")QsSvc.PowerAlerts.hideAwhile();hub.dismiss();'),
+        ('!hiddenEventReveal.blank && pill.message,', '!hiddenEventReveal.blank && pill.message && win.flipKind === "",'),
+        ('    readonly property bool liftPop: ', '    // YEMI-Shell: flip: what flips in on the closed island ("" nothing), and the size it grows to\n'
+            '    readonly property string flipKind: win.hub.kind === "power" || win.hub.kind === "low" ? win.hub.kind : ""\n'
+            '    readonly property var middleSize: NotchSize.size(win.attachedNotch ? "notch" : "capsule", "mid", win.modelData.height)\n'
+            '    readonly property bool liftPop: '),
+        ('                Motion.mix(pillWidth.value, wideSpan.value, morph.value)\n', '                Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow)\n'),
+        ('                Motion.mix(stage.pillH, wideTall.value, morph.value)\n', '                Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow)\n'),
+        ('NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, surface.ownCorner, Math.max(morph.value, seek.value))',
+         'NotchSize.corner(win.closedSize, win.attachedNotch, surface.height, flip.up && win.attachedNotch ? win.middleSize.r : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? flip.grow : 0))'),
+        ('                    opacity: win.bigMotion && !win.seeking ? pill.bigFade\n', '                    opacity: flip.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade\n'),
+        ('visible: !hiddenEventReveal.blank && win.hub.kind!=="shot"', 'visible: !flip.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot"'),
+        ('                IslandSearch {\n', '                NotchFlip.FlipMessage {\n'
+            '                    id: flip\n'
+            '                    objectName: "flipMessage"\n'
+            '                    anchors.fill: parent\n'
+            '                    kind: win.flipKind\n'
+            '                    demo: win.hub.demo.power || null\n'
+            '                    ready: win.visible && win.presentationWanted && win.presentationProgress > 0.98 && idleVisibility.progress > 0.98 && birth.value > 0.98\n'
+            '                    busy: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover || (pill.message && win.flipKind === "")\n'
+            '                    notch: win.attachedNotch\n'
+            '                    h: win.closedSize.h\n'
+            '                    still: NativeSettings.ShellMotion.motionScale === 0\n'
+            '                    rest: pill.closedBot\n'
+            '                    restShown: pill.faceUp\n'
+            '                    stage: win.bodyColor\n'
+            '                }\n\n'
+            '                IslandSearch {\n'))(s)
+patch('rosa/overlays/IslandWindow.qml', rosaflipwindow)
 
 # (kept last, so every change above is checked)
 if fails:

@@ -1,6 +1,6 @@
 """What the owner had taken off the Mac desktop (2026-12-28) stays off: the imported widgets panel, app launcher
 (Spotlight), notification side panel, AI chat window, second Alt+Tab, Quick Note, action ring, menu on selected
-text and old power confirmation window. Stage Manager and hot corners are packed there for later. They are kept in quickshell/attic and nothing in the shell may refer to them.
+text and old power confirmation window. The island's first battery card too. Stage Manager and hot corners are packed there for later. They are kept in quickshell/attic and nothing in the shell may refer to them.
     python3 -m unittest discover -s quickshell/tests -v"""
 import json, os, pathlib, re, subprocess, tempfile, unittest
 
@@ -12,7 +12,8 @@ PIECES = {"old-launcher": "ui/topbar/statusarea/spotlight/SpotlightWindow.qml", 
           "old-ai": "ui/topbar/statusarea/ai/AiWindow.qml", "old-switcher": "ui/switcher/WindowSwitcher.qml",
           "old-quick-note": "components/QuickNote.qml", "old-action-ring": "island-shelf/ActionRing.qml",
           "old-selection-menu": "island-shelf/SelectionActions.qml", "old-power-window": "ui/topbar/menubar/applemenu/PowerConfirmWindow.qml",
-          "stage-manager": "workspaceoverview/StageManager.qml", "hot-corners": "components/HotCorners.qml"}
+          "stage-manager": "workspaceoverview/StageManager.qml", "hot-corners": "components/HotCorners.qml",
+          "old-battery-card": "yemi/notchpower/LowCard.qml"}
 
 
 def kept(piece):

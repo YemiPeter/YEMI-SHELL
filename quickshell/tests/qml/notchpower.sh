@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# The island's power displays (owner, 2026-12-24; qi/yemi/notchpower/, services/PowerAlerts.qml):
-# plugging in and full show the split notch with the owner's bar battery; low battery warns at 20, 10
-# and 5 %, once each, and 5 % holds until plugged in (or hidden for a minute). Runs a real Quickshell on
-# a copy of the shell with a pretend battery (PowerAlerts' own fake), and checks rosa is patched.
+# When the battery speaks, and what the island says then (services/PowerAlerts.qml, qi/yemi/notchpower/): plugged in, unplugged, full;
+# low at 20, 10 and 5 %, once each, and 5 % holds until plugged in (or hidden for a minute).
+# A real Quickshell on a copy of the shell with a pretend battery (PowerAlerts' own fake). How it looks: tests/qml/notchflip.sh.
 #   bash quickshell/tests/qml/notchpower.sh     exit 0 = pass
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -15,20 +14,8 @@ cat > "$tmp/shell.qml" <<'QML'
 import QtQuick
 import Quickshell
 import "services" as QsServices
-import "qi/yemi/notchpower" as N
 ShellRoot {
-    FloatingWindow {
-        implicitWidth: 560; implicitHeight: 120
-        N.PowerStrip { id: strip; width: 202; height: 37 }
-        N.LowCard { id: card; y: 50; width: 300; height: 60 }
-    }
-    function find(item, name) {
-        if (!item) return null;
-        if (item.objectName === name) return item;
-        var kids = item.children || [];
-        for (var i = 0; i < kids.length; i++) { var f = find(kids[i], name); if (f) return f; }
-        return null;
-    }
+    function says(kind, want) { var m = QsServices.PowerAlerts.message(kind), got = [m.title, m.sub, m.value].join(" | "); if (got !== want) bad.push(got + ", not " + want) }
     property var got: []
     Connections {
         target: QsServices.PowerAlerts
@@ -44,26 +31,20 @@ ShellRoot {
             var A = QsServices.PowerAlerts;
             if (phase === 0) {
                 got = [];                                        // the real battery may be low and have warned already
-                strip.active = true;                             // the strip already up (the unplug)
                 A.fake(64, 0);
                 if (A.step !== 0 || A.critical) bad.push("64% warns");
                 A.fake(64, 1);                                   // plugged in
-                strip.active = true;                             // (already showing: the pill must still pour)
-                if (find(strip, "notchPowerPct").text !== "64%") bad.push("strip shows " + find(strip, "notchPowerPct").text);
-                if (!find(strip, "notchPowerBattery").expanded) bad.push("plugging in did not pour the liquid pill");
-                A.fake(100, 1);                                  // full: the still battery, no pour
-                if (find(strip, "notchPowerBattery").expanded) bad.push("full played the plug-in pour");
+                says("power", "Charging | Full in 54 min | 64%");
+                A.fake(100, 1); says("power", "Fully Charged | You can unplug | 100%");
                 A.fake(18, 0);                                   // unplugged, low: 20 %
                 A.fake(16, 0);                                   // still the 20 % step: no second warning
-                if (find(card, "notchLowSub").text.indexOf("plug in soon") < 0) bad.push("20% card says " + find(card, "notchLowSub").text);
-                if (find(card, "notchLowSaver").visible) bad.push("20% card has a Saver key");
+                says("low", "Low Battery | Plug in soon | 16%");
                 A.fake(9, 0);                                    // 10 %
-                if (!find(card, "notchLowSaver").visible) bad.push("10% card has no Saver key");
                 A.fake(12, 0);                                   // back up a step without plugging in: no warning
                 A.fake(9, 0);
                 A.fake(4, 0);                                    // 5 %
-                if (!A.critical) bad.push("5% does not hold the card");
-                if (find(card, "notchLowTitle").text !== "Battery critical") bad.push("5% card title " + find(card, "notchLowTitle").text);
+                if (!A.critical) bad.push("5% does not stay");
+                says("low", "Low Battery | Plug in now | 4%");
                 A.hideAwhile();
                 if (A.critical) bad.push("hiding did not let the island go");
                 A.fake(4, 1);                                    // plugged in: starts over
@@ -93,9 +74,8 @@ if ! printf '%s\n' "$log" | grep -q 'RESULT NOTCHPOWER ok'; then
 fi
 o="$qs_root/qi/rosa/overlays"
 grep -qF "'power','low' /* YEMI-Shell: power */" "$qs_root/qi/island-shelf/ActivityData.qml" \
-  && grep -qF 'win.hub.kind === "low" && QsSvc.PowerAlerts.critical' "$o/IslandWindow.qml" \
-  && grep -qF 'NotchPower.LowCard' "$o/IslandBody.qml" && grep -qF 'NotchPower.PowerStrip' "$o/IslandPill.qml" \
-  && grep -qF 'target: QsSvc.PowerAlerts' "$o/IslandSources.qml" && grep -qF 'QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) // YEMI-Shell' "$o/Island.qml" \
+  && grep -qF 'NotchFlip.FlipMessage' "$o/IslandWindow.qml" && ! grep -qF 'NotchPower.' "$o/IslandBody.qml" && ! grep -qE 'NotchPower\.|powerStrip' "$o/IslandPill.qml" \
+  && grep -qF 'target: QsSvc.PowerAlerts' "$o/IslandSources.qml" && grep -qF 'QsSvc.PowerAlerts.critical && (root.flashKind' "$o/Island.qml" \
   && [ ! -e "$o/cards/PowerCard.qml" ] && ! grep -qF 'src.warnedLow' "$o/IslandSources.qml" \
-  || { echo "power displays: a rosa patch is missing (qi-yemi.py rosapower*)"; echo "DONE bad=1"; exit 1; }
+  || { echo "power displays: a rosa patch is missing (qi-yemi.py rosapower*, rosaflip*)"; echo "DONE bad=1"; exit 1; }
 echo "DONE bad=0"

@@ -22,7 +22,7 @@ Singleton {
     property int startMs: 5000
     property int lifeMs: 14000
 
-    function quiet(kind) { return S.quiet(kind, QsSingletons.Flags.barStyle, QsSingletons.Flags.barControls, root.seen) }
+    function quiet(kind) { return S.quiet(kind, QsSingletons.Flags.barStyle, QsSingletons.Flags.barControls) }
     function bar(screen, sight) { const b = Object.assign({}, root.bars); if (screen && sight) b[screen] = sight; else delete b[screen]; root.bars = b }
     function say(item) {
         if (!item || !root.talks || !S.shows(item, BarControls.controls)) return;
