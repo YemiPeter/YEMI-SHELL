@@ -1,6 +1,7 @@
 # Drawings for the island (2026-12-30)
 
-Drawings only, not used by the shell: 38 designs, each with its own animation, on the notch and the capsule, at the island's exact sizes. **Not approved yet, nothing built.**
+Drawings only, not used by the shell: 38 designs, each with its own animation, on the notch and the capsule, at the island's exact sizes. **Approved and built** ("Now build them", 2026-12-30):
+the real ones are in `quickshell/qi/yemi/notchshow/` (docs/ISLAND-PILL.md, "The 38 designs"). These stay as the drawings the owner approved.
 
 - `scenes.js`: 1 to 11, what keeps running (clock, timer, stopwatch, Pomodoro, meeting, recording, camera and mic, downloads, Do Not Disturb, stay awake, running hot).
 - `msgs.js`: 12 to 38, the messages (`L`, in order; `small: true` never opens the island, `stays: true` stays small afterwards).

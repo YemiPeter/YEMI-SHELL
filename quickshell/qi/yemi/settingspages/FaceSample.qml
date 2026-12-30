@@ -18,7 +18,7 @@ Item {
     readonly property var samples: ({ clock: { now: new Date(2026, 11, 30, 14, 32) }, timer: { left: 272, total: 600, label: "Tea" }, stopwatch: { ms: 745000, laps: 2, lapAt: 600000 },
         pomodoro: { left: 1122, total: 1500, phase: "work", done: 2, rounds: 4 }, meeting: { at: 1000000240000, now: 1000000000000, title: "Standup", link: "https://meet.google.com/x" },
         record: { secs: 134 }, miccam: { app: "Discord", mic: true }, progress: { src: "copy", name: "holiday.zip", part: 0.64, bytes: 9e6 }, waiting: { count: 3 }, dnd: { held: 3 },
-        awake: { left: 2520, total: 3600, end: 1000002520000 }, hot: { temp: 86, rpm: 3620 } })
+        awake: { left: 2520000, total: 3600000, end: 1000002520000 }, hot: { temp: 86, rpm: 3620 } })
     property var clock: S.start(true)
     implicitWidth: kind === "notif" ? notif.implicitWidth : Math.round(at.w * at.k)
     implicitHeight: kind === "notif" ? notif.implicitHeight : Math.round(at.h * at.k)

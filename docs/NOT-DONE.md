@@ -60,6 +60,17 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 
 ## New finds (logged as we go)
 
+### From the 38 designs of the island (2026-12-30)
+
+- **Not checked for real:** stopping a screen share (`scripts/stop-share.py`), a USB stick (`scripts/usb-sticks.py`), a second screen (extend, mirror), a print, an incoming call. All
+  were tested with pretend ones only: nothing of the owner's was shared, ejected or changed.
+- **Not reachable any more:** rosa's own cards for these messages (`IslandBody.qml`: the screenshot pop `qi/yemi/notchevents/ShotPop.qml`, call, timer, record, command, device, weather) are only drawn when a design is
+  switched off or for something without a design ("Focus off", tasks). To pack away once the owner has tested the new ones.
+- **Missing:** `qi/tools/display-manager.py`, which the Settings pages for displays call: changing a display there cannot work. The island's second-screen keys do not use it.
+- **Open:** "Focus off" and tasks have no drawing yet and keep their old text. The Settings samples show each design small, with sample words.
+- **Fixed before it went live:** the clock's design also asked for rosa's own `srcClock` switch, which is off by default: with the island used alone the time would never have shown.
+- **Fixed before it went live:** Bluetooth devices all had a speaker as their icon. They use the bar's rule now (earbuds, headphones, speaker, mouse, keyboard, else the Bluetooth sign).
+
 ### From the side bar and the silver light (2026-12-29)
 
 - **Fixed:** the strips on the closed island (volume, Wi-Fi, Bluetooth) could be cut at both ends: half an icon, "50" without its "%". The drawing kept the narrow

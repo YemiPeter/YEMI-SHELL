@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The date and time are on the bar's right side or on the island, never both (owner, 2026-12-28; Flags.islandShowsTime).
-#  - bar has them: no closed-island face, in any design, draws a clock, and each still draws the rest of itself;
-#  - island has them: the clocks are back and the bar's date is gone;
+#  - bar has them: the closed island shows no clock;
+#  - island has them: its clock is back and the bar's date is gone;
 #  - the bar's right side holds the controls button, the bell (barbell.sh; not there with nothing to say) and, at the far right, the date; on the left are the open apps
 #    (barapps.sh); a click on the date closes the controls and opens the board (barboard.sh), not the island;
 #  - the Settings switch moves them both ways and picks the clock with the day;
@@ -26,6 +26,7 @@ import QtTest
 import Quickshell
 import qs.qi.services
 import "qi/yemi/bar" as YemiBar
+import "qi/yemi/notchshow" as Show
 import "qi/yemi/settingspages" as SP
 import "qi/yemi/settingspages/islanddesigns.js" as D
 import "modules/island/services" as IslandSvc
@@ -37,6 +38,10 @@ ShellRoot {
     property var bad: []
     property string asked: ""
     Fakes.BarStandIns { id: model }
+    // what the closed island would show, from its real rules (qi/yemi/notchshow); nothing else is going on
+    Show.ShowFeed { id: feed; hub: QtObject { property string kind: "clock"; property bool miniMedia: false; property string cmd: ""; property string fail: ""; property string launch: ""; property string launchPhase: ""; property string downloadPath: ""; property string shotPath: ""; property string flashText: ""; property string flashGlyph: ""; property real flashFraction: -1; function dismiss() {} } }
+    // time on the island: its clock is there (the owner's design shows the time only on that one)
+    function island(want, when) { if ((feed.kind === "clock") !== want) bad.push("the island's clock " + when + ": it shows '" + feed.kind + "'") }
     Connections { target: IslandSvc.IslandState; function onToggleRequested(tab) { root.asked = tab } }
     FloatingWindow {
         id: w; implicitWidth: 900; implicitHeight: 1570; color: "#0b0c0e"
@@ -51,20 +56,6 @@ ShellRoot {
                         property alias sample: fs } } }
         }
         TestCase { id: tc; when: false }
-    }
-    // the sample faces are Settings pictures and always show their clock: turn it off here as the island does
-    function setTime(item, on) { if (!item) return; if (item.showTime !== undefined) item.showTime = on; for (var c of item.children || []) setTime(c, on) }
-    function clocks(item) {     // visible texts that are the sample's 14:32
-        if (!item || !item.visible) return 0;
-        var n = item.text !== undefined && /^(14|32|14:32|2:32)$/.test(String(item.text)) ? 1 : 0;
-        for (var c of item.children || []) n += clocks(c);
-        return n;
-    }
-    function drawn(item) {
-        if (!item || !item.visible) return 0;
-        var n = item.text !== undefined && String(item.text) !== "" ? 1 : 0;
-        for (var c of item.children || []) n += drawn(c);
-        return n;
     }
     function find(item, name) { if (!item) return null; if (item.objectName === name) return item; for (var c of item.children || []) { var x = find(c, name); if (x) return x } return null }
     // every text the user can see under an item, joined, without spaces
@@ -110,11 +101,7 @@ ShellRoot {
     Component.onCompleted: Svc.PowerAlerts.fake(64, 0)      // not this computer's own battery: with a low one the controls button speaks here
     property int step: 0
     property var steps: [
-        () => { each((s, who) => root.setTime(s, true)); if (S.Flags.barStyle !== "mac") bad.push("not the Mac style: " + S.Flags.barStyle) },
-        () => { var n = 0; each((s, who) => { if (clocks(s)) n++; if (who.startsWith("clock") && who !== "clock tiles" && !clocks(s)) bad.push("no clock when the island has the time: " + who) });
-                if (n < 12) bad.push("only " + n + " faces show a clock when the island has the time");
-                each((s, who) => root.setTime(s, false)) },
-        () => { each((s, who) => { if (clocks(s)) bad.push("still a clock: " + who); });
+        () => { if (S.Flags.barStyle !== "mac") bad.push("not the Mac style: " + S.Flags.barStyle); island(false, "while the bar has the time");
                 var d = find(bar, "menubar-date");
                 if (!d || !d.visible) bad.push("the bar has no date");
                 else { Svc.BarControls.open("", ""); tc.mouseClick(d); if (asked !== "" || !Svc.BarControls.board) bad.push("click: no board, asked '" + asked + "'");
@@ -127,15 +114,15 @@ ShellRoot {
         () => find(card, "islandTime").toggled(true),
         () => { if (!S.Flags.islandShowsTime || S.Flags.islandRestClock !== "day") bad.push("the switch did not move them to the island");
                 if (find(bar, "menubar-date").visible) bad.push("the bar still shows the date");
-                if (!find(card, "islandTime").checked) bad.push("the switch is not on");
-                each((s, who) => root.setTime(s, true)) },
+                island(true, "after the switch");
+                if (!find(card, "islandTime").checked) bad.push("the switch is not on") },
         () => snap("island-has-time"),
         () => { ShellConfig.options.topbar.notchVisible = false },
         () => { if (!find(bar, "menubar-date").visible) bad.push("island hidden: the date is nowhere");
                 ShellConfig.options.topbar.notchVisible = true; S.Flags.islandRestClock = "off" },
-        () => { if (!find(bar, "menubar-date").visible) bad.push("resting clock off: the date is nowhere");
+        () => { if (!find(bar, "menubar-date").visible) bad.push("resting clock off: the date is nowhere"); island(false, "switched off");
                 S.Flags.islandRestClock = "twotone"; find(card, "islandTime").toggled(false) },
-        () => { if (!find(bar, "menubar-date").visible || S.Flags.islandShowsTime) bad.push("the switch did not bring them back");
+        () => { if (!find(bar, "menubar-date").visible || S.Flags.islandShowsTime) bad.push("the switch did not bring them back"); island(false, "after the switch back");
                 if (!find(page, "barDesign-twotone").on) bad.push("design 1 is not the default") }
     ].concat([].concat.apply([], designs.map(k => [
         () => tc.mouseClick(find(page, "barDesign-" + k)), () => { checkDesign(k); checkPills(k); snap("design-" + k) }, ...halves(k)]))).concat([
@@ -156,10 +143,8 @@ out="$(HOME="$tmp/home" XDG_CONFIG_HOME="$tmp/home/.config" XDG_STATE_HOME="$tmp
     timeout 60 quickshell -p "$tmp/q/shell.qml" 2>&1)"
 fail=0
 printf '%s\n' "$out" | grep -q "BARTIME PASS" || { printf '%s\n' "$out" | tail -30; fail=1; }
-# rosa's pill hands the rule to every face that has a clock
-pill="$qs_root/qi/rosa/overlays/IslandPill.qml"
-a="$(grep -c '^                now: tick.date$' "$pill")"; b="$(grep -c 'showTime: QsSingletons.Flags.islandShowsTime' "$pill")"
-[ "$a" = "$b" ] && [ "$a" -ge 11 ] || { echo "faces with a clock: $a, told about the rule: $b"; fail=1; }
+# the one face with a clock left in rosa's pill (the battery) is told the rule
+grep -q 'showTime: QsSingletons.Flags.islandShowsTime' "$qs_root/qi/rosa/overlays/IslandPill.qml" || { echo "the battery face is not told where the time is"; fail=1; }
 grep -q 'YemiCards.DateTimeCard' "$qs_root/qi/ui/settings/pages/RosaPage.qml" || { echo "Settings does not show the card"; fail=1; }
 # the owner, 2026-12-28: the old bar is stripped; its files are in attic/old-bar and nothing in the shell refers to it
 attic="$qs_root/attic/old-bar/qi"

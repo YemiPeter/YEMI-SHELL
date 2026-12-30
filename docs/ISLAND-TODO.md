@@ -249,7 +249,7 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | The open apps on the bar's left side | `barAppIcons` | on, off (Settings → Menu Bar → Open apps) |
       | The app in use shows its name there | `barAppName` | on, off (Settings → Menu Bar → App name) |
       | The controls panel's buttons | `barControlsAnimated` | animated, simple (Settings → Menu Bar → Animated buttons) |
-      | Resting island clock | `islandRestClock` | twotone, day, tiles, light, off |
+      | Resting island clock | `islandRestClock` | on, off (one design each since 2026-12-30; Island designs) |
       | The bot on the island (Mac style) | `islandBot` | on, off (its own page: Settings → Bot) |
       | The bot: what it does when something happens (docs/BAR.md) | `islandFaceScripts` | eight scripts of up to ten expressions (28 to pick from); Settings → Bot |
       | How the bot changes the workspace (no setting yet: at random) | none (`want` in `qi/yemi/notchdesk/NotchDesk.qml`) | spell, bomb, bump, swallow, random |
@@ -257,18 +257,18 @@ and corners in `qi/tools/qi-yemi.py` (`rosawidgetgrey`, `rosawidgetcorners`).
       | When the battery speaks on the island | `batteryLevels`, `batteryOnPlug`, `batteryOnUnplug`, `batteryOnFull` | 80, 50, 30, 20, 10, 5 % (5 always); charger in, out, full (Settings → Dynamic Island → Battery messages) |
       | Resting island battery | `islandRestBattery` | off (for now: the clock only), on |
       | Smart battery (pops up now and then) | `islandRestSmartBattery` | off, on |
-      | Resting island while a timer runs | `islandRestTimer` | ring, chip, liquid, tiles, off |
+      | Resting island while a timer runs | `islandRestTimer` | on, off (one design each since 2026-12-30; Island designs) |
       | Timer's last 10 seconds pulse red | `islandRestTimerUrgent` | on, off |
-      | Resting island while the stopwatch runs | `islandRestStopwatch` | ring, chip, tiles, off |
-      | Resting island while a Pomodoro runs | `islandRestPomodoro` | ring, chip, bar, off |
-      | Resting island when a meeting is about to start | `islandRestMeeting` | ring, join, app, big, off |
-      | Resting island while running hot | `islandRestHot` | chip, gauge, embers, fan, off |
-      | Resting island while the screen is recorded | `islandRestRecord` | stop, dot, chip, camcorder, off |
-      | Resting island while the camera or mic is in use | `islandRestMicCam` | who, badges, capsule, mute, off |
-      | Resting island while Do Not Disturb is on | `islandRestDnd` | sky, button, switch, bell, off |
-      | Resting island while Stay awake is on | `islandRestAwake` | cup, coffee, button, ring, off |
-      | Resting island while something is in progress | `islandRestProgress` | bits, ring, parcel, file, off |
-      | Resting island while notifications wait | `islandRestWaiting` | apps, message, clear, off (in Island designs) |
+      | Resting island while the stopwatch runs | `islandRestStopwatch` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while a Pomodoro runs | `islandRestPomodoro` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island when a meeting is about to start | `islandRestMeeting` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while running hot | `islandRestHot` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while the screen is recorded | `islandRestRecord` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while the camera or mic is in use | `islandRestMicCam` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while Do Not Disturb is on | `islandRestDnd` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while Stay awake is on | `islandRestAwake` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while something is in progress | `islandRestProgress` | on, off (one design each since 2026-12-30; Island designs) |
+      | Resting island while notifications wait | `islandRestWaiting` | on, off (one design each since 2026-12-30; Island designs) |
       | Island material (and everything else in the one look) | `islandMaterial` | dynamic, solid (later: transparent, glass) |
       | Notifications page | `islandNotifLook` | apps, stacks |
       | Notification pop-up | `islandNotifPop` | drop, glance, stack |
@@ -465,6 +465,13 @@ Resting island:
 - [ ] 19. It stands still (docs/ISLAND-PILL.md). Open a terminal, change workspace, rest the pointer on it, press it: the notch does not
   bounce, swell or lean. Open and close the dashboard: straight to its size and back.
 - [ ] 20. The small bot (docs/ISLAND-PILL.md). Notch and capsule: small, at the right end, nothing else. Only smiling faces blush.
+- [ ] **The 38 designs** (2026-12-30, docs/ISLAND-PILL.md), in place of 1 to 6 and 9 to 15 above. Notch and capsule. **Never seen live.**
+      - Running: start a timer (10 seconds is enough), the stopwatch, a Pomodoro; record the screen, pause it, go on, stop: one whole video; join a call (camera, mic, Mute);
+        download or copy something big; Do Not Disturb; Stay awake; pretend heat (`call rosaIsland heat 86`). Each opens for a moment, then stays small; a press opens it again.
+      - Messages: a timer that ends, an alarm, a calendar reminder, a screenshot (its keys), a long command in the terminal, a print, updates, a file to the tray, caps lock, the
+        keyboard language, headphones in, a mouse low on battery, a new wallpaper, rain on its way, coming back to the computer.
+      - A real USB stick (open, eject), a real second screen (extend, mirror), a real screen share (Stop): **these three were only tested with pretend ones.**
+      - Two at once: a message over a timer, the timer comes back by itself; music and a timer; a recording under a timer (small red dot).
 - [ ] Power card: Hibernate (hold). **Never tried on this laptop**: save everything first, then check the apps come back.
 
 The rest of the island: every ticked card, page and pop-up in sections 1 to 3b above, in that order.

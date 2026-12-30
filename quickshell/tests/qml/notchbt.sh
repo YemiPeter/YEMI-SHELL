@@ -16,7 +16,7 @@ import Quickshell
 import "services" as QsServices
 import "qi/yemi/notchshow/show.js" as Show
 ShellRoot {
-    function now() { const E = QsServices.BtEvents, d = E.last; return Show.data("bluetooth", { on: E.lastOn, device: d, look: d ? d.kind : "" }) }
+    function now() { const E = QsServices.BtEvents, d = E.last; return Show.data("bluetooth", { on: E.lastOn, device: d }) }
     property var got: []
     Connections { target: QsServices.BtEvents; function onChanged(on) { got.push(on ? "on" : "off") } }
     Timer {
@@ -25,9 +25,9 @@ ShellRoot {
             var bad = [], E = QsServices.BtEvents;
             var D;
             E.fake("connect", "Sony Pulse Elite", "audio-headset", 0.82, ""); D = now();
-            if (D.title !== "Sony Pulse Elite" || D.sub !== "Battery 82%" || !D.on) bad.push("a headset " + JSON.stringify(D));
+            if (D.look !== "phones" || D.title !== "Sony Pulse Elite" || D.sub !== "Battery 82%" || !D.on) bad.push("a headset " + JSON.stringify(D));
             E.fake("connect", "AirPods Pro", "audio-headset", -1, "L:0.82,R:0.79,Case:0.15"); D = now();
-            if (D.sub !== "Left 82%, right 79%, case 15%" || D.parts.map(p => p.l).join("") !== "LRC") bad.push("earbud parts " + JSON.stringify(D));
+            if (D.look !== "buds" || D.sub !== "Left 82%, right 79%, case 15%" || D.parts.map(p => p.l).join("") !== "LRC") bad.push("earbud parts " + JSON.stringify(D));
             E.fake("connect", "JBL Flip 6", "audio-card", -1, ""); D = now();
             if (D.parts.length || D.sub !== "Connected") bad.push("a speaker with no battery shows one " + JSON.stringify(D));
             E.fake("disconnect", "Sony Pulse Elite", "audio-headset", -1, ""); D = now();

@@ -13,7 +13,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/qi/yemi"
 cp -r "$qs_root/look" "$tmp/look"
-cp -r "$qs_root/qi/yemi/settingspages" "$qs_root/qi/yemi/notchwidgets" "$qs_root/qi/yemi/notchrest" "$qs_root/qi/yemi/notchcontrols" "$qs_root/qi/yemi/notchnotif" "$qs_root/qi/yemi/notchshow" "$qs_root/qi/yemi/notchbot" "$qs_root/qi/yemi/notchsize" "$qs_root/qi/yemi/notchbt" "$qs_root/qi/yemi/notchwifi" "$qs_root/qi/yemi/barpanel" "$qs_root/qi/yemi/notchface" "$tmp/qi/yemi/"
+cp -r "$qs_root/qi/yemi/settingspages" "$qs_root/qi/yemi/notchwidgets" "$qs_root/qi/yemi/notchrest" "$qs_root/qi/yemi/notchcontrols" "$qs_root/qi/yemi/notchnotif" "$qs_root/qi/yemi/notchshow" "$qs_root/qi/yemi/notchbot" "$qs_root/qi/yemi/notchsize" "$qs_root/qi/yemi/notchbt" "$qs_root/qi/yemi/notchwifi" "$qs_root/qi/yemi/barpanel" "$qs_root/qi/yemi/notchface" "$qs_root/qi/yemi/notchnet" "$tmp/qi/yemi/"
 cp "$qs_root/qi/yemi/islandstyle.js" "$tmp/qi/yemi/"
 cp -r "$here/fakes/singletons" "$tmp/singletons"
 cat > "$tmp/shell.qml" <<'QML'

@@ -254,6 +254,35 @@ capsule). The island keeps its size in all four; icon and number left, the strip
 - **C, the ride:** the bot sits on the line as its knob. Up: it rides along and leaves light behind. Down: it slides back. On the notch the number is at the right.
 - **D, the toss:** a press up, the bot throws one drop in (a spark; a note for volume). A press down: one comes out and it eats it.
 
+### The 38 designs (approved and built 2026-12-30, `qi/yemi/notchshow`)
+
+The owner: one design for each thing the island shows. Drawn on 2026-12-30 (`docs/island-drawings/`), then "Now build them". The first faces and strips are in
+`quickshell/attic/old-rest-faces`. Small is the closed island (356 x 36, capsule 196 x 36), middle is 440 x 97 (344 x 78); the outline only grows, what is inside moves.
+
+- **What keeps running (1 to 11, small; middle for about 3 seconds when it starts):** clock, timer, stopwatch, Pomodoro, meeting soon, screen recording, camera and mic,
+  downloads and copies, Do Not Disturb, stay awake, running hot.
+- **Messages (12 to 38):** timer finished, alarm, reminder, phone call*, screenshot, copied, download finished, command finished, printing*, updates ready, recording saved,
+  an app did not open, file tray, caps lock, keyboard language, sound output, a mouse's or keyboard's battery, new wallpaper colors, weather, welcome back, Wi-Fi, Bluetooth,
+  messages waiting*, VPN, USB stick, your screen is shared*, second screen. (* stays small afterwards.) Copied, tray, caps, language, output, device battery, colors,
+  Wi-Fi, VPN and messages waiting never open the island. Wi-Fi, Bluetooth and messages waiting are for the island used alone: on the Mac style the bar says them.
+
+**The files:** `show.js` the rules and the words (which one, how long, what is said, where the round keys are), `designs.js` each design, `draw.js` the icons, the bot and the
+progress line, `NotchShow.qml` the stage (one Canvas), `ShowFeed.qml` what is going on now, `ShowNews.qml` new messages (USB, a second screen, a share, a saved recording).
+To add one: a line in `KINDS`, its words in `data`, its drawing in `designs.js`, a sample in `tests/qml/notchshow.sh`.
+
+**The line that shows progress** (the owner): on the notch it starts at the very top of the left side and goes down, along the foot and up the right side.
+
+**Claude's picks, for the owner to correct:**
+
+- A press on a small one that has keys opens its middle size; the next press goes where it always went (its page, or Home).
+- The bot leaves while something runs, and stays for the clock, Do Not Disturb and messages waiting. The clock opens by itself only when the hour strikes.
+- Order: messages first; then no internet, meeting, Pomodoro, timer, stopwatch, screen share, camera and mic, running hot, progress; and, only without music, printing, Do Not
+  Disturb, stay awake, messages waiting, clock.
+- On the capsule the line starts at the left tip and goes over the top. Recording can really pause (the parts are joined at the end). Printing counts documents, not pages.
+  The X on a download only puts it away; it goes on. While a recording runs under something else, a small red dot stays.
+- Each thing has its own color, not the accent. In Settings, Island designs, each line is now On or Off.
+- On a little battery, power saver or animations turned down, nothing moves by itself; with reduce motion nothing moves at all.
+
 ### Music beside something that stays (owner, 2026-12-29: to do, a picture is coming)
 
 When the battery, the volume, a timer or anything else that stays long is on the island while media plays, the media player moves to the **right of

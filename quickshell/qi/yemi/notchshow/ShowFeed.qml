@@ -34,7 +34,7 @@ Scope {
         record: on("islandRestRecord") && Recorder.active, sharing: sharing, miccam: Native.MicCam.shown && IslandConfig.s("privacy") && !Recorder.active,
         hot: QsSvc.Heat.hot, progress: Native.Progress.shown && Native.Progress.job.name !== hidden, printing: IslandConfig.on("print") && Printing.jobs.length > 0,
         dnd: on("islandRestDnd") && Dnd.resting, awake: on("islandRestAwake") && Native.KeepAwake.resting, waiting: on("islandRestWaiting") && Native.Waiting.resting,
-        clock: flags.islandShowsTime && on("islandRestClock") && IslandConfig.on("clock") && (hub.kind === "clock" || hub.kind === "") })
+        clock: flags.islandShowsTime && on("islandRestClock") && (hub.kind === "clock" || hub.kind === "") })
     readonly property string kind: pretend !== "" ? pretend : S.pick(going)
     readonly property var alive: pretend !== "" ? [pretend] : S.alive(going)
     // its words; null for the moment in which it is over but still called: the design keeps the last ones while it leaves
@@ -98,7 +98,7 @@ Scope {
         case "away": return { name: Native.ProfileState.displayName, count: Events.EventMemory.awayTotal, events: S.today(QsSvc.Reminders.allEvents(), now).length, now: now };
         case "wifi": return N.last || { kind: "disconnected" };
         case "vpn": return { on: !!N.last && N.last.kind === "vpnOn" };
-        case "bluetooth": { const d = QsSvc.BtEvents.last; return { on: QsSvc.BtEvents.lastOn, device: d, look: d ? d.kind : "" } }
+        case "bluetooth": { const d = QsSvc.BtEvents.last; return { on: QsSvc.BtEvents.lastOn, device: d } }
         case "waiting": return { count: Native.Waiting.count };
         case "usb": return news.usb || {};
         case "sharing": return { app: Native.MediaCaptureState.screenApps[0] || "" };

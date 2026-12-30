@@ -74,7 +74,7 @@ and every find so far), `docs/FEATURES.md` (the redesign plan for after v1), `do
 
 ```bash
 python3 -m unittest discover -s quickshell/tests -v     # 1 expected failure: dark-vs-light check (category G backlog)
-node --test 'quickshell/tests/js/*.test.js'              # 126 tests
+node --test 'quickshell/tests/js/*.test.js'              # 626 tests
 bash quickshell/tests/qml/players-pick.sh                # runs a real Quickshell with fake players
 bash quickshell/tests/qml/island-load.sh                 # island views load against fakes
 bash quickshell/tests/qml/island-adapters.sh             # island adapters against fakes of our services
@@ -98,8 +98,8 @@ bash quickshell/tests/qml/notchhome.sh                 # rosa's NotchBar-style H
 bash quickshell/tests/qml/notchosd.sh                  # volume/brightness changed on the island: the bar at the screen's edge follows the finger (pretend, slow screen), nothing on the island afterwards; who shows a change; the sun, the moon, the speaker
 bash quickshell/tests/qml/notchpower.sh                # when the battery speaks and what the island says: plugged, out (only the percentage), full, the levels picked in Settings, once each
 bash quickshell/tests/qml/notchflip.sh                 # charging and low battery flip in on the real closed island, notch and capsule: the four flips frame by frame, 5 %, press, dashboard, no movement
-bash quickshell/tests/qml/notchbt.sh                   # island Bluetooth strip: device, status, bar battery, earbud parts
-bash quickshell/tests/qml/notchwifi.sh                 # island Wi-Fi strip: joined/switched/lost, no internet, sign-in, weak, VPN
+bash quickshell/tests/qml/notchbt.sh                   # what the island says about a Bluetooth device: device, status, battery, earbud parts, its icon
+bash quickshell/tests/qml/notchwifi.sh                 # what the island says about Wi-Fi: joined, switched, lost, no internet, sign-in, weak, VPN
 bash quickshell/tests/qml/notchtune.sh                 # music on the real closed island (pretend player), notch and capsule: the bot's eyes become the bars, it opens and says what plays, next, pause, long names, the volume, battery, timer and dashboard over it, no movement
 bash quickshell/tests/qml/notchlining.sh               # the light round the island after a message, on the real closed island, notch and capsule; volume and brightness: keys and bar on the island, the island's own cards on the side bar
 bash quickshell/tests/qml/notchlevel.sh                # volume and brightness on the real closed island, notch and capsule: the straw and, to save power, the toss; up, down, held, muted, over 100 %, everything over everything, clock, no bot, no movement
@@ -116,7 +116,7 @@ bash quickshell/tests/qml/notchcamera.sh               # island Camera mirror: r
 bash quickshell/tests/qml/notchstorage.sh              # island Storage: throwaway home, disk numbers, folders by size, Clean up and Apps panels open
 bash quickshell/tests/qml/notchai.sh                   # island AI page: sample Claude usage + agent sessions in a throwaway home; A default, B, C, the agent row
 bash quickshell/tests/qml/notchcontrols.sh           # island Display, Volume and Power cards: stand-ins only (nothing real runs); horizon/wave default, dial, faders; Power tiles, hold to confirm
-bash quickshell/tests/qml/notchrest.sh               # the resting island: four clocks with the battery, music, timer, stopwatch, Pomodoro, meeting, charging, low battery, running hot, recording, camera/mic, Do Not Disturb, Stay awake, in-progress and notifications-waiting faces
+bash quickshell/tests/qml/notchrest.sh               # the battery on the resting island (and the bar's date and time): four clocks, normal, low, charging, none
 bash quickshell/tests/qml/heat.sh                    # services/Heat.qml with pretend sensors: hot after three readings, cools, fan, preview
 bash quickshell/tests/qml/waiting.sh                 # the waiting-notifications symbol comes, leaves by itself, comes back counting them all (stand-in list)
 bash quickshell/tests/qml/justdone.sh                # what finished a moment ago (a press on the island opens it), with stand-in timers
@@ -145,6 +145,7 @@ bash quickshell/tests/qml/barpanel.sh                  # the bar's controls pane
 bash quickshell/tests/qml/notchsize.sh                 # the exact size of the closed island (qi/yemi/notchsize/size.js): the real window, every look, notch and capsule, two screens; and that it stands still: the outline on every frame
 bash quickshell/tests/qml/notchshape.sh                # from notch to capsule and back, and the capsule growing for a message: measured in pictures, frame by frame (needs PIL); no movement
 bash quickshell/tests/qml/desktopparts.sh              # what stayed of the old launcher (wallpaper layer, clipboard record) and the desktop without widgets, real windows on an invisible screen
+bash quickshell/tests/qml/notchshow.sh                 # the 38 designs of the closed island on the real one, notch and capsule: each comes, says its words, its keys, leaves; the order, a message over a timer, no movement (8 windows at once: run it alone; PART=d1|d2|d3|rules, ONLY=notch)
 bash quickshell/tests/qml/notchevents.sh               # island pop-ups: pills (copied, caps, layout, workspace, output, DND) and cards (call, timer, record, command, device, weather)
 ```
 

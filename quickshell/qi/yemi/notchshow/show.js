@@ -2,6 +2,8 @@
 .import "../notchrest/notchrest.js" as R
 .import "../notchwifi/notchwifi.js" as W
 .import "../notchbt/notchbt.js" as T
+.import "../barpanel/barpanel.js" as P
+.import "../notchnet/notchnet.js" as N
 // YEMI-Shell: one design for each thing the island shows (owner, 2026-12-30: "Now build them"; docs/ISLAND-PILL.md, "The 38 designs"). This file is
 // the plain part: which thing has a design, when it opens and for how long, where its round keys are, and its words. designs.js draws them on what
 // draw.js gives, NotchShow.qml runs the clock, ShowFeed.qml says what is going on.
@@ -184,13 +186,16 @@ var DATA = {
     bluetooth: function (s) {
         var d = s.device || {}, parts = (d.parts || []).map(function (p) { return { l: String(p.tag || "").charAt(0), name: String(p.tag), v: +p.level }; });
         if (!parts.length && d.battery >= 0) parts = [{ l: "", name: "Battery", v: d.battery }];
-        return { on: !!s.on, title: d.name || "Bluetooth", text: s.on ? "Connected" : "Left", parts: s.on ? parts : [], look: s.look, sub: !s.on ? "Disconnected" : parts.length > 1 ? parts.map(function (p) { return (p.name === "L" ? "left" : p.name === "R" ? "right" : p.name.toLowerCase()) + " " + T.pct(p.v); }).join(", ").replace(/^./, function (x) { return x.toUpperCase(); }) : parts.length ? "Battery " + T.pct(parts[0].v) : "Connected", sub2: s.on ? "Connected" : "Disconnected" };
+        return { on: !!s.on, title: d.name || "Bluetooth", text: s.on ? "Connected" : "Left", parts: s.on ? parts : [], look: gadget(d.kind, d.name), sub: !s.on ? "Disconnected" : parts.length > 1 ? parts.map(function (p) { return (p.name === "L" ? "left" : p.name === "R" ? "right" : p.name.toLowerCase()) + " " + T.pct(p.v); }).join(", ").replace(/^./, function (x) { return x.toUpperCase(); }) : parts.length ? "Battery " + T.pct(parts[0].v) : "Connected", sub2: s.on ? "Connected" : "Disconnected" };
     },
     waiting: function (s) { return { count: s.count }; },
     usb: function (s) { return { title: s.name || "USB stick", p: s.used >= 0 && s.size > 0 ? cl(s.used / s.size) : -1, sub: s.used >= 0 ? bytes(s.used).replace(s.size >= 1e9 && s.used >= 1e9 ? " GB" : "\u0000", "") + " of " + bytes(s.size) + " used" : bytes(s.size), gone: !!s.gone, can: s.gone ? [] : ["folder", "eject"] }; },
     sharing: function (s) { return { title: "Sharing your screen", sub: s.app ? "in " + s.app : "" , text: "Live" }; },
     screen: function (s) { return { title: s.name || "Second screen", sub: [s.w > 0 ? s.w + " x " + s.h : "", s.port].filter(Boolean).join(", ") }; }
 };
+// Which icon a Bluetooth device gets: the same rule as the bar's (earbuds and many speakers only tell by their name).
+var GADGETS = { buds: "buds", head: "phones", speaker: "speaker", mouse: "mouse", keys: "keyboard" };
+function gadget(kind, name) { return GADGETS[P.deviceIcon(N.kindWord(kind), name)] || "other"; }
 function data(kind, s) { return DATA[kind] ? DATA[kind](s || {}) : {}; }
 
 // ── a press that is not on a key ── what it opens. "small": opened again first, so its keys can be reached; "home", a page, "file" ...

@@ -529,7 +529,7 @@ dash="$qs_root/qi/rosa/overlays/IslandDashboard.qml"
 for want in 'NHJ.scaleFor(IslandConfig.s("shelfWidth"))' 'u: panel.notchScale' 'enabled: panel.expanded && !panel.notchTyping' 'onTypingChanged: panel.notchTyping = typing' 'NotchHome.NotchHome' 'notchHome /* YEMI-Shell: one Home */' 'if(index===2){notchGo(0,"stats");return}' 'NotchBar shape follows' 'NotchBar spring' 'objectName: "notchNav"' 'Region { item: notchNav; radius: 22 }' 'onNotchViewRequestChanged' 'notchMusic /* YEMI-Shell: one media player */' 'NotchMusic.NotchMusic' 'NotchBar music fixed size'; do
     grep -qF "$want" "$dash" || { echo "rosa dashboard is not patched: missing $want (run qi/tools/qi-yemi.py)"; echo "DONE bad=1"; exit 1; }
 done
-grep -qF 'wideKind==="" || wideKind==="media"){toggleDashboardFromPointer()' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
+grep -qF 'wideKind==="" || wideKind==="media" || win.showTakes){toggleDashboardFromPointer()' "$qs_root/qi/rosa/overlays/IslandWindow.qml" \
   && [ ! -e "$qs_root/qi/island-shelf/ShelfMedia.qml" ] && [ ! -e "$qs_root/qi/island-shelf/FloatingMusic.qml" ] && [ ! -e "$qs_root/qi/island-shelf/QueueShelf.qml" ] \
   && ! grep -rqwE "ShelfMedia|FloatingMusic|QueueShelf" --include=*.qml "$qs_root/qi" \
   || { echo "rosa: tap-to-dashboard patch missing, or YEMI SHELL's media player is back (qi-yemi.py)"; echo "DONE bad=1"; exit 1; }

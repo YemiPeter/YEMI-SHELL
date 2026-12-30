@@ -33,6 +33,7 @@ import Quickshell
 import qs.qi.rosa.overlays as Rosa
 import qs.qi.rosa.services as RosaSvc
 import "qi/yemi/bar" as YemiBar
+import "qi/yemi/notchshow" as Show
 import "qi/yemi/barpanel" as Panel
 import "qi/yemi/bar/speak.js" as S
 import "tests/qml/fakes" as Fakes
@@ -44,6 +45,7 @@ ShellRoot {
     Fakes.BarStandIns { id: m }
     Fakes.BarStandIns { id: m2 }
     Rosa.Island { id: hub }
+    Show.ShowFeed { id: feed; hub: hub }       // what the closed island shows, by its real rules
     QtObject { id: host; property var screen: ({ name: "TEST-1" }) }
     FloatingWindow {
         id: w; implicitWidth: 1920; implicitHeight: 700; color: "#33586b"
@@ -108,7 +110,7 @@ ShellRoot {
         [60, () => { said("4 %", "Plug in now 4%"); is("it goes on, not from the start", line.x < S.ROOM * 0.8, true); Svc.BarControls.open("x", ""); is("open, a low battery is still said", !!speech.now, true); Svc.BarControls.close(); tc.mouseClick(key, 20, 18) }],
         [500, () => { is("the battery's card", [Svc.BarControls.opened, Svc.BarControls.card, speech.now], [true, "battery", null]); dev(true, "TWS"); net("connected", "Studio"); is("open, the rest is not said", [speech.list.length, speech.now], [0, null]);
                 Svc.BarControls.close(); Svc.PowerAlerts.fake(64, 1); Svc.PowerAlerts.fake(64, 0); clear(); net("noInternet", "Studio") }],
-        [900, () => { said("no internet", "No internet"); is("the island does not hold it", pill.netHeld, false); snap("no-internet"); tc.mouseClick(key, key.width - 20, 18); is("the Wi-Fi card", [Svc.BarControls.opened, Svc.BarControls.card, speech.now], [true, "wifi", null]); Svc.BarControls.close(); net("connected", "Studio"); clear() }],
+        [900, () => { said("no internet", "No internet"); is("the island does not hold it", feed.going.held, false); snap("no-internet"); tc.mouseClick(key, key.width - 20, 18); is("the Wi-Fi card", [Svc.BarControls.opened, Svc.BarControls.card, speech.now], [true, "wifi", null]); Svc.BarControls.close(); net("connected", "Studio"); clear() }],
         [600, () => { is("nothing any more", speech.now, null); tc.mouseClick(key, 20, 18); is("a press opens the controls", [Svc.BarControls.opened, Svc.BarControls.card], [true, ""]); tc.mouseClick(key, 20, 18); is("another closes them", Svc.BarControls.opened, false);
                 // behind the open island a low battery waits until it can be read
                 bar.overviewVisible = true; is("behind", [speech.seen, speech.waits], [true, true]); speech.lifeMs = 300; Svc.PowerAlerts.fake(20, 0) }],
@@ -120,7 +122,7 @@ ShellRoot {
         [200, () => { isle("the bar is back", "low"); said("and says it", "Plug in now 5%"); Svc.PowerAlerts.fake(64, 1); Svc.PowerAlerts.fake(64, 0); clear(); hub.dismiss();
                 // the button is switched off in Settings: the island has it all
                 Flags.barControls = false; is("no button, nothing said", speech.now, null); dev(true, "TWS"); isle("no button, a device", "bt"); hub.dismiss(); net("connected", "Studio"); isle("no button, the network", "net"); hub.dismiss();
-                Svc.PowerAlerts.fake(64, 1); isle("no button, the charger", "power"); hub.dismiss(); net("noInternet", "Studio"); hub.dismiss(); is("no button, no internet", pill.netHeld, true); Svc.PowerAlerts.fake(5, 0); isle("no button, 5 %", "low"); is("still nothing on the bar", speech.list.length, 0);
+                Svc.PowerAlerts.fake(64, 1); isle("no button, the charger", "power"); hub.dismiss(); net("noInternet", "Studio"); hub.dismiss(); is("no button, no internet", feed.going.held, true); Svc.PowerAlerts.fake(5, 0); isle("no button, 5 %", "low"); is("still nothing on the bar", speech.list.length, 0);
                 Svc.PowerAlerts.fake(64, 1); hub.dismiss(); net("connected", "Studio"); hub.dismiss(); Flags.barControls = true; Flags.barStyle = "island" }],
         [100, () => { dev(true, "TWS"); isle("used alone, a device", "bt"); hub.dismiss(); Svc.PowerAlerts.fake(64, 0); isle("used alone, the charger", "power"); hub.dismiss(); is("used alone, the bar is quiet", [speech.now, speech.list.length], [null, 0]); Flags.barStyle = "mac";
                 // without movement

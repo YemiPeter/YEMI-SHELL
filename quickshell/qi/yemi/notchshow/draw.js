@@ -169,7 +169,8 @@ ic.failed = (k, t) => c => { rr(c, -11, -8.5, 22, 17, 4.4); c.fillStyle = rgba(R
 ic.nowifi = k => c => { c.save(); c.globalAlpha *= 0.4; ic.wifi(k)(c); c.restore(); line(c, "#ff7a70", 2.6); c.beginPath(); c.moveTo(-8 , -9); c.lineTo(8, 9); c.stroke() }
 ic.weak = () => c => { c.save(); c.globalAlpha *= 0.32; ic.wifi(2)(c); c.restore(); ic.wifi(0.2)(c) }
 ic.cable = () => c => { p(c, "M-8 -8H8V3H4V8H-4V3H-8Z", null, INK, 2.4); line(c, INK, 2); c.beginPath(); for (var i = -1; i < 2; i++) { c.moveTo(3.4 * i, -8); c.lineTo(3.4 * i, -4.4) } c.stroke() }
-ic.device = kind => c => { kind === "mouse" ? ic.mouse(1, 0)(c) : kind === "keyboard" ? ic.keyboard(0.99, 0)(c) : kind === "phones" ? ic.phones()(c) : ic.speaker()(c) }
+ic.device = kind => c => { kind === "mouse" ? ic.mouse(1, 0)(c) : kind === "keyboard" ? ic.keyboard(0.99, 0)(c) : kind === "phones" ? ic.phones()(c) : kind === "speaker" ? ic.speaker()(c) : ic.tooth()(c) }
+ic.tooth = () => c => { line(c, "#7db8ff", 2.4); c.beginPath(); c.moveTo(-5.4, -4.8); c.lineTo(5.2, 5); c.lineTo(0, 9.8); c.lineTo(0, -9.8); c.lineTo(5.2, -5); c.lineTo(-5.4, 4.8); c.stroke() }
 ic.unlock = k => c => { c.save(); c.globalAlpha *= 0.55; p(c, "M0 -11L9 -7.6V-0.6C9 5.4 5 9.4 0 11.4C-5 9.4 -9 5.4 -9 -0.6V-7.6Z", null, INK, 2.2); c.restore() }
 ic.rec = () => c => I.dot(0.5)(c)
 ic.mic = col => c => { c.fillStyle = col; rr(c, -3.8, -10.4, 7.6, 13, 3.8); c.fill(); line(c, col, 2.3); c.beginPath(); c.arc(0, -1.4, 7.2, 0, PI); c.moveTo(0, 5.8); c.lineTo(0, 9.6); c.stroke() }

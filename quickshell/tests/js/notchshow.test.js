@@ -91,6 +91,12 @@ test("nothing says undefined, whatever is missing", () => {
     assert.strictEqual(S.data("wifi", { kind: "disconnected" }).text, "Disconnected");
 });
 
+test("a Bluetooth device has the icon of what it is, from its real kind and name", () => {
+    const look = (kind, name) => S.data("bluetooth", { on: true, device: { name, kind, battery: 0.8, parts: [] } }).look;
+    assert.deepStrictEqual([look("audio-headset", "Pixel Buds"), look("audio-headset", "WH-1000XM5"), look("audio-headset", "JBL Flip 6"), look("audio-card", "Box"), look("input-mouse", "MX"), look("input-keyboard", "K3"), look("phone", "Pixel"), look("", "")],
+        ["buds", "phones", "speaker", "speaker", "mouse", "keyboard", "other", "other"]);
+});
+
 test("today's events, and the next one", () => {
     const now = new Date(2026, 11, 30, 14, 20), ev = [{ date: "2026-12-30", time: "15:30", text: "Review https://meet.google.com/x" }, { date: "2026-12-30", time: "09:00", text: "Early" }, { date: "2026-12-31", time: "10:00", text: "Tomorrow" }];
     assert.strictEqual(S.today(ev, now).length, 2);
