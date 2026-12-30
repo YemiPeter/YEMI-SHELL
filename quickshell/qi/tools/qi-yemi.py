@@ -5970,6 +5970,33 @@ def notchlevelpill(s):
     return _once(s, ' && steps.opacity < 0.02', '', 'middle')
 patch('rosa/overlays/IslandPill.qml', notchlevelpill)
 
+# Owner, 2026-12-30: "it looks like our old island volume and brightness is kind of active". Held open, the island no longer turns into a strip of
+# steps for a level: the bar at the screen's edge shows it (services/VolumeOrigin.qml: takes, islandOpen). The strip is gone.
+def levelorigin(s):
+    if 'VolumeOrigin.takes' in s: return s
+    a = s.index('        // YEMI-Shell: osd origin:'); b = s.index('        if(["sink","source"].includes(channel || "sink")', a)
+    assert s[a:b].count('\n') == 3, 'origin'
+    return s[:a] + '        // YEMI-Shell: osd origin: made on the island, or while it is held open: the bar at the edge shows it\n        if (QsSvc.VolumeOrigin.takes(channel === undefined ? "sink" : channel, value, isFlat === true)) return\n' + s[b:]
+patch('rosa/services/Feedback.qml', levelorigin)
+
+def levelbody(s):
+    if 'the strip is gone' in s: return s
+    s = _once(s, '    Component { id: osdCard;    NotchOsd.StepStrip { tint: body.tint; glyph: body.glyph } } // YEMI-Shell: osd strip (D)\n', '    // YEMI-Shell: osd strip: the strip is gone, a level never opens the island\n', 'card')
+    return _once(s, '            case "osd":    return osdCard;\n', '', 'case')
+patch('rosa/overlays/IslandBody.qml', levelbody)
+
+def levelheld(s):
+    if 'YEMI-Shell: level held' in s: return s
+    s = _once(s, '"gta","jarvis",""].includes(win.hub.kind))return win.hub.kind;', '"gta","jarvis","osd",""].includes(win.hub.kind))return win.hub.kind;', 'kind')
+    s = _once(s, '            || win.hub.kind === "osd"\n', '', 'kinds')
+    return _once(s, '    property bool opened: false\n', """    // YEMI-Shell: level held: held open, the bar at the screen's edge shows the volume and the brightness, and a strip on its way out is dropped
+    readonly property bool levelBusy: win.wide || win.dashboardRequested || win.dashboardCover
+    onLevelBusyChanged: { QsSvc.VolumeOrigin.islandOpen(win.modelData.name, win.levelBusy); if (win.levelBusy && win.hub.flashKind === "osd") win.hub.dismiss() }
+    QtObject { Component.onDestruction: QsSvc.VolumeOrigin.islandOpen(win.modelData.name, false) }
+    property bool opened: false
+""", 'held')
+patch('rosa/overlays/IslandWindow.qml', levelheld)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

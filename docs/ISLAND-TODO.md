@@ -426,8 +426,9 @@ Resting island:
 - [ ] 6. Meeting soon. Needs a real calendar event with a Meet or Zoom link. **Never seen live.**
 - [x] Notch to island and back (2026-12-29), in Settings: one smooth change both ways. The owner, live: "It's smooth".
 - [ ] The flips (2026-12-29): plug in and out a few times, a different one each time; low battery at 20, 10 and 5 %; a press opens Home.
-- [ ] The side bar (2026-12-29): change the brightness and the volume on the island: a tall bar comes in at the right edge of the screen. With the keys
-      or the bar's controls: the island shows it instead.
+- [ ] The side bar (2026-12-30): drag the brightness and the volume on the island: the bar at the right edge follows the cursor all the way, the sun becomes a
+      moon at the bottom, the speaker loses its waves, and nothing comes on the island afterwards. With the island open, the keys show it there too;
+      closed, the island shows the keys and the bar's controls.
 - [ ] The silver light (2026-12-29): it runs once round the island after a notification, a new wallpaper, a battery message, and when music has begun.
 - [ ] Battery messages (2026-12-29): take the charger out (only the percentage), let it fall past 50 %; switch levels off in Settings and see them stay quiet.
 - [ ] The Bot page (2026-12-29): the bot off and on; change a script and see it happen.

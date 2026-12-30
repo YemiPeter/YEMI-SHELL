@@ -7,37 +7,9 @@ const vm = require("vm");
 
 const src = fs.readFileSync(path.join(__dirname, "../../qi/yemi/notchosd/notchosd.js"), "utf8").replace(".pragma library", "");
 const C = {};
-vm.runInNewContext(src + "\nthis.O={STEPS,STEP_MIN,STEP_MAX,stepHeight,pctSize,bouncePeak,rippleDelay,ORIGIN_MS,steps,pct,kindOf,icon,label,fromIsland,sunLook,glyph,GLYPHS};", C);
+vm.runInNewContext(src + "\nthis.O={ORIGIN_MS,HOLD_MS,ECHO_MS,route,pct,kindOf,icon,label,fromIsland,sunLook,glyph,GLYPHS};", C);
 const O = C.O;
 const J = v => JSON.parse(JSON.stringify(v));
-
-test("14 rising steps, boost past 100%", () => {
-    assert.strictEqual(O.STEPS, 14);
-    assert.deepStrictEqual(J(O.steps(0)), { lit: 0, boost: false });
-    assert.deepStrictEqual(J(O.steps(0.5)), { lit: 7, boost: false });
-    assert.deepStrictEqual(J(O.steps(1)), { lit: 14, boost: false });
-    assert.deepStrictEqual(J(O.steps(1.3)), { lit: 14, boost: true });
-    assert.deepStrictEqual(J(O.steps(-1)), { lit: 0, boost: false });
-    assert.strictEqual(O.pct(0.634), "63%");
-    assert.strictEqual(O.stepHeight(0), O.STEP_MIN);
-    assert.strictEqual(O.stepHeight(13), O.STEP_MAX);
-    for (let i = 1; i < 14; i++) assert.ok(O.stepHeight(i) >= O.stepHeight(i - 1), "rising at " + i);
-    assert.strictEqual(O.pctSize(0), 10);
-    assert.strictEqual(O.pctSize(1), 17);
-    assert.strictEqual(O.pctSize(1.4), 17);
-    assert.ok(O.pctSize(0.2) < O.pctSize(0.8));
-});
-
-test("the bounce: the newest step springs, a short ripple behind it", () => {
-    assert.strictEqual(O.bouncePeak(7, 6, 1), 1.45);
-    assert.strictEqual(O.bouncePeak(7, 6, -1), 0.8);
-    assert.ok(O.bouncePeak(7, 5, 1) > O.bouncePeak(7, 4, 1) && O.bouncePeak(7, 4, 1) > 1);
-    assert.strictEqual(O.bouncePeak(7, 2, 1), 1);       // far behind: still
-    assert.strictEqual(O.bouncePeak(7, 9, 1), 1);       // unlit: still
-    assert.strictEqual(O.bouncePeak(0, 0, 1), 1);
-    assert.strictEqual(O.rippleDelay(7, 6), 0);
-    assert.strictEqual(O.rippleDelay(7, 4), 56);
-});
 
 test("icons and words by channel", () => {
     assert.strictEqual(O.kindOf("sink"), "volume");
@@ -61,6 +33,22 @@ test("a change is the island's only just after the island touched the same level
     assert.strictEqual(O.fromIsland(1000, "light", "brightness", 1100), true);
     assert.strictEqual(O.fromIsland(0, "sink", "sink", 5), false);
     assert.strictEqual(O.fromIsland(2000, "sink", "sink", 1000), false);
+});
+
+test("who shows a change", () => {
+    const none = { at: 0, channel: "" }, told = (kind, value, at, muted) => ({ kind, value, muted: !!muted, at });
+    assert.strictEqual(O.route(undefined, none, false, "sink", 0.5, false, 9000), "island");
+    assert.strictEqual(O.route(undefined, none, true, "sink", 0.5, false, 9000), "side");          // the island is held open
+    assert.strictEqual(O.route(undefined, { at: 8800, channel: "sink" }, false, "sink", 0.5, false, 9000), "side");
+    const T = told("light", 0.43, 9000);
+    assert.strictEqual(O.route(T, none, false, "brightness", 0.7, false, 9100), "told");           // still on its way
+    assert.strictEqual(O.route(T, none, false, "brightness", 0.427, false, 11000), "told");        // late and rounded
+    assert.strictEqual(O.route(T, none, true, "brightness", 0.427, false, 11000), "told");
+    assert.strictEqual(O.route(T, none, false, "brightness", 0.48, false, 11000), "island");       // the keys, a step further
+    assert.strictEqual(O.route(T, none, false, "brightness", 0.43, false, 9000 + O.ECHO_MS), "island");
+    assert.strictEqual(O.route(T, none, false, "sink", 0.43, false, 9100), "island");              // another level
+    assert.strictEqual(O.route(T, none, false, "brightness", 0.43, false, 8000), "island");        // the clock was set back
+    assert.strictEqual(O.route(told("volume", 0.43, 9000, true), none, false, "sink", 0.43, false, 10000), "island");   // unmuted with the key
 });
 
 test("the sun shines brighter as the screen does", () => {

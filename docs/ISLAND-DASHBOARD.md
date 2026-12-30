@@ -174,13 +174,22 @@ Live readings: `scripts/stats-probe.py live`, running only while the card shows.
 `~/.local/state/yemi-shell/stats-history.json`). Later: ping, power mode switch, quitting an app from the
 card, a heat warning on the closed island.
 
-## Volume and brightness (owner, 2026-12-24; again 2026-12-29)
+## Volume and brightness (owner, 2026-12-24; again 2026-12-29 and 12-30)
 Two displays, picked by where the change came from (`qi/yemi/notchosd/`, `services/VolumeOrigin.qml`), the same for both:
-- **On the island:** a change from the keys, the bar's controls or a device. Closed, the bot moves the level: it drinks and blows through a straw, or, to save
-  power, throws drops in (`qi/yemi/notchlevel`; docs/ISLAND-PILL.md, Volume and brightness). Held open: the strip of 14 steps on its card.
-- **The side bar, at the right edge of the screen:** a change made on the island itself (the Display, Volume, Sound sources and music cards): a tall
-  bar slides in, filling from the bottom; gone 1.4 s after. A card that sets a level says so first (`VolumeOrigin.island(channel)`);
-  rosa's Feedback asks `fromIsland(channel)` (within 0.7 s). **A new control on the island must do the same.**
+- **On the island:** a change from the keys, the bar's controls or a device, while the island is closed: the bot moves the level: it drinks and blows through a straw, or, to save
+  power, throws drops in (`qi/yemi/notchlevel`; docs/ISLAND-PILL.md, Volume and brightness).- **The side bar, at the right edge of the screen:** a change made on the island itself (the Display, Volume, Sound sources and music cards), and every
+  change while the island is held open: it slides in and is gone 1.4 s after. A control that sets a level says it as it is dragged
+  (`VolumeOrigin.show(channel, value, muted)`), and the bar follows the finger; what the screen or the speaker answers is then no news
+  (rosa's Feedback asks `takes(...)`; the rule is `route` in `notchosd.js`). **A new control on the island must do the same.**
+- **How it looks** (the owner's animation, 2026-12-30; measured in `notchosd/side.js`, drawn by `SideFace.qml`): a thick rounded column filled from the
+  bottom with a flat top, light on dark. The sun is **inside** it (the owner, over the picture, where it stands beside it: "I'm most focused on the
+  animation"): lower, its rays and disc shrink to dots, and at the very bottom it becomes a moon.
+  Claude's picks, to correct: it sits low in the middle, dark on the light and light on the dark, cut where the fill ends; the speaker does the same with its waves and gets a cross when muted; the microphone too; no number, as in the picture;
+  white, not the wallpaper's colour; orange over 100 %.
+
+Two faults the owner found on 2026-12-30: the bar moved only when the cursor stood still (each movement started the wait again, and the bar waited for the
+screen's answer), and 1.5 s later the island opened its old card (the screen's answer, a little rounded, looked like a change from outside). The old card, the
+strip of 14 steps, is packed away in `attic/old-level-cards`.
 
 Why nobody saw it until 2026-12-29: only the music card said so, not the Display, Volume and Sound cards built later; the bar's controls were marked
 "stay quiet"; and `hypr/modules/binds.lua` had no volume or brightness keys at all (Niri's file had them).

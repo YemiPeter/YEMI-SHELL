@@ -39,9 +39,8 @@ Singleton {
 
     Connections{target:AudioFeedback;function onSuppressedChanged(){if(AudioFeedback.suppressed && ["sink","source"].includes(root.channel)){root.shown=false;life.stop()}}}
     function flash(icon, value, withBar, label, isFlat, channel) {
-        // YEMI-Shell: osd origin: a change made on the island brings out the side pill instead
-        if (QsSvc.VolumeOrigin.fromIsland(channel === undefined ? "sink" : channel)) {
-            QsSvc.VolumeOrigin.side(channel === undefined ? "sink" : channel, value, isFlat === true); return }
+        // YEMI-Shell: osd origin: made on the island, or while it is held open: the bar at the edge shows it
+        if (QsSvc.VolumeOrigin.takes(channel === undefined ? "sink" : channel, value, isFlat === true)) return
         if(["sink","source"].includes(channel || "sink") && AudioFeedback.suppressed)return
         const from = root.channel === channel ? root.lastValue : -1;
         root.way = (isFlat === true || from < 0)

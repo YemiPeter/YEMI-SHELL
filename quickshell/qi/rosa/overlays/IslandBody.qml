@@ -215,7 +215,6 @@ Item {
             if(eventData.supported)return newEventCard;
             switch (body.kind) {
             case "media":  return mediaCard;
-            case "osd":    return osdCard;
             case "timer":  return timerCard;
             case "alarm":  return alarmCard;
             case "remind": return remindCard;
@@ -241,7 +240,7 @@ Item {
     Component{id:newEventCard;NotchEvents.NotchEvent{activity:eventData.value;presentation:'expanded';call:body.call; /* YEMI-Shell: events */ onAction:(name,value)=>{if(name==='accept'){body.callAccept();return}if(name==='decline'){body.callDecline();return}if(name==='reply' && body.notifLive){body.notifLive.sendInlineReply(value);body.notifReply(false);body.notifDone()}else if(name==='editing')body.notifReply(value==='true');else if(name==='dismiss' && body.kind==='notif'){body.notifReply(false);body.notifDone()}else eventData.action(name)};onActivate:{if(body.kind==='tray')eventData.action('open');if(body.kind==='notif' && body.notifLive){for(const action of body.notifLive.actions || [])if(action.identifier==='default'){action.invoke();body.notifDone();break}}}}}
     Component { id:voiceCard; VoiceView { expanded:true } }
     Component { id: mediaCard;  MediaCard  { tint: body.tint; demo: body.demo; big: body.big } }
-    Component { id: osdCard;    NotchOsd.StepStrip { tint: body.tint; glyph: body.glyph } } // YEMI-Shell: osd strip (D)
+    // YEMI-Shell: osd strip: the strip is gone, a level never opens the island
     Component { id: timerCard;  TimerCard  { tint: body.tint; demo: body.demo } }
     Component { id: alarmCard;  AlarmCard  {} }
     Component { id: remindCard; RemindCard { tint: body.tint } }

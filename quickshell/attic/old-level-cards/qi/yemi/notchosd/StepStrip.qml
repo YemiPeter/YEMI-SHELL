@@ -13,6 +13,7 @@ import qs.qi.services
 import "../../island-shelf"
 import "../../../singletons" as QsSingletons
 import "notchosd.js" as O
+import "steps.js" as S
 import "../notchwidgets" as NW
 
 Item {
@@ -24,7 +25,7 @@ Item {
     readonly property string channel: Feedback.channel
     readonly property real value: Feedback.value
     readonly property bool muted: Feedback.flat
-    readonly property var st: O.steps(value)
+    readonly property var st: S.steps(value)
     readonly property color lit: st.boost ? QsSingletons.Theme.verm : QsSingletons.Theme.vermLit
     readonly property color cream: QsSingletons.Theme.cream
     readonly property bool reduce: SettingsPreferences.accessibility.reduceMotion
@@ -79,7 +80,7 @@ Item {
         color: strip.muted ? Qt.alpha(strip.cream, 0.5) : strip.st.boost ? QsSingletons.Theme.flameCore : strip.cream
         Behavior on color { ColorAnimation { duration: 150 } }
         // the number grows with the level
-        font.pixelSize: strip.muted ? 11 : O.pctSize(strip.value)
+        font.pixelSize: strip.muted ? 11 : S.pctSize(strip.value)
         Behavior on font.pixelSize { NumberAnimation { duration: 220; easing.type: Easing.OutBack; easing.overshoot: 2 } }
         font.weight: Font.DemiBold; font.features: { "tnum": 1 }
         transformOrigin: Item.Right
@@ -100,9 +101,9 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         height: O.STEP_MAX
         spacing: 2
-        readonly property real stepW: (width - (O.STEPS - 1) * spacing) / O.STEPS
+        readonly property real stepW: (width - (S.STEPS - 1) * spacing) / S.STEPS
         Repeater {
-            model: O.STEPS
+            model: S.STEPS
             Item {
                 id: slot
                 required property int index
@@ -113,7 +114,7 @@ Item {
                     id: bar
                     anchors.bottom: parent.bottom
                     width: parent.width
-                    height: O.stepHeight(slot.index)   // rising from left to right
+                    height: S.stepHeight(slot.index)   // rising from left to right
                     radius: 2
                     color: slot.on ? strip.lit : Qt.alpha(strip.cream, 0.13)
                     opacity: strip.muted && slot.on ? 0.35 : 1
@@ -123,7 +124,7 @@ Item {
                     SequentialAnimation {
                         id: bounce
                         property real peak: 1
-                        PauseAnimation { duration: O.rippleDelay(strip.st.lit, slot.index) }
+                        PauseAnimation { duration: S.rippleDelay(strip.st.lit, slot.index) }
                         NumberAnimation { target: bar; property: "scale"; to: bounce.peak; duration: 90; easing.type: Easing.OutQuad }
                         NumberAnimation { target: bar; property: "scale"; to: 1; duration: 360; easing.type: Easing.OutBack; easing.overshoot: 3 }
                     }
@@ -131,7 +132,7 @@ Item {
                         target: strip
                         function onKickChanged() {
                             if (strip.reduce || strip.muted) return;
-                            const p = O.bouncePeak(strip.st.lit, slot.index, strip.way);
+                            const p = S.bouncePeak(strip.st.lit, slot.index, strip.way);
                             if (p === 1) return;
                             bounce.peak = p;
                             bounce.restart();

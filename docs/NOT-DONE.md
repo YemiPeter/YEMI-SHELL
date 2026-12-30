@@ -869,6 +869,11 @@ Tests that day: Python 234 OK (1 expected failure), Node 126 OK, QML 14 of 17 pa
   times at start (an app icon that is not on the computer; the launcher prepares icons in `modules/island/launcher/LauncherRoot.qml`), and the font
   `qi/capture/assets/lucide.ttf` (the folder does not exist).
 
+- **Fixed 2026-12-30: a level could be lost.** `services/Brightness.qml` dropped a level asked while `brightnessctl` was still busy with the one before, so the
+  screen could end somewhere else than the slider. Also `brightness-read.sh` was the only test of that service; `notchosd.sh` now drives it with a pretend screen.
+- **Two tests fail only on a busy computer (2026-12-30):** `notchflip.sh` (rules, notch) and `notchdesk.sh` failed while several tests ran at once and passed
+  again by themselves; three at once with and without the day's change passed six times of six. A battery message is only 3.3 s long, so slow pictures miss it.
+- **The side bar (2026-12-30), not checked:** the owner's real screen and speaker, a second screen.
 - **Volume and brightness on the island (2026-12-30), not checked:** the real keys, real levels, the real Power saver, a second screen (no test touches them).
 - **Fixed 2026-12-30: the tests saw this laptop's own battery.** At 9 % five tests of the real closed island failed (its low battery message was on the island),
   perhaps also the time they failed "under load"; and `powersaver.sh`, on a nearly empty battery, could have switched on the real Power saver. Now every

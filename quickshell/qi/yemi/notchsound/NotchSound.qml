@@ -38,8 +38,12 @@ Item {
     function audioOf(app) { return app && app.nodes.length ? app.nodes[0].audio : null }
     function setApp(app, v) { for (const n of app.nodes) if (n.audio) n.audio.volume = S.clamp(v, boost) }
     function muteApp(app) { var m = !(audioOf(app) && audioOf(app).muted); for (const n of app.nodes) if (n.audio) n.audio.muted = m }
-    function setDevice(v) { if (deviceAudio) { QsServices.VolumeOrigin.island(mics ? "source" : "sink"); deviceAudio.volume = S.clamp(v, false) } }
-    function muteDevice() { if (deviceAudio) { QsServices.VolumeOrigin.island(mics ? "source" : "sink"); deviceAudio.muted = !deviceAudio.muted } }
+    property real want: -1             // the level being dragged; the device answers late
+    Timer { id: settle; interval: 700; onTriggered: sound.want = -1 }
+    onDeviceChanged: want = -1
+    readonly property real deviceLevel: want >= 0 ? want : deviceAudio ? deviceAudio.volume : 0
+    function setDevice(v) { if (deviceAudio) { want = S.clamp(v, false); settle.restart(); QsServices.VolumeOrigin.show(mics ? "source" : "sink", want, deviceAudio.muted); deviceAudio.volume = want } }
+    function muteDevice() { if (deviceAudio) { QsServices.VolumeOrigin.show(mics ? "source" : "sink", deviceLevel, !deviceAudio.muted); deviceAudio.muted = !deviceAudio.muted } }
     function pick(node) { if (mics) Pipewire.preferredDefaultAudioSource = node; else Pipewire.preferredDefaultAudioSink = node }
     function nextDevice() { if (deviceList.length > 1) pick(deviceList[1]) }   // the current one is first
     function reset() { for (const n of streams) if (n.audio) { n.audio.volume = 1; n.audio.muted = false } }
@@ -96,9 +100,9 @@ Item {
                         T { width: parent.width; text: S.deviceName(sound.device) || "No device"; font.pixelSize: ST.T.lg * sound.u; font.weight: Font.DemiBold }
                         Dim { text: sound.mics ? "Microphone" : S.kindLine(S.deviceKind(sound.device)) } } }
                 SoundSlider { objectName: "soundAll"; y: 58 * sound.u; width: parent.width; u: sound.u; accent: sound.accent
-                              value: sound.deviceAudio ? sound.deviceAudio.volume : 0; muted: !!(sound.deviceAudio && sound.deviceAudio.muted)
+                              value: sound.deviceLevel; muted: !!(sound.deviceAudio && sound.deviceAudio.muted)
                               onMoved: v => sound.setDevice(v) }
-                Dim { y: 82 * sound.u; text: (sound.mics ? "All mics  " : "All sound  ") + S.volumeText(sound.deviceAudio ? sound.deviceAudio.volume : 0, !!(sound.deviceAudio && sound.deviceAudio.muted)) }
+                Dim { y: 82 * sound.u; text: (sound.mics ? "All mics  " : "All sound  ") + S.volumeText(sound.deviceLevel, !!(sound.deviceAudio && sound.deviceAudio.muted)) }
                 ListView {
                     objectName: "soundDevices"
                     y: 106 * sound.u; width: parent.width; height: parent.height - y
@@ -173,9 +177,9 @@ Item {
                     NW.RaisedKey { anchors.right: parent.right; anchors.rightMargin: 8 * sound.u; y: 8 * sound.u; size: 22 * sound.u; filled: sound.mics; accent: sound.accent
                                    glyph: "\u{f036c}"; onPressed: sound.mics = !sound.mics }
                     SoundSlider { vertical: true; anchors.horizontalCenter: parent.horizontalCenter; y: 38 * sound.u; height: 130 * sound.u; u: sound.u; accent: sound.accent
-                                  value: sound.deviceAudio ? sound.deviceAudio.volume : 0; muted: !!(sound.deviceAudio && sound.deviceAudio.muted); onMoved: v => sound.setDevice(v) }
+                                  value: sound.deviceLevel; muted: !!(sound.deviceAudio && sound.deviceAudio.muted); onMoved: v => sound.setDevice(v) }
                     T { anchors.horizontalCenter: parent.horizontalCenter; y: 180 * sound.u; font.pixelSize: ST.T.xl * sound.u; font.weight: Font.DemiBold
-                        text: S.volumeText(sound.deviceAudio ? sound.deviceAudio.volume : 0, !!(sound.deviceAudio && sound.deviceAudio.muted)) }
+                        text: S.volumeText(sound.deviceLevel, !!(sound.deviceAudio && sound.deviceAudio.muted)) }
                     Pill { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 12 * sound.u
                            glyph: sound.mics ? S.kindGlyph("mic") : S.kindGlyph(S.deviceKind(sound.device)); word: S.deviceName(sound.device).split(" ")[0] || "None"; lit: true
                            onPressed: sound.nextDevice() }

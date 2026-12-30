@@ -38,14 +38,18 @@ Item {
     property var pickFn: null
     PwObjectTracker { objects: vol.visible ? [vol.out, vol.mic].filter(x => !!x).concat(vol.streams, S.devices(vol.nodes, vol.out, false)) : [] }
 
-    readonly property real level: outAudio ? Math.min(1, outAudio.volume) : 0
+    // what shows: the level being dragged, else the speaker's (it answers late)
+    property real want: -1
+    property real wantMic: -1
+    Timer { id: settle; interval: 700; onTriggered: { vol.want = -1; vol.wantMic = -1 } }
+    readonly property real level: want >= 0 ? want : outAudio ? Math.min(1, outAudio.volume) : 0
     readonly property bool muted: !!(outAudio && outAudio.muted)
-    readonly property real micLevel: micAudio ? Math.min(1, micAudio.volume) : 0
+    readonly property real micLevel: wantMic >= 0 ? wantMic : micAudio ? Math.min(1, micAudio.volume) : 0
     readonly property string outName: S.deviceName(out) || (devices.length ? S.deviceName(devices[0]) : "")
     // changed on the island: the bar at the screen's right edge shows it (services/VolumeOrigin.qml)
-    function setVol(v) { if (outAudio) { QsServices.VolumeOrigin.island("sink"); outAudio.volume = N.clamp01(v); if (outAudio.muted && v > 0) outAudio.muted = false } }
-    function toggleMute() { if (outAudio) { QsServices.VolumeOrigin.island("sink"); outAudio.muted = !outAudio.muted } }
-    function setMic(v) { if (micAudio) { QsServices.VolumeOrigin.island("source"); micAudio.volume = N.clamp01(v) } }
+    function setVol(v) { if (outAudio) { want = N.clamp01(v); settle.restart(); QsServices.VolumeOrigin.show("sink", want, muted && !(v > 0)); outAudio.volume = want; if (outAudio.muted && v > 0) outAudio.muted = false } }
+    function toggleMute() { if (outAudio) { QsServices.VolumeOrigin.show("sink", level, !outAudio.muted); outAudio.muted = !outAudio.muted } }
+    function setMic(v) { if (micAudio) { wantMic = N.clamp01(v); settle.restart(); QsServices.VolumeOrigin.show("source", wantMic, micAudio.muted); micAudio.volume = wantMic } }
     function pick(node) { if (pickFn) pickFn(node); else Pipewire.preferredDefaultAudioSink = node }
     function appAudio(app) { return app && app.nodes && app.nodes.length ? app.nodes[0].audio : null }
     function setApp(app, v) { for (const n of (app.nodes || [])) if (n.audio) n.audio.volume = N.clamp01(v) }

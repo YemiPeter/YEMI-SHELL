@@ -1,35 +1,8 @@
 .pragma library
-// YEMI-Shell: the island's volume and brightness displays (owner, 2026-12-24). A change from the keys or
-// a device (anything outside the island) morphs the island into D, a strip of 16 steps; a change made on
-// the island itself brings out E, a tall pill at the screen's edge. Plain logic for Node
-// (tests/js/notchosd.test.js).
+// YEMI-Shell: volume and brightness: who shows a change (route: the closed island, or the bar at the screen's edge), icons, words, and the small sun.
+// Plain logic for Node (tests/js/notchosd.test.js). The bar's own measures: side.js.
 
-var STEPS = 14            // owner, 2026-12-24: 14, rising in height (A)
-var STEP_MIN = 5, STEP_MAX = 22
 var ORIGIN_MS = 700          // a change this soon after the island touched the level counts as the island's
-
-// Lit steps for a level (0..1, may pass 1 when volume is boosted); boost: above 100%.
-function steps(v) {
-    var x = Math.max(0, +v || 0)
-    return { lit: Math.min(STEPS, Math.round(Math.min(1, x) * STEPS)), boost: x > 1.004 }
-}
-
-// Step i (0..STEPS-1) rises from STEP_MIN to STEP_MAX pixels, left to right.
-function stepHeight(i) { return Math.round(STEP_MIN + (STEP_MAX - STEP_MIN) * Math.max(0, Math.min(STEPS - 1, i)) / (STEPS - 1)) }
-
-// The percentage grows with the level: 10 px when quiet, 17 px at 100 % and above.
-function pctSize(v) { return Math.round(10 + 7 * Math.max(0, Math.min(1, +v || 0))) }
-
-// The bounce on a change: the newest lit step springs to 1.45 (turning down: dips to 0.8); the lit steps
-// behind it ripple to 1.12, 1.08 and 1.04, then stop; the rest stay still (1). `way` 1 up, -1 down.
-function bouncePeak(lit, i, way) {
-    if (i >= lit || lit <= 0) return 1
-    var back = lit - 1 - i
-    if (back === 0) return way < 0 ? 0.8 : 1.45
-    return back <= 3 ? 1 + 0.04 * (4 - back) : 1
-}
-// The ripple runs back from the newest step, 28 ms a step.
-function rippleDelay(lit, i) { return Math.max(0, lit - 1 - i) * 28 }
 
 function pct(v) { return Math.round(Math.max(0, +v || 0) * 100) + "%" }
 
@@ -67,6 +40,20 @@ function fromIsland(markedAt, markedChannel, channel, now) {
     if (!markedAt) return false
     var same = kindOf(markedChannel) === kindOf(channel)
     return same && now - markedAt >= 0 && now - markedAt < ORIGIN_MS
+}
+
+// A level has changed: who shows it? "island": the closed island. "side": the bar at the screen's edge. "told": the bar has shown it already.
+//   told   what a control on the island last asked for: { kind, value, muted, at }; the bar followed the finger, so what the screen or the
+//          speaker answers (late, a little rounded, or still on its way) is no news
+//   mark   { at, channel } of island(): a control that did not say how much
+//   open   the island is held open (the dashboard, a card): it does not turn into something else for a level
+var HOLD_MS = 300, ECHO_MS = 5000, SAME = 0.012
+function route(told, mark, open, channel, value, muted, now) {
+    if (told && told.kind === kindOf(channel) && now >= told.at) {
+        if (now - told.at < HOLD_MS) return "told"
+        if (now - told.at < ECHO_MS && !!muted === told.muted && Math.abs(value - told.value) < SAME) return "told"
+    }
+    return open || fromIsland(mark.at, mark.channel, channel, now) ? "side" : "island"
 }
 
 // The brightness sun (SunGlyph.qml): how it looks at a level 0..1. Brighter: a bigger, solid core, long

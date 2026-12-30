@@ -243,7 +243,7 @@ Owner: "A should be the default, and D should be when I'm on low battery mode or
 - Measured (one core, 2026-12-30): the straw 8 % while it is up, 14 % while you press; the toss 0.4 % and 10 %. Neither exists when it is not shown.
 - Claude's picks, to correct: muted, or at 0, the bot sleeps ("Off" when muted); above 100 % the strip is full and orange; over the clock or a timer the bot
   comes and goes with it; with the bot switched off the strip runs to the end; Reduce motion and Game mode: it is there, and gone, at once.
-- Held open, the island still shows the strip of 14 steps (`notchosd/StepStrip.qml`) on its card. B and C were not chosen. The four ideas as drawn 2026-12-29:
+- Held open, the island stays as it is and the bar at the screen's edge shows the level (docs/ISLAND-DASHBOARD.md). B and C were not chosen. The four ideas as drawn 2026-12-29:
 
 Owner: a thin rectangular strip comes out, with a fluid in it, or with the bot as two small ants that drag something along it; unsure what
 to show when it goes down. It should play with the bot, clean and neat, in the reference layouts. The owner picks from the drawings (a film, notch and

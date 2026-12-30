@@ -306,7 +306,7 @@ PanelWindow {
     readonly property bool big: win.hub.mediaBig && win.lead
 
     readonly property string wideKind: {
-        if(!["clock","voice","media","sys","shot","gta","jarvis",""].includes(win.hub.kind))return win.hub.kind;
+        if(!["clock","voice","media","sys","shot","gta","jarvis","osd",""].includes(win.hub.kind))return win.hub.kind;
         if (win.big)
             return "media";
         if (win.hub.demoWide)
@@ -315,7 +315,6 @@ PanelWindow {
             return win.hub.kind;
         if (win.hub.kind === "voice") return "voice";
         if (win.hub.kind === "timer" || win.hub.kind === "record"
-            || win.hub.kind === "osd"
             || win.hub.kind === "net" || win.hub.kind === "vpn"
             || win.hub.kind === "print"
             || win.hub.kind === "cmd" || win.hub.kind === "shot")
@@ -400,6 +399,10 @@ PanelWindow {
             || false)
 
     onVisibleChanged: IslandBus.setExpanded(win.modelData.name,win.visible && win.wide)
+    // YEMI-Shell: level held: held open, the bar at the screen's edge shows the volume and the brightness, and a strip on its way out is dropped
+    readonly property bool levelBusy: win.wide || win.dashboardRequested || win.dashboardCover
+    onLevelBusyChanged: { QsSvc.VolumeOrigin.islandOpen(win.modelData.name, win.levelBusy); if (win.levelBusy && win.hub.flashKind === "osd") win.hub.dismiss() }
+    QtObject { Component.onDestruction: QsSvc.VolumeOrigin.islandOpen(win.modelData.name, false) }
     property bool opened: false
     HiddenEventReveal {
         id:hiddenEventReveal
