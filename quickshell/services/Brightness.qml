@@ -3,6 +3,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "brightness.js" as Level
 
 /**
  * Display brightness control.
@@ -50,13 +51,20 @@ Singleton {
 
     function setBrightness(value) {
         root.isSetting = true
-        brightness = Math.max(0.01, Math.min(1, value))
-        setBrightnessProcess.command = [
-            "bash", "-c",
-            "brightnessctl set " + Math.round(brightness * 100) + "%"
-        ]
-        setBrightnessProcess.running = true
+        root.asked = Level.asked(value)
+        brightness = root.asked
+        send()
         pauseTimer.restart()
+    }
+
+    // YEMI-Shell: one run at a time, and always one more for the last level asked: a finger on a slider asks faster than the screen answers.
+    property real asked: -1
+    property bool again: false
+    function send() {
+        if (setBrightnessProcess.running) { root.again = true; return }
+        root.again = false
+        setBrightnessProcess.command = ["brightnessctl", "--quiet", "set", Math.round(root.asked * 100) + "%"]
+        setBrightnessProcess.running = true
     }
 
     function increaseBrightness() {
@@ -83,7 +91,6 @@ Singleton {
                     root.backlightDevice = device
                     readMaxBrightness()
                     readBrightness()
-                    updateTimer.start()
                 } else {
                     console.warn("Brightness: no backlight device found in /sys/class/backlight/")
                 }
@@ -116,9 +123,9 @@ Singleton {
         stdout: SplitParser {
             onRead: data => {
                 const value = parseInt(data.trim())
-                if (!isNaN(value)) {
+                if (!isNaN(value) && !root.isSetting) {     // while it is being set, this is the old level
                     currentValue = value
-                    brightness = maxValue > 0 ? value / maxValue : 0
+                    brightness = Level.heard(value, maxValue, root.asked)
                 }
             }
         }
@@ -131,6 +138,7 @@ Singleton {
         onExited: code => {
             if (code !== 0)
                 console.warn("Brightness: brightnessctl failed, exit code:", code)
+            if (root.again) Qt.callLater(root.send)
         }
     }
 
@@ -140,7 +148,7 @@ Singleton {
         interval: 500
         repeat: true
         triggeredOnStart: true
-        running: !root.isSetting
+        running: root.backlightAvailable && !root.isSetting
         onTriggered: readBrightness()
     }
 
