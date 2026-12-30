@@ -68,6 +68,7 @@ class QiSafety(unittest.TestCase):
         "tahoedock/TahoeDockSurface.qml": "unhides a window the user clicks in the dock (no-op without their window manager)",
         "tahoedock/special-toggle.sh": "toggles a special workspace when the user clicks a notification for a window in it",
         "ui/dock/Dock.qml": "focuses or launches what the user clicks in the dock",
+        "yemi/notchshow/show.js": "extend or mirror a second screen, only when the user presses that key on the island; names are cleaned (tests/js/notchshow.test.js); nothing is saved",
         "yemi/notchevents/notchevents.js": "the updates card's Update key (owner's tap) opens kitty, which shows sudo pacman -Syu and runs it only after Enter; the owner types the password",
     }
 

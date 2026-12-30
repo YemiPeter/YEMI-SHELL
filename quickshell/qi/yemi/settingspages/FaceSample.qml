@@ -1,54 +1,42 @@
-// YEMI-Shell: the closed island in one situation and one design, with sample content, for Settings (IslandDesignsCard.qml).
-// It draws the island's own faces (qi/yemi/notchrest), so the picture is the real design; nothing real is read. `notch`: joined to
-// the top edge (flat top) or a floating capsule, as the user's island is.
+// YEMI-Shell: the closed island in one situation, with sample content, for Settings (IslandDesignsCard.qml). It draws the island's own
+// design (qi/yemi/notchshow), so the picture is the real one; nothing real is read. `notch`: joined to the top edge (flat top) or a
+// floating capsule, as the user's island is; a little narrower than the real notch, so that it can be read in a thin strip.
 import QtQuick
-import Quickshell.Widgets
-import "../notchrest" as NR
 import "../../../singletons" as QsSingletons
+import "../notchshow/designs.js" as Dz
+import "../notchshow/draw.js" as A
+import "../notchshow/show.js" as S
 
 Item {
     id: fs
     property string kind: "clock"
-    property string look: "twotone"
+    property string look: ""
     property bool notch: false
     readonly property var lk: QsSingletons.Look
-    readonly property color accent: lk.accent
-    readonly property date at: new Date(2026, 11, 26, 14, 32)
-    implicitWidth: kind === "notif" ? notif.implicitWidth : pill.width
-    implicitHeight: kind === "notif" ? notif.implicitHeight : 38
+    readonly property real cut: notch ? 146 : 0
+    readonly property var at: { const g = Dz.geometry(notch ? 1 : 0, 0, 1080); g.w -= cut; g.rx -= cut; g.bx -= cut; return g }
+    readonly property var samples: ({ clock: { now: new Date(2026, 11, 30, 14, 32) }, timer: { left: 272, total: 600, label: "Tea" }, stopwatch: { ms: 745000, laps: 2, lapAt: 600000 },
+        pomodoro: { left: 1122, total: 1500, phase: "work", done: 2, rounds: 4 }, meeting: { at: 1000000240000, now: 1000000000000, title: "Standup", link: "https://meet.google.com/x" },
+        record: { secs: 134 }, miccam: { app: "Discord", mic: true }, progress: { src: "copy", name: "holiday.zip", part: 0.64, bytes: 9e6 }, waiting: { count: 3 }, dnd: { held: 3 },
+        awake: { left: 2520, total: 3600, end: 1000002520000 }, hot: { temp: 86, rpm: 3620 } })
+    property var clock: S.start(true)
+    implicitWidth: kind === "notif" ? notif.implicitWidth : Math.round(at.w * at.k)
+    implicitHeight: kind === "notif" ? notif.implicitHeight : Math.round(at.h * at.k)
 
     NotifSample { id: notif; visible: fs.kind === "notif"; look: fs.look; width: implicitWidth; height: implicitHeight }
 
-    ClippingRectangle {
-        id: pill
-        visible: fs.kind !== "notif"
-        width: Math.max(96, (face.item ? face.item.implicitWidth : 0) + 32); height: 38
-        color: fs.lk.stage
-        topLeftRadius: fs.notch ? 0 : 19; topRightRadius: topLeftRadius
-        bottomLeftRadius: fs.notch ? 14 : 19; bottomRightRadius: bottomLeftRadius
-        Loader { anchors.fill: parent; sourceComponent: fs.backs[fs.kind + "-" + fs.look] || null }
-        Loader { id: face; anchors.centerIn: parent; sourceComponent: fs.faces[fs.kind] || null }
+    Canvas {
+        id: art
+        objectName: "design"
+        anchors.fill: parent; visible: fs.kind !== "notif"
+        renderTarget: Canvas.Image; renderStrategy: Canvas.Immediate
+        readonly property string sort: fs.kind + fs.notch + fs.lk.stage
+        onSortChanged: requestPaint()
+        onPaint: {
+            const c = getContext("2d"), G = fs.at, what = fs.samples[fs.kind]; c.reset(); if (!what) return;
+            A.body(fs.lk.stage); c.save(); c.scale(G.k, G.k); A.outline(c, G); c.fillStyle = fs.lk.stage; c.fill(); c.restore();
+            Dz.paint(c, fs.kind, S.data(fs.kind, what), fs.clock, G, { easy: false, still: false, stay: false, was: "", roll: 1, pressed: "", botWas: 0 });
+        }
     }
-
-    readonly property var faces: ({ clock: clockC, timer: timerC, stopwatch: stopC, pomodoro: pomoC, meeting: meetC,
-                                    hot: hotC, record: recC, miccam: micC, progress: progC, waiting: waitC, dnd: dndC, awake: awakeC })
-    readonly property var backs: ({ "timer-liquid": timerB, "hot-embers": hotB, "dnd-sky": dndB, "awake-coffee": awakeB })
-
-    Component { id: clockC; NR.RestFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well } }
-    Component { id: timerC; NR.TimerFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well; secsLeft: 272; level: 0.45; name: "Tea" } }
-    Component { id: timerB; NR.TimerBack { liquid: true; level: 0.45 } }
-    Component { id: stopC; NR.StopwatchFace { look: fs.look; now: fs.at; accent: fs.accent; well: fs.lk.well; secs: 745 } }
-    Component { id: pomoC; NR.PomodoroFace { look: fs.look; now: fs.at; accent: fs.accent; secs: 1122; phaseSecs: 1500; done: 2; rounds: 4 } }
-    Component { id: meetC; NR.MeetingFace { look: fs.look; title: "Standup"; link: "https://meet.google.com/abc-defg-hij"; nowMs: 1000000000000; startMs: 1000000240000; progress: 0.2 } }
-    Component { id: hotC; NR.HeatFace { look: fs.look; now: fs.at; accent: fs.accent; temp: 86; rpm: 3620; fanMax: 5800 } }
-    Component { id: hotB; NR.HeatBack { temp: 86 } }
-    Component { id: recC; NR.RecordFace { look: fs.look; now: fs.at; accent: fs.accent; secs: 134 } }
-    Component { id: micC; NR.MicCamFace { look: fs.look; now: fs.at; accent: fs.accent; mic: true; app: "Discord" } }
-    Component { id: progC; NR.ProgressFace { look: fs.look; now: fs.at; accent: fs.accent; job: ({ src: "copy", name: "holiday.zip", part: 0.64, bytes: 9 }) } }
-    Component { id: waitC; NR.WaitingFace { look: fs.look; now: fs.at; accent: fs.accent; base: fs.lk.stage
-        items: [{ app: "Mail", who: "Ada", what: "See you at eight?", icon: "", glyph: "\u{f01ee}" }, { app: "Chat", who: "Sam", what: "Hi", icon: "", glyph: "\u{f0361}" }, { app: "Mail", who: "Ada", what: "Hi", icon: "" }] } }
-    Component { id: dndC; NR.DndFace { look: fs.look; now: fs.at; accent: fs.accent; held: 3 } }
-    Component { id: dndB; NR.DndBack { held: 3 } }
-    Component { id: awakeC; NR.AwakeFace { look: fs.look; now: fs.at; accent: fs.accent; left_ms: 2520000; total: 3600000; end: new Date(2026, 11, 26, 15, 14).getTime() } }
-    Component { id: awakeB; NR.AwakeBack { level: 0.7 } }
+    Timer { interval: 80; repeat: true; running: art.visible && fs.visible; onTriggered: { fs.clock = S.step(fs.clock, 0.08, { open: false, leaving: false, still: false }); art.requestPaint() } }
 }

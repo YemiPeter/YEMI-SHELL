@@ -5,6 +5,8 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
+const { load } = require("./load.js");
+
 const root = path.join(__dirname, "../..");
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
 const box = {};
@@ -12,14 +14,13 @@ vm.runInNewContext(read("qi/yemi/settingspages/islanddesigns.js").replace(".prag
 const D = box.D;
 const flags = read("singletons/Flags.qml");
 const listIn = (file, name) => JSON.parse(new RegExp("var " + name + " = (\\[[^\\]]*\\])").exec(read(file))[1]);
-const REST = "qi/yemi/notchrest/notchrest.js";
-const OWN = { clock: "LOOKS", timer: "TIMERS", stopwatch: "STOPWATCHES", pomodoro: "POMODOROS", meeting: "MEETINGS",
-              hot: "HOTS", record: "RECORDS", miccam: "MICCAMS", progress: "PROGRESSES", waiting: "WAITINGS", dnd: "DNDS", awake: "AWAKES" };
+const show = load("show.js", path.resolve(__dirname, "../../qi/yemi/notchshow"));
 
-test("every line offers exactly the designs the island has", () => {
+test("one design for each thing the closed island shows, and it has one; how a message arrives keeps its three", () => {
     for (const r of D.ROWS) {
-        const own = r.kind === "notif" ? listIn("qi/yemi/notchnotifpop/notifpop.js", "LOOKS") : listIn(REST, OWN[r.kind]);
-        assert.deepStrictEqual(Array.from(r.designs, d => d[0]).sort(), own.sort(), r.kind);
+        if (r.kind === "notif") { assert.deepStrictEqual(Array.from(r.designs, d => d[0]).sort(), listIn("qi/yemi/notchnotifpop/notifpop.js", "LOOKS").sort()); continue; }
+        assert.deepStrictEqual([r.designs.length, r.designs[0][1], r.off], [1, "On", true], r.kind);
+        assert.ok(show.KINDS[r.kind], r.kind);
     }
 });
 
@@ -35,9 +36,11 @@ test("the first design is the setting's default", () => {
 test("off, a saved design and an unknown one", () => {
     const by = k => D.ROWS.find(r => r.kind === k);
     assert.strictEqual(D.current(by("clock"), "off"), "off");
-    assert.strictEqual(D.current(by("timer"), "liquid"), "liquid");
+    assert.strictEqual(D.current(by("timer"), "liquid"), "ring")          // an old look is On;
     assert.strictEqual(D.current(by("clock"), "nope"), by("clock").designs[0][0]);
     assert.strictEqual(D.current(by("notif"), "off"), "drop");
+    assert.strictEqual(D.current(by("notif"), "stack"), "stack");
+    assert.strictEqual(D.label(by("timer"), "ring"), "On");
     assert.strictEqual(D.label(by("notif"), "glance"), "One line");
     assert.strictEqual(D.label(by("clock"), "off"), "Off");
 });

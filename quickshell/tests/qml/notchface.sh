@@ -40,7 +40,7 @@ ShellRoot {
         id: w; implicitWidth: 900; implicitHeight: 620; color: "#0b0c0e"
         Rectangle { id: shot; width: 900; height: 620; color: "#175a7a"
             Rectangle { id: isle; x: (900 - width) / 2; y: 12; width: Math.max(76, pill.implicitWidth + (pill.compactMedia ? 0 : 26)); height: 36; radius: 18; color: "#0b0f12"
-                Rosa.IslandPill { id: pill; objectName: "pill"; anchors.centerIn: parent; height: 36; maxWidth: 400; kind: "clock" } }
+                Rosa.IslandPill { id: pill; objectName: "pill"; anchors.centerIn: parent; height: 36; maxWidth: 400; kind: "clock"; designed: RosaSvc.Dnd.resting || Svc.Heat.hot || Native.MicCam.shown } }
             Grid { id: sheet; x: 10; y: 70; columns: 7; spacing: 6
                 Repeater { model: F.FACES.concat([["left"], ["right"]])
                     Rectangle { required property var modelData; required property int index; property alias face: fv; width: 120; height: 100; radius: 18; color: "#0b0f12"
@@ -54,7 +54,6 @@ ShellRoot {
     function seen(name) { var i = find(pill, name); return !!i && i.visible && i.opacity > 0.5 && i.parent.opacity > 0.5 }
     function on(mood, why) { if (!pill.faceUp || face.mood !== mood) bad.push(why + ": " + (pill.faceUp ? face.mood : "no face") + ", not " + mood) }
     function gone(look, why) { if (pill.faceUp || seen("islandFace")) bad.push(why + ": the face is still there"); if (look && !seen(look)) bad.push(why + ": no " + look) }
-    function offKey() { for (var x = -60; x < pill.width + 60; x += 6) if (pill.hitsDndOff(pill.mapToItem(null, x, pill.height / 2))) return true; return false }
     function wide(n, why) { if (Math.abs(isle.width - n) > 1) bad.push(why + ": " + isle.width + " wide, not " + n) }
     function snap(n) { var s = Quickshell.env("SHOT"); if (s) shot.grabToImage(r => r.saveToFile(s + "/" + n + ".png")) }
     property int ticks: 0
@@ -75,12 +74,10 @@ ShellRoot {
         [1100, () => { gone("", "music goes on"); if (goesOn() !== "music") bad.push("music goes on, the face is told " + goesOn()) }, () => away()],
         [10, () => { pill.flashKind = "osd" }], [100, () => { gone("", "the volume") ; pill.flashKind = "" }], [300, () => { gone("", "after the volume"); pill.miniMedia = false; pill.songToo = false }],
         [300, () => { if (!pill.faceUp) bad.push("the music stopped: no face") }],
-        // Do not disturb, hot, a call: pretend ones
-        [10, () => RosaSvc.Dnd.preview(2)], [200, () => { on("sleepy", "Do not disturb"); if (offKey()) bad.push("Turn off can be pressed under the face") }],
-        [1300, () => { gone("dndFace", "Do not disturb goes on"); if (goesOn() !== "dnd") bad.push("Do not disturb, the face is told " + goesOn()); if (!offKey()) bad.push("Turn off cannot be pressed once the face is gone"); RosaSvc.Dnd.preview(-1) }, () => away() && seen("dndFace")],
-        [200, () => { Svc.Heat.preview(91) }], [200, () => on("dizzy", "running hot")], [1300, () => { gone("heatFace", "still hot"); if (goesOn() !== "hot") bad.push("hot, the face is told " + goesOn()); Svc.Heat.preview(0) }, () => away() && seen("heatFace")],
-        [200, () => { Native.MicCam.preview("cam") }], [900, () => { gone("micCamFace", "the camera alone"); Native.MicCam.preview("") }],
-        [1000, () => { Native.MicCam.preview("mic") }], [900, () => on("happy", "a call")], [1300, () => { gone("micCamFace", "the call goes on"); if (goesOn() !== "call") bad.push("a call, the face is told " + goesOn()); Native.MicCam.preview("") }, () => away() && seen("micCamFace")],
+        // Do not disturb, hot, a call: pretend ones; each has its own design (yemi/notchshow), so the face makes way at once and is still told
+        [10, () => RosaSvc.Dnd.preview(2)], [600, () => { gone("", "Do not disturb goes on"); if (goesOn() !== "dnd") bad.push("Do not disturb, the face is told " + goesOn()); RosaSvc.Dnd.preview(-1) }, () => away()],
+        [600, () => { if (!pill.faceUp) bad.push("Do not disturb is over: no face"); Svc.Heat.preview(91) }], [600, () => { gone("", "still hot"); if (goesOn() !== "hot") bad.push("hot, the face is told " + goesOn()); Svc.Heat.preview(0) }, () => away()],
+        [600, () => { Native.MicCam.preview("mic") }], [900, () => { gone("", "a call goes on"); if (goesOn() !== "call") bad.push("a call, the face is told " + goesOn()); Native.MicCam.preview("") }, () => away()],
         // a notification: its card first
         [1000, () => { pill.flashKind = "notif"; pill.kind = "notif" }], [200, () => { if (pill.faceUp) bad.push("the face covers a notification"); pill.flashKind = ""; pill.kind = "clock" }], [150, () => on("star", "after a notification")],
         // a timer that rings (a silent stand-in: the real one makes a sound), then is stopped

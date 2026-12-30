@@ -33,8 +33,6 @@ Singleton {
     Timer { id: previewEnd; interval: 20000; onTriggered: root.pretend = "" }
 
     // the resting face says whether a press is on its Mute key
-    property var muteHit: null
-    function overMute(p) { return typeof root.muteHit === "function" && root.muteHit(p) === true; }
 
     FileView { id: opens; path: root.enabled ? "/sys/module/uvcvideo/refcnt" : ""; printErrors: false
         onLoaded: { if (parseInt(text()) > 0) { if (!who.running) who.running = true } else root.directCam = "" }

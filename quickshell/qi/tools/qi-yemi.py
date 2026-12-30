@@ -1561,6 +1561,7 @@ def rosabtsources(s):
 patch('rosa/overlays/IslandSources.qml', rosabtsources)
 
 def rosabtpill(s):
+    if 'YEMI-Shell: rest faces away' in s: return s
     s = add_import(s, 'import "../../yemi/notchbt" as NotchBt')
     s = add_import(s, 'import "../../yemi/notchbt/notchbt.js" as NotchBtJs')
     s = add_import(s, 'import qs.services as QsSvcBt')
@@ -1675,6 +1676,7 @@ def rosanetsources(s):
 patch('rosa/overlays/IslandSources.qml', rosanetsources)
 
 def rosanetpill(s):
+    if 'YEMI-Shell: rest faces away' in s: return s
     s = add_import(s, 'import "../../yemi/notchwifi" as NotchWifi')
     s = add_import(s, 'import "../../yemi/notchwifi/notchwifi.js" as NotchWifiJs')
     if 'YEMI-Shell: net strip' not in s:
@@ -3883,6 +3885,7 @@ patch('rosa/overlays/IslandWindow.qml', rosawinrecord)
 
 # the recording face replaces the older recording pill (as the timer face does), instead of hiding under it
 def rosarecordfirst(s):
+    if 'YEMI-Shell: rest faces away' in s: return s
     old = 'eventData.supported && !pill.timerShown && !pill.stopwatchShown //'
     if old in s:
         s = s.replace(old, 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown //')
@@ -5411,7 +5414,7 @@ patch('rosa/overlays/IslandSources.qml', swapped(
 patch('rosa/overlays/Island.qml', swapped(
     ('        if (QsSvc.PowerAlerts.critical) //', '        if (QsSvc.PowerAlerts.critical && !QsSvc.BarSpeech.quiet("low")) //'), done='YEMI-Shell: flip'))
 patch('rosa/overlays/IslandPill.qml', swapped(
-    ('netHeld: QsSvcBt.NetEvents.holding && pill', 'netHeld: QsSvcBt.NetEvents.holding && !QsSvcBt.BarSpeech.quiet("net") && pill')))
+    ('netHeld: QsSvcBt.NetEvents.holding && pill', 'netHeld: QsSvcBt.NetEvents.holding && !QsSvcBt.BarSpeech.quiet("net") && pill'), done='YEMI-Shell: rest faces away'))
 # A full-screen app hides the bar and the island both: beside the bar the island still comes out for a low battery, so it is never missed.
 patch('rosa/overlays/IslandWindow.qml', swapped(
     ('NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name)\n', 'NativeSettings.PrivacyPresentation.fullscreen(win.modelData.name) && !(IslandConfig.besideBar && win.hub.kind === "low") // YEMI-Shell: a low battery shows over a full-screen app\n')))
@@ -5445,7 +5448,7 @@ patch('ui/topbar/statusarea/notifcenter/NotifService.qml', swapped(
 NOTCH_SIZE = 'yemi/notchsize/size.js" as NotchSize // YEMI-Shell: the exact size'
 def islandsize(*pairs):
     change = swapped(*pairs, done='YEMI-Shell: still')
-    return lambda s: change(add_import(s, 'import "../../' + NOTCH_SIZE))
+    return lambda s: s if 'YEMI-Shell: rest faces away (' not in s and 'YEMI-Shell: rest faces away' in s else change(add_import(s, 'import "../../' + NOTCH_SIZE))
 
 patch('rosa/overlays/IslandPill.qml', islandsize(
     ('    property string faceSide: ""  ', '    property var fixedSize: null             // YEMI-Shell: size: the closed island, given by the window\n'
@@ -5996,6 +5999,163 @@ def levelheld(s):
     property bool opened: false
 """, 'held')
 patch('rosa/overlays/IslandWindow.qml', levelheld)
+
+# ── one design for each thing the closed island shows (owner, 2026-12-30: "Now build them"; yemi/notchshow, docs/ISLAND-PILL.md): 11 that keep running,
+# 27 messages. ShowFeed says which one and does what its keys do; NotchShow draws it; the old cards never open for them any more ──
+def notchshowhub(s):
+    if 'YEMI-Shell: show' in s: return s
+    s = add_import(s, 'import "../../yemi/notchshow" as NotchShow')
+    s = add_import(s, 'import "../../yemi/notchshow/show.js" as ShowJs')
+    s = _once(s, 'QsSvc.PowerAlerts.chargeMs : IslandConfig.s("dwellMs")\n', 'QsSvc.PowerAlerts.chargeMs : ShowJs.life(root.flashKind, IslandConfig.s("dwellMs"))\n', 'life')
+    s = _once(s, '        if (IslandConfig.on("print") && Printing.jobs.length > 0)\n            return "print";\n', '', 'print')
+    return _once(s, '    IslandSources { hub: root }\n', '    IslandSources { hub: root }\n    // YEMI-Shell: show: what the closed island has to show now\n    property alias show: show\n    NotchShow.ShowFeed { id: show; hub: root }\n', 'feed')
+patch('rosa/overlays/Island.qml', notchshowhub)
+
+def notchshowwindow(s):
+    if 'YEMI-Shell: show' in s: return s
+    s = add_import(s, 'import "../../yemi/notchshow" as NotchShow')
+    s = _once(s, '    readonly property bool bigEvent:\n        win.hub.kind === "notif"', """    // YEMI-Shell: show: the closed island's own design for what is going on; showTakes: it stands in for the card that opened before
+    readonly property string showKind: pill.crabOn && (win.hub.kind === "" || win.hub.kind === "clock") ? "" : win.hub.show.kind
+    readonly property bool showTakes: win.showKind !== "" && !["", "clock", "media"].includes(win.hub.kind)
+    readonly property bool bigEvent: !win.showTakes && (
+        win.hub.kind === "notif\"""", 'events')
+    s = _once(s, '        || win.ringing\n        || win.jarvis\n', '        || win.ringing\n        || win.jarvis)\n', 'events end')
+    s = _once(s, 'win.flipKind === "" &&\n        win.wideKind', 'win.flipKind === "" && !win.showTakes &&\n        win.wideKind', 'wide')
+    s = _once(s, 'pill.message && win.flipKind === "" && win.hub.flashKind !== "osd", ', 'pill.message && win.flipKind === "" && !win.showTakes && win.hub.flashKind !== "osd", ', 'size')
+    s = _once(s, 'Motion.mix(win.closedSize.w, win.middleSize.w, tune.grow)', 'Motion.mix(win.closedSize.w, win.middleSize.w, Math.max(tune.grow, show.grow))', 'grow w')
+    s = _once(s, 'Motion.mix(win.closedSize.h, win.middleSize.h, tune.grow)', 'Motion.mix(win.closedSize.h, win.middleSize.h, Math.max(tune.grow, show.grow))', 'grow h')
+    s = _once(s, '(flip.up || tune.grow > 0) && win.attachedNotch', '(flip.up || tune.grow > 0 || show.grow > 0) && win.attachedNotch', 'corner')
+    s = _once(s, 'Math.max(flip.grow, tune.grow) : 0)', 'Math.max(flip.grow, tune.grow, show.grow) : 0)', 'corner open')
+    s = _once(s, '!desk.up && !gauge.up && tune.grow === 0 && flip.ready && LiningJs', '!desk.up && !gauge.up && tune.grow === 0 && (!show.up || show.resting) && flip.ready && LiningJs', 'lining')
+    s = _once(s, '!desk.hides && !gauge.hides && ', '!desk.hides && !gauge.hides && !show.hides && ', 'hides')
+    s = _once(s, '&& !desk.up && !gauge.up && win.flipKind === ""\n', '&& !desk.up && !gauge.up && win.flipKind === "" && win.showKind === "" && !show.up\n', 'music')
+    s = _once(s, '&& win.flipKind === "" && !flip.up && tune.grow === 0\n', '&& win.flipKind === "" && !flip.up && tune.grow === 0 && (!show.up || show.resting)\n', 'desk')
+    s = _once(s, '        // YEMI-Shell: meeting tap: the meeting flash joins the meeting\n', """        // YEMI-Shell: show: a press beside its keys opens it again, joins, shows the file ... or the dashboard
+        if(win.showKind!==""){
+            const what=show.tap(),page=/^page([0-9])$/.exec(what)
+            if(what==="open" || hub.show.press(win.showKind,what))return
+            if(page && IslandConfig.s("dashboardEnabled")){dashboardRequested=true;NativeSettings.ShelfState.reveal(Number(page[1]));return}
+        }
+        // YEMI-Shell: meeting tap: the meeting flash joins the meeting
+""", 'tap')
+    s = _once(s, 'if(wideKind==="" || wideKind==="media"){toggleDashboardFromPointer();return}', 'if(wideKind==="" || wideKind==="media" || win.showTakes){toggleDashboardFromPointer();return}', 'tap home')
+    s = _once(s, '                    if(tune.press(point.scenePosition)){handledPress=true;return} // YEMI-Shell: notch tune: pause and next\n',
+        '                    if(tune.press(point.scenePosition)){handledPress=true;return} // YEMI-Shell: notch tune: pause and next\n                    if(show.press(point.scenePosition)){handledPress=true;return} // YEMI-Shell: show: its round keys\n', 'press')
+    return _once(s, '                IslandSearch {\n', """                NotchShow.NotchShow {
+                    id: show
+                    objectName: "notchShow"
+                    anchors.fill: parent
+                    kind: win.showKind
+                    info: win.hub.show.info
+                    alive: win.hub.show.alive
+                    free: !stage.minimalOn && !flip.covers && win.flipKind === "" && win.hub.flashKind !== "osd" && !gauge.up && !desk.up && !wide
+                    ready: flip.ready
+                    wide: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover
+                    held: win.pointerIn
+                    still: flip.still
+                    easy: gauge.easy
+                    actor: QsSingletons.Flags.islandBot
+                    shape: win.shape
+                    screenHeight: win.modelData.height
+                    stage: win.bodyColor
+                    rest: pill.closedBot
+                    restShown: pill.faceUp && tune.grow === 0 && !tune.up
+                    onActed: (kind, key) => win.hub.show.act(kind, key)
+                }
+
+                IslandSearch {
+""", 'show')
+patch('rosa/overlays/IslandWindow.qml', notchshowwindow)
+
+# A recording can be paused (scripts/screen-record.sh pause, resume): it stays "on" and its time goes on from where it was.
+def recorderpause(s):
+    if 'YEMI-Shell: pause' in s: return s
+    s = _once(s, ' property int elapsed:0\n', """ property int elapsed:0
+ // YEMI-Shell: pause: a paused recording has no program running, only this file; its time goes on from there
+ property bool paused:false
+ property int before:0
+ function hold(){if(root.active)Quickshell.execDetached([Quickshell.shellDir+"/scripts/screen-record.sh",root.paused ? "resume":"pause"])}
+ FileView {
+  path:(Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME")+"/.local/state")+"/nixos-rice/wf-recorder.paused"
+  watchChanges:true; printErrors:false
+  onFileChanged:reload()
+  onLoaded:{root.before=root.elapsed;root.paused=true;root.active=true}
+  onLoadFailed:{if(!root.paused)return;root.paused=false;if(root.pid<=0){root.active=false;root.before=0}}
+ }
+""", 'pause')
+    s = _once(s, 'root.startedAt=Date.now()/1000;', 'root.startedAt=Date.now()/1000-root.before;', 'from')
+    s = _once(s, 'onLoadFailed:{root.pid=0;root.active=false}', 'onLoadFailed:{root.pid=0;if(!root.paused){root.active=false;root.before=0}}', 'ended')
+    return _once(s, 'onExited:code=>{root.active=code===0;if(!root.active)root.pid=0}', 'onExited:code=>{if(code===0)root.active=true;else{root.pid=0;if(!root.paused){root.active=false;root.before=0}}}', 'check')
+patch('rosa/services/Recorder.qml', recorderpause)
+
+# The old looks those designs replace are packed away (docs/ISLAND-PILL.md): eleven faces of the closed island with their backs, and the Wi-Fi and the
+# Bluetooth strip. The clock's old face stays for one thing: the battery on a resting island that does not show the time.
+def restfacesaway(s):
+    if 'YEMI-Shell: rest faces away' in s: return s
+    a = s.index('    // YEMI-Shell: resting face (the time and the battery'); b = s.index('    readonly property bool musicShown: ', a)
+    s = s[:a] + """    // YEMI-Shell: rest faces away: what is going on is drawn by the window (yemi/notchshow); designed: it has the island now
+    property bool designed: false
+    readonly property bool timerUrgent: QsSingletons.Flags.islandRestTimerUrgent && QsSingletons.Flags.islandRestTimer !== "off" && pill.kind === "timer" && !!Timers.soonest
+        && Timers.soonest.id !== "stopwatch" && NotchRestJs.urgent(Timers.left(Timers.soonest), Timers.soonest.running)   // the window pulses the island red
+""" + s[b:]
+    a = s.index('    readonly property bool musicShown: '); b = s.index('    // YEMI-Shell: face: what the resting island shows by itself', a)
+    s = s[:a] + """    // (in place of "YEMI-Shell: resting face", "YEMI-Shell: music face", "YEMI-Shell: timer face", "YEMI-Shell: stopwatch face", "YEMI-Shell: meeting face", "YEMI-Shell: pomodoro face", "YEMI-Shell: miccam face",
+    // "YEMI-Shell: progress face", "YEMI-Shell: dnd face", "YEMI-Shell: awake face", "YEMI-Shell: waiting face", "YEMI-Shell: waiting leaves",
+    // "YEMI-Shell: under the held Wi-Fi strip", "YEMI-Shell: charge faces away", "YEMI-Shell: charge face", "YEMI-Shell: charge info", "YEMI-Shell: low face",
+    // "YEMI-Shell: heat face", "YEMI-Shell: record face", "YEMI-Shell: two at once")
+    readonly property bool musicShown: pill.compactMedia && !pill.designed
+    readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
+    // YEMI-Shell: notch tune: the island is free for the music: nothing on it but the time, the bot or a song
+    readonly property bool musicFree: (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.message && !pill.crabOn && !pill.designed
+    property bool songToo: false
+    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.designed
+        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
+""" + s[b:]
+    a = s.index('    readonly property var faceOwn: '); b = s.index('    property var fixedSize: null', a)
+    s = s[:a] + """    readonly property var faceOwn: QsSingletons.Flags.islandShowsTime || !pill.restOn || pill.designed ? null : pill.musicShown ? "music"
+        : pill.restShown && !restFace.batteryOn ? "" : null
+""" + s[b:]
+    s = _once(s, 'pill.flashing || pill.netHeld || pill.newEvent || pill.kind === "voice"', 'pill.flashing || pill.newEvent || pill.kind === "voice"', 'message')
+    s = _once(s, 'eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown', 'eventData.supported && !pill.designed', 'event')
+    s = _once(s, 'persistentIndicator:!pill.flashing && ', 'persistentIndicator:!pill.designed && !pill.flashing && ', 'indicator')
+    s = _once(s, 'pill.persistentIndicator && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown\n', 'pill.persistentIndicator\n', 'row')
+    a = s.index('    // YEMI-Shell: net strip: no internet'); b = s.index('    readonly property real eventW: {\n', a)
+    s = s[:a] + '    // (in place of "YEMI-Shell: net strip", "YEMI-Shell: bt strip" and "YEMI-Shell: whole strips")\n' + s[b:]
+    a = s.index('        if (pill.netHeld)\n', b - 700); b = s.index('        let w;\n', a)
+    s = s[:a] + '        if (!pill.flashing)\n            return 0;\n        if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip\'s width\n            return 196;\n' + s[b:]
+    s, n = re.subn(r'pill\.recordShown \? recordFace\.implicitWidth : .*?(?=pill\.musicShown \?)', '', s, flags=re.S); assert n == 1, 'core width'
+    a = s.index('        Item {   // YEMI-Shell: net strip: the Wi-Fi strip'); b = s.index('        // YEMI-Shell: level: volume and brightness', a); s = s[:a] + s[b:]
+    s = _once(s, ' && pill.flashKind !== "bt" && btStrip.opacity < 0.02', '', 'middle')
+    s = _once(s, ' && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02', '', 'middle net')
+    s = _once(s, '+(pill.recDot ? 28 : 0)', '', 'dot room')
+    a = s.index('            Rectangle {\n                id: recDot\n'); b = s.index('            NotchRest.RestFace {\n', a); s = s[:a] + s[b:]
+    for line in ('import "../../yemi/notchbt" as NotchBt\n', 'import "../../yemi/notchbt/notchbt.js" as NotchBtJs\n', 'import "../../yemi/notchwifi" as NotchWifi\n', 'import "../../yemi/notchwifi/notchwifi.js" as NotchWifiJs\n'):
+        s = s.replace(line, '')
+    left = re.search(r'(?:timer|stopwatch|meeting|pomo|micCam|progress|dnd|awake|waiting|hot|record)Shown|(?:timer|stopwatch|meeting|pomodoro|micCam|progress|dnd|awake|waiting|heat|record)Face\b|netHeld|netStrip|btStrip|NotchBt|NotchWifi|pill\.recDot|dndSky|hits[A-Z]', s)
+    assert not left, 'rest faces: %s is left' % (left and s[max(0, left.start() - 90):left.end() + 20])
+    return s
+patch('rosa/overlays/IslandPill.qml', restfacesaway)
+
+def restbacksaway(s):
+    if 'YEMI-Shell: rest faces away' in s: return s
+    a = s.index('                NotchRest.DndBack {\n'); b = s.index('                IslandPill {\n                    id: pill\n', a)
+    s = s[:a] + '                // YEMI-Shell: rest faces away (in place of "id: timerBack", "id: chargeBack", "YEMI-Shell: charge faces away" and the other backs)\n' + s[b:]
+    s = _once(s, '                    id: pill\n', '                    id: pill\n                    designed: win.showKind !== ""\n', 'designed')
+    a = s.index('    // YEMI-Shell: miccam tall\n'); b = s.index('    // YEMI-Shell: two at once: something else has the resting island', a)
+    s = s[:a] + '    // (in place of "YEMI-Shell: miccam tall", "YEMI-Shell: dnd tall", "YEMI-Shell: awake tall", "YEMI-Shell: progress tall", "YEMI-Shell: waiting tall")\n' + s[b:]
+    a = s.index('    // YEMI-Shell: record tall\n'); b = s.index('    property color bodyColor: ', a)
+    s = s[:a] + '    // (in place of "YEMI-Shell: record tall", "YEMI-Shell: heat tall", "YEMI-Shell: meeting tall", "YEMI-Shell: pomodoro tall", "YEMI-Shell: timer tall",\n    // "YEMI-Shell: stopwatch follows its own setting", "YEMI-Shell: charge tall", "YEMI-Shell: low tall")\n' + s[b:]
+    s = _once(s, '        hot: QsSvc.Heat.hot })\n', '        hot: QsSvc.Heat.hot || win.showKind === "sharing" })\n', 'beside')
+    for mark in ('// YEMI-Shell: the meeting face joins', '// YEMI-Shell: the waiting face opens', '// YEMI-Shell: Mute on the camera/mic face', '// YEMI-Shell: Turn off on the Do Not Disturb face',
+                 '// YEMI-Shell: Turn off on the Stay awake face', '// YEMI-Shell: Clear on the waiting face', '// YEMI-Shell: Stop on the recording face'):
+        i = s.index(mark); s = s[:s.rindex('\n', 0, i) + 1] + s[s.index('\n', i) + 1:]
+    s = s.replace('!(win.restMicCam && !pill.faceUp && ', '!(win.showKind === "miccam" && ')
+    s = _once(s, 'free: !stage.minimalOn && !flip.covers && win.flipKind === "" && win.hub.flashKind !== "osd"', 'recording: win.hub.recordAside && Recorder.active\n                    free: !flip.covers && win.flipKind === "" && win.hub.flashKind !== "osd"', 'free')
+    left = re.search(r'win\.rest[A-Z]\w*|pill\.(?:dnd|awake|hot|timer|micCam|waiting)(?:Sky|Shown|Coffee|Level)', s)
+    assert not left, 'rest backs: %s is left' % (left and left.group(0))
+    return s
+patch('rosa/overlays/IslandWindow.qml', restbacksaway)
+patch('rosa/services/Recorder.qml', cutout(' property var stopHit:null\n', '\n function overStop(p){return typeof root.stopHit==="function" && root.stopHit(p)===true}\n'))
 
 # (kept last, so every change above is checked)
 if fails:

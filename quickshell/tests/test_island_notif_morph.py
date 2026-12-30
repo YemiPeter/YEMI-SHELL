@@ -16,10 +16,7 @@ class NotifMorph(unittest.TestCase):
         self.assertEqual(len(re.findall(r"h: visible \|\| .+ \? pill\.height : 38 // YEMI-Shell: hidden faces", s)), len(faces))
         self.assertNotIn("h: pill.height\n", s)
 
-    def test_hidden_liquids_and_rim_draw_nothing(self):
-        for f in ("yemi/notchrest/TimerBack.qml",):
-            for line in re.findall(r"PathPolyline \{ path:.*", read(f)):
-                self.assertIn(".visible", line, f)
+    def test_hidden_rim_draws_nothing(self):
         self.assertIn("if (!rim.alive) return [];", read("rosa/overlays/IslandRim.qml"))
 
     def test_the_island_aims_for_the_card_before_it_has_loaded(self):

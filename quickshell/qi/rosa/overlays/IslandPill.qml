@@ -12,11 +12,7 @@ import "../reusables"
 import qs.qi.rosa.services
 import qs.qi.services as Native
 import "../../yemi/notchosd" as NotchOsd
-import "../../yemi/notchbt" as NotchBt
-import "../../yemi/notchbt/notchbt.js" as NotchBtJs
 import qs.services as QsSvcBt
-import "../../yemi/notchwifi" as NotchWifi
-import "../../yemi/notchwifi/notchwifi.js" as NotchWifiJs
 import "../../yemi/notchevents" as NotchEvents
 import "../../yemi/notchrest" as NotchRest
 import "../../../singletons" as QsSingletons
@@ -33,7 +29,7 @@ Item {
     property var activityDemo:({})
     property var activityContext:({})
     property var activityNotification:({})
-    readonly property bool newEvent:eventData.supported && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown // YEMI-Shell: no event pill under the timer face
+    readonly property bool newEvent:eventData.supported && !pill.designed // YEMI-Shell: no event pill under the timer face
     readonly property color eventTint:eventData.value.color || "white"
     NotchEvents.NotchEvent{id:eventSurface;objectName:'activity-compact'; /* YEMI-Shell: events */ interactive:false;anchors.centerIn:parent;activity:eventData.value;width:pill.width;height:pill.height;visible:pill.newEvent;onAction:(name,value)=>eventData.action(name)}
 
@@ -82,71 +78,26 @@ Item {
     readonly property bool crabOn: (IslandBus.crabDemo || (IslandConfig.s("interactionPreset")!=="droppy" && pill.userIdle && (pill.kind==="" || pill.kind==="clock"))) && pill.visible && !pill.flashing
                                    && !Stage.gaming && !Idle.screenOff && !IslandBus.locked
                                    && !Jarvis.active
-    // YEMI-Shell: resting face (the time and the battery when nothing else is on the island)
-    // YEMI-Shell: timer face (a countdown running while the island rests)
-    readonly property bool timerShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestTimer !== "off"
-        && !!Timers.soonest && Timers.soonest.total > 0 && Timers.soonest.id !== "stopwatch"
-    readonly property bool timerUrgent: pill.timerShown && timerFace.urgent   // the window pulses the island red
-    // YEMI-Shell: stopwatch face (a stopwatch running while the island rests)
-    readonly property bool stopwatchShown: pill.kind === "timer" && !pill.flashing && QsSingletons.Flags.islandRestStopwatch !== "off"
-        && !!Timers.soonest && Timers.soonest.id === "stopwatch"
-    // YEMI-Shell: music face (a song playing while the island rests)
-    // YEMI-Shell: meeting face (a meeting about to start while the island rests; before Pomodoro and music)
-    readonly property bool meetingShown: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvcBt.Reminders.meeting !== null
-        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn
-    // YEMI-Shell: pomodoro face (a Pomodoro running while the island rests; it comes before the music face)
-    readonly property bool pomoShown: QsSingletons.Flags.islandRestPomodoro !== "off" && Native.PomodoroState.t.pomodoroRunning
-        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn && !pill.meetingShown
-    // YEMI-Shell: miccam face (an app using the camera or the mic while the island rests)
-    readonly property bool micCamShown: Native.MicCam.shown && IslandConfig.s("privacy") && !pill.persistentIndicator
-        && (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.flashing && !pill.crabOn && !pill.meetingShown && !pill.pomoShown
-    readonly property bool musicShown: pill.compactMedia && !pill.micCamShown && !pill.recordShown && !pill.pomoShown && !pill.meetingShown
+    // YEMI-Shell: rest faces away: what is going on is drawn by the window (yemi/notchshow); designed: it has the island now
+    property bool designed: false
+    readonly property bool timerUrgent: QsSingletons.Flags.islandRestTimerUrgent && QsSingletons.Flags.islandRestTimer !== "off" && pill.kind === "timer" && !!Timers.soonest
+        && Timers.soonest.id !== "stopwatch" && NotchRestJs.urgent(Timers.left(Timers.soonest), Timers.soonest.running)   // the window pulses the island red
+    // (in place of "YEMI-Shell: resting face", "YEMI-Shell: music face", "YEMI-Shell: timer face", "YEMI-Shell: stopwatch face", "YEMI-Shell: meeting face", "YEMI-Shell: pomodoro face", "YEMI-Shell: miccam face",
+    // "YEMI-Shell: progress face", "YEMI-Shell: dnd face", "YEMI-Shell: awake face", "YEMI-Shell: waiting face", "YEMI-Shell: waiting leaves",
+    // "YEMI-Shell: under the held Wi-Fi strip", "YEMI-Shell: charge faces away", "YEMI-Shell: charge face", "YEMI-Shell: charge info", "YEMI-Shell: low face",
+    // "YEMI-Shell: heat face", "YEMI-Shell: record face", "YEMI-Shell: two at once")
+    readonly property bool musicShown: pill.compactMedia && !pill.designed
     readonly property bool restOn: QsSingletons.Flags.islandRestClock !== "off"
     // YEMI-Shell: notch tune: the island is free for the music: nothing on it but the time, the bot or a song
-    readonly property bool musicFree: (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.message && !pill.crabOn
-        && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown && !pill.recordShown
-    // YEMI-Shell: progress face (a download, a copy or an update while the island rests)
-    readonly property bool progressShown: Native.Progress.shown && !pill.hotShown
-        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
-        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
-    // YEMI-Shell: dnd face (Do Not Disturb on while the island rests)
-    readonly property bool dndShown: QsSingletons.Flags.islandRestDnd !== "off" && Dnd.resting && !pill.progressShown && !pill.hotShown
-        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
-        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
-    readonly property bool dndSky: pill.dndShown && NotchRestJs.normDnd(QsSingletons.Flags.islandRestDnd) === "sky"
-    function hitsDndOff(p) { return pill.dndShown && !pill.faceUp && !pill.netHeld && dndFace.hitsOff(p) }
-    // YEMI-Shell: awake face (Stay awake on while the island rests)
-    readonly property bool awakeShown: QsSingletons.Flags.islandRestAwake !== "off" && Native.KeepAwake.resting && !pill.progressShown && !pill.hotShown && !pill.dndShown
-        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
-        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
-    readonly property real awakeLevel: awakeFace.level
-    readonly property bool awakeCoffee: pill.awakeShown && NotchRestJs.normAwake(QsSingletons.Flags.islandRestAwake) === "coffee"
-    function hitsAwakeOff(p) { return pill.awakeShown && !pill.faceUp && !pill.netHeld && awakeFace.hitsOff(p) }
-    // YEMI-Shell: waiting face (notifications not seen yet while the island rests)
-    readonly property bool waitingShown: QsSingletons.Flags.islandRestWaiting !== "off" && Native.Waiting.resting && !pill.netHeld && !pill.progressShown && !pill.hotShown && !pill.dndShown && !pill.awakeShown
-        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
-        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
-    onWaitingShownChanged: Native.Waiting.onIsland(pill.waitingShown) // YEMI-Shell: waiting leaves
-    function hitsWaitingClear(p) { return pill.waitingShown && !pill.faceUp && waitingFace.hitsClear(p) } // YEMI-Shell: under the held Wi-Fi strip nothing can be pressed
-    // YEMI-Shell: charge faces away (in place of YEMI-Shell: charge face, YEMI-Shell: charge info and YEMI-Shell: low face)
-    // YEMI-Shell: heat face (running hot while the island rests)
-    readonly property bool hotShown: QsSvcBt.Heat.hot
-        && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
-        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
-    // YEMI-Shell: record face (the screen being recorded while the island rests)
-    readonly property bool recordShown: pill.kind === "record" && !pill.flashing && QsSingletons.Flags.islandRestRecord !== "off"
-    // YEMI-Shell: two at once: a recording is a red dot by the time of what has the island
+    readonly property bool musicFree: (pill.kind === "" || pill.kind === "clock" || pill.kind === "media") && !pill.message && !pill.crabOn && !pill.designed
     property bool songToo: false
-    readonly property bool recDot: Recorder.active && QsSingletons.Flags.islandRestRecord !== "off" && !pill.flashing
-        && (pill.timerShown || pill.stopwatchShown || pill.pomoShown || pill.meetingShown)
-    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.pomoShown && !pill.meetingShown && !pill.micCamShown
-        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent && !pill.hotShown && !pill.dndShown && !pill.awakeShown && !pill.progressShown && !pill.waitingShown
+    readonly property bool restShown: pill.restOn && (pill.kind === "" || pill.kind === "clock") && !pill.flashing && !pill.crabOn && !pill.designed
+        && !pill.persistentIndicator && !pill.miniMedia && !pill.newEvent
     // YEMI-Shell: face: what the resting island shows by itself: something the face has a script for, "" nothing, null anything else
-    readonly property var faceOwn: QsSingletons.Flags.islandShowsTime || !pill.restOn || pill.netHeld ? null : pill.musicShown ? "music"
-        : pill.dndShown ? "dnd" : pill.hotShown ? "hot" : pill.micCamShown && Native.MicCam.info.mic ? "call"
+    readonly property var faceOwn: QsSingletons.Flags.islandShowsTime || !pill.restOn || pill.designed ? null : pill.musicShown ? "music"
         : pill.restShown && !restFace.batteryOn ? "" : null
     property var fixedSize: null             // YEMI-Shell: size: the closed island, given by the window
-    readonly property bool message: pill.flashing || pill.netHeld || pill.newEvent || pill.kind === "voice"
+    readonly property bool message: pill.flashing || pill.newEvent || pill.kind === "voice"
     property string faceSide: ""             // "right" while the bar's controls are open on this screen
     readonly property bool faceUp: facePlayer.shown && QsSingletons.Flags.islandBot // YEMI-Shell: bot switch
     property alias closedBot: islandFace      // YEMI-Shell: flip (in place of the YEMI-Shell: power strip room): a message starts from it, and comes back to it
@@ -277,20 +228,12 @@ Item {
     readonly property real stackW:
         pill.hasStack ? Math.round(pill.inner * 0.86) : 0
 
-    // YEMI-Shell: net strip: no internet / sign-in stays on the resting island until fixed
-    readonly property bool netHeld: QsSvcBt.NetEvents.holding && !QsSvcBt.BarSpeech.quiet("net") && pill.flashKind === "" && (pill.kind === "clock" || pill.kind === "")
-    readonly property real netW: NotchWifiJs.stripWidth(QsSvcBt.NetEvents.last, QsSvcBt.StatsHistory.today.rx + QsSvcBt.StatsHistory.today.tx)
+    // (in place of "YEMI-Shell: net strip", "YEMI-Shell: bt strip" and "YEMI-Shell: whole strips")
     readonly property real eventW: {
-        if (pill.netHeld)
-            return pill.netW - 24;
         if (!pill.flashing)
             return 0;
-        if (pill.flashKind === "net")
-            return pill.netW - 24;
         if (pill.osdFlash) // YEMI-Shell: pill step strip: the strip's width
             return 196;
-        if (pill.flashKind === "bt") // YEMI-Shell: bt strip: the device strip's width
-            return NotchBtJs.stripWidth(QsSvcBt.BtEvents.last) - 24;
         let w;
         if (pill.deskFlash) {
             w = pill.desksW + 20 + pill.deskNumW;
@@ -311,7 +254,7 @@ Item {
     readonly property int sideRoom:
         pill.miniMedia && !pill.musicShown ? Math.round(pill.inner + 8) : 0
 
-    readonly property bool persistentIndicator:!pill.flashing && !pill.miniMedia && pill.kind!=="voice" && ["timer","alarm","record","print","task","download","launch","media","shot","clip","fail","done"].includes(pill.kind)
+    readonly property bool persistentIndicator:!pill.designed && !pill.flashing && !pill.miniMedia && pill.kind!=="voice" && ["timer","alarm","record","print","task","download","launch","media","shot","clip","fail","done"].includes(pill.kind)
     readonly property string persistentLabel: {
         if(pill.kind==="record" && Native.CaptureState.recording)return Native.CaptureState.recordTime;
         if(pill.kind!=="timer" || !Timers.soonest)return "";
@@ -319,7 +262,7 @@ Item {
         return Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
     }
     TextMetrics{id:persistentEm;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;text:pill.persistentLabel}
-    readonly property real coreW:Math.max(pill.faceUp ? pill.faceRoom : pill.recordShown ? recordFace.implicitWidth : pill.progressShown ? progressFace.implicitWidth : pill.waitingShown ? waitingFace.implicitWidth : pill.dndShown ? dndFace.implicitWidth : pill.awakeShown ? awakeFace.implicitWidth : pill.micCamShown ? micCamFace.implicitWidth : pill.hotShown ? heatFace.implicitWidth : pill.meetingShown ? meetingFace.implicitWidth : pill.pomoShown ? pomodoroFace.implicitWidth : pill.stopwatchShown ? stopwatchFace.implicitWidth : pill.timerShown ? timerFace.implicitWidth : pill.musicShown ? pill.faceRoom : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)+(pill.recDot ? 28 : 0)
+    readonly property real coreW:Math.max(pill.faceUp ? pill.faceRoom : pill.musicShown ? pill.faceRoom : pill.restShown ? restFace.implicitWidth : pill.hideClock && !IslandConfig.s("reserveClockSpace") ? 0:clockEm.width,pill.eventW,pill.persistentIndicator ? pill.inner+(pill.persistentLabel ? 9+persistentEm.width:0):0)
 
 
     implicitWidth: pill.newEvent ? eventSurface.preferredCompactWidth:pill.kind === "voice" ? voice.implicitWidth + 12 : pill.coreW + pill.sideRoom * 2 + (pill.compactMedia ? 14 : 24)
@@ -338,7 +281,7 @@ Item {
 
     Row {
         anchors.centerIn:parent;spacing:9
-        visible:!pill.newEvent && pill.persistentIndicator && !pill.timerShown && !pill.stopwatchShown && !pill.recordShown
+        visible:!pill.newEvent && pill.persistentIndicator
         ShelfIcon{anchors.verticalCenter:parent.verticalCenter;size:Math.min(16,pill.inner);color:pill.tint;icon:"notch/"+({timer:"clock",alarm:"bell",record:"video",print:"file-text",task:"check-circle",download:"download",launch:"external-link",media:"music",shot:"camera",clip:"clipboard",fail:"x",done:"check"}[pill.kind] || "bell")+".svg"}
         Text{visible:!!pill.persistentLabel;text:pill.persistentLabel;color:pill.tint;font.family:"SF Pro Text";font.pixelSize:13;font.weight:Font.DemiBold;font.features:({tnum:1})}
     }
@@ -412,34 +355,6 @@ Item {
             }
         }
 
-        Item {   // YEMI-Shell: net strip: the Wi-Fi strip, revealed as the island widens
-            anchors.fill: parent
-            // YEMI-Shell: whole strips
-            visible: netStrip.opacity > 0.01
-            NotchWifi.NetStrip {
-                id: netStrip
-                anchors.centerIn: parent
-                width: pill.netW - 22; height: parent.height
-                active: pill.flashKind === "net" || pill.netHeld
-                opacity: active && pill.width > 160 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            }
-        }
-
-        Item {   // YEMI-Shell: bt strip: the device strip, revealed as the island widens
-            anchors.fill: parent
-            // YEMI-Shell: whole strips
-            visible: btStrip.opacity > 0.01
-            NotchBt.BtStrip {
-                id: btStrip
-                anchors.centerIn: parent
-                width: NotchBtJs.stripWidth(QsSvcBt.BtEvents.last) - 22; height: parent.height
-                active: pill.flashKind === "bt"
-                opacity: active && pill.width > 160 ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            }
-        }
-
         // YEMI-Shell: level: volume and brightness are drawn by the window (in place of the YEMI-Shell: osd smooth: the island reveals strip)
 
         NotchBot.ClosedBot {   // YEMI-Shell: face; YEMI-Shell: bot
@@ -459,7 +374,7 @@ Item {
             scale: pill.fixedSize && !pill.message ? NotchSize.fit(pill.fixedSize, pill.coreW) : 1 // YEMI-Shell: size
             opacity: pill.faceUp ? 0 : 1 // YEMI-Shell: face
             Behavior on opacity { NumberAnimation { duration: pill.faceUp ? 140 : 220 } }
-            visible:pill.kind !== "voice" && !pill.osdFlash && pill.flashKind !== "power" && pill.flashKind !== "low" && pill.flashKind !== "bt" && btStrip.opacity < 0.02 && pill.flashKind !== "net" && !pill.netHeld && netStrip.opacity < 0.02 // YEMI-Shell: osd close clean
+            visible:pill.kind !== "voice" && !pill.osdFlash && pill.flashKind !== "power" && pill.flashKind !== "low" // YEMI-Shell: osd close clean
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             width: pill.coreW
@@ -473,203 +388,6 @@ Item {
                 }
             }
 
-            Rectangle {
-                id: recDot
-                objectName: "recDot"
-                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                width: 8; height: 8; radius: 4; color: "#ff5c5c"
-                property bool lit: true
-                Timer { interval: 700; repeat: true; running: pill.recDot; onTriggered: recDot.lit = !recDot.lit }
-                opacity: !pill.recDot ? 0 : recDot.lit ? 1 : 0.45
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 260 } }
-            }
-            NotchRest.RecordFace {
-                id: recordFace
-                objectName: "recordFace"
-                anchors.centerIn: parent
-                width: implicitWidth
-                h: visible || pill.recordShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestRecord
-                beside: pill.songToo
-                secs: Recorder.elapsed
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.recordShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-                Component.onCompleted: Recorder.stopHit = recordFace.hitsStop
-            }
-            NotchRest.MicCamFace {
-                id: micCamFace
-                objectName: "micCamFace"
-                anchors.centerIn: parent
-                width: implicitWidth
-                h: visible || pill.micCamShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestMicCam
-                cam: Native.MicCam.info.cam
-                mic: Native.MicCam.info.mic
-                app: Native.MicCam.info.app
-                more: Native.MicCam.info.more
-                muted: QsSvcBt.Audio.micMuted
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.micCamShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-                Component.onCompleted: Native.MicCam.muteHit = p => pill.micCamShown && !pill.faceUp && micCamFace.hitsMute(p)
-            }
-            NotchRest.ProgressFace {
-                id: progressFace
-                objectName: "progressFace"
-                anchors.centerIn: parent
-                width: implicitWidth
-                h: visible || pill.progressShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestProgress
-                job: Native.Progress.job
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.progressShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.WaitingFace {
-                id: waitingFace
-                objectName: "waitingFace"
-                anchors.centerIn: parent
-                width: implicitWidth
-                h: visible || pill.waitingShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestWaiting
-                items: Native.Waiting.items
-                accent: QsSingletons.Theme.vermLit
-                base: QsSingletons.IslandTint.pop
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.waitingShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.AwakeFace {
-                id: awakeFace
-                objectName: "awakeFace"
-                anchors.centerIn: parent
-                width: implicitWidth
-                h: visible || pill.awakeShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestAwake
-                left_ms: Native.KeepAwake.restLeft
-                total: Native.KeepAwake.restTotal
-                end: Native.KeepAwake.restEnd
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.awakeShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.DndFace {
-                id: dndFace
-                objectName: "dndFace"
-                anchors.centerIn: parent
-                width: implicitWidth
-                h: visible || pill.dndShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestDnd
-                held: Dnd.held
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.dndShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.HeatFace {
-                id: heatFace
-                objectName: "heatFace"
-                anchors.centerIn: parent
-                h: visible || pill.hotShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestHot
-                temp: QsSvcBt.Heat.temp
-                rpm: QsSvcBt.Heat.rpm
-                fanMax: QsSvcBt.Heat.fanMax
-                hasFan: QsSvcBt.Heat.hasFan
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.hotShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.MeetingFace {
-                id: meetingFace
-                objectName: "meetingFace"
-                anchors.centerIn: parent
-                h: visible || pill.meetingShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestMeeting
-                title: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.title : ""
-                link: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.link : ""
-                startMs: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.startMs : 0
-                progress: QsSvcBt.Reminders.meeting ? QsSvcBt.Reminders.meeting.progress : 0
-                nowMs: QsSvcBt.Reminders.now
-                opacity: pill.meetingShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.PomodoroFace {
-                id: pomodoroFace
-                objectName: "pomodoroFace"
-                anchors.centerIn: parent
-                h: visible || pill.pomoShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestPomodoro
-                phase: Native.PomodoroState.t.currentPhase
-                secs: Native.PomodoroState.t.remainingSeconds
-                phaseSecs: Native.PomodoroState.t.phaseTime
-                done: Native.PomodoroState.t.completedCycles
-                rounds: Native.PomodoroState.t.cyclesBeforeLongBreak
-                running: !Native.PomodoroState.t.pomodoroPaused
-                accent: QsSingletons.Theme.vermLit
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.pomoShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.StopwatchFace {
-                id: stopwatchFace
-                objectName: "stopwatchFace"
-                anchors.centerIn: parent
-                h: visible || pill.stopwatchShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestStopwatch
-                secs: pill.stopwatchShown ? Timers.left(Timers.soonest) : 0
-                running: !!Timers.soonest && Timers.soonest.running
-                accent: QsSingletons.Theme.vermLit
-                well: QsSingletons.IslandTint.well
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.stopwatchShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
-            NotchRest.TimerFace {
-                id: timerFace
-                objectName: "timerFace"
-                anchors.centerIn: parent
-                h: visible || pill.timerShown ? pill.height : 38 // YEMI-Shell: hidden faces
-                look: QsSingletons.Flags.islandRestTimer
-                secsLeft: Timers.soonest ? Timers.left(Timers.soonest) : 0
-                level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
-                name: Timers.soonest ? NotchRestJs.timerName(Timers.soonest.label) : "Timer"
-                running: !!Timers.soonest && Timers.soonest.running
-                urgentOn: QsSingletons.Flags.islandRestTimerUrgent
-                accent: QsSingletons.Theme.vermLit
-                well: QsSingletons.IslandTint.well
-                now: tick.date
-                showTime: QsSingletons.Flags.islandShowsTime
-                opacity: pill.timerShown ? 1 : 0
-                visible: opacity > 0.01
-                Behavior on opacity { NumberAnimation { duration: 220 } }
-            }
             NotchRest.RestFace {
                 id: restFace
                 objectName: "restFace"

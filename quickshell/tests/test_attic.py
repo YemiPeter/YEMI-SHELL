@@ -16,7 +16,8 @@ PIECES = {"old-launcher": "ui/topbar/statusarea/spotlight/SpotlightWindow.qml", 
           "old-battery-card": "yemi/notchpower/LowCard.qml",
           "old-face": "yemi/notchface/FaceView.qml", "old-charge-faces": "yemi/notchrest/ChargeFace.qml",
           "old-music-faces": "yemi/notchrest/MusicFace.qml", "old-workspace-strip": "yemi/notchevents/WorkspaceStrip.qml",
-          "old-level-cards": "yemi/notchosd/StepStrip.qml"}
+          "old-level-cards": "yemi/notchosd/StepStrip.qml",
+          "old-rest-faces": "yemi/notchrest/TimerFace.qml"}
 
 
 def kept(piece):

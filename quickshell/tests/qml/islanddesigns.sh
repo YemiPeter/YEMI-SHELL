@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Settings → Dynamic Island, "Island designs" (qi/yemi/settingspages/IslandDesignsCard.qml; owner's pick, 2026-12-27: a list
-# that opens), against stand-in settings: 13 lines each with a picture; a tap opens one line at a time; a tap on a picture
-# writes that setting only; Off is written and shown (a notification has none); every design of every line draws; closed
+# that opens), against stand-in settings: 13 lines each with a picture; a tap opens one line at a time; since 2026-12-30 what the closed
+# island shows has one design (On or Off), and how a message arrives three; a tap on a picture writes that setting only; Off is written and shown (a notification has none); every design of every line draws; closed
 # lines let their design go and keep a still picture; the open line moves only while the window is in front.
 # Also checks the page uses the card. SHOT=<dir> saves pictures.
 #   bash quickshell/tests/qml/islanddesigns.sh        exit 0 = pass
@@ -13,7 +13,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "${tmp:?}"' EXIT
 mkdir -p "$tmp/qi/yemi"
 cp -r "$qs_root/look" "$tmp/look"
-cp -r "$qs_root/qi/yemi/settingspages" "$qs_root/qi/yemi/notchwidgets" "$qs_root/qi/yemi/notchrest" "$qs_root/qi/yemi/notchcontrols" "$qs_root/qi/yemi/notchnotif" "$tmp/qi/yemi/"
+cp -r "$qs_root/qi/yemi/settingspages" "$qs_root/qi/yemi/notchwidgets" "$qs_root/qi/yemi/notchrest" "$qs_root/qi/yemi/notchcontrols" "$qs_root/qi/yemi/notchnotif" "$qs_root/qi/yemi/notchshow" "$qs_root/qi/yemi/notchbot" "$qs_root/qi/yemi/notchsize" "$qs_root/qi/yemi/notchbt" "$qs_root/qi/yemi/notchwifi" "$qs_root/qi/yemi/barpanel" "$qs_root/qi/yemi/notchface" "$tmp/qi/yemi/"
 cp "$qs_root/qi/yemi/islandstyle.js" "$tmp/qi/yemi/"
 cp -r "$here/fakes/singletons" "$tmp/singletons"
 cat > "$tmp/shell.qml" <<'QML'
@@ -52,15 +52,16 @@ ShellRoot {
         () => { for (var r of D.ROWS) { if (!line(r.kind)) bad.push("no line " + r.kind); else drawn(find(line(r.kind), "inUse"), r.kind) }
                 snap("designs-closed"); tap(find(line("timer"), "head")) },
         () => { if (card.openKind !== "timer") bad.push("a tap did not open Timer");
-                for (var d of ["ring", "chip", "liquid", "tiles"]) drawn(find(find(line("timer"), "tile-" + d), "preview"), "timer " + d);
-                if (!find(line("timer"), "tile-ring").on) bad.push("Ring is not lit");
-                tap(find(line("timer"), "tile-liquid")) },
-        () => { if (S.Flags.islandRestTimer !== "liquid") bad.push("Liquid was not written: " + S.Flags.islandRestTimer);
+                drawn(find(find(line("timer"), "tile-ring"), "preview"), "timer"); if (D.ROWS[1].designs.length !== 1) bad.push("Timer has more than one design");
+                if (!find(line("timer"), "tile-ring").on) bad.push("On is not lit");
+                tap(find(line("timer"), "off")) },
+        () => { if (S.Flags.islandRestTimer !== "off") bad.push("Off was not written: " + S.Flags.islandRestTimer);
                 if (S.Flags.islandRestPomodoro !== "ring" || S.Flags.islandRestStopwatch !== "ring") bad.push("another setting changed too");
-                if (!find(line("timer"), "tile-liquid").on) bad.push("Liquid is not lit");
+                if (find(line("timer"), "tile-ring").on) bad.push("On is still lit");
+                tap(find(line("timer"), "tile-ring")); if (S.Flags.islandRestTimer !== "ring") bad.push("On was not written");
                 snap("designs-timer"); card.front = true },
-        () => { drawn(find(find(line("timer"), "tile-liquid"), "preview"), "timer in front");
-                if (!find(find(line("timer"), "tile-liquid"), "preview").moving) bad.push("the open line does not move in front");
+        () => { drawn(find(find(line("timer"), "tile-ring"), "preview"), "timer in front");
+                if (!find(find(line("timer"), "tile-ring"), "preview").moving) bad.push("the open line does not move in front");
                 if (find(line("pomodoro"), "inUse").live) bad.push("a closed line is running");
                 card.front = false; tap(find(line("pomodoro"), "head")) },
         () => { if (card.openKind !== "pomodoro" || find(line("timer"), "tile-ring")) bad.push("two lines are open");
@@ -89,7 +90,7 @@ ShellRoot {
 QML
 log="$(cd "$tmp" && QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=rhi QSG_RHI_BACKEND=opengl QT_OPENGL=es2 timeout 90 quickshell -p "$tmp/shell.qml" 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g')"
 fail=0
-errors="$(printf '%s\n' "$log" | grep -E 'look/|settingspages/|notchrest/' | grep -E 'is not a type|ReferenceError|TypeError|is not defined|unavailable|Unable to assign|Cannot assign|Cannot read|non-existent|cannot begin|Binding loop' || true)"
+errors="$(printf '%s\n' "$log" | grep -E 'look/|settingspages/|notchrest/|notchshow/' | grep -E 'is not a type|ReferenceError|TypeError|is not defined|unavailable|Unable to assign|Cannot assign|Cannot read|non-existent|cannot begin|Binding loop' || true)"
 if [ -n "$errors" ]; then printf 'errors:\n%s\n' "$errors" | head; fail=1; fi
 if ! printf '%s\n' "$log" | grep -q 'RESULT ISLANDDESIGNS ok'; then
     printf '%s\n' "$log" | grep 'RESULT ISLANDDESIGNS' || printf '%s\n' "$log" | tail -20

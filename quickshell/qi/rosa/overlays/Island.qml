@@ -10,6 +10,8 @@ import qs.qi.rosa.services
 import qs.services as QsSvc
 import "../../../singletons" as QsSingletons
 import "../../yemi/notchrest/notchrest.js" as NotchRestJs
+import "../../yemi/notchshow" as NotchShow
+import "../../yemi/notchshow/show.js" as ShowJs
 
 Scope {
     id: root
@@ -34,7 +36,7 @@ Scope {
 
     Timer {
         id: flashLife
-        interval: root.flashKind === "notif" ? SettingsPreferences.notifications.duration : root.flashKind === "low" ? QsSvc.PowerAlerts.lowMs : root.flashKind === "power" ? QsSvc.PowerAlerts.chargeMs : IslandConfig.s("dwellMs")
+        interval: root.flashKind === "notif" ? SettingsPreferences.notifications.duration : root.flashKind === "low" ? QsSvc.PowerAlerts.lowMs : root.flashKind === "power" ? QsSvc.PowerAlerts.chargeMs : ShowJs.life(root.flashKind, IslandConfig.s("dwellMs"))
         onTriggered: {
             if (root.hoverHold || demoLife.running || root.replyOn !== "") {
                 flashLife.restart();
@@ -150,8 +152,6 @@ Scope {
         if (IslandConfig.on("download") && root.shelfActivity?.kind === "download" && !Progress.takes(root.shelfActivity))return "download";
         if (IslandConfig.on("download") && root.downloadPhase !== "" && QsSingletons.Flags.islandRestProgress === "off")
             return "download";
-        if (IslandConfig.on("print") && Printing.jobs.length > 0)
-            return "print";
         if (IslandConfig.on("task") && (root.taskShown || root.taskResult !== ""))
             return "task";
         if (IslandConfig.on("timer") && Timers.anyRunning && (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) === "off" || IslandConfig.on("timer") && Timers.anyRunning && root.timerAside) // YEMI-Shell: timer on the island; YEMI-Shell: stopwatch on the island
@@ -935,6 +935,9 @@ Scope {
     readonly property int batteryPct: Power.percent
 
     IslandSources { hub: root }
+    // YEMI-Shell: show: what the closed island has to show now
+    property alias show: show
+    NotchShow.ShowFeed { id: show; hub: root }
 
     property bool gtaOn: false
     property bool gtaHover: false

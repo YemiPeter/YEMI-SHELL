@@ -28,6 +28,7 @@ import "../../yemi/notchlining" as NotchLining
 import "../../yemi/notchlining/lining.js" as LiningJs
 import "../../yemi/notchlevel" as NotchLevel
 import "../../yemi/notchlevel/level.js" as LevelJs
+import "../../yemi/notchshow" as NotchShow
 
 PanelWindow {
     Binding on visible { when: Startup.Gate.pending; value: false }
@@ -223,12 +224,16 @@ PanelWindow {
         if(!presentationWanted || seeking || dashboardRequested)return
         pointerLeave.stop()
         if(dashboardCover)dashboardCover=false
+        // YEMI-Shell: show: a press beside its keys opens it again, joins, shows the file ... or the dashboard
+        if(win.showKind!==""){
+            const what=show.tap(),page=/^page([0-9])$/.exec(what)
+            if(what==="open" || hub.show.press(win.showKind,what))return
+            if(page && IslandConfig.s("dashboardEnabled")){dashboardRequested=true;NativeSettings.ShelfState.reveal(Number(page[1]));return}
+        }
         // YEMI-Shell: meeting tap: the meeting flash joins the meeting
         if(hub.kind==="meeting" && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return}
         if(hub.kind==="tray"){NativeSettings.ShelfState.reveal(6);return}
         if(win.flipKind!==""){openHomeFromLow();return} // YEMI-Shell: low battery tap; the charger too
-        if(win.restMeeting && QsSvc.Reminders.meeting!==null){Qt.openUrlExternally(QsSvc.Reminders.meeting.link);return} // YEMI-Shell: the meeting face joins
-        if(win.restWaiting && IslandConfig.s("dashboardEnabled")){dashboardRequested=true;NativeSettings.ShelfState.reveal(4);return} // YEMI-Shell: the waiting face opens the Notifications page
         // YEMI-Shell: two at once: a press opens Home, or what finished a moment ago
         const goes=hub.tapGoes()
         if(goes!=="" && IslandConfig.s("dashboardEnabled")){
@@ -238,7 +243,7 @@ PanelWindow {
             return
         }
         // YEMI-Shell: tap opens the dashboard, also while music plays
-        if(wideKind==="" || wideKind==="media"){toggleDashboardFromPointer();return}
+        if(wideKind==="" || wideKind==="media" || win.showTakes){toggleDashboardFromPointer();return}
         force.stop()
         hushed=false
         forced=true
@@ -273,7 +278,10 @@ PanelWindow {
         onTriggered: win.forced = false
     }
 
-    readonly property bool bigEvent:
+    // YEMI-Shell: show: the closed island's own design for what is going on; showTakes: it stands in for the card that opened before
+    readonly property string showKind: pill.crabOn && (win.hub.kind === "" || win.hub.kind === "clock") ? "" : win.hub.show.kind
+    readonly property bool showTakes: win.showKind !== "" && !["", "clock", "media"].includes(win.hub.kind)
+    readonly property bool bigEvent: !win.showTakes && (
         win.hub.kind === "notif" || win.hub.kind === "alarm"
         || win.hub.kind === "remind"
         || win.hub.kind === "peri" // YEMI-Shell: bt: the Bluetooth strip stays small
@@ -286,7 +294,7 @@ PanelWindow {
         || win.hub.kind === "away" // YEMI-Shell: events: away
         || win.hub.kind === "updates" // YEMI-Shell: events: updates
         || win.ringing
-        || win.jarvis
+        || win.jarvis)
 
     Connections {
         target: win.hub
@@ -390,7 +398,7 @@ PanelWindow {
     readonly property bool asking: win.jarvis && Jarvis.state === "askpass"
 
     readonly property bool wide:
-        !(VoiceCalls.incoming && !VoiceCalls.showIncoming) && win.flipKind === "" &&
+        !(VoiceCalls.incoming && !VoiceCalls.showIncoming) && win.flipKind === "" && !win.showTakes &&
         win.wideKind !== "" && !win.seeking && !win.dashboardCover
         && ((win.hub.kind === "shot" || (win.hub.flashKind !== "" && win.bigEvent && IslandConfig.s("autoWide"))) || win.hub.pinned || win.forced || win.hub.demoWide || win.hub.voicePeek || VoiceCalls.showIncoming || win.replying
             || win.big
@@ -486,16 +494,7 @@ PanelWindow {
     readonly property var middleSize: NotchSize.between(win.shape, "mid", win.modelData.height)
     readonly property bool liftPop: win.powerQuiet || win.hub.kind === "osd" || win.hub.kind === "notif" || pill.newEvent
     // YEMI-Shell: notch tune (in place of YEMI-Shell: music glow and YEMI-Shell: music tall)
-    // YEMI-Shell: miccam tall
-    readonly property bool restMicCam: pill.micCamShown && !win.wide && !win.liftPop
-    // YEMI-Shell: dnd tall
-    readonly property bool restDnd: pill.dndShown && !win.wide && !win.liftPop
-    // YEMI-Shell: awake tall
-    readonly property bool restAwake: pill.awakeShown && !win.wide && !win.liftPop
-    // YEMI-Shell: progress tall
-    readonly property bool restProgress: pill.progressShown && !win.wide && !win.liftPop
-    // YEMI-Shell: waiting tall
-    readonly property bool restWaiting: pill.waitingShown && !win.wide && !win.liftPop
+    // (in place of "YEMI-Shell: miccam tall", "YEMI-Shell: dnd tall", "YEMI-Shell: awake tall", "YEMI-Shell: progress tall", "YEMI-Shell: waiting tall")
     // YEMI-Shell: two at once: something else has the resting island, so music goes to the circle. Read from the sources, not
     // from the pill's faces: those wait for the music to leave
     readonly property bool besideMusic: NotchRestJs.besideMusic({
@@ -503,21 +502,9 @@ PanelWindow {
         pomodoro: QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning,
         micCam: NativeSettings.MicCam.shown && IslandConfig.s("privacy"),
         progress: NativeSettings.Progress.shown,
-        hot: QsSvc.Heat.hot })
-    // YEMI-Shell: record tall
-    readonly property bool restRecord: win.hub.kind === "record" && QsSingletons.Flags.islandRestRecord !== "off" && !win.wide && !win.liftPop
-    // YEMI-Shell: heat tall
-    readonly property bool restHot: QsSvc.Heat.hot && (win.hub.kind === "" || win.hub.kind === "clock") && !win.hub.miniMedia && !win.wide && !win.liftPop
-    // (in place of YEMI-Shell: charge tall and YEMI-Shell: low tall)
-    // YEMI-Shell: meeting tall
-    readonly property bool restMeeting: QsSingletons.Flags.islandRestMeeting !== "off" && QsSvc.Reminders.meeting !== null
-        && (win.hub.kind === "" || win.hub.kind === "clock" || win.hub.kind === "media") && !win.wide && !win.liftPop
-    // YEMI-Shell: pomodoro tall
-    readonly property bool restPomo: QsSingletons.Flags.islandRestPomodoro !== "off" && QsSvc.TimerService.pomodoroRunning
-        && (win.hub.kind === "" || win.hub.kind === "clock" || win.hub.kind === "media") && !win.wide && !win.liftPop
-    // YEMI-Shell: timer tall: the resting island grows while a timer runs (and the old sand stays off)
-    // YEMI-Shell: stopwatch follows its own setting
-    readonly property bool restTimer: (Timers.soonest && Timers.soonest.id === "stopwatch" ? QsSingletons.Flags.islandRestStopwatch : QsSingletons.Flags.islandRestTimer) !== "off" && win.hub.kind === "timer" && !win.wide && !win.liftPop
+        hot: QsSvc.Heat.hot || win.showKind === "sharing" })
+    // (in place of "YEMI-Shell: record tall", "YEMI-Shell: heat tall", "YEMI-Shell: meeting tall", "YEMI-Shell: pomodoro tall", "YEMI-Shell: timer tall",
+    // "YEMI-Shell: stopwatch follows its own setting", "YEMI-Shell: charge tall", "YEMI-Shell: low tall")
     property color bodyColor: QsSingletons.IslandTint.pop // YEMI-Shell: island material (resting and pop-ups)
     Behavior on bodyColor { ColorAnimation { duration: 220 } }
 
@@ -633,7 +620,7 @@ PanelWindow {
         response: win.hub.kind === "osd" ? 0.34 /* YEMI-Shell: osd smooth */ : pillWidth.target > pillWidth.value
             ? 0.30 : Motion.isleWidthResponse
         damping: 1 // YEMI-Shell: still
-        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message && win.flipKind === "" && win.hub.flashKind !== "osd", pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
+        target: NotchSize.width(win.closedSize, !hiddenEventReveal.blank && pill.message && win.flipKind === "" && !win.showTakes && win.hub.flashKind !== "osd", pill.implicitWidth + (pill.newEvent || win.hub.kind === "voice" ? 0 : 26)) // YEMI-Shell: size
         epsilon: 0.25
         Component.onCompleted: pillWidth.land()
     }
@@ -971,7 +958,7 @@ PanelWindow {
         id: lining
         still: NativeSettings.ShellMotion.motionScale === 0 || Stage.gaming || !IslandConfig.s("shimmer")
         rest: win.mine && win.visible && !pill.message && !win.wide && !win.opened && !win.seeking && !win.dashboardRequested && !win.dashboardCover
-              && win.flipKind === "" && !flip.up && !desk.up && !gauge.up && tune.grow === 0 && flip.ready && LiningJs.home(surface.width, surface.height, win.closedSize)
+              && win.flipKind === "" && !flip.up && !desk.up && !gauge.up && tune.grow === 0 && (!show.up || show.resting) && flip.ready && LiningJs.home(surface.width, surface.height, win.closedSize)
     }
     Connections { target: win.hub; function onFlashed(kind) { lining.ask(kind) } }
     Connections { target: tune; function onOpenedChanged() { if (tune.opened) lining.ask("music") } }
@@ -1772,9 +1759,9 @@ PanelWindow {
             id: surface
 
             readonly property real bareW:
-                Math.max(Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow), Motion.mix(win.closedSize.w, win.middleSize.w, tune.grow))
+                Math.max(Motion.mix(Motion.mix(pillWidth.value, wideSpan.value, morph.value), win.middleSize.w, flip.grow), Motion.mix(win.closedSize.w, win.middleSize.w, Math.max(tune.grow, show.grow)))
             readonly property real bareH:
-                Math.max(Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow), Motion.mix(win.closedSize.h, win.middleSize.h, tune.grow))
+                Math.max(Motion.mix(Motion.mix(stage.pillH, wideTall.value, morph.value), win.middleSize.h, flip.grow), Motion.mix(win.closedSize.h, win.middleSize.h, Math.max(tune.grow, show.grow)))
             readonly property real seekW:
                 Motion.mix(surface.bareW, IslandBus.searchW, seek.value)
             readonly property real seekH:
@@ -1787,7 +1774,7 @@ PanelWindow {
             height: Math.round(Motion.mix(surface.seekH,
                                           Motion.isleDozeSize, surface.dot))
 
-            readonly property real corner: NotchSize.corner(win.closedSize, win.shape > 0, surface.height, (flip.up || tune.grow > 0) && win.attachedNotch ? Motion.mix(win.middleSize.r, surface.ownCorner, Math.max(morph.value, seek.value)) : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? Math.max(flip.grow, tune.grow) : 0)) // YEMI-Shell: size
+            readonly property real corner: NotchSize.corner(win.closedSize, win.shape > 0, surface.height, (flip.up || tune.grow > 0 || show.grow > 0) && win.attachedNotch ? Motion.mix(win.middleSize.r, surface.ownCorner, Math.max(morph.value, seek.value)) : surface.ownCorner, Math.max(morph.value, seek.value, win.attachedNotch ? Math.max(flip.grow, tune.grow, show.grow) : 0)) // YEMI-Shell: size
             readonly property real ownCorner:
                 pill.newEvent ? (win.wide ? Math.min(30,surface.height/2):surface.height/2):win.wideKind==="voice" ? surface.height/2 : Math.min(IslandConfig.s("radius"), surface.height / 2)
 
@@ -1940,12 +1927,8 @@ PanelWindow {
                     win.pressed=pressed
                     if(!pressed)return
                     // Leave notification swipes and expanded controls to their own handlers.
-                    if(win.restMicCam && NativeSettings.MicCam.overMute(point.scenePosition)){handledPress=true;QsSvc.Audio.toggleMicMute();return} // YEMI-Shell: Mute on the camera/mic face
-                    if(win.restDnd && pill.hitsDndOff(point.scenePosition)){handledPress=true;Dnd.turnOff();return} // YEMI-Shell: Turn off on the Do Not Disturb face
-                    if(win.restAwake && pill.hitsAwakeOff(point.scenePosition)){handledPress=true;NativeSettings.KeepAwake.turnOff();return} // YEMI-Shell: Turn off on the Stay awake face
-                    if(win.restWaiting && pill.hitsWaitingClear(point.scenePosition)){handledPress=true;NativeSettings.Waiting.clear();return} // YEMI-Shell: Clear on the waiting face
-                    if(win.restRecord && Recorder.overStop(point.scenePosition)){handledPress=true;Recorder.stop();return} // YEMI-Shell: Stop on the recording face
                     if(tune.press(point.scenePosition)){handledPress=true;return} // YEMI-Shell: notch tune: pause and next
+                    if(show.press(point.scenePosition)){handledPress=true;return} // YEMI-Shell: show: its round keys
                     handledPress=!win.opened && win.hub.kind!=="notif" && !win.seeking
                     if(handledPress)win.expandCompactActivity()
                 }
@@ -2347,44 +2330,10 @@ PanelWindow {
                     visible: opacity > 0.003
                 }
 
-                NotchRest.DndBack {
-                    objectName: "dndBack"
-                    held: Dnd.held
-                    anchors.fill: parent
-                    opacity: pill.dndSky && !win.wide ? 1 : 0
-                    visible: opacity > 0.01
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                }
-                NotchRest.AwakeBack {
-                    objectName: "awakeBack"
-                    anchors.fill: parent
-                    level: pill.awakeLevel
-                    opacity: pill.awakeCoffee && !win.wide ? 1 : 0
-                    visible: opacity > 0.01
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                }
-                NotchRest.HeatBack {
-                    objectName: "heatBack"
-                    anchors.fill: parent
-                    temp: QsSvc.Heat.temp
-                    opacity: pill.hotShown && QsSingletons.Flags.islandRestHot === "embers" && !win.wide ? 1 : 0
-                    visible: opacity > 0.01
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
-                }
-                // YEMI-Shell: charge faces away (in place of id: chargeBack)
-                NotchRest.TimerBack {
-                    id: timerBack
-                    objectName: "timerBack"
-                    anchors.fill: parent
-                    liquid: QsSingletons.Flags.islandRestTimer === "liquid"
-                    level: Timers.soonest ? Timers.progress(Timers.soonest) : 0
-                    urgent: pill.timerUrgent
-                    opacity: pill.timerShown && !win.wide ? 1 : 0
-                    visible: opacity > 0.01
-                    Behavior on opacity { NumberAnimation { duration: 220 } }
-                }
+                // YEMI-Shell: rest faces away (in place of "id: timerBack", "id: chargeBack", "YEMI-Shell: charge faces away" and the other backs)
                 IslandPill {
                     id: pill
+                    designed: win.showKind !== ""
                     fixedSize: win.closedSize // YEMI-Shell: size
                     faceSide: QsSvc.BarControls.opened && QsSvc.BarControls.screen === win.modelData.name ? "right" : "" // YEMI-Shell: face
                     activityDemo:win.hub.demo
@@ -2423,7 +2372,7 @@ PanelWindow {
                     opacity: flip.covers || desk.covers || gauge.covers ? 0 : win.bigMotion && !win.seeking ? pill.bigFade
                            : win.wide || win.seeking ? 0 : 1
                     scale: win.wide || win.seeking ? 0.92 : 1
-                    visible: !flip.hides && !tune.hides && !desk.hides && !gauge.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
+                    visible: !flip.hides && !tune.hides && !desk.hides && !gauge.hides && !show.hides && !hiddenEventReveal.blank && win.hub.kind!=="shot" && opacity > 0.01 && !win.suppressIdleClock
 
                     transform: Translate {
                         y: win.wide || win.seeking ? -7 : 0
@@ -2489,7 +2438,7 @@ PanelWindow {
                     opacity: keep * pill.opacity
                     playing: win.hub.miniMedia
                     there: Media.has || win.hub.miniMedia
-                    free: pill.musicFree && !stage.minimalOn && !flip.covers && !desk.up && !gauge.up && win.flipKind === ""
+                    free: pill.musicFree && !stage.minimalOn && !flip.covers && !desk.up && !gauge.up && win.flipKind === "" && win.showKind === "" && !show.up
                     script: pill.musicShown && pill.faceUp
                     ready: flip.ready
                     wide: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover
@@ -2513,7 +2462,7 @@ PanelWindow {
                     id: desk
                     objectName: "notchDesk"
                     anchors.fill: parent
-                    free: !pill.message && !stage.minimalOn && !win.wide && !win.seeking && !win.dashboardRequested && !win.dashboardCover && win.flipKind === "" && !flip.up && tune.grow === 0
+                    free: !pill.message && !stage.minimalOn && !win.wide && !win.seeking && !win.dashboardRequested && !win.dashboardCover && win.flipKind === "" && !flip.up && tune.grow === 0 && (!show.up || show.resting)
                     ready: flip.ready
                     still: flip.still
                     actor: QsSingletons.Flags.islandBot
@@ -2542,6 +2491,29 @@ PanelWindow {
                     rest: pill.closedBot
                     restShown: pill.faceUp
                     Connections { target: win.hub; function onFlashed(kind) { if (kind === "osd") gauge.ask() } }
+                }
+
+                NotchShow.NotchShow {
+                    id: show
+                    objectName: "notchShow"
+                    anchors.fill: parent
+                    kind: win.showKind
+                    info: win.hub.show.info
+                    alive: win.hub.show.alive
+                    recording: win.hub.recordAside && Recorder.active
+                    free: !flip.covers && win.flipKind === "" && win.hub.flashKind !== "osd" && !gauge.up && !desk.up && !wide
+                    ready: flip.ready
+                    wide: win.wide || win.seeking || win.dashboardRequested || win.dashboardCover
+                    held: win.pointerIn
+                    still: flip.still
+                    easy: gauge.easy
+                    actor: QsSingletons.Flags.islandBot
+                    shape: win.shape
+                    screenHeight: win.modelData.height
+                    stage: win.bodyColor
+                    rest: pill.closedBot
+                    restShown: pill.faceUp && tune.grow === 0 && !tune.up
+                    onActed: (kind, key) => win.hub.show.act(kind, key)
                 }
 
                 IslandSearch {
@@ -3358,7 +3330,7 @@ PanelWindow {
             }
             readonly property bool cam: Privacy.camera
             readonly property bool on:
-                !(win.restMicCam && !pill.faceUp && !Privacy.screen && !Privacy.audio) && IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen)
+                !(win.showKind === "miccam" && !Privacy.screen && !Privacy.audio) && IslandConfig.s("privacy") && Privacy.active && !(NativeSettings.PrivacyPreferences.hideFullscreen && Hyprland.monitorFor(win.screen)?.activeWorkspace?.hasFullscreen)
 
             width: 5
             height: 5
