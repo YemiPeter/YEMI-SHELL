@@ -86,12 +86,15 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
   `WallpaperLayer`, `MonitorsPage`, `ShellConfig`, `WallpaperSettings`, `WallpaperPage`, `catalog.json`,
   `qi-deps.py`, `SOURCES.txt`); verified by restoring the old files in a copy of `qi/` and running the
   script twice. Test: `tests/test_wallpaper_engine_removed.py`.
-- **Not checked live:** the shell was not restarted for this cleanup. The Mac Settings Wallpaper page
-  compiles and loaded off-screen against stand-ins (folders/favourites and navigation checked), not viewed
-  live. `WallpaperSettings.apply` still only sets non-video desktop pictures. With the engine sink gone,
-  `GlassWallpaper.videoSinks` is empty unless another source registers one; lockscreen video does not use it
-  (`LockSurface` uses `VideoFrameRelay` directly). A copy of the old `island-config.json` with the removed
-  keys loaded off-screen without errors (the extra keys are ignored); the live shell still awaits a restart.
+- **Checked live (2027-01-01):** after the merge, `systemctl --user restart yemi-shell.service` started
+  cleanly (exit-active, new PID 30788, no new crash report, no load errors in the log). On Hyprland
+  `hyprctl layers` shows only `skwd-paper` for the wallpaper, no `quickshell:wallpaper` layer. The live
+  `island-config.json` dropped the removed engine keys on load and kept the wallpaper path. The Mac Settings
+  Wallpaper page compiles and loaded off-screen against stand-ins (folders/favourites and navigation
+  checked), not opened on the live desktop. `WallpaperSettings.apply` still only sets non-video desktop
+  pictures. With the engine sink gone, `GlassWallpaper.videoSinks` is empty unless another source registers
+  one; lockscreen video does not use it (`LockSurface` uses `VideoFrameRelay` directly). Niri was not
+  restarted or tried live (no Niri session).
 
 ### From the 38 designs of the island (2026-12-30)
 
