@@ -32,6 +32,7 @@ import qs.qi.ui.osd
 import qs.qi.workspaceoverview
 import qs.qi.ui.lockscreen
 import qs.qi.ui.desktop
+import qs.compositor
 
 // From Quickintosh (GPL-3.0-or-later), shell.qml @ assembled, built by qi/tools/qi-root.py; see qi/NOTICE.
 // The Mac desktop style (Flags.barStyle "mac"): their whole desktop, as they ship it.
@@ -367,7 +368,9 @@ Scope {
     // YEMI-Shell: Stage Manager and hot corners are packed away for later (owner, 2026-12-28; attic/)
     YemiDesktop.MissionKeys {}
     // YEMI-Shell: no Spotlight and no widgets panel (owner, 2026-12-28; attic/old-launcher, attic/old-widgets)
-    YemiDesktop.WallpaperLayer {}
+    // YEMI-Shell: WallpaperLayer is Niri-only: on Hyprland skwd is the one painter;
+    // Niri keeps it beside Backdrop for the wallpaper overview.
+    Loader { active: Compositor.isNiri; sourceComponent: YemiDesktop.WallpaperLayer {} }
     YemiDesktop.ClipboardRecord {}
     // YEMI-Shell: the corner banners only when rosa's island is off; with it on, a notification arrives on
     // the island (qi/yemi/notchnotifpop, owner 2026-12-26)

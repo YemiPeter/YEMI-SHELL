@@ -191,7 +191,10 @@ Owner: "remove the quick touch widgets panel, remove everything ... remove the a
   `qi/yemi/desktop/`. It also went through the whole home folder every 5 minutes for its file search, and kept a spare wallpaper loaded.
 - [ ] The two saved widget lists in `~/.config/yemi-shell/core/widgets.json` are kept, unread (a music and a lyrics sticker).
 - [ ] The old search's list `~/.cache/yemi-shell/spotlight_file_index.txt` is no longer written or read; it can be deleted (owner's OK).
-- [ ] The wallpaper is drawn twice: by skwd (`skwd-paper`) and by `WallpaperLayer.qml` right above it. One would do; which one is the owner's call.
+- [x] The wallpaper was drawn twice on Hyprland: by skwd (`skwd-paper`) and by `WallpaperLayer.qml`
+  (`quickshell:wallpaper`) right above it. `YemiShellRoot.qml` now loads `WallpaperLayer` only when
+  `Compositor.isNiri`; on Hyprland skwd is the single painter, while Niri keeps both `WallpaperLayer`
+  and `Backdrop` for the wallpaper overview (`tests/test_desktop_wallpaper.py`).
 - [x] Quick Note, the action ring, the menu on selected text and the old power confirmation window are off (owner, 2026-12-28: "remove the
   rest"), kept in `quickshell/attic/`. `tests/test_attic.py`. The ring and the text menu come back as the very last extras
   (`docs/FEATURES.md`, section 8).

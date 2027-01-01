@@ -1088,6 +1088,20 @@ def rmplayerroot(s):
 
 patch('yemi/YemiShellRoot.qml', rmplayerroot)
 
+# The Mac style's wallpaper layer is Niri-only (owner, 2027-01-01): on Hyprland skwd is the one
+# painter; Niri keeps the layer beside Backdrop for the wallpaper overview.
+def wallpaperlayer(s):
+    if 'YEMI-Shell: WallpaperLayer is Niri-only' in s: return s
+    s = add_import(s, 'import qs.compositor')
+    old = '    YemiDesktop.WallpaperLayer {}\n'
+    assert s.count(old) == 1, 'WallpaperLayer not found'
+    return s.replace(old,
+        '    // YEMI-Shell: WallpaperLayer is Niri-only: on Hyprland skwd is the one painter;\n'
+        '    // Niri keeps it beside Backdrop for the wallpaper overview.\n'
+        '    Loader { active: Compositor.isNiri; sourceComponent: YemiDesktop.WallpaperLayer {} }\n')
+
+patch('yemi/YemiShellRoot.qml', wallpaperlayer)
+
 def rmplayerbackend(s):
     if 'YEMI-Shell: one media player' not in s:
         for old, new in (

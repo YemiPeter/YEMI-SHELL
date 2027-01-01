@@ -1,5 +1,7 @@
-// The Mac style's own wallpaper layer, one window per screen, just above skwd's. It was inside the old launcher
-// (attic/old-launcher, SpotlightWindow.qml, from Quickintosh, GPL-3.0-or-later); the launcher went, this stays.
+// The Mac style's Niri wallpaper layer, one window per screen, just above skwd's. Loaded only on
+// Niri (on Hyprland skwd paints alone; Niri keeps this beside Backdrop for the wallpaper overview).
+// It was inside the old launcher (attic/old-launcher, SpotlightWindow.qml, from Quickintosh,
+// GPL-3.0-or-later); the launcher went, this stays.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
