@@ -46,7 +46,7 @@ This was checked while auditing the layers; no code was changed for it.
 - **Hyprland:** skwd handles animated wallpapers, including GIFs, through its video renderer
   (`skwd-wall-vk`) via `skwd-walld` / `skwd-helm apply`. `quickshell/scripts/set-wallpaper.sh`
   treats `.gif` as animated and passes it to skwd. The Quickintosh `WallpaperEngine` /
-  `linux-wallpaperengine` path is disabled (`WallpaperSettings.qml` shim) and is not the GIF
+  `linux-wallpaperengine` path was disabled and is now removed (2027-01-01); it was not the GIF
   engine.
 - **Niri:** `quickshell/modules/background/Backdrop.qml` plays GIFs with Qt's `AnimatedImage` and
   videos with `Video`. For animated Niri picks `set-wallpaper.sh` sets `SKIP_PAINT=1` and

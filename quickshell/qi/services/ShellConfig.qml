@@ -200,32 +200,14 @@ Singleton {
             }
 
             property JsonObject wallpaper: JsonObject {
+                // YEMI-Shell: only the settings the shell's own wallpaper system uses
                 property var folders:[]
                 property var favorites:[]
-                property var perDisplay:({})
-                property var engine:({})
-                property var engineFolders:[]
-                property var pendingWorkshopRemoval:[]
-                property var engineControls:({})
-                property var playlist:[]
-                property int duration:900
-                property bool cycling:false
-                property bool randomize:false
-                property string schedule:""
-                property var perWorkspace:({})
                 property string fit:'fill'
                 property string backgroundColor:'#000000'
                 property real dim:0
-                property bool pauseFullscreen:true
-                property bool pauseMaximized:false
-                property int videoHeight:0
-                property int videoFps:0
                 property bool videoEnabled:true
                 property bool videoPauseBattery:false
-                property bool shuffleEnabled:false
-                property int shuffleSeconds:900
-                property bool shuffleRandom:true
-                property bool shuffleFavorites:false
                 property bool showNames:false
                 property int thumbnailSize:166
                 property int transitionMs:350

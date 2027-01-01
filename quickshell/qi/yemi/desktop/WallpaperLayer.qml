@@ -15,8 +15,7 @@ Variants {
         Binding on visible { when: Startup.Gate.pending; value: false }
 
         id: bgWin
-        WallpaperEngine { id: enginePlayer; output: bgWin.modelData.name }
-        readonly property bool liveBackground: enginePlayer.showing && !GlassWallpaper.preview
+        // YEMI-Shell: no wallpaper engine player
         mask: Region {}
         required property var modelData
         screen: modelData
@@ -24,7 +23,7 @@ Variants {
         WlrLayershell.namespace: "quickshell:wallpaper"
         exclusiveZone: -1
         anchors { top: true; left: true; right: true; bottom: true }
-        color: liveBackground ? "transparent" : ShellConfig.options.wallpaper.backgroundColor
+        color: ShellConfig.options.wallpaper.backgroundColor
 
         property string source: ""
         readonly property string candidate: GlassWallpaper.preview || WallpaperSettings.pathFor(screen.name) ||
@@ -33,7 +32,6 @@ Variants {
             target: bgWin
             property: "source"
             value: bgWin.candidate
-            when: !enginePlayer.waiting || !!GlassWallpaper.preview
             restoreMode: Binding.RestoreNone
         }
         property var currentImg: null
@@ -57,7 +55,7 @@ Variants {
 
         Item {
             id: bgContent
-            opacity: bgWin.liveBackground ? 0 : 1
+            opacity: 1
             Behavior on opacity { NumberAnimation { duration: ShellConfig.options.wallpaper.transitionMs } }
             anchors.fill: parent
         }
@@ -66,7 +64,7 @@ Variants {
         Column {
             anchors.centerIn: parent
             spacing: 8
-            visible: !bgWin.liveBackground && ShellConfig.ready && I18n.ready && bgWin.source === "" && !GlassWallpaper.videoActive
+            visible: ShellConfig.ready && I18n.ready && bgWin.source === "" && !GlassWallpaper.videoActive
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter

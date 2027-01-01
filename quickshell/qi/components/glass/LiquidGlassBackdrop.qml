@@ -115,9 +115,8 @@ Item {
         width: root.screenSize.width
         height: root.screenSize.height
 
-        readonly property string outputName: root.monitorName || Quickshell.screens[0]?.name || ""
-        readonly property bool useEngine: !WallpaperSettings.sharedVideos[outputName] && !GlassWallpaper.preview && !!WallpaperSettings.projectFor(outputName) && WallpaperSettings.options.videoEnabled
-        readonly property string animatedPath:useEngine ? "engine:"+outputName : WallpaperSettings.videoFor(outputName) || (GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath:'')
+        // YEMI-Shell: only the shell's own video wallpaper (no wallpaper engine)
+        readonly property string animatedPath: GlassWallpaper.videoActive ? ShellConfig.options.wallpaper.videoPath : ''
         Loader {
             id:animatedBackground
             anchors.fill:parent

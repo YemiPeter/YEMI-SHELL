@@ -50,6 +50,7 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [x] B2: legacy `wallcolors.py` pipeline removed (both copies, `YEMI_LEGACY_COLORS` branch in `after-wall.sh`, unused `SCHEME_TYPE`)
 
 ## Cleanup / dead code
+- [x] Quickintosh wallpaper engine path removed (`WallpaperEngine`, `WallpaperVideo`, `WorkshopWallpapers`, `WallpaperDiagnostics`, `EngineControls`, engine tools; 2027-01-01, see new finds below)
 - [x] `settings` IPC loads nonexistent `modules/settings/SettingsWindow.qml` (A1: now opens the settings pill)
 - [ ] `modules/osd` is never instantiated
 - [ ] ~9 services with no consumer: ScreenTime, TimerService, MemoryPressureService, Hyprsunset, IdleInhibitor, Privacy, Screenshot, SystemInfo, Updates
@@ -59,6 +60,35 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - [ ] Dead `quickshell/config.d/50-startup.kdl`
 
 ## New finds (logged as we go)
+
+### From removing the wallpaper engine (2027-01-01)
+
+- **Removed:** the disabled Quickintosh `WallpaperEngine` / `linux-wallpaperengine` path and its dead code:
+  `qi/services/{WallpaperEngine,WallpaperVideo,WorkshopWallpapers,WallpaperDiagnostics}.qml`,
+  `qi/services/playback-policy.js`, `qi/ui/settings/pages/EngineControls.qml`,
+  `qi/tools/wallpaper-video-render.py`, `qi/tools/engine/{catalog.py,player.py,prepare.py,steam-host.cjs}`.
+  Hyprland keeps skwd as its only painter; Niri keeps `Backdrop` + `WallpaperLayer`. The shell's active video
+  plumbing stays (lockscreen `LockContext`/`LockVideoPlayer`/`VideoFrameRelay`, glass
+  `LiquidGlassBackdrop`/`AnimatedBackdrop`/`WallpaperCrossfade`, island launcher `WallpaperVideoPool`,
+  `set-wallpaper.sh`).
+- **Kept working:** `WallpaperSettings.qml` is still the bridge, now exposing the real trimmed
+  `ShellConfig.options.wallpaper`; folders and favourites update the shell's settings file, and choosing a
+  picture still calls `set-wallpaper.sh`. `ShellConfig.qml` dropped the engine/per-display/cycling/shuffle
+  fields. Old `island-config.json` files may still contain those keys; they are ignored on load.
+- **Settings:** the Mac Wallpaper page (`WallpaperPage.qml`) keeps the static library, photos, videos,
+  favourites, collections, pickers, display/fit controls, the desktop/lock-screen target and the video
+  switches, plus back/forward navigation; Workshop/engine filters, Worker details and performance
+  diagnostics are gone. `catalog.json` search terms and `SOURCES.txt` / `qi-deps.py` were cleaned.
+- **Re-import:** `qi-yemi.py` removes the engine files again and patches the retained files (`LockScreen`,
+  `GlassWallpaper`, `LiquidGlassBackdrop`, `WallpaperLayer`, `MonitorsPage`, `ShellConfig`,
+  `WallpaperSettings`, `WallpaperPage`, `catalog.json`, `qi-deps.py`, `SOURCES.txt`); verified by restoring
+  the old files in a copy of `qi/` and running the script twice. Test: `tests/test_wallpaper_engine_removed.py`.
+- **Not checked live:** the shell was not restarted for this cleanup. The Mac Settings Wallpaper page
+  compiles and loaded off-screen against stand-ins (folders/favourites and navigation checked), not viewed
+  live. `WallpaperSettings.apply` still only sets non-video desktop pictures. With the engine sink gone,
+  `GlassWallpaper.videoSinks` is empty unless another source registers one; lockscreen video does not use it
+  (`LockSurface` uses `VideoFrameRelay` directly). A copy of the old `island-config.json` with the removed
+  keys loaded off-screen without errors (the extra keys are ignored); the live shell still awaits a restart.
 
 ### From the 38 designs of the island (2026-12-30)
 

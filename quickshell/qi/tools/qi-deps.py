@@ -11,7 +11,7 @@ separately: they get a YEMI-written file instead of an import.
 import os, re, sys
 
 QI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BRIDGED = {'WallpaperSettings', 'WallpaperLibrary', 'WallpaperEngine', 'WallpaperVideo',
+BRIDGED = {'WallpaperSettings', 'WallpaperLibrary',
            'BluetoothState', 'NightShift', 'KeepAwake',
            'LyricsState', 'WeatherState', 'CalendarState', 'TimerState', 'PomodoroState', 'LauncherState',
            'WindowManager', 'Jarvis', 'BrightnessController', 'InstallerLauncher'}

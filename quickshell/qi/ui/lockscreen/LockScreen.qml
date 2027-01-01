@@ -191,7 +191,7 @@ Scope {
 
         function state(): string {
             return JSON.stringify({nativeLocked:lock.locked,publishedLocked:root.locked,
-                captureBlocked:GlassTracker.captureBlocked,pending:root.lockPending,videoReady:lockContext.videoReady,videoPosition:lockContext.videoPosition,desktopVideoPaused:WallpaperVideo.pauseReason("")==="locked"})
+                captureBlocked:GlassTracker.captureBlocked,pending:root.lockPending,videoReady:lockContext.videoReady,videoPosition:lockContext.videoPosition,desktopVideoPaused:GlassTracker.sessionLocked /* YEMI-Shell: lock state */})
         }
         function isLocked(): bool {
             return lock.locked

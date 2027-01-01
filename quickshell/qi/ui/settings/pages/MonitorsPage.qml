@@ -146,8 +146,7 @@ ColumnLayout {
        objectName:"wallpaper-preview-"+output
        readonly property string output:screenCard.modelData.output
        readonly property string path:{
-        const project=WallpaperSettings.projectFor(output)
-        if(project?.preview)return project.preview
+        // YEMI-Shell: no wallpaper engine preview
         const path=WallpaperSettings.previewPath(output,"desktop")
         if(!WallpaperSettings.independent(output) && path===ShellConfig.options.wallpaper.path)
          return path.replace(/(macOS Tahoe 26 )(Light|Dark)( Wallpaper\.[a-z]+)$/,Theme.isDark ? "$1Dark$3":"$1Light$3")

@@ -1,22 +1,11 @@
 pragma Singleton
 // From Quickintosh (GPL-3.0-or-later), components/glass/GlassWallpaper.qml @ assembled-from-e73d11fadafc; see qi/NOTICE.
 import QtQuick
-import YemiShell.Render
 import Quickshell
 import qs.qi.services
 
 Singleton {
-    Instantiator {
-        model: Quickshell.screens
-        delegate: EngineFrameSink {
-            id: reader
-            required property var modelData
-            readonly property string key: "engine:" + modelData.name
-            output: WallpaperSettings.projectFor(modelData.name) && !WallpaperSettings.sharedVideos[modelData.name] && WallpaperSettings.options.videoEnabled ? modelData.name : ""
-            Component.onCompleted: GlassWallpaper.registerVideo(key,reader)
-            Component.onDestruction: GlassWallpaper.unregisterVideo(key,reader)
-        }
-    }
+    // YEMI-Shell: no wallpaper engine frame sink (only YEMI-Shell wallpapers play)
     property var videoSinks:({})
     function registerVideo(path,sink){const next=Object.assign({},videoSinks);next[path]=sink;videoSinks=next}
     function unregisterVideo(path,sink){if(videoSinks[path]!==sink)return;const next=Object.assign({},videoSinks);delete next[path];videoSinks=next}
@@ -38,7 +27,7 @@ Singleton {
 
     readonly property string basePath: ShellConfig.options.wallpaper.path
 
-    readonly property string stillPath: preview || WallpaperSettings.primaryFrame || originalPath
+    readonly property string stillPath: preview || originalPath
     readonly property string originalPath: {
         if (preview !== "") return preview
         if (Theme.isDark) {
