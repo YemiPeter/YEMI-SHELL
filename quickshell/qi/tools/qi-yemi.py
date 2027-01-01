@@ -6740,6 +6740,58 @@ def sourcesnowallpaperengine(s):
     return ''.join(out)
 patch('SOURCES.txt', sourcesnowallpaperengine)
 
+# Wallpaper engine phrases no active file uses any more: removed from the translation files on import.
+WALLPAPER_ENGINE_PHRASES = (
+    "15 seconds", "Abstract", "Add to playlist", "Allow internet access", "Apply to all displays", "Audio reactive",
+    "Auto mute", "Change wallpaper", "Connecting to Steam…", "Customize", "Disabled effects (IDs, comma separated)", "Download & Apply",
+    "Dual 3840 x 1080", "Effects & interaction", "Empty project file", "Engine installation failed", "Everyone", "Fantasy",
+    "Favorites only", "Filters", "First frame timed out", "Frame interval (95%)", "Frame storage", "Hidden layers (IDs, comma separated)",
+    "Incomplete metadata", "Install dependency", "Landscape", "Library", "Loading wallpaper…", "Mature",
+    "Missing dependency", "Missing project file", "Mouse interaction", "Nature", "Not a Wallpaper Engine item", "Open Steam to connect to the Workshop.",
+    "Particles", "Pause videos in full screen", "Pause videos when maximized", "Playback", "Playback diagnostics", "Playlist",
+    "Preparing Wallpaper Engine…", "Preparing optimized wallpaper…", "Preview unavailable", "Questionable", "Random order", "Rating",
+    "Relaxing", "Remove from playlist", "Render scale", "Renderer stopped", "Replace & Remove", "Scene",
+    "Shuffle", "Stalls", "Static preview", "Steam did not confirm removal", "Steam is using AppID %1. Wallpaper Engine requires 431960.", "Steam unavailable",
+    "Steam will remove its files. Presets that depend on this wallpaper may stop working.", "Subscribe", "Subscribe & Apply", "Subscribed", "Technology", "This wallpaper is in use. A built-in landscape will replace it on affected screens when Steam removes it.",
+    "Top rated", "Trending", "Unsubscribe", "Unsubscribe from this wallpaper?", "Unsubscribed. Steam manages file removal.", "Use All Displays Settings",
+    "Use preview", "Vehicle", "Video frame rate", "Video resolution", "Wallpaper details", "Wallpaper properties",
+    "Web", "Workshop",
+)
+def wallpaperi18n(s):
+    import json
+    drop = set(WALLPAPER_ENGINE_PHRASES)
+    key_re = re.compile(r'^\s*("(?:[^"\\]|\\.)*")\s*:')
+    kept = []
+    changed = False
+    for line in s.splitlines(keepends=True):
+        m = key_re.match(line)
+        if m:
+            try: key = json.loads(m.group(1))
+            except Exception: key = None
+            if key in drop:
+                changed = True
+                continue
+        kept.append(line)
+    if not changed:
+        return s
+    entries = []
+    for i, line in enumerate(kept):
+        body = line[:-1] if line.endswith('\n') else line
+        if key_re.match(line) and re.match(r'^\s*"(?:[^"\\]|\\.)*"\s*:\s*"(?:[^"\\]|\\.)*"\s*,?\s*$', body):
+            entries.append(i)
+    for n, i in enumerate(entries):
+        line = kept[i]
+        nl = '\n' if line.endswith('\n') else ''
+        body = re.sub(r',\s*$', '', line[:-1] if nl else line)
+        if n < len(entries) - 1:
+            body += ','
+        kept[i] = body + nl
+    out = ''.join(kept)
+    json.loads(out)
+    return out
+for _lang in ('en', 'es', 'fr', 'pt_BR'):
+    patch('assets/i18n/%s.json' % _lang, wallpaperi18n)
+
 # (kept last, so every change above is checked)
 if fails:
     print('FAILED:\n  ' + '\n  '.join(fails)); sys.exit(1)

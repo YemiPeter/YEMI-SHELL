@@ -78,11 +78,14 @@ Brought back on the owner's OK (same day): `yemi-shell.service` + `run-shell.sh`
 - **Settings:** the Mac Wallpaper page (`WallpaperPage.qml`) keeps the static library, photos, videos,
   favourites, collections, pickers, display/fit controls, the desktop/lock-screen target and the video
   switches, plus back/forward navigation; Workshop/engine filters, Worker details and performance
-  diagnostics are gone. `catalog.json` search terms and `SOURCES.txt` / `qi-deps.py` were cleaned.
-- **Re-import:** `qi-yemi.py` removes the engine files again and patches the retained files (`LockScreen`,
-  `GlassWallpaper`, `LiquidGlassBackdrop`, `WallpaperLayer`, `MonitorsPage`, `ShellConfig`,
-  `WallpaperSettings`, `WallpaperPage`, `catalog.json`, `qi-deps.py`, `SOURCES.txt`); verified by restoring
-  the old files in a copy of `qi/` and running the script twice. Test: `tests/test_wallpaper_engine_removed.py`.
+  diagnostics are gone. `catalog.json` search terms and `SOURCES.txt` / `qi-deps.py` were cleaned; unused
+  engine/Workshop phrases were removed from `qi/assets/i18n/*.json` (active "Open Steam" and video playback
+  strings stay).
+- **Re-import:** `qi-yemi.py` removes the engine files again, cleans the unused engine phrases from the
+  translations, and patches the retained files (`LockScreen`, `GlassWallpaper`, `LiquidGlassBackdrop`,
+  `WallpaperLayer`, `MonitorsPage`, `ShellConfig`, `WallpaperSettings`, `WallpaperPage`, `catalog.json`,
+  `qi-deps.py`, `SOURCES.txt`); verified by restoring the old files in a copy of `qi/` and running the
+  script twice. Test: `tests/test_wallpaper_engine_removed.py`.
 - **Not checked live:** the shell was not restarted for this cleanup. The Mac Settings Wallpaper page
   compiles and loaded off-screen against stand-ins (folders/favourites and navigation checked), not viewed
   live. `WallpaperSettings.apply` still only sets non-video desktop pictures. With the engine sink gone,

@@ -58,6 +58,24 @@ class WallpaperEngineRemoved(unittest.TestCase):
                 left.append("%s: %s" % (path.relative_to(QI), match.group(0)))
         self.assertEqual(left, [], "wallpaper engine references left in active code")
 
+    def test_engine_phrases_are_removed_from_translations(self):
+        gone = (
+            "Workshop", "Preparing Wallpaper Engine…", "Not a Wallpaper Engine item",
+            "Steam unavailable", "Video resolution", "Video frame rate",
+            "Pause videos when maximized", "Pause videos in full screen",
+            "Open Steam to connect to the Workshop.", "Subscribe & Apply",
+            "Unsubscribe from this wallpaper?", "Wallpaper properties",
+            "Effects & interaction", "Render scale", "Playback diagnostics",
+            "Wallpaper details", "Static preview", "Replace & Remove",
+        )
+        for path in sorted((QI / "assets" / "i18n").glob("*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            for phrase in gone:
+                self.assertNotIn(phrase, data, "%s still has %r" % (path.name, phrase))
+        tool = TOOL.read_text(encoding="utf-8")
+        self.assertIn("WALLPAPER_ENGINE_PHRASES", tool)
+        self.assertIn("assets/i18n/%s.json", tool)
+
     def test_bridge_exposes_real_wallpaper_settings_and_keeps_active_calls(self):
         text = (QI / "services" / "WallpaperSettings.qml").read_text(encoding="utf-8")
         self.assertIn("readonly property var options: ShellConfig.options.wallpaper", text)
@@ -138,6 +156,9 @@ class WallpaperEngineRemoved(unittest.TestCase):
                 for p in qi.rglob("*") if p.is_file()
                 and str(p.relative_to(qi)) not in ("services/WallpaperEngine.qml", "tools/engine/player.py")
             }
+            es = qi / "assets/i18n/es.json"
+            es_text = es.read_text(encoding="utf-8")
+            es.write_text(es_text.replace("{\n", '{\n "Workshop": "Taller",\n', 1), encoding="utf-8")
             out = subprocess.run([sys.executable, str(qi / "tools" / "qi-yemi.py")],
                                  capture_output=True, text=True, timeout=120)
             self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
